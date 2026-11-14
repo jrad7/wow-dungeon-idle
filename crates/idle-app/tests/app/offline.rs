@@ -437,3 +437,26 @@ fn the_report_offers_the_hall_only_when_a_run_is_up() {
     assert_eq!(app.world().resource::<Session>().entry().0, AppState::Hub);
     assert_eq!(hall_button(&mut app), None, "no hall button in the hub");
 }
+
+// [PROG-058] Loot is bound to the hero who got it, so the report lists it under each hero by name, from
+// what they hold or wear now (issue #33).
+#[test]
+fn offline_loot_is_listed_per_hero() {
+    let content = content();
+    let mut game = in_a_run(&content);
+    let report =
+        idle_sim::offline::simulate(&mut game, 2 * 3600 * TICKS_PER_SEC, Default::default());
+    assert!(report.runs > 0 && !report.loot.is_empty(), "{report:?}");
+    let view = game.snapshot();
+    let lines: Vec<String> = idle_app::offline::report_lines(&report, &content, &view)
+        .into_iter()
+        .map(|l| l.text)
+        .collect();
+    let at = lines
+        .iter()
+        .position(|l| l.starts_with("Loot ("))
+        .expect("a loot line");
+    assert_eq!(lines[at + 1], "  Keeper:", "{lines:?}");
+    assert!(lines[at + 2].starts_with("    "), "{lines:?}");
+    assert!(!lines.iter().any(|l| l.contains("bank")), "{lines:?}");
+}

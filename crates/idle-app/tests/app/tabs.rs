@@ -91,6 +91,39 @@ fn after_a_clear() -> Game {
     panic!("the run never ended in the hub");
 }
 
+/// `game` with what its heroes hold moved into the guild bank, unbound, as an old save had it (D2 of
+/// issue #33): loot now goes to the heroes' bags, and only an old save's items are left in the bank, so
+/// the dormant bank tab is tested on those.
+fn with_a_bank(game: Game) -> Game {
+    let bytes = idle_sim::save::encode(&game, 0, 0, idle_sim::save::Style::Compact);
+    let mut save: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+    let guild = &mut save["game"]["guild"];
+    let mut moved = Vec::new();
+    for hero in guild["heroes"]
+        .as_object_mut()
+        .expect("the heroes")
+        .values_mut()
+    {
+        if let Some(bags) = hero
+            .get_mut("inventory")
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            moved.append(bags);
+        }
+    }
+    assert!(!moved.is_empty(), "the clear left loot");
+    for item in &mut moved {
+        item["bound_to"] = serde_json::Value::Null;
+    }
+    guild["bank"]["items"]
+        .as_array_mut()
+        .expect("the bank")
+        .extend(moved);
+    idle_sim::save::decode(db(), &serde_json::to_vec(&save).expect("bytes"))
+        .expect("the save loads")
+        .game
+}
+
 /// After an offline hour of Ragefire Chasm, which queues a recruit per clear (ADR-0024 (7)), auto-pick
 /// off so the hub asks the player.
 pub(crate) fn with_a_queue() -> Game {
@@ -358,7 +391,7 @@ fn bank_filters_equip_sell_and_destroy() {
         })
         .expect("unequip");
     }
-    let mut app = hub(game);
+    let mut app = hub(with_a_bank(game));
     open_tab(&mut app, HubTab::Bank);
     let held = snapshot(&app).inventory.items.len();
     assert!(held >= 3, "the run's loot and the two worn items: {held}");
@@ -478,7 +511,7 @@ fn bank_reset_clears_the_filters() {
         slot: worn.slot,
     })
     .expect("unequip");
-    let mut app = hub(game);
+    let mut app = hub(with_a_bank(game));
     open_tab(&mut app, HubTab::Bank);
     let held = snapshot(&app).inventory.items.len();
     let cells = |app: &mut App| bank_buttons(app, |b| matches!(b, BankButton::Item(_))).len();
@@ -592,7 +625,7 @@ fn cell_of(app: &mut App, item: ItemInstanceId) -> Entity {
 // focus still wears the ring.
 #[test]
 fn bank_click_leaves_no_focus_ring() {
-    let mut app = hub(after_a_clear());
+    let mut app = hub(with_a_bank(after_a_clear()));
     open_tab(&mut app, HubTab::Bank);
     let item = grid_order(&mut app)[0];
     let cell = cell_of(&mut app, item);
@@ -655,7 +688,7 @@ fn bank_filters_and_sales_show_gear() {
         slot: worn.slot,
     })
     .expect("unequip");
-    let mut app = hub(game);
+    let mut app = hub(with_a_bank(game));
     open_tab(&mut app, HubTab::Bank);
 
     let filters = bank_buttons(&mut app, |b| matches!(b, BankButton::Slot(Some(_))));
@@ -710,7 +743,7 @@ fn bank_item_window_equips_by_portrait() {
         slot: worn.slot,
     })
     .expect("unequip");
-    let mut app = hub(game);
+    let mut app = hub(with_a_bank(game));
     open_tab(&mut app, HubTab::Bank);
     let item = snapshot(&app)
         .inventory
@@ -791,7 +824,7 @@ fn bank_item_window_equips_by_portrait() {
 // it; a second press unpicks it; a sold item's pick is dropped.
 #[test]
 fn bank_cells_pick_and_show_in_the_item_window() {
-    let mut app = hub(after_a_clear());
+    let mut app = hub(with_a_bank(after_a_clear()));
     open_tab(&mut app, HubTab::Bank);
     let item = snapshot(&app).inventory.items[0].clone();
     let name = item.name.clone().expect("a known item");
@@ -869,7 +902,7 @@ fn bank_sells_all_of_one_quality() {
         slot: worn.slot,
     })
     .expect("unequip");
-    let mut app = hub(game);
+    let mut app = hub(with_a_bank(game));
     open_tab(&mut app, HubTab::Bank);
 
     let of_quality = |app: &App, quality: Quality, keep: bool| -> Vec<ItemInstanceId> {

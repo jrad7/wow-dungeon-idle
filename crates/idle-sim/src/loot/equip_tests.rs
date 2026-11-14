@@ -362,16 +362,20 @@ fn sell_and_destroy_find_the_item_on_its_holder() {
     assert_eq!(game.state.guild.as_ref().unwrap().gold_copper, gold + 15);
 }
 
-// [PROG-021] [PROG-058] `Equip` takes only from the hero's own inventory:
-// an item another hero holds, or one in the legacy bank, is `ItemNotHeld`
-// and nothing changes.
+// [PROG-021] [PROG-058] `Equip` takes from the hero's own inventory: an
+// item another hero holds is `ItemNotHeld` and nothing changes. An older
+// save's item in the legacy bank may still be equipped from it (spec 08
+// §3.8, issue #33 D2): one bound to another hero is refused, an unbound one
+// goes on and binds to its wearer.
 #[test]
-fn equip_takes_from_the_heros_own_inventory_only() {
+fn equip_takes_from_the_heros_own_inventory_or_the_legacy_bank() {
     let (mut game, grom) = founded();
     let robe = give(&mut game, grom, "cloth_robe");
+    let theirs = bank(&mut game, "cloth_robe");
+    game.state.guild.as_mut().unwrap().bank.items[0].bound_to = Some(grom);
     let banked = bank(&mut game, "cloth_robe_blue");
     game.drain_events();
-    for item in [robe, banked] {
+    for item in [robe, theirs] {
         let before = game.state_hash();
         assert_eq!(
             equip(&mut game, MAGE, item),
@@ -383,6 +387,11 @@ fn equip_takes_from_the_heros_own_inventory_only() {
     equip(&mut game, grom, robe).unwrap();
     assert_eq!(hero(&game, grom).equipment[&Slot::Chest].id, robe);
     assert!(bag_ids(&game, grom).is_empty());
+
+    equip(&mut game, MAGE, banked).unwrap();
+    let worn = &hero(&game, MAGE).equipment[&Slot::Chest];
+    assert_eq!((worn.id, worn.bound_to), (banked, Some(MAGE)));
+    assert_eq!(bank_ids(&game), vec![theirs]);
 }
 
 // [PROG-041] A new game has auto-equip off (issue #33 reverses decision

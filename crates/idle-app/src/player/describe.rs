@@ -11,7 +11,9 @@ use crate::ui::Coin;
 use idle_content::id::kind;
 use idle_content::run::Node;
 use idle_content::{ContentDb, DefOf};
-use idle_sim::events::{DropReason, LootRollChoice, LootSource, ResolvedBy, SettingChange};
+use idle_sim::events::{
+    DropReason, LootRollChoice, LootRollEntry, LootSource, ResolvedBy, SettingChange,
+};
 use idle_sim::state::{ChoiceContext, HeroId, ItemInstanceId, RunOutcome, Team, UnitId, WipeSite};
 use idle_sim::{EventKind, Snapshot};
 
@@ -150,6 +152,22 @@ fn item(snapshot: &Snapshot, id: ItemInstanceId) -> String {
         Some(item) => item.name.clone().unwrap_or_else(|| item.item.clone()),
         None => format!("item {}", id.0),
     }
+}
+
+/// Each roller's choice and roll in slot order, as `NAME needs 42` ("-" for a Greed beaten by a Need).
+fn rolls_said(snapshot: &Snapshot, rolls: &[LootRollEntry]) -> Vec<String> {
+    rolls
+        .iter()
+        .map(|r| {
+            let verb = match r.choice {
+                LootRollChoice::Need => "needs",
+                LootRollChoice::Greed => "greeds",
+                LootRollChoice::Pass => "passes",
+            };
+            let roll = r.roll.map_or_else(|| "-".to_owned(), |n| n.to_string());
+            format!("{} {verb} {roll}", slot(snapshot, r.slot, r.hero))
+        })
+        .collect()
 }
 
 /// Coin as the client writes it: `1g 23s 45c`.
@@ -552,24 +570,14 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
             item: id,
             rolls,
             winner,
+            assigned,
             ..
         } => {
             // `[PRES-114]` The Needs and Greeds with their rolls ("-" for a Greed beaten by a
-            // Need), then who wins: a guild hero keeps it for the bank, a random takes it
-            // away, and with no roll it goes to the bank.
+            // Need), then who wins: a guild hero keeps it in their bags, a random takes it away,
+            // and with no roll the quiet roll binds it to a guild hero (`[PROG-059]`).
             let item = names.of(id);
-            let said: Vec<String> = rolls
-                .iter()
-                .map(|r| {
-                    let verb = match r.choice {
-                        LootRollChoice::Need => "needs",
-                        LootRollChoice::Greed => "greeds",
-                        LootRollChoice::Pass => "passes",
-                    };
-                    let roll = r.roll.map_or_else(|| "-".to_owned(), |n| n.to_string());
-                    format!("{} {verb} {roll}", slot(snapshot, r.slot, r.hero))
-                })
-                .collect();
+            let said = rolls_said(snapshot, rolls);
             let won = rolls.iter().find(|r| Some(r.slot) == *winner);
             let end = match won {
                 Some(r) if r.hero.is_some() => {
@@ -579,7 +587,10 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                     "{} wins it and takes it away",
                     slot(snapshot, r.slot, r.hero)
                 ),
-                None => "nobody rolls; to the guild bank".to_owned(),
+                None => match assigned {
+                    Some(h) => format!("nobody rolls; to {}'s bags", hero(snapshot, *h)),
+                    None => "nobody rolls; to the guild bank".to_owned(),
+                },
             };
             if said.is_empty() {
                 format!("Loot roll for {item}: {end}")
@@ -587,11 +598,20 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                 format!("Loot roll for {item}: {}; {end}", said.join(", "))
             }
         }
-        // `[PROG-059]` the quiet roll at run end (issue #33); I33.5 words it fully.
+        // `[PROG-059]` The quiet roll at run end (issue #33): who it is bound to, then the rolls.
         EventKind::LootAssigned {
-            item: id, hero: h, ..
+            item: id,
+            hero: h,
+            rolls,
+            ..
         } => {
-            format!("{} goes to {}", names.of(id), hero(snapshot, *h))
+            let said = rolls_said(snapshot, rolls);
+            let to = format!("{} goes to {}", names.of(id), hero(snapshot, *h));
+            if said.is_empty() {
+                to
+            } else {
+                format!("{to} (rolls {})", said.join(", "))
+            }
         }
         EventKind::GoldGained { amount } => format!("+{}", money(*amount)),
         EventKind::GoldSpent { amount } => format!("Spent {}", money(*amount)),

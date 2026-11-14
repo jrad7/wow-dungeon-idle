@@ -185,6 +185,21 @@ fn held_item(h: &Hero, item: ItemInstanceId) -> Result<&ItemInstance, CommandErr
         .ok_or(CommandError::ItemNotHeld(item))
 }
 
+/// Item `item` in the legacy bank that `hero` may take: unbound, or bound to
+/// `hero` (spec 08 §3.4), else `ItemNotHeld`.
+fn legacy_bank_item(
+    guild: &Guild,
+    hero: HeroId,
+    item: ItemInstanceId,
+) -> Result<&ItemInstance, CommandError> {
+    guild
+        .bank
+        .items
+        .iter()
+        .find(|i| i.id == item && i.bound_to.is_none_or(|b| b == hero))
+        .ok_or(CommandError::ItemNotHeld(item))
+}
+
 /// Where a sellable item `item` sits: a roster hero's inventory (roster
 /// order), else the legacy bank (spec 08 §4.4: an old save's items stay
 /// there, sellable from the bank tab), else `ItemNotHeld`.
@@ -219,8 +234,9 @@ fn take(guild: &mut Guild, holder: Holder, item: ItemInstanceId) -> Option<ItemI
 }
 
 /// `Command::Equip` (`[PROG-021]`): rejected, with nothing changed, for a
-/// hero not in the roster, an item not in that hero's own inventory
-/// (`ItemNotHeld`: one in the bank, worn, or another hero's is not),
+/// hero not in the roster, an item not in that hero's own inventory nor
+/// an unbound (or this hero's) item in the legacy bank (`ItemNotHeld`: a
+/// worn item or another hero's is not),
 /// an item whose content id is unknown, and any §3.4 rule
 /// ([`EquipRefusal`]). The command matrix keeps it to the hub.
 pub(crate) fn equip_command(
@@ -236,7 +252,14 @@ pub(crate) fn equip_command(
         .as_mut()
         .expect("Equip is valid in the hub only");
     let h = roster_hero(guild, hero)?;
-    let inst = held_item(h, item)?;
+    // An older save's unbound (or this hero's) item in the legacy bank may still be equipped
+    // from it, and binds then (spec 08 §3.4, §3.8; issue #33 D2).
+    let from_bank = !h.inventory.iter().any(|i| i.id == item);
+    let inst = if from_bank {
+        legacy_bank_item(guild, hero, item)?
+    } else {
+        held_item(h, item)?
+    };
     let def = def_of(content, inst)
         .ok_or_else(|| CommandError::UnknownContent(inst.def.as_str().to_owned()))?;
     let class = content
@@ -247,6 +270,15 @@ pub(crate) fn equip_command(
         item: def.id.as_str().to_owned(),
         reason,
     })?;
+    if from_bank {
+        let inst = take(guild, Holder::Bank, item).ok_or(CommandError::ItemNotHeld(item))?;
+        guild
+            .heroes
+            .get_mut(&hero)
+            .ok_or(CommandError::NotInRoster(hero))?
+            .inventory
+            .push(inst);
+    }
     put_on(content, guild, hero, slot, item, ctx.events, tick);
     Ok(())
 }

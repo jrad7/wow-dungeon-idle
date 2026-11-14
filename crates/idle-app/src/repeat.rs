@@ -144,7 +144,7 @@ pub fn stop_words(stop: RepeatStop) -> String {
         RepeatStop::TalentPick => "a talent pick was left to you".to_owned(),
         RepeatStop::CandidatesWaiting => "recruits are waiting in the hall".to_owned(),
         RepeatStop::BankFull { held, warn } => {
-            format!("the bank holds {held} items, more than {warn}")
+            format!("the heroes' bags are full: {held} items, more than {warn}")
         }
         RepeatStop::NothingToRun => "there is no run to repeat".to_owned(),
     }

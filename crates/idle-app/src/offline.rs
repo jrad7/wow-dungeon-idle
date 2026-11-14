@@ -557,40 +557,64 @@ pub fn report_lines(report: &OfflineReport, content: &ContentDb, view: &Snapshot
     if report.loot.is_empty() {
         lines.push(dim("  Nothing"));
     }
-    let items = view.inventory.items.iter().chain(
-        view.roster
-            .iter()
-            .flat_map(|h| h.equipment.iter().map(|e| &e.item)),
-    );
-    let mut kept: Vec<(String, Option<idle_content::progression::Quality>, u32)> = Vec::new();
+    // `[PROG-058]` Loot is bound to the hero who got it: list it per hero, from what each holds or
+    // wears now, in roster order. What no hero has any more went to a random or was sold since.
+    let held = view
+        .inventory
+        .items
+        .iter()
+        .filter_map(|item| item.holder.map(|h| (h, item)));
+    let worn = view
+        .roster
+        .iter()
+        .flat_map(|h| h.equipment.iter().map(move |e| (h.id, &e.item)));
+    let found: Vec<_> = held.chain(worn).collect();
+    type Kept = Vec<(String, Option<idle_content::progression::Quality>, u32)>;
+    let mut per_hero: Vec<(idle_sim::state::HeroId, Kept)> = Vec::new();
     let mut gone = 0_u32;
-    let found: Vec<_> = items.collect();
     for id in &report.loot {
-        match found.iter().find(|item| item.id == *id) {
-            Some(item) => {
-                let name = item
-                    .name
-                    .clone()
-                    .unwrap_or_else(|| "Unknown item".to_owned());
-                match kept.iter_mut().find(|(n, _, _)| *n == name) {
-                    Some((_, _, count)) => *count += 1,
-                    None => kept.push((name, item.quality, 1)),
-                }
+        let Some((hero, item)) = found.iter().find(|(_, item)| item.id == *id) else {
+            gone += 1;
+            continue;
+        };
+        let name = item
+            .name
+            .clone()
+            .unwrap_or_else(|| "Unknown item".to_owned());
+        let at = match per_hero.iter().position(|(h, _)| h == hero) {
+            Some(at) => at,
+            None => {
+                per_hero.push((*hero, Vec::new()));
+                per_hero.len() - 1
             }
-            None => gone += 1,
+        };
+        let kept = &mut per_hero[at].1;
+        match kept.iter_mut().find(|(n, _, _)| *n == name) {
+            Some((_, _, count)) => *count += 1,
+            None => kept.push((name, item.quality, 1)),
         }
     }
-    for (name, quality, count) in kept {
-        let text = if count > 1 {
-            format!("  {name} x{count}")
-        } else {
-            format!("  {name}")
-        };
-        lines.push(Line::new(text, quality.map_or(Tone::Normal, Tone::Quality)));
+    let order = |h: &idle_sim::state::HeroId| view.roster.iter().position(|r| r.id == *h);
+    per_hero.sort_by_key(|(h, _)| order(h));
+    for (hero, kept) in per_hero {
+        let who = view
+            .roster
+            .iter()
+            .find(|h| h.id == hero)
+            .map_or_else(|| "A hero who left".to_owned(), |h| h.name.clone());
+        lines.push(normal(format!("  {who}:")));
+        for (name, quality, count) in kept {
+            let text = if count > 1 {
+                format!("    {name} x{count}")
+            } else {
+                format!("    {name}")
+            };
+            lines.push(Line::new(text, quality.map_or(Tone::Normal, Tone::Quality)));
+        }
     }
     if gone > 0 {
         lines.push(Line::new(
-            format!("  {gone} more no longer in the bank"),
+            format!("  {gone} more taken by randoms or sold since"),
             Tone::Dim,
         ));
     }

@@ -413,6 +413,19 @@ pub fn bulk_value(inventory: &InventoryView, items: &[ItemInstanceId]) -> u64 {
         .sum()
 }
 
+/// What the guild bank itself holds: the snapshot's inventory without the items in a hero's bags
+/// (`holder` set, `[PROG-058]`). Only an old save's items are left there (D2 of issue #33).
+pub fn in_bank(inventory: &InventoryView) -> InventoryView {
+    InventoryView {
+        items: inventory
+            .items
+            .iter()
+            .filter(|i| i.holder.is_none())
+            .cloned()
+            .collect(),
+    }
+}
+
 /// The warning above `bank_warn_count` (spec 08 §3.8): the bank has no cap, it only says so.
 pub fn crowded(db: &ContentDb, inventory: &InventoryView) -> Option<String> {
     let warn = db.tuning().loot.bank_warn_count;
@@ -476,6 +489,19 @@ mod tests {
             contributions: Vec::new(),
             auras: Vec::new(),
         }
+    }
+
+    // [PROG-058] The bank tab shows only what the bank holds: an item in a hero's bags is that hero's
+    // (issue #33), even though the snapshot's inventory lists it too.
+    #[test]
+    fn the_bank_leaves_out_items_in_a_heros_bags() {
+        let mut bagged = item(2);
+        bagged.holder = Some(HeroId(1));
+        let inventory = InventoryView {
+            items: vec![item(1), bagged],
+        };
+        let ids: Vec<u64> = in_bank(&inventory).items.iter().map(|i| i.id.0).collect();
+        assert_eq!(ids, [1]);
     }
 
     // [PRES-050] spec 11 §3.6: an unknown item reads "Unknown item", fits no class and is never in the bulk sale.

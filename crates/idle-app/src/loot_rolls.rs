@@ -720,6 +720,8 @@ pub struct Rolled {
     pub rolls: Vec<LootRollEntry>,
     pub winner: Option<u8>,
     pub to_bag: bool,
+    /// With no winner, the guild hero the quiet roll bound it to (`[PROG-059]`).
+    pub assigned: Option<HeroId>,
 }
 
 impl Rolled {
@@ -732,6 +734,7 @@ impl Rolled {
                 rolls,
                 winner,
                 to_bag,
+                assigned,
                 ..
             } => Some(Self {
                 item_instance: *item_instance,
@@ -739,6 +742,7 @@ impl Rolled {
                 rolls: rolls.clone(),
                 winner: *winner,
                 to_bag: *to_bag,
+                assigned: *assigned,
             }),
             _ => None,
         }
@@ -765,7 +769,8 @@ pub struct ResultItem {
     pub icon: Option<IconRef>,
     pub quality: Option<Quality>,
     pub rolls: Vec<ResultRoll>,
-    /// "Won by NAME!", "NAME takes it", or "To the guild bank".
+    /// "Won by NAME!", "NAME takes it", "Goes to NAME" (the quiet roll, `[PROG-059]`), or "To the
+    /// guild bank" (no guild hero to take it).
     pub outcome: String,
     /// A guild hero won it: the celebration.
     pub guild_win: bool,
@@ -787,6 +792,12 @@ pub fn results_model(
             .iter()
             .find(|m| m.slot == slot)
             .map_or_else(|| format!("Slot {}", slot + 1), |m| m.name.clone())
+    };
+    let hero_name = |h: HeroId| {
+        party
+            .iter()
+            .find(|m| m.hero == Some(h))
+            .map_or_else(|| "a guild hero".to_owned(), |m| m.name.clone())
     };
     rolled
         .iter()
@@ -812,7 +823,10 @@ pub fn results_model(
             let outcome = match won {
                 Some(w) if w.is_guild => format!("Won by {}!", w.name),
                 Some(w) => format!("{} takes it", w.name),
-                None => "To the guild bank".to_owned(),
+                None => match r.assigned {
+                    Some(h) => format!("Goes to {}", hero_name(h)),
+                    None => "To the guild bank".to_owned(),
+                },
             };
             ResultItem {
                 item: r.item_instance,

@@ -550,7 +550,8 @@ run, guild, progression, loot, policy, offline, save).
   fill a later or paired slot; each item once); no RNG.
 - `loot::equip` (task 1.7.2, issue #33) — spec 08 §3.4, §3.6, §3.8, on each
   hero's own `Hero.inventory` (`[PROG-058]`). `Equip` (roster hero, an item
-  in that hero's inventory, else `ItemNotHeld`; §3.4 rules; target slot =
+  in that hero's inventory, or an unbound (or its own) item in the legacy
+  bank, which it takes and binds, else `ItemNotHeld`; §3.4 rules; target slot =
   first empty slot the kind fits, else the lowest-scoring one, earlier on a
   tie, which is the slot the upgrade marker scores; the off hand is closed
   under a two-hander; a two-hander sends both hands back to the inventory,

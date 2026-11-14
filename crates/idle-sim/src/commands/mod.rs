@@ -296,8 +296,9 @@ pub enum CommandError {
     TalentNotOfSpec { talent: String, spec: String },
     #[error("hero {hero:?} has no pending talent tier {tier}")]
     TalentTierNotPending { hero: HeroId, tier: u8 },
-    /// The item is not in the hero's own inventory (Equip), or in no roster
-    /// hero's inventory nor the legacy bank (Sell, Destroy) (`[PROG-058]`).
+    /// The item is not in the hero's own inventory nor unbound (or theirs)
+    /// in the legacy bank (Equip), or in no roster hero's inventory nor the
+    /// legacy bank (Sell, Destroy) (`[PROG-058]`).
     #[error("item {0:?} is not held in a hero's bags")]
     ItemNotHeld(ItemInstanceId),
     #[error("{item} cannot be equipped by hero {hero:?}: {reason:?}")]

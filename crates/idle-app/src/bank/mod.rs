@@ -44,7 +44,7 @@ use crate::ui::{
 };
 use model::{
     Filters, SALE_QUALITIES, SlotGroup, bank_columns, bank_rows, best_gain, bulk_kept, bulk_sale,
-    bulk_upgrades, bulk_value, classes, crowded, equippers, item_name, shown, slot_groups,
+    bulk_upgrades, bulk_value, classes, crowded, equippers, in_bank, item_name, shown, slot_groups,
 };
 
 /// What a button in the bank does. A press on the picked filter, hero or item clears it.
@@ -257,14 +257,11 @@ fn read_bank(
                     BankButton::SellAll(quality) => {
                         let view = session.view();
                         let keep = filters.0.keep_upgrades;
-                        let items = bulk_sale(&view.inventory, *quality, keep);
-                        let kept = if keep {
-                            bulk_kept(&view.inventory, *quality)
-                        } else {
-                            0
-                        };
+                        let bank = in_bank(&view.inventory);
+                        let items = bulk_sale(&bank, *quality, keep);
+                        let kept = if keep { bulk_kept(&bank, *quality) } else { 0 };
                         let spec = sell_all_ask(
-                            &view.inventory,
+                            &bank,
                             &items,
                             theme::quality_label(*quality),
                             kept,
@@ -410,7 +407,7 @@ fn build_bank(
         filters.0.hero = None;
     }
     // So must the item picked be in the bank (sold, destroyed or equipped, it is gone).
-    let bank = &session.view().inventory;
+    let bank = &in_bank(&session.view().inventory);
     if filters
         .0
         .picked
@@ -606,7 +603,7 @@ fn bank_window(
     names: &Roster,
     built: &mut Built,
 ) {
-    let inventory = &snapshot.inventory;
+    let inventory = &in_bank(&snapshot.inventory);
     let (_, frame) = column(commands, root, fonts, "Guild bank", None);
     let strip = commands.spawn((ChildOf(frame), wrap_row())).id();
     commands.entity(strip).insert(Node {
@@ -916,7 +913,7 @@ fn item_window(
     names: &Roster,
     built: &mut Built,
 ) {
-    let inventory = &snapshot.inventory;
+    let inventory = &in_bank(&snapshot.inventory);
     let (_, frame) = column(commands, root, fonts, "Item", Some(theme::BANK_ITEM_SHARE));
     let top = commands.spawn((ChildOf(frame), scroll_body())).id();
     let picked = filters

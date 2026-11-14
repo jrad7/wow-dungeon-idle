@@ -270,6 +270,8 @@ pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
             item.name.clone().unwrap_or_else(|| item.item.clone()),
             TipTone::Title(theme::quality_colour(quality)),
         ),
+        // `[PROG-058]` All loot is Bind on Pickup (issue #33), in the client's words and white.
+        TipLine::new("Binds when picked up", TipTone::Body),
         TipLine::new(theme::quality_label(quality), TipTone::Dim),
     ];
     if item.count > 1 {
@@ -846,6 +848,7 @@ mod tests {
             text(&lines),
             [
                 "Fixture Cleaver",
+                "Binds when picked up",
                 "Rare",
                 "Two-Hand, Axe",
                 "14.50 damage per second",
@@ -866,7 +869,7 @@ mod tests {
             lines[0].tone,
             TipTone::Title(theme::quality_colour(Quality::Rare))
         );
-        assert_eq!(lines[14].tone, TipTone::Money);
+        assert_eq!(lines[15].tone, TipTone::Money);
         assert!(!text(&lines).iter().any(|l| l.starts_with("For ")));
     }
 
@@ -906,6 +909,7 @@ mod tests {
             text(&item_tooltip(&item, &Two)),
             [
                 "Fixture Helm",
+                "Binds when picked up",
                 "Uncommon",
                 "Head, Plate",
                 "310 Armor",
@@ -914,6 +918,17 @@ mod tests {
                 "Item Level 25",
             ]
         );
+    }
+
+    // [PRES-063] [PROG-058] Every item is Bind on Pickup (issue #33): its tooltip says so in white right
+    // under the name, before the stats, bound yet or not.
+    #[test]
+    fn every_item_tooltip_says_binds_when_picked_up() {
+        for bound_to in [None, Some(HeroId(2))] {
+            let lines = item_tooltip(&ItemView { bound_to, ..axe() }, &Two);
+            assert_eq!(lines[1].text, "Binds when picked up");
+            assert_eq!(lines[1].tone, TipTone::Body);
+        }
     }
 
     // [PRES-063] issue #9: the icon an item's tooltip shows is the view's, and none for a quarantined

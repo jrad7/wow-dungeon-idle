@@ -250,6 +250,7 @@ fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
         assert!(
             all.iter().any(|t| t.starts_with("Won by ")
                 || t.ends_with(" takes it")
+                || t.starts_with("Goes to ")
                 || t == "To the guild bank"),
             "an outcome line: {all:?}"
         );
@@ -405,7 +406,10 @@ fn results_words(app: &mut App) -> Vec<String> {
 }
 
 fn is_outcome(t: &str) -> bool {
-    t.starts_with("Won by ") || t.ends_with(" takes it") || t == "To the guild bank"
+    t.starts_with("Won by ")
+        || t.ends_with(" takes it")
+        || t.starts_with("Goes to ")
+        || t == "To the guild bank"
 }
 
 // [PRES-114] [PRES-020] Issue #15: with auto-pick on, the policy answers a boss's loot rolls and no
@@ -556,6 +560,7 @@ fn results_name_the_winner_and_sort_the_rolls() {
             ],
             winner: Some(2),
             to_bag: false,
+            assigned: None,
         },
         Rolled {
             item_instance: ItemInstanceId(2),
@@ -563,6 +568,7 @@ fn results_name_the_winner_and_sort_the_rolls() {
             rolls: vec![greed(0, Some(1), Some(77)), greed(4, None, Some(12))],
             winner: Some(0),
             to_bag: true,
+            assigned: None,
         },
         Rolled {
             item_instance: ItemInstanceId(3),
@@ -570,6 +576,7 @@ fn results_name_the_winner_and_sort_the_rolls() {
             rolls: Vec::new(),
             winner: None,
             to_bag: true,
+            assigned: None,
         },
     ];
     let items = results_model(&db, &party, &rolled);
@@ -609,6 +616,38 @@ fn results_name_the_winner_and_sort_the_rolls() {
     assert_eq!(ticker_value(0.6, 0.6, 90), Some(1));
     assert_eq!(ticker_value(5.0, 0.6, 90), Some(90));
     assert_eq!(ticker_value(5.0, 0.0, 1), Some(1));
+}
+
+// [PRES-114] [PROG-059] A boss item no one rolled on goes to the guild hero the quiet roll picked, and
+// the results say so by name (issue #33); not a celebration, since no one won it.
+#[test]
+fn an_unrolled_boss_item_says_who_it_goes_to() {
+    let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
+    let party: Vec<PartyMemberView> = [("Grom", Some(7)), ("Shawa", None)]
+        .iter()
+        .zip(0u8..)
+        .map(|((name, hero), slot)| PartyMemberView {
+            slot,
+            hero: hero.map(HeroId),
+            name: (*name).to_owned(),
+            race: "race:orc".to_owned(),
+            spec: "spec:warrior.protection".to_owned(),
+            level: 15,
+            rarity: Rarity::Common,
+            look: CharacterLook::default(),
+        })
+        .collect();
+    let rolled = vec![Rolled {
+        item_instance: ItemInstanceId(1),
+        item: "item:crystalline_cuffs".into(),
+        rolls: Vec::new(),
+        winner: None,
+        to_bag: true,
+        assigned: Some(HeroId(7)),
+    }];
+    let items = results_model(&db, &party, &rolled);
+    assert_eq!(items[0].outcome, "Goes to Grom");
+    assert!(!items[0].guild_win);
 }
 
 /// The app on a 1280x720 window nothing draws in, so it lays out and takes the cursor, with the base

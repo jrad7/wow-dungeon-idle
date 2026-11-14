@@ -235,20 +235,31 @@ fn read_hall(
                         }
                     }
                     HallButton::Dismiss(hero) => {
-                        let name = session
-                            .view()
-                            .roster
-                            .iter()
-                            .find(|h| h.id == *hero)
-                            .map_or_else(|| "this hero".to_owned(), |h| h.name.clone());
+                        let view = session.view();
+                        let shown = view.roster.iter().find(|h| h.id == *hero);
+                        let name = shown.map_or_else(|| "this hero".to_owned(), |h| h.name.clone());
+                        // D3 of issue #33: bound items cannot go anywhere, so they are destroyed.
+                        let items = shown.map_or(0, |h| h.equipment.len())
+                            + view
+                                .inventory
+                                .items
+                                .iter()
+                                .filter(|i| i.holder == Some(*hero))
+                                .count();
+                        let gone = match items {
+                            0 => "They leave the guild for good.".to_owned(),
+                            1 => "They leave the guild for good. Their 1 item is destroyed."
+                                .to_owned(),
+                            n => format!(
+                                "They leave the guild for good. Their {n} items are destroyed."
+                            ),
+                        };
                         let id = ask(
                             &mut commands,
                             &fonts,
                             ModalSpec {
                                 title: format!("Dismiss {name}?"),
-                                body: "They leave the guild for good. What they wear goes to the \
-                                       guild bank."
-                                    .to_owned(),
+                                body: gone,
                                 confirm: "Dismiss".to_owned(),
                                 cancel: Some("Keep".to_owned()),
                             },
