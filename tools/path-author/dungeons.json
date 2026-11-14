@@ -46,6 +46,22 @@
         [[-128.25, 2162.91, 94.80], [-125.75, 2162.41, 101.60]]
       ],
       "notes": "Two links, found with a one-off reachability probe (issue #31 I31.9): without them the walk stops at Springvale's level (highest reachable floor z 104). The first crosses a 2.7-yard gap on one level between Springvale's courtyard and the rampart walk, a doorway the 0.6-yard erosion closes; the second climbs the 6.8 yards in the tower's stair that no walker rule reads, below Fenrus. Odo's own perch (z 100.1) is reachable once the first is in."
+    },
+    {
+      "dungeon": "blackfathom_deeps",
+      "entrance": [-150.23, 106.59, -39.78],
+      "entrance_source": "vmangos areatrigger_teleport 257, Blackfathom Deeps - Entrance",
+      "entrance_trigger": 257,
+      "aliases": ["bfd"],
+      "ends": {},
+      "bosses": {
+        "serrakis_approach": [-766.70, -171.60, -25.80]
+      },
+      "links": [
+        [[-367.21, 283.89, -56.90], [-355.21, 295.39, -56.90]],
+        [[-818.21, -102.61, -25.80], [-818.21, -104.61, -25.80]]
+      ],
+      "notes": "Found with a one-off reachability probe (issue #32 I32.4). Two links: the first swims the 16.6-yard channel between the naga ruins' water and Lady Sarevess's side, wet nodes on one level that the 0.6-yard erosion closes; the second crosses a 2-yard doorway on one level into the Moonshrine, which holds Twilight Lord Kelris and the way to Aku'mai. Old Serra'kis spawns on the floor of his pool (z -50.6) under water, which the walker never stands on, and no surface above him is open, so his segment ends at the nearest reachable dry floor, the ledge above the pool 20 yards west (z -25.8)."
     }
   ]
 }

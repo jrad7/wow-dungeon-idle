@@ -25,8 +25,8 @@
         "lair"
       ],
       "encounter_pacing": {
-        "min_steps_between_fights": 110,
-        "max_steps_between_fights": 240
+        "min_steps_between_fights": 190,
+        "max_steps_between_fights": 380
       },
       "pack_table": [
         {
@@ -184,18 +184,18 @@
         {
           "id": "entry_tunnel",
           "zone": "entry",
-          "length_ticks": 150,
+          "length_ticks": 166,
           "encounters": false
         },
         {
           "id": "murloc_grotto",
           "zone": "grotto",
-          "length_ticks": 240
+          "length_ticks": 264
         },
         {
           "id": "ghamoo_ra_pool",
           "zone": "grotto",
-          "length_ticks": 90,
+          "length_ticks": 102,
           "encounters": false,
           "node": {
             "boss": "pack:bfd.ghamoo_ra"
@@ -204,7 +204,7 @@
         {
           "id": "naga_ruins",
           "zone": "ruins",
-          "length_ticks": 240,
+          "length_ticks": 229,
           "node": {
             "event": null
           }
@@ -212,7 +212,7 @@
         {
           "id": "sarevess_approach",
           "zone": "ruins",
-          "length_ticks": 90,
+          "length_ticks": 85,
           "encounters": false,
           "node": {
             "boss": "pack:bfd.sarevess"
@@ -221,7 +221,12 @@
         {
           "id": "flooded_hall",
           "zone": "ruins",
-          "length_ticks": 220
+          "length_ticks": 726
+        },
+        {
+          "id": "gelihast_passage",
+          "zone": "grotto",
+          "length_ticks": 203
         },
         {
           "id": "gelihast_approach",
@@ -235,12 +240,12 @@
         {
           "id": "satyr_passage",
           "zone": "ruins",
-          "length_ticks": 240
+          "length_ticks": 165
         },
         {
           "id": "lorgus_jett_approach",
           "zone": "moonshrine",
-          "length_ticks": 90,
+          "length_ticks": 63,
           "encounters": false,
           "node": {
             "boss": "pack:bfd.lorgus_jett"
@@ -249,7 +254,12 @@
         {
           "id": "twilight_camp",
           "zone": "moonshrine",
-          "length_ticks": 260
+          "length_ticks": 550
+        },
+        {
+          "id": "kelris_passage",
+          "zone": "moonshrine",
+          "length_ticks": 94
         },
         {
           "id": "kelris_approach",
@@ -263,12 +273,12 @@
         {
           "id": "moonshrine_pool",
           "zone": "moonshrine",
-          "length_ticks": 200
+          "length_ticks": 50
         },
         {
           "id": "serrakis_approach",
           "zone": "moonshrine",
-          "length_ticks": 90,
+          "length_ticks": 22,
           "encounters": false,
           "node": {
             "boss": "pack:bfd.serrakis"
@@ -277,12 +287,12 @@
         {
           "id": "snapjaw_tunnels",
           "zone": "lair",
-          "length_ticks": 260
+          "length_ticks": 270
         },
         {
           "id": "akumai_lair",
           "zone": "lair",
-          "length_ticks": 120,
+          "length_ticks": 127,
           "encounters": false,
           "node": {
             "boss": "pack:bfd.akumai"
@@ -291,7 +301,7 @@
         {
           "id": "exit",
           "zone": "lair",
-          "length_ticks": 10,
+          "length_ticks": 15,
           "encounters": false,
           "node": "exit"
         }
@@ -300,7 +310,7 @@
       "clear_xp": 1200,
       "clear_guild_xp": 300,
       "wipe_guild_xp": 70,
-      "clear_at_node": 14,
+      "clear_at_node": 16,
       "recommended_item_level": 30,
       "unlock_requires": [
         "dungeon:shadowfang_keep"

@@ -43,7 +43,7 @@ const GOLDENS: &[(&str, &str)] = &[
     ("sfk_seed4", include_str!("golden/sfk_seed4.json")),
     ("sfk_seed50", include_str!("golden/sfk_seed50.json")),
     // RFC, WC, DM and SFK clears, then Blackfathom Deeps (spec 14 `[DGN-005]`).
-    ("bfd_seed56", include_str!("golden/bfd_seed56.json")),
+    ("bfd_seed66", include_str!("golden/bfd_seed66.json")),
     ("bfd_seed11", include_str!("golden/bfd_seed11.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
@@ -74,7 +74,7 @@ const GOLDENS: &[(&str, &str)] = &[
 /// each promise: RFC's wipe `rfc_seed3`, WC's clear `wc_seed2` and wipe
 /// `wc_seed1`, DM's clear `dm_seed4` and wipe `dm_seed2`; SFK's clear
 /// `sfk_seed4` and wipe `sfk_seed50` (issue #31 I31.9); BFD's clear
-/// `bfd_seed56` and wipe `bfd_seed11` (issue #32 I32.4; lost offline runs,
+/// `bfd_seed66` and wipe `bfd_seed11` (issue #32 I32.4; lost offline runs,
 /// rejected commands: `every_golden_exercises_its_promise`).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
@@ -86,7 +86,7 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("dm_seed2", "wiped", Some(DM)),
     ("sfk_seed4", "cleared", Some(SFK)),
     ("sfk_seed50", "wiped", Some(SFK)),
-    ("bfd_seed56", "cleared", Some(BFD)),
+    ("bfd_seed66", "cleared", Some(BFD)),
     ("bfd_seed11", "wiped", Some(BFD)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),

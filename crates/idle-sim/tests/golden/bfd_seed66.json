@@ -1,7 +1,7 @@
 {
-  "name": "bfd_seed56",
-  "content_hash": "blake3:fe2112c7f5635fb9194ce77c0a16cd4fe3edf2100f3c08d641a9453ee6bbb9c0",
-  "seed": 56,
+  "name": "bfd_seed66",
+  "content_hash": "blake3:0df2cca32b4ea99d900be63fb3a8a656520a8bb175e53bd8b26eda67d9a9d2c8",
+  "seed": 66,
   "commands": [
     [
       0,
@@ -43,11 +43,11 @@
       }
     ],
     [
-      4964,
+      8610,
       "AcknowledgeSummary"
     ],
     [
-      4964,
+      8610,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      18198,
+      22764,
       "AcknowledgeSummary"
     ],
     [
-      18198,
+      22764,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      24237,
+      29622,
       "AcknowledgeSummary"
     ],
     [
-      24237,
+      29622,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      31314,
+      36477,
       "AcknowledgeSummary"
     ],
     [
-      31314,
+      36477,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,10 +107,10 @@
       }
     ]
   ],
-  "ticks": 39572,
+  "ticks": 45881,
   "expect": {
-    "event_hash": "blake3:e96d20742ac435e6be426b993b1b4c7f3c3d189fcce087bf02b1d8c9e0b78e3d",
-    "state_hash": "blake3:9265f8b1f9c496601917ce45df0bac277449da816b117db0a8c2a26167475c0a",
+    "event_hash": "blake3:bc16ed8b795d12e331f65efd0a7c696a85c1eb2454bd7c7466cc608678c04179",
+    "state_hash": "blake3:ed72900f8df70c83f385209791555a0866388d7d3304cb8fb32bb21aedd29805",
     "outcome": "cleared"
   }
 }
