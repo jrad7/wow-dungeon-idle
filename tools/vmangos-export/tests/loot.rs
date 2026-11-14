@@ -15,9 +15,21 @@ use vmangos_export::inputs::Inputs;
 use vmangos_export::loot::{
     CHANCE_RAISED, CONDITION, GROUP_MADE_EXPLICIT, QUEST_ROW, REFERENCE_DROPPED, TABLE_PRUNED,
 };
-use vmangos_export::output::{Dungeon, GeneratedDir, Section, relative_path};
+use vmangos_export::output::{DungeonSlug, GeneratedDir, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
+
+fn slug(text: &str) -> DungeonSlug {
+    DungeonSlug::new(text).unwrap()
+}
+
+fn rfc() -> DungeonSlug {
+    slug("ragefire_chasm")
+}
+
+fn dm() -> DungeonSlug {
+    slug("deadmines")
+}
 
 const CONVERSION: CreatureConversion = CreatureConversion {
     dps_to_ap: 300,
@@ -43,8 +55,8 @@ fn export_of(sql: &str) -> anyhow::Result<Export> {
     build_plan(&Dump::parse(sql, TABLES)?, &inputs())
 }
 
-fn tables(export: &Export, dungeon: Dungeon) -> Vec<LootTableDef> {
-    let path = relative_path(Section::Loot, dungeon);
+fn tables(export: &Export, dungeon: DungeonSlug) -> Vec<LootTableDef> {
+    let path = relative_path(Section::Loot, &dungeon);
     let rendered = export.plan.render();
     let Some(text) = rendered.get(&path) else {
         return Vec::new();
@@ -53,15 +65,15 @@ fn tables(export: &Export, dungeon: Dungeon) -> Vec<LootTableDef> {
     file.items
 }
 
-fn table(export: &Export, dungeon: Dungeon, id: &str) -> LootTableDef {
-    tables(export, dungeon)
+fn table(export: &Export, dungeon: DungeonSlug, id: &str) -> LootTableDef {
+    tables(export, dungeon.clone())
         .into_iter()
         .find(|def| def.id.as_str() == id)
-        .unwrap_or_else(|| panic!("{id} is not in {}", dungeon.slug()))
+        .unwrap_or_else(|| panic!("{id} is not in {}", dungeon))
 }
 
-fn creature(export: &Export, dungeon: Dungeon, id: &str) -> CreatureDef {
-    let path = relative_path(Section::Creatures, dungeon);
+fn creature(export: &Export, dungeon: DungeonSlug, id: &str) -> CreatureDef {
+    let path = relative_path(Section::Creatures, &dungeon);
     let rendered = export.plan.render();
     let file: ContentFile<CreatureDef> = serde_json::from_str(&rendered[&path]).unwrap();
     file.items
@@ -93,11 +105,7 @@ fn group(def: &LootTableDef, group: u8) -> Vec<(&str, u32)> {
 }
 
 fn fixture_table() -> LootTableDef {
-    table(
-        &export_of(&sql()).unwrap(),
-        Dungeon::Deadmines,
-        "loot:ref.40300",
-    )
+    table(&export_of(&sql()).unwrap(), dm(), "loot:ref.40300")
 }
 
 // [PROG-030] [PROG-050] a whole equal-chance group stays equal-chance: its roll is the source's.
@@ -143,7 +151,7 @@ fn an_explicit_group_keeps_its_survivors_chances() {
 #[test]
 fn a_quest_row_in_a_group_counts_as_a_lost_row() {
     let export = export_of(&sql()).unwrap();
-    let def = table(&export, Dungeon::Deadmines, "loot:ref.40300");
+    let def = table(&export, dm(), "loot:ref.40300");
     assert_eq!(
         group(&def, 5),
         [
@@ -183,7 +191,7 @@ fn a_group_of_skipped_items_goes() {
 #[test]
 fn a_chance_that_rounds_to_zero_becomes_one_bp() {
     let export = export_of(&sql()).unwrap();
-    let def = table(&export, Dungeon::RagefireChasm, "loot:oggleflint");
+    let def = table(&export, rfc(), "loot:oggleflint");
     assert_eq!(
         group(&def, 0),
         [("item:cursed_felblade", 5), ("item:fixture_charm", 1)],
@@ -202,7 +210,7 @@ fn a_reference_chance_that_rounds_to_zero_is_reported() {
         "(642,40300,0.0025,0,-40300,2,0,0,10)",
     );
     let export = export_of(&tiny).unwrap();
-    let def = table(&export, Dungeon::Deadmines, "loot:sneeds_shredder");
+    let def = table(&export, dm(), "loot:sneeds_shredder");
     assert!(
         def.entries
             .iter()
@@ -245,11 +253,7 @@ fn explicit_rows_that_fill_the_roll_are_fine_with_no_equal_survivor() {
         "(40300,40054,0,6,1,1,0,0,10)",
         "(40300,40054,0,6,1,1,0,0,10),(40300,40105,100,6,1,1,0,0,10)",
     );
-    let def = table(
-        &export_of(&no_survivor).unwrap(),
-        Dungeon::Deadmines,
-        "loot:ref.40300",
-    );
+    let def = table(&export_of(&no_survivor).unwrap(), dm(), "loot:ref.40300");
     assert_eq!(group(&def, 6).len(), 1);
     assert_eq!(group(&def, 6)[0].1, 10000);
 }
@@ -268,12 +272,13 @@ fn a_dropped_reference_does_not_place_an_item() {
             "(642,40100,5,0,1,1,3,0,10),(642,40304,10,0,-40304,1,0,0,10)",
         );
     let export = export_of(&both).unwrap();
-    table(&export, Dungeon::Deadmines, "loot:ref.40304");
+    table(&export, dm(), "loot:ref.40304");
     let rendered = export.plan.render();
-    let names_it =
-        |dungeon| rendered[&relative_path(Section::Items, dungeon)].contains("fixture_orphan_band");
-    assert!(names_it(Dungeon::Deadmines));
-    assert!(!names_it(Dungeon::RagefireChasm));
+    let names_it = |dungeon| {
+        rendered[&relative_path(Section::Items, &dungeon)].contains("fixture_orphan_band")
+    };
+    assert!(names_it(dm()));
+    assert!(!names_it(rfc()));
 }
 
 // [PROG-050] ADR-0019: a reference is processed `maxcount` times, and a grouped one is not in
@@ -281,7 +286,7 @@ fn a_dropped_reference_does_not_place_an_item() {
 #[test]
 fn references_carry_their_count_and_group() {
     let export = export_of(&sql()).unwrap();
-    let def = table(&export, Dungeon::Deadmines, "loot:sneeds_shredder");
+    let def = table(&export, dm(), "loot:sneeds_shredder");
     let whole = def
         .entries
         .iter()
@@ -299,7 +304,7 @@ fn references_carry_their_count_and_group() {
 #[test]
 fn an_items_count_passes_through() {
     let export = export_of(&sql()).unwrap();
-    let def = table(&export, Dungeon::Deadmines, "loot:sneeds_shredder");
+    let def = table(&export, dm(), "loot:sneeds_shredder");
     let entry = def
         .entries
         .iter()
@@ -316,7 +321,7 @@ fn a_condition_is_reported_and_the_row_kept() {
         export.report.lines(CONDITION),
         ["creature 642: item 40100: 3"]
     );
-    let def = table(&export, Dungeon::Deadmines, "loot:sneeds_shredder");
+    let def = table(&export, dm(), "loot:sneeds_shredder");
     assert!(
         def.entries
             .iter()
@@ -329,7 +334,7 @@ fn a_condition_is_reported_and_the_row_kept() {
 #[test]
 fn references_with_nothing_to_process_go_and_empty_tables_with_them() {
     let export = export_of(&sql()).unwrap();
-    let ids: Vec<String> = tables(&export, Dungeon::Deadmines)
+    let ids: Vec<String> = tables(&export, dm())
         .iter()
         .map(|def| def.id.to_string())
         .collect();
@@ -368,17 +373,11 @@ fn an_item_only_a_dropped_reference_reached_is_not_exported() {
 fn coin_comes_from_the_template() {
     let export = export_of(&sql()).unwrap();
     assert_eq!(
-        table(&export, Dungeon::RagefireChasm, "loot:oggleflint").coin_copper,
+        table(&export, rfc(), "loot:oggleflint").coin_copper,
         Some([120, 480]),
     );
-    assert_eq!(
-        table(&export, Dungeon::RagefireChasm, "loot:jergosh").coin_copper,
-        None,
-    );
-    assert_eq!(
-        table(&export, Dungeon::RagefireChasm, "loot:ref.40000").coin_copper,
-        None,
-    );
+    assert_eq!(table(&export, rfc(), "loot:jergosh").coin_copper, None,);
+    assert_eq!(table(&export, rfc(), "loot:ref.40000").coin_copper, None,);
 }
 
 // [PROG-050] a creature's `loot` names the table only when there is one: coin alone is enough.
@@ -388,10 +387,10 @@ fn a_creature_with_only_coin_keeps_its_table_and_one_with_nothing_has_none() {
         .replace("(11517,14145,0.05,0,1,1,0,0,10),", "")
         .replace("(11517,40012,0.0007,0,1,1,0,0,10),", "");
     let export = export_of(&no_rows).unwrap();
-    let def = table(&export, Dungeon::RagefireChasm, "loot:oggleflint");
+    let def = table(&export, rfc(), "loot:oggleflint");
     assert!(def.entries.is_empty());
     assert_eq!(def.coin_copper, Some([120, 480]));
-    let oggleflint = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint");
+    let oggleflint = creature(&export, rfc(), "creature:oggleflint");
     assert_eq!(oggleflint.loot.unwrap().as_str(), "loot:oggleflint");
 
     let no_coin = no_rows.replace(",2000,11517,120,480,", ",2000,11517,0,0,");
@@ -400,10 +399,10 @@ fn a_creature_with_only_coin_keeps_its_table_and_one_with_nothing_has_none() {
         export.report.lines(TABLE_PRUNED).first(),
         Some(&"creature 11517"),
     );
-    let oggleflint = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint");
+    let oggleflint = creature(&export, rfc(), "creature:oggleflint");
     assert_eq!(oggleflint.loot, None);
     assert!(
-        !tables(&export, Dungeon::RagefireChasm)
+        !tables(&export, rfc())
             .iter()
             .any(|def| def.id.as_str() == "loot:oggleflint"),
     );
@@ -418,9 +417,9 @@ fn a_reference_table_is_written_once_in_the_first_dungeon() {
         "(642,40100,5,0,1,1,3,0,10),(642,40000,5,0,-40000,1,0,0,10)",
     );
     let export = export_of(&shared).unwrap();
-    table(&export, Dungeon::RagefireChasm, "loot:ref.40000");
+    table(&export, rfc(), "loot:ref.40000");
     assert!(
-        !tables(&export, Dungeon::Deadmines)
+        !tables(&export, dm())
             .iter()
             .any(|def| def.id.as_str() == "loot:ref.40000"),
     );

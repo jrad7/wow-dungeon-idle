@@ -12,7 +12,7 @@ use idle_content::tuning::CreatureConversion;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
-use crate::output::Dungeon;
+use crate::output::DungeonSlug;
 
 /// One exported creature: what vmangos cannot supply. The list decides what is
 /// exported, so a summoned creature with no spawn row is still exported.
@@ -25,7 +25,7 @@ pub struct CreatureKit {
     /// two creatures with one name.
     #[serde(default)]
     pub id: Option<CreatureId>,
-    pub dungeon: Dungeon,
+    pub dungeon: DungeonSlug,
     pub classification: Classification,
     #[serde(default)]
     pub abilities: Vec<AbilityId>,
@@ -195,50 +195,104 @@ impl DungeonScale {
     }
 }
 
-/// `dungeon_scales.json` (ADR-0048 D4, [CONTENT-031]): a [`DungeonScale`] per dungeon slug.
-/// A dungeon with no row is unscaled. A scale of 0 is an error: it would export a
-/// creature with no health, or no damage or armor, which no tuning means.
-#[derive(Clone, Debug, Default, Deserialize)]
+/// One row of `dungeons.json` (spec 09 §6, ADR-0045): a dungeon the export covers, its
+/// vmangos `map` id, and its creature scale (ADR-0048 D4). A scale field left out is
+/// 10000.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct DungeonScales {
-    pub by_dungeon: BTreeMap<Dungeon, DungeonScale>,
+pub struct DungeonDef {
+    pub slug: DungeonSlug,
+    pub map_id: i64,
+    #[serde(default = "unscaled")]
+    pub health_scale_bp: u32,
+    #[serde(default = "unscaled")]
+    pub damage_scale_bp: u32,
+    #[serde(default = "unscaled")]
+    pub armor_scale_bp: u32,
 }
 
-impl DungeonScales {
-    fn checked(self) -> Result<Self> {
-        for (dungeon, scale) in &self.by_dungeon {
+impl DungeonDef {
+    pub fn scale(&self) -> DungeonScale {
+        DungeonScale {
+            health_scale_bp: self.health_scale_bp,
+            damage_scale_bp: self.damage_scale_bp,
+            armor_scale_bp: self.armor_scale_bp,
+        }
+    }
+}
+
+/// `dungeons.json` ([CONTENT-031]): the dungeons the export covers, in the order it
+/// places shared loot (the first dungeon to reach a table keeps it). Adding a dungeon is
+/// one row here. A repeated slug or map id, a map id below 1, or a scale of 0 is an
+/// error: a 0 would export a creature with no health, or no damage or armor.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dungeons {
+    pub dungeons: Vec<DungeonDef>,
+}
+
+impl Dungeons {
+    pub fn checked(self) -> Result<Self> {
+        ensure!(!self.dungeons.is_empty(), "no dungeons");
+        let mut slugs = BTreeSet::new();
+        let mut maps = BTreeSet::new();
+        for dungeon in &self.dungeons {
+            let slug = &dungeon.slug;
+            ensure!(slugs.insert(slug), "dungeon {slug} is listed twice");
+            ensure!(dungeon.map_id > 0, "{slug}: map_id {}", dungeon.map_id);
+            ensure!(
+                maps.insert(dungeon.map_id),
+                "{slug}: map_id {} is another dungeon's",
+                dungeon.map_id
+            );
+            let scale = dungeon.scale();
             for (name, value) in [
                 ("health_scale_bp", scale.health_scale_bp),
                 ("damage_scale_bp", scale.damage_scale_bp),
                 ("armor_scale_bp", scale.armor_scale_bp),
             ] {
-                ensure!(value > 0, "{}: {name} is 0", dungeon.slug());
+                ensure!(value > 0, "{slug}: {name} is 0");
             }
         }
         Ok(self)
     }
 
+    /// The dungeons in file order.
+    pub fn iter(&self) -> impl Iterator<Item = &DungeonDef> {
+        self.dungeons.iter()
+    }
+
+    pub fn get(&self, slug: &DungeonSlug) -> Option<&DungeonDef> {
+        self.dungeons.iter().find(|dungeon| dungeon.slug == *slug)
+    }
+
+    /// `slug` if a row names it, else the "unknown dungeon" error.
+    pub fn known(&self, slug: &str) -> Result<DungeonSlug> {
+        self.dungeons
+            .iter()
+            .find(|dungeon| dungeon.slug.as_str() == slug)
+            .map(|dungeon| dungeon.slug.clone())
+            .ok_or_else(|| anyhow!("unknown dungeon {slug:?}"))
+    }
+
     /// The scale of one dungeon, [`DungeonScale::NONE`] if it has no row.
-    pub fn of(&self, dungeon: Dungeon) -> DungeonScale {
-        self.by_dungeon
-            .get(&dungeon)
-            .copied()
-            .unwrap_or(DungeonScale::NONE)
+    pub fn scale(&self, slug: &DungeonSlug) -> DungeonScale {
+        self.get(slug).map_or(DungeonScale::NONE, DungeonDef::scale)
     }
 }
 
 /// One line of `extra_items.txt` ([CONTENT-033]): an item to export though no loot table
 /// may reach it. It names a dungeon because no table places it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ExtraItem {
     /// The vmangos `item_template` entry.
     pub entry: i64,
-    pub dungeon: Dungeon,
+    pub dungeon: DungeonSlug,
 }
 
 /// `extra_items.txt`: `<entry> <dungeon>` per line, with `#` starting a comment. A
 /// repeated entry is an error, even with the same dungeon: one line would be a mistake.
-fn parse_extra_items(text: &str) -> Result<Vec<ExtraItem>> {
+fn parse_extra_items(text: &str, dungeons: &Dungeons) -> Result<Vec<ExtraItem>> {
     let mut items = Vec::new();
     let mut seen = BTreeSet::new();
     for (index, line) in text.lines().enumerate() {
@@ -254,10 +308,9 @@ fn parse_extra_items(text: &str) -> Result<Vec<ExtraItem>> {
             .parse()
             .with_context(|| format!("line {number}: entry {entry:?}"))?;
         ensure!(entry > 0, "line {number}: entry {entry}");
-        let dungeon = Dungeon::ALL
-            .into_iter()
-            .find(|known| known.slug() == dungeon)
-            .ok_or_else(|| anyhow!("line {number}: unknown dungeon {dungeon:?}"))?;
+        let dungeon = dungeons
+            .known(dungeon)
+            .with_context(|| format!("line {number}"))?;
         ensure!(seen.insert(entry), "line {number}: entry {entry} repeats");
         items.push(ExtraItem { entry, dungeon });
     }
@@ -273,15 +326,19 @@ pub struct Inputs {
     pub extra_items: Vec<ExtraItem>,
     pub item_tags: ItemTags,
     pub ability_spells: AbilitySpells,
-    pub dungeon_scales: DungeonScales,
+    pub dungeons: Dungeons,
     pub conversion: CreatureConversion,
 }
 
 impl Inputs {
-    /// Reads `creature_kits.json`, `basic_attacks.json`, `equip_spell_stats.json`,
-    /// `extra_items.txt`, `item_tags.json`, `ability_spells.json` and `dungeon_scales.json`
-    /// from `dir`.
+    /// Reads `dungeons.json`, `creature_kits.json`, `basic_attacks.json`,
+    /// `equip_spell_stats.json`, `extra_items.txt`, `item_tags.json` and
+    /// `ability_spells.json` from `dir`.
     pub fn read(dir: &Path, conversion: CreatureConversion) -> Result<Self> {
+        let dungeons_path = dir.join("dungeons.json");
+        let dungeons = read_json::<Dungeons>(&dungeons_path)?
+            .checked()
+            .with_context(|| format!("in {}", dungeons_path.display()))?;
         let kits_path = dir.join("creature_kits.json");
         let kits = read_json::<KitsFile>(&kits_path)?;
         let equip_path = dir.join("equip_spell_stats.json");
@@ -293,15 +350,13 @@ impl Inputs {
         let item_tags: ItemTags = read_json(&tags_path)?;
         let spells_path = dir.join("ability_spells.json");
         let ability_spells: AbilitySpells = read_json(&spells_path)?;
-        let scales_path = dir.join("dungeon_scales.json");
-        let dungeon_scales: DungeonScales = read_json(&scales_path)?;
-        Ok(Self {
+        let inputs = Self {
             kits: kits.creatures,
             basic_attacks: read_json(&dir.join("basic_attacks.json"))?,
             equip_spells: equip_spells
                 .checked()
                 .with_context(|| format!("in {}", equip_path.display()))?,
-            extra_items: parse_extra_items(&extra_text)
+            extra_items: parse_extra_items(&extra_text, &dungeons)
                 .with_context(|| format!("in {}", extra_path.display()))?,
             item_tags: item_tags
                 .checked()
@@ -309,11 +364,24 @@ impl Inputs {
             ability_spells: ability_spells
                 .checked()
                 .with_context(|| format!("in {}", spells_path.display()))?,
-            dungeon_scales: dungeon_scales
-                .checked()
-                .with_context(|| format!("in {}", scales_path.display()))?,
+            dungeons,
             conversion,
-        })
+        };
+        inputs
+            .check_kit_dungeons()
+            .with_context(|| format!("in {}", kits_path.display()))?;
+        Ok(inputs)
+    }
+
+    /// Every kit names a dungeon `dungeons.json` lists. [`crate::build_plan`] checks it
+    /// again, for inputs a test built by hand.
+    pub fn check_kit_dungeons(&self) -> Result<()> {
+        for kit in &self.kits {
+            self.dungeons
+                .known(kit.dungeon.as_str())
+                .with_context(|| format!("entry {}", kit.entry))?;
+        }
+        Ok(())
     }
 }
 
@@ -337,7 +405,7 @@ mod tests {
         let good = r#"{ "creatures": [ { "entry": 1, "dungeon": "deadmines",
             "classification": "elite", "gambits": "gambit:x" } ] }"#;
         let file = kit(good).unwrap();
-        assert_eq!(file.creatures[0].dungeon, Dungeon::Deadmines);
+        assert_eq!(file.creatures[0].dungeon.as_str(), "deadmines");
         assert!(file.creatures[0].id.is_none());
         assert!(file.creatures[0].abilities.is_empty());
 
@@ -345,8 +413,8 @@ mod tests {
         assert!(kit(&extra).is_err(), "stats come from the export");
         let no_dungeon = good.replace("\"dungeon\": \"deadmines\",", "");
         assert!(kit(&no_dungeon).is_err());
-        let bad_dungeon = good.replace("deadmines", "stockades");
-        assert!(kit(&bad_dungeon).is_err());
+        let bad_dungeon = good.replace("deadmines", "Dead Mines");
+        assert!(kit(&bad_dungeon).is_err(), "not a slug");
         let bad_id = good.replace("gambit:x", "ability:x");
         assert!(kit(&bad_id).is_err(), "an id of the wrong kind");
     }
@@ -356,19 +424,19 @@ mod tests {
     fn extra_items_read_an_entry_and_a_dungeon_per_line() {
         let text = "# header\n\n7 deadmines\n  12\twailing_caverns  # a reason\n";
         assert_eq!(
-            parse_extra_items(text).unwrap(),
+            parse_extra_items(text, &three()).unwrap(),
             [
                 ExtraItem {
                     entry: 7,
-                    dungeon: Dungeon::Deadmines
+                    dungeon: slug("deadmines")
                 },
                 ExtraItem {
                     entry: 12,
-                    dungeon: Dungeon::WailingCaverns
+                    dungeon: slug("wailing_caverns")
                 },
             ]
         );
-        assert_eq!(parse_extra_items("# nothing\n").unwrap(), []);
+        assert_eq!(parse_extra_items("# nothing\n", &three()).unwrap(), []);
     }
 
     // [CONTENT-033] a malformed line stops the export and names its line.
@@ -387,7 +455,7 @@ mod tests {
                 "line 2: entry 7 repeats",
             ),
         ] {
-            let error = parse_extra_items(text).unwrap_err();
+            let error = parse_extra_items(text, &three()).unwrap_err();
             assert!(format!("{error:#}").contains(expected), "{text}: {error:#}");
         }
     }
@@ -435,38 +503,80 @@ mod tests {
         assert!(equip(&good.replace("9395", "mantle")).is_err(), "not an id");
     }
 
-    fn scales(text: &str) -> anyhow::Result<DungeonScales> {
-        serde_json::from_str::<DungeonScales>(text)?.checked()
+    fn slug(text: &str) -> DungeonSlug {
+        DungeonSlug::new(text).unwrap()
     }
 
-    // [CONTENT-031] [CONTENT-032] ADR-0048 D4: a field left out is 10000, a dungeon left out
-    // is unscaled, and a 0, an unknown field or an unknown dungeon is an error.
+    fn dungeons(text: &str) -> anyhow::Result<Dungeons> {
+        serde_json::from_str::<Dungeons>(text)?.checked()
+    }
+
+    fn three() -> Dungeons {
+        dungeons(
+            r#"{ "dungeons": [ { "slug": "ragefire_chasm", "map_id": 389 },
+                { "slug": "wailing_caverns", "map_id": 43 },
+                { "slug": "deadmines", "map_id": 36 } ] }"#,
+        )
+        .unwrap()
+    }
+
+    // [CONTENT-031] [CONTENT-032] ADR-0048 D4: a scale field left out is 10000, rows keep
+    // their order, and a 0, an unknown field or a bad slug is an error.
     #[test]
     fn a_dungeon_scale_defaults_to_10000_and_refuses_nonsense() {
-        let good = r#"{ "by_dungeon": { "deadmines": { "health_scale_bp": 15000 } } }"#;
-        let file = scales(good).unwrap();
+        let good = r#"{ "dungeons": [ { "slug": "deadmines", "map_id": 36, "health_scale_bp": 15000 },
+            { "slug": "ragefire_chasm", "map_id": 389 } ] }"#;
+        let file = dungeons(good).unwrap();
+        let order: Vec<&str> = file.iter().map(|d| d.slug.as_str()).collect();
+        assert_eq!(order, ["deadmines", "ragefire_chasm"]);
         assert_eq!(
-            file.of(Dungeon::Deadmines),
+            file.scale(&slug("deadmines")),
             DungeonScale {
                 health_scale_bp: 15000,
                 ..DungeonScale::NONE
             }
         );
-        assert!(file.of(Dungeon::RagefireChasm).is_none());
+        assert!(file.scale(&slug("ragefire_chasm")).is_none());
+        assert_eq!(file.get(&slug("ragefire_chasm")).unwrap().map_id, 389);
         assert_eq!(
-            file.of(Dungeon::Deadmines).describe(),
+            file.scale(&slug("deadmines")).describe(),
             "health 15000 bp, damage 10000 bp, armor 10000 bp"
         );
 
-        let error = scales(&good.replace("15000", "0")).unwrap_err();
+        let error = dungeons(&good.replace("15000", "0")).unwrap_err();
         assert!(
             error
                 .to_string()
                 .contains("deadmines: health_scale_bp is 0"),
             "{error}"
         );
-        assert!(scales(&good.replace("health_scale_bp", "speed_bp")).is_err());
-        assert!(scales(&good.replace("deadmines", "stockades")).is_err());
-        assert!(scales(&good.replace("15000", "-1")).is_err());
+        assert!(dungeons(&good.replace("health_scale_bp", "speed_bp")).is_err());
+        assert!(dungeons(&good.replace("deadmines", "Dead-Mines")).is_err());
+        assert!(dungeons(&good.replace("15000", "-1")).is_err());
+        assert!(dungeons(&good.replace("\"map_id\": 36, ", "")).is_err());
+        assert!(dungeons(r#"{ "dungeons": [] }"#).is_err());
+    }
+
+    // [CONTENT-031] ADR-0045: two rows for one dungeon, or for one map, are an error.
+    #[test]
+    fn dungeons_file_rejects_duplicate_slug_and_map() {
+        let twice = r#"{ "dungeons": [ { "slug": "deadmines", "map_id": 36 },
+            { "slug": "deadmines", "map_id": 33 } ] }"#;
+        let error = dungeons(twice).unwrap_err();
+        assert!(
+            error.to_string().contains("deadmines is listed twice"),
+            "{error}"
+        );
+
+        let one_map = r#"{ "dungeons": [ { "slug": "deadmines", "map_id": 36 },
+            { "slug": "shadowfang_keep", "map_id": 36 } ] }"#;
+        let error = dungeons(one_map).unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("shadowfang_keep: map_id 36 is another dungeon's"),
+            "{error}"
+        );
+        assert!(dungeons(&twice.replace("36", "0")).is_err(), "map_id 0");
     }
 }

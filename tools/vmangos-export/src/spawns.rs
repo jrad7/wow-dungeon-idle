@@ -6,25 +6,26 @@
 use anyhow::{Context, Result, ensure};
 
 use crate::dump::{Dump, Row};
+use crate::inputs::Dungeons;
 use crate::json::Json;
-use crate::output::{Dungeon, Plan, Section};
+use crate::output::{Plan, Section};
 
 /// The columns naming a spawn's creature, in the order the file lists them. The
 /// server picks one of the non-zero ones at random, so a repeated id is a higher
 /// chance and stays; 0 means no creature in that column.
 pub const CREATURE_COLUMNS: [&str; 5] = ["id", "id2", "id3", "id4", "id5"];
 
-/// Adds every spawn on a dungeon's map. A dungeon with none is an error: the maps
-/// are fixed, so that would be a changed dump, not an empty dungeon.
-pub fn add_to_plan(dump: &Dump, plan: &mut Plan) -> Result<()> {
+/// Adds every spawn on each listed dungeon's map. A dungeon with none is an error: a
+/// listed dungeon with nothing to export is a wrong `map_id` or a changed dump.
+pub fn add_to_plan(dump: &Dump, dungeons: &Dungeons, plan: &mut Plan) -> Result<()> {
     let rows = dump.table("creature")?;
-    for dungeon in Dungeon::ALL {
+    for dungeon in dungeons.iter() {
         let mut spawned = false;
         for row in rows.rows() {
-            if row.int("map")? == dungeon.map_id() {
+            if row.int("map")? == dungeon.map_id {
                 let guid = row.int("guid")?;
                 let item = spawn_item(guid, row).with_context(|| format!("spawn guid {guid}"))?;
-                plan.add(Section::Spawns, dungeon, item)?;
+                plan.add(Section::Spawns, &dungeon.slug, item)?;
                 spawned = true;
             }
         }
@@ -32,8 +33,8 @@ pub fn add_to_plan(dump: &Dump, plan: &mut Plan) -> Result<()> {
             spawned,
             "no spawn at patch {} on map {} ({})",
             crate::source::TARGET_PATCH,
-            dungeon.map_id(),
-            dungeon.slug()
+            dungeon.map_id,
+            dungeon.slug
         );
     }
     Ok(())

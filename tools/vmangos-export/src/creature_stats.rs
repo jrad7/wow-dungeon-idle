@@ -1,6 +1,6 @@
 //! vmangos numbers to a creature's `BaseStats`: the one conversion function of spec
 //! 09 [CONTENT-032]. Its constants are `tuning:stat_conversion`'s `creature` block (`c`)
-//! and the creature's dungeon's row of `dungeon_scales.json` (`d`, ADR-0048 D4), so
+//! and the creature's dungeon's row of `dungeons.json` (`d`, ADR-0048 D4), so
 //! re-tuning never touches this file. One stat block per creature, read at `level_max`
 //! and never scaled by level (ADR-0011).
 //!

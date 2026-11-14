@@ -33,7 +33,7 @@ Neither recipe is part of `just check` or `just ci`: CI has no dump
 | `output` | the planned files, and the only code that writes |
 | `inputs` | the hand-authored files: unknown fields and malformed ids are errors |
 | `report` | what an export read, wrote and left out. `main` prints each list's count and writes the whole report to `--report`; `output::ReportFile` keeps that file out of the pack |
-| `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block and the dungeon's row of `dungeon_scales.json` |
+| `creature_stats` | the one conversion from `creature_classlevelstats` × the template's multipliers to `BaseStats` (`[CONTENT-032]`, formula in its module comment); its constants are `tuning:stat_conversion`'s `creature` block and the dungeon's row of `dungeons.json` |
 | `loot` | the loot translation and prune, which the creature and item stages ask what survives (spec 08 §3.7, ADR-0019) |
 | `item_stats` | an `item_template` row's `ItemDef.raw`: `stat_type`/`stat_value`, `armor`, `dps_x100` over all five damage pairs and `delay`, `speed_ms` from `delay` on an item with damage, and on-equip spells through `equip_spell_stats.json` (rules in its module comment) |
 
@@ -42,21 +42,22 @@ The exporter's guarantees:
 - **Deterministic** (`[CONTENT-030]`): two runs on one dump are byte-identical. A
   stage only adds to a `Plan`. Float types and hash maps are banned in `clippy.toml`,
   and `idle-sim/tests/float_fence.rs` rejects a float literal in this crate's `src/`.
-- **Writes only under `generated/`** (`[CONTENT-031]`): a path is built from two enums,
-  so no value in the dump can reach one, and symlinks are refused. A re-run deletes
+- **Writes only under `generated/`** (`[CONTENT-031]`): a path is built from a section
+  enum and a dungeon slug that must be `[a-z0-9_]+`, so no value in the dump or an input
+  can steer one, and symlinks are refused. A re-run deletes
   `.json` files it did not produce and leaves other files alone.
 
 Hand-authored inputs (ADR-0045, `[CONTENT-034]`):
 
 | File | Holds |
 |---|---|
+| `dungeons.json` | `{ "dungeons": [ { "slug": "deadmines", "map_id": 36, "health_scale_bp": 20000, "damage_scale_bp": 17000, "armor_scale_bp": 10000 } ] }`: the dungeons the export covers (issue #31, I31.2): a row is a new dungeon, and no code names one. `slug` is the `<dungeon>` of `generated/<section>/<dungeon>.json` and the name kits and `extra_items.txt` use, `[a-z0-9_]+`; `map_id` the vmangos `map` its spawns are read from. Row order is the order shared loot is placed in: the first dungeon that reaches a reference table or an item keeps it. A repeated slug or map id, an empty list, or a dungeon with no spawn on its map stops the export, as does a kit or extra item naming a dungeon not listed. The scales are each dungeon's creature scale in bp (ADR-0048 D4, task 5.2.2), multiplied with `tuning:stat_conversion`'s global `creature` block into one exact product and rounded once, so either order gives the same creature. A field left out is 10000; a 0 is an error. A creature in a scaled dungeon gets `source.notes` (`dungeon scale: health 15000 bp, damage 10000 bp, armor 10000 bp`); an unscaled one's `source` is unchanged. The report lists every dungeon's scale |
 | `creature_kits.json` | `{ "creatures": [...] }`, the list of what is exported, all 53 since task 2.3.1. Each has `entry`, `dungeon`, `classification`, `abilities` and `gambits`, and may have an `id`. Without one the id comes from the name: `Rhahk'Zor` is `creature:rhahkzor`, `Mr. Smite` is `creature:mr_smite`. Two creatures with one id stop the export until a kit gives one an `id`. So does a kit in a dungeon whose map its creature does not spawn on, unless it has no spawn row anywhere (summoned, `[V1-003]`). |
 | `basic_attacks.json` | `{ "by_damage_school": { "0": "ability:creature.melee" } }`. A creature in a school with no row stops the export |
 | `equip_spell_stats.json` | `{ "by_spell": { "9395": { "notes": "...", "spell_power": 5 } } }`: what an on-equip spell adds to `raw`, any of `spell_power`, `healing`, `crit_bp`, `mp5`, `hp5`. `notes` is required, and an entry with no number is an error: leave a spell out to keep it in the report. Check an amount against the dump's `spell_template` (`SOURCE.md`): base points + 1, on the row with the highest `build` ≤ 5875 |
 | `extra_items.txt` | Items to export though no exported loot table may reach them (`[CONTENT-033]`): `<entry> <dungeon>` per line, `#` starts a comment. A malformed line, a repeated entry, an entry with no row at patch 10, or one a skip rule removes stops the export. The dungeon places the item, unless an earlier dungeon's loot table reaches it first. The gear pools of D3 are listed here under `ragefire_chasm`, since nothing else places them |
 | `ability_spells.json` | `{ "by_ability": { "ability:mage.fireball": { "spell": 133 }, "ability:creature.repair": { "notes": "..." } } }`: which client spell each hand-written ability is, or `notes` saying why it is none. `notes` beside a `spell` says why that one, where it is not the ability's own name. See below |
 | `item_tags.json` | `{ "by_item": { "2134": { "notes": "...", "tags": ["random_gear"] } } }`: tags merged into the exported item (ADR-0045). `notes` is required, and a row with no tag, or for an item the export does not write, is an error. It holds the reviewed `random_gear` pool; an item it names must also be reached by a table or listed in `extra_items.txt` |
-| `dungeon_scales.json` | `{ "by_dungeon": { "deadmines": { "health_scale_bp": 15000, "damage_scale_bp": 10000, "armor_scale_bp": 10000 } } }`: each dungeon's creature scale in bp (ADR-0048 D4, task 5.2.2), multiplied with `tuning:stat_conversion`'s global `creature` block into one exact product and rounded once, so either order gives the same creature. A field left out is 10000, as is a dungeon with no row; a 0 is an error. A creature in a scaled dungeon gets `source.notes` (`dungeon scale: health 15000 bp, damage 10000 bp, armor 10000 bp`); an unscaled one's `source` is unchanged, so at 10000 the export is byte for byte what it was. The report lists every dungeon's scale. All three are 10000 until the 5.2.x balance tasks tune them |
 
 Hand-written abilities (spec 09 §6, `[ABIL-033]`): every run holds each `visual.spell_visual` in
 `<pack>/abilities/` to `spellVisual1` of the spell `ability_spells.json` names, on the row with the

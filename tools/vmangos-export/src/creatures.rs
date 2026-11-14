@@ -5,7 +5,7 @@
 //! supplies the rest, and `basic_attacks.json` the `basic_attack`. `loot` names the
 //! creature's table when [`crate::loot`] kept one. `display.held` comes from
 //! `creature_equip_template`, as item display ids. The items keep spec 09 §4's key order.
-//! The stats take the kit's dungeon's row of `dungeon_scales.json` (ADR-0048 D4), and a
+//! The stats take the kit's dungeon's row of `dungeons.json` (ADR-0048 D4), and a
 //! creature whose dungeon is scaled says so in `source.notes`, so its numbers can be
 //! traced back to the dump and the inputs.
 
@@ -23,7 +23,7 @@ use crate::inputs::{CreatureKit, DungeonScale, Inputs};
 use crate::items::read_icons;
 use crate::json::Json;
 use crate::loot::{LootTables, creature_table_id};
-use crate::output::{Dungeon, Plan, Section};
+use crate::output::{Plan, Section};
 use crate::report::Report;
 use crate::spawns::CREATURE_COLUMNS;
 
@@ -92,11 +92,16 @@ pub fn add_to_plan(
         // [V1-003] no spawn row at all is a summoned creature; any other must stand on
         // its dungeon's map.
         if let Some(maps) = spawn_maps.get(&kit.entry) {
+            let map_id = inputs
+                .dungeons
+                .get(&kit.dungeon)
+                .map(|dungeon| dungeon.map_id)
+                .ok_or_else(|| anyhow!("creature_kits.json: entry {}", kit.entry))?;
             ensure!(
-                maps.contains(&kit.dungeon.map_id()),
+                maps.contains(&map_id),
                 "creature_kits.json: entry {} is in {}, but spawns only on maps {maps:?}",
                 kit.entry,
-                kit.dungeon.slug()
+                kit.dungeon
             );
         }
         let creature = Creature::read(kit, *row, inputs, &class_levels, &equipment)
@@ -131,7 +136,7 @@ pub fn add_to_plan(
             .then(|| creature_table_id(&creature.id));
         plan.add(
             Section::Creatures,
-            kit.dungeon,
+            &kit.dungeon,
             creature.into_json(kit, table)?,
         )?;
     }
@@ -144,9 +149,9 @@ pub fn add_to_plan(
             Some(row) => row.text("name")?.unwrap_or_default(),
             None => "no creature_template row",
         };
-        for dungeon in Dungeon::ALL {
-            if maps.contains(&dungeon.map_id()) {
-                report.add(NO_KIT, format!("{}: {entry} {name}", dungeon.slug()));
+        for dungeon in inputs.dungeons.iter() {
+            if maps.contains(&dungeon.map_id) {
+                report.add(NO_KIT, format!("{}: {entry} {name}", dungeon.slug));
             }
         }
     }
@@ -353,7 +358,7 @@ impl Creature {
         let (held, equipment_left_out) = equipment.held(row.int("equipment_id")?)?;
         let xp_mult_bp = row.scaled("xp_multiplier", BP_PLACES)?;
         ensure!(xp_mult_bp >= 0, "xp_multiplier is negative");
-        let scale = inputs.dungeon_scales.of(kit.dungeon);
+        let scale = inputs.dungeons.scale(&kit.dungeon);
         Ok(Self {
             id,
             name,

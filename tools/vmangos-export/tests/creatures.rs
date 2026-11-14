@@ -13,9 +13,25 @@ use idle_content::tuning::CreatureConversion;
 use vmangos_export::creatures::{NO_KIT, RANK_DIFFERS};
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::{DungeonScale, Inputs};
-use vmangos_export::output::{Dungeon, Section, relative_path};
+use vmangos_export::output::{DungeonSlug, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
+
+fn slug(text: &str) -> DungeonSlug {
+    DungeonSlug::new(text).unwrap()
+}
+
+fn rfc() -> DungeonSlug {
+    slug("ragefire_chasm")
+}
+
+fn wc() -> DungeonSlug {
+    slug("wailing_caverns")
+}
+
+fn dm() -> DungeonSlug {
+    slug("deadmines")
+}
 
 const CONVERSION: CreatureConversion = CreatureConversion {
     dps_to_ap: 300,
@@ -42,16 +58,16 @@ fn export_of(sql: &str, inputs: &Inputs) -> anyhow::Result<Export> {
 }
 
 /// The defs in one dungeon's file, parsed by the types the loader uses.
-fn defs(export: &Export, dungeon: Dungeon) -> Vec<CreatureDef> {
-    let path = relative_path(Section::Creatures, dungeon);
+fn defs(export: &Export, dungeon: DungeonSlug) -> Vec<CreatureDef> {
+    let path = relative_path(Section::Creatures, &dungeon);
     let file: ContentFile<CreatureDef> =
         serde_json::from_str(&export.plan.render()[&path]).unwrap();
     file.items
 }
 
-fn creature(export: &Export, dungeon: Dungeon, id: &str) -> CreatureDef {
+fn creature(export: &Export, dungeon: DungeonSlug, id: &str) -> CreatureDef {
     let id = CreatureId::new(id).unwrap();
-    defs(export, dungeon)
+    defs(export, dungeon.clone())
         .into_iter()
         .find(|def| def.id == id)
         .unwrap()
@@ -61,7 +77,7 @@ fn creature(export: &Export, dungeon: Dungeon, id: &str) -> CreatureDef {
 #[test]
 fn the_dump_supplies_the_numbers_and_the_kit_the_judgment() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let def = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint");
+    let def = creature(&export, rfc(), "creature:oggleflint");
     assert_eq!(def.name, "Oggleflint");
     assert_eq!(def.level, [16, 16], "from the patch 10 row");
     assert_eq!(def.classification, Classification::Boss, "from the kit");
@@ -87,7 +103,7 @@ fn the_dump_supplies_the_numbers_and_the_kit_the_judgment() {
 #[test]
 fn a_caster_with_a_kit_id_and_a_later_display() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let def = creature(&export, Dungeon::RagefireChasm, "creature:jergosh");
+    let def = creature(&export, rfc(), "creature:jergosh");
     assert_eq!(def.name, "Jergosh, (the) Invoker");
     assert_eq!(def.level, [15, 16]);
     assert_eq!(serde_json::to_string(&def.resource).unwrap(), "\"mana\"");
@@ -104,7 +120,7 @@ fn a_caster_with_a_kit_id_and_a_later_display() {
 #[test]
 fn a_summoned_creature_with_no_spawn_is_exported() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let def = creature(&export, Dungeon::Deadmines, "creature:sneeds_shredder");
+    let def = creature(&export, dm(), "creature:sneeds_shredder");
     assert_eq!(def.source.unwrap().vmangos_entry, Some(642));
     assert_eq!(def.display.scale_bp, 12500);
     assert_eq!(serde_json::to_string(&def.kind).unwrap(), "\"mechanical\"");
@@ -125,7 +141,7 @@ fn a_spawned_creature_with_no_kit_is_reported_not_exported() {
             "wailing_caverns: 3637 no creature_template row",
         ]
     );
-    let exported: Vec<_> = defs(&export, Dungeon::RagefireChasm)
+    let exported: Vec<_> = defs(&export, rfc())
         .into_iter()
         .map(|def| def.id.to_string())
         .collect();
@@ -134,7 +150,7 @@ fn a_spawned_creature_with_no_kit_is_reported_not_exported() {
         !export
             .plan
             .render()
-            .contains_key(&relative_path(Section::Creatures, Dungeon::WailingCaverns)),
+            .contains_key(&relative_path(Section::Creatures, &wc())),
         "no kit, no file"
     );
 }
@@ -155,7 +171,7 @@ fn a_classification_that_differs_from_rank_is_reported() {
 fn the_basic_attack_follows_the_damage_school() {
     let fiery = sql().replace("1.7,0,1500", "1.7,2,1500");
     let export = export_of(&fiery, &inputs()).unwrap();
-    let def = creature(&export, Dungeon::RagefireChasm, "creature:jergosh");
+    let def = creature(&export, rfc(), "creature:jergosh");
     assert_eq!(def.basic_attack.as_str(), "ability:creature.fire_melee");
 
     let unmapped = sql().replace("1.7,0,1500", "1.7,4,1500");
@@ -168,6 +184,11 @@ fn the_basic_attack_follows_the_damage_school() {
 
 /// The fixture's inputs with one more kit.
 fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
+    read_with_kit(entry, dungeon, id).unwrap()
+}
+
+/// [`with_kit`], read as the exporter reads its inputs folder.
+fn read_with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> anyhow::Result<Inputs> {
     let text = fs::read_to_string(fixtures().join("creature_kits.json")).unwrap();
     let mut kits: serde_json::Value = serde_json::from_str(&text).unwrap();
     let mut kit = serde_json::json!({
@@ -192,14 +213,29 @@ fn with_kit(entry: i64, dungeon: &str, id: Option<&str>) -> Inputs {
     for file in [
         "ability_spells.json",
         "basic_attacks.json",
-        "dungeon_scales.json",
+        "dungeons.json",
         "equip_spell_stats.json",
         "extra_items.txt",
         "item_tags.json",
     ] {
         fs::copy(fixtures().join(file), dir.join(file)).unwrap();
     }
-    Inputs::read(&dir, CONVERSION).unwrap()
+    Inputs::read(&dir, CONVERSION)
+}
+
+// [CONTENT-031] ADR-0045: a kit naming a dungeon `dungeons.json` does not list stops the
+// export before the dump is read, and so does a hand-built kit at export time.
+#[test]
+fn unknown_slug_in_kits_is_an_error() {
+    let error = format!("{:#}", read_with_kit(11519, "stockades", None).unwrap_err());
+    assert!(error.contains("creature_kits.json"), "{error}");
+    assert!(error.contains("entry 11519"), "{error}");
+    assert!(error.contains("unknown dungeon \"stockades\""), "{error}");
+
+    let mut inputs = inputs();
+    inputs.kits[0].dungeon = slug("stockades");
+    let error = format!("{:#}", export_of(&sql(), &inputs).unwrap_err());
+    assert!(error.contains("unknown dungeon \"stockades\""), "{error}");
 }
 
 // [V1-003] two creatures with one name stop the export until a kit resolves it, in
@@ -215,7 +251,7 @@ fn a_duplicate_name_is_an_error_until_the_kit_resolves_it() {
 
     let resolved = with_kit(11519, "deadmines", Some("creature:oggleflint_two"));
     let export = export_of(&sql, &resolved).unwrap();
-    let def = creature(&export, Dungeon::Deadmines, "creature:oggleflint_two");
+    let def = creature(&export, dm(), "creature:oggleflint_two");
     assert_eq!(def.name, "Oggleflint");
 }
 
@@ -261,11 +297,11 @@ fn a_kit_in_a_dungeon_its_creature_does_not_spawn_in_is_an_error() {
     // An alternate is a spawn: 11519 stands on map 43 only in spawn 6's third column.
     let alternate = sql().replace("(6,3636,0,3637,0,3636,43,", "(6,3636,0,11519,0,3636,43,");
     let export = export_of(&alternate, &with_kit(11519, "wailing_caverns", None)).unwrap();
-    creature(&export, Dungeon::WailingCaverns, "creature:bazzalan");
+    creature(&export, wc(), "creature:bazzalan");
 
     // Its own dungeon, either of the two.
     let export = export_of(&sql(), &with_kit(11519, "deadmines", None)).unwrap();
-    creature(&export, Dungeon::Deadmines, "creature:bazzalan");
+    creature(&export, dm(), "creature:bazzalan");
 }
 
 // [V1-003] a display id of 0 would ship an invisible creature.
@@ -287,18 +323,16 @@ fn impossible_creature_rows_are_errors() {
 #[test]
 fn a_creature_holds_its_likeliest_equipment_row_as_display_ids() {
     let export = export_of(&sql(), &inputs()).unwrap();
-    let held = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint")
-        .display
-        .held;
+    let held = creature(&export, rfc(), "creature:oggleflint").display.held;
     assert_eq!(
         (held.main_hand, held.off_hand, held.ranged),
         (Some(222), Some(19610), None)
     );
 
-    let def = creature(&export, Dungeon::RagefireChasm, "creature:jergosh");
+    let def = creature(&export, rfc(), "creature:jergosh");
     assert!(def.display.held.is_empty(), "equipment_id 0");
     let rendered = export.plan.render();
-    let text = &rendered[&relative_path(Section::Creatures, Dungeon::Deadmines)];
+    let text = &rendered[&relative_path(Section::Creatures, &dm())];
     assert!(
         !text.contains("held"),
         "an empty hand writes nothing: {text}"
@@ -310,9 +344,7 @@ fn a_creature_holds_its_likeliest_equipment_row_as_display_ids() {
 fn the_item_columns_are_main_hand_off_hand_ranged() {
     let sql = sql().replace("(11517,2,14145,7230,0,0,10)", "(11517,2,0,0,7230,0,10)");
     let export = export_of(&sql, &inputs()).unwrap();
-    let held = creature(&export, Dungeon::RagefireChasm, "creature:oggleflint")
-        .display
-        .held;
+    let held = creature(&export, rfc(), "creature:oggleflint").display.held;
     assert_eq!(
         (held.main_hand, held.off_hand, held.ranged),
         (None, None, Some(19610))
@@ -368,14 +400,13 @@ fn the_shipped_input_files_parse() {
         inputs.item_tags.by_item.len() > 100,
         "the reviewed random_gear pool (D3)"
     );
-    // ADR-0048 D4: every dungeon has its row, at 10000 until a 5.2.x task tunes it.
-    for dungeon in Dungeon::ALL {
-        assert!(
-            inputs.dungeon_scales.by_dungeon.contains_key(&dungeon),
-            "{} has a row",
-            dungeon.slug()
-        );
-    }
+    // ADR-0048 D4: the v1 dungeons carry their tuned scales, in ladder order.
+    let slugs: Vec<&str> = inputs.dungeons.iter().map(|d| d.slug.as_str()).collect();
+    assert_eq!(
+        slugs[..3],
+        ["ragefire_chasm", "wailing_caverns", "deadmines"]
+    );
+    assert!(inputs.dungeons.iter().all(|d| !d.scale().is_none()));
 }
 
 // [CONTENT-032] ADR-0048 D4: a dungeon scale of 15000 gives its creatures 1.5x health,
@@ -384,17 +415,12 @@ fn the_shipped_input_files_parse() {
 fn a_dungeon_scale_of_15000_gives_one_and_a_half_times_the_health() {
     let plain = export_of(&sql(), &inputs()).unwrap();
     let mut scaled_inputs = inputs();
-    scaled_inputs.dungeon_scales.by_dungeon.insert(
-        Dungeon::RagefireChasm,
-        DungeonScale {
-            health_scale_bp: 15000,
-            ..DungeonScale::NONE
-        },
-    );
+    scaled_inputs.dungeons.dungeons[0].health_scale_bp = 15000;
+    assert_eq!(scaled_inputs.dungeons.dungeons[0].slug, rfc());
     let scaled = export_of(&sql(), &scaled_inputs).unwrap();
 
-    let before = creature(&plain, Dungeon::RagefireChasm, "creature:oggleflint");
-    let after = creature(&scaled, Dungeon::RagefireChasm, "creature:oggleflint");
+    let before = creature(&plain, rfc(), "creature:oggleflint");
+    let after = creature(&scaled, rfc(), "creature:oggleflint");
     assert_eq!((before.stats.health, after.stats.health), (1500, 2250));
     assert_eq!(
         (after.stats.attack_power, after.stats.armor),
@@ -408,20 +434,21 @@ fn a_dungeon_scale_of_15000_gives_one_and_a_half_times_the_health() {
     );
     assert_eq!(before.source.unwrap().notes, None);
 
-    let path = relative_path(Section::Creatures, Dungeon::Deadmines);
+    let path = relative_path(Section::Creatures, &dm());
     assert_eq!(scaled.plan.render()[&path], plain.plan.render()[&path]);
 }
 
-// [CONTENT-030] [CONTENT-032] every dungeon listed at 10000 exports exactly what no row does.
+// [CONTENT-030] [CONTENT-032] every scale written out at 10000 exports exactly what a row
+// with none does.
 #[test]
 fn a_dungeon_scale_of_10000_changes_no_byte() {
     let plain = export_of(&sql(), &inputs()).unwrap();
     let mut listed = inputs();
-    for dungeon in Dungeon::ALL {
-        listed
-            .dungeon_scales
-            .by_dungeon
-            .insert(dungeon, DungeonScale::NONE);
+    for dungeon in &mut listed.dungeons.dungeons {
+        assert!(dungeon.scale().is_none());
+        dungeon.health_scale_bp = DungeonScale::NONE.health_scale_bp;
+        dungeon.damage_scale_bp = DungeonScale::NONE.damage_scale_bp;
+        dungeon.armor_scale_bp = DungeonScale::NONE.armor_scale_bp;
     }
     assert_eq!(
         export_of(&sql(), &listed).unwrap().plan.render(),

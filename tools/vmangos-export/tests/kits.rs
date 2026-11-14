@@ -14,7 +14,7 @@ use idle_content::id::kind;
 use idle_content::tuning::CreatureConversion;
 use idle_content::{ContentDb, load_dirs};
 use vmangos_export::inputs::{CreatureKit, Inputs};
-use vmangos_export::output::Dungeon;
+use vmangos_export::output::DungeonSlug;
 
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -35,15 +35,6 @@ fn kits() -> Vec<CreatureKit> {
 fn pack() -> ContentDb {
     let base = repo().join("content/base");
     load_dirs(&[base.as_path()]).unwrap()
-}
-
-/// The prefix of the packs that belong to a dungeon.
-fn pack_prefix(dungeon: Dungeon) -> &'static str {
-    match dungeon {
-        Dungeon::RagefireChasm => "pack:rfc.",
-        Dungeon::WailingCaverns => "pack:wc.",
-        Dungeon::Deadmines => "pack:dm.",
-    }
 }
 
 // [V1-010] every kit keeps what its def was written with
@@ -103,9 +94,10 @@ fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
     let db = pack();
     let kits = kits();
     let referrers = db.referrers::<kind::Creature>();
-    let dungeon_of: BTreeMap<&str, Dungeon> = kits
+    let pack_referrers = db.referrers::<kind::Pack>();
+    let dungeon_of: BTreeMap<&str, &DungeonSlug> = kits
         .iter()
-        .map(|kit| (kit.gambits.as_str(), kit.dungeon))
+        .map(|kit| (kit.gambits.as_str(), &kit.dungeon))
         .collect();
 
     let mut without_kit = BTreeSet::new();
@@ -119,9 +111,15 @@ fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
             .collect();
         assert!(!packs.is_empty(), "{id} is in no pack");
         match dungeon_of.get(def.gambits.as_str()) {
-            Some(&dungeon) => {
+            Some(dungeon) => {
+                let owner = format!("dungeon:{dungeon}");
                 for pack in packs {
-                    assert!(pack.starts_with(pack_prefix(dungeon)), "{id} in {pack}");
+                    assert!(
+                        pack_referrers
+                            .get(pack.as_str())
+                            .is_some_and(|by| by.contains(&owner)),
+                        "{id} in {pack}, which {owner} does not use"
+                    );
                 }
             }
             None => {

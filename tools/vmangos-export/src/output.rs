@@ -1,12 +1,13 @@
 //! The planned output and the only code that writes it. Implements spec 09 §3
 //! and [CONTENT-030], [CONTENT-031].
 //!
-//! A file's path is built from two enums and nothing else, so no value read from
-//! the dump or an input file can reach a path, and the path can only be
-//! `<pack>/generated/<section>/<dungeon>.json`. [`GeneratedDir`] also refuses
+//! A file's path is built from an enum and a [`DungeonSlug`] and nothing else. A slug
+//! is `[a-z0-9_]+`, so no value read from the dump or an input file can steer a path,
+//! and the path can only be `<pack>/generated/<section>/<dungeon>.json`. [`GeneratedDir`] also refuses
 //! symlinks, the one way a path like that could still leave the pack.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -15,32 +16,39 @@ use serde::Deserialize;
 
 use crate::json::Json;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Dungeon {
-    RagefireChasm,
-    WailingCaverns,
-    Deadmines,
-}
+/// A dungeon's slug, as `dungeons.json` lists it (spec 09 §6, ADR-0045): the
+/// `<dungeon>` of a generated file's name, and the name kits and `extra_items.txt`
+/// use. Only `[a-z0-9_]`, so as a file name it cannot leave its folder.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct DungeonSlug(String);
 
-impl Dungeon {
-    pub const ALL: [Self; 3] = [Self::RagefireChasm, Self::WailingCaverns, Self::Deadmines];
-
-    pub fn slug(self) -> &'static str {
-        match self {
-            Self::RagefireChasm => "ragefire_chasm",
-            Self::WailingCaverns => "wailing_caverns",
-            Self::Deadmines => "deadmines",
-        }
+impl DungeonSlug {
+    pub fn new(slug: &str) -> Result<Self> {
+        ensure!(
+            !slug.is_empty()
+                && slug
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'),
+            "dungeon slug {slug:?} is not [a-z0-9_]+"
+        );
+        Ok(Self(slug.to_owned()))
     }
 
-    /// The vmangos `map` id (spec 09 §6).
-    pub fn map_id(self) -> i64 {
-        match self {
-            Self::RagefireChasm => 389,
-            Self::WailingCaverns => 43,
-            Self::Deadmines => 36,
-        }
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for DungeonSlug {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl<'de> Deserialize<'de> for DungeonSlug {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let text = String::deserialize(deserializer)?;
+        Self::new(&text).map_err(serde::de::Error::custom)
     }
 }
 
@@ -76,25 +84,25 @@ impl Section {
 }
 
 /// A file's path relative to `generated/`.
-pub fn relative_path(section: Section, dungeon: Dungeon) -> PathBuf {
-    Path::new(section.folder()).join(format!("{}.json", dungeon.slug()))
+pub fn relative_path(section: Section, dungeon: &DungeonSlug) -> PathBuf {
+    Path::new(section.folder()).join(format!("{dungeon}.json"))
 }
 
 /// The files an export will produce.
 #[derive(Debug, Default)]
 pub struct Plan {
-    files: BTreeMap<(Section, Dungeon), BTreeMap<String, Json>>,
+    files: BTreeMap<(Section, DungeonSlug), BTreeMap<String, Json>>,
 }
 
 impl Plan {
     /// Adds an item, keyed by its string `id`. A repeated id is an error: one
     /// would otherwise silently replace the other.
-    pub fn add(&mut self, section: Section, dungeon: Dungeon, item: Json) -> Result<()> {
+    pub fn add(&mut self, section: Section, dungeon: &DungeonSlug, item: Json) -> Result<()> {
         let Some(Json::Str(id)) = item.get("id") else {
             bail!("an item for {} has no string id", section.folder());
         };
         let id = id.clone();
-        let items = self.files.entry((section, dungeon)).or_default();
+        let items = self.files.entry((section, dungeon.clone())).or_default();
         ensure!(
             items.insert(id.clone(), item).is_none(),
             "{id} is exported twice into {}",
@@ -107,7 +115,7 @@ impl Plan {
     pub fn counts(&self) -> BTreeMap<PathBuf, usize> {
         self.files
             .iter()
-            .map(|(&(section, dungeon), items)| (relative_path(section, dungeon), items.len()))
+            .map(|((section, dungeon), items)| (relative_path(*section, dungeon), items.len()))
             .collect()
     }
 
@@ -116,12 +124,12 @@ impl Plan {
     pub fn render(&self) -> BTreeMap<PathBuf, String> {
         self.files
             .iter()
-            .map(|(&(section, dungeon), items)| {
+            .map(|((section, dungeon), items)| {
                 let document = Json::object([
                     ("kind", Json::str(section.kind())),
                     ("items", Json::Array(items.values().cloned().collect())),
                 ]);
-                (relative_path(section, dungeon), document.to_document())
+                (relative_path(*section, dungeon), document.to_document())
             })
             .collect()
     }
