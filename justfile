@@ -281,6 +281,12 @@ simulate dungeon preset runs="10000":
     cargo run -q -p idle-headless -- simulate --dungeon {{dungeon}} --party-spec {{preset}} --runs {{runs}} --table \
       --out balance/reports/$(date -u +%Y-%m-%d)-$(echo {{dungeon}} | sed 's/^dungeon://')-$(echo {{preset}} | sed 's/^party_spec://; s|.*/||; s/\.json$//').json
 
+# Issue #31 (spec 08 §3.2): what raising the level cap to N needs. Prints each class's base-stat
+# rows to N and a readiness report; `just levels 30 --write` writes the rows, `--strict` exits 1
+# when anything is missing.
+levels n *args:
+    cargo run -q -p idle-headless -- levels --content content/base --to {{n}} {{args}}
+
 # [TEST-044] play a fresh guild for HOURS of game time over SEEDS seeds (ADR-0048 D6) and write a
 # dated career report, e.g. `just career 24 200`; `balance-check` reads the latest for `career_*`.
 career hours="24" seeds="200":

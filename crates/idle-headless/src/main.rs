@@ -3,7 +3,8 @@
 //! 1.1–1.9 (`../planning/backlog/completed/phase-1.md`). Tag: ARCH-050.
 //! `run` and `replay` live in [`run`]; `simulate` in [`simulate`]; `career`
 //! in [`career`]; the
-//! balance tools in [`balance`]; `coverage-tags` in [`coverage`].
+//! balance tools in [`balance`]; `coverage-tags` in [`coverage`]; `levels`
+//! in [`levels`].
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -15,6 +16,7 @@ mod career;
 mod content;
 mod coverage;
 mod inspect;
+mod levels;
 mod play;
 mod run;
 mod simulate;
@@ -70,6 +72,12 @@ const USAGE: &str = "usage: idle-headless <subcommand>
   coverage-tags [--specs DIR] [--repo DIR]
                                    list spec requirement tags no test names and code naming a tag
                                    no spec has; exit 1 on a gap in a Phase 1 prefix or an unknown tag
+  levels --to N [--write] [--strict] [--content DIR]
+                                   what raising the level cap to N needs: each class's base-stat
+                                   rows extended to N by its last step (printed; --write inserts
+                                   them), then a readiness report (cap, xp_to_next, talent tiers,
+                                   gear bands, bracket preset, dungeon bands); --strict exits 1
+                                   when anything is missing
   offline --save FILE --elapsed DUR [--content DIR] [--out FILE]
                                    simulate DUR (e.g. 8h, 30m, 90s) away from a save, print the
                                    offline report as JSON, optionally write the resulting save
@@ -107,6 +115,7 @@ fn main() -> ExitCode {
         Some("aura") => inspect::aura(&args[1..]),
         Some("content") => content::content(&args[1..]),
         Some("coverage-tags") => return coverage::coverage_tags(&args[1..]),
+        Some("levels") => return levels::levels(&args[1..]),
         Some(cmd) => {
             eprintln!("idle-headless: unknown subcommand `{cmd}`\n{USAGE}");
             return ExitCode::from(EXIT_USAGE);

@@ -41,7 +41,6 @@ const BP_ONE: i32 = 10_000;
 /// `[ABIL-040]`.
 const KIT_MIN: usize = 4;
 const KIT_MAX: usize = 7;
-const KIT_UNLOCK_MAX: u8 = 25;
 const TAUNT_UNLOCK_MAX: u8 = 6;
 const HEALER_DIRECT_HEALS_MIN: usize = 2;
 /// Spec 07 §5.1.
@@ -343,10 +342,15 @@ impl V<'_> {
             .enumerate()
             .filter_map(|(i, id)| self.t.by_id(id).map(|a| (i, id, a)))
             .collect();
+        // Kit abilities unlock by the tuning level cap (spec 05 §6, issue #31),
+        // so raising the cap needs no code change.
+        let level_cap = self.tuning.progression.as_ref().map(|p| p.level_cap);
         for &(i, id, a) in &abilities {
-            if a.unlock_level > KIT_UNLOCK_MAX {
+            if let Some(cap) = level_cap
+                && a.unlock_level > cap
+            {
                 self.err(sid, f(idx("", "kit", i)), format!(
-                    "`{id}` unlocks at level {}; kit abilities unlock by {KIT_UNLOCK_MAX} [ABIL-040]",
+                    "`{id}` unlocks at level {}; kit abilities unlock by the level cap {cap} [ABIL-040]",
                     a.unlock_level
                 ));
             }

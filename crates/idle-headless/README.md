@@ -1,7 +1,7 @@
 # idle-headless
 
 Command-line front end over the sim: `play`, `run`, `replay`, `simulate`, `career`,
-`validate`, `schema`, `ability`, `aura`, `content stats`, `offline`,
+`validate`, `schema`, `ability`, `aura`, `content stats`, `levels`, `offline`,
 `export`, `import`. It is
 the Phase 1 "game" and the way agents verify sim work without a GPU.
 
@@ -19,6 +19,7 @@ the Phase 1 "game" and the way agents verify sim work without a GPU.
 | `content stats [PACK_DIR...]` | spec 09 §7, over `content/base` by default or packs layered like `validate`: packs and content hash, warning count, counts per kind, orphaned auras (the validator's own warning), creatures no pack lists (each with what else uses it, such as a `Summon`; none means it can never fight), items no class can equip, load time. A pack that does not load exits 1; otherwise it decides nothing and exits 0 | 2.2.7 |
 | `content index PACK_DIR [--out FILE]` | the browser build's `index.json` (spec 10 §3.11): `{"content_hash", "files"}`, every file under the pack but `generated/spawns/` (the loader never reads it) and the index itself, sorted, `/`-separated, and the hash the pack loads to natively. A page fetches those names and refuses to boot if they hash differently (`[ARCH-064]`). A pack that does not load exits 1 | 4.4.2 |
 | `coverage-tags [--specs DIR] [--repo DIR]` | spec tags no test names, code naming a tag no spec has, coverage per prefix (spec 12 §3.7); exit 0 clean, 1 a gap in any prefix (all are required since 5.6.1) or an unknown tag, 2 bad usage or no specs | none, 5.6.1 |
+| `levels --to N [--write] [--strict] [--content DIR]` | what raising the level cap to N needs (spec 08 §3.2, issue #31). First each `classes/*.json` table extended from its last row to N by the last row-to-row step of every stat (a note when the top of a curve is not linear; a stat never goes below 0); printed, or with `--write` inserted as text after the last row, so the rest of the file keeps every byte and a run with nothing to add writes nothing; existing rows are never rewritten. Then the readiness report: `level_cap`, `xp_to_next` length, each talent tier up to N plus one at N with the specs short of two talents, `random_gear_bands` with their `random_gear` items per armor type and slot (a band with none is missing) and whether one covers N, `gear_presets.bracket_blue`'s highest required level, each dungeon's `level_range` against N. Exit 0; `--strict` exits 1 when anything is missing. `just levels N [--write] [--strict]` runs it on `content/base` | I31.5 |
 | `validate [--strict] PACK_DIR...` | loads and validates packs (later dirs layered over earlier), prints every error/warning and the content hash; exit 0 ok, 1 errors (or warnings with `--strict`), 2 bad usage | 1.1.2 |
 | `offline --save FILE --elapsed DUR [--content DIR] [--out FILE]` | loads a save, simulates `DUR` (`8h`, `30m`, `90s`) offline with its plan and cap, prints the `OfflineReport` JSON, writes the resulting save to `--out` | 1.8.2 |
 | `export --save FILE [--out FILE]` | prints (or writes) a save file as one `WDI1:` export line, compacted (spec 11 §3.4) | 1.8.3 |
@@ -32,7 +33,7 @@ the Phase 1 "game" and the way agents verify sim work without a GPU.
 | `balance-verify REPORT [--presets DIR] [--content DIR] [--jobs N]` | re-runs a report's simulation; exit 1 if any number differs or the content hash or the preset's hash (`party_spec_hash`, 1.9.8) changed | 1.9.3 |
 | `schema [--out DIR]` | writes `<kind>.schema.json` per content kind and `pack.json.schema.json` (default `schemas/`, committed) and deletes any other `*.schema.json` there, so a removed kind's schema does not linger; `just schema` fails if it is stale | 1.1.1 |
 
-Tests: `tests/validate.rs`, `tests/export_import.rs` (export → import → export of the v1 fixture; a bad magic writes nothing), `tests/play.rs` (scripted stdin: an RFC run played by hand, save, 8 h away, load, equip; an auto-pick wipe; pause; rejected commands; saves on quit/end of input; auto-pick answers hub recruits; real-time pacing), `tests/run_replay.rs` (run → script → replay
+Tests: `tests/validate.rs`, `tests/levels.rs` (`levels` over a copy of the idle-content `valid` pack: rows extended by the last step as a pure insertion, a no-op run byte-identical, the report naming a tier without talents; `content/base` at its own cap reports nothing missing), `tests/export_import.rs` (export → import → export of the v1 fixture; a bad magic writes nothing), `tests/play.rs` (scripted stdin: an RFC run played by hand, save, 8 h away, load, equip; an auto-pick wipe; pause; rejected commands; saves on quit/end of input; auto-pick answers hub recruits; real-time pacing), `tests/run_replay.rs` (run → script → replay
 hashes; the `--choices`/`--offline`/repeated `--dungeon` scripts replay
 to `run`'s hashes; cross-process replay stdout equal; golden statuses; the
 `run --explain` trace of RFC seed 1's first fight against
