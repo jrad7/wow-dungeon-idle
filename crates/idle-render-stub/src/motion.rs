@@ -1,6 +1,5 @@
-//! What a model, a spell visual, the floor, its walls and the nameplates are doing, with no Bevy in
-//! it, so the rules are tested without an `App`. Everything here is in the port's units, WoW yards and
-//! radians, except the nameplates, which are in UI pixels.
+//! What a model, a spell visual, the floor and its walls are doing, with no Bevy in it, so the rules
+//! are tested without an `App`. Everything here is in the port's units, WoW yards and radians.
 
 use std::f32::consts::TAU;
 
@@ -30,9 +29,6 @@ const FLOOR_MARGIN: f32 = 20.0;
 
 const WALL_HEIGHT: f32 = 10.0;
 const WALL_THICKNESS: f32 = 1.0;
-
-/// UI pixels left clear between two nameplates.
-const PLATE_GAP: f32 = 2.0;
 
 /// `[PRES-011]`'s tween families. Stand and any id outside the port's table draw as `Idle`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -314,46 +310,6 @@ impl FloorArea {
     }
 }
 
-/// Where a nameplate wants to be, in UI pixels with y down.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct PlateBox {
-    pub(crate) centre_x: f32,
-    pub(crate) bottom: f32,
-    pub(crate) width: f32,
-    pub(crate) height: f32,
-}
-
-/// The top edge of each plate, in the order given, so that no two touch. The first keeps its place,
-/// and each after it moves straight up until it clears those before it. The order is what keeps a
-/// plate from jumping between frames, so give them in a stable one.
-pub(crate) fn stack_plates(plates: &[PlateBox]) -> Vec<f32> {
-    let mut tops: Vec<f32> = Vec::with_capacity(plates.len());
-    for plate in plates {
-        let mut top = plate.bottom - plate.height;
-        // Each pass clears at least one earlier plate. The bound is for a point so near the camera's
-        // plane that its coordinate is too large for a plate's height to change it.
-        for _ in 0..=tops.len() {
-            let blocker = plates
-                .iter()
-                .zip(&tops)
-                .filter(|(other, other_top)| {
-                    let apart = (other.width + plate.width) / 2.0 + PLATE_GAP;
-                    (other.centre_x - plate.centre_x).abs() < apart
-                        && top < **other_top + other.height + PLATE_GAP
-                        && top + plate.height + PLATE_GAP > **other_top
-                })
-                .map(|(_, other_top)| *other_top)
-                .reduce(f32::min);
-            match blocker {
-                Some(other_top) => top = other_top - plate.height - PLATE_GAP,
-                None => break,
-            }
-        }
-        tops.push(top);
-    }
-    tops
-}
-
 fn lerp3(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
     [
         a[0] + (b[0] - a[0]) * t,
@@ -603,74 +559,6 @@ mod tests {
             assert!(x < north.centre[0] && x > south.centre[0]);
             assert!(y < west.centre[1] && y > east.centre[1]);
         }
-    }
-
-    fn plate(centre_x: f32, bottom: f32, width: f32) -> PlateBox {
-        PlateBox {
-            centre_x,
-            bottom,
-            width,
-            height: 16.0,
-        }
-    }
-
-    fn touching(a: &PlateBox, a_top: f32, b: &PlateBox, b_top: f32) -> bool {
-        (a.centre_x - b.centre_x).abs() < (a.width + b.width) / 2.0
-            && a_top < b_top + b.height
-            && b_top < a_top + a.height
-    }
-
-    // [PRES-011] Plates with room stay where they want to be.
-    #[test]
-    fn plates_with_room_stay_put() {
-        let plates = [plate(100.0, 200.0, 50.0), plate(200.0, 200.0, 50.0)];
-        assert_eq!(stack_plates(&plates), [184.0, 184.0]);
-    }
-
-    // [PRES-011] Long names 1.5 yards apart, the case that ran together: none touches another, and
-    // the first keeps its place.
-    #[test]
-    fn crowded_plates_stack_without_touching() {
-        let plates: Vec<PlateBox> = (0..11)
-            .map(|i| plate(100.0 + 30.0 * i as f32, 200.0 + (i % 3) as f32, 140.0))
-            .collect();
-        let tops = stack_plates(&plates);
-        assert_eq!(tops[0], plates[0].bottom - plates[0].height);
-        for i in 0..plates.len() {
-            for j in 0..i {
-                assert!(
-                    !touching(&plates[i], tops[i], &plates[j], tops[j]),
-                    "{i} and {j}: {tops:?}"
-                );
-            }
-            assert!(tops[i] <= plates[i].bottom - plates[i].height, "never down");
-        }
-    }
-
-    // [PRES-011] A plate does not stop in a gap too small for it.
-    #[test]
-    fn a_plate_skips_a_gap_too_small_for_it() {
-        let plates = [
-            plate(100.0, 200.0, 100.0),
-            plate(100.0, 170.0, 100.0),
-            plate(100.0, 200.0, 100.0),
-        ];
-        let tops = stack_plates(&plates);
-        // Between the first (top 184) and the second (bottom 170) there are 14 pixels, less than a
-        // plate, so the third goes above the second.
-        assert_eq!(tops[2], tops[1] - 16.0 - PLATE_GAP);
-    }
-
-    // The same plates give the same answer each frame, and broken ones do not hang: not a NaN, and
-    // not a coordinate too large for a plate's height to change it.
-    #[test]
-    fn stacking_is_stable_and_always_ends() {
-        let plates = [plate(0.0, 10.0, 90.0), plate(10.0, 10.0, 90.0)];
-        assert_eq!(stack_plates(&plates), stack_plates(&plates));
-        let nan = [plate(f32::NAN, 10.0, 90.0), plate(0.0, f32::NAN, 90.0)];
-        assert_eq!(stack_plates(&nan).len(), 2);
-        let huge = [plate(0.0, 1e30, 90.0), plate(0.0, 1e30, 90.0)];
-        assert_eq!(stack_plates(&huge).len(), 2);
     }
 
     // [PRES-013] A broken frame time moves nothing.

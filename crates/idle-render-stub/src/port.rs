@@ -36,7 +36,6 @@ pub(crate) enum Request {
     Spawn {
         model: ModelHandle,
         colour: [f32; 3],
-        nameplate: String,
         pose: Pose,
     },
     SetPose {
@@ -205,8 +204,9 @@ impl WorldRenderer for StubRenderer {
 
 impl ModelRenderer for StubRenderer {
     /// Ready at once. The stub draws no model, so every visual degrades to a capsule by
-    /// design, coloured by class, or red for a creature.
-    fn spawn(&mut self, visual: &CharacterVisual, nameplate: &str, pose: Pose) -> ModelHandle {
+    /// design, coloured by class, or red for a creature. It draws no name: the app does
+    /// (`[PRES-127]`).
+    fn spawn(&mut self, visual: &CharacterVisual, _nameplate: &str, pose: Pose) -> ModelHandle {
         let model = ModelHandle(self.next_handle());
         let colour = match visual {
             CharacterVisual::Creature { .. } => enemy_colour(),
@@ -218,7 +218,6 @@ impl ModelRenderer for StubRenderer {
         self.request(Request::Spawn {
             model,
             colour,
-            nameplate: nameplate.to_owned(),
             pose,
         });
         self.events.push(RenderEvent::ModelReady(model));

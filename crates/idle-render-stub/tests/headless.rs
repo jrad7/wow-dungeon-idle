@@ -13,7 +13,6 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::ecs::system::RunSystemOnce;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_render::{
     AnimationId, Appearance, CameraPose, CharacterVisual, ChrRaceId, ClassRef, DisplayId,
@@ -21,7 +20,7 @@ use idle_render::{
     ModelRenderer, Pose, RecordingRenderer, RenderCall, Renderer, Socket, WmoRef, WorldRenderer,
 };
 use idle_render_stub::{
-    AuraRing, FloorMarker, Nameplate, STUDIO_LAYER, SpellBolt, StubImages, StubModel, StubRenderer,
+    AuraRing, FloorMarker, STUDIO_LAYER, SpellBolt, StubImages, StubModel, StubRenderer,
     StudioCamera, StudioView, TILE_SIZE, WallMarker, headless_plugins,
 };
 use stage_file::{BOLT_SECS, stage};
@@ -151,7 +150,6 @@ fn set_visible_and_despawn_change_the_world() {
     renderer.despawn(model);
     settle(&mut app);
     assert_eq!(count::<StubModel>(&mut app), 0);
-    assert_eq!(count::<Nameplate>(&mut app), 0);
 
     renderer.set_pose(model, AT, 1.0);
     renderer.play_animation(model, AnimationId::STAND, true);
@@ -433,91 +431,10 @@ fn ring_visibility(app: &mut App, fx: FxHandle) -> Visibility {
         .expect("a live ring")
 }
 
-/// Every shown nameplate as its text and its box, in physical pixels.
-fn shown_plates(app: &mut App) -> Vec<(String, Vec2, Vec2)> {
-    app.world_mut()
-        .query_filtered::<(
-            &Text,
-            &ComputedNode,
-            &UiGlobalTransform,
-            &InheritedVisibility,
-        ), With<Nameplate>>()
-        .iter(app.world())
-        .filter(|(_, _, _, visible)| visible.get())
-        .map(|(text, node, at, _)| {
-            let half = node.size() / 2.0;
-            (text.0.clone(), at.translation - half, at.translation + half)
-        })
-        .collect()
-}
-
-// [PRES-011] What the stage's long names do in real layout, at the scales the app allows: every name
-// that is shown is clear of every other, and all of them are shown.
+// [PRES-011] [PRES-127] Spawning a model adds a capsule and no text: the app draws unit names, so
+// the stub's own would show each name twice and ignore the Unit names setting.
 #[test]
-fn no_two_nameplates_touch() {
-    for scale in [0.75, 1.0, 1.5] {
-        let mut renderer = StubRenderer::new();
-        let mut app = app_in_a_window(&renderer, Duration::from_millis(50), scale);
-        stage(&mut renderer);
-        for _ in 0..12 {
-            app.update();
-        }
-        let plates = shown_plates(&mut app);
-        assert_eq!(plates.len(), 13, "scale {scale}: all but the hidden one");
-        for (i, (name, min, max)) in plates.iter().enumerate() {
-            assert!(max.x > min.x, "{name} was not measured");
-            for (other, other_min, other_max) in &plates[..i] {
-                let apart = max.x <= other_min.x
-                    || other_max.x <= min.x
-                    || max.y <= other_min.y
-                    || other_max.y <= min.y;
-                assert!(apart, "scale {scale}: {name:?} touches {other:?}");
-            }
-        }
-    }
-}
-
-// [PRES-011] With room, a name is centred over its model: `UiScale` does not move it off.
-#[test]
-fn a_lone_nameplate_sits_over_its_model() {
-    for scale in [0.75, 1.0, 1.5] {
-        let mut renderer = StubRenderer::new();
-        let mut app = app_in_a_window(&renderer, Duration::from_millis(50), scale);
-        renderer.set_camera(
-            CameraPose {
-                pos: [0.0, 0.0, 2.0],
-                look_at: [10.0, 0.0, 2.0],
-                fov_deg: 60.0,
-                pull_in: false,
-            },
-            0.0,
-        );
-        renderer.spawn(
-            &hero(),
-            "Tank",
-            Pose {
-                pos: [10.0, 0.0, 0.0],
-                yaw: 0.0,
-            },
-        );
-        for _ in 0..12 {
-            app.update();
-        }
-        let plates = shown_plates(&mut app);
-        assert_eq!(plates.len(), 1, "scale {scale}");
-        let (_, min, max) = &plates[0];
-        // The camera looks straight at the model, in the middle of a window 1280 wide.
-        assert!(
-            ((min.x + max.x) / 2.0 - 640.0).abs() < 1.0,
-            "scale {scale}: {min} {max}"
-        );
-        assert!(max.y < 360.0, "scale {scale}: above the middle, {max}");
-    }
-}
-
-// [PRES-011] Hidden with its model, and back with it.
-#[test]
-fn a_nameplate_goes_with_a_hidden_model() {
+fn a_model_spawns_no_text() {
     let mut renderer = StubRenderer::new();
     let mut app = app_in_a_window(&renderer, Duration::from_millis(50), 1.0);
     renderer.set_camera(
@@ -529,24 +446,17 @@ fn a_nameplate_goes_with_a_hidden_model() {
         },
         0.0,
     );
-    let model = renderer.spawn(&hero(), "Tank", AT_NEAR);
+    let texts_before = count::<Text>(&mut app);
+    renderer.spawn(&hero(), "Tank", AT_NEAR);
     for _ in 0..12 {
         app.update();
     }
-    assert_eq!(shown_plates(&mut app).len(), 1);
-    renderer.set_visible(model, false);
-    for _ in 0..4 {
-        app.update();
-    }
-    assert_eq!(shown_plates(&mut app).len(), 0);
-    renderer.set_visible(model, true);
-    for _ in 0..4 {
-        app.update();
-    }
-    assert_eq!(shown_plates(&mut app).len(), 1);
+    assert_eq!(count::<StubModel>(&mut app), 1);
+    assert_eq!(count::<Text>(&mut app), texts_before);
+    assert_eq!(texts_before, 0);
 }
 
-// [PRES-011] A walk and a run lift the root off the ground, and the nameplate's anchor does not care.
+// [PRES-011] A walk and a run lift the root off the ground, and the anchor does not care.
 #[test]
 fn a_run_lifts_the_root() {
     let mut renderer = StubRenderer::new();

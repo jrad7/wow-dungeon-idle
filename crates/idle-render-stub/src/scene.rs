@@ -19,7 +19,7 @@ use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use idle_render::{CameraBlend, CameraPose, FxHandle, ImageHandle, InteriorHandle, ModelHandle};
 
-use crate::motion::{Flight, FloorArea, ModelMotion, PlateBox, stack_plates};
+use crate::motion::{Flight, FloorArea, ModelMotion};
 use crate::port::{Request, SharedHandle, lock};
 use idle_render::tile::{TILE_SIZE, letter_tile};
 
@@ -27,8 +27,6 @@ use idle_render::tile::{TILE_SIZE, letter_tile};
 const CAPSULE_RADIUS: f32 = 0.4;
 const CAPSULE_LENGTH: f32 = 1.0;
 const BODY_CENTRE_UP: f32 = CAPSULE_RADIUS + CAPSULE_LENGTH / 2.0;
-const NAMEPLATE_UP: f32 = 2.1;
-const NAMEPLATE_FONT_PX: f32 = 14.0;
 
 /// A spell visual's ball, and an aura's ring: its width as a share of the radius, the radius under
 /// a model's first aura, how much wider each further one is so that all of them show, and how far off
@@ -121,10 +119,6 @@ pub fn headless_plugins() -> PluginGroupBuilder {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StubModel(pub ModelHandle);
 
-/// A model's name over its head, a UI text node.
-#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Nameplate(pub ModelHandle);
-
 /// An interior's floor plane.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FloorMarker(pub InteriorHandle);
@@ -210,7 +204,6 @@ impl Plugin for StubPlugin {
                     place_camera,
                     layer_studio_models,
                     sync_studio,
-                    place_nameplates,
                 )
                     .chain()
                     .before(TransformSystems::Propagate)
@@ -225,7 +218,6 @@ struct Inbox(SharedHandle);
 /// A live model.
 struct Slot {
     root: Entity,
-    plate: Entity,
     material: Handle<StandardMaterial>,
     motion: ModelMotion,
     /// The glow its material holds, so an unchanged one is not touched.
@@ -490,7 +482,6 @@ fn apply_requests(
             Request::Spawn {
                 model,
                 colour,
-                nameplate,
                 pose,
             } => {
                 let material = materials.add(rgb(colour));
@@ -503,24 +494,10 @@ fn apply_requests(
                         Transform::from_xyz(0.0, BODY_CENTRE_UP, 0.0),
                     ))
                     .id();
-                let plate = commands
-                    .spawn((
-                        Nameplate(model),
-                        Text::new(nameplate),
-                        TextFont::from_font_size(NAMEPLATE_FONT_PX),
-                        TextLayout::new(Justify::Center, LineBreak::NoWrap),
-                        Node {
-                            position_type: PositionType::Absolute,
-                            ..default()
-                        },
-                        Visibility::Hidden,
-                    ))
-                    .id();
                 world.models.insert(
                     model,
                     Slot {
                         root,
-                        plate,
                         material,
                         motion: ModelMotion::new(pose),
                         glow: 0.0,
@@ -575,7 +552,6 @@ fn apply_requests(
                 world.studio.remove(&model);
                 if let Some(slot) = world.models.remove(&model) {
                     commands.entity(slot.root).despawn();
-                    commands.entity(slot.plate).despawn();
                 }
                 world.rings.retain(|_, ring| {
                     let stays = ring.model != model;
@@ -910,66 +886,6 @@ fn sync_studio(
         && let Some(image) = images.get_mut(&target.handle)
     {
         *image = studio_image(size);
-    }
-}
-
-type PlateParts = (
-    &'static mut Node,
-    &'static mut Visibility,
-    &'static ComputedNode,
-);
-
-/// Puts each name over its model, moving it up if it would touch another. A name goes when its model
-/// does or when the model is off screen; with no window there is no viewport, so every name stays
-/// hidden. A name is also hidden until layout has measured it, which takes a frame. In a stable order,
-/// the models' own, so that a name does not jump between frames.
-fn place_nameplates(
-    world: Res<StubWorld>,
-    ui_scale: Res<UiScale>,
-    camera: Query<(&Camera, &GlobalTransform), TheWorldCamera>,
-    studio: Query<(&Camera, &GlobalTransform), With<StudioCamera>>,
-    mut plates: Query<PlateParts, (With<Nameplate>, Without<StubModel>)>,
-) {
-    let (camera, studio) = (camera.iter().next(), studio.iter().next());
-    let mut wanted: Vec<(Entity, PlateBox)> = Vec::with_capacity(world.models.len());
-    for (handle, slot) in &world.models {
-        // A studio model's name is over it where the studio camera sees it.
-        let camera = if world.studio.contains(handle) {
-            studio
-        } else {
-            camera
-        };
-        let Ok((_, mut visibility, computed)) = plates.get_mut(slot.plate) else {
-            continue;
-        };
-        let over_head = to_bevy(slot.motion.look().pos) + Vec3::Y * NAMEPLATE_UP;
-        let on_screen = camera
-            .and_then(|(camera, transform)| camera.world_to_viewport(transform, over_head).ok());
-        // Layout's size is in physical pixels, the viewport's in logical pixels, and `Val::Px` in
-        // logical pixels before `UiScale`.
-        let size = computed.size() * computed.inverse_scale_factor();
-        match on_screen.filter(|_| slot.shown && size.x > 0.0) {
-            Some(at) => wanted.push((
-                slot.plate,
-                PlateBox {
-                    centre_x: at.x / ui_scale.0,
-                    bottom: at.y / ui_scale.0,
-                    width: size.x,
-                    height: size.y,
-                },
-            )),
-            None => {
-                visibility.set_if_neq(Visibility::Hidden);
-            }
-        }
-    }
-    let boxes: Vec<PlateBox> = wanted.iter().map(|(_, plate)| *plate).collect();
-    for ((entity, plate), top) in wanted.iter().zip(stack_plates(&boxes)) {
-        if let Ok((mut node, mut visibility, _)) = plates.get_mut(*entity) {
-            node.left = Val::Px(plate.centre_x - plate.width / 2.0);
-            node.top = Val::Px(top);
-            visibility.set_if_neq(Visibility::Inherited);
-        }
     }
 }
 

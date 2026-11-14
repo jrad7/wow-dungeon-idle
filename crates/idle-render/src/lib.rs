@@ -332,8 +332,8 @@ pub trait WorldRenderer {
 /// Character and creature models.
 pub trait ModelRenderer {
     /// Starts loading. `RenderEvent::ModelReady` follows, or `AssetFailed` and a
-    /// capsule (`[PRES-013]`). `nameplate` is the text a renderer shows over the
-    /// model; `[PRES-011]` needs it on the stub.
+    /// capsule (`[PRES-013]`). `nameplate` is the unit's name, for logs and tests;
+    /// no renderer draws it, the app floats names itself (`[PRES-127]`).
     fn spawn(&mut self, visual: &CharacterVisual, nameplate: &str, pose: Pose) -> ModelHandle;
     fn set_pose(&mut self, h: ModelHandle, pose: Pose, tween_secs: f32);
     /// A loop runs until the next call. A one-shot plays once and returns to
