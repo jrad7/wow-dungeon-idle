@@ -138,3 +138,9 @@ fn deadmines_leaves_no_model_behind() {
 fn shadowfang_keep_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:shadowfang_keep");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn blackfathom_deeps_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:blackfathom_deeps");
+}
