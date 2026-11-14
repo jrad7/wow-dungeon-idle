@@ -1,0 +1,116 @@
+{
+  "name": "bfd_seed56",
+  "content_hash": "blake3:fe2112c7f5635fb9194ce77c0a16cd4fe3edf2100f3c08d641a9453ee6bbb9c0",
+  "seed": 56,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      4964,
+      "AcknowledgeSummary"
+    ],
+    [
+      4964,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:wailing_caverns",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      18198,
+      "AcknowledgeSummary"
+    ],
+    [
+      18198,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      24237,
+      "AcknowledgeSummary"
+    ],
+    [
+      24237,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:shadowfang_keep",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      31314,
+      "AcknowledgeSummary"
+    ],
+    [
+      31314,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ]
+  ],
+  "ticks": 39572,
+  "expect": {
+    "event_hash": "blake3:e96d20742ac435e6be426b993b1b4c7f3c3d189fcce087bf02b1d8c9e0b78e3d",
+    "state_hash": "blake3:9265f8b1f9c496601917ce45df0bac277449da816b117db0a8c2a26167475c0a",
+    "outcome": "cleared"
+  }
+}

@@ -20,6 +20,7 @@ use crate::state::{FightSite, PartyMember, RunOutcome, RunPhase, Tick, Vitals};
 
 const RFC: &str = "dungeon:ragefire_chasm";
 
+mod bfd;
 mod finish;
 mod prepare;
 mod rolls;

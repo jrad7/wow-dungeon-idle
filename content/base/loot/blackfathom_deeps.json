@@ -1,0 +1,104 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:bfd.boss_drops",
+      "entries": [
+        {
+          "item": "item:tortoise_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ghamoo_ras_bind",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:naga_battle_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:naga_heartpiercer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:darkwater_talwar",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reef_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:algae_fists",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rod_of_the_sleepwalker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gaze_dreamer_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:glowing_thresher_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bands_of_serrakis",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bite_of_serrakis",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:strike_of_the_hydra",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:leech_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:moss_cinch",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: spec 14 §5.4's boss reference drops, all Uncommon or better, Ghamoo-ra to Aku'mai (Lorgus Jett has no boss table of his own)."
+    },
+    {
+      "id": "loot:chest.blackfathom_deeps",
+      "entries": [
+        {
+          "reference": "loot:bfd.boss_drops",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:bfd.boss_drops",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        20000,
+        30000
+      ],
+      "notes": "Spec 14 §5.4: one guaranteed Uncommon, a 35 % second, 2–3 gold."
+    }
+  ]
+}

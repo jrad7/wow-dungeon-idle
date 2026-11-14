@@ -1,0 +1,303 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:bfd.murlocs",
+      "name": "Blindlight Murlocs and an Oracle",
+      "units": [
+        {
+          "creature": "creature:blindlight_murloc"
+        },
+        {
+          "creature": "creature:blindlight_murloc"
+        },
+        {
+          "creature": "creature:blindlight_oracle",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.snapclaws",
+      "name": "Murkshallow Snapclaws",
+      "units": [
+        {
+          "creature": "creature:murkshallow_snapclaw"
+        },
+        {
+          "creature": "creature:murkshallow_snapclaw"
+        },
+        {
+          "creature": "creature:skittering_crustacean"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.crustaceans",
+      "name": "Snapping Crustaceans",
+      "units": [
+        {
+          "creature": "creature:snapping_crustacean"
+        },
+        {
+          "creature": "creature:snapping_crustacean"
+        },
+        {
+          "creature": "creature:skittering_crustacean"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.muckdwellers",
+      "name": "Muckdwellers and a Fisher",
+      "units": [
+        {
+          "creature": "creature:blindlight_muckdweller"
+        },
+        {
+          "creature": "creature:blindlight_muckdweller"
+        },
+        {
+          "creature": "creature:akumai_fisher"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.myrmidons",
+      "name": "Blackfathom Myrmidons and a Sea Witch",
+      "units": [
+        {
+          "creature": "creature:blackfathom_myrmidon"
+        },
+        {
+          "creature": "creature:blackfathom_myrmidon"
+        },
+        {
+          "creature": "creature:blackfathom_sea_witch",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.sea_witches",
+      "name": "Blackfathom Sea Witches and a Myrmidon",
+      "units": [
+        {
+          "creature": "creature:blackfathom_myrmidon"
+        },
+        {
+          "creature": "creature:blackfathom_sea_witch",
+          "row": "back"
+        },
+        {
+          "creature": "creature:blackfathom_sea_witch",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.satyrs",
+      "name": "Fallenroot Satyrs",
+      "units": [
+        {
+          "creature": "creature:fallenroot_shadowstalker"
+        },
+        {
+          "creature": "creature:fallenroot_shadowstalker"
+        },
+        {
+          "creature": "creature:fallenroot_hellcaller",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.reavers",
+      "name": "Twilight Reavers and an Acolyte",
+      "units": [
+        {
+          "creature": "creature:twilight_reaver"
+        },
+        {
+          "creature": "creature:twilight_reaver"
+        },
+        {
+          "creature": "creature:twilight_acolyte",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.aquamancers",
+      "name": "Twilight Aquamancer and Loreseeker",
+      "units": [
+        {
+          "creature": "creature:twilight_reaver"
+        },
+        {
+          "creature": "creature:twilight_aquamancer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:twilight_loreseeker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.shadowmages",
+      "name": "Twilight Shadowmage and Elementalist",
+      "units": [
+        {
+          "creature": "creature:twilight_reaver"
+        },
+        {
+          "creature": "creature:twilight_shadowmage",
+          "row": "back"
+        },
+        {
+          "creature": "creature:twilight_elementalist",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.threshfins",
+      "name": "Deep Pool Threshfins",
+      "units": [
+        {
+          "creature": "creature:deep_pool_threshfin"
+        },
+        {
+          "creature": "creature:deep_pool_threshfin"
+        },
+        {
+          "creature": "creature:barbed_crustacean"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.snapjaws",
+      "name": "Aku'mai Snapjaws",
+      "units": [
+        {
+          "creature": "creature:akumai_snapjaw"
+        },
+        {
+          "creature": "creature:akumai_snapjaw"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.snapjaw_threshfin",
+      "name": "Snapjaw and Threshfin",
+      "units": [
+        {
+          "creature": "creature:akumai_snapjaw"
+        },
+        {
+          "creature": "creature:deep_pool_threshfin"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.lair_threshfins",
+      "name": "Threshfins and a Snapjaw",
+      "units": [
+        {
+          "creature": "creature:deep_pool_threshfin"
+        },
+        {
+          "creature": "creature:deep_pool_threshfin"
+        },
+        {
+          "creature": "creature:akumai_snapjaw"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.ghamoo_ra",
+      "name": "Ghamoo-ra",
+      "units": [
+        {
+          "creature": "creature:ghamoo_ra"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.ghamoora.shell"
+      ]
+    },
+    {
+      "id": "pack:bfd.sarevess",
+      "name": "Lady Sarevess",
+      "units": [
+        {
+          "creature": "creature:lady_sarevess"
+        },
+        {
+          "creature": "creature:blackfathom_myrmidon"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.gelihast",
+      "name": "Gelihast",
+      "units": [
+        {
+          "creature": "creature:gelihast"
+        },
+        {
+          "creature": "creature:blindlight_muckdweller"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.lorgus_jett",
+      "name": "Lorgus Jett",
+      "units": [
+        {
+          "creature": "creature:lorgus_jett"
+        },
+        {
+          "creature": "creature:twilight_reaver"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.kelris",
+      "name": "Twilight Lord Kelris",
+      "units": [
+        {
+          "creature": "creature:twilight_lord_kelris"
+        }
+      ]
+    },
+    {
+      "id": "pack:bfd.serrakis",
+      "name": "Old Serra'kis",
+      "units": [
+        {
+          "creature": "creature:old_serrakis"
+        },
+        {
+          "creature": "creature:deep_pool_threshfin"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.serrakis.frenzy"
+      ]
+    },
+    {
+      "id": "pack:bfd.akumai",
+      "name": "Aku'mai",
+      "units": [
+        {
+          "creature": "creature:akumai"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.akumai.enrage"
+      ]
+    }
+  ]
+}

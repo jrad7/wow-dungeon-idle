@@ -107,8 +107,14 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Shared abilities are reused where the dump names the same spell (Disarm,
   Curse of Weakness, Shadow Bolt, Lightning Bolt, Frostbolt, Tendon Rip, Sleep,
   Poison Cloud, Heavy Strike). Lorgus Jett's Lightning Shield is a gambit whose
-  aura zaps each attacker (Thorns' pattern). Ghamoo-ra's shell, Old Serra'kis's
-  frenzy and Aku'mai's enrage come with the dungeon's packs (I32.4).
+  aura zaps each attacker (Thorns' pattern). `dungeons/blackfathom_deeps/`
+  (I32.4) has 16 segments in five zones, the seven bosses in the vanilla order
+  with Aku'mai as the clear node, and 14 trash packs. The boss packs'
+  `opening_auras` in `auras/blackfathom_deeps.json` carry Ghamoo-ra's shell
+  (armor +50 %), Old Serra'kis's frenzy below 50 % and Aku'mai's enrage below
+  30 %. `loot/blackfathom_deeps.json` holds the chest and its table of the boss
+  drops. Its own prelude is `event:prelude.argent_guard`; clearing it unlocks
+  Frigid (enemies +30 % frost damage).
 
 ## What is real and what is authored
 

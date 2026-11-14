@@ -209,6 +209,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:modifier.frigid",
+      "name": "Frigid",
+      "icon": "Spell_Frost_FrostArmor02",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "frost",
+            "bp": 3000
+          }
+        }
+      ]
     }
   ]
 }

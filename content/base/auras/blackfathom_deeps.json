@@ -179,6 +179,87 @@
           ]
         }
       ]
+    },
+    {
+      "id": "aura:boss.ghamoora.shell",
+      "name": "Tortoise Shell",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §5.3: Ghamoo-ra's shell, a hidden innate armor +50 %, his second mechanic beside Trample."
+    },
+    {
+      "id": "aura:boss.serrakis.frenzy",
+      "name": "Frenzy",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.serrakis.frenzied",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §5.3: Old Serra'kis frenzies below 50 % health (vanilla's Thrash as extra swings), Mutanus's trigger pattern."
+    },
+    {
+      "id": "aura:boss.serrakis.frenzied",
+      "name": "Frenzy",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boss.akumai.enrage",
+      "name": "Frenzied Rage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:generic.enraged_30",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §5.3 (`[DGN-022]`): Aku'mai enrages below 30 % health, `aura:generic.enraged_30` as VanCleef and Nandos."
     }
   ]
 }
