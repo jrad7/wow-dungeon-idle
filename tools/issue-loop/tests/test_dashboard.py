@@ -548,8 +548,23 @@ class PageTest(HttpEnv):
         self.assertNotIn("const stick = this.atBottom()", pane)
         render = js[js.index("  render(ov) {"):]
         render = render[:render.index("\n  },\n")]
-        reinsert = render.index("this.runLog.node")
-        self.assertGreater(render.find("this.runLog.pin();", reinsert), reinsert)
+        reinsert = render.index("this.cards.run.replaceChildren(...rows)")
+        self.assertGreater(render.find(".pane.pin();", reinsert), reinsert)
+
+    # Two lanes can run at once: each lane's run gets its own log pane and stream in the
+    # Current runs card, so the code run's output never lands under the plan run.
+    def test_overview_keeps_one_log_per_lane(self) -> None:
+        js = (dashboard.STATIC_DIR / "app.js").read_text()
+        render = js[js.index("  render(ov) {"):]
+        render = render[:render.index("\n  },\n")]
+        self.assertIn("this.followRun(lane, name)", render)
+        self.assertIn("log.pane.node", render)
+        self.assertNotIn("this.runLog", js)
+        self.assertNotIn("followLane", js)
+        follow = js[js.index("  async followRun(lane, name) {"):]
+        follow = follow[:follow.index("\n  },\n")]
+        self.assertIn("const log = this.laneLog(lane);", follow)
+        self.assertIn("log.pane.add(lines)", follow)
 
 
 if __name__ == "__main__":

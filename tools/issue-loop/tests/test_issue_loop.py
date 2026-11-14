@@ -261,5 +261,49 @@ class LaneStatusTest(unittest.TestCase):
             self.assertEqual((read()["runs"], read()["run"]), ({}, None))
 
 
+class PickLogTest(unittest.TestCase):
+    """`tail` reads one lane's run, never whichever log wrote last while both lanes run."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.state = Path(self.tmp.name)
+        patch = mock.patch.object(issue_loop, "STATE_DIR", self.state)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.logs = self.state / "logs"
+        self.logs.mkdir()
+        self.code = self.logs / "20261114-105926-issue32-resume.jsonl"
+        self.plan = self.logs / "20261114-105926-issue33-auto-plan.jsonl"
+        self.plan.write_text("")
+        self.code.write_text("")  # the code log wrote last, as it does mid-`just check`
+
+    def runs(self, **runs: Path) -> None:
+        (self.state / "status.json").write_text(json.dumps(
+            {"runs": {lane: {"issue": 1, "log": str(p)} for lane, p in runs.items()}}))
+
+    def test_lane_of_log_reads_the_kind(self) -> None:
+        self.assertEqual(issue_loop.lane_of_log(self.code), "code")
+        self.assertEqual(issue_loop.lane_of_log(self.plan), "plan")
+        self.assertEqual(issue_loop.lane_of_log(Path("x-issue4-fix.jsonl")), "plan")
+
+    def test_both_lanes_going_needs_a_lane(self) -> None:
+        self.runs(code=self.code, plan=self.plan)
+        with self.assertRaises(SystemExit) as cm:
+            issue_loop.pick_log(None)
+        self.assertIn("--lane", str(cm.exception.code))
+        self.assertEqual(issue_loop.pick_log("plan"), self.plan)
+        self.assertEqual(issue_loop.pick_log("code"), self.code)
+
+    def test_one_run_going_is_the_default(self) -> None:
+        self.runs(plan=self.plan)
+        self.assertEqual(issue_loop.pick_log(None), self.plan)
+
+    def test_idle_lane_reads_its_own_newest_log(self) -> None:
+        self.runs()
+        self.assertEqual(issue_loop.pick_log("plan"), self.plan)
+        self.assertEqual(issue_loop.pick_log(None), self.code)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -141,7 +141,7 @@ so a restart is needed only for the unit or the env file):
 ```bash
 sudo systemctl enable --now ~/wow-dungeon-idle/repo/tools/issue-loop/wdi-issue-loop.service
 journalctl -u wdi-issue-loop -f        # follow it
-just issues tail -f                    # follow the current Claude run, step by step
+just issues tail -f [--lane plan]      # follow the current Claude run (name the lane when both run)
 sudo systemctl restart wdi-issue-loop  # after editing ~/.config/wdi-issue-loop.env (kills a run)
 sudo systemctl disable --now wdi-issue-loop
 just issues once                       # one poll by hand, then exit
@@ -202,7 +202,7 @@ Before any `/approve` or `/continue` run it checks C: has
 `WDI_MIN_FREE_GB` (150) free, and replies instead of starting if not. Runs use
 `--permission-mode bypassPermissions`, so the repo must stay private and the
 owner list short. Logs: `~/.local/state/wdi-issue-loop/logs/`, one stream-json file
-per run written as it goes (`just issues tail [-f] [file]` prints one readably).
+per run written as it goes (`just issues tail [-f] [--lane code|plan] [file]` prints one readably).
 A run that has written a `result` event, reports no pending background task, and has
 not exited after `WDI_EXIT_GRACE` seconds (120) is ended along with every process under
 it. It is stuck on something it left behind, which would otherwise stall the queue. A

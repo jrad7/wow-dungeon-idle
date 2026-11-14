@@ -16,7 +16,9 @@ docs/ISSUE-WORKFLOW.md. Stdlib only; talks to GitHub through `gh api`.
     just issues labels              create the claude:* labels
     just issues status              plans, labels, the runs going, and what starts next (dry run)
     just issues once | watch        poll once (and wait for the runs it starts) / forever
-    just issues tail [-f] [FILE]    the newest run's stream log, readable (-f follows it)
+    just issues tail [-f] [--lane code|plan] [FILE]
+                                    a run's stream log, readable (-f follows it): the lane's
+                                    run (default: the one run going; both going: name a lane)
 
 Quartermaster publishes what it is doing in STATE_DIR/status.json (`write_status`), and
 `kill -USR1 <its pid>` ends its sleep between polls early ("Poll now" in the dashboard).
@@ -910,13 +912,42 @@ def describe_event(line: str) -> list[str]:
     return []
 
 
-def cmd_tail(follow: bool, path: Path | None) -> None:
+LOG_KIND_RE = re.compile(r"-issue\d+-([a-z-]+)\.jsonl$")
+
+
+def lane_of_log(path: Path) -> str:
+    """The lane a stream log's run went in, from the kind in its name."""
+    m = LOG_KIND_RE.search(path.name)
+    return LANE_OF.get(m.group(1), CODE) if m else CODE
+
+
+def pick_log(lane: str | None) -> Path:
+    """The log `tail` reads: LANE's run going now, else LANE's newest log. Without a lane: the
+    one run going, else the newest log. With runs going in both lanes the newest log is
+    whichever wrote last, which mixes them up, so the caller has to name a lane."""
     logs = STATE_DIR / "logs"
+    try:
+        runs = json.loads((STATE_DIR / "status.json").read_text()).get("runs") or {}
+    except (OSError, json.JSONDecodeError, AttributeError):
+        runs = {}
+    going = {ln: Path(r["log"]) for ln, r in runs.items() if isinstance(r, dict) and r.get("log")}
+    if lane is None and len(going) > 1:
+        sys.exit(f"{NAME}: runs are going in the {' and '.join(sorted(going))} lanes: "
+                 "name one with --lane")
+    if lane is None and going:
+        return next(iter(going.values()))
+    if lane in going:
+        return going[lane]
+    found = sorted((p for p in logs.glob("*.jsonl") if lane is None or lane_of_log(p) == lane),
+                   key=lambda p: p.stat().st_mtime)
+    if not found:
+        sys.exit(f"{NAME}: no {lane + ' lane ' if lane else ''}stream logs in {logs} yet")
+    return found[-1]
+
+
+def cmd_tail(follow: bool, path: Path | None, lane: str | None = None) -> None:
     if path is None:
-        found = sorted(logs.glob("*.jsonl"), key=lambda p: p.stat().st_mtime)
-        if not found:
-            sys.exit(f"{NAME}: no stream logs in {logs} yet")
-        path = found[-1]
+        path = pick_log(lane)
     print(f"== {path}", flush=True)
     with path.open() as fh:
         while True:
@@ -974,9 +1005,12 @@ def main() -> None:
     sub.add_parser("status")
     sub.add_parser("once")
     sub.add_parser("watch")
-    p = sub.add_parser("tail", help="the latest run's log, readable; -f to follow it")
+    p = sub.add_parser("tail", help="a run's log, readable; -f to follow it")
     p.add_argument("-f", "--follow", action="store_true")
-    p.add_argument("log", type=Path, nargs="?", help="a log file (default: the newest)")
+    p.add_argument("--lane", choices=(CODE, PLAN),
+                   help="the lane whose run to read (default: the one run going)")
+    p.add_argument("log", type=Path, nargs="?",
+                   help="a log file (default: the lane's run, else its newest log)")
     a = ap.parse_args()
 
     if a.cmd == "issue":
@@ -1000,7 +1034,7 @@ def main() -> None:
     elif a.cmd == "status":
         cmd_status()
     elif a.cmd == "tail":
-        cmd_tail(a.follow, a.log)
+        cmd_tail(a.follow, a.log, a.lane)
     elif a.cmd == "once":
         lock = hold_lock()
         if lock is None:
