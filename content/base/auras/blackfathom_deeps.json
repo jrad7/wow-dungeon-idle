@@ -260,6 +260,22 @@
         }
       ],
       "notes": "Spec 14 §5.3 (`[DGN-022]`): Aku'mai enrages below 30 % health, `aura:generic.enraged_30` as VanCleef and Nandos."
+    },
+    {
+      "id": "aura:boss.akumai.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Issue #32 I32.6 (spec 14 §5.5): Aku'mai at 80 % of his exported attack power. At 100 % geared parties with a feral tank and two or three warlocks (low damage, so the fight runs into his enrage) wiped on him a few times in 10 000, which fails `target:wipe_spread` with no other geared wipe."
     }
   ]
 }

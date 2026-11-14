@@ -88,11 +88,35 @@
             "item:beazels_basher",
             "item:hi_tech_supergun",
             "item:firestarter",
-            "item:shield_of_thorsen"
+            "item:shield_of_thorsen",
+            "item:frostreaver_crown",
+            "item:ruffled_chaplet",
+            "item:avengers_armor",
+            "item:mechbuilders_overalls",
+            "item:emblazoned_chestpiece",
+            "item:hotshot_pilots_gloves",
+            "item:green_iron_leggings",
+            "item:caverndeep_trudgers",
+            "item:acidic_walkers",
+            "item:wolfpack_medallion",
+            "item:enduring_cape",
+            "item:cloak_of_rot",
+            "item:vendetta",
+            "item:the_butcher",
+            "item:looming_gavel",
+            "item:gnarled_ash_staff",
+            "item:wind_spirit_staff",
+            "item:nightstalker_bow",
+            "item:resplendent_guardian",
+            "item:emblazoned_leggings",
+            "item:mage_eye_blunderbuss",
+            "item:resilient_handgrips",
+            "item:glimmering_mail_breastplate",
+            "item:dokebi_buckler"
           ]
         }
       },
-      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26), worn by the auto-equip rule for the geared_bracket_max and composition presets."
+      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26) and 27 (Blackfathom Deeps' max 28 less level_jitter; issue #32, D6: 19 exported items plus 5 of BFD's own drops; only items of required level 26-27 join, so the lower tiers dress RFC to SFK as before), worn by the auto-equip rule for the geared_bracket_max and composition presets."
     }
   ]
 }

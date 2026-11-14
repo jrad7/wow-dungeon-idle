@@ -296,7 +296,8 @@
         }
       ],
       "opening_auras": [
-        "aura:boss.akumai.enrage"
+        "aura:boss.akumai.enrage",
+        "aura:boss.akumai.tuning"
       ]
     }
   ]

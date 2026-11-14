@@ -1253,9 +1253,10 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #31, I31.6: the export's 31 items of the [30,34] band and bracket_blue's level-25
     // tier, and the band's 4 stand-ins.
     // I31.8: Shadowfang Keep's 79 exported items. I32.3: Blackfathom Deeps' 55.
+    // I32.6: bracket_blue's level-27 tier, 19 exported items.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55,
+        636 + 29 + 79 + 55 + 19,
         "the export's items and the stand-ins"
     );
 }

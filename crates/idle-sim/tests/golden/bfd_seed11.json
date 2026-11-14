@@ -1,6 +1,6 @@
 {
   "name": "bfd_seed11",
-  "content_hash": "blake3:0df2cca32b4ea99d900be63fb3a8a656520a8bb175e53bd8b26eda67d9a9d2c8",
+  "content_hash": "blake3:c38984bd5b9f250d8ea3841a1cd95d265535b2ca8f368792de257d834345c105",
   "seed": 11,
   "commands": [
     [
@@ -109,7 +109,7 @@
   ],
   "ticks": 34952,
   "expect": {
-    "event_hash": "blake3:71c4d8b4e61166619f38813bd3917bd046c25397809f845a923a2f85eb27fab5",
+    "event_hash": "blake3:e61bf73af712c74acfea36075d869c1919b0e413a10e157a5a53f4c2dd84a0e3",
     "state_hash": "blake3:1ad0445e37ea68d626210415798490f00c6a11f2096c54d8ba3a2373277f887f",
     "outcome": "wiped"
   }

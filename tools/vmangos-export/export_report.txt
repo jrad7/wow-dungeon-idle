@@ -16,7 +16,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 385
+  items/ragefire_chasm.json: 404
   items/shadowfang_keep.json: 79
   items/wailing_caverns.json: 173
   loot/blackfathom_deeps.json: 35
@@ -34,7 +34,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   wailing_caverns: health 22000 bp, damage 22000 bp, armor 10000 bp
   deadmines: health 20000 bp, damage 17000 bp, armor 10000 bp
   shadowfang_keep: health 20000 bp, damage 27000 bp, armor 10000 bp
-  blackfathom_deeps: health 20000 bp, damage 27000 bp, armor 10000 bp
+  blackfathom_deeps: health 14000 bp, damage 27000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 15
   Classification differs from vmangos rank: 41
@@ -42,12 +42,12 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 86
   Creature resistance or immunity dropped: 92
   Creature spells and scripts not imported: 155
-  Item carry limit dropped: 18
-  Item equip spell unmapped: 7
+  Item carry limit dropped: 19
+  Item equip spell unmapped: 8
   Item set dropped: 10
   Item skipped: 637
   Item spell not exported: 15
-  Item stat dropped: 59
+  Item stat dropped: 62
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 13
   Loot quest row skipped: 52
@@ -492,7 +492,7 @@ Creature spells and scripts not imported (155):
   creature:wailing_guardsman (3877): spell_list_id 38770
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (18):
+Item carry limit dropped (19):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
@@ -511,7 +511,8 @@ Item carry limit dropped (18):
   6321 Silverlaine's Family Seal: 1
   6332 Black Pearl Ring: 1
   6463 Deep Fathom Ring: 1
-Item equip spell unmapped (7):
+  776 Vendetta: 1
+Item equip spell unmapped (8):
   12985 Ring of Defense: spell 7517
   13041 Guardian Blade: spell 13388
   13245 Kresh's Back: spell 7517
@@ -519,6 +520,7 @@ Item equip spell unmapped (7):
   2271 Staff of the Blessed Seer: spell 9314
   5191 Cruel Barb: spell 9141
   6469 Venomstrike: spell 29636
+  7787 Resplendent Guardian: spell 13674
 Item set dropped (10):
   10399 Blackened Defias Armor: set 161
   10400 Blackened Defias Leggings: set 161
@@ -1184,7 +1186,7 @@ Item spell not exported (15):
   6472 Stinging Viper: spell 18197 on hit
   6904 Bite of Serra'kis: spell 8313 on hit
   6909 Strike of the Hydra: spell 13526 on hit
-Item stat dropped (59):
+Item stat dropped (62):
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
   12979 Firebane Cloak: fire_res 5
@@ -1241,8 +1243,11 @@ Item stat dropped (59):
   6447 Worn Turtle Shell Shield: block 6
   6630 Seedcloud Buckler: block 11
   6631 Living Root: nature_res 5
+  7787 Resplendent Guardian: block 14
   8184 Firestarter: dmg_type1 2
   8186 Dire Wand: dmg_type1 5
+  9454 Acidic Walkers: nature_res 5
+  9508 Mechbuilder's Overalls: arcane_res 5
   9509 Petrolspill Leggings: fire_res -10
 Loot chance raised to 1 bp (4):
   creature 3636: item 14728
