@@ -2304,6 +2304,14 @@ mod tests {
         (d, DungeonPath::parse(&d.path).unwrap())
     }
 
+    /// RFC's path with no muster point (segment 0's arena): the tests that place or count one start
+    /// from none, whatever the hand-placed content holds (RFC has had one since cde6c2e).
+    fn rfc_no_muster() -> (&'static Dungeon, DungeonPath) {
+        let (d, mut path) = rfc();
+        path.arena_overrides.retain(|a| a.segment != 0);
+        (d, path)
+    }
+
     // [PRES-030] Spec 09 §7 (task 5.5.1): `--edit` on a generated path, saved with no change, is the same
     // file, for each dungeon; the segments come from `dungeon.json`, bosses named.
     #[test]
@@ -2388,7 +2396,7 @@ mod tests {
     // later spans; deleting a segment's only step is refused.
     #[test]
     fn an_edit_changes_only_the_segments_it_touches() {
-        let (d, game) = rfc();
+        let (d, game) = rfc_no_muster();
         let mut r = Recording::load(&game, d.segments()).unwrap();
         // Waypoint 1 is inside segment 0 (the entrance).
         assert!(game.segments[0].to > 1);
@@ -2431,7 +2439,7 @@ mod tests {
     // second press, kept through edits to the entrance, saved and read back, deleted like any arena.
     #[test]
     fn the_muster_point_is_placed_moved_and_kept() {
-        let (d, game) = rfc();
+        let (d, game) = rfc_no_muster();
         let mut r = Recording::load(&game, d.segments()).unwrap();
         let n = game.arena_overrides.len();
         assert!(!r.has_muster());
@@ -2493,7 +2501,7 @@ mod tests {
     // app's reader takes the file.
     #[test]
     fn arenas_move_add_and_delete() {
-        let (d, game) = rfc();
+        let (d, game) = rfc_no_muster();
         let mut r = Recording::load(&game, d.segments()).unwrap();
         let n = game.arena_overrides.len();
         assert!(n > 2);
