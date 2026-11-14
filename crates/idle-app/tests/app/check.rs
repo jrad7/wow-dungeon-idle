@@ -1,5 +1,5 @@
 //! `--check SECS` and the `check` script on the stub, headless (task 4.4.1, spec 12 §3.9): the script
-//! runs RFC, WC and Deadmines to `RunFinished`, the check passes a clean run and fails one with a
+//! runs each dungeon it names (every dungeon, in unlock order) to `RunFinished`, the check passes a clean run and fails one with a
 //! fault, and a script the deadline overtakes fails. The same script on wenilla is `just dev-win`'s
 //! check (`crates/idle-app/README.md`).
 //!
@@ -19,6 +19,17 @@ const MAX_UPDATES: u32 = 200_000;
 
 fn content() -> PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")
+}
+
+/// How many runs the `check` script starts: one per dungeon it names.
+fn runs_in_script() -> usize {
+    let script: serde_json::Value = serde_json::from_str(CHECK).expect("the built-in parses");
+    script["steps"]
+        .as_array()
+        .expect("steps")
+        .iter()
+        .filter(|step| step["command"]["StartRun"].is_object())
+        .count()
 }
 
 /// The `check` script with the sim stepped a fixed amount a frame, so it runs as fast as the stub can.
@@ -61,7 +72,7 @@ fn faulty() -> Result {
 // [PRES-014] [PRES-110] [ARCH-031]
 #[test]
 fn the_check_gates_a_run_on_faults_and_failed_assets() {
-    // The script reaches `RunFinished` in each of the three dungeons, and the check passes.
+    // The script reaches `RunFinished` in each of its dungeons, and the check passes.
     let script = fast_check_script().display().to_string();
     let mut clean = app(Some(script), 3600);
     let exit = run(&mut clean);
@@ -72,7 +83,7 @@ fn the_check_gates_a_run_on_faults_and_failed_assets() {
     assert_eq!(world.resource::<Check>().passed, Some(true));
     let trace = &world.resource::<StateTrace>().0;
     let summaries = trace.iter().filter(|s| **s == Stage::RunSummary).count();
-    assert_eq!(summaries, 3, "{trace:?}");
+    assert_eq!(summaries, runs_in_script(), "{trace:?}");
     assert!(Script::named("check").is_ok_and(|s| s.ticks_per_frame.is_none()));
 
     // [PRES-100] Task 4.4.3: the frames are split by phase, and the sim's ticks were timed.

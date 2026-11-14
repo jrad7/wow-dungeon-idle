@@ -3,7 +3,7 @@
 //! §3.5–§3.6). The first run on wenilla left a fight's creatures behind, which a fast-forwarded script
 //! never showed, so the run each test watches is in real time.
 //!
-//! One test per dungeon of the script, so the three play side by side: in a row, all in real time, they
+//! One test per dungeon of the script, so they play side by side: in a row, all in real time, they
 //! were `just check`'s longest test by minutes. A dungeon unlocks by clearing the one before it, so a
 //! test plays the script up to its dungeon, the runs before it fast-forwarded and its own on the clock.
 //! The tests are written out one per dungeon on purpose (issue #31), so a new dungeon in the `check`
@@ -131,4 +131,10 @@ fn wailing_caverns_leaves_no_model_behind() {
 #[test]
 fn deadmines_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:deadmines");
+}
+
+// [PRES-024] [PRES-110]
+#[test]
+fn shadowfang_keep_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:shadowfang_keep");
 }
