@@ -46,8 +46,12 @@ Each step below is one plan task, more or less. Issue #31's task ids are in brac
 just levels <top of the dungeon's level_range> --strict
 ```
 
-Exit 0 means the cap already covers the dungeon, so skip to step 1. Otherwise the report lists what
-is missing, and the cap is raised first, as its own tasks, before any dungeon content:
+For a top at or below `level_cap` this checks only what is already there (the listed talent tiers
+up to the top, the gear bands, the base-stat rows): exit 0 means the cap already covers the dungeon,
+so skip to step 1. Blackfathom Deeps (top 28) ran `just levels 28 --strict` at cap 30: exit 0, no
+raise. A top above the cap is a raise to N, and the report also asks for a talent tier at N. When it
+fails, the report lists what is missing, and the cap is raised first, as its own tasks, before any
+dungeon content:
 
 1. **Base stats and the cap** [I31.6]. `just levels N --write` extends every
    `content/base/classes/*.json` `base_stats` table to N (a text insertion; existing rows are

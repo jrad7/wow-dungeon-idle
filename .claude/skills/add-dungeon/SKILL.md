@@ -56,8 +56,8 @@ task (SFK's guess `LoadScreenShadowfang.blp` was wrong; the file is
 - **Levels.** `level_range` runs from the trash floor to the final boss (spec 14 §3.2),
   not vanilla's LFG band. Read the current cap:
   `grep level_cap $REPO/content/base/tuning/progression.json`. If the range's top is above it,
-  the plan raises the cap first (doc step 0). Run `just levels <top>` in the repo
-  and quote its report.
+  the plan raises the cap first (doc step 0). Run `just levels <top> --strict` in the repo
+  and quote its report: at or below the cap, exit 0 means no raise (BFD: `levels 28` at cap 30).
 - **Ladder.** `tier` is one more than the current top tier, and `unlock_requires` is the
   dungeon at that tier (`grep -h '"tier"\|"id"' $REPO/content/base/dungeons/*/dungeon.json`).
 - **Bosses.** Bosses go in vanilla walk order, with the final boss at `clear_at_node`. Give each
