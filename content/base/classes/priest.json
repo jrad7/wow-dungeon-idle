@@ -381,7 +381,8 @@
             "talent:priest.holy.spiritual_healing",
             "talent:priest.holy.holy_specialization",
             "talent:priest.holy.mental_agility",
-            "talent:priest.holy.empowered_healing"
+            "talent:priest.holy.empowered_healing",
+            "talent:priest.holy.spirit_of_redemption"
           ]
         },
         {
@@ -416,7 +417,8 @@
             "talent:priest.shadow.spirit_tap",
             "talent:priest.shadow.darkness",
             "talent:priest.shadow.blackout",
-            "talent:priest.shadow.shadowform"
+            "talent:priest.shadow.shadowform",
+            "talent:priest.shadow.vampiric_embrace"
           ]
         }
       ],

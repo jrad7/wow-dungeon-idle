@@ -88,6 +88,30 @@
       "grant": {
         "aura": "aura:talent.mage.arcane_instability"
       }
+    },
+    {
+      "id": "talent:mage.fire.blast_wave",
+      "spec": "spec:mage.fire",
+      "tier": 30,
+      "name": "Blast Wave",
+      "icon": "Spell_Holy_Excorcism_02",
+      "description": "Fire damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.mage.blast_wave"
+      },
+      "notes": "Vanilla Blast Wave (Fire), an area burst, as fire damage done."
+    },
+    {
+      "id": "talent:mage.fire.improved_scorch",
+      "spec": "spec:mage.fire",
+      "tier": 30,
+      "name": "Improved Scorch",
+      "icon": "Spell_Fire_SoulBurn",
+      "description": "Spell critical strike chance increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.mage.improved_scorch"
+      },
+      "notes": "Vanilla Improved Scorch (Fire), a fire vulnerability debuff, as spell critical strike chance."
     }
   ]
 }

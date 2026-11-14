@@ -366,7 +366,8 @@
             "talent:warrior.protection.toughness",
             "talent:warrior.protection.defiance",
             "talent:warrior.protection.improved_taunt",
-            "talent:warrior.protection.vitality"
+            "talent:warrior.protection.vitality",
+            "talent:warrior.protection.last_stand"
           ]
         },
         {
@@ -400,7 +401,8 @@
             "talent:warrior.fury.cruelty",
             "talent:warrior.fury.enrage",
             "talent:warrior.fury.flurry",
-            "talent:warrior.fury.bloodthirst"
+            "talent:warrior.fury.bloodthirst",
+            "talent:warrior.fury.improved_battle_shout"
           ]
         }
       ],

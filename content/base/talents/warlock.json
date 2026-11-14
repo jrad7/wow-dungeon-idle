@@ -88,6 +88,30 @@
       "grant": {
         "aura": "aura:talent.warlock.amplify_curse"
       }
+    },
+    {
+      "id": "talent:warlock.affliction.siphon_life",
+      "spec": "spec:warlock.affliction",
+      "tier": 30,
+      "name": "Siphon Life",
+      "icon": "Spell_Shadow_Requiem",
+      "description": "Shadow damage done increased by 5%; Health increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.warlock.siphon_life"
+      },
+      "notes": "Vanilla Siphon Life (Affliction), a draining curse, as shadow damage and health bonuses."
+    },
+    {
+      "id": "talent:warlock.affliction.dark_pact",
+      "spec": "spec:warlock.affliction",
+      "tier": 30,
+      "name": "Dark Pact",
+      "icon": "Spell_Shadow_DarkRitual",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.warlock.dark_pact"
+      },
+      "notes": "Vanilla Dark Pact (Affliction), mana drawn from the pet, as mana regeneration."
     }
   ]
 }

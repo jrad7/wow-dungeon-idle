@@ -133,7 +133,7 @@ fn levels_extends_a_linear_curve() {
 }
 
 // [PROG-004] At the cap every table already has its rows: `--write` changes
-// no byte of the pack, and the base pack reports nothing missing at 25.
+// no byte of the pack, and the base pack reports nothing missing at its cap.
 #[test]
 fn levels_is_a_no_op_at_the_cap() {
     let dir = scratch("noop");
@@ -144,20 +144,18 @@ fn levels_is_a_no_op_at_the_cap() {
     assert!(snapshot(&dir) == before, "a no-op run changed the pack");
     let _ = std::fs::remove_dir_all(&dir);
 
-    // The base pack at its own cap has every base-stat row, and at v1's cap of 25 it
-    // misses nothing. (Issue #31 raised the cap to 30 a task before its tier-30
-    // talents, so `--strict` at the cap waits for them.)
+    // The base pack at its own cap has every base-stat row and misses nothing.
     let tuning = std::fs::read_to_string(base_pack().join("tuning/progression.json")).unwrap();
     let tuning: serde_json::Value = serde_json::from_str(&tuning).unwrap();
     let cap = tuning["items"][0]["level_cap"].to_string();
-    let out = levels(&base_pack(), &["--to", &cap]);
+    let out = levels(&base_pack(), &["--to", &cap, "--strict"]);
     let text = stdout(&out);
     assert_eq!(out.status.code(), Some(0), "{text}");
     assert!(text.contains("nothing to add"), "{text}");
-    let out = levels(&base_pack(), &["--to", "25", "--strict"]);
-    let text = stdout(&out);
-    assert_eq!(out.status.code(), Some(0), "{text}");
-    assert!(text.contains("missing: nothing for level 25"), "{text}");
+    assert!(
+        text.contains(&format!("missing: nothing for level {cap}")),
+        "{text}"
+    );
 }
 
 // [PROG-001] [PROG-004] The report names what a higher cap needs: the cap

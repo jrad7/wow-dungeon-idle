@@ -381,7 +381,8 @@
             "talent:warlock.affliction.improved_corruption",
             "talent:warlock.affliction.shadow_mastery",
             "talent:warlock.affliction.nightfall",
-            "talent:warlock.affliction.malediction"
+            "talent:warlock.affliction.malediction",
+            "talent:warlock.affliction.siphon_life"
           ]
         }
       ],

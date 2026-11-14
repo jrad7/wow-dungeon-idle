@@ -90,6 +90,30 @@
       }
     },
     {
+      "id": "talent:warrior.protection.last_stand",
+      "spec": "spec:warrior.protection",
+      "tier": 30,
+      "name": "Last Stand",
+      "icon": "Spell_Holy_AshesToAshes",
+      "description": "Health increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warrior.last_stand"
+      },
+      "notes": "Vanilla Last Stand (Protection), an emergency health cooldown, as a standing health bonus."
+    },
+    {
+      "id": "talent:warrior.protection.improved_shield_block",
+      "spec": "spec:warrior.protection",
+      "tier": 30,
+      "name": "Improved Shield Block",
+      "icon": "Ability_Defend",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_shield_block"
+      },
+      "notes": "Vanilla Improved Shield Block (Protection), more blocking, as less physical damage taken."
+    },
+    {
       "id": "talent:warrior.fury.cruelty",
       "spec": "spec:warrior.fury",
       "tier": 10,
@@ -176,6 +200,30 @@
       "grant": {
         "aura": "aura:talent.warrior.deep_wounds"
       }
+    },
+    {
+      "id": "talent:warrior.fury.improved_battle_shout",
+      "spec": "spec:warrior.fury",
+      "tier": 30,
+      "name": "Improved Battle Shout",
+      "icon": "Ability_Warrior_BattleShout",
+      "description": "Attack power increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_battle_shout"
+      },
+      "notes": "Vanilla Improved Battle Shout (Fury), as an attack power bonus."
+    },
+    {
+      "id": "talent:warrior.fury.dual_wield_specialization",
+      "spec": "spec:warrior.fury",
+      "tier": 30,
+      "name": "Dual Wield Specialization",
+      "icon": "Ability_DualWield",
+      "description": "Physical damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.warrior.dual_wield_specialization"
+      },
+      "notes": "Vanilla Dual Wield Specialization (Fury), off-hand damage, as physical damage done."
     }
   ]
 }

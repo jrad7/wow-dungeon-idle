@@ -387,7 +387,8 @@
             "talent:paladin.protection.redoubt",
             "talent:paladin.protection.improved_righteous_fury",
             "talent:paladin.protection.improved_hand_of_reckoning",
-            "talent:paladin.protection.blessed_life"
+            "talent:paladin.protection.blessed_life",
+            "talent:paladin.protection.improved_devotion_aura"
           ]
         },
         {
@@ -420,7 +421,8 @@
             "talent:paladin.holy.divine_intellect",
             "talent:paladin.holy.illumination",
             "talent:paladin.holy.spiritual_focus",
-            "talent:paladin.holy.holy_guidance"
+            "talent:paladin.holy.holy_guidance",
+            "talent:paladin.holy.divine_favor"
           ]
         },
         {
@@ -455,7 +457,8 @@
             "talent:paladin.retribution.benediction",
             "talent:paladin.retribution.two_handed_weapon_specialization",
             "talent:paladin.retribution.sanctity",
-            "talent:paladin.retribution.crusaders_zeal"
+            "talent:paladin.retribution.crusaders_zeal",
+            "talent:paladin.retribution.seal_of_command"
           ]
         }
       ],

@@ -90,6 +90,30 @@
       }
     },
     {
+      "id": "talent:druid.feral.leader_of_the_pack",
+      "spec": "spec:druid.feral",
+      "tier": 30,
+      "name": "Leader of the Pack",
+      "icon": "Spell_Nature_UnyeildingStamina",
+      "description": "Melee critical strike chance increased by 3%; Health increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.druid.leader_of_the_pack"
+      },
+      "notes": "Vanilla Leader of the Pack (Feral Combat), a party critical strike aura, as the druid's own critical strike chance and health."
+    },
+    {
+      "id": "talent:druid.feral.savage_fury",
+      "spec": "spec:druid.feral",
+      "tier": 30,
+      "name": "Savage Fury",
+      "icon": "Ability_Druid_Ravage",
+      "description": "Physical damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.druid.savage_fury"
+      },
+      "notes": "Vanilla Savage Fury (Feral Combat), more Claw, Rake and Maul damage, as physical damage done."
+    },
+    {
       "id": "talent:druid.restoration.gift_of_nature",
       "spec": "spec:druid.restoration",
       "tier": 10,
@@ -178,6 +202,30 @@
       }
     },
     {
+      "id": "talent:druid.restoration.swiftmend",
+      "spec": "spec:druid.restoration",
+      "tier": 30,
+      "name": "Swiftmend",
+      "icon": "INV_Relics_IdolofRejuvenation",
+      "description": "Healing done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.swiftmend"
+      },
+      "notes": "Vanilla Swiftmend (Restoration), an instant heal on a cooldown, as healing done."
+    },
+    {
+      "id": "talent:druid.restoration.reflection",
+      "spec": "spec:druid.restoration",
+      "tier": 30,
+      "name": "Reflection",
+      "icon": "Spell_Frost_WindWalkOn",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.druid.reflection"
+      },
+      "notes": "Vanilla Reflection (Restoration), mana regeneration while casting."
+    },
+    {
       "id": "talent:druid.balance.improved_wrath",
       "spec": "spec:druid.balance",
       "tier": 10,
@@ -264,6 +312,30 @@
       "grant": {
         "aura": "aura:talent.druid.wrath_of_cenarius"
       }
+    },
+    {
+      "id": "talent:druid.balance.moonkin_form",
+      "spec": "spec:druid.balance",
+      "tier": 30,
+      "name": "Moonkin Form",
+      "icon": "Spell_Nature_ForceOfNature",
+      "description": "Spell critical strike chance increased by 3%; Armor increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.moonkin_form"
+      },
+      "notes": "Vanilla Moonkin Form (Balance), armor and a party spell critical strike aura, as the druid's own bonuses."
+    },
+    {
+      "id": "talent:druid.balance.improved_starfire",
+      "spec": "spec:druid.balance",
+      "tier": 30,
+      "name": "Improved Starfire",
+      "icon": "Spell_Arcane_StarFire",
+      "description": "Arcane damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_starfire"
+      },
+      "notes": "Vanilla Improved Starfire (Balance), as arcane damage done."
     }
   ]
 }

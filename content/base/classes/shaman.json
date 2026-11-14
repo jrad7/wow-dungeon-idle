@@ -384,7 +384,8 @@
             "talent:shaman.restoration.tidal_focus",
             "talent:shaman.restoration.tidal_mastery",
             "talent:shaman.restoration.purification",
-            "talent:shaman.restoration.natures_guidance"
+            "talent:shaman.restoration.natures_guidance",
+            "talent:shaman.restoration.healing_way"
           ]
         },
         {
@@ -419,7 +420,8 @@
             "talent:shaman.enhancement.thundering_strikes",
             "talent:shaman.enhancement.enhancing_totems",
             "talent:shaman.enhancement.flurry",
-            "talent:shaman.enhancement.weapon_mastery"
+            "talent:shaman.enhancement.weapon_mastery",
+            "talent:shaman.enhancement.stormstrike"
           ]
         }
       ],

@@ -356,7 +356,8 @@
             "talent:rogue.combat.precision",
             "talent:rogue.combat.dual_wield_specialization",
             "talent:rogue.combat.weapon_expertise",
-            "talent:rogue.combat.surprise_attacks"
+            "talent:rogue.combat.surprise_attacks",
+            "talent:rogue.combat.adrenaline_rush"
           ]
         }
       ],

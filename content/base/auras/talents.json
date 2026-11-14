@@ -1905,6 +1905,522 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:talent.warrior.last_stand",
+      "name": "Last Stand",
+      "icon": "Spell_Holy_AshesToAshes",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_shield_block",
+      "name": "Improved Shield Block",
+      "icon": "Ability_Defend",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_battle_shout",
+      "name": "Improved Battle Shout",
+      "icon": "Ability_Warrior_BattleShout",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.dual_wield_specialization",
+      "name": "Dual Wield Specialization",
+      "icon": "Ability_DualWield",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.improved_devotion_aura",
+      "name": "Improved Devotion Aura",
+      "icon": "Spell_Holy_DevotionAura",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.holy_shield",
+      "name": "Holy Shield",
+      "icon": "Spell_Holy_BlessingOfProtection",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -300
+          }
+        },
+        {
+          "damage_done": {
+            "school": "holy",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.divine_favor",
+      "name": "Divine Favor",
+      "icon": "Spell_Holy_Heal",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "heal",
+            "bp": 400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.improved_blessing_of_wisdom",
+      "name": "Improved Blessing of Wisdom",
+      "icon": "Spell_Holy_SealOfWisdom",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.seal_of_command",
+      "name": "Seal of Command",
+      "icon": "Ability_Warrior_InnerRage",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.deflection",
+      "name": "Deflection",
+      "icon": "Ability_Parry",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.spirit_of_redemption",
+      "name": "Spirit of Redemption",
+      "icon": "INV_Enchant_EssenceEternalLarge",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.inspiration",
+      "name": "Inspiration",
+      "icon": "Spell_Holy_LayOnHands",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.vampiric_embrace",
+      "name": "Vampiric Embrace",
+      "icon": "Spell_Shadow_UnsummonBuilding",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.mind_flay",
+      "name": "Mind Flay",
+      "icon": "Spell_Shadow_SiphonMana",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "ability_tag": "spell",
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.leader_of_the_pack",
+      "name": "Leader of the Pack",
+      "icon": "Spell_Nature_UnyeildingStamina",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "melee",
+            "bp": 300
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.savage_fury",
+      "name": "Savage Fury",
+      "icon": "Ability_Druid_Ravage",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.swiftmend",
+      "name": "Swiftmend",
+      "icon": "INV_Relics_IdolofRejuvenation",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.reflection",
+      "name": "Reflection",
+      "icon": "Spell_Frost_WindWalkOn",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.moonkin_form",
+      "name": "Moonkin Form",
+      "icon": "Spell_Nature_ForceOfNature",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "spell",
+            "bp": 300
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.improved_starfire",
+      "name": "Improved Starfire",
+      "icon": "Spell_Arcane_StarFire",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "arcane",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.hunter.improved_arcane_shot",
+      "name": "Improved Arcane Shot",
+      "icon": "Ability_ImpalingBolt",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cooldown_mod": {
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.hunter.scatter_shot",
+      "name": "Scatter Shot",
+      "icon": "Ability_GolemStormBolt",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "ranged",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.blast_wave",
+      "name": "Blast Wave",
+      "icon": "Spell_Holy_Excorcism_02",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.improved_scorch",
+      "name": "Improved Scorch",
+      "icon": "Spell_Fire_SoulBurn",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "spell",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.rogue.adrenaline_rush",
+      "name": "Adrenaline Rush",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.rogue.blade_flurry",
+      "name": "Blade Flurry",
+      "icon": "Ability_Warrior_PunishingBlow",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.healing_way",
+      "name": "Healing Way",
+      "icon": "Spell_Nature_HealingWay",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.mana_tide_totem",
+      "name": "Mana Tide Totem",
+      "icon": "Spell_Frost_SummonWaterElemental",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.stormstrike",
+      "name": "Stormstrike",
+      "icon": "Spell_Holy_SealOfMight",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "nature",
+            "bp": 500
+          }
+        },
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.parry",
+      "name": "Parry",
+      "icon": "Ability_Parry",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warlock.siphon_life",
+      "name": "Siphon Life",
+      "icon": "Spell_Shadow_Requiem",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warlock.dark_pact",
+      "name": "Dark Pact",
+      "icon": "Spell_Shadow_DarkRitual",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "mana",
+            "per_tick": 1
+          }
+        }
+      ]
     }
   ]
 }

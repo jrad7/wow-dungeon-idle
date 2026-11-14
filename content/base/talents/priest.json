@@ -90,6 +90,30 @@
       }
     },
     {
+      "id": "talent:priest.holy.spirit_of_redemption",
+      "spec": "spec:priest.holy",
+      "tier": 30,
+      "name": "Spirit of Redemption",
+      "icon": "INV_Enchant_EssenceEternalLarge",
+      "description": "Healing done increased by 5%; Health increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.spirit_of_redemption"
+      },
+      "notes": "Vanilla Spirit of Redemption (Holy), healing on after death, as a lighter standing heal and health bonus."
+    },
+    {
+      "id": "talent:priest.holy.inspiration",
+      "spec": "spec:priest.holy",
+      "tier": 30,
+      "name": "Inspiration",
+      "icon": "Spell_Holy_LayOnHands",
+      "description": "Damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.priest.inspiration"
+      },
+      "notes": "Vanilla Inspiration (Holy), armor on the target of a critical heal, as less damage taken."
+    },
+    {
       "id": "talent:priest.shadow.spirit_tap",
       "spec": "spec:priest.shadow",
       "tier": 10,
@@ -176,6 +200,30 @@
       "grant": {
         "aura": "aura:talent.priest.shadow_weaving"
       }
+    },
+    {
+      "id": "talent:priest.shadow.vampiric_embrace",
+      "spec": "spec:priest.shadow",
+      "tier": 30,
+      "name": "Vampiric Embrace",
+      "icon": "Spell_Shadow_UnsummonBuilding",
+      "description": "Shadow damage done increased by 5%; Health increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.vampiric_embrace"
+      },
+      "notes": "Vanilla Vampiric Embrace (Shadow), healing from shadow damage, as shadow damage and health bonuses."
+    },
+    {
+      "id": "talent:priest.shadow.mind_flay",
+      "spec": "spec:priest.shadow",
+      "tier": 30,
+      "name": "Mind Flay",
+      "icon": "Spell_Shadow_SiphonMana",
+      "description": "Spells cast time reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.mind_flay"
+      },
+      "notes": "Vanilla Mind Flay (Shadow), a channelled filler, as faster casting."
     }
   ]
 }

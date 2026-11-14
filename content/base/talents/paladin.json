@@ -90,6 +90,30 @@
       }
     },
     {
+      "id": "talent:paladin.protection.improved_devotion_aura",
+      "spec": "spec:paladin.protection",
+      "tier": 30,
+      "name": "Improved Devotion Aura",
+      "icon": "Spell_Holy_DevotionAura",
+      "description": "Armor increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_devotion_aura"
+      },
+      "notes": "Vanilla Improved Devotion Aura (Protection), as an armor bonus."
+    },
+    {
+      "id": "talent:paladin.protection.holy_shield",
+      "spec": "spec:paladin.protection",
+      "tier": 30,
+      "name": "Holy Shield",
+      "icon": "Spell_Holy_BlessingOfProtection",
+      "description": "Physical damage taken reduced by 3%; Holy damage done increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.holy_shield"
+      },
+      "notes": "Vanilla Holy Shield (Protection), more block and holy damage on block, as both standing bonuses."
+    },
+    {
       "id": "talent:paladin.holy.divine_intellect",
       "spec": "spec:paladin.holy",
       "tier": 10,
@@ -178,6 +202,30 @@
       }
     },
     {
+      "id": "talent:paladin.holy.divine_favor",
+      "spec": "spec:paladin.holy",
+      "tier": 30,
+      "name": "Divine Favor",
+      "icon": "Spell_Holy_Heal",
+      "description": "Critical heal chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.paladin.divine_favor"
+      },
+      "notes": "Vanilla Divine Favor (Holy), a guaranteed critical heal on a cooldown, as critical heal chance."
+    },
+    {
+      "id": "talent:paladin.holy.improved_blessing_of_wisdom",
+      "spec": "spec:paladin.holy",
+      "tier": 30,
+      "name": "Improved Blessing of Wisdom",
+      "icon": "Spell_Holy_SealOfWisdom",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_blessing_of_wisdom"
+      },
+      "notes": "Vanilla Improved Blessing of Wisdom (Holy), as mana regeneration."
+    },
+    {
       "id": "talent:paladin.retribution.benediction",
       "spec": "spec:paladin.retribution",
       "tier": 10,
@@ -264,6 +312,30 @@
       "grant": {
         "aura": "aura:talent.paladin.divine_strength"
       }
+    },
+    {
+      "id": "talent:paladin.retribution.seal_of_command",
+      "spec": "spec:paladin.retribution",
+      "tier": 30,
+      "name": "Seal of Command",
+      "icon": "Ability_Warrior_InnerRage",
+      "description": "Physical damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.paladin.seal_of_command"
+      },
+      "notes": "Vanilla Seal of Command (Retribution), extra weapon strikes, as physical damage done."
+    },
+    {
+      "id": "talent:paladin.retribution.deflection",
+      "spec": "spec:paladin.retribution",
+      "tier": 30,
+      "name": "Deflection",
+      "icon": "Ability_Parry",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.paladin.deflection"
+      },
+      "notes": "Vanilla Deflection (Retribution), parry chance, as less physical damage taken."
     }
   ]
 }
