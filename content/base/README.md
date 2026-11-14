@@ -100,6 +100,15 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   VanCleef). `loot/shadowfang_keep.json` holds the chest and its table of the
   boss drops. Its own prelude is `event:prelude.dalaran_ward`; clearing it
   unlocks Cursed (enemies +30 % shadow damage).
+- **Blackfathom Deeps** (spec 14 §5, issue #32): its 27 creatures (7 bosses,
+  20 trash) are exported into `generated/*/blackfathom_deeps.json` from the
+  kits in `tools/vmangos-export/creature_kits.json` (I32.3); their abilities,
+  auras and gambit lists are in `{abilities/creatures,auras,gambits}/blackfathom_deeps.json`.
+  Shared abilities are reused where the dump names the same spell (Disarm,
+  Curse of Weakness, Shadow Bolt, Lightning Bolt, Frostbolt, Tendon Rip, Sleep,
+  Poison Cloud, Heavy Strike). Lorgus Jett's Lightning Shield is a gambit whose
+  aura zaps each attacker (Thorns' pattern). Ghamoo-ra's shell, Old Serra'kis's
+  frenzy and Aku'mai's enrage come with the dungeon's packs (I32.4).
 
 ## What is real and what is authored
 

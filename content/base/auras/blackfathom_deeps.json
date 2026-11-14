@@ -1,0 +1,184 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.naga_frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.sunder_armor",
+      "name": "Sunder Armor",
+      "icon": "Ability_Warrior_Sunder",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.renew",
+      "name": "Renew",
+      "icon": "Spell_Holy_Renew",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 20,
+              "coef_bp": 3000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ]
+    },
+    {
+      "id": "aura:creature.slow",
+      "name": "Slow",
+      "icon": "Spell_Nature_Slow",
+      "kind": "debuff",
+      "school": "arcane",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.dominate_mind",
+      "name": "Dominate Mind",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.flame_shock",
+      "name": "Flame Shock",
+      "icon": "Spell_Fire_FlameShock",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.frost_shock",
+      "name": "Frost Shock",
+      "icon": "Spell_Frost_FrostShock",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.net",
+      "name": "Net",
+      "icon": "Ability_Ensnare",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.lightning_shield",
+      "name": "Lightning Shield",
+      "icon": "Spell_Nature_LightningShield",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "dispellable": true,
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {}
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.lightning_shield_zap",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

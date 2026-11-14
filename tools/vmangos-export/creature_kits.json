@@ -745,6 +745,251 @@
         "ability:creature.thundershock"
       ],
       "gambits": "gambit:creature.archmage_arugal.default"
+    },
+    {
+      "entry": 4887,
+      "dungeon": "blackfathom_deeps",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.ghamoo_ra.default"
+    },
+    {
+      "entry": 4831,
+      "dungeon": "blackfathom_deeps",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.forked_lightning",
+        "ability:creature.naga_frost_nova",
+        "ability:creature.slow"
+      ],
+      "gambits": "gambit:creature.lady_sarevess.default"
+    },
+    {
+      "entry": 6243,
+      "dungeon": "blackfathom_deeps",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.net",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.gelihast.default"
+    },
+    {
+      "entry": 12902,
+      "dungeon": "blackfathom_deeps",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.lightning_shield",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.lorgus_jett.default"
+    },
+    {
+      "entry": 4832,
+      "dungeon": "blackfathom_deeps",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.mind_blast",
+        "ability:creature.sleep"
+      ],
+      "gambits": "gambit:creature.twilight_lord_kelris.default"
+    },
+    {
+      "entry": 4830,
+      "dungeon": "blackfathom_deeps",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.old_serrakis.default"
+    },
+    {
+      "entry": 4829,
+      "dungeon": "blackfathom_deeps",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.poison_cloud"
+      ],
+      "gambits": "gambit:creature.akumai.default"
+    },
+    {
+      "entry": 4818,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.blindlight_murloc.default"
+    },
+    {
+      "entry": 4820,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.oracle_heal",
+        "ability:creature.renew",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.blindlight_oracle.default"
+    },
+    {
+      "entry": 4819,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.blindlight_muckdweller.default"
+    },
+    {
+      "entry": 4815,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.murkshallow_snapclaw.default"
+    },
+    {
+      "entry": 4822,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.snapping_crustacean.default"
+    },
+    {
+      "entry": 4821,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.skittering_crustacean.default"
+    },
+    {
+      "entry": 4824,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.akumai_fisher.default"
+    },
+    {
+      "entry": 4807,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.blackfathom_myrmidon.default"
+    },
+    {
+      "entry": 4805,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.naga_frost_nova"
+      ],
+      "gambits": "gambit:creature.blackfathom_sea_witch.default"
+    },
+    {
+      "entry": 4798,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.curse_of_weakness"
+      ],
+      "gambits": "gambit:creature.fallenroot_shadowstalker.default"
+    },
+    {
+      "entry": 4799,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.fallenroot_hellcaller.default"
+    },
+    {
+      "entry": 4810,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.arcing_smash"
+      ],
+      "gambits": "gambit:creature.twilight_reaver.default"
+    },
+    {
+      "entry": 4809,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.renew"
+      ],
+      "gambits": "gambit:creature.twilight_acolyte.default"
+    },
+    {
+      "entry": 4811,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.twilight_aquamancer.default"
+    },
+    {
+      "entry": 4812,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.slow"
+      ],
+      "gambits": "gambit:creature.twilight_loreseeker.default"
+    },
+    {
+      "entry": 4813,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.dominate_mind",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.twilight_shadowmage.default"
+    },
+    {
+      "entry": 4814,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.earth_shock",
+        "ability:creature.flame_shock",
+        "ability:creature.frost_shock"
+      ],
+      "gambits": "gambit:creature.twilight_elementalist.default"
+    },
+    {
+      "entry": 4827,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.tendon_rip"
+      ],
+      "gambits": "gambit:creature.deep_pool_threshfin.default"
+    },
+    {
+      "entry": 4823,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.barbed_crustacean.default"
+    },
+    {
+      "entry": 4825,
+      "dungeon": "blackfathom_deeps",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.ravage"
+      ],
+      "gambits": "gambit:creature.akumai_snapjaw.default"
     }
   ]
 }

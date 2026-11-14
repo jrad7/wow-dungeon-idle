@@ -665,6 +665,81 @@ fn sfk_creatures_follow_spec_14() {
     assert!(wipes_threat, "Arugal has no party-wide threat wipe");
 }
 
+// [DGN-001] [DGN-022] Spec 14 §5.2/§5.3: Blackfathom Deeps' seven bosses are
+// exported as `Boss` at their vmangos levels, every other creature §5.2 names
+// as `Elite` in the 22–27 band, and Lorgus Jett's Lightning Shield answers
+// damage taken with a trigger.
+#[test]
+fn bfd_creatures_follow_spec_14() {
+    use idle_content::abilities::TriggerEvent;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap()
+    };
+    let bosses = [
+        ("ghamoo_ra", 25),
+        ("lady_sarevess", 25),
+        ("gelihast", 26),
+        ("lorgus_jett", 26),
+        ("twilight_lord_kelris", 27),
+        ("old_serrakis", 26),
+        ("akumai", 28),
+    ];
+    for (slug, level) in bosses {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+    }
+    let trash = [
+        "blindlight_murloc",
+        "blindlight_oracle",
+        "blindlight_muckdweller",
+        "murkshallow_snapclaw",
+        "snapping_crustacean",
+        "skittering_crustacean",
+        "akumai_fisher",
+        "blackfathom_myrmidon",
+        "blackfathom_sea_witch",
+        "fallenroot_shadowstalker",
+        "fallenroot_hellcaller",
+        "twilight_reaver",
+        "twilight_acolyte",
+        "twilight_aquamancer",
+        "twilight_loreseeker",
+        "twilight_shadowmage",
+        "twilight_elementalist",
+        "deep_pool_threshfin",
+        "barbed_crustacean",
+        "akumai_snapjaw",
+    ];
+    for slug in trash {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert!(
+            (22..=27).contains(&c.level[0]) && (22..=27).contains(&c.level[1]),
+            "{slug}: {:?}",
+            c.level
+        );
+    }
+    let shield_answers = creature("lorgus_jett").abilities.iter().any(|a| {
+        db.by_id(a).unwrap().effects.iter().any(|e| {
+            let Effect::ApplyAura { aura, .. } = e else {
+                return false;
+            };
+            db.by_id(aura).unwrap().triggers.iter().any(|t| {
+                matches!(t.on, TriggerEvent::OnDamaged { .. })
+                    && t.effects
+                        .iter()
+                        .any(|e| matches!(e, Effect::TriggerAbility { .. }))
+            })
+        })
+    });
+    assert!(shield_answers, "Lorgus Jett's shield answers no damage");
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1142,9 +1217,9 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
         }
     }
     assert_eq!(wrong, Vec::<&str>::new());
-    // Spec 13's 53 kits and spec 14's 26 for Shadowfang Keep (issue #31, I31.8):
-    // `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26);
+    // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8) and 27 for
+    // Blackfathom Deeps (issue #32, I32.3): `tools/vmangos-export/creature_kits.json`.
+    assert_eq!(checked, 53 + 26 + 27);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1177,8 +1252,12 @@ fn every_wearable_item_has_a_display_id() {
     assert_eq!(consumables, 4);
     // Issue #31, I31.6: the export's 31 items of the [30,34] band and bracket_blue's level-25
     // tier, and the band's 4 stand-ins.
-    // I31.8: Shadowfang Keep's 79 exported items.
-    assert_eq!(worn, 636 + 29 + 79, "the export's items and the stand-ins");
+    // I31.8: Shadowfang Keep's 79 exported items. I32.3: Blackfathom Deeps' 55.
+    assert_eq!(
+        worn,
+        636 + 29 + 79 + 55,
+        "the export's items and the stand-ins"
+    );
 }
 
 // [PRES-063] The tooltip's speed line: an item that deals damage says how fast, the
@@ -1201,8 +1280,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 }
 
 // [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
-// (34 of spec 13's 53 kits, and 6 of Shadowfang Keep's 26; the exporter stops on one that does
-// not resolve). The hands are the
+// (34 of spec 13's 53 kits, 6 of Shadowfang Keep's 26 and 12 of Blackfathom Deeps' 27; the
+// exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1221,7 +1300,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6);
+    assert_eq!(armed, 34 + 6 + 12);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

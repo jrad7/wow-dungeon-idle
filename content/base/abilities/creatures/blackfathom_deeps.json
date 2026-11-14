@@ -1,0 +1,565 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.naga_frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "school": "frost",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.naga_frost_nova"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 17
+      },
+      "notes": "Spec 14 §5.2/§5.3: the Sea Witches' and Lady Sarevess's nova: frost damage to the party and their bars 30 % slower for 40 ticks (the root simplified). Deadmines' Frost Nova stuns instead, so this is its own ability."
+    },
+    {
+      "id": "ability:creature.mana_burn",
+      "name": "Mana Burn",
+      "icon": "Spell_Shadow_ManaBurn",
+      "school": "shadow",
+      "cast_ticks": 25,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "modify_resource": {
+            "resource": "mana",
+            "flat": -150
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3076
+      },
+      "notes": "Spec 14 §5.2: the Hellcaller burns 150 mana from one hero; the damage part is left out, as Life Tap left its own out."
+    },
+    {
+      "id": "ability:creature.sunder_armor",
+      "name": "Sunder Armor",
+      "icon": "Ability_Warrior_Sunder",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.sunder_armor"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 406
+      },
+      "notes": "Spec 14 §5.2: the Blindlight Murloc's armor -10 % a stack, up to 3."
+    },
+    {
+      "id": "ability:creature.oracle_heal",
+      "name": "Heal",
+      "icon": "Spell_Holy_Heal",
+      "school": "holy",
+      "cast_ticks": 25,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 60,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 §5.2: the Blindlight Oracle heals an ally."
+    },
+    {
+      "id": "ability:creature.renew",
+      "name": "Renew",
+      "icon": "Spell_Holy_Renew",
+      "school": "holy",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.renew"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 280
+      },
+      "notes": "Spec 14 §5.2: the Oracle's and the Twilight Acolyte's heal over time on an ally."
+    },
+    {
+      "id": "ability:creature.arcing_smash",
+      "name": "Arcing Smash",
+      "icon": "Ability_Warrior_Cleave",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "primary_plus_adjacent": {
+          "side": "enemies",
+          "n": 1
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 11000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 906
+      },
+      "notes": "Spec 14 §5.2: the Twilight Reaver's swing hits its target and the next hero."
+    },
+    {
+      "id": "ability:creature.slow",
+      "name": "Slow",
+      "icon": "Spell_Nature_Slow",
+      "school": "arcane",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.slow"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 68
+      },
+      "notes": "Spec 14 §5.2/§5.3: Lady Sarevess's and the Twilight Loreseeker's Slow: one hero's bar 50 % slower for 60 ticks."
+    },
+    {
+      "id": "ability:creature.dominate_mind",
+      "name": "Dominate Mind",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.dominate_mind"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 137
+      },
+      "notes": "Spec 14 §5.2: the Twilight Shadowmage's charm, simplified to a 30-tick stun on one hero (no charm primitive)."
+    },
+    {
+      "id": "ability:creature.earth_shock",
+      "name": "Earth Shock",
+      "icon": "Spell_Nature_EarthShock",
+      "school": "nature",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 97
+      },
+      "notes": "Spec 14 §5.2: the Twilight Elementalist's shock interrupts a cast, as in vanilla."
+    },
+    {
+      "id": "ability:creature.flame_shock",
+      "name": "Flame Shock",
+      "icon": "Spell_Fire_FlameShock",
+      "school": "fire",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.flame_shock"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 516
+      }
+    },
+    {
+      "id": "ability:creature.frost_shock",
+      "name": "Frost Shock",
+      "icon": "Spell_Frost_FrostShock",
+      "school": "frost",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frost_shock"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 144
+      }
+    },
+    {
+      "id": "ability:creature.ravage",
+      "name": "Ravage",
+      "icon": "Ability_Druid_Ravage",
+      "school": "physical",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 17000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 744
+      },
+      "notes": "Spec 14 §5.2: the Aku'mai Snapjaw's heavy bite."
+    },
+    {
+      "id": "ability:creature.trample",
+      "name": "Trample",
+      "icon": "Ability_WarStomp",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 672
+      },
+      "notes": "Spec 14 §5.3: Ghamoo-ra's physical damage to the whole party."
+    },
+    {
+      "id": "ability:creature.forked_lightning",
+      "name": "Forked Lightning",
+      "icon": "Spell_Nature_ChainLightning",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 3
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 944
+      },
+      "notes": "Spec 14 §5.3: Lady Sarevess's lightning strikes three heroes."
+    },
+    {
+      "id": "ability:creature.net",
+      "name": "Net",
+      "icon": "Ability_Ensnare",
+      "school": "physical",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.net"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 683
+      },
+      "notes": "Spec 14 §5.3: Gelihast's net slows one hero's bar 50 % for 60 ticks (the root simplified)."
+    },
+    {
+      "id": "ability:creature.lightning_shield",
+      "name": "Lightning Shield",
+      "icon": "Spell_Nature_LightningShield",
+      "school": "nature",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.lightning_shield",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "spell_visual": 37
+      },
+      "notes": "Spec 14 §5.3: Lorgus Jett's shield; each hit he takes answers with Lightning Shield's zap on the attacker (Thorns' pattern) [DGN-022]."
+    },
+    {
+      "id": "ability:creature.lightning_shield_zap",
+      "name": "Lightning Shield",
+      "icon": "Spell_Nature_LightningShield",
+      "school": "nature",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 1500,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ]
+    },
+    {
+      "id": "ability:creature.mind_blast",
+      "name": "Mind Blast",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "shadow",
+      "cast_ticks": 25,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 25,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3057
+      },
+      "notes": "Spec 14 §5.3: Twilight Lord Kelris's heavy shadow hit on one hero."
+    }
+  ]
+}
