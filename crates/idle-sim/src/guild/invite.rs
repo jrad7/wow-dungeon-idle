@@ -309,8 +309,8 @@ pub(crate) fn resolve_invite(ctx: &mut Ctx<'_>, option: u8, payload: Option<Choi
 
 /// `hero` joins the roster from `run` (`Origin::Recruited`, its
 /// `recruited_tick`), the run's record names it, `HeroRecruited`. Gear
-/// content no longer has (quarantined at load, spec 11 §3.6) goes to the
-/// bank, `ItemUnequipped`: a roster hero never wears it.
+/// content no longer has (quarantined at load, spec 11 §3.6) goes to its own
+/// inventory (`[PROG-058]`), `ItemUnequipped`: a roster hero never wears it.
 fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
     let now = ctx.state.tick;
     let Some(guild) = ctx.state.guild.as_mut() else {
@@ -330,7 +330,7 @@ fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
     for slot in quarantined {
         if let Some(item) = hero.equipment.remove(&slot) {
             unequipped.push((slot, item.id));
-            guild.bank.items.push(item);
+            hero.inventory.push(item);
         }
     }
     guild.roster.push(id);

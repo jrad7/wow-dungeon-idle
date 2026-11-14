@@ -29,8 +29,10 @@ pub(crate) fn roster_cap(t: &GuildTuning, level: u8) -> u8 {
 
 /// `DismissHero` (spec 07 §3.8). The command matrix already rejects it
 /// during a run (`[GUILD-026]`). Rejected for a hero not in the roster and
-/// for the `Created` hero (`[GUILD-004]`). The hero's equipped items go to
-/// the bank in slot order, then `HeroDismissed`.
+/// for the `Created` hero (`[GUILD-004]`). The hero's equipped items (slot
+/// order), then its inventory, are destroyed, one `ItemDestroyed` each:
+/// bound items cannot go to the bank or another hero (spec 08 §3.8, issue
+/// #33 D3 (b), `[PROG-058]`). Then `HeroDismissed` names them.
 pub(crate) fn dismiss(ctx: &mut Ctx<'_>, hero: HeroId) -> Result<(), CommandError> {
     let guild = ctx
         .state
@@ -48,16 +50,21 @@ pub(crate) fn dismiss(ctx: &mut Ctx<'_>, hero: HeroId) -> Result<(), CommandErro
         return Err(CommandError::CannotDismissCreated(hero));
     }
     guild.roster.retain(|&id| id != hero);
-    let items: Vec<_> = guild
+    let ids: Vec<_> = guild
         .heroes
         .remove(&hero)
-        .map(|h| h.equipment.into_values().collect())
+        .map(|h| {
+            h.equipment
+                .into_values()
+                .chain(h.inventory)
+                .map(|i| i.id)
+                .collect()
+        })
         .unwrap_or_default();
-    let ids = items
-        .iter()
-        .map(|i: &crate::state::ItemInstance| i.id)
-        .collect();
-    guild.bank.items.extend(items);
+    for &item in &ids {
+        ctx.events
+            .emit(ctx.state.tick, EventKind::ItemDestroyed { item });
+    }
     ctx.events.emit(
         ctx.state.tick,
         EventKind::HeroDismissed { hero, items: ids },

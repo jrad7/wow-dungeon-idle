@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 12;
+pub const CURRENT_FORMAT_VERSION: u32 = 13;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -61,6 +61,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v9_repeat_runs,
     v10_loot_roll_stream,
     v11_preparation,
+    v12_personal_inventory,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -292,6 +293,22 @@ fn v10_loot_roll_stream(value: &mut Value) -> Result<(), MigrationError> {
     reason = "every migration has the `Migration` signature"
 )]
 fn v11_preparation(_value: &mut Value) -> Result<(), MigrationError> {
+    Ok(())
+}
+
+/// 12 → 13 (issue #33, spec 08 §3.6, §3.7, spec 11 §3.5): `Hero.inventory`
+/// is new (absent = empty, so heroes need no rewrite), and auto-equip is now
+/// off: `game.settings.auto_equip` is set to `false`. Items an old save left
+/// in the guild bank stay there (owner decision D2 (b)).
+fn v12_personal_inventory(value: &mut Value) -> Result<(), MigrationError> {
+    let game = value
+        .get_mut("game")
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| MigrationError("no game".to_owned()))?;
+    // No settings object: nothing to turn off (loading rejects it anyway).
+    if let Some(settings) = game.get_mut("settings").and_then(Value::as_object_mut) {
+        settings.insert("auto_equip".to_owned(), Value::Bool(false));
+    }
     Ok(())
 }
 

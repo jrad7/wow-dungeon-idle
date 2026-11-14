@@ -25,6 +25,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (10, include_str!("saves/v10.json")),
     (11, include_str!("saves/v11.json")),
     (12, include_str!("saves/v12.json")),
+    (13, include_str!("saves/v13.json")),
 ];
 
 fn content() -> Arc<ContentDb> {
@@ -99,6 +100,35 @@ fn the_fixture_holds_repeat_runs() {
     let old = decode(content(), v9.as_bytes()).unwrap().game.snapshot();
     assert_eq!(old.settings.repeat_runs, None);
     assert_eq!(old.repeat.on, old.settings.auto_pick);
+}
+
+// [SAVE-002] [PROG-058] Format 13 (issue #33): the current fixture has a
+// roster hero holding an item in its own bags, so it holds `Hero.inventory`
+// and `every_fixture_loads` round-trips it; its auto-equip is off. The v12
+// fixture loads with auto-equip turned off and empty inventories.
+#[test]
+fn the_fixture_holds_a_hero_inventory() {
+    let (_, json) = FIXTURES[FIXTURES.len() - 1];
+    let fixture: Value = serde_json::from_str(json).unwrap();
+    let heroes = fixture["game"]["guild"]["heroes"].as_object().unwrap();
+    assert!(heroes.values().any(|h| {
+        h.get("inventory")
+            .and_then(Value::as_array)
+            .is_some_and(|i| !i.is_empty())
+    }));
+    assert_eq!(fixture["game"]["settings"]["auto_equip"], false);
+    let (_, v12) = FIXTURES[11];
+    let old: Value = serde_json::from_str(v12).unwrap();
+    assert_eq!(old["game"]["settings"]["auto_equip"], true);
+    let game = decode(content(), v12.as_bytes()).unwrap().game;
+    assert!(!game.snapshot().settings.auto_equip);
+    assert!(
+        game.snapshot()
+            .inventory
+            .items
+            .iter()
+            .all(|i| i.holder.is_none())
+    );
 }
 
 // [SAVE-002] Format 11 (issue #7): a format-10 game mid-dungeon gains the

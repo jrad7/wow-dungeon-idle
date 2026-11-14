@@ -133,8 +133,9 @@ pub enum EventKind {
         name: String,
         guild: String,
     },
-    /// A non-created hero left the roster; its equipped items went to the
-    /// bank (`[GUILD-026]`).
+    /// A non-created hero left the roster (`[GUILD-026]`); `items` are its
+    /// equipment and inventory, destroyed just before (one `ItemDestroyed`
+    /// each, spec 08 §3.8, issue #33 D3 (b)).
     HeroDismissed {
         hero: HeroId,
         items: Vec<ItemInstanceId>,
@@ -368,9 +369,10 @@ pub enum EventKind {
     GoldSpent {
         amount: u64,
     },
-    // equipment and the bank (spec 08 §3.4, §3.6, §3.8, task 1.7.2)
-    /// A bank item went onto a roster hero (`Equip` or auto-equip); it is
-    /// now bound to the hero.
+    // equipment and inventories (spec 08 §3.4, §3.6, §3.8, task 1.7.2,
+    // issue #33)
+    /// An item from a roster hero's own inventory went onto it (`Equip` or
+    /// auto-equip); it is bound to the hero (`[PROG-058]`).
     ItemEquipped {
         hero: HeroId,
         slot: Slot,
@@ -378,7 +380,7 @@ pub enum EventKind {
         /// The item's content id.
         def: String,
     },
-    /// An item left a hero's slot for the bank: `Unequip`, an item
+    /// An item left a hero's slot for its inventory: `Unequip`, an item
     /// replaced by `Equip` or auto-equip, or the off hand a two-hander
     /// clears (`[PROG-022]`). Comes before the `ItemEquipped` that caused it.
     ItemUnequipped {
@@ -386,13 +388,15 @@ pub enum EventKind {
         slot: Slot,
         item: ItemInstanceId,
     },
-    /// `SellItem`: the item left the bank for `copper` (`GoldGained`
+    /// `SellItem`: the item left a hero's inventory (or the legacy bank) for
+    /// `copper` (`GoldGained`
     /// follows when it is above 0).
     ItemSold {
         item: ItemInstanceId,
         copper: u64,
     },
-    /// `DestroyItem`: the item left the bank for nothing.
+    /// `DestroyItem` or `DismissHero`: the item left a hero (or the legacy
+    /// bank) for nothing.
     ItemDestroyed {
         item: ItemInstanceId,
     },

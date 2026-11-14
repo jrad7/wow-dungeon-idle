@@ -8,7 +8,9 @@ use idle_content::id::{ClassId, DungeonId, RaceId, SpecId};
 use idle_content::progression::Slot;
 
 use super::roster::{level_for, roster_cap};
-use crate::state::{Appearance, HeroId, ItemInstance, Origin, Phase, RunId, RunOutcome, Tick};
+use crate::state::{
+    Appearance, HeroId, ItemInstance, ItemInstanceId, Origin, Phase, RunId, RunOutcome, Tick,
+};
 use crate::tests::content;
 use crate::{Command, CommandError, EventKind, Game};
 
@@ -410,8 +412,8 @@ fn add_recruit(game: &mut Game) -> HeroId {
 }
 
 // [GUILD-004] [GUILD-026] DismissHero refuses the created hero, a hero not
-// in the roster, and any dismissal during a run; otherwise the hero leaves
-// and its equipped items go to the bank.
+// in the roster, and any dismissal during a run; otherwise the hero leaves.
+// What it held is covered by `dismiss_destroys_the_heros_gear_and_inventory`.
 #[test]
 fn dismiss_hero() {
     let mut game = founded();
@@ -449,15 +451,53 @@ fn dismiss_hero() {
     let guild = game.state.guild.as_ref().unwrap();
     assert_eq!(guild.roster, vec![created]);
     assert!(!guild.heroes.contains_key(&recruit));
-    assert_eq!(
-        guild.bank.items.iter().map(|i| i.id.0).collect::<Vec<_>>(),
-        vec![900]
-    );
+    assert!(guild.bank.items.is_empty());
     assert!(game.drain_events().iter().any(|e| matches!(
         &e.kind,
         EventKind::HeroDismissed { hero, items } if *hero == recruit && items.len() == 1
     )));
     assert_eq!(game.snapshot().roster.len(), 1);
+}
+
+// [PROG-058] [GUILD-026] Issue #33 D3 (b): a dismissed hero's equipment
+// (slot order) and then its inventory are destroyed, one `ItemDestroyed`
+// each and no gold, then `HeroDismissed` names them. Nothing reaches the
+// bank or another hero.
+#[test]
+fn dismiss_destroys_the_heros_gear_and_inventory() {
+    let mut game = founded();
+    let recruit = add_recruit(&mut game);
+    let guild = game.state.guild.as_mut().unwrap();
+    let gold = guild.gold_copper;
+    let h = guild.heroes.get_mut(&recruit).unwrap();
+    let worn = h.equipment[&Slot::Chest].clone();
+    for id in [901, 902] {
+        let mut item = worn.clone();
+        item.id = ItemInstanceId(id);
+        item.bound_to = Some(recruit);
+        h.inventory.push(item);
+    }
+    game.drain_events();
+    game.apply(Command::DismissHero { hero: recruit }).unwrap();
+    let ids = vec![
+        ItemInstanceId(900),
+        ItemInstanceId(901),
+        ItemInstanceId(902),
+    ];
+    let mut want: Vec<EventKind> = ids
+        .iter()
+        .map(|&item| EventKind::ItemDestroyed { item })
+        .collect();
+    want.push(EventKind::HeroDismissed {
+        hero: recruit,
+        items: ids,
+    });
+    let got: Vec<EventKind> = game.drain_events().into_iter().map(|e| e.kind).collect();
+    assert_eq!(got, want);
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(guild.bank.items.is_empty());
+    assert_eq!(guild.gold_copper, gold);
+    assert!(guild.heroes.values().all(|h| h.inventory.is_empty()));
 }
 
 // [GUILD-002] RenameGuild takes 3-24 characters, words of letters with at

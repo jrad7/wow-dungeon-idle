@@ -241,6 +241,7 @@ fn one(
         talents,
         pending_talent_tiers: Vec::new(),
         equipment,
+        inventory: Vec::new(),
         appearance,
         origin: Origin::Random { run: gx.run },
         lifetime: HeroStats::default(),

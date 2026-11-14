@@ -100,7 +100,8 @@ pub enum Command {
     SetOfflineCap {
         hours: u16,
     },
-    /// Equip upgrades from the bank at run end (spec 08 §3.6).
+    /// Equip upgrades from each hero's own inventory at run end (spec 08
+    /// §3.6); off by default.
     SetAutoEquip {
         enabled: bool,
     },
@@ -295,8 +296,10 @@ pub enum CommandError {
     TalentNotOfSpec { talent: String, spec: String },
     #[error("hero {hero:?} has no pending talent tier {tier}")]
     TalentTierNotPending { hero: HeroId, tier: u8 },
-    #[error("item {0:?} is not in the guild bank")]
-    ItemNotInBank(ItemInstanceId),
+    /// The item is not in the hero's own inventory (Equip), or in no roster
+    /// hero's inventory nor the legacy bank (Sell, Destroy) (`[PROG-058]`).
+    #[error("item {0:?} is not held in a hero's bags")]
+    ItemNotHeld(ItemInstanceId),
     #[error("{item} cannot be equipped by hero {hero:?}: {reason:?}")]
     CannotEquip {
         hero: HeroId,

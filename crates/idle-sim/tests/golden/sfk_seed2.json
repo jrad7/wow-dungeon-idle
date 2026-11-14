@@ -1,5 +1,5 @@
 {
-  "name": "dm_seed2",
+  "name": "sfk_seed2",
   "content_hash": "blake3:c38984bd5b9f250d8ea3841a1cd95d265535b2ca8f368792de257d834345c105",
   "seed": 2,
   "commands": [
@@ -59,11 +59,11 @@
       }
     ],
     [
-      16968,
+      17069,
       "AcknowledgeSummary"
     ],
     [
-      16968,
+      17069,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -73,12 +73,28 @@
           "modifiers": []
         }
       }
+    ],
+    [
+      25095,
+      "AcknowledgeSummary"
+    ],
+    [
+      25095,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:shadowfang_keep",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
     ]
   ],
-  "ticks": 23119,
+  "ticks": 32147,
   "expect": {
-    "event_hash": "blake3:95e47fffd8ccbc77f295255f658aba6ad2b68e864557a1c733537db5fa67bf16",
-    "state_hash": "blake3:b6f2661c131d98bbe297e5a870d641f3f549213b979f55a64b1dfd7605c8ab05",
-    "outcome": "wiped"
+    "event_hash": "blake3:102fa0fb6ec03dc4b933343a458786f671d24d673caae9485aa418c005925a4d",
+    "state_hash": "blake3:e5d8e483b0587ce40976c9448fcc9c7dd55c19a619d2687004db4232e27a6a9f",
+    "outcome": "cleared"
   }
 }

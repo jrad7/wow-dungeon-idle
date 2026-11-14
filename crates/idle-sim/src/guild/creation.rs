@@ -139,6 +139,7 @@ pub(crate) fn create_hero(
             .filter(|&t| t <= level)
             .collect(),
         equipment,
+        inventory: Vec::new(),
         appearance,
         origin: Origin::Created,
         lifetime: HeroStats::default(),

@@ -71,8 +71,9 @@ pub enum RepeatStop {
     /// Recruits are queued, so `StartRun` would refuse (`CandidatesWaiting`,
     /// ADR-0024 (1)).
     CandidatesWaiting,
-    /// The bank holds more than `bank_warn_count` items (spec 08 §3.8: it
-    /// has no cap, so "full" is over the warning).
+    /// The roster heroes' inventories and the legacy bank together hold more
+    /// than `bank_warn_count` items (spec 08 §3.8: there is no cap, so
+    /// "full" is over the warning). The name is kept from before issue #33.
     BankFull { held: u32, warn: u32 },
     /// `repeat_last` names no run.
     NothingToRun,
@@ -85,7 +86,7 @@ fn repeat_view(content: &ContentDb, state: &GameState) -> RepeatView {
     let held = state
         .guild
         .as_ref()
-        .map_or(0, |g| u32::try_from(g.bank.items.len()).unwrap_or(u32::MAX));
+        .map_or(0, |g| u32::try_from(items_held(g)).unwrap_or(u32::MAX));
     let talent_left = !state.auto_pick()
         && state
             .pending_choice
@@ -447,7 +448,9 @@ pub struct AuraView {
     pub until: Option<Tick>,
 }
 
-/// The guild bank in bank order (spec 08 §3.8; spec 10 guild bank).
+/// Every item the guild holds and does not wear (spec 08 §3.8, `[PROG-058]`):
+/// each roster hero's inventory (roster order, then inventory order), then
+/// the legacy guild bank in bank order ([`ItemView::holder`] tells them apart).
 #[derive(Serialize, Clone, Debug, Default, PartialEq)]
 pub struct InventoryView {
     pub items: Vec<ItemView>,
@@ -473,17 +476,22 @@ pub struct ItemView {
     pub count: u16,
     pub sell_price_copper: u32,
     pub bound_to: Option<HeroId>,
+    /// The roster hero whose inventory holds it (`[PROG-058]`); `None` for an
+    /// item in the legacy guild bank, or one not in the inventory view.
+    pub holder: Option<HeroId>,
     /// Unknown to the active content (spec 11 §3.6): shown as "Unknown
     /// item", not equippable, sells for 0.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub quarantined: bool,
-    /// Bank items only: the roster heroes it is an upgrade for, in roster
-    /// order, with the score gain (spec 08 §3.6 upgrade markers).
+    /// Inventory items only: the hero it is an upgrade for, with the score
+    /// gain (spec 08 §3.6 upgrade markers): its holder only, or for a legacy
+    /// bank item every roster hero, in roster order.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub upgrades: Vec<UpgradeView>,
     /// What the raw stats convert to, which depends on the hero's spec
     /// (`[COMBAT-011]`, `[PRES-063]`): the wearer's for an equipped item; for a
-    /// bank item, every roster hero who could equip it now, in roster order.
+    /// held item, its holder's if it could equip it now; for a legacy bank
+    /// item, every roster hero who could equip it now, in roster order.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub contributions: Vec<ContributionView>,
     /// `on_equip_aura`, then `on_use_aura`.
@@ -621,25 +629,7 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             items: state
                 .guild
                 .iter()
-                .flat_map(|g| {
-                    g.bank.items.iter().map(move |i| {
-                        let mut view = item_view(content, i);
-                        if let Some(def) = content.by_id(&i.def) {
-                            let heroes = || g.roster.iter().filter_map(|id| g.heroes.get(id));
-                            view.upgrades = heroes()
-                                .filter_map(|h| {
-                                    crate::loot::equip::upgrade_delta(content, h, def)
-                                        .map(|delta| UpgradeView { hero: h.id, delta })
-                                })
-                                .collect();
-                            view.contributions = heroes()
-                                .filter(|h| could_equip(content, h, def))
-                                .filter_map(|h| contribution(content, h, def))
-                                .collect();
-                        }
-                        view
-                    })
-                })
+                .flat_map(|g| inventory_views(content, g))
                 .collect(),
         },
         pending_choice: state.pending_choice.clone(),
@@ -1013,6 +1003,56 @@ fn loot_roll_view(content: &ContentDb, run: &crate::state::Run, i: &ItemInstance
     }
 }
 
+/// How many items `g` holds unworn: every roster hero's inventory plus the
+/// legacy bank (spec 08 §3.8, the repeat "full" stop and the bank warning).
+fn items_held(g: &crate::state::Guild) -> usize {
+    g.roster
+        .iter()
+        .filter_map(|id| g.heroes.get(id))
+        .map(|h| h.inventory.len())
+        .sum::<usize>()
+        .saturating_add(g.bank.items.len())
+}
+
+/// [`InventoryView`] items of `g`: each roster hero's inventory, marked for
+/// that holder only (`[PROG-058]`), then the legacy bank, marked for every
+/// roster hero as before.
+fn inventory_views<'a>(
+    content: &'a ContentDb,
+    g: &'a crate::state::Guild,
+) -> impl Iterator<Item = ItemView> + 'a {
+    let heroes = move || g.roster.iter().filter_map(|id| g.heroes.get(id));
+    let mark = move |i: &ItemInstance, holder: Option<&Hero>| {
+        let mut view = item_view(content, i);
+        view.holder = holder.map(|h| h.id);
+        if let Some(def) = content.by_id(&i.def) {
+            let upgrade = |h: &Hero| {
+                crate::loot::equip::upgrade_delta(content, h, def)
+                    .map(|delta| UpgradeView { hero: h.id, delta })
+            };
+            let contrib = |h: &Hero| {
+                could_equip(content, h, def)
+                    .then(|| contribution(content, h, def))
+                    .flatten()
+            };
+            match holder {
+                Some(h) => {
+                    view.upgrades = upgrade(h).into_iter().collect();
+                    view.contributions = contrib(h).into_iter().collect();
+                }
+                None => {
+                    view.upgrades = heroes().filter_map(upgrade).collect();
+                    view.contributions = heroes().filter_map(contrib).collect();
+                }
+            }
+        }
+        view
+    };
+    heroes()
+        .flat_map(move |h| h.inventory.iter().map(move |i| mark(i, Some(h))))
+        .chain(g.bank.items.iter().map(move |i| mark(i, None)))
+}
+
 fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
     let def = content.by_id(&i.def);
     ItemView {
@@ -1030,6 +1070,7 @@ fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
         count: i.count,
         sell_price_copper: def.map_or(0, |d| d.sell_price_copper),
         bound_to: i.bound_to,
+        holder: None,
         quarantined: i.quarantined,
         upgrades: Vec::new(),
         contributions: Vec::new(),

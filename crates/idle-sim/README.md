@@ -84,8 +84,12 @@ run, guild, progression, loot, policy, offline, save).
   quarantined and its `LootRoll` is asked again (`reconcile::pending_roll`);
   a pending Roll/Pass `LootRoll` from before issue #12 is asked again as
   Need/Greed/Pass for the same item (`LoadWarning::LootRollRenewed`).
+  Format 12 (issue #17) adds the preparation fight (no-op migration). Format
+  13 (issue #33) adds `Hero.inventory` (absent = empty) and migration
+  `v12_personal_inventory` turns `settings.auto_equip` off; an old save's bank
+  items stay in `Guild.bank` (fixture `tests/saves/v13.json`).
   Reconciliation (`save::reconcile`): unknown items are kept with
-  `ItemInstance.quarantined` (off a roster hero into the bank), unknown
+  `ItemInstance.quarantined` (off a roster hero into its own inventory), unknown
   talents dropped with their tier pending again, an unfinished run naming
   missing content abandoned and banked (`[SAVE-050]`, `[SAVE-051]`), a
   settled run's invite unable to take a random whose race/class/spec is
@@ -163,8 +167,11 @@ run, guild, progression, loot, policy, offline, save).
   `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
   (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
 - `snapshot`, screens' numbers (task 4.0.5, `[PRES-063]`): `ItemView` has `icon`, `armor_type`,
-  `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, or
-  each roster hero who could equip a bank item) and `auras` (`lines` from `snapshot/aura_lines.rs`).
+  `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, a
+  held item's holder, or each roster hero who could equip a legacy bank item) and `auras` (`lines`
+  from `snapshot/aura_lines.rs`). Issue #33: `InventoryView.items` is every roster hero's
+  `inventory` (roster order) then the legacy bank; `ItemView.holder` names the hero holding it
+  (`None` in the bank), and its `upgrades`/`contributions` are for the holder only (`[PROG-058]`).
   `HeroView.stats` is the `StatBlock` the next fight starts with, by way of `combat::setup::preview`.
   `HeroView.look` is the hero's `CharacterLook` (race display id, class, appearance, worn gear's display ids),
   built by `run::character_look` as `PartyMemberView.look` is: the hub's party stage draws it (issue #19).
@@ -175,8 +182,8 @@ run, guild, progression, loot, policy, offline, save).
   run, stop }`. `on` is `Settings::repeats()` (`repeat_runs`, else `auto_pick`; set by the silent
   `Command::SetRepeatRuns`, a presentation hint like `SetSpeed`); `run` the `StartRun` of
   `offline::repeat_last_command`; `stop` the first `RepeatStop` that holds: `TalentPick` (one up with
-  auto-pick off), `CandidatesWaiting` (`StartRun` would refuse), `BankFull { held, warn }` (over
-  `bank_warn_count`; the bank has no cap) or `NothingToRun`. A key is presentation's own stop.
+  auto-pick off), `CandidatesWaiting` (`StartRun` would refuse), `BankFull { held, warn }` (the
+  heroes' inventories plus the legacy bank over `bank_warn_count`; there is no cap) or `NothingToRun`. A key is presentation's own stop.
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`); `combat: CombatView
   { pack, started, atb_full, units: [CombatUnitView { spawn, status, atb, cast,
   xp, auras }] }` is the fight in progress, `None` once `CombatEnded` has gone out
@@ -534,16 +541,19 @@ run, guild, progression, loot, policy, offline, save).
   best-scoring equippable item that beats the slot's; the hands as one
   step, two-hander vs `score(mh) + score(oh)`; a displaced kit item may
   fill a later or paired slot; each item once); no RNG.
-- `loot::equip` (task 1.7.2) — spec 08 §3.4, §3.6, §3.8. `Equip` (roster
-  hero, bank item, §3.4 rules; target slot = first empty slot the kind
-  fits, else the lowest-scoring one, earlier on a tie, which is the slot
-  the upgrade marker scores; the off hand is closed under a two-hander; a
-  two-hander sends both hands to the bank, `[PROG-021]`, `[PROG-022]`;
-  `ItemUnequipped` per displaced item then `ItemEquipped`; binds on first
-  equip), `Unequip`, `SellItem` (`sell_price × count` to guild gold,
-  `ItemSold` + `GoldGained`), `DestroyItem` (`ItemDestroyed`).
-  `auto_equip` (run end in `run::finish::settle` when
-  `Settings.auto_equip`: run guild members then the bench, slots in enum
+- `loot::equip` (task 1.7.2, issue #33) — spec 08 §3.4, §3.6, §3.8, on each
+  hero's own `Hero.inventory` (`[PROG-058]`). `Equip` (roster hero, an item
+  in that hero's inventory, else `ItemNotHeld`; §3.4 rules; target slot =
+  first empty slot the kind fits, else the lowest-scoring one, earlier on a
+  tie, which is the slot the upgrade marker scores; the off hand is closed
+  under a two-hander; a two-hander sends both hands back to the inventory,
+  `[PROG-021]`, `[PROG-022]`; `ItemUnequipped` per displaced item then
+  `ItemEquipped`; binds to the hero), `Unequip` (into the inventory),
+  `SellItem` (found on any roster hero, else the legacy bank; `sell_price ×
+  count` to guild gold, `ItemSold` + `GoldGained`), `DestroyItem`
+  (`ItemDestroyed`). `auto_equip` (off by default since issue #33; run end
+  in `run::finish::settle` when `Settings.auto_equip`: each hero picks from
+  its own inventory, run guild members then the bench, slots in enum
   order, hands as one step comparing `score(2h)` with `score(mh) +
   score(oh)`, passes repeated until nothing changes so it is idempotent,
   `[PROG-041]`). `upgrade_delta` feeds the snapshot's `ItemView.upgrades`;
@@ -562,6 +572,7 @@ run, guild, progression, loot, policy, offline, save).
   first (`[GUILD-014]`). `state::Hero` (spec 02 §4.2: id, name, race,
   class, spec, faction, level, xp, rarity, traits, gambit overrides,
   talents, pending tiers, `equipment: BTreeMap<Slot, ItemInstance>`,
+  `inventory: Vec<ItemInstance>` (issue #33, guild heroes only),
   appearance, `Origin`, `HeroStats`); `Guild.heroes`. Tests:
   `src/guild/tests.rs` (10 000 parties, seed-1 pin in `golden_seed1.txt`,
   name exhaustion, rarity aura, `StartRun`).
@@ -575,8 +586,9 @@ run, guild, progression, loot, policy, offline, save).
   no replacement, `hero_gen`); the slate is `Guild.offer:
   HubOffer::StarterTrait`; resolving emits `TraitGained`. `level_for` /
   `roster_cap` (`[GUILD-005]`, also `Guild::roster_cap`, the snapshot's
-  `GuildView.roster_cap`). `DismissHero` (`CannotDismissCreated`, items
-  to the bank, `HeroDismissed`); `RenameGuild` (`guild_name_rules`,
+  `GuildView.roster_cap`). `DismissHero` (`CannotDismissCreated`; its
+  equipment and inventory destroyed, `ItemDestroyed` each, issue #33 D3 (b);
+  `HeroDismissed`); `RenameGuild` (`guild_name_rules`,
   `GuildRenamed`). The snapshot's `HeroView` lists the roster heroes.
   Tests: `src/guild/roster_tests.rs`.
 - `guild::invite` (task 1.6.3) — spec 07 §3.6, §3.7. `offer` (end of

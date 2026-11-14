@@ -211,6 +211,7 @@ fn held(state: &GameState) -> Held {
     let hero = |h: &Hero, heroes: &mut Vec<HeroId>, items: &mut Vec<ItemInstanceId>| {
         heroes.push(h.id);
         items.extend(h.equipment.values().map(|i| i.id));
+        items.extend(h.inventory.iter().map(|i| i.id));
     };
     if let Some(g) = &state.guild {
         for h in g.heroes.values() {

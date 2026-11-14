@@ -6,9 +6,9 @@
 //! - a hero's race, class or spec (roster or queued recruit): load fails
 //!   with `CoreContentMissing`;
 //! - an item: kept with `quarantined: true` (cleared again when the id
-//!   resolves); one equipped on a roster hero goes to the bank (and off
-//!   that hero's run copy). A random's or a queued recruit's item stays on
-//!   it, quarantined: it was never the guild's to bank, and every rule
+//!   resolves); one equipped on a roster hero goes to that hero's own
+//!   inventory (`[PROG-058]`, and off that hero's run copy). A random's or a
+//!   queued recruit's item stays on it, quarantined, and every rule
 //!   that reads an item skips one content lacks;
 //! - a picked talent: dropped, its tier back in `pending_talent_tiers`;
 //! - anything the unfinished run names (dungeon, modifier, packs, boons,
@@ -64,7 +64,8 @@ use crate::state::{
 #[serde(rename_all = "snake_case")]
 pub enum LoadWarning {
     /// `def` is unknown: the item is kept, quarantined. `unequipped_from`
-    /// names the roster hero it was taken off into the bank.
+    /// names the roster hero it was taken off into its own inventory
+    /// (`[PROG-058]`).
     ItemQuarantined {
         item: ItemInstanceId,
         def: String,
@@ -208,6 +209,11 @@ pub(crate) fn reconcile(
             }
         }
         for h in guild.heroes.values_mut() {
+            for i in &mut h.inventory {
+                if flag(content, i) {
+                    warnings.push(quarantined(i, None));
+                }
+            }
             let gone: Vec<_> = h
                 .equipment
                 .iter()
@@ -219,7 +225,7 @@ pub(crate) fn reconcile(
                     flag(content, &mut i);
                     warnings.push(quarantined(&i, Some(h.id)));
                     unequipped.push(i.id);
-                    guild.bank.items.push(i);
+                    h.inventory.push(i);
                 }
             }
         }

@@ -283,17 +283,17 @@ fn the_setting_commands_set_and_announce() {
     let mut game = guild(&content, "class:warrior", "spec:warrior.protection");
     let hours = content.tuning().save.offline_cap_hours_default;
     let s = game.snapshot().settings;
-    assert!(!s.skip_combat && s.auto_equip);
+    // Auto-equip is off in a new game since issue #33 ([PROG-041]).
+    assert!(!s.skip_combat && !s.auto_equip);
     assert_eq!(s.offline_cap_hours, hours);
     game.drain_events();
 
     game.apply(Command::SetSkipCombat { enabled: true })
         .unwrap();
     game.apply(Command::SetOfflineCap { hours: 168 }).unwrap();
-    game.apply(Command::SetAutoEquip { enabled: false })
-        .unwrap();
+    game.apply(Command::SetAutoEquip { enabled: true }).unwrap();
     let s = game.snapshot().settings;
-    assert!(s.skip_combat && !s.auto_equip);
+    assert!(s.skip_combat && s.auto_equip);
     assert_eq!(s.offline_cap_hours, 168);
     let changes: Vec<_> = game
         .drain_events()
@@ -308,7 +308,7 @@ fn the_setting_commands_set_and_announce() {
         [
             SettingChange::SkipCombat { enabled: true },
             SettingChange::OfflineCapHours { hours: 168 },
-            SettingChange::AutoEquip { enabled: false },
+            SettingChange::AutoEquip { enabled: true },
         ]
     );
     for kind in [
@@ -358,12 +358,19 @@ fn the_set_cap_is_the_one_offline_reads() {
 }
 
 // [PROG-041] `SetAutoEquip` off is read at run end: gear stays as it was.
+// With it on, the piece the hero took off into its own bags goes back on.
 #[test]
 fn auto_equip_off_leaves_gear_alone() {
     let content = content();
     let mut on = guild(&content, "class:warrior", "spec:warrior.protection");
     let mut off = guild(&content, "class:warrior", "spec:warrior.protection");
+    on.apply(Command::SetAutoEquip { enabled: true }).unwrap();
     off.apply(Command::SetAutoEquip { enabled: false }).unwrap();
+    for game in [&mut on, &mut off] {
+        let hero = game.snapshot().roster[0].id;
+        let slot = game.snapshot().roster[0].equipment[0].slot;
+        game.apply(Command::Unequip { hero, slot }).unwrap();
+    }
     on.drain_events();
     off.drain_events();
     let start: Vec<_> = off.snapshot().roster[0]

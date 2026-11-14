@@ -1,6 +1,6 @@
-//! The bank and hero equipment: `Equip`, `Unequip`, `SellItem`,
+//! Hero inventories and equipment: `Equip`, `Unequip`, `SellItem`,
 //! `DestroyItem`, auto-equip at run end, and upgrade markers: spec 08
-//! §3.4, §3.6, §3.8. Tags: PROG-021, PROG-022, PROG-040, PROG-041.
+//! §3.4, §3.6, §3.8. Tags: PROG-021, PROG-022, PROG-040, PROG-041, PROG-058.
 //!
 //! Every move goes through [`put_on`], so `Equip` and auto-equip share the
 //! §3.4 rules ([`super::gear::check_equip`]) and the two-hand rule.
@@ -111,11 +111,11 @@ fn target_slot(
         .unwrap_or(first))
 }
 
-/// Moves bank item `item` into `hero`'s `slot`. What the slot held goes
-/// to the bank, and a two-hander also sends the off hand there
-/// (`[PROG-022]`): `ItemUnequipped` for each, then `ItemEquipped`. The
-/// item is bound to the hero on its first equip (spec 08 §3.4, cosmetic).
-/// The caller has checked the rules.
+/// Moves item `item` from `hero`'s own inventory into its `slot`. What the
+/// slot held goes back to the inventory, and a two-hander also sends the off
+/// hand there (`[PROG-022]`, `[PROG-058]`): `ItemUnequipped` for each, then
+/// `ItemEquipped`. The item is bound to the hero if it is not yet (spec 08
+/// §3.4, Bind on Pickup). The caller has checked the rules.
 fn put_on(
     content: &ContentDb,
     guild: &mut Guild,
@@ -125,13 +125,13 @@ fn put_on(
     events: &mut EventBuffer,
     tick: Tick,
 ) {
-    let Some(at) = guild.bank.items.iter().position(|i| i.id == item) else {
-        return;
-    };
     let Some(h) = guild.heroes.get_mut(&hero) else {
         return;
     };
-    let mut inst = guild.bank.items.remove(at);
+    let Some(at) = h.inventory.iter().position(|i| i.id == item) else {
+        return;
+    };
+    let mut inst = h.inventory.remove(at);
     let mut off = vec![];
     if let Some(old) = h.equipment.remove(&slot) {
         off.push((slot, old));
@@ -152,7 +152,7 @@ fn put_on(
                 item: old.id,
             },
         );
-        guild.bank.items.push(old);
+        h.inventory.push(old);
     }
     inst.bound_to.get_or_insert(hero);
     events.emit(
@@ -176,17 +176,51 @@ fn roster_hero(guild: &Guild, hero: HeroId) -> Result<&Hero, CommandError> {
         .ok_or(CommandError::NotInRoster(hero))
 }
 
-fn bank_item(guild: &Guild, item: ItemInstanceId) -> Result<&ItemInstance, CommandError> {
-    guild
-        .bank
-        .items
+/// Item `item` in roster hero `hero`'s own inventory (`[PROG-058]`), or
+/// `ItemNotHeld`: an item in the bank, worn, or held by another hero is not.
+fn held_item(h: &Hero, item: ItemInstanceId) -> Result<&ItemInstance, CommandError> {
+    h.inventory
         .iter()
         .find(|i| i.id == item)
-        .ok_or(CommandError::ItemNotInBank(item))
+        .ok_or(CommandError::ItemNotHeld(item))
+}
+
+/// Where a sellable item `item` sits: a roster hero's inventory (roster
+/// order), else the legacy bank (spec 08 §4.4: an old save's items stay
+/// there, sellable from the bank tab), else `ItemNotHeld`.
+fn find_sellable(guild: &Guild, item: ItemInstanceId) -> Result<Holder, CommandError> {
+    for &id in &guild.roster {
+        if let Some(h) = guild.heroes.get(&id)
+            && h.inventory.iter().any(|i| i.id == item)
+        {
+            return Ok(Holder::Hero(id));
+        }
+    }
+    if guild.bank.items.iter().any(|i| i.id == item) {
+        return Ok(Holder::Bank);
+    }
+    Err(CommandError::ItemNotHeld(item))
+}
+
+#[derive(Clone, Copy)]
+enum Holder {
+    Hero(HeroId),
+    Bank,
+}
+
+/// Removes `item` from `holder` and returns it.
+fn take(guild: &mut Guild, holder: Holder, item: ItemInstanceId) -> Option<ItemInstance> {
+    let items = match holder {
+        Holder::Hero(id) => &mut guild.heroes.get_mut(&id)?.inventory,
+        Holder::Bank => &mut guild.bank.items,
+    };
+    let at = items.iter().position(|i| i.id == item)?;
+    Some(items.remove(at))
 }
 
 /// `Command::Equip` (`[PROG-021]`): rejected, with nothing changed, for a
-/// hero not in the roster, an item not in the bank (one on a hero is not),
+/// hero not in the roster, an item not in that hero's own inventory
+/// (`ItemNotHeld`: one in the bank, worn, or another hero's is not),
 /// an item whose content id is unknown, and any §3.4 rule
 /// ([`EquipRefusal`]). The command matrix keeps it to the hub.
 pub(crate) fn equip_command(
@@ -202,7 +236,7 @@ pub(crate) fn equip_command(
         .as_mut()
         .expect("Equip is valid in the hub only");
     let h = roster_hero(guild, hero)?;
-    let inst = bank_item(guild, item)?;
+    let inst = held_item(h, item)?;
     let def = def_of(content, inst)
         .ok_or_else(|| CommandError::UnknownContent(inst.def.as_str().to_owned()))?;
     let class = content
@@ -217,7 +251,7 @@ pub(crate) fn equip_command(
     Ok(())
 }
 
-/// `Command::Unequip`: the slot's item goes to the bank with
+/// `Command::Unequip`: the slot's item goes to the hero's inventory with
 /// `ItemUnequipped`. Rejected for a hero not in the roster or an empty
 /// slot.
 pub(crate) fn unequip_command(
@@ -248,12 +282,12 @@ pub(crate) fn unequip_command(
             item: old.id,
         },
     );
-    guild.bank.items.push(old);
+    h.inventory.push(old);
     Ok(())
 }
 
-/// `Command::SellItem` (spec 08 §3.8): a bank item (never an equipped one)
-/// leaves for `sell_price_copper × count`, added to the guild's gold:
+/// `Command::SellItem` (spec 08 §3.8): an item in a roster hero's
+/// inventory, or in the legacy bank (never an equipped one), leaves for `sell_price_copper × count`, added to the guild's gold:
 /// `ItemSold`, then `GoldGained` when above 0. An item whose content id is
 /// unknown sells for 0 (spec 11 §5 quarantine).
 pub(crate) fn sell(ctx: &mut Ctx<'_>, item: ItemInstanceId) -> Result<(), CommandError> {
@@ -264,11 +298,11 @@ pub(crate) fn sell(ctx: &mut Ctx<'_>, item: ItemInstanceId) -> Result<(), Comman
         .guild
         .as_mut()
         .expect("SellItem is valid in the hub only");
-    let inst = bank_item(guild, item)?;
-    let copper = def_of(content, inst).map_or(0, |d| {
+    let holder = find_sellable(guild, item)?;
+    let inst = take(guild, holder, item).ok_or(CommandError::ItemNotHeld(item))?;
+    let copper = def_of(content, &inst).map_or(0, |d| {
         u64::from(d.sell_price_copper).saturating_mul(u64::from(inst.count))
     });
-    guild.bank.items.retain(|i| i.id != item);
     guild.gold_copper = guild.gold_copper.saturating_add(copper);
     ctx.events.emit(tick, EventKind::ItemSold { item, copper });
     if copper > 0 {
@@ -278,8 +312,9 @@ pub(crate) fn sell(ctx: &mut Ctx<'_>, item: ItemInstanceId) -> Result<(), Comman
     Ok(())
 }
 
-/// `Command::DestroyItem` (spec 08 §3.8): a bank item is removed with no
-/// refund; `ItemDestroyed`.
+/// `Command::DestroyItem` (spec 08 §3.8): an item in a roster hero's
+/// inventory, or in the legacy bank, is removed with no refund;
+/// `ItemDestroyed`.
 pub(crate) fn destroy(ctx: &mut Ctx<'_>, item: ItemInstanceId) -> Result<(), CommandError> {
     let tick = ctx.state.tick;
     let guild = ctx
@@ -287,19 +322,20 @@ pub(crate) fn destroy(ctx: &mut Ctx<'_>, item: ItemInstanceId) -> Result<(), Com
         .guild
         .as_mut()
         .expect("DestroyItem is valid in the hub only");
-    bank_item(guild, item)?;
-    guild.bank.items.retain(|i| i.id != item);
+    let holder = find_sellable(guild, item)?;
+    take(guild, holder, item);
     ctx.events.emit(tick, EventKind::ItemDestroyed { item });
     Ok(())
 }
 
-/// The bank item that a hero of `spec`/`class` at `level` may wear in
-/// `slot`, passes `keep`, is not `exclude`, and scores above `beat`: the
-/// highest score, the earliest in bank order on a tie.
+/// The item in `held` (a hero's own inventory) that a hero of
+/// `spec`/`class` at `level` may wear in `slot`, passes `keep`, is not
+/// `exclude`, and scores above `beat`: the highest score, the earliest in
+/// inventory order on a tie.
 #[allow(clippy::too_many_arguments)]
-fn best_in_bank(
+fn best_held(
     content: &ContentDb,
-    guild: &Guild,
+    held: &[ItemInstance],
     class: &ClassDef,
     spec: SpecKey,
     level: u8,
@@ -309,7 +345,7 @@ fn best_in_bank(
     exclude: Option<ItemInstanceId>,
 ) -> Option<(ItemInstanceId, i64)> {
     let mut best: Option<(ItemInstanceId, i64)> = None;
-    for inst in &guild.bank.items {
+    for inst in held {
         if Some(inst.id) == exclude {
             continue;
         }
@@ -328,14 +364,15 @@ fn best_in_bank(
 }
 
 /// Auto-equip (spec 08 §3.6, `[PROG-041]`), run by `run::finish::settle`
-/// after the loot is banked when `Settings.auto_equip` is on. `order` is
-/// the run's guild members in slot order, then the other roster heroes in
-/// roster order; for each hero, each slot in enum order takes the
-/// highest-scoring bank item that beats what it holds. The two hands are
-/// one step at `MainHand` ([`hands`]). Items it replaces go back to the
-/// bank and may suit a later hero, so the passes repeat until one changes
-/// nothing: every change raises one hero's score, so this ends, and
-/// running auto-equip again changes nothing. Randoms are never in `order`.
+/// after the loot is paid out when `Settings.auto_equip` is on (off by
+/// default since issue #33). `order` is the run's guild members in slot
+/// order, then the other roster heroes in roster order; for each hero, each
+/// slot in enum order takes the highest-scoring item from that hero's own
+/// inventory (`[PROG-058]`) that beats what it holds. The two hands are one
+/// step at `MainHand` ([`hands`]). Items it replaces go back to the same
+/// inventory, so the passes repeat until one changes nothing: every change
+/// raises one hero's score, so this ends, and running auto-equip again
+/// changes nothing. Randoms are never in `order`.
 pub(crate) fn auto_equip(
     content: &ContentDb,
     guild: &mut Guild,
@@ -375,9 +412,9 @@ fn auto_equip_hero(
             Slot::MainHand => changed |= hands(content, guild, hero, spec, class, events, tick),
             _ => {
                 let cur = slot_score(content, &guild.heroes[&hero], spec, slot);
-                if let Some((item, _)) = best_in_bank(
+                if let Some((item, _)) = best_held(
                     content,
-                    guild,
+                    &guild.heroes[&hero].inventory,
                     class,
                     spec,
                     level,
@@ -396,11 +433,11 @@ fn auto_equip_hero(
 }
 
 /// The main and off hand as one step (spec 08 §3.6): the best two-hander
-/// in the bank is compared with the best one-hand + off-hand pair (each
-/// hand the best bank item beating what it holds, else what it holds),
+/// in the hero's inventory is compared with the best one-hand + off-hand
+/// pair (each hand the best held item beating what it holds, else what it holds),
 /// against `score(mh) + score(oh)` now. The higher of the two changes the
 /// hands if it beats now; a tie goes to the pair. Over a held two-hander
-/// the pair needs a main-hand item from the bank.
+/// the pair needs a main-hand item from the inventory.
 fn hands(
     content: &ContentDb,
     guild: &mut Guild,
@@ -418,8 +455,16 @@ fn hands(
     let now = s_mh.saturating_add(s_oh);
     let one_hand = |d: &ItemDef| d.slot_kind != SlotKind::TwoHand;
     let best = |slot, beat, keep: &dyn Fn(&ItemDef) -> bool, exclude| {
-        best_in_bank(
-            content, guild, class, spec, level, slot, beat, keep, exclude,
+        best_held(
+            content,
+            &h.inventory,
+            class,
+            spec,
+            level,
+            slot,
+            beat,
+            keep,
+            exclude,
         )
     };
     let two = best(

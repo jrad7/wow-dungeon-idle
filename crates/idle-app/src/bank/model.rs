@@ -470,6 +470,7 @@ mod tests {
             count: 1,
             sell_price_copper: 25,
             bound_to: None,
+            holder: None,
             quarantined: false,
             upgrades: Vec::new(),
             contributions: Vec::new(),

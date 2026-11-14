@@ -394,6 +394,7 @@ mod tests {
             count: 1,
             sell_price_copper: 0,
             bound_to: None,
+            holder: None,
             quarantined: false,
             upgrades: delta
                 .map(|delta| UpgradeView {

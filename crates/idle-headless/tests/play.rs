@@ -73,24 +73,24 @@ fn the_screens_numbers_are_reachable() {
     let text = play(
         &["--seed", "1", "--instant"],
         &format!(
-            "{new_game}settings\nskip on\ncap 24\ncap 999\nautoequip off\nsettings\nitem {id}\n\
+            "{new_game}settings\nskip on\ncap 24\ncap 999\nautoequip on\nsettings\nitem {id}\n\
              auto on\nlog quiet\nstart rfc\n\n\nhistory\nquit\n"
         ),
     );
     has(
         &text,
-        "skip combat off, offline cap 12 h, plan RepeatLast, auto-equip on",
+        "skip combat off, offline cap 12 h, plan RepeatLast, auto-equip off",
     );
     has(&text, "skip combat on");
     has(&text, "offline cap 24 h");
-    has(&text, "auto-equip off");
+    has(&text, "auto-equip on");
     has(
         &text,
         "rejected: an offline cap of 999 hours is outside 1..=168",
     );
     has(
         &text,
-        "skip combat on, offline cap 24 h, plan RepeatLast, auto-equip off",
+        "skip combat on, offline cap 24 h, plan RepeatLast, auto-equip on",
     );
     has(&text, &format!("[{id}] "));
     has(&text, "  icon ");
@@ -104,7 +104,8 @@ fn the_screens_numbers_are_reachable() {
 // founded, every choice (starter trait, boons, events, the invite) is
 // answered by the player with auto-pick off, the summary is closed, the
 // loot is in the bank, the game saves, time away is simulated offline, and
-// gear moved off a hero in one session is equipped again after a load.
+// gear moved off a hero into its own bags in one session is equipped again
+// after a load ([PROG-058]).
 #[test]
 fn rfc_end_to_end_by_hand_then_save_away_and_load() {
     let save = tmp("play_rfc.json");
@@ -121,10 +122,11 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
         // are answered "no choice is pending"; the blank lines close a summary.
         "1\n".repeat(24)
     );
-    // Seed 19: no choice the lines answer has a greyed first option (a vendor whose first item greys
+    // Seed 2: no choice the lines answer has a greyed first option (a vendor whose first item greys
     // out once bought, or issue #17's Refreshment Table with no mage), where "1" then answers
-    // nothing, and the load finds no choice waiting; issue #17's entrance events sent seed 4 to one.
-    let text = play(&["--seed", "19", "--instant"], &input);
+    // nothing, and the load finds no choice waiting; issue #17's entrance events sent seed 4 to one,
+    // and issue #33's auto-equip off sent seed 19's away into a run still going.
+    let text = play(&["--seed", "2", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");
     has(&text, "choice: pick your hero's starting trait");
     has(&text, "== Ragefire Chasm begins");
@@ -158,14 +160,14 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
         .unwrap();
 
     // [SAVE-060] a fresh load (seconds after the save) has nothing to catch
-    // up; the unequipped item is in the bank and goes back on.
+    // up; the unequipped item is in the hero's own bags and goes back on.
     let text = play(
         &["--load", save, "--instant"],
-        &format!("bank\nequip {id} 1\nhero 1\nquit\n"),
+        &format!("hero 1\nequip {id} 1\nhero 1\nquit\n"),
     );
     has(&text, &format!("loaded {save}"));
     assert!(!text.contains("while you were away"), "{text}");
-    has(&text, &format!("  [{id}] "));
+    has(&text, &format!("  inventory:\n    [{id}] "));
     // The equip line names the item it put on, as the unequip line did.
     let name = taken
         .strip_prefix("[1] takes off ")
@@ -246,7 +248,7 @@ fn rejected_and_unknown_commands_are_reported() {
     has(&text, "unknown command `frobnicate`");
     has(
         &text,
-        "rejected: item ItemInstanceId(99) is not in the guild bank",
+        "rejected: item ItemInstanceId(99) is not held in a hero's bags",
     );
     has(&text, "bye");
 }

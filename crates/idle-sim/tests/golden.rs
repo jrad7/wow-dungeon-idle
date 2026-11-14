@@ -35,16 +35,16 @@ const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed3", include_str!("golden/rfc_seed3.json")),
     // RFC clear, then WC.
     ("wc_seed2", include_str!("golden/wc_seed2.json")),
-    ("wc_seed1", include_str!("golden/wc_seed1.json")),
+    ("wc_seed5", include_str!("golden/wc_seed5.json")),
     // RFC and WC clears, then DM.
     ("dm_seed4", include_str!("golden/dm_seed4.json")),
-    ("dm_seed2", include_str!("golden/dm_seed2.json")),
+    ("dm_seed1", include_str!("golden/dm_seed1.json")),
     // RFC, WC and DM clears, then Shadowfang Keep (spec 14 `[DGN-005]`).
-    ("sfk_seed4", include_str!("golden/sfk_seed4.json")),
+    ("sfk_seed2", include_str!("golden/sfk_seed2.json")),
     ("sfk_seed50", include_str!("golden/sfk_seed50.json")),
     // RFC, WC, DM and SFK clears, then Blackfathom Deeps (spec 14 `[DGN-005]`).
-    ("bfd_seed66", include_str!("golden/bfd_seed66.json")),
-    ("bfd_seed11", include_str!("golden/bfd_seed11.json")),
+    ("bfd_seed9", include_str!("golden/bfd_seed9.json")),
+    ("bfd_seed2", include_str!("golden/bfd_seed2.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -72,22 +72,24 @@ const GOLDENS: &[(&str, &str)] = &[
 /// turns a clear into a wipe is caught, and the dungeon its last run is in. Issue #17's entrance events (I17.2)
 /// moved the outcomes again, so the pairs are now the first seeds that keep
 /// each promise: RFC's wipe `rfc_seed3`, WC's clear `wc_seed2` and wipe
-/// `wc_seed1`, DM's clear `dm_seed4` and wipe `dm_seed2`; SFK's clear
-/// `sfk_seed4` and wipe `sfk_seed50` (issue #31 I31.9); BFD's clear
-/// `bfd_seed66` and wipe `bfd_seed11` (issue #32 I32.4; lost offline runs,
-/// rejected commands: `every_golden_exercises_its_promise`).
+/// `wc_seed5`, DM's clear `dm_seed4` and wipe `dm_seed1`; SFK's clear
+/// `sfk_seed2` and wipe `sfk_seed50` (issue #31 I31.9); BFD's clear
+/// `bfd_seed9` and wipe `bfd_seed2` (issue #32 I32.4; lost offline runs,
+/// rejected commands: `every_golden_exercises_its_promise`). Issue #33 (I33.2,
+/// auto-equip off) replaced `wc_seed1`, `dm_seed2`, `sfk_seed4`, `bfd_seed66`
+/// and `bfd_seed11`, whose ladders no longer reached their dungeon or outcome.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
     ("rfc_seed3", "wiped", Some(RFC)),
     ("wc_seed2", "cleared", Some(WC)),
-    ("wc_seed1", "wiped", Some(WC)),
+    ("wc_seed5", "wiped", Some(WC)),
     ("dm_seed4", "cleared", Some(DM)),
-    ("dm_seed2", "wiped", Some(DM)),
-    ("sfk_seed4", "cleared", Some(SFK)),
+    ("dm_seed1", "wiped", Some(DM)),
+    ("sfk_seed2", "cleared", Some(SFK)),
     ("sfk_seed50", "wiped", Some(SFK)),
-    ("bfd_seed66", "cleared", Some(BFD)),
-    ("bfd_seed11", "wiped", Some(BFD)),
+    ("bfd_seed9", "cleared", Some(BFD)),
+    ("bfd_seed2", "wiped", Some(BFD)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),

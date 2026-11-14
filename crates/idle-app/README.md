@@ -715,15 +715,15 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 
 **`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs every dungeon in unlock order
 (Ragefire Chasm, Wailing Caverns, the Deadmines, Shadowfang Keep, Blackfathom Deeps), answering every choice with its first option, on real time. Each
-dungeon unlocks the next, so seed 45 is one where every one clears (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6, seed 12 since issue #17's preparation fight); `tests/app/check.rs` runs it on the stub,
-fast-forwarded, and holds it to one summary per `StartRun` it holds. Seed 45 clears all five since issue #32
-added Blackfathom Deeps (seed 8, used through issue #31, now wipes in Shadowfang Keep); `models_freed.rs` has one test per dungeon of the script, so a new dungeon adds
+dungeon unlocks the next, so seed 9 is one where every one clears (seed 45, used through issue #32, wipes in Wailing Caverns since issue #33 turned auto-equip off) (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6, seed 12 since issue #17's preparation fight); `tests/app/check.rs` runs it on the stub,
+fast-forwarded, and holds it to one summary per `StartRun` it holds. Seed 45 cleared all five from issue #32,
+which added Blackfathom Deeps, to issue #33 (seed 8, used through issue #31, now wipes in Shadowfang Keep); `models_freed.rs` has one test per dungeon of the script, so a new dungeon adds
 its own there.
 
 **`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a
 run of each dungeon at 4x, `Save here` on Slot 1 and that slot's `Load` from the menu, the game's
 Export copied and imported from the menu into Slot 2 with *Save to Slot 2 and play*, and 8 h away from
-the hub into the offline report and on. Seed 45 clears all five (issue #32; seed 18 wipes in Blackfathom Deeps, seed 1 wipes in the Deadmines, seed 2 there too, seed 4 in Ragefire Chasm since task
+the hub into the offline report and on. Seed 9 clears all five (issue #33; seed 45 did from issue #32 until auto-equip went off; seed 18 wipes in Blackfathom Deeps, seed 1 wipes in the Deadmines, seed 2 there too, seed 4 in Ragefire Chasm since task
 5.2.4's creature scales, and seed 5, used from 5.2.4 to 5.2.5, in Wailing Caverns since task 5.2.6). It
 is written for real time, as a `--check` on wenilla natively or in a page; `just smoke` runs it on the
 stub with `--ticks-per-frame 50`, and `tests/app/whole.rs` holds it to a clear per run it starts. Steps it adds:

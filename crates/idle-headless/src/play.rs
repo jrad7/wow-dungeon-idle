@@ -697,7 +697,7 @@ impl<W: Write> Session<W> {
         };
         writeln!(
             self.out,
-            "{} ({:?}), guild level {} ({} xp), {}; roster {}/{}; bank {} item(s)",
+            "{} ({:?}), guild level {} ({} xp), {}; roster {}/{}; held {} item(s)",
             g.name,
             g.faction,
             g.level,
@@ -802,6 +802,20 @@ impl<W: Write> Session<W> {
                 item_text(&e.item)
             );
         }
+        // [PROG-058] the hero's own bags, as `bank` lists items.
+        text += "\n  inventory:";
+        let held: Vec<&ItemView> = snap
+            .inventory
+            .items
+            .iter()
+            .filter(|i| i.holder == Some(h.id))
+            .collect();
+        if held.is_empty() {
+            text += " (empty)";
+        }
+        for item in held {
+            text += &format!("\n    {}", held_line(item));
+        }
         let l = &h.lifetime;
         text += &format!(
             "\n  lifetime: {} run(s), {} clear(s), {} kill(s), {} death(s)",
@@ -815,15 +829,18 @@ impl<W: Write> Session<W> {
         let snap = self.game.snapshot();
         let gold = snap.guild.as_ref().map_or(0, |g| g.gold_copper);
         writeln!(self.out, "guild bank, {}:", money(gold))?;
-        if snap.inventory.items.is_empty() {
+        // The legacy bank only (spec 08 §4.4); heroes' bags are on `hero H`.
+        let banked: Vec<&ItemView> = snap
+            .inventory
+            .items
+            .iter()
+            .filter(|i| i.holder.is_none())
+            .collect();
+        if banked.is_empty() {
             writeln!(self.out, "  (empty)")?;
         }
-        for item in &snap.inventory.items {
-            let mut line = format!("  [{}] {}", item.id.0, item_text(item));
-            if item.count > 1 {
-                line += &format!(" x{}", item.count);
-            }
-            line += &format!(", sells for {}", money(u64::from(item.sell_price_copper)));
+        for item in banked {
+            let mut line = format!("  {}", held_line(item));
             for up in &item.upgrades {
                 let who = snap
                     .roster
@@ -850,7 +867,12 @@ impl<W: Write> Session<W> {
                     .flat_map(|h| h.equipment.iter().map(|e| &e.item)),
             )
             .find(|i| i.id == id)
-            .with_context(|| format!("no item [{}] in the bank or on the roster", id.0))?;
+            .with_context(|| {
+                format!(
+                    "no item [{}] in a hero's bags, the bank or on the roster",
+                    id.0
+                )
+            })?;
         writeln!(self.out, "[{}] {}", item.id.0, item_text(item))?;
         if let Some(icon) = &item.icon {
             writeln!(self.out, "  icon {icon}")?;
@@ -1244,8 +1266,8 @@ impl<W: Write> Session<W> {
             .unwrap_or_else(|| format!("slot {slot}"))
     }
 
-    /// An item's text, from the bank or a roster hero's equipment (an
-    /// equipped item has just left the bank).
+    /// An item's text, from a hero's bags, the bank or a roster hero's
+    /// equipment.
     fn item_name(&self, id: ItemInstanceId) -> String {
         let snap = self.game.snapshot();
         let worn = snap
@@ -1829,6 +1851,15 @@ fn nonzero_fields<T: serde::Serialize>(value: &T) -> String {
     list_or_none(&fields)
 }
 
+/// One unworn item's line: `[id] text`, the count over 1, and the sell price.
+fn held_line(item: &ItemView) -> String {
+    let mut line = format!("[{}] {}", item.id.0, item_text(item));
+    if item.count > 1 {
+        line += &format!(" x{}", item.count);
+    }
+    line + &format!(", sells for {}", money(u64::from(item.sell_price_copper)))
+}
+
 fn item_text(item: &ItemView) -> String {
     let name = item.name.clone().unwrap_or_else(|| item.item.clone());
     let mut text = match item.quality {
@@ -1971,6 +2002,7 @@ mod tests {
             count: 1,
             sell_price_copper: 0,
             bound_to: None,
+            holder: None,
             quarantined: false,
             upgrades: Vec::new(),
             contributions: Vec::new(),

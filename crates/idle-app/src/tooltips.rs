@@ -768,6 +768,7 @@ mod tests {
             count: 1,
             sell_price_copper: 12_345,
             bound_to: Some(HeroId(1)),
+            holder: None,
             quarantined: false,
             upgrades: vec![UpgradeView {
                 hero: HeroId(1),
@@ -886,6 +887,7 @@ mod tests {
             }),
             required_level: 1,
             bound_to: None,
+            holder: None,
             upgrades: vec![],
             auras: vec![],
             sell_price_copper: 0,

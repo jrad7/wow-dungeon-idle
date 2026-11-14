@@ -40,10 +40,14 @@ pub struct Hero {
     #[serde(default)]
     pub(crate) pending_talent_tiers: Vec<u8>,
     /// Equipped items. The hero owns the instances, so a random's starter
-    /// gear goes wherever the hero goes and never enters the bank unless
-    /// recruited (`[PROG-042]`).
+    /// gear goes wherever the hero goes (`[PROG-042]`).
     #[serde(default)]
     pub(crate) equipment: BTreeMap<Slot, ItemInstance>,
+    /// The hero's own bags (`[PROG-058]`): every item it holds and does not
+    /// wear, each bound to it (Bind on Pickup). Equip takes from here and
+    /// Unequip puts back here. Empty for randoms and candidates.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) inventory: Vec<ItemInstance>,
     pub(crate) appearance: Appearance,
     pub(crate) origin: Origin,
     #[serde(default)]
@@ -74,6 +78,7 @@ impl Hero {
             talents: Vec::new(),
             pending_talent_tiers: Vec::new(),
             equipment: BTreeMap::new(),
+            inventory: Vec::new(),
             appearance: Appearance::default(),
             origin: Origin::Random { run: RunId(0) },
             lifetime: HeroStats::default(),

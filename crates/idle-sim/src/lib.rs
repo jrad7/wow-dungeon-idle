@@ -121,7 +121,9 @@ impl Game {
             skip_combat: false,
             offline_cap_hours: content.tuning().save.offline_cap_hours_default,
             offline_plan: state::OfflinePlan::default(),
-            auto_equip: true,
+            // Off since issue #33: equipping is the player's own act (spec 08
+            // §3.6, `[PROG-041]`).
+            auto_equip: false,
             repeat_runs: None,
         };
         Self {

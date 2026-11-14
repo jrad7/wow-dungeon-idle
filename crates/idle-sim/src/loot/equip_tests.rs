@@ -1,7 +1,8 @@
-//! Spec 08 §3.4, §3.6, §3.8 tests (task 1.7.2): `Equip` and its
+//! Spec 08 §3.4, §3.6, §3.8 tests (task 1.7.2, issue #33): `Equip` and its
 //! rejections, the two-hand rule, `Unequip`, `SellItem`, `DestroyItem`,
 //! score monotonicity, auto-equip at run end, and the snapshot's upgrade
-//! markers. Content is `content/base` plus the `tests/packs/gear` layer.
+//! markers, all on each hero's own inventory (`[PROG-058]`). Content is
+//! `content/base` plus the `tests/packs/gear` layer.
 
 use std::sync::Arc;
 
@@ -26,7 +27,8 @@ fn def<'a>(db: &'a ContentDb, id: &str) -> &'a ItemDef {
 }
 
 /// Grom (orc protection warrior, 13) with his starter kit taken off and
-/// his trait picked, plus a level-13 fire mage on the bench; an empty bank.
+/// his trait picked, plus a level-13 fire mage on the bench; empty bags and
+/// an empty bank. Auto-equip is off, as in every new game.
 fn founded() -> (Game, HeroId) {
     founded_in(db())
 }
@@ -65,37 +67,57 @@ fn founded_in(content: Arc<ContentDb>) -> (Game, HeroId) {
     (game, grom)
 }
 
-/// Puts a new instance of `item:test.<id>` (count `count`) in the bank.
-fn bank_n(game: &mut Game, id: &str, count: u16) -> ItemInstanceId {
-    let iid = game.state.ids.item();
-    game.state
-        .guild
-        .as_mut()
-        .unwrap()
-        .bank
-        .items
-        .push(ItemInstance {
-            id: iid,
-            def: item_id(id),
-            count,
-            obtained: (RunId(0), Tick(0)),
-            bound_to: None,
-            quarantined: false,
-        });
+/// A new instance of `item:test.<id>` (count `count`), bound to `to`.
+fn instance(game: &mut Game, id: &str, count: u16, to: Option<HeroId>) -> ItemInstance {
+    ItemInstance {
+        id: game.state.ids.item(),
+        def: item_id(id),
+        count,
+        obtained: (RunId(0), Tick(0)),
+        bound_to: to,
+        quarantined: false,
+    }
+}
+
+/// Puts a new instance of `item:test.<id>` (count `count`) in `to`'s own
+/// inventory, bound to it (Bind on Pickup, `[PROG-058]`).
+fn give_n(game: &mut Game, to: HeroId, id: &str, count: u16) -> ItemInstanceId {
+    let item = instance(game, id, count, Some(to));
+    let iid = item.id;
+    let g = game.state.guild.as_mut().unwrap();
+    g.heroes.get_mut(&to).unwrap().inventory.push(item);
     iid
 }
 
+fn give(game: &mut Game, to: HeroId, id: &str) -> ItemInstanceId {
+    give_n(game, to, id, 1)
+}
+
+/// Puts a new instance in the legacy guild bank (an old save's leftovers).
 fn bank(game: &mut Game, id: &str) -> ItemInstanceId {
-    bank_n(game, id, 1)
+    let item = instance(game, id, 1, None);
+    let iid = item.id;
+    game.state.guild.as_mut().unwrap().bank.items.push(item);
+    iid
 }
 
 fn hero(game: &Game, id: HeroId) -> &Hero {
     &game.state.guild.as_ref().unwrap().heroes[&id]
 }
 
+/// The ids in `h`'s own inventory, in order.
+fn bag_ids(game: &Game, h: HeroId) -> Vec<ItemInstanceId> {
+    hero(game, h).inventory.iter().map(|i| i.id).collect()
+}
+
 fn bank_ids(game: &Game) -> Vec<ItemInstanceId> {
     let g = game.state.guild.as_ref().unwrap();
     g.bank.items.iter().map(|i| i.id).collect()
+}
+
+/// Turns auto-equip on (it is off in a new game since issue #33).
+fn auto_on(game: &mut Game) {
+    game.state.settings.auto_equip = true;
 }
 
 fn kinds(events: &[Event]) -> Vec<EventKind> {
@@ -108,21 +130,23 @@ fn equip(game: &mut Game, hero: HeroId, item: ItemInstanceId) -> Result<(), Comm
 
 // Done (1.7.2) [PROG-021] [SIM-003] `Equip` enforces every §3.4 rule with
 // a typed error and leaves state and events unchanged on rejection: not in
-// the roster, not in the bank (an equipped item is not), unknown content,
-// a consumable, level, armor and weapon proficiency, class mask, and an
-// off-hand item while a two-hander is held.
+// the roster, not in the hero's own inventory (an equipped item is not),
+// unknown content, a consumable, level, armor and weapon proficiency, class
+// mask, and an off-hand item while a two-hander is held.
 #[test]
 fn equip_rejections_change_nothing() {
     let (mut game, grom) = founded();
-    let robe = bank(&mut game, "cloth_robe");
-    let late = bank(&mut game, "cloth_pants_late");
-    let hauberk = bank(&mut game, "mail_hauberk");
-    let axe = bank(&mut game, "axe");
-    let cloak = bank(&mut game, "priest_cloak");
-    let tonic = bank(&mut game, "tonic");
-    let shield = bank(&mut game, "shield");
-    let great = bank(&mut game, "great_axe");
-    let ghost = bank(&mut game, "no_such_item");
+    let robe = give(&mut game, MAGE, "cloth_robe");
+    let late = give(&mut game, MAGE, "cloth_pants_late");
+    let hauberk = give(&mut game, grom, "mail_hauberk");
+    let mage_hauberk = give(&mut game, MAGE, "mail_hauberk");
+    let axe = give(&mut game, grom, "axe");
+    let mage_axe = give(&mut game, MAGE, "axe");
+    let cloak = give(&mut game, grom, "priest_cloak");
+    let tonic = give(&mut game, grom, "tonic");
+    let shield = give(&mut game, grom, "shield");
+    let great = give(&mut game, grom, "great_axe");
+    let ghost = give(&mut game, grom, "no_such_item");
     equip(&mut game, grom, great).unwrap();
     game.drain_events();
 
@@ -136,9 +160,9 @@ fn equip_rejections_change_nothing() {
         (
             grom,
             ItemInstanceId(999),
-            CommandError::ItemNotInBank(ItemInstanceId(999)),
+            CommandError::ItemNotHeld(ItemInstanceId(999)),
         ),
-        (grom, great, CommandError::ItemNotInBank(great)),
+        (grom, great, CommandError::ItemNotHeld(great)),
         (
             grom,
             ghost,
@@ -160,12 +184,12 @@ fn equip_rejections_change_nothing() {
         ),
         (
             MAGE,
-            hauberk,
+            mage_hauberk,
             cannot(MAGE, "mail_hauberk", EquipRefusal::ArmorProficiency),
         ),
         (
             MAGE,
-            axe,
+            mage_axe,
             cannot(MAGE, "axe", EquipRefusal::WeaponProficiency),
         ),
         (
@@ -199,7 +223,7 @@ fn equip_rejections_change_nothing() {
         "a one-hander replaces the two-hander"
     );
     assert_eq!(g.equipment[&Slot::OffHand].id, shield);
-    assert!(bank_ids(&game).contains(&great));
+    assert!(bag_ids(&game, grom).contains(&great));
 
     // Unequip an empty slot and sell/destroy an equipped item: rejected.
     let before = game.state_hash();
@@ -222,24 +246,24 @@ fn equip_rejections_change_nothing() {
     );
     assert_eq!(
         game.apply(Command::SellItem { item: robe }),
-        Err(CommandError::ItemNotInBank(robe))
+        Err(CommandError::ItemNotHeld(robe))
     );
     assert_eq!(
         game.apply(Command::DestroyItem { item: robe }),
-        Err(CommandError::ItemNotInBank(robe))
+        Err(CommandError::ItemNotHeld(robe))
     );
     assert_eq!(game.state_hash(), before);
 }
 
-// [PROG-022] A two-hander into the main hand sends the main and off hand
-// to the bank in the same command: `ItemUnequipped` for each, then
-// `ItemEquipped`; the item is bound to the hero.
+// [PROG-022] [PROG-058] A two-hander into the main hand sends the main and
+// off hand to the hero's inventory in the same command: `ItemUnequipped` for
+// each, then `ItemEquipped`; the item is bound to the hero.
 #[test]
 fn two_hander_clears_the_off_hand() {
     let (mut game, grom) = founded();
-    let axe = bank(&mut game, "axe");
-    let shield = bank(&mut game, "shield");
-    let great = bank(&mut game, "great_axe");
+    let axe = give(&mut game, grom, "axe");
+    let shield = give(&mut game, grom, "shield");
+    let great = give(&mut game, grom, "great_axe");
     equip(&mut game, grom, axe).unwrap();
     equip(&mut game, grom, shield).unwrap();
     game.drain_events();
@@ -268,16 +292,17 @@ fn two_hander_clears_the_off_hand() {
     let g = hero(&game, grom);
     assert_eq!(g.equipment.len(), 1);
     assert_eq!(g.equipment[&Slot::MainHand].bound_to, Some(grom));
-    assert_eq!(bank_ids(&game), vec![axe, shield]);
+    assert_eq!(bag_ids(&game, grom), vec![axe, shield]);
 }
 
-// [PROG-021] Slot choice: a dual-wielder's second one-hander goes to the
-// empty off hand; `Unequip` returns an item to the bank.
+// [PROG-021] [PROG-022] [PROG-058] Slot choice: a dual-wielder's second
+// one-hander goes to the empty off hand; `Unequip` returns an item to the
+// hero's own inventory, never the bank.
 #[test]
-fn dual_wield_and_unequip() {
+fn unequip_returns_to_the_heros_inventory() {
     let (mut game, grom) = founded();
-    let a = bank(&mut game, "axe");
-    let b = bank(&mut game, "axe");
+    let a = give(&mut game, grom, "axe");
+    let b = give(&mut game, grom, "axe");
     equip(&mut game, grom, a).unwrap();
     equip(&mut game, grom, b).unwrap();
     assert_eq!(hero(&game, grom).equipment[&Slot::MainHand].id, a);
@@ -296,17 +321,22 @@ fn dual_wield_and_unequip() {
             item: b
         }]
     );
-    assert_eq!(bank_ids(&game), vec![b]);
+    assert_eq!(bag_ids(&game, grom), vec![b]);
+    assert!(bank_ids(&game).is_empty());
+    assert_eq!(hero(&game, grom).inventory[0].bound_to, Some(grom));
     assert_eq!(hero(&game, grom).equipment[&Slot::MainHand].id, a);
 }
 
-// Spec 08 §3.8: `SellItem` pays `sell_price × count` into the guild's gold
-// (`ItemSold`, `GoldGained`); `DestroyItem` refunds nothing.
+// [PROG-058] Spec 08 §3.8: `SellItem` finds the item on whichever roster
+// hero holds it and pays `sell_price × count` into the shared gold
+// (`ItemSold`, `GoldGained`); `DestroyItem` refunds nothing. An item an old
+// save left in the legacy bank still sells from there.
 #[test]
-fn sell_and_destroy() {
-    let (mut game, _) = founded();
-    let tonics = bank_n(&mut game, "tonic", 4);
-    let shield = bank(&mut game, "shield");
+fn sell_and_destroy_find_the_item_on_its_holder() {
+    let (mut game, grom) = founded();
+    let tonics = give_n(&mut game, MAGE, "tonic", 4);
+    let shield = give(&mut game, grom, "shield");
+    let old = bank(&mut game, "tonic");
     let gold = game.state.guild.as_ref().unwrap().gold_copper;
     game.apply(Command::SellItem { item: tonics }).unwrap();
     assert_eq!(
@@ -324,8 +354,52 @@ fn sell_and_destroy() {
         kinds(&game.drain_events()),
         vec![EventKind::ItemDestroyed { item: shield }]
     );
-    assert!(bank_ids(&game).is_empty());
+    assert!(bag_ids(&game, MAGE).is_empty());
+    assert!(bag_ids(&game, grom).is_empty());
     assert_eq!(game.state.guild.as_ref().unwrap().gold_copper, gold + 12);
+    game.apply(Command::SellItem { item: old }).unwrap();
+    assert!(bank_ids(&game).is_empty());
+    assert_eq!(game.state.guild.as_ref().unwrap().gold_copper, gold + 15);
+}
+
+// [PROG-021] [PROG-058] `Equip` takes only from the hero's own inventory:
+// an item another hero holds, or one in the legacy bank, is `ItemNotHeld`
+// and nothing changes.
+#[test]
+fn equip_takes_from_the_heros_own_inventory_only() {
+    let (mut game, grom) = founded();
+    let robe = give(&mut game, grom, "cloth_robe");
+    let banked = bank(&mut game, "cloth_robe_blue");
+    game.drain_events();
+    for item in [robe, banked] {
+        let before = game.state_hash();
+        assert_eq!(
+            equip(&mut game, MAGE, item),
+            Err(CommandError::ItemNotHeld(item))
+        );
+        assert_eq!(game.state_hash(), before);
+        assert!(game.drain_events().is_empty());
+    }
+    equip(&mut game, grom, robe).unwrap();
+    assert_eq!(hero(&game, grom).equipment[&Slot::Chest].id, robe);
+    assert!(bag_ids(&game, grom).is_empty());
+}
+
+// [PROG-041] A new game has auto-equip off (issue #33 reverses decision
+// 1.1.5), and with it off run end equips nothing.
+#[test]
+fn new_game_has_auto_equip_off() {
+    assert!(!Game::new(db(), 1).state.settings.auto_equip);
+    let (mut game, grom) = founded();
+    let robe = give(&mut game, grom, "mail_hauberk");
+    run_and_settle(&mut game, grom);
+    assert_eq!(bag_ids(&game, grom), vec![robe]);
+    assert!(
+        !game
+            .drain_events()
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::ItemEquipped { .. }))
+    );
 }
 
 // Done (1.7.2) [PROG-040] Score is monotonic in the weighted stats: raising
@@ -425,13 +499,14 @@ fn run_and_settle(game: &mut Game, grom: HeroId) -> Vec<(u8, Vec<ItemInstanceId>
 }
 
 // Done (1.7.2) [PROG-041] With `auto_equip` on, run end equips the best
-// bank items: the run's guild member first, then the bench in roster
-// order, slot by slot; two-hand vs main hand + off hand compares
-// `score(2h)` with `score(mh) + score(oh)`; randoms are never touched;
-// running auto-equip again changes nothing.
+// items from each hero's own inventory: the run's guild member first, then
+// the bench in roster order, slot by slot; two-hand vs main hand + off hand
+// compares `score(2h)` with `score(mh) + score(oh)`; randoms are never
+// touched; running auto-equip again changes nothing.
 #[test]
 fn auto_equip_at_run_end() {
     let (mut game, grom) = founded();
+    auto_on(&mut game);
     for id in [
         "cloth_robe",
         "mail_hauberk",
@@ -443,7 +518,10 @@ fn auto_equip_at_run_end() {
         "tonic",
         "priest_cloak",
     ] {
-        bank(&mut game, id);
+        give(&mut game, grom, id);
+    }
+    for id in ["cloth_robe", "cloth_robe_blue", "staff"] {
+        give(&mut game, MAGE, id);
     }
     let randoms = run_and_settle(&mut game, grom);
 
@@ -484,10 +562,9 @@ fn auto_equip_at_run_end() {
         assert_eq!(on(grom, Slot::MainHand).as_deref(), Some("item:test.axe"));
         assert_eq!(on(grom, Slot::OffHand).as_deref(), Some("item:test.shield"));
     }
-    // The mage (benched) takes the best cloth chest Grom left, and the staff.
+    // The mage (benched) takes the best cloth chest of its own, and its staff.
     let mage_chest = ["cloth_robe", "cloth_robe_blue"]
         .into_iter()
-        .filter(|id| *id != best_chest)
         .fold(("", 0), |b, id| {
             if s(fire, id) > b.1 {
                 (id, s(fire, id))
@@ -534,12 +611,13 @@ fn auto_equip_at_run_end() {
 }
 
 // [PROG-041] Auto-equip emits `ItemEquipped` only for roster heroes, and
-// with `Settings.auto_equip` off the bank is left alone.
+// with `Settings.auto_equip` off the inventories are left alone.
 #[test]
 fn auto_equip_events_and_setting() {
     let (mut on, grom) = founded();
-    bank(&mut on, "shield");
-    bank(&mut on, "cloth_robe");
+    auto_on(&mut on);
+    give(&mut on, grom, "shield");
+    give(&mut on, MAGE, "cloth_robe");
     run_and_settle(&mut on, grom);
     let equipped: Vec<HeroId> = on
         .drain_events()
@@ -553,12 +631,12 @@ fn auto_equip_events_and_setting() {
     assert!(equipped.iter().all(|h| *h == grom || *h == MAGE));
 
     let (mut game, grom) = founded();
-    bank(&mut game, "shield");
-    bank(&mut game, "cloth_robe");
+    give(&mut game, grom, "shield");
+    give(&mut game, MAGE, "cloth_robe");
     game.state.settings.auto_equip = false;
-    let bank_before = bank_ids(&game);
+    let before = (bag_ids(&game, grom), bag_ids(&game, MAGE));
     run_and_settle(&mut game, grom);
-    assert_eq!(bank_ids(&game), bank_before);
+    assert_eq!((bag_ids(&game, grom), bag_ids(&game, MAGE)), before);
     assert!(
         !game
             .drain_events()
@@ -568,8 +646,8 @@ fn auto_equip_events_and_setting() {
 }
 
 // Spec 08 §3.6 upgrade markers, spec 10 guild bank: the snapshot lists
-// each bank item with its details and the heroes it would raise, and each
-// hero's equipment.
+// each legacy bank item with its details and the heroes it would raise, and
+// each hero's equipment.
 #[test]
 fn snapshot_shows_items_and_upgrades() {
     let (mut game, grom) = founded();
@@ -579,20 +657,65 @@ fn snapshot_shows_items_and_upgrades() {
     let items = &snap.inventory.items;
     assert_eq!(items.len(), 2);
     assert_eq!(items[0].id, robe);
+    assert_eq!(items[0].holder, None);
     assert_eq!(items[0].name.as_deref(), Some("Plain Robe"));
     let robe_for: Vec<HeroId> = items[0].upgrades.iter().map(|u| u.hero).collect();
     assert!(robe_for.contains(&MAGE), "{:?}", items[0].upgrades);
     let shield_for: Vec<HeroId> = items[1].upgrades.iter().map(|u| u.hero).collect();
     assert_eq!(shield_for, vec![grom], "a mage cannot use a shield");
     assert!(items[1].upgrades[0].delta > 0);
+    // Moved into Grom's bags (as an old item equipped by hand would be).
+    let item = game.state.guild.as_mut().unwrap().bank.items.remove(1);
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .heroes
+        .get_mut(&grom)
+        .unwrap()
+        .inventory
+        .push(item);
 
     equip(&mut game, grom, shield).unwrap();
     let snap = game.snapshot();
     assert_eq!(snap.inventory.items.len(), 1);
+    assert_eq!(snap.inventory.items[0].id, robe);
     let g = snap.roster.iter().find(|h| h.id == grom).unwrap();
     assert_eq!(g.equipment.len(), 1);
     assert_eq!(g.equipment[0].slot, Slot::OffHand);
     assert_eq!(g.equipment[0].item.bound_to, Some(grom));
+}
+
+// [PROG-058] Spec 08 §3.6: an item in a hero's bags names its holder, and
+// its upgrade marker and stat contributions are for that holder only, even
+// when another roster hero would gain more from it; the inventory view lists
+// each roster hero's bags in roster order, then the legacy bank.
+#[test]
+fn item_view_names_its_holder_and_marks_only_its_upgrades() {
+    let (mut game, grom) = founded();
+    let robe = give(&mut game, grom, "cloth_robe");
+    let staff = give(&mut game, MAGE, "staff");
+    let banked = bank(&mut game, "cloth_robe_blue");
+    let snap = game.snapshot();
+    let items = &snap.inventory.items;
+    let ids: Vec<_> = items.iter().map(|i| i.id).collect();
+    assert_eq!(ids, vec![robe, staff, banked]);
+    assert_eq!(items[0].holder, Some(grom));
+    let only = |v: &crate::snapshot::ItemView| -> Vec<HeroId> {
+        v.upgrades.iter().map(|u| u.hero).collect()
+    };
+    let db = db();
+    let robe_def = def(&db, "cloth_robe");
+    assert!(super::upgrade_delta(&db, hero(&game, MAGE), robe_def).is_some());
+    assert_eq!(only(&items[0]), vec![grom], "the mage wants it too");
+    assert!(items[0].contributions.iter().all(|c| c.hero == grom));
+    assert!(!items[0].contributions.is_empty());
+    assert_eq!(items[1].holder, Some(MAGE));
+    assert_eq!(only(&items[1]), vec![MAGE]);
+    // A legacy bank item is marked for every roster hero it would raise.
+    assert_eq!(items[2].holder, None);
+    let banked_for = only(&items[2]);
+    assert!(banked_for.contains(&grom) && banked_for.contains(&MAGE));
 }
 
 /// The hero's summed score over every slot.
@@ -614,12 +737,12 @@ fn total_score(game: &Game, h: HeroId) -> i64 {
 #[test]
 fn equip_replaces_the_slot_the_marker_scored() {
     let (mut game, grom) = founded();
-    let axe = bank(&mut game, "axe");
-    let dagger = bank(&mut game, "dagger");
+    let axe = give(&mut game, grom, "axe");
+    let dagger = give(&mut game, grom, "dagger");
     equip(&mut game, grom, axe).unwrap();
     equip(&mut game, grom, dagger).unwrap();
     assert_eq!(hero(&game, grom).equipment[&Slot::OffHand].id, dagger);
-    let axe2 = bank(&mut game, "axe");
+    let axe2 = give(&mut game, grom, "axe");
     let snap = game.snapshot();
     let delta = snap.inventory.items[0]
         .upgrades
@@ -632,12 +755,12 @@ fn equip_replaces_the_slot_the_marker_scored() {
     assert_eq!(total_score(&game, grom) - before, delta);
     assert_eq!(hero(&game, grom).equipment[&Slot::MainHand].id, axe);
     assert_eq!(hero(&game, grom).equipment[&Slot::OffHand].id, axe2);
-    assert_eq!(bank_ids(&game), vec![dagger]);
+    assert_eq!(bag_ids(&game, grom), vec![dagger]);
 }
 
 // [PROG-041] Review of 1.7.2: both sides of the hands comparison. A pair
-// from the bank replaces a held two-hander when `score(mh) + score(oh)`
-// beats it; a two-hander from the bank replaces a held one-hander when it
+// from the hero's bags replaces a held two-hander when `score(mh) + score(oh)`
+// beats it; a two-hander from the bags replaces a held one-hander when it
 // beats `score(mh) + score(oh)`.
 #[test]
 fn auto_equip_compares_the_two_hander_with_the_pair_both_ways() {
@@ -651,13 +774,14 @@ fn auto_equip_compares_the_two_hander_with_the_pair_both_ways() {
     assert!(s(fire, "staff") > s(fire, "dagger"));
 
     let (mut game, grom) = founded();
-    let great = bank(&mut game, "great_axe");
-    let dagger = bank(&mut game, "dagger");
+    auto_on(&mut game);
+    let great = give(&mut game, grom, "great_axe");
+    let dagger = give(&mut game, MAGE, "dagger");
     equip(&mut game, grom, great).unwrap();
     equip(&mut game, MAGE, dagger).unwrap();
-    let axe = bank(&mut game, "axe");
-    let shield = bank(&mut game, "shield");
-    let staff = bank(&mut game, "staff");
+    let axe = give(&mut game, grom, "axe");
+    let shield = give(&mut game, grom, "shield");
+    let staff = give(&mut game, MAGE, "staff");
     run_and_settle(&mut game, grom);
     let g = hero(&game, grom);
     assert_eq!(g.equipment[&Slot::MainHand].id, axe);
@@ -665,17 +789,15 @@ fn auto_equip_compares_the_two_hander_with_the_pair_both_ways() {
     let m = hero(&game, MAGE);
     assert_eq!(m.equipment[&Slot::MainHand].id, staff);
     assert!(!m.equipment.contains_key(&Slot::OffHand));
-    let mut left = bank_ids(&game);
-    left.sort();
-    let mut want = vec![great, dagger];
-    want.sort();
-    assert_eq!(left, want);
+    assert_eq!(bag_ids(&game, grom), vec![great]);
+    assert_eq!(bag_ids(&game, MAGE), vec![dagger]);
 }
 
-// [PROG-041] Review of 1.7.2: the run's guild members come before the
-// bench. One robe both heroes want goes to whichever was on the run.
+// [PROG-041] [PROG-058] Auto-equip picks from each hero's own inventory: a
+// robe both heroes want, in Grom's bags, goes on Grom whether he ran or sat
+// on the bench, and never on the mage.
 #[test]
-fn auto_equip_serves_the_run_first() {
+fn auto_equip_picks_from_each_heros_own_inventory() {
     let db = db();
     let prot = db
         .key(&SpecId::new("spec:warrior.protection").unwrap())
@@ -685,12 +807,13 @@ fn auto_equip_serves_the_run_first() {
     assert!(score(&db, def(&db, "cloth_robe_blue"), fire, 13) > 0);
     for runner in [true, false] {
         let (mut game, grom) = founded();
-        let robe = bank(&mut game, "cloth_robe_blue");
+        auto_on(&mut game);
+        let robe = give(&mut game, grom, "cloth_robe_blue");
         let on_run = if runner { grom } else { MAGE };
-        let benched = if runner { MAGE } else { grom };
         run_and_settle(&mut game, on_run);
-        assert_eq!(hero(&game, on_run).equipment[&Slot::Chest].id, robe);
-        assert!(!hero(&game, benched).equipment.contains_key(&Slot::Chest));
+        assert_eq!(hero(&game, grom).equipment[&Slot::Chest].id, robe);
+        assert!(!hero(&game, MAGE).equipment.contains_key(&Slot::Chest));
+        assert!(bag_ids(&game, MAGE).is_empty());
     }
 }
 
@@ -776,12 +899,13 @@ fn extreme_weights_and_stats_never_panic() {
         }
         // Founding rolls Grom's starter kit (the hands comparison).
         let (mut game, grom) = founded_in(db.clone());
-        let axe = bank(&mut game, "axe");
-        bank(&mut game, "axe");
-        bank(&mut game, "shield");
-        bank(&mut game, "great_axe");
-        bank(&mut game, "staff");
-        bank(&mut game, "dagger");
+        let axe = give(&mut game, grom, "axe");
+        give(&mut game, grom, "axe");
+        give(&mut game, grom, "shield");
+        give(&mut game, grom, "great_axe");
+        give(&mut game, MAGE, "staff");
+        give(&mut game, MAGE, "dagger");
+        give(&mut game, MAGE, "cloth_robe_blue");
         bank(&mut game, "cloth_robe_blue");
         equip(&mut game, grom, axe).unwrap();
         let snap = game.snapshot();
@@ -826,7 +950,7 @@ fn replaced_slots_follow_the_slot_table() {
         vec![Slot::MainHand, Slot::OffHand]
     );
     // Holding a two-hander closes the off hand to a one-hander.
-    let great = bank(&mut game, "great_axe");
+    let great = give(&mut game, grom, "great_axe");
     equip(&mut game, grom, great).unwrap();
     assert_eq!(slots(&game, grom, "axe"), vec![Slot::MainHand]);
     assert_eq!(
