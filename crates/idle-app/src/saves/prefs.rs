@@ -1,7 +1,8 @@
-//! The app's own preferences (spec 10 §3.7, task 5.4.2): the UI scale and the renderer picked in
-//! Settings, kept beside the save slots and not in the sim's save, so the save format does not move
-//! (spec 11 §3.1). Natively a file, `<slots folder>/prefs.json`, written by temp file and rename as a
-//! slot is; in a page `localStorage`'s `wdi.prefs`, which `web/boot.js` reads too, to leave out the
+//! The app's own preferences (spec 10 §3.7, task 5.4.2): the UI scale, the renderer and whether units
+//! carry names (`[PRES-127]`, issue #34), picked in Settings, kept beside the save slots and not in
+//! the sim's save, so the save format does not move (spec 11 §3.1). Natively a file,
+//! `<slots folder>/prefs.json`, written by temp file and rename as a slot is; in a page
+//! `localStorage`'s `wdi.prefs`, which `web/boot.js` reads too (the renderer only), to leave out the
 //! client's preload when the stub is preferred. A headless run with no `--saves` keeps them in memory.
 //!
 //! A record that cannot be read is the defaults, and says why once, as a toast ([`PrefsNotice`]); the
@@ -33,6 +34,14 @@ pub struct Prefs {
     /// The renderer to start with when the command line or the page names none; `None` takes
     /// `[PRES-014]`'s default.
     pub renderer: Option<RendererChoice>,
+    /// Whether the walk and combat scenes float each unit's name over it (`[PRES-127]`). A record
+    /// written before the field was added has none, and reads as on.
+    #[serde(default = "unit_names_default")]
+    pub unit_names: bool,
+}
+
+const fn unit_names_default() -> bool {
+    true
 }
 
 impl Default for Prefs {
@@ -41,6 +50,7 @@ impl Default for Prefs {
             version: PREFS_VERSION,
             ui_scale_percent: 100,
             renderer: None,
+            unit_names: true,
         }
     }
 }
@@ -242,6 +252,22 @@ mod tests {
             assert!(Prefs::parse(bad).is_err(), "{bad:?} was taken");
         }
         assert_eq!(scale_range(), (75, 150));
+    }
+
+    // [PRES-127] A record from before unit names reads with them on; off survives a round trip.
+    #[test]
+    fn an_old_record_reads_with_unit_names_on() {
+        let old = Prefs::parse(r#"{"version":1,"ui_scale_percent":110,"renderer":"stub"}"#)
+            .expect("an old record is still version 1");
+        assert!(old.unit_names);
+        assert_eq!(old.ui_scale_percent, 110);
+        assert!(Prefs::default().unit_names, "on by default");
+        let off = Prefs {
+            unit_names: false,
+            ..Prefs::default()
+        };
+        assert!(off.encode().contains("\"unit_names\": false"));
+        assert_eq!(Prefs::parse(&off.encode()), Ok(off));
     }
 
     #[test]

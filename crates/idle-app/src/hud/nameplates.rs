@@ -20,6 +20,7 @@ use idle_render::{ModelHandle, Renderer, Socket};
 use idle_sim::state::Team;
 
 use crate::render::ActiveRenderer;
+use crate::saves::prefs::Prefs;
 use crate::scene::combat::ShownUnit;
 use crate::scene::{CurrentFight, CurrentWalk};
 use crate::session::Session;
@@ -81,6 +82,17 @@ impl Nameplates {
     /// The plates, in the scenes' order.
     pub fn plates(&self) -> &[Plate] {
         &self.plates
+    }
+
+    /// The plate node `slot` draws, if any: none at all while Settings' *Unit names* is off
+    /// (`unit_names`, `[PRES-127]`). The model keeps listing and anchoring either way, so turning names
+    /// back on shows them the next frame.
+    pub fn drawn(&self, slot: usize, unit_names: bool) -> Option<&Plate> {
+        if unit_names {
+            self.plates.get(slot)
+        } else {
+            None
+        }
     }
 
     /// Lists the units shown now, keeping each one's point and serial from the last list while its unit and
@@ -186,10 +198,15 @@ pub(crate) fn list_nameplates(
 }
 
 /// Each node over its plate's head, through the engine's camera. With no window there is no viewport, so
-/// every node stays hidden.
-#[allow(clippy::type_complexity, reason = "a system's queries")]
+/// every node stays hidden; with Settings' *Unit names* off (`Prefs::unit_names`) every node is hidden.
+#[allow(
+    clippy::type_complexity,
+    clippy::too_many_arguments,
+    reason = "a Bevy system's parameters"
+)]
 pub(crate) fn draw_nameplates(
     plates: Res<Nameplates>,
+    prefs: Res<Prefs>,
     renderer: Res<ActiveRenderer>,
     ui_scale: Res<UiScale>,
     cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
@@ -206,7 +223,7 @@ pub(crate) fn draw_nameplates(
 ) {
     let camera = cameras.iter().find(|(camera, _)| camera.is_active);
     for (mut node, mut layout, mut shown, children) in &mut nodes {
-        let plate = plates.plates().get(node.slot);
+        let plate = plates.drawn(node.slot, prefs.unit_names);
         let at = plate.and_then(|plate| {
             let point = Vec3::from_array(renderer.0.scene_point(plate.point?));
             let (camera, transform) = camera?;
@@ -317,6 +334,27 @@ mod tests {
         // With no guild, nobody has a guild line.
         plates.list(&[unit(1, "Floater", Team::Party, true)], None);
         assert_eq!(plates.plates()[0].guild, None);
+    }
+
+    // [PRES-127] With Settings' Unit names off no node draws a plate, though the plates are still there;
+    // back on, every plate is drawn again.
+    #[test]
+    fn unit_names_off_draws_no_plate() {
+        let mut plates = Nameplates::default();
+        plates.list(
+            &[
+                unit(1, "Floater", Team::Party, true),
+                unit(2, "Kobold", Team::Enemy, false),
+            ],
+            Some("The Idle"),
+        );
+        assert_eq!(plates.plates().len(), 2);
+        assert!((0..NAMEPLATE_POOL).all(|slot| plates.drawn(slot, false).is_none()));
+        let on: Vec<&str> = (0..NAMEPLATE_POOL)
+            .filter_map(|slot| plates.drawn(slot, true))
+            .map(|plate| plate.name.as_str())
+            .collect();
+        assert_eq!(on, ["Floater", "Kobold"]);
     }
 
     // [PRES-127] [PRES-100] A plate keeps its serial and its head while its unit and words stay, so its node

@@ -19,10 +19,11 @@ use bevy::time::TimeUpdateStrategy;
 use idle_app::diagnostics::Diagnostics;
 use idle_app::hub::{HubTab, HubTabs};
 use idle_app::menu::MenuButton;
+use idle_app::saves::prefs::{PREFS_FILE, Prefs, PrefsStore};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::settings::model::{self, Edit, rule_label};
 use idle_app::settings::{PolicyEditor, SettingsButton, SettingsPanel};
-use idle_app::ui::Disabled;
+use idle_app::ui::{Disabled, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::policy::Preference;
@@ -365,6 +366,45 @@ fn the_display_rows() {
         "the one running is no change"
     );
     assert!(texts(&mut app).iter().any(|t| t == "In use: stub."));
+}
+
+// [PRES-127] The Unit names row: on by default; Off turns them off in the preference record and its store,
+// and On brings them back. The picked button follows.
+#[test]
+fn the_unit_names_row_writes_unit_names_to_prefs() {
+    let dir = std::env::temp_dir().join(format!("idle-unit-names-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join(PREFS_FILE);
+    let mut app = hub(founded());
+    app.insert_resource(PrefsStore::File(file.clone()));
+    let stored = |file: &std::path::Path| {
+        Prefs::parse(&std::fs::read_to_string(file).expect("written"))
+            .expect("a good record")
+            .unit_names
+    };
+    assert!(app.world().resource::<Prefs>().unit_names, "on by default");
+    assert!(picked(&mut app, &SettingsButton::UnitNames(true)));
+    assert!(!picked(&mut app, &SettingsButton::UnitNames(false)));
+
+    press(&mut app, &SettingsButton::UnitNames(false));
+    assert!(!app.world().resource::<Prefs>().unit_names);
+    assert!(!stored(&file));
+    assert!(picked(&mut app, &SettingsButton::UnitNames(false)));
+    assert!(!picked(&mut app, &SettingsButton::UnitNames(true)));
+
+    press(&mut app, &SettingsButton::UnitNames(true));
+    assert!(app.world().resource::<Prefs>().unit_names);
+    assert!(stored(&file));
+    assert!(picked(&mut app, &SettingsButton::UnitNames(true)));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Whether the shown button for `wanted` is the picked one.
+fn picked(app: &mut App, wanted: &SettingsButton) -> bool {
+    let (entity, _) = find(app, wanted).expect("the button");
+    app.world()
+        .get::<UiButton>(entity)
+        .is_some_and(|button| button.selected)
 }
 
 fn menu_button(app: &mut App, wanted: MenuButton) -> Entity {

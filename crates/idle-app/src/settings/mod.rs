@@ -3,14 +3,15 @@
 //! from the snapshot and changed by command (`SetAutoPick`, `SetPolicy`, `SetSpeed`, `SetSkipCombat`,
 //! `SetRepeatRuns`, `SetOfflineCap`, `SetOfflinePlan`); auto-equip has no row since issue #33 (the
 //! setting stays in the save, off; headless `autoequip` still sets it). The main menu shows them only for
-//! a game in memory. The display's (UI scale, the renderer for the next start, the diagnostics panel)
-//! are the app's.
+//! a game in memory. The display's (UI scale, the renderer for the next start, unit names on or off,
+//! the diagnostics panel) are the app's.
 //!
 //! The policy editor (`[PRES-052]`) lists a kind's rules, the player's or content's, each in words from
 //! `model`'s display table; a rule moves up or down, goes, or takes another preference, and the kind
 //! can have a rule added or go back to content's default. Each edit sends the whole `Policy` as data.
 //!
-//! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, and the renderer pick, are the app's,
+//! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, the renderer pick and unit names
+//! (`[PRES-127]`) are the app's,
 //! not the game's, so a save does not carry them: each press writes them to the preference record beside
 //! the slots (`crate::saves::prefs`, task 5.4.2), which the next start reads. The game autosaves (`crate::saves`); the Saves rows save the game to a manual slot, export
 //! the game or any slot, delete a slot, and import (`crate::transfer`), from the hub and the menu alike.
@@ -71,6 +72,8 @@ pub enum SettingsButton {
     ScaleUp,
     /// The renderer for the next start.
     Renderer(RendererChoice),
+    /// Unit names on or off (`Prefs::unit_names`, `[PRES-127]`).
+    UnitNames(bool),
     /// Opens or closes the diagnostics panel (`F3` does too).
     Diagnostics,
     /// A Saves row's, which `crate::transfer` reads through the entity's `SaveButton`.
@@ -123,6 +126,7 @@ struct Key {
     editor: PolicyEditor,
     scale: u16,
     next: NextRenderer,
+    unit_names: bool,
     diagnostics: bool,
     in_menu: bool,
     /// `Saves::slots_changed`, so the Saves rows follow a write or delete.
@@ -263,6 +267,10 @@ fn read_settings(
                 display.prefs.renderer = Some(choice);
                 display.write();
             }
+            SettingsButton::UnitNames(on) => {
+                display.prefs.unit_names = on;
+                display.write();
+            }
             SettingsButton::Diagnostics => {
                 toggles.write(ToggleDiagnostics);
             }
@@ -341,7 +349,7 @@ fn read_settings(
 }
 
 /// The Display rows' state: the scale, the renderer for the next start, and the preference record
-/// that keeps both across a restart (`crate::saves::prefs`, task 5.4.2).
+/// that keeps them and unit names across a restart (`crate::saves::prefs`, task 5.4.2).
 #[derive(SystemParam)]
 struct Display<'w> {
     next: ResMut<'w, NextRenderer>,
@@ -379,6 +387,7 @@ struct Shown<'w> {
     editor: Res<'w, PolicyEditor>,
     next: Res<'w, NextRenderer>,
     scale: Res<'w, UiScale>,
+    prefs: Res<'w, Prefs>,
     diagnostics: Res<'w, Diagnostics>,
     renderer: Option<Res<'w, ActiveRenderer>>,
     saves: Res<'w, Saves>,
@@ -424,6 +433,7 @@ fn build_settings(
         editor: shown.editor.clone(),
         scale: scale_percent(&shown.scale),
         next: *shown.next,
+        unit_names: shown.prefs.unit_names,
         diagnostics: shown.diagnostics.open,
         in_menu,
         slots: shown.saves.slots_changed,
@@ -856,6 +866,16 @@ impl Screen<'_, '_, '_> {
             },
             theme::TEXT_DIM,
         );
+        let row = self.row("Unit names");
+        for (label, on) in [("On", true), ("Off", false)] {
+            self.button(
+                row,
+                label,
+                SettingsButton::UnitNames(on),
+                key.unit_names == on,
+                true,
+            );
+        }
         let row = self.row("Diagnostics");
         self.button(
             row,
