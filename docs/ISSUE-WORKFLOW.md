@@ -3,8 +3,8 @@
 Work after v1 arrives as GitHub issues on `jrad7/wow-dungeon-idle`. Claude
 triages each issue into a tasked plan, posts the plan's overview to the issue,
 and waits. Only a plan the owner has approved is worked on. The owner can drive
-all of it from GitHub, with comment commands that a poller on the dev machine
-picks up (§6), or from a Claude Code session with the two skills.
+all of it from GitHub, with comment commands that Quartermaster, the poller on
+the dev machine, picks up (§6), or from a Claude Code session with the two skills.
 
 | Step | Skill | Writes |
 |------|-------|--------|
@@ -48,7 +48,7 @@ run reads.
 |---------|--------|
 | `/plan` | Triage and plan this issue. Needed only for issues the poller does not auto-plan (opened by someone else, or labelled `claude:skip`). |
 | `/revise <feedback>` | Rework the plan with this feedback. Posts a new revision and voids earlier approvals. On a plan with work already done, it adds a new round (§2.1) that waits for `/approve`. |
-| `/fix <correction>` | A small correction while you test (§2.1): planned as a round and started straight away; the `/fix` is its approval. |
+| `/fix <correction>` | A small correction while you test (§2.1): planned as a round and worked as soon as the code lane is free; the `/fix` is its approval. |
 | `/approve [notes]` | Approve the latest plan revision; owner decisions go as recommended unless the notes say otherwise. Work starts. |
 | `/continue [answer]` | Resume an approved plan, after answering a `claude:blocked` question or after a stop. |
 | `/push` | Push local `main` to `origin` (refused if the main checkout is dirty, or `Cargo.toml` names a `file://` wenilla). A `Closes #N` commit closes the issue. |
@@ -125,10 +125,11 @@ in the `Task:` trailer like phase task ids (§7 of `DEVELOPMENT.md`). One branch
 plan; every task commits on it; it merges to `main` after the last task. The last
 task's commit body ends its prose with `Closes #N`.
 
-## 6. Running it from GitHub: the poller
+## 6. Running it from GitHub: Quartermaster
 
-`just issues watch` polls the repo every two minutes from this machine and runs
-headless Claude Code (`claude -p`) for each owner command, one run at a time.
+Quartermaster is the poller: `just issues watch` polls the repo every two minutes
+from this machine and hands each owner command to headless Claude Code
+(`claude -p`), in one of two lanes (§6.0).
 GitHub-hosted runners cannot do this job: `../planning/` is not in git, and
 builds need this machine's toolchain, client data and GPU route.
 
@@ -151,19 +152,52 @@ just issues status                     # what it would do next, without doing it
 so to have the poller run after a reboot without opening a terminal, add a Windows
 Task Scheduler task at logon that runs `wsl.exe --exec /bin/true`.
 
-Each tick, in order, does at most one Claude run:
+### 6.0 Lanes
 
-1. the oldest unhandled owner command (§2);
-2. resume a `claude:in-progress` issue for its next task (`/continue-dev` does one
-   task per run, in a fresh session, to keep each run's context small). A run that
-   ticks a task resets the count; `WDI_MAX_RESUMES` (3) runs in a row that tick
-   nothing stop the resumes until the next owner command;
-3. auto-plan the oldest open issue opened by the owner that has no `claude:*`
-   label and no plan file (off with `WDI_AUTO_PLAN=0`).
+Quartermaster runs up to two Claude sessions at once, one per lane:
+
+- **code lane:** `/approve`, `/continue`, the work after a `/fix`, and resumes. One
+  run, so one task, in progress at a time, as before.
+- **plan lane:** `/plan`, `/revise`, the planning half of `/fix`, a plain answer on
+  a `claude:needs-info` issue, and auto-plans. Triage goes on while a task is being
+  coded, so a new issue gets its plan without waiting for a long run to end.
+
+Rules that keep the two apart:
+
+- an issue never has two runs at once: a plan-lane command on the issue being
+  coded waits for that run, and the other way round;
+- an issue's commands are taken in the order you wrote them: a command that has
+  to wait holds back every later comment on that issue (so `/revise` then
+  `/approve` never starts coding the old revision);
+- `/status` and unknown commands are answered at once, even during a run;
+  `/push` waits only for the code lane (it races its merges), `/cancel` for that
+  issue's run;
+- a `/fix` that triage posts as a `/fix` round labels the issue `claude:approved`,
+  and the code lane picks it up as a resume when it is free;
+- planning runs are told another session may be coding, so they leave the
+  checkouts alone and re-read `../planning/issues/README.md` before editing it, and
+  their builds get `CARGO_BUILD_JOBS=2` (`WDI_PLAN_CARGO_JOBS`).
+
+`WDI_PARALLEL=0` goes back to one session at a time across both lanes.
+
+Each poll, for each free lane, starts at most one run, choosing in order:
+
+1. the oldest unhandled owner command for that lane (§2);
+2. code lane: resume a `claude:in-progress` (or `claude:approved`) issue for its
+   next task (`/continue-dev` does one task per run, in a fresh session, to keep
+   each run's context small). A run that ticks a task resets the count;
+   `WDI_MAX_RESUMES` (3) runs in a row that tick nothing stop the resumes until the
+   next owner command;
+3. plan lane: auto-plan the oldest open issue opened by the owner that has no
+   `claude:*` label and no plan file (off with `WDI_AUTO_PLAN=0`).
+
+Polling goes on while runs are going, and a run that ends starts the next poll at
+once.
 
 Safety: only the owner's comments are commands; comments are marked seen in
 `~/.local/state/wdi-issue-loop/state.json`, and the first run marks everything
-already there as seen. A `flock` keeps to one run at a time across ticks.
+already there as seen. The poller holds a `flock` on its state dir for its whole
+life, so a second `watch` or a hand-run `once` refuses to start beside it.
 Before any `/approve` or `/continue` run it checks C: has
 `WDI_MIN_FREE_GB` (150) free, and replies instead of starting if not. Runs use
 `--permission-mode bypassPermissions`, so the repo must stay private and the
@@ -178,7 +212,7 @@ when the task reports, so the poller waits, up to `WDI_BG_MAX` seconds (5400) af
 result. Every new `result` or task change restarts the clock.
 
 Environment (for the service, in `~/.config/wdi-issue-loop.env`): `WDI_OWNER`, `WDI_INTERVAL` (seconds, 120), `WDI_AUTO_PLAN`,
-`WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_EXIT_GRACE`, `WDI_BG_MAX`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
+`WDI_PARALLEL` (1), `WDI_PLAN_CARGO_JOBS` (2), `WDI_MAX_RESUMES`, `WDI_MIN_FREE_GB`, `WDI_EXIT_GRACE`, `WDI_BG_MAX`, `WDI_MODEL`, `WDI_MAX_BUDGET_USD`,
 `WDI_CLAUDE` (path to the `claude` binary).
 
 **Notifications.** GitHub never notifies you about your own activity. While `gh`
@@ -189,15 +223,15 @@ access, by `GH_TOKEN` in its environment; owner commands still come only from
 
 ### 6.1 The dashboard
 
-`tools/issue-loop/dashboard.py` is a local web page over the poller: open
+`tools/issue-loop/dashboard.py` is a local web page over Quartermaster: open
 `http://127.0.0.1:8770/` (`WDI_DASH_PORT` or `just issues-ui <port>` to move it).
 Stdlib Python and one plain HTML/CSS/JS page, no build step, nothing loaded from
 the internet. It shows:
 
 - **Overview:** the `wdi-issue-loop` service (state, uptime, restarts), what the
   poller is doing now (from `~/.local/state/wdi-issue-loop/status.json`, which the
-  poller writes; a warning when it is stale), the current Claude run with its last
-  lines live, the countdown to the next poll, the last run's result (exit code,
+  poller writes; a warning when it is stale), the Claude runs going in each lane,
+  with the last lines of one live (Follow picks which), the countdown to the next poll, the last run's result (exit code,
   turns, cost), C: free space against `WDI_MIN_FREE_GB`, how far `main` is ahead of
   `origin`, and the `just web` card.
 - **Issues:** open issues with their `claude:*` label and plan status, task
@@ -222,7 +256,7 @@ Controls, each asking first when it ends something:
   the NOPASSWD sudoers rule). Stop and restart also end a Claude run in progress.
 - **Poll now** sends the poller `SIGUSR1`, which ends its sleep early. It refuses a
   poller too old to handle the signal (restart that one once).
-- **Stop this run** ends the poller's current Claude run and every process under
+- **Stop this run** (one per lane) ends that Claude run and every process under
   it. The poller sees the failed exit, posts its usual "the run exited with code N"
   comment on the issue, and moves on.
 - **Start / Stop / Restart `just web`** (the browser build and its server on

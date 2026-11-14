@@ -72,7 +72,8 @@ rewrite of work that is done.
 - **Overview comment:** only the new round: its tasks, decisions and Done checks,
   plus one line on what earlier rounds already merged.
 - **`/fix` rounds** skip the separate approval: the owner's `/fix` is the go-ahead,
-  and the poller starts the work as soon as the round is posted. So a `/fix` round
+  and the poller starts the work as soon as the round is posted and its code
+  lane is free. So a `/fix` round
   must be small and unambiguous: at most two tasks, no owner decisions, no spec
   contradiction, nothing from CLAUDE.md's "requires an ADR or the owner" list. Then
   the plan marker is `<!-- wdi-plan issue=N rev=R fix=<the /fix comment's id> -->`,

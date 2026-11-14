@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""GitHub issue workflow: helper commands for the skills, and the poller.
+"""GitHub issue workflow: helper commands for the skills, and Quartermaster, the poller.
+
+Quartermaster watches the repo's issues and hands the work out to headless Claude runs in
+two lanes: the code lane works approved plans, one run (one task) at a time, and the plan
+lane triages and plans issues alongside it (see "lanes" below).
 
 The protocol (owner commands, labels, the approval rule, markers) is
 docs/ISSUE-WORKFLOW.md. Stdlib only; talks to GitHub through `gh api`.
@@ -10,11 +14,11 @@ docs/ISSUE-WORKFLOW.md. Stdlib only; talks to GitHub through `gh api`.
     just issues label N LABEL       set the single claude:* status label (or `none`)
     just issues comment N FILE      post FILE as a bot-marked comment
     just issues labels              create the claude:* labels
-    just issues status              plans, labels, and the poller's next action (dry run)
-    just issues once | watch        poll once / forever
+    just issues status              plans, labels, the runs going, and what starts next (dry run)
+    just issues once | watch        poll once (and wait for the runs it starts) / forever
     just issues tail [-f] [FILE]    the newest run's stream log, readable (-f follows it)
 
-The poller publishes what it is doing in STATE_DIR/status.json (`write_status`), and
+Quartermaster publishes what it is doing in STATE_DIR/status.json (`write_status`), and
 `kill -USR1 <its pid>` ends its sleep between polls early ("Poll now" in the dashboard).
 """
 
@@ -35,6 +39,7 @@ import time
 import urllib.parse
 from pathlib import Path
 
+NAME = "quartermaster"  # how it signs its log lines and GitHub comments
 BOT_MARK = "<!-- wdi-bot -->"
 # `fix=<comment id>`: this revision answers that owner /fix comment, which is its approval.
 PLAN_MARK_RE = re.compile(r"<!-- wdi-plan issue=(\d+) rev=(\d+)(?: fix=(\d+))? -->")
@@ -75,7 +80,7 @@ def _slug() -> str:
     url = _git("remote", "get-url", "origin", cwd=MAIN_REPO)
     m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?$", url)
     if not m:
-        sys.exit(f"issue-loop: origin is not a GitHub remote: {url}")
+        sys.exit(f"{NAME}: origin is not a GitHub remote: {url}")
     return m.group(1)
 
 
@@ -160,9 +165,9 @@ def post_comment(n: int, body: str) -> dict:
         body = f"{BOT_MARK}\n{body}"
     text_lines = [ln for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("<!--")]
     if text_lines and text_lines[0].lstrip().startswith("/"):
-        raise SystemExit("issue-loop: a bot comment must not start with '/' (it would read as a command)")
+        raise SystemExit(f"{NAME}: a bot comment must not start with '/' (it would read as a command)")
     if len(body) > 65000:
-        raise SystemExit(f"issue-loop: comment is {len(body)} chars; GitHub's limit is 65536")
+        raise SystemExit(f"{NAME}: comment is {len(body)} chars; GitHub's limit is 65536")
     c = api(f"repos/{SLUG}/issues/{n}/comments", "POST", {"body": body})
     assert isinstance(c, dict)
     return c
@@ -172,7 +177,7 @@ def react(comment_id: int, content: str) -> None:
     try:
         api(f"repos/{SLUG}/issues/comments/{comment_id}/reactions", "POST", {"content": content})
     except GhError as e:
-        print(f"issue-loop: reaction failed: {e}", file=sys.stderr)
+        print(f"{NAME}: reaction failed: {e}", file=sys.stderr)
 
 
 # --- labels ----------------------------------------------------------------------------------
@@ -189,7 +194,7 @@ def ensure_labels() -> None:
 
 def set_status_label(n: int, label: str) -> None:
     if label != "none" and label not in STATUS_LABELS:
-        raise SystemExit(f"issue-loop: unknown status label {label}; one of {', '.join(STATUS_LABELS)} or none")
+        raise SystemExit(f"{NAME}: unknown status label {label}; one of {', '.join(STATUS_LABELS)} or none")
     ensure_labels()
     current = label_names(get_issue(n))
     for name in current:
@@ -362,10 +367,11 @@ def load_state() -> dict:
 
 def save_state(state: dict) -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    state["seen"] = state.get("seen", [])[-5000:]
-    tmp = STATE_DIR / "state.json.tmp"
-    tmp.write_text(json.dumps(state, indent=1))
-    tmp.replace(STATE_DIR / "state.json")
+    with STATE_LOCK:  # the lane threads save too
+        state["seen"] = state.get("seen", [])[-5000:]
+        tmp = STATE_DIR / "state.json.tmp"
+        tmp.write_text(json.dumps(state, indent=1))
+        tmp.replace(STATE_DIR / "state.json")
 
 
 def now_iso() -> str:
@@ -377,24 +383,44 @@ def _iso_in(seconds: float) -> str:
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def write_status(**fields: object) -> None:
-    """Merge FIELDS into STATE_DIR/status.json (atomically) and stamp `updated`. The poller's
-    own account of what it is doing, read by the dashboard: `pid`, `phase` (starting |
-    polling | running | sleeping | error, or idle after `once`), `interval`, `last_tick`,
-    `next_tick`, `last_error`, `run` (the Claude run going now, or null) and `last_run`."""
+_STATUS_LOCK = threading.Lock()
+
+
+def _update_status(change) -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     path = STATE_DIR / "status.json"
-    try:
-        status = json.loads(path.read_text())
-        if not isinstance(status, dict):
+    with _STATUS_LOCK:
+        try:
+            status = json.loads(path.read_text())
+            if not isinstance(status, dict):
+                status = {}
+        except (OSError, json.JSONDecodeError):
             status = {}
-    except (OSError, json.JSONDecodeError):
-        status = {}
-    status.update(fields)
-    status["updated"] = now_iso()
-    tmp = STATE_DIR / f"status.json.{os.getpid()}.tmp"
-    tmp.write_text(json.dumps(status, indent=1))
-    tmp.replace(path)
+        change(status)
+        status["updated"] = now_iso()
+        tmp = STATE_DIR / f"status.json.{os.getpid()}.tmp"
+        tmp.write_text(json.dumps(status, indent=1))
+        tmp.replace(path)
+
+
+def write_status(**fields: object) -> None:
+    """Merge FIELDS into STATE_DIR/status.json (atomically) and stamp `updated`. Quartermaster's
+    own account of what it is doing, read by the dashboard: `pid`, `phase` of the poll loop
+    (starting | polling | sleeping | error, or idle after `once`), `interval`, `last_tick`,
+    `next_tick`, `last_error`, `runs` (lane -> the Claude run going in it; `set_lane_run`),
+    `run` (the code lane's run, else the plan lane's, else null: for older readers) and
+    `last_run` (the run that ended last, in either lane)."""
+    _update_status(lambda status: status.update(fields))
+
+
+def set_lane_run(lane: str, run: dict | None, **fields: object) -> None:
+    """Record the run going in LANE (None: the lane is free), plus any other FIELDS."""
+    def change(status: dict) -> None:
+        runs = status.get("runs") if isinstance(status.get("runs"), dict) else {}
+        runs[lane] = run
+        runs = {k: v for k, v in runs.items() if isinstance(v, dict)}
+        status.update(fields, runs=runs, run=runs.get("code") or runs.get("plan"))
+    _update_status(change)
 
 
 # Set by SIGUSR1 (`kill -USR1 <poller pid>`, the dashboard's "Poll now"): end the sleep early.
@@ -430,10 +456,17 @@ def free_gb() -> int:
 
 
 HEADLESS_NOTE = (
-    "You are running headless, started by the issue-loop poller (repo/docs/ISSUE-WORKFLOW.md). "
+    "You are running headless, started by Quartermaster, the issue poller (repo/docs/ISSUE-WORKFLOW.md). "
     "Nobody can answer you in this session: anything you would ask the owner goes to the GitHub "
     "issue as a comment (via `just issues comment`), with the matching claude:* label, and then you "
     "stop. Never push. Never post a comment whose text starts with '/'."
+)
+PLAN_LANE_NOTE = (
+    "This is a planning run: another headless session may be implementing a different issue "
+    "at the same time, in its own worktree, and merging to main. Do not change the main checkout "
+    "or any worktree. Read ../planning/issues/README.md again right before you edit it, since the "
+    "other session may have changed it. Avoid builds you do not need; any you run use "
+    "CARGO_BUILD_JOBS as set."
 )
 
 
@@ -541,44 +574,47 @@ def wait_for_run(proc: subprocess.Popen, log: Path, what: str) -> int:
             return 1 if run.result.get("is_error") else 0
 
 
-def run_claude(n: int, kind: str, prompt: str, trigger: dict | None) -> int:
+def run_claude(n: int, kind: str, prompt: str, trigger: dict | None, lane: str = "code") -> int:
     logs = STATE_DIR / "logs"
     logs.mkdir(parents=True, exist_ok=True)
     log = logs / f"{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}-issue{n}-{kind}.jsonl"
+    note = HEADLESS_NOTE + (" " + PLAN_LANE_NOTE if lane == PLAN else "")
     # stream-json writes every step as it happens; `just issues tail` reads it back.
     cmd = [os.environ.get("WDI_CLAUDE", "claude"), "-p", prompt,
            "--output-format", "stream-json", "--verbose",
-           "--permission-mode", "bypassPermissions", "--append-system-prompt", HEADLESS_NOTE]
+           "--permission-mode", "bypassPermissions", "--append-system-prompt", note]
     if os.environ.get("WDI_MODEL"):
         cmd += ["--model", os.environ["WDI_MODEL"]]
     if os.environ.get("WDI_MAX_BUDGET_USD"):
         cmd += ["--max-budget-usd", os.environ["WDI_MAX_BUDGET_USD"]]
     env = dict(os.environ)
     env["PATH"] = f"{Path.home() / '.cargo/bin'}:{env.get('PATH', '')}"
-    env.setdefault("CARGO_BUILD_JOBS", "4")
+    # A planning run may build to check a hunch while a coding run builds too: keep it small.
+    jobs = os.environ.get("WDI_PLAN_CARGO_JOBS", "2") if lane == PLAN else "4"
+    env.setdefault("CARGO_BUILD_JOBS", jobs)
     if trigger:
         react(trigger["id"], "eyes")
-    print(f"[{now_iso()}] #{n} {kind}: {prompt!r} -> {log}", flush=True)
+    print(f"[{now_iso()}] #{n} {kind} ({lane} lane): {prompt!r} -> {log}", flush=True)
     with log.open("w") as fh:
         proc = subprocess.Popen(cmd, cwd=WORKSPACE, env=env, stdout=fh, stderr=subprocess.STDOUT,
                                 start_new_session=True)
         started = now_iso()
-        write_status(phase="running", run={"issue": n, "kind": kind, "prompt": prompt, "log": str(log),
-                                           "claude_pid": proc.pid, "started": started})
+        set_lane_run(lane, {"issue": n, "kind": kind, "lane": lane, "prompt": prompt, "log": str(log),
+                            "claude_pid": proc.pid, "started": started})
         rc = wait_for_run(proc, log, f"#{n} {kind}")
     print(f"[{now_iso()}] #{n} {kind}: exit {rc}", flush=True)
-    write_status(phase="polling", run=None, last_run={"issue": n, "kind": kind, "log": str(log),
-                                                       "started": started, "ended": now_iso(), "rc": rc})
+    set_lane_run(lane, None, last_run={"issue": n, "kind": kind, "lane": lane, "log": str(log),
+                                       "started": started, "ended": now_iso(), "rc": rc})
     if trigger:
         react(trigger["id"], "rocket" if rc == 0 else "confused")
     if rc:
-        post_comment(n, f"issue-loop: the `{kind}` run exited with code {rc}. Log on the dev machine: "
+        post_comment(n, f"{NAME}: the `{kind}` run exited with code {rc}. Log on the dev machine: "
                         f"`{log}`. Reply with the command again to retry.")
     return rc
 
 
 HELP = (
-    "issue-loop: commands (first word of the comment): `/plan`, `/revise <feedback>`, `/fix <correction>`, "
+    f"{NAME}: commands (first word of the comment): `/plan`, `/revise <feedback>`, `/fix <correction>`, "
     "`/approve [notes]`, "
     "`/continue [answer]`, `/push`, `/cancel`, `/status`. See `docs/ISSUE-WORKFLOW.md`."
 )
@@ -586,7 +622,7 @@ HELP = (
 
 def status_text(n: int) -> str:
     p = plan_file(n)
-    lines = [f"issue-loop: status of #{n}"]
+    lines = [f"{NAME}: status of #{n}"]
     if not p:
         lines.append("- no plan file yet")
     else:
@@ -600,15 +636,56 @@ def status_text(n: int) -> str:
     return "\n".join(lines)
 
 
-def plan_action(state: dict) -> tuple[str, int, str, dict | None] | None:
-    """The next thing to do: (kind, issue, detail, trigger comment). Marks skipped comments seen."""
-    seen = set(state.setdefault("seen", []))
-    comments = recent_comments()
+# --- lanes -------------------------------------------------------------------------------------
+#
+# Two lanes, each running at most one Claude session: the code lane works approved plans
+# (one task in progress at a time, as ever), and the plan lane triages and plans issues, so a
+# /plan or /revise no longer waits behind a long coding run. One issue never has two runs at
+# once, and an issue's commands are taken in the order the owner wrote them. /status and
+# unknown commands are answered at once by the poll loop; /push and /cancel run in the poll
+# loop too, but only when nothing is running that they would race (the code lane for /push,
+# that issue's run for /cancel). WDI_PARALLEL=0 runs one session at a time across both lanes.
+
+Action = tuple[str, int, str, "dict | None"]  # (kind, issue, detail, trigger comment)
+
+CODE, PLAN = "code", "plan"
+LANE_OF = {"plan": PLAN, "revise": PLAN, "fix": PLAN, "auto-plan": PLAN,
+           "approve": CODE, "continue": CODE, "resume": CODE}
+INSTANT = {"status", "help"}  # answered at once, even about an issue with a run going
+
+
+def parallel() -> bool:
+    return os.environ.get("WDI_PARALLEL", "1") != "0"
+
+
+def choose_actions(state: dict, busy: dict[str, int], comments: list[dict],
+                   issues: dict[int, dict]) -> list[Action]:
+    """What to start now, given BUSY (lane -> issue of the run going in it): at most one new run
+    per free lane, plus any commands answered in the poll loop. Marks the comments it acts on,
+    and the non-command comments it passes, as seen; a command that must wait stays unseen and
+    holds back every later comment on its issue."""
+    state.setdefault("seen", [])
+    resumes = state.setdefault("resumes", {})
     if not state.get("initialized"):
         state["seen"] = [c["id"] for c in comments]
         state["initialized"] = now_iso()
-        return None
-    issues = {i["number"]: i for i in open_issues()}
+        return []
+    seen = set(state["seen"])
+    taken = set(busy) if parallel() or not busy else {CODE, PLAN}
+    held = set(busy.values())  # issues with a run going, or a command waiting
+    actions: list[Action] = []
+
+    def take(action: Action, lane: str | None, hold: bool = True) -> None:
+        kind, n, _, trigger = action
+        if trigger:
+            state["seen"].append(trigger["id"])
+            resumes[str(n)] = 0  # the owner spoke: resumes get a fresh budget
+        actions.append(action)
+        if hold:
+            held.add(n)
+        if lane:
+            taken.update([lane] if parallel() else [CODE, PLAN])
+
     for c in comments:
         if c["id"] in seen:
             continue
@@ -618,32 +695,46 @@ def plan_action(state: dict) -> tuple[str, int, str, dict | None] | None:
             body = c.get("body") or ""
             owner_reply = c["user"]["login"] == OWNER and not is_bot(body)
             if owner_reply and n in issues and "claude:needs-info" in label_names(issues[n]):
-                return ("plan", n, "owner answered", c)
+                if n in held or PLAN in taken:
+                    held.add(n)
+                else:
+                    take(("plan", n, "owner answered", c), PLAN)
+                continue
             state["seen"].append(c["id"])
             continue
         name, rest = cmd
-        return (name if name in COMMANDS else "help", n, rest, c)
-    resumes = state.setdefault("resumes", {})
-    for n, issue in issues.items():
-        labels = label_names(issue)
-        if ("claude:in-progress" in labels or "claude:approved" in labels) and \
-                resumes.get(str(n), 0) < env_int("WDI_MAX_RESUMES", 3):
-            return ("resume", n, "", None)
-    if os.environ.get("WDI_AUTO_PLAN", "1") != "0":
+        kind = name if name in COMMANDS else "help"
+        if kind in INSTANT:
+            take((kind, n, rest, c), None, hold=False)
+            continue
+        lane = LANE_OF.get(kind)
+        if n in held or (lane and lane in taken) or (kind == "push" and CODE in taken):
+            held.add(n)
+            continue
+        take((kind, n, rest, c), lane)
+    if CODE not in taken:
+        for n, issue in issues.items():
+            labels = label_names(issue)
+            if n not in held and ("claude:in-progress" in labels or "claude:approved" in labels) and \
+                    resumes.get(str(n), 0) < env_int("WDI_MAX_RESUMES", 3):
+                take(("resume", n, "", None), CODE)
+                break
+    if PLAN not in taken and os.environ.get("WDI_AUTO_PLAN", "1") != "0":
         done = set(state.get("auto_planned", []))
-        issue = next((i for i in issues.values()
-                      if i["number"] not in done and eligible_for_plan(i, any_author=False)), None)
+        issue = next((i for i in issues.values() if i["number"] not in done and i["number"] not in held
+                      and eligible_for_plan(i, any_author=False)), None)
         if issue:
-            return ("auto-plan", issue["number"], "", None)
-    return None
+            take(("auto-plan", issue["number"], "", None), PLAN)
+    return actions
 
 
-def execute(action: tuple[str, int, str, dict | None], state: dict) -> None:
+# Guards the in-memory state dict, which the poll loop and the lane threads share.
+STATE_LOCK = threading.RLock()
+
+
+def execute(action: Action, state: dict) -> None:
     kind, n, detail, trigger = action
-    if trigger:
-        state["seen"].append(trigger["id"])
-        state.setdefault("resumes", {})[str(n)] = 0
-    save_state(state)
+    lane = LANE_OF.get(kind, CODE)
 
     def reply(text: str) -> None:
         post_comment(n, text)
@@ -652,11 +743,12 @@ def execute(action: tuple[str, int, str, dict | None], state: dict) -> None:
 
     def refuse(text: str) -> None:
         if trigger:
-            reply(f"issue-loop: not starting: {text}")
+            reply(f"{NAME}: not starting: {text}")
         else:  # a resume: log it, and stop resuming until the owner speaks
             print(f"[{now_iso()}] #{n} resume skipped: {text}", flush=True)
-            state["resumes"][str(n)] = env_int("WDI_MAX_RESUMES", 3)
-            save_state(state)
+            with STATE_LOCK:
+                state["resumes"][str(n)] = env_int("WDI_MAX_RESUMES", 3)
+                save_state(state)
 
     def work() -> None:
         need = env_int("WDI_MIN_FREE_GB", 150)
@@ -668,67 +760,121 @@ def execute(action: tuple[str, int, str, dict | None], state: dict) -> None:
         if not a["approved"]:
             refuse(f"{a.get('reason')}.")
             return
-        if kind in ("approve", "fix"):
+        if kind == "approve":
             set_status_label(n, "claude:approved")
-        run_claude(n, kind, f"/continue-dev issue {n}", trigger)
+        run_claude(n, kind, f"/continue-dev issue {n}", trigger, CODE)
 
     if kind == "auto-plan":
-        state.setdefault("auto_planned", []).append(n)  # once only: a failed run must not loop
-        save_state(state)
+        with STATE_LOCK:
+            state.setdefault("auto_planned", []).append(n)  # once only: a failed run must not loop
+            save_state(state)
     if kind in ("plan", "auto-plan"):
-        run_claude(n, kind, f"/triage-issue {n}", trigger)
+        run_claude(n, kind, f"/triage-issue {n}", trigger, lane)
     elif kind == "revise":
-        run_claude(n, kind, f"/triage-issue {n} revise", trigger)
+        run_claude(n, kind, f"/triage-issue {n} revise", trigger, lane)
     elif kind == "fix":
-        # Plan the correction; if triage posted it as a /fix round (not as questions or as a
-        # revision that needs /approve), the owner's /fix is the approval: work it now.
-        if run_claude(n, "fix-plan", f"/triage-issue {n} fix", trigger) == 0 and approval(n)["approved"]:
-            work()
+        # Plan the correction in the plan lane. If triage posted it as a /fix round (not as
+        # questions or as a revision that needs /approve), the owner's /fix is the approval:
+        # queue the work, which the code lane picks up as a resume as soon as it is free.
+        if run_claude(n, "fix-plan", f"/triage-issue {n} fix", trigger, PLAN) == 0 and approval(n)["approved"]:
+            set_status_label(n, "claude:approved")
+            with STATE_LOCK:
+                state.setdefault("resumes", {})[str(n)] = 0
+                save_state(state)
     elif kind in ("approve", "continue"):
         work()
     elif kind == "resume":
         # /continue-dev does one task per session, so a plan resumes once per task. Count
         # only resumes that tick nothing: a run that finishes a task resets the budget.
         before = ticked_tasks(n)
-        state["resumes"][str(n)] = state["resumes"].get(str(n), 0) + 1
-        save_state(state)
+        with STATE_LOCK:
+            state["resumes"][str(n)] = state["resumes"].get(str(n), 0) + 1
+            save_state(state)
         work()
         if ticked_tasks(n) > before:
-            state["resumes"][str(n)] = 0
-            save_state(state)
+            with STATE_LOCK:
+                state["resumes"][str(n)] = 0
+                save_state(state)
     elif kind == "push":
-        reply("issue-loop: " + do_push())
+        reply(f"{NAME}: " + do_push())
     elif kind == "cancel":
         set_status_label(n, "claude:cancelled")
         set_plan_status(n, f"cancelled {dt.date.today().isoformat()} (owner /cancel)")
-        reply("issue-loop: plan cancelled. The issue stays open; close it if you are done with it.")
+        reply(f"{NAME}: plan cancelled. The issue stays open; close it if you are done with it.")
     elif kind == "status":
         reply(status_text(n))
     else:
         reply(HELP)
 
 
-def with_lock(fn):
-    STATE_DIR.mkdir(parents=True, exist_ok=True)
-    with (STATE_DIR / "lock").open("w") as fh:
-        try:
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            print("issue-loop: another tick is running", file=sys.stderr)
-            return None
-        return fn()
+class Lanes:
+    """The runs going now, one thread per busy lane. A finished run wakes the poll loop."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._running: dict[str, tuple[threading.Thread, int]] = {}
+
+    def busy(self) -> dict[str, int]:
+        """lane -> the issue its run is for."""
+        with self._lock:
+            return {lane: n for lane, (t, n) in self._running.items() if t.is_alive()}
+
+    def start(self, lane: str, n: int, fn) -> None:
+        def body() -> None:
+            try:
+                fn()
+            except Exception as e:  # noqa: BLE001 - a failed run must not kill the poller
+                print(f"[{now_iso()}] {NAME}: {lane} lane, #{n}: {type(e).__name__}: {e}",
+                      file=sys.stderr, flush=True)
+                write_status(last_error=f"{lane} lane, #{n}: {e}")
+                set_lane_run(lane, None)
+            finally:
+                with self._lock:
+                    self._running.pop(lane, None)
+                WAKE.set()  # look again at once: the lane is free
+
+        t = threading.Thread(target=body, name=f"{lane}-lane", daemon=True)
+        with self._lock:
+            self._running[lane] = (t, n)
+        t.start()
+
+    def join(self) -> None:
+        with self._lock:
+            threads = [t for t, _ in self._running.values()]
+        for t in threads:
+            t.join()
 
 
-def tick() -> bool:
-    def body() -> bool:
-        state = load_state()
-        action = plan_action(state)
+def poll(state: dict, lanes: Lanes) -> bool:
+    """One look at GitHub: start a run in each free lane that has work, and do the commands
+    the poll loop answers itself. True when it did one of those (look again at once)."""
+    busy = lanes.busy()
+    comments = recent_comments()
+    issues = {i["number"]: i for i in open_issues()}
+    with STATE_LOCK:
+        actions = choose_actions(state, busy, comments, issues)
         save_state(state)
-        if action is None:
-            return False
-        execute(action, state)
-        return True
-    return bool(with_lock(body))
+    inline = False
+    for action in actions:
+        lane = LANE_OF.get(action[0])
+        if lane is None:
+            execute(action, state)
+            inline = True
+        else:
+            lanes.start(lane, action[1], lambda a=action: execute(a, state))
+    return inline
+
+
+def hold_lock():
+    """Take STATE_DIR/lock for this process's life (one poller at a time); None if taken."""
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    fh = (STATE_DIR / "lock").open("w")
+    try:
+        fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        fh.close()
+        return None
+    return fh
 
 
 def _clip(s: str, width: int = 160) -> str:
@@ -769,7 +915,7 @@ def cmd_tail(follow: bool, path: Path | None) -> None:
     if path is None:
         found = sorted(logs.glob("*.jsonl"), key=lambda p: p.stat().st_mtime)
         if not found:
-            sys.exit(f"issue-loop: no stream logs in {logs} yet")
+            sys.exit(f"{NAME}: no stream logs in {logs} yet")
         path = found[-1]
     print(f"== {path}", flush=True)
     with path.open() as fh:
@@ -796,8 +942,20 @@ def cmd_status() -> None:
     if not state.get("initialized"):
         print("next: first tick marks every existing comment seen, then acts from the next tick")
         return
-    action = plan_action(json.loads(json.dumps(state)))  # copy: dry run
-    print("next: " + (f"{action[0]} #{action[1]} {action[2]}".strip() if action else "nothing to do"))
+    try:
+        runs = json.loads((STATE_DIR / "status.json").read_text()).get("runs") or {}
+    except (OSError, json.JSONDecodeError, AttributeError):
+        runs = {}
+    busy = {lane: r["issue"] for lane, r in runs.items() if isinstance(r, dict) and "issue" in r}
+    for lane, n in busy.items():
+        print(f"running: {lane} lane, #{n} {runs[lane].get('kind', '')} since {runs[lane].get('started', '?')}")
+    issues = {i["number"]: i for i in open_issues()}
+    actions = choose_actions(json.loads(json.dumps(state)), busy, recent_comments(), issues)  # copy: dry run
+    if not actions:
+        print("next: nothing to start")
+    for kind, n, detail, _ in actions:
+        where = f"{LANE_OF[kind]} lane" if kind in LANE_OF else "answered by the poll loop"
+        print(f"next: {kind} #{n} {detail}".rstrip() + f" ({where})")
 
 
 def main() -> None:
@@ -844,34 +1002,46 @@ def main() -> None:
     elif a.cmd == "tail":
         cmd_tail(a.follow, a.log)
     elif a.cmd == "once":
-        write_status(pid=os.getpid(), phase="polling", run=None, next_tick=None)
-        tick()
+        lock = hold_lock()
+        if lock is None:
+            sys.exit(f"{NAME}: another poller holds {STATE_DIR / 'lock'}")
+        write_status(pid=os.getpid(), phase="polling", run=None, runs={}, next_tick=None)
+        state, lanes = load_state(), Lanes()
+        while poll(state, lanes):
+            pass
+        lanes.join()
         write_status(phase="idle", last_tick=now_iso())
     elif a.cmd == "watch":
         interval = env_int("WDI_INTERVAL", 120)
-        print(f"issue-loop: watching {SLUG} every {interval}s as owner {OWNER}", flush=True)
+        lock = hold_lock()  # held for the process's life; released by the re-exec below
+        if lock is None:
+            sys.exit(f"{NAME}: another poller holds {STATE_DIR / 'lock'}")
+        mode = "code and plan lanes in parallel" if parallel() else "one run at a time (WDI_PARALLEL=0)"
+        print(f"{NAME}: watching {SLUG} every {interval}s as owner {OWNER}; {mode}", flush=True)
         signal.signal(signal.SIGUSR1, lambda *_: WAKE.set())
-        write_status(pid=os.getpid(), phase="starting", interval=interval, run=None, next_tick=None)
+        write_status(pid=os.getpid(), phase="starting", interval=interval, run=None, runs={}, next_tick=None)
         me = Path(__file__).resolve()
         born = me.stat().st_mtime
+        state, lanes = load_state(), Lanes()
         while True:
-            # A merge that changes this file takes effect between runs, never killing one.
-            if me.stat().st_mtime != born:
-                print(f"[{now_iso()}] issue-loop: {me.name} changed; restarting", flush=True)
+            # A merge that changes this file takes effect once both lanes are idle, never
+            # killing a run.
+            if me.stat().st_mtime != born and not lanes.busy():
+                print(f"[{now_iso()}] {NAME}: {me.name} changed; restarting", flush=True)
                 os.execv(sys.executable, [sys.executable, str(me), *sys.argv[1:]])
             write_status(phase="polling", next_tick=None)
             phase = "sleeping"
             try:
-                while tick():  # after a run, look again at once
+                while poll(state, lanes):  # after an answered command, look again at once
                     pass
                 write_status(last_tick=now_iso(), last_error=None)
             except (GhError, subprocess.CalledProcessError) as e:
-                print(f"[{now_iso()}] issue-loop: {e}", file=sys.stderr, flush=True)
+                print(f"[{now_iso()}] {NAME}: {e}", file=sys.stderr, flush=True)
                 phase = "error"  # kept through the sleep, so the dashboard shows it
-                write_status(last_tick=now_iso(), last_error=str(e), run=None)
+                write_status(last_tick=now_iso(), last_error=str(e))
             write_status(phase=phase, next_tick=_iso_in(interval))
-            if sleep_or_wake(interval):
-                print(f"[{now_iso()}] issue-loop: woken by SIGUSR1; polling now", flush=True)
+            if sleep_or_wake(interval):  # SIGUSR1, or a lane's run ended
+                print(f"[{now_iso()}] {NAME}: woken; polling now", flush=True)
 
 
 if __name__ == "__main__":

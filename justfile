@@ -192,7 +192,7 @@ schema:
 coverage-tags:
     @if [ -d ../planning/specs ]; then cargo run -q -p idle-headless -- coverage-tags --specs ../planning/specs --repo .; else echo "coverage-tags: skipped, ../planning/specs is not here (outside git)"; fi
 
-# The Python tools' unit tests (tools/issue-loop: the poller and its dashboard, issue #16).
+# The Python tools' unit tests (tools/issue-loop: Quartermaster, the poller, and its dashboard, issue #16).
 tools-test:
     python3 -m unittest discover -s tools/issue-loop/tests
 
@@ -259,12 +259,12 @@ export-check dump=vmangos_dump: (_dump-pinned dump)
 _dump-pinned dump:
     @echo "{{vmangos_dump_sha256}}  {{dump}}" | sha256sum --check --quiet
 
-# GitHub issue workflow (docs/ISSUE-WORKFLOW.md): `just issues watch` polls for owner commands;
+# GitHub issue workflow (docs/ISSUE-WORKFLOW.md): `just issues watch` runs Quartermaster, the poller;
 # `issue N`, `oldest`, `approval N`, `label N L`, `comment N FILE`, `status` serve the skills.
 issues *args:
     @python3 tools/issue-loop/issue_loop.py {{args}}
 
-# The poller's local dashboard (docs/ISSUE-WORKFLOW.md §6.1) on http://127.0.0.1:<port>/.
+# Quartermaster's local dashboard (docs/ISSUE-WORKFLOW.md §6.1) on http://127.0.0.1:<port>/.
 issues-ui port="8770":
     @python3 tools/issue-loop/dashboard.py --port {{port}}
 

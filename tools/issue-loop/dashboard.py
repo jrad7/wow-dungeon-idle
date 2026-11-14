@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A local web dashboard for the issue-loop poller (issue #16).
+"""A local web dashboard for Quartermaster, the issue poller (issue #16).
 
     python3 tools/issue-loop/dashboard.py [--port N]     # default WDI_DASH_PORT or 8770
 
@@ -18,7 +18,8 @@ without a CORS preflight, and OPTIONS is always refused):
 
     /api/service/{start,stop,restart}   sudo -n systemctl <verb> wdi-issue-loop
     /api/poller/poll-now                SIGUSR1 to the poller (only one that handles it)
-    /api/poller/stop-run                end the poller's current Claude run and its tree
+    /api/poller/stop-run                end a Claude run of the poller and its tree; body
+                                        {"lane": "code"|"plan"} when both lanes have one
     /api/web/{start,stop,restart}       `just web`, detached, state and logs in STATE_DIR/web/
 
 Every action is logged to stdout. Commands run from fixed argv lists.
@@ -114,6 +115,22 @@ def read_status() -> dict | None:
     return status if isinstance(status, dict) else None
 
 
+def active_runs(status: dict | None = None) -> dict[str, dict]:
+    """lane -> the run going in it, from status.json's `runs` (or the single `run` an older
+    poller writes, taken as the code lane's)."""
+    status = read_status() if status is None else status
+    status = status or {}
+    runs = status.get("runs")
+    if isinstance(runs, dict):
+        return {lane: r for lane, r in runs.items() if isinstance(r, dict)}
+    return {"code": status["run"]} if isinstance(status.get("run"), dict) else {}
+
+
+def live_logs(status: dict | None = None) -> set[str]:
+    """File names of the logs being written by runs going now."""
+    return {Path(str(r["log"])).name for r in active_runs(status).values() if r.get("log")}
+
+
 def _parse_iso(s: object) -> float | None:
     if not isinstance(s, str):
         return None
@@ -132,7 +149,7 @@ def poller_state(service: dict) -> dict | None:
     updated = _parse_iso(status.get("updated"))
     interval = status.get("interval") if isinstance(status.get("interval"), int) else 120
     status["stale"] = bool(
-        service.get("ActiveState") == "active" and updated is not None and not status.get("run")
+        service.get("ActiveState") == "active" and updated is not None and not active_runs(status)
         and time.time() - updated > 2 * interval + 60)
     return status
 
@@ -239,7 +256,7 @@ def run_result(path: Path) -> dict | None:
     return None
 
 
-def run_summary(path: Path, live_log: str | None = None) -> dict:
+def run_summary(path: Path, live: set[str] | None = None) -> dict:
     st = path.stat()
     key = (st.st_size, st.st_mtime_ns)
     with _SUMMARY_LOCK:
@@ -259,19 +276,13 @@ def run_summary(path: Path, live_log: str | None = None) -> dict:
         with _SUMMARY_LOCK:
             _SUMMARY_CACHE[path.name] = (key, data)
         data = dict(data)
-    data["live"] = live_log is not None and Path(live_log).name == path.name
+    data["live"] = path.name in (live or ())
     return data
-
-
-def live_log() -> str | None:
-    status = read_status() or {}
-    run = status.get("run")
-    return run.get("log") if isinstance(run, dict) else None
 
 
 def list_runs(issue: int | None = None) -> list[dict]:
     logs = il.STATE_DIR / "logs"
-    live = live_log()
+    live = live_logs()
     out = []
     for p in logs.glob("*.jsonl") if logs.is_dir() else []:
         m = RUN_NAME_RE.match(p.name)
@@ -323,8 +334,7 @@ def read_run_lines(path: Path, start: int, raw: bool) -> dict:
 
 
 def run_finished(path: Path) -> bool:
-    live = live_log()
-    return run_result(path) is not None and (live is None or Path(live).name != path.name)
+    return run_result(path) is not None and path.name not in live_logs()
 
 
 # --- sessions --------------------------------------------------------------------------------
@@ -389,8 +399,7 @@ def clip_argv(argv: list[str]) -> list[str]:
 def sessions() -> list[dict]:
     table = _proc_table()
     children = _children_map(table)
-    status = read_status() or {}
-    run = status.get("run") if isinstance(status.get("run"), dict) else None
+    by_pid = {r.get("claude_pid"): r for r in active_runs().values()}
     service = service_state()
     main_pid = service.get("MainPID") or 0
     poller_pids = set(_under(main_pid, children)) if main_pid else set()
@@ -412,10 +421,12 @@ def sessions() -> list[dict]:
         entry: dict = {"pid": pid, "class": cls, "argv": clip_argv(argv),
                        "age_s": int(uptime - table[pid]["start"] / hz) if uptime else None,
                        "children": len(_under(pid, children))}
-        if (run and run.get("claude_pid") == pid) or pid in poller_pids:
+        run = by_pid.get(pid)
+        if run or pid in poller_pids:
             entry["class"] = "poller-run"
-            if run and run.get("claude_pid") == pid:
+            if run:
                 entry["issue"] = run.get("issue")
+                entry["lane"] = run.get("lane")
                 entry["log"] = Path(str(run.get("log"))).name if run.get("log") else None
             else:  # no status file yet (an older poller): the issue is in the prompt
                 prompt = argv[argv.index("-p") + 1] if "-p" in argv[:-1] else ""
@@ -567,12 +578,17 @@ def kill_tree(pids: list[int], wait: float = 10.0, group: int | None = None) -> 
             return
 
 
-def stop_run() -> dict:
-    """End the poller's current Claude run and everything under it. The poller's wait_for_run
-    sees the exit and posts its usual failed-run comment."""
-    run = (read_status() or {}).get("run")
+def stop_run(lane: object = None) -> dict:
+    """End a Claude run of the poller (LANE's, or the only one going) and everything under it.
+    The poller's wait_for_run sees the exit and posts its usual failed-run comment."""
+    if lane is not None and lane not in (il.CODE, il.PLAN):
+        raise ActionError(400, "lane must be \"code\" or \"plan\"")
+    runs = active_runs()
+    if lane is None and len(runs) > 1:
+        raise ActionError(409, f"runs are going in the {' and '.join(sorted(runs))} lanes: name one")
+    run = runs.get(lane) if lane is not None else next(iter(runs.values()), None)
     if not isinstance(run, dict) or not run.get("claude_pid") or not run.get("log"):
-        raise ActionError(409, "no poller run is going")
+        raise ActionError(409, f"no poller run is going{f' in the {lane} lane' if lane else ''}")
     pid = int(run["claude_pid"])
     argv = proc_argv(pid)
     if not argv or not _alive(pid):
@@ -588,7 +604,8 @@ def stop_run() -> dict:
         raise ActionError(409, f"pid {pid} does not write {Path(str(run['log'])).name}")
     pids = [pid] + il._descendants(pid)
     threading.Thread(target=kill_tree, args=(pids,), daemon=True).start()
-    return {"ok": True, "pid": pid, "processes": len(pids), "log": Path(str(run["log"])).name}
+    return {"ok": True, "pid": pid, "processes": len(pids), "log": Path(str(run["log"])).name,
+            "lane": run.get("lane")}
 
 
 class WebManager:
@@ -691,8 +708,7 @@ class WebManager:
                 if ext:
                     out.update(state="serving" if self.serving() else "building", pid=ext["pid"],
                                external=True, started=None, log=None)
-            run = (read_status() or {}).get("run")
-            out["poller_running"] = isinstance(run, dict)
+            out["poller_running"] = bool(active_runs())
             out["min_free_gb"] = il.env_int("WDI_MIN_FREE_GB", 150)
             return out
 
@@ -902,7 +918,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         body = self.rfile.read(length) if length else b""
         try:
-            json.loads(body or b"{}")
+            data = json.loads(body or b"{}")
         except json.JSONDecodeError:
             self.send_error_json(400, "body is not JSON")
             return
@@ -915,7 +931,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/poller/poll-now":
                 result = poll_now()
             elif path == "/api/poller/stop-run":
-                result = stop_run()
+                result = stop_run(data.get("lane") if isinstance(data, dict) else None)
             elif m := re.fullmatch(r"/api/web/(start|stop|restart)", path):
                 result = getattr(WEB, m.group(1))()
             else:

@@ -1,4 +1,4 @@
-# The issue-loop dashboard (docs/ISSUE-WORKFLOW.md §6.1) as a system service running as jared,
+# The Quartermaster (issue poller) dashboard (docs/ISSUE-WORKFLOW.md §6.1) as a system service running as jared,
 # serving http://127.0.0.1:8770/ (WDI_DASH_PORT to change it). Runs the main checkout's copy;
 # restart it after a merge that changes dashboard.py.
 #

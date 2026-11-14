@@ -1,4 +1,4 @@
-// WDI issue-loop dashboard (issue #16). Plain ES module, no framework, no build step.
+// Quartermaster dashboard (the WDI issue poller) (issue #16). Plain ES module, no framework, no build step.
 //
 // Issue titles, plan text, argv and logs are untrusted: every piece of text goes into the
 // page through textContent (the `el` helper), never as HTML.
@@ -189,7 +189,7 @@ function action(label, path, opts = {}) {
     const old = b.textContent;
     b.textContent = `${label}…`;
     try {
-      const res = await post(path);
+      const res = await post(path, opts.body || {});
       toast(opts.ok ? opts.ok(res) : `${label}: done`, res && res.ok === false ? "bad" : "ok");
       if (res && res.ok === false && res.output) toast(res.output, "bad");
     } catch (e) {
@@ -282,7 +282,7 @@ function setTopbar(ov) {
   const active = svc.ActiveState === "active";
   const dot = $("svc-dot");
   dot.className = `dot ${ov.poller && ov.poller.run ? "live" : active ? "ok" : svc.ActiveState === "failed" ? "bad" : "warn"}`;
-  dot.title = `poller service: ${svc.ActiveState || "unknown"}`;
+  dot.title = `Quartermaster service: ${svc.ActiveState || "unknown"}`;
   $("repo-slug").textContent = ov.repo || "";
   $("refreshed").textContent = `updated ${new Date().toLocaleTimeString()}`;
 }
@@ -341,14 +341,15 @@ const Overview = {
     this.runLog.max = 15;
     this.runName = null;
     this.runStream = null;
+    this.followLane = "code";
     this.webTail = el("div", { class: "log short" });
     this.webTailAt = 0;
     main.append(
       el("div", { class: "view-head" }, el("h2", { text: "Overview" })),
       this.banner,
       el("div", { class: "grid" },
-        card("service", "Poller service"),
-        card("run", "Current run", "span-2"),
+        card("service", "Quartermaster service"),
+        card("run", "Current runs", "span-2"),
         card("next", "Next poll"),
         card("web", "Web build"),
         card("disk", "Disk and git"),
@@ -400,32 +401,42 @@ const Overview = {
       ),
     );
 
-    // current run
-    const run = p && p.run;
-    if (!run) {
+    // current runs: one per lane (code: the plan being worked; plan: triage alongside it)
+    const runs = (p && p.runs) || (p && p.run ? { code: p.run } : {});
+    const lanes = ["code", "plan"].filter((l) => runs[l]);
+    if (!lanes.length) {
       if (this.runName) { closeStream(this.runStream); this.runStream = null; this.runName = null; this.runLog.clear(); }
       this.cards.run.replaceChildren(!p && active
         ? el("div", { class: "empty" }, "Unknown without the poller's status file: ", link("#/sessions", "see Sessions"), " for a poller run.")
-        : el("div", { class: "empty", text: active ? "No Claude run going: the poller is idle." : "The poller is not running." }));
+        : el("div", { class: "empty", text: active ? "No Claude run going: Quartermaster is idle." : "Quartermaster is not running." }));
     } else {
-      const name = basename(run.log);
-      const issueLink = link(`#/issues/${run.issue}`, `#${run.issue}`);
-      this.cards.run.replaceChildren(
-        el("div", { class: "row" }, el("span", { class: "dot live" }), el("span", { class: "big" }, issueLink, ` ${run.kind || ""}`)),
-        kv([
-          ["Prompt", el("code", { text: run.prompt || "–" })],
-          ["Elapsed", el("span", { "data-since": parseTime(run.started), text: dur(since(run.started)) })],
-          ["PID", String(run.claude_pid || "–")],
-        ]),
-        this.runLog.node,
-        el("div", { class: "actions" },
-          link(`#/runs/${encodeURIComponent(name)}`, "Open log"),
-          el("span", { class: "spacer" }),
-          action("Stop this run", "/api/poller/stop-run", { cls: "danger",
-            confirm: ["Stop this Claude run?", `Ends the run for #${run.issue} and its process tree. The poller then posts its usual failed-run comment on the issue and moves on.`],
-            ok: (r) => `Stopping run pid ${r.pid} (${r.processes} processes)` })),
-      );
+      if (!runs[this.followLane]) this.followLane = lanes[0];
+      const rows = lanes.map((lane) => {
+        const run = runs[lane];
+        const name = basename(run.log);
+        const following = lane === this.followLane;
+        const follow = el("button", { class: "btn", type: "button", text: following ? "Following" : "Follow", disabled: following });
+        follow.addEventListener("click", () => { this.followLane = lane; this.refresh(); });
+        return el("div", { class: "lane-run" },
+          el("div", { class: "row" }, el("span", { class: "dot live" }),
+            el("span", { class: "big" }, chip(`${lane} lane`), " ", link(`#/issues/${run.issue}`, `#${run.issue}`), ` ${run.kind || ""}`)),
+          kv([
+            ["Prompt", el("code", { text: run.prompt || "–" })],
+            ["Elapsed", el("span", { "data-since": parseTime(run.started), text: dur(since(run.started)) })],
+            ["PID", String(run.claude_pid || "–")],
+          ]),
+          el("div", { class: "actions" },
+            link(`#/runs/${encodeURIComponent(name)}`, "Open log"),
+            lanes.length > 1 ? follow : null,
+            el("span", { class: "spacer" }),
+            action("Stop this run", "/api/poller/stop-run", { cls: "danger", body: { lane },
+              confirm: ["Stop this Claude run?", `Ends the ${lane} lane's run for #${run.issue} and its process tree. Quartermaster then posts its usual failed-run comment on the issue and moves on.`],
+              ok: (r) => `Stopping run pid ${r.pid} (${r.processes} processes)` })),
+        );
+      });
+      this.cards.run.replaceChildren(...rows, this.runLog.node);
       this.runLog.pin();
+      const name = basename(runs[this.followLane].log);
       if (name !== this.runName) this.followRun(name);
     }
 

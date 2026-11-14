@@ -16,7 +16,7 @@ crates/idle-app          the Bevy game (states, scenes, UI)    Bevy
 crates/idle-headless     CLI: play / run / replay / simulate / validate / schema
 tools/vmangos-export     vmangos DB → content JSON
 tools/asset-manifest     content → list of client files to export
-tools/issue-loop         GitHub issue workflow helper + poller (ISSUE-WORKFLOW.md)
+tools/issue-loop         GitHub issue workflow helper + Quartermaster, the poller (ISSUE-WORKFLOW.md)
 content/base             the shipped content pack
 schemas/                 generated JSON Schemas (committed)
 web/                     static boot page for the wasm build

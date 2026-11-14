@@ -2,9 +2,12 @@
 
 The GitHub side of the issue workflow (`docs/ISSUE-WORKFLOW.md`): helper
 commands that `/triage-issue` and `/continue-dev` use to read issues, set the
-`claude:*` status label, post bot-marked comments and check approval, and a
-poller that turns the owner's issue comments (`/plan`, `/approve`, `/push` ...)
-into headless `claude -p` runs on this machine.
+`claude:*` status label, post bot-marked comments and check approval, and
+**Quartermaster**, the poller that turns the owner's issue comments (`/plan`,
+`/approve`, `/push` ...) into headless `claude -p` runs on this machine. It runs
+two lanes side by side: the code lane works approved plans one task at a time,
+and the plan lane triages and plans other issues meanwhile (`docs/ISSUE-WORKFLOW.md`
+§6.0; `WDI_PARALLEL=0` for one run at a time).
 
 Python 3 standard library only; it reaches GitHub through `gh api`, so `gh` must
 be logged in with write access to the repo. Run it through `just issues <cmd>`;
@@ -14,7 +17,7 @@ be logged in with write access to the repo. Run it through `just issues <cmd>`;
 header says how to install, follow and stop it.
 
 The poller writes what it is doing to `status.json` in its state dir
-(`write_status`: phase, next poll, the current and last run), and `kill -USR1
+(`write_status`: phase, next poll, the run in each lane and the last run), and `kill -USR1
 <its pid>` ends its sleep between polls early.
 
 `dashboard.py` is a local web page over all of this (`docs/ISSUE-WORKFLOW.md`

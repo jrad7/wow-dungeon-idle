@@ -347,6 +347,32 @@ class ControlsTest(HttpEnv):
             self.assertIsNone(wrong.poll())
 
 
+    # Quartermaster's lanes: a planning run goes alongside the coding run.
+    def test_two_lanes_both_live_and_stop_needs_a_lane(self) -> None:
+        code = self.state / "logs" / "20261114-100000-issue9-resume.jsonl"
+        plan = self.state / "logs" / "20261114-100500-issue12-plan.jsonl"
+        self.log(code.name, say_line("coding"))
+        self.log(plan.name, say_line("planning"))
+        self.log("20261114-090000-issue9-resume.jsonl", say_line("x") + result_line())
+        (self.state / "status.json").write_text(json.dumps({"runs": {
+            "code": {"issue": 9, "lane": "code", "claude_pid": 999999998, "log": str(code)},
+            "plan": {"issue": 12, "lane": "plan", "claude_pid": 999999999, "log": str(plan)}}}))
+        runs = {r["name"]: r["live"] for r in json.loads(self.get("/api/runs")[2])["runs"]}
+        self.assertEqual(runs, {code.name: True, plan.name: True, "20261114-090000-issue9-resume.jsonl": False})
+        code_, data = self.post("/api/poller/stop-run")
+        self.assertEqual(code_, 409)
+        self.assertIn("name one", data["error"])
+        self.assertEqual(self.post("/api/poller/stop-run", body=b'{"lane": "other"}')[0], 400)
+        code_, data = self.post("/api/poller/stop-run", body=b'{"lane": "plan"}')
+        self.assertEqual(code_, 409)  # that pid is not a live claude run
+        self.assertIn("999999999", data["error"])
+
+    def test_an_older_pollers_single_run_counts_as_the_code_lane(self) -> None:
+        self.assertEqual(dashboard.active_runs({"run": {"issue": 3, "log": "/x/a.jsonl"}}),
+                         {"code": {"issue": 3, "log": "/x/a.jsonl"}})
+        self.assertEqual(dashboard.live_logs({"run": None, "runs": {}}), set())
+
+
 class WebManagerTest(Env):
     CMD = [sys.executable, "-c",
            "import time; print('http://127.0.0.1:0/', flush=True); time.sleep(60)"]
@@ -522,7 +548,7 @@ class PageTest(HttpEnv):
         self.assertNotIn("const stick = this.atBottom()", pane)
         render = js[js.index("  render(ov) {"):]
         render = render[:render.index("\n  },\n")]
-        reinsert = render.index("this.runLog.node,")
+        reinsert = render.index("this.runLog.node")
         self.assertGreater(render.find("this.runLog.pin();", reinsert), reinsert)
 
 

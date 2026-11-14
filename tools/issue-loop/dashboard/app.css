@@ -1,4 +1,4 @@
-/* WDI issue-loop dashboard (issue #16). Dark, one palette, no external fonts. */
+/* Quartermaster dashboard (the WDI issue poller) (issue #16). Dark, one palette, no external fonts. */
 
 :root {
   color-scheme: dark;
@@ -348,3 +348,7 @@ dialog.wide .dlg-body { padding: var(--s3) var(--s4); max-height: 75vh; overflow
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Quartermaster lanes: one block per run going (code lane, plan lane). */
+.lane-run + .lane-run { border-top: 1px solid var(--border); margin-top: var(--s3); padding-top: var(--s3); }
+.lane-run .actions { margin-top: var(--s2); }

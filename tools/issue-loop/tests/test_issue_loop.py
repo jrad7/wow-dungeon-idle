@@ -125,5 +125,141 @@ class RunLogTest(unittest.TestCase):
             self.assertIsNotNone(run.result)
 
 
+def _comment(cid: int, n: int, body: str, who: str | None = None) -> dict:
+    return {"id": cid, "issue_url": f"https://api.github.com/repos/x/y/issues/{n}",
+            "user": {"login": who or issue_loop.OWNER}, "body": body,
+            "created_at": f"2026-11-14T10:00:{cid:02d}Z"}
+
+
+def _issue(n: int, *labels: str) -> dict:
+    return {"number": n, "labels": [{"name": x} for x in labels], "user": {"login": issue_loop.OWNER}}
+
+
+class ChooseActionsTest(unittest.TestCase):
+    """Quartermaster's two lanes: planning runs go alongside the one coding run."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        plans = Path(self.tmp.name)
+        for n in (4, 6, 7, 8):  # these issues have plans; others are open to auto-planning
+            (plans / f"issue-{n}.md").write_text("**Revision:** 1\n")
+        for patch in (mock.patch.object(issue_loop, "PLAN_DIR", plans),
+                      mock.patch.dict(issue_loop.os.environ, {"WDI_AUTO_PLAN": "0", "WDI_PARALLEL": "1"})):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def choose(self, busy: dict, comments: list[dict], issues: list[dict], state: dict | None = None):
+        state = state if state is not None else {"initialized": "x", "seen": []}
+        actions = issue_loop.choose_actions(state, busy, comments, {i["number"]: i for i in issues})
+        return [(kind, n) for kind, n, _, _ in actions], state
+
+    def test_a_plan_command_runs_while_the_code_lane_is_busy(self) -> None:
+        got, state = self.choose({"code": 4}, [_comment(1, 5, "/plan"), _comment(2, 6, "/approve")],
+                                 [_issue(4, "claude:in-progress"), _issue(5), _issue(6, "claude:awaiting-approval")])
+        self.assertEqual(got, [("plan", 5)])
+        self.assertEqual(state["seen"], [1])  # the /approve waits, unseen, for the code lane
+
+    def test_both_lanes_start_when_both_are_free(self) -> None:
+        got, _ = self.choose({}, [_comment(1, 6, "/approve"), _comment(2, 5, "/plan"), _comment(3, 7, "/revise x")],
+                             [_issue(5), _issue(6), _issue(7)])
+        self.assertEqual(got, [("approve", 6), ("plan", 5)])  # /revise #7 waits for the plan lane
+
+    def test_an_issues_commands_keep_their_order(self) -> None:
+        # /revise then /approve on #7: the approval must not start coding the old revision first.
+        got, state = self.choose({"plan": 5}, [_comment(1, 7, "/revise more"), _comment(2, 7, "/approve")],
+                                 [_issue(5), _issue(7, "claude:awaiting-approval")])
+        self.assertEqual(got, [])
+        self.assertEqual(state["seen"], [])
+
+    def test_an_issue_never_has_two_runs(self) -> None:
+        got, _ = self.choose({"code": 7}, [_comment(1, 7, "/revise more")], [_issue(7, "claude:in-progress")])
+        self.assertEqual(got, [])
+        got, _ = self.choose({"plan": 7}, [], [_issue(7, "claude:approved")])
+        self.assertEqual(got, [])  # no resume of an issue being planned
+
+    def test_resume_goes_in_the_code_lane_beside_a_planning_run(self) -> None:
+        got, _ = self.choose({"plan": 5}, [], [_issue(5, "claude:planning"), _issue(8, "claude:in-progress")])
+        self.assertEqual(got, [("resume", 8)])
+
+    def test_a_fix_plans_in_the_plan_lane(self) -> None:
+        got, _ = self.choose({"code": 4}, [_comment(1, 7, "/fix the colour")], [_issue(4), _issue(7)])
+        self.assertEqual(got, [("fix", 7)])
+
+    def test_owner_answer_to_needs_info_waits_for_the_plan_lane(self) -> None:
+        issues = [_issue(5, "claude:needs-info"), _issue(9)]
+        got, state = self.choose({"plan": 9}, [_comment(1, 5, "Blue, please.")], issues)
+        self.assertEqual((got, state["seen"]), ([], []))
+        got, state = self.choose({"code": 9}, [_comment(1, 5, "Blue, please.")], issues)
+        self.assertEqual((got, state["seen"]), ([("plan", 5)], [1]))
+
+    def test_status_is_answered_even_during_that_issues_run(self) -> None:
+        got, _ = self.choose({"code": 4, "plan": 5}, [_comment(1, 4, "/status")], [_issue(4), _issue(5)])
+        self.assertEqual(got, [("status", 4)])
+
+    def test_push_waits_only_for_the_code_lane(self) -> None:
+        got, _ = self.choose({"code": 4}, [_comment(1, 6, "/push")], [_issue(4), _issue(6)])
+        self.assertEqual(got, [])
+        got, _ = self.choose({"plan": 4}, [_comment(1, 6, "/push")], [_issue(4), _issue(6)])
+        self.assertEqual(got, [("push", 6)])
+
+    def test_auto_plan_uses_the_free_plan_lane(self) -> None:
+        with mock.patch.dict(issue_loop.os.environ, {"WDI_AUTO_PLAN": "1"}):
+            got, _ = self.choose({"code": 4}, [], [_issue(4, "claude:in-progress"), _issue(11)])
+        self.assertEqual(got, [("auto-plan", 11)])
+
+    def test_parallel_off_runs_one_session_at_a_time(self) -> None:
+        with mock.patch.dict(issue_loop.os.environ, {"WDI_PARALLEL": "0"}):
+            got, _ = self.choose({"code": 4}, [_comment(1, 5, "/plan")], [_issue(4), _issue(5)])
+            self.assertEqual(got, [])
+            got, _ = self.choose({}, [_comment(1, 6, "/approve"), _comment(2, 5, "/plan")], [_issue(5), _issue(6)])
+            self.assertEqual(got, [("approve", 6)])
+
+    def test_the_first_poll_only_marks_comments_seen(self) -> None:
+        got, state = self.choose({}, [_comment(1, 5, "/plan")], [_issue(5)], state={})
+        self.assertEqual((got, state["seen"]), ([], [1]))
+
+
+class LanesTest(unittest.TestCase):
+    def test_lanes_run_side_by_side_and_wake_the_poll_loop_when_done(self) -> None:
+        issue_loop.WAKE.clear()
+        lanes = issue_loop.Lanes()
+        go = threading.Event()
+        lanes.start("code", 4, go.wait)
+        lanes.start("plan", 5, go.wait)
+        self.assertEqual(lanes.busy(), {"code": 4, "plan": 5})
+        self.assertFalse(issue_loop.WAKE.is_set())
+        go.set()
+        lanes.join()
+        self.assertEqual(lanes.busy(), {})
+        self.assertTrue(issue_loop.WAKE.is_set())
+        issue_loop.WAKE.clear()
+
+    def test_a_failing_run_frees_its_lane(self) -> None:
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(issue_loop, "STATE_DIR", Path(d)):
+            lanes = issue_loop.Lanes()
+            with mock.patch("sys.stderr"):
+                lanes.start("plan", 5, lambda: 1 / 0)
+                lanes.join()
+            self.assertEqual(lanes.busy(), {})
+            self.assertIn("plan lane, #5", json.loads((Path(d) / "status.json").read_text())["last_error"])
+        issue_loop.WAKE.clear()
+
+
+class LaneStatusTest(unittest.TestCase):
+    def test_runs_per_lane_and_run_for_older_readers(self) -> None:
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(issue_loop, "STATE_DIR", Path(d)):
+            read = lambda: json.loads((Path(d) / "status.json").read_text())  # noqa: E731
+            issue_loop.set_lane_run("plan", {"issue": 5})
+            self.assertEqual((read()["runs"], read()["run"]), ({"plan": {"issue": 5}}, {"issue": 5}))
+            issue_loop.set_lane_run("code", {"issue": 4})
+            self.assertEqual(read()["run"], {"issue": 4})  # the code lane's run comes first
+            issue_loop.set_lane_run("code", None, last_run={"issue": 4, "rc": 0})
+            self.assertEqual((read()["runs"], read()["run"], read()["last_run"]["issue"]),
+                             ({"plan": {"issue": 5}}, {"issue": 5}, 4))
+            issue_loop.set_lane_run("plan", None)
+            self.assertEqual((read()["runs"], read()["run"]), ({}, None))
+
+
 if __name__ == "__main__":
     unittest.main()

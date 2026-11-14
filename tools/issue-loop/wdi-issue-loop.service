@@ -1,4 +1,4 @@
-# The issue-workflow poller (docs/ISSUE-WORKFLOW.md §6) as a system service running as jared.
+# Quartermaster, the issue-workflow poller (docs/ISSUE-WORKFLOW.md §6), as a system service running as jared.
 # A system unit, not a user one: this WSL has no lingering user manager. Runs the main
 # checkout's copy; the poller re-executes itself between runs when issue_loop.py changes.
 #
@@ -6,11 +6,11 @@
 #   journalctl -u wdi-issue-loop -f          # follow it
 #   sudo systemctl stop wdi-issue-loop       # stops a Claude run in progress too
 #
-# Settings (WDI_INTERVAL, WDI_MAX_RESUMES, WDI_AUTO_PLAN, GH_TOKEN for a machine account, ...)
+# Settings (WDI_INTERVAL, WDI_PARALLEL, WDI_MAX_RESUMES, WDI_AUTO_PLAN, GH_TOKEN for a machine account, ...)
 # go in ~/.config/wdi-issue-loop.env as KEY=value lines; restart after editing it.
 
 [Unit]
-Description=wow-dungeon-idle GitHub issue poller (headless Claude Code)
+Description=Quartermaster: wow-dungeon-idle GitHub issue poller (headless Claude Code)
 Documentation=file:///home/jared/wow-dungeon-idle/repo/docs/ISSUE-WORKFLOW.md
 Wants=network-online.target
 After=network-online.target
