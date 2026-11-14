@@ -296,6 +296,35 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:prelude.dalaran_ward",
+      "name": "Dalaran Ward",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.courtyard_wall",
+      "name": "Over the Courtyard Wall",
+      "icon": "Ability_Ambush",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -1500
+          }
+        }
+      ]
     }
   ]
 }

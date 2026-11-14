@@ -39,6 +39,9 @@ const GOLDENS: &[(&str, &str)] = &[
     // RFC and WC clears, then DM.
     ("dm_seed4", include_str!("golden/dm_seed4.json")),
     ("dm_seed2", include_str!("golden/dm_seed2.json")),
+    // RFC, WC and DM clears, then Shadowfang Keep (spec 14 `[DGN-005]`).
+    ("sfk_seed4", include_str!("golden/sfk_seed4.json")),
+    ("sfk_seed50", include_str!("golden/sfk_seed50.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -66,7 +69,8 @@ const GOLDENS: &[(&str, &str)] = &[
 /// turns a clear into a wipe is caught, and the dungeon its last run is in. Issue #17's entrance events (I17.2)
 /// moved the outcomes again, so the pairs are now the first seeds that keep
 /// each promise: RFC's wipe `rfc_seed3`, WC's clear `wc_seed2` and wipe
-/// `wc_seed1`, DM's clear `dm_seed4` and wipe `dm_seed2` (lost offline runs,
+/// `wc_seed1`, DM's clear `dm_seed4` and wipe `dm_seed2`; SFK's clear
+/// `sfk_seed4` and wipe `sfk_seed50` (issue #31 I31.9; lost offline runs,
 /// rejected commands: `every_golden_exercises_its_promise`).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
@@ -76,6 +80,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("wc_seed1", "wiped", Some(WC)),
     ("dm_seed4", "cleared", Some(DM)),
     ("dm_seed2", "wiped", Some(DM)),
+    ("sfk_seed4", "cleared", Some(SFK)),
+    ("sfk_seed50", "wiped", Some(SFK)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -84,6 +90,7 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
 const RFC: &str = "dungeon:ragefire_chasm";
 const WC: &str = "dungeon:wailing_caverns";
 const DM: &str = "dungeon:deadmines";
+const SFK: &str = "dungeon:shadowfang_keep";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

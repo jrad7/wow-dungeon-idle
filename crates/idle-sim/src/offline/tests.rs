@@ -1240,6 +1240,16 @@ fn repeat_last_falls_back_from_a_locked_dungeon() {
     }
 }
 
+/// Deadmines' `dungeon.json` and every later dungeon's, whose unlock chain
+/// would otherwise name a dungeon that is gone (`[DGN-002]`): every dungeon
+/// file but RFC's and WC's.
+fn removed_from_deadmines_on(path: &str) -> bool {
+    path.starts_with("dungeons/")
+        && path.ends_with("/dungeon.json")
+        && path != "dungeons/ragefire_chasm/dungeon.json"
+        && path != "dungeons/wailing_caverns/dungeon.json"
+}
+
 // Done (1.8.8) [SIM-042] [SIM-060] [SAVE-050] ADR-0037 option 1: the pack no
 // longer has the last run's dungeon. `Guild.history` keeps its id as a string
 // and the plan takes the highest-tier dungeon cleared.
@@ -1247,7 +1257,7 @@ fn repeat_last_falls_back_from_a_locked_dungeon() {
 fn repeat_last_falls_back_from_a_removed_dungeon() {
     let saved = last_ran(72, &[RFC, WC], DEADMINES);
     let game = reloaded(&saved, |path, v| {
-        if path == "dungeons/deadmines/dungeon.json" {
+        if removed_from_deadmines_on(path) {
             v["items"].as_array_mut().unwrap().clear();
         }
     });
@@ -1276,7 +1286,7 @@ fn a_run_abandoned_for_a_removed_dungeon_falls_back() {
     let before = game.state.guild.as_ref().unwrap().history.len();
     let bytes = crate::save::encode(&game, 100, 200, crate::save::Style::Compact);
     let pack = crate::tests::edited_packs(&["../../content/base"], |path, v| {
-        if path == "dungeons/deadmines/dungeon.json" {
+        if removed_from_deadmines_on(path) {
             v["items"].as_array_mut().unwrap().clear();
         }
     });

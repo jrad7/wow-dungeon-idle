@@ -1,0 +1,109 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:sfk.boss_drops",
+      "entries": [
+        {
+          "item": "item:butchers_cleaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloody_apron",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:butchers_slicer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silverlaines_family_seal",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:barons_scepter",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:commanders_crest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arced_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:odos_ley_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:girdle_of_the_blindwatcher",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:black_wolf_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fenrus_hide",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:feline_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wolfmaster_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:meteor_shard",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robes_of_arugal",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:belt_of_arugal",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: spec 14 §4.4's boss reference drops, all Uncommon or better, Razorclaw to Arugal (Rethilgore has no boss table of his own)."
+    },
+    {
+      "id": "loot:chest.shadowfang_keep",
+      "entries": [
+        {
+          "reference": "loot:sfk.boss_drops",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:sfk.boss_drops",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        20000,
+        30000
+      ],
+      "notes": "Spec 14 §4.4: one guaranteed Uncommon, a 35 % second, 2–3 gold."
+    }
+  ]
+}

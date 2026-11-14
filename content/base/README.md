@@ -90,12 +90,20 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   kits in `tools/vmangos-export/creature_kits.json` (I31.8); their abilities,
   auras and gambit lists are in `{abilities/creatures,auras,gambits}/shadowfang_keep.json`.
   The Ragetooth's low-health rage, Springvale's Devotion Aura and Holy Light
-  and Arugal's threat wipe (Shadow Port) are gambits; Odo's Howling Rage
-  thresholds and Nandos's worgs come with the dungeon's packs (I31.9).
+  and Arugal's threat wipe (Shadow Port) are gambits. `dungeons/shadowfang_keep/`
+  (I31.9) has 17 segments in five zones, the eight bosses in the vanilla walk
+  order with Archmage Arugal as the clear node, 14 trash packs, and a walk
+  `just path-author` generated (two `links` in `tools/path-author/dungeons.json`
+  join the upper keep). The boss packs' `opening_auras` in
+  `auras/shadowfang_keep.json` carry Odo's Howling Rage at 75/45/25 % and
+  Nandos's three inactive worgs (`activate` at 50 %, enrage at 25 %, as
+  VanCleef). `loot/shadowfang_keep.json` holds the chest and its table of the
+  boss drops. Its own prelude is `event:prelude.dalaran_ward`; clearing it
+  unlocks Cursed (enemies +30 % shadow damage).
 
 ## What is real and what is authored
 
-Since Phase 2 the three dungeons' creatures, items and loot come from the pinned vmangos
+Since Phase 2 the dungeons' creatures, items and loot come from the pinned vmangos
 snapshot (`tools/vmangos-export/SOURCE.md`) through `just export`. `generated/` is never
 edited by hand: `just export-check` proves it matches the dump byte for byte, and the
 export report, `tools/vmangos-export/export_report.txt`, lists everything skipped or

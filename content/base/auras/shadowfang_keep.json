@@ -339,6 +339,101 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:boss.odo.howling_rage",
+      "name": "Howling Rage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 7500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.howling_rage",
+                "on": "caster"
+              }
+            }
+          ]
+        },
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 4500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.howling_rage",
+                "on": "caster"
+              }
+            }
+          ]
+        },
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.howling_rage",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §4.3: Odo howls at 75 %, 45 % and 25 % health, each a stack of `aura:creature.howling_rage`."
+    },
+    {
+      "id": "aura:boss.nandos.call_the_pack",
+      "name": "Call the Pack",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        },
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:generic.enraged_30",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §4.3 (`[DGN-012]`): the worgs wake at 50 % health and Nandos enrages at 25 %. `Activate` wakes every inactive ally at once (spec 05 §3: no per-unit pick), so the three worgs cannot come at 75/50/25; this is the VanCleef pattern (spec 13 §8.1) the spec names."
     }
   ]
 }

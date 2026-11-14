@@ -193,6 +193,22 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:modifier.cursed",
+      "name": "Cursed",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 3000
+          }
+        }
+      ]
     }
   ]
 }

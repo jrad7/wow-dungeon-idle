@@ -690,6 +690,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.dalaran_ward",
+      "name": "A Magus of Dalaran",
+      "text": "A Kirin Tor magus waits by the road below the keep, watching its towers. \"Arugal was one of ours once. His magic is shadow now. Let me ward you against it before you go in.\"",
+      "options": [
+        {
+          "label": "Accept the ward",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.dalaran_ward",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Climb in over the courtyard wall",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.courtyard_wall",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

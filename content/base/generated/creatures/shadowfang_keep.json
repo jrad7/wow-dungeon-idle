@@ -61,7 +61,8 @@
         "crit_bp": 0
       },
       "abilities": [
-        "ability:creature.veil_of_shadow"
+        "ability:creature.veil_of_shadow",
+        "ability:creature.heavy_strike"
       ],
       "basic_attack": "ability:creature.melee",
       "gambits": "gambit:creature.baron_silverlaine.default",
@@ -416,7 +417,8 @@
         "crit_bp": 0
       },
       "abilities": [
-        "ability:creature.soul_drain"
+        "ability:creature.soul_drain",
+        "ability:creature.heavy_strike"
       ],
       "basic_attack": "ability:creature.melee",
       "gambits": "gambit:creature.rethilgore.default",

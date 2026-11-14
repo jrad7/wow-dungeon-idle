@@ -364,6 +364,12 @@
           "target": "highest_threat_enemy"
         },
         {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 90,
           "condition": "always",
           "ability": "basic_attack",
@@ -406,6 +412,12 @@
               "aura": "aura:creature.veil_of_shadow"
             }
           }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
         },
         {
           "priority": 90,

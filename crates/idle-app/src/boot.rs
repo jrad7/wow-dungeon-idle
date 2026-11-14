@@ -278,6 +278,10 @@ mod tests {
         (files, index)
     }
 
+    fn dungeons(db: &idle_content::ContentDb) -> usize {
+        db.table::<idle_content::id::kind::Dungeon>().iter().count()
+    }
+
     fn walk(root: &Path, dir: &Path, out: &mut PackFiles) {
         for entry in std::fs::read_dir(dir).expect("a folder") {
             let path = entry.expect("an entry").path();
@@ -291,14 +295,15 @@ mod tests {
         }
     }
 
-    // [ARCH-064] [ARCH-071] The pack as a page fetches it opens to native's hash, with all three paths.
+    // [ARCH-064] [ARCH-071] The pack as a page fetches it opens to native's hash, with every
+    // dungeon's path (`[DGN-006]`: the count is content's).
     #[test]
     fn a_fetched_pack_opens_as_native_loads_it() {
         let (files, index) = pack();
         let mut failures = AssetFailures::default();
         let (db, paths) = open_fetched("content", &index, &files, &mut failures).expect("opens");
         assert_eq!(db.content_hash().to_hex(), index.content_hash);
-        assert_eq!(paths.0.len(), 3);
+        assert_eq!(paths.0.len(), dungeons(&db));
         assert!(failures.recent.is_empty(), "{:?}", failures.recent);
     }
 
@@ -322,8 +327,8 @@ mod tests {
         let (mut files, index) = pack();
         files.retain(|(name, _)| name != "dungeons/deadmines/path.json");
         let mut failures = AssetFailures::default();
-        let (_, paths) = open_fetched("content", &index, &files, &mut failures).expect("opens");
-        assert_eq!(paths.0.len(), 2);
+        let (db, paths) = open_fetched("content", &index, &files, &mut failures).expect("opens");
+        assert_eq!(paths.0.len(), dungeons(&db) - 1);
         assert_eq!(
             failures.recent,
             vec!["content/dungeons/deadmines/path.json".to_owned()]
