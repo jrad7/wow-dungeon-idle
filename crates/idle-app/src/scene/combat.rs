@@ -58,6 +58,16 @@ const PUSH_LOOK_UP: f32 = 1.2;
 const MISSILE_YARDS_PER_SEC: f32 = 24.0;
 const IMPACT_SECS: f32 = 1.5;
 
+/// A unit the scenes show now, for its floating name (`[PRES-127]`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ShownUnit<'a> {
+    pub model: ModelHandle,
+    pub name: &'a str,
+    pub team: Team,
+    /// A guild hero; a random and an enemy are not.
+    pub guild: bool,
+}
+
 /// What the next cover does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Cover {
@@ -69,6 +79,10 @@ enum Cover {
 struct Body {
     model: ModelHandle,
     team: Team,
+    /// The unit's name, as its spawn has it, for its floating name (`[PRES-127]`).
+    name: String,
+    /// A guild hero, whose name has the guild's under it.
+    guild: bool,
     hands: Hands,
     pose: Pose,
     /// As the spawn or the view had it, for a crit's share.
@@ -194,6 +208,46 @@ impl FightScene {
     pub fn model_of(&self, unit: u32) -> Option<ModelHandle> {
         let body = self.fight.as_ref()?.bodies.get(&unit)?;
         body.visible().then_some(body.model)
+    }
+
+    /// `[PRES-127]` Every unit model the scenes show now and that is not down, from the same state that
+    /// decides their `set_visible` calls, never the renderer's: with a fight, its bodies in view (not fled,
+    /// not held back, not down); with none, the walk's party, but for a hero left dead for the walk. Nothing
+    /// while the swirl stages a fight. `--extra-models`' stand-ins are no unit, so are never here. A party
+    /// model is listed once, as the fight's when there is one.
+    pub fn shown_units<'a>(&'a self, walk: &'a WalkScene) -> Vec<ShownUnit<'a>> {
+        if self.staging() {
+            return Vec::new();
+        }
+        if let Some(fight) = &self.fight {
+            return fight
+                .bodies
+                .values()
+                .filter(|body| body.visible() && !body.down)
+                .map(|body| ShownUnit {
+                    model: body.model,
+                    name: &body.name,
+                    team: body.team,
+                    guild: body.guild,
+                })
+                .collect();
+        }
+        walk.models()
+            .iter()
+            .enumerate()
+            .filter(|(slot, _)| {
+                u32::try_from(*slot).map_or(true, |slot| !self.laid_out.contains(&slot))
+            })
+            .filter_map(|(slot, model)| {
+                let (name, guild) = walk.member(slot)?;
+                Some(ShownUnit {
+                    model: *model,
+                    name,
+                    team: Team::Party,
+                    guild,
+                })
+            })
+            .collect()
     }
 
     /// How much of the screen the swirl or the wipe's fade covers, from 0 to 1.
@@ -565,6 +619,10 @@ impl FightScene {
             let Some(model) = model else {
                 continue;
             };
+            let guild = unit.team == Team::Party
+                && walk
+                    .member(usize::from(unit.index))
+                    .is_some_and(|(_, guild)| guild);
             let down = *status == UnitStatus::Dead;
             if down {
                 renderer.play_animation(model, AnimationId::DEATH, false);
@@ -576,6 +634,8 @@ impl FightScene {
                 Body {
                     model,
                     team: unit.team,
+                    name: unit.name.clone(),
+                    guild,
                     hands: self.weapons.hands(&unit.visual),
                     pose,
                     hp_max: unit.hp_max,
@@ -2076,6 +2136,114 @@ mod tests {
                 visible: true
             }]
         );
+    }
+
+    // [PRES-127] The units with a floating name are the ones the scene shows and that stand: the walk's
+    // party, none under the staging swirl, then the fight's bodies in view. A unit that dies or flees is not
+    // listed; a raised one is again; a hero left dead for the walk is not; and `--extra-models`' stand-ins
+    // never are.
+    #[test]
+    fn shown_units_follow_visibility() {
+        fn names(f: &Fixture) -> Vec<String> {
+            f.fight
+                .shown_units(&f.walk)
+                .iter()
+                .map(|unit| unit.name.to_owned())
+                .collect()
+        }
+        let unit_names =
+            |ids: &[u32]| -> Vec<String> { ids.iter().map(|id| format!("Unit {id}")).collect() };
+        let mut f = fixture(Vec::new());
+        f.fight.set_extra_models(2);
+        let walkers: Vec<String> = (0..5).map(|slot| format!("Member {slot}")).collect();
+        assert_eq!(names(&f), walkers, "the walk's party, by its own names");
+
+        // Units 5 and 6 in front, 7 and 8 behind; 8 comes with no HP.
+        let mut cast = units(4);
+        cast[8].hp = 0;
+        f.start_fight(cast);
+        assert!(names(&f).is_empty(), "nothing under the staging swirl");
+        f.advance(SWIRL_SECS);
+        assert_eq!(
+            names(&f),
+            unit_names(&[0, 1, 2, 3, 4, 5, 6, 7]),
+            "a unit with no HP at the start is down"
+        );
+        let party_models: Vec<ModelHandle> = f.walk.models().to_vec();
+        let shown: Vec<ShownUnit<'_>> = f.fight.shown_units(&f.walk);
+        let models: Vec<ModelHandle> = shown.iter().map(|unit| unit.model).collect();
+        assert_eq!(
+            models[..5],
+            party_models[..],
+            "a party model is listed once"
+        );
+        let extras = &f.fight.fight.as_ref().expect("a fight").extras;
+        assert_eq!(extras.len(), 2);
+        assert!(
+            models.iter().all(|model| !extras.contains(model)),
+            "no stand-in has a name"
+        );
+        assert_eq!(shown[4].team, Team::Party);
+        assert_eq!(shown[5].team, Team::Enemy);
+
+        f.send(&died(5));
+        f.send(&EventKind::UnitFled { unit: UnitId(6) });
+        f.send(&died(1));
+        assert_eq!(names(&f), unit_names(&[0, 2, 3, 4, 7]));
+        f.send(&EventKind::UnitResurrected {
+            unit: UnitId(1),
+            hp: 10,
+        });
+        assert_eq!(names(&f), unit_names(&[0, 1, 2, 3, 4, 7]), "raised");
+
+        // A hero down at the fight's end is left out of the walk.
+        f.send(&died(3));
+        f.send(&died(7));
+        f.send(&ended(true));
+        assert_eq!(names(&f), unit_names(&[0, 1, 2, 4]));
+        f.send(&walking());
+        f.advance(SWIRL_SECS);
+        let mut left = walkers;
+        left.remove(3);
+        assert_eq!(names(&f), left, "a hero left dead for the walk has no name");
+    }
+
+    // [PRES-127] A reinforcement held back has no name until it comes in.
+    #[test]
+    fn a_held_reinforcement_has_no_name_until_it_comes() {
+        let mut f = fixture(Vec::new());
+        let mut cast = units(2);
+        let held = cast.pop().expect("a unit");
+        let view = |spawn: &UnitSpawn, status| CombatUnitView {
+            spawn: spawn.clone(),
+            status,
+            atb: 0,
+            cast: None,
+            xp: None,
+            auras: Vec::new(),
+        };
+        let mut views: Vec<_> = cast.iter().map(|s| view(s, UnitStatus::Active)).collect();
+        views.push(view(&held, UnitStatus::Inactive));
+        f.fight.load(
+            &CombatView {
+                pack: None,
+                started: Tick(1),
+                atb_full: 100,
+                units: views,
+            },
+            &mut f.walk,
+            db(),
+            f.renderer.as_mut(),
+        );
+        let named = |f: &Fixture| {
+            f.fight
+                .shown_units(&f.walk)
+                .iter()
+                .any(|unit| unit.name == "Unit 6")
+        };
+        assert!(!named(&f));
+        f.send(&EventKind::UnitActivated { unit: UnitId(6) });
+        assert!(named(&f));
     }
 
     // [PRES-100] Task 4.4.3's stand-ins: §3.12's 11 models in a 3-creature fight, standing, shown with the

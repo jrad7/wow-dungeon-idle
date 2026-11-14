@@ -271,6 +271,7 @@ impl Plugin for GamePlugin {
             .init_resource::<CurrentFight>()
             .init_resource::<hud::Hud>()
             .init_resource::<hud::floating::Floating>()
+            .init_resource::<hud::nameplates::Nameplates>()
             .init_resource::<hud::flash::AbilityFlash>()
             .init_resource::<controls::AbandonAsked>()
             .init_resource::<DungeonPaths>()
@@ -330,6 +331,7 @@ impl Plugin for GamePlugin {
                     ticker::spawn_ticker,
                     hud::spawn_hud,
                     hud::floating::spawn_floating,
+                    hud::nameplates::spawn_nameplates,
                     hud::flash::spawn_flash,
                     controls::spawn_controls,
                     scene::spawn_swirl,
@@ -379,6 +381,7 @@ impl Plugin for GamePlugin {
                     loot_rolls::forget_picks,
                     hud::forget_hud,
                     hud::floating::forget_floating,
+                    hud::nameplates::forget_nameplates,
                     hud::flash::forget_flash,
                     controls::forget_abandon,
                 )
@@ -429,11 +432,23 @@ impl Plugin for GamePlugin {
                         // Heads and chests are read before the frame's events move anyone; the swirl shows the fight
                         // scene's state as of this frame.
                         (
-                            (hud::floating::anchor_floating, hud::flash::anchor_flash),
+                            (
+                                hud::floating::anchor_floating,
+                                hud::flash::anchor_flash,
+                                hud::nameplates::anchor_nameplates,
+                            ),
                             scene::play_scene,
-                            (hud::floating::take_floating, hud::flash::take_flash),
+                            (
+                                hud::floating::take_floating,
+                                hud::flash::take_flash,
+                                hud::nameplates::list_nameplates,
+                            ),
                             scene::show_swirl,
-                            (hud::floating::draw_floating, hud::flash::draw_flash),
+                            (
+                                hud::floating::draw_floating,
+                                hud::flash::draw_flash,
+                                hud::nameplates::draw_nameplates,
+                            ),
                         )
                             .chain(),
                         scene::fade_banner,

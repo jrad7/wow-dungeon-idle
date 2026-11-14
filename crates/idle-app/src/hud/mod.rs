@@ -13,6 +13,7 @@ pub mod flash;
 pub mod floating;
 pub mod meter;
 pub mod model;
+pub mod nameplates;
 
 use std::collections::BTreeMap;
 

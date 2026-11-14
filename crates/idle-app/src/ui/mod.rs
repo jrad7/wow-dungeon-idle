@@ -29,6 +29,7 @@ pub mod gallery;
 mod hud_frame;
 mod item_slot;
 mod modal;
+mod nameplate;
 mod pieces;
 mod portrait;
 mod roll_button;
@@ -66,6 +67,7 @@ pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
+pub use nameplate::{NameplateGuild, NameplateName, NameplateText, nameplate_text};
 pub use pieces::{
     BigButton, BigGlow, BigHighlight, CancelBox, CancelHighlight, CancelLabel, CancelMark,
     CheckBox, CheckHighlight, CheckMark, CoinIcon, EditButton, EditGlyph, EditLabel, FlatGlow,

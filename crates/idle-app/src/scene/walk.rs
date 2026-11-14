@@ -159,6 +159,8 @@ pub struct WalkScene {
     path: WalkPath,
     spans: Vec<(f32, f32)>,
     models: Vec<ModelHandle>,
+    /// Each model's unit name, and whether it is a guild hero (`[PRES-127]`). As long as `models`.
+    names: Vec<(String, bool)>,
     /// Each model's facing, which turns towards its heading (`TURN_RATE`).
     yaws: Vec<f32>,
     /// Yards along the path: where the tween started, where it ends, and where it has got to.
@@ -211,6 +213,7 @@ impl WalkScene {
             path,
             spans,
             models: Vec::with_capacity(party.len()),
+            names: Vec::with_capacity(party.len()),
             yaws: Vec::with_capacity(party.len()),
             from: 0.0,
             to: 0.0,
@@ -238,6 +241,9 @@ impl WalkScene {
             let model = renderer.spawn(&character_visual(&member.look), &member.name, pose);
             renderer.play_animation(model, AnimationId::STAND, true);
             scene.models.push(model);
+            scene
+                .names
+                .push((member.name.clone(), member.hero.is_some()));
             scene.yaws.push(yaw);
         }
         scene.place_camera(renderer);
@@ -246,6 +252,13 @@ impl WalkScene {
 
     pub fn models(&self) -> &[ModelHandle] {
         &self.models
+    }
+
+    /// The name of the party member in `slot`, and whether they are a guild hero (`[PRES-127]`).
+    pub fn member(&self, slot: usize) -> Option<(&str, bool)> {
+        self.names
+            .get(slot)
+            .map(|(name, guild)| (name.as_str(), *guild))
     }
 
     pub const fn running(&self) -> bool {

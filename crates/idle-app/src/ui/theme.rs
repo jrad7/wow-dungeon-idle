@@ -87,6 +87,10 @@ pub const HUD_HOSTILE: Color = rgb8(0xC7, 0x26, 0x26);
 /// Text on the HUD: white, and dim for a level or a tab not chosen.
 pub const HUD_TEXT: Color = rgb8(0xFF, 0xFF, 0xFF);
 pub const HUD_TEXT_DIM: Color = rgb8(0xA0, 0xA0, 0xA0);
+/// A floating unit name (`[PRES-127]`): the 1.12 client's friendly-player blue for a hero, its hostile red for
+/// an enemy. First guesses, for the owner to judge on the real client.
+pub const NAME_HERO: Color = rgb8(0x40, 0x8C, 0xFF);
+pub const NAME_ENEMY: Color = rgb8(0xFF, 0x1F, 0x1F);
 /// A dead or fled unit's bar and text.
 pub const HUD_GONE: Color = rgb8(0x5A, 0x5A, 0x5A);
 /// How much of a colour's sRGB brightness a HUD bar's flat fill keeps (see [`hud_fill`]; issue #6
@@ -234,6 +238,9 @@ pub const FONT_TITLE: f32 = 20.0;
 /// Floating combat text (spec 10 §3.6): a crit is larger.
 pub const FONT_FLOAT: f32 = 18.0;
 pub const FONT_FLOAT_CRIT: f32 = 26.0;
+/// A floating unit name, at a fixed screen size, and a guild hero's `<Guild>` line under it (`[PRES-127]`).
+pub const FONT_NAMEPLATE: f32 = 13.0;
+pub const FONT_NAMEPLATE_GUILD: f32 = 11.0;
 
 // Fixed widget sizes.
 pub const ICON_SMALL: f32 = 24.0;
@@ -245,6 +252,9 @@ pub const FLOAT_WIDTH: f32 = 220.0;
 pub const FLOAT_RISE: f32 = 56.0;
 /// Successive texts on one unit start this far to either side, so they do not sit on each other.
 pub const FLOAT_STAGGER: f32 = 22.0;
+/// A floating name's box, which its lines are centred in, and how far above the head socket its bottom sits.
+pub const NAMEPLATE_WIDTH: f32 = 240.0;
+pub const NAMEPLATE_LIFT: f32 = 6.0;
 /// The ability flash's size over a party unit's body (`[PRES-046]`).
 pub const ICON_FLASH: f32 = 36.0;
 /// How far the ability flash slides down the screen while it fades, in UI px (two thirds of its size).
@@ -501,6 +511,9 @@ pub const SCROLL_LINE: f32 = 24.0;
 pub const Z_FLOAT: i32 = Z_OVERLAY - 3;
 /// The ability flash on a body: just under floating text, so a number over it stays readable.
 pub const Z_FLASH: i32 = Z_FLOAT - 1;
+/// Floating unit names: over the 3D scene and under every UI root, the HUD frames, floating text and every
+/// overlay included (`[PRES-127]`).
+pub const Z_NAMEPLATE: i32 = -1;
 pub const Z_OVERLAY: i32 = 90;
 /// Export and import's panel: over Settings' panel on the main menu, under a confirm.
 pub const Z_TRANSFER: i32 = Z_OVERLAY + 5;
