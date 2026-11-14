@@ -430,13 +430,9 @@ impl Plugin for GamePlugin {
                     loot_rolls::collect_results.run_if(in_state(AppState::Run)),
                     (
                         // Heads and chests are read before the frame's events move anyone; the swirl shows the fight
-                        // scene's state as of this frame.
+                        // scene's state as of this frame. Unit names are listed here and placed in `PostUpdate`.
                         (
-                            (
-                                hud::floating::anchor_floating,
-                                hud::flash::anchor_flash,
-                                hud::nameplates::anchor_nameplates,
-                            ),
+                            (hud::floating::anchor_floating, hud::flash::anchor_flash),
                             scene::play_scene,
                             (
                                 hud::floating::take_floating,
@@ -444,11 +440,7 @@ impl Plugin for GamePlugin {
                                 hud::nameplates::list_nameplates,
                             ),
                             scene::show_swirl,
-                            (
-                                hud::floating::draw_floating,
-                                hud::flash::draw_flash,
-                                hud::nameplates::draw_nameplates,
-                            ),
+                            (hud::floating::draw_floating, hud::flash::draw_flash),
                         )
                             .chain(),
                         scene::fade_banner,
@@ -471,6 +463,19 @@ impl Plugin for GamePlugin {
                     ),
                 )
                     .chain(),
+            )
+            // Unit names' heads are read after every `Update` system, a renderer's own included, so the head and
+            // the camera's transform are from the same frame on every executor; and placed before UI layout, so
+            // they are laid out this frame (issue #34 rev 2, `[PRES-127]`).
+            .add_systems(
+                PostUpdate,
+                (
+                    hud::nameplates::anchor_nameplates,
+                    hud::nameplates::draw_nameplates,
+                )
+                    .chain()
+                    .before(bevy::ui::UiSystems::Layout)
+                    .run_if(in_state(AppState::Run)),
             );
         if let Some(script) = &self.script {
             app.insert_resource(ScriptRunner::new(script.clone()))

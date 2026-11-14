@@ -517,6 +517,9 @@ mod tests {
             /// The newest serial and the log's length when the frame began.
             serial_at_start: u64,
             log_at_start: usize,
+            /// The log's length when `Update` was done, before unit names read their heads in `PostUpdate`
+            /// (issue #34 rev 2): those come after the frame's moves on purpose.
+            log_at_update_end: usize,
             texts: u64,
             /// Damage and Heal let out with no cut, and with one.
             shown_for: u64,
@@ -537,6 +540,10 @@ mod tests {
         fn frame_starts(floating: Res<Floating>, log: Res<Log>, mut watch: ResMut<Watch>) {
             watch.serial_at_start = watch.serial_at_start.max(newest(&floating));
             watch.log_at_start = log.0.len();
+        }
+
+        fn update_ends(log: Res<Log>, mut watch: ResMut<Watch>) {
+            watch.log_at_update_end = log.0.len();
         }
 
         /// Right after the frame's texts are made: each new one is one released event, in order, with its
@@ -611,7 +618,8 @@ mod tests {
             watch.serial_at_start = watch.serial_at_start.max(newest(&floating));
         }
 
-        /// At the frame's end: no head was read after anything moved in it, and the pool is its size.
+        /// At the frame's end: no head was read in `Update` after anything moved in it, and the pool is its
+        /// size.
         fn frame_ends(
             log: Res<Log>,
             state: Option<Res<State<AppState>>>,
@@ -619,8 +627,12 @@ mod tests {
             mut watch: ResMut<Watch>,
         ) {
             let frame = log.0.calls_since(watch.log_at_start);
+            let in_update = watch
+                .log_at_update_end
+                .saturating_sub(watch.log_at_start)
+                .min(frame.len());
             let mut moved = false;
-            for call in &frame {
+            for call in &frame[..in_update] {
                 match call {
                     RenderCall::SetPose { .. } => moved = true,
                     RenderCall::Anchor { .. } if moved => {
@@ -696,6 +708,10 @@ mod tests {
                 .add_systems(
                     Update,
                     texts_made.after(take_floating).before(draw_floating),
+                )
+                .add_systems(
+                    PostUpdate,
+                    update_ends.before(crate::hud::nameplates::anchor_nameplates),
                 )
                 .add_systems(Last, frame_ends);
             app.finish();

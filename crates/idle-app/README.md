@@ -394,7 +394,10 @@ in-crate test plays a whole RFC run at 2× and checks each frame.
 its name over its `Head`, hero blue (`theme::NAME_HERO`) or enemy red (`theme::NAME_ENEMY`), a guild hero with a
 `<Guild Name>` line under it. The list comes from the scenes (`FightScene::shown_units`, which takes the walk, so
 a party model is listed once), never the renderer: none over a downed, fled, held-back or stand-in unit, none
-while the swirl stages a fight. Heads are read every frame ahead of `play_scene`. A pool of 11 nodes
+while the swirl stages a fight. The list is taken in `Update` after `play_scene`; heads are read and names placed
+in `PostUpdate`, after every `Update` system (a renderer's socket copy included) and before UI layout, so a head
+and the camera it is projected through are always from the same frame (issue #34 rev 2: read in `Update`, names
+jittered over running units). A pool of 11 nodes
 (`NAMEPLATE_POOL`: five heroes and content's largest fight, a test checks it), made with the run; a node rewrites
 its words only for a new unit. Settings → Display → *Unit names* off draws none (`Prefs.unit_names`). No
 renderer draws `spawn`'s `nameplate` argument, the stub included.

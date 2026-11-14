@@ -5,11 +5,14 @@
 //! [`Nameplates`] is the model, with no drawing: one [`Plate`] per unit the scenes show now, listed from
 //! [`FightScene::shown_units`], the scenes' own record of what they made visible, never from the renderer.
 //!
-//! **When the head is read.** As floating text does (`hud::floating`), every frame before that frame's events
-//! reach the scene ([`anchor_nameplates`] runs ahead of `scene::play_scene`), so the stub and wenilla answer
-//! as of the same pose. The list itself is taken after the scene has played the frame ([`list_nameplates`]),
-//! so a unit hidden this frame has no name this frame; a unit that comes into view has its head read the
-//! frame after, and shows from then.
+//! **When the head is read.** The list is taken in `Update`, after the scene has played the frame's events
+//! ([`list_nameplates`] runs after `scene::play_scene`), so a unit hidden this frame has no name this frame.
+//! The heads are read and the nodes placed in `PostUpdate`, before UI layout ([`anchor_nameplates`], then
+//! [`draw_nameplates`]): after every `Update` system, a renderer's own included, so each head and the camera's
+//! transform it is projected through are from the same frame, every frame, on every executor. A name trails
+//! the drawn model by one frame, the same amount every frame, which a following camera hides. Read in
+//! `Update`, the head raced wenilla's socket copy and was a frame late on some frames only: running units'
+//! names jittered up and down (issue #34 rev 2). A unit that comes into view has its head read the same frame.
 //!
 //! The drawing is a pool of [`NameplateText`] nodes, made with the run and reused (`[PRES-100]`): node *i*
 //! draws plate *i*, and its words are rewritten only when that plate is a different unit or says something
@@ -138,8 +141,7 @@ impl Nameplates {
         }
     }
 
-    /// Reads each plate's head. Before the frame's events reach the scene, so every answer is as of the
-    /// last frame.
+    /// Reads each plate's head. In `PostUpdate`, after every `Update` system (see the module doc).
     pub fn anchor(&mut self, renderer: &dyn Renderer) {
         for plate in &mut self.plates {
             plate.point = Some(renderer.anchor(plate.model, Socket::Head));
@@ -176,7 +178,8 @@ pub(crate) fn spawn_nameplates(
     }
 }
 
-/// Heads for the plates of the frame before. Ahead of `scene::play_scene`.
+/// Heads for this frame's plates. In `PostUpdate`, after every `Update` system and before UI layout, then
+/// [`draw_nameplates`].
 pub(crate) fn anchor_nameplates(renderer: Res<ActiveRenderer>, mut plates: ResMut<Nameplates>) {
     plates.anchor(renderer.0.as_ref());
 }
@@ -197,7 +200,9 @@ pub(crate) fn list_nameplates(
     plates.guild = guild;
 }
 
-/// Each node over its plate's head, through the engine's camera. With no window there is no viewport, so
+/// Each node over its plate's head, through the engine's camera's `GlobalTransform` as of the last
+/// propagation, the same frame as the head (`PostUpdate`, after [`anchor_nameplates`], before UI layout;
+/// not `TransformHelper`, which would put the camera a frame ahead of the head). With no window there is no viewport, so
 /// every node stays hidden; with Settings' *Unit names* off (`Prefs::unit_names`) every node is hidden.
 #[allow(
     clippy::type_complexity,
@@ -409,7 +414,7 @@ mod tests {
         use std::time::Duration;
 
         use bevy::time::TimeUpdateStrategy;
-        use idle_render::{AnimationId, RecordingRenderer, RenderCall, RenderLog};
+        use idle_render::{AnimationId, Pose, RecordingRenderer, RenderCall, RenderLog};
         use idle_sim::Command;
         use idle_sim::state::Speed;
 
@@ -611,6 +616,63 @@ mod tests {
                 .map(|state| *state.get())
         }
 
+        /// From a fresh app to a Ragefire Chasm run at 2×, a guild member along; the guild's name.
+        fn start_a_run(app: &mut App) -> String {
+            app.finish();
+            app.cleanup();
+
+            until(app, "the main menu", |app| {
+                app_state(app) == AppState::MainMenu
+            });
+            app.world_mut().write_message(Intent::NewGame);
+            app.update();
+            app.update();
+            until(app, "hero creation", |app| {
+                app_state(app) == AppState::HeroCreation
+            });
+            issue(
+                app,
+                command(
+                    r#"{ "CreateHero": {
+                        "name": "Namer", "race": "race:undead", "class": "class:priest",
+                        "spec": "spec:priest.holy",
+                        "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+                    } }"#,
+                ),
+            );
+            issue(app, Command::SetAutoPick { enabled: true });
+            let starter = app
+                .world()
+                .resource::<Session>()
+                .pending_choice()
+                .expect("the starter trait")
+                .id;
+            issue(
+                app,
+                Command::ResolveChoice {
+                    choice: starter,
+                    option: 0,
+                    payload: None,
+                },
+            );
+            until(app, "the hub", |app| app_state(app) == AppState::Hub);
+            let guild = app
+                .world()
+                .resource::<Session>()
+                .snapshot()
+                .guild
+                .expect("a guild")
+                .name;
+            issue(app, Command::SetSpeed { speed: Speed::X2 });
+            issue(
+                app,
+                command(
+                    r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+                ),
+            );
+            guild
+        }
+
         // [PRES-127] A whole Ragefire Chasm run at 2×, checked each frame against the renderer's calls: every
         // plate's model is shown, standing, and named as its `spawn` named it; every unit model the run shows
         // and that stands has a plate, once; nothing is named under the staging swirl; the guild hero's plate
@@ -632,58 +694,7 @@ mod tests {
                     50,
                 )))
                 .add_systems(Last, frame_ends);
-            app.finish();
-            app.cleanup();
-
-            until(&mut app, "the main menu", |app| {
-                app_state(app) == AppState::MainMenu
-            });
-            app.world_mut().write_message(Intent::NewGame);
-            app.update();
-            app.update();
-            until(&mut app, "hero creation", |app| {
-                app_state(app) == AppState::HeroCreation
-            });
-            issue(
-                &mut app,
-                command(
-                    r#"{ "CreateHero": {
-                        "name": "Namer", "race": "race:undead", "class": "class:priest",
-                        "spec": "spec:priest.holy",
-                        "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
-                    } }"#,
-                ),
-            );
-            issue(&mut app, Command::SetAutoPick { enabled: true });
-            let starter = app
-                .world()
-                .resource::<Session>()
-                .pending_choice()
-                .expect("the starter trait")
-                .id;
-            issue(
-                &mut app,
-                Command::ResolveChoice {
-                    choice: starter,
-                    option: 0,
-                    payload: None,
-                },
-            );
-            until(&mut app, "the hub", |app| app_state(app) == AppState::Hub);
-            let guild = app
-                .world()
-                .resource::<Session>()
-                .snapshot()
-                .guild
-                .expect("a guild")
-                .name;
-            issue(&mut app, Command::SetSpeed { speed: Speed::X2 });
-            issue(
-                &mut app,
-                command(
-                    r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
-                ),
-            );
+            let guild = start_a_run(&mut app);
             until(&mut app, "the run's end", |app| {
                 run_state(app) == Some(RunState::Summary)
             });
@@ -718,6 +729,100 @@ mod tests {
             assert!(watch.guild_lines > 0, "the guild hero has a guild line");
             assert!(watch.hero_names.iter().any(|name| name == "Namer"));
             assert_eq!(watch.hero_names.len(), 5, "{:?}", watch.hero_names);
+        }
+        /// The frame counter the posing system last wrote, and the models it posed with it.
+        #[derive(Resource, Default)]
+        struct Frames {
+            count: f32,
+            posed: Vec<ModelHandle>,
+            checked: u64,
+            problems: Vec<String>,
+        }
+
+        /// An `Update` system that moves every plate's model to `x` = the frame's counter. Ordered after the
+        /// list only so that `play_scene`'s own `set_pose`s cannot land after it and so that it sees this
+        /// frame's plates; nothing orders it against the head read, which must still see its pose.
+        fn pose_every_plate(
+            mut renderer: ResMut<ActiveRenderer>,
+            plates: Res<Nameplates>,
+            mut frames: ResMut<Frames>,
+        ) {
+            frames.count += 1.0;
+            let x = frames.count;
+            frames.posed.clear();
+            for plate in plates.plates() {
+                renderer.0.set_pose(
+                    plate.model,
+                    Pose {
+                        pos: [x, 0.0, 0.0],
+                        yaw: 0.0,
+                    },
+                    0.0,
+                );
+                frames.posed.push(plate.model);
+            }
+        }
+
+        fn heads_seen(plates: Res<Nameplates>, mut frames: ResMut<Frames>) {
+            let mut problems = Vec::new();
+            let mut checked = false;
+            for plate in plates.plates() {
+                if !frames.posed.contains(&plate.model) {
+                    continue;
+                }
+                checked = true;
+                match plate.point {
+                    Some(point) if point[0] == frames.count => {}
+                    other => problems.push(format!(
+                        "frame {}: {:?} read at {other:?}",
+                        frames.count, plate.name
+                    )),
+                }
+            }
+            frames.checked += u64::from(checked);
+            frames.problems.extend(problems);
+        }
+
+        // [PRES-127] [PRES-100] Issue #34 rev 2: a head is read after every `Update` system, so a pose set in
+        // `Update` is the one each name is placed at that same frame. Read in `Update`, the head raced
+        // wenilla's socket copy, and names over running units jittered.
+        #[test]
+        fn heads_are_read_after_every_update_system() {
+            let mut app = build(AppConfig {
+                headless: true,
+                content: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")),
+                seed: Some(1),
+                ..AppConfig::default()
+            });
+            app.insert_resource(ActiveRenderer(Box::new(RecordingRenderer::new())))
+                .init_resource::<Frames>()
+                .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                    50,
+                )))
+                .add_systems(
+                    Update,
+                    pose_every_plate
+                        .after(list_nameplates)
+                        .run_if(in_state(AppState::Run)),
+                )
+                .add_systems(Last, heads_seen.run_if(in_state(AppState::Run)));
+            start_a_run(&mut app);
+            until(&mut app, "200 frames with names", |app| {
+                app.world().resource::<Frames>().checked >= 200
+                    || run_state(app) == Some(RunState::Summary)
+            });
+            let frames = app.world().resource::<Frames>();
+            assert!(
+                frames.problems.is_empty(),
+                "{} problems, first {:?}",
+                frames.problems.len(),
+                frames.problems.first()
+            );
+            assert!(
+                frames.checked >= 100,
+                "{} frames with names",
+                frames.checked
+            );
         }
     }
 }
