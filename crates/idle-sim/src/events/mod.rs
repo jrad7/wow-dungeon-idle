@@ -348,8 +348,10 @@ pub enum EventKind {
     /// A held boss item was rolled for (spec 08 §3.7 "Boss loot rolls",
     /// `[PROG-054]`, `[PROG-055]`, `[PROG-057]`): every Need or Greed in slot
     /// order (a Greed beaten by a Need has no roll), the guild's answer, the
-    /// winning party slot, and whether the item went into the bag (a guild
-    /// win, or no roller). A random's win leaves the run.
+    /// winning party slot, and whether the item stays with the guild (a
+    /// guild win, bound to its winner, or no roller). A random's win leaves
+    /// the run. With no roller the item is assigned at once by the quiet
+    /// roll (`[PROG-059]`) and `assigned` names the hero it is bound to.
     LootRolled {
         item_instance: ItemInstanceId,
         item: String,
@@ -357,6 +359,18 @@ pub enum EventKind {
         guild: LootRollChoice,
         winner: Option<u8>,
         to_bag: bool,
+        #[serde(default)]
+        assigned: Option<HeroId>,
+    },
+    /// At run end, a bag item no one won by a roll was given to a guild hero
+    /// by the quiet roll (spec 08 §3.7, `[PROG-059]`): every Need or Greed
+    /// in slot order (a Greed beaten by a Need has no roll). The item is
+    /// bound to `hero` and goes into its inventory (`[PROG-058]`).
+    LootAssigned {
+        item_instance: ItemInstanceId,
+        item: String,
+        hero: HeroId,
+        rolls: Vec<LootRollEntry>,
     },
     /// Coin added to the run's tally: once per won fight with any coin,
     /// once per chest (spec 08 §3.7); in the hub, a `SellItem`'s coin

@@ -43,7 +43,7 @@ XpGained { slot: u8, hero: Option<HeroId>, amount: u64, level_up: Option<u8> }
 TalentTierUnlocked { slot: u8, hero: Option<HeroId>, tier: u8 }
 TalentPicked { hero: HeroId, talent: String, tier: u8 }
 LootDropped { item_instance: ItemInstanceId, item: String, count: u16, from: LootSource }
-LootRolled { item_instance: ItemInstanceId, item: String, rolls: Vec<LootRollEntry>, guild: LootRollChoice, winner: Option<u8>, to_bag: bool }
+LootRolled { item_instance: ItemInstanceId, item: String, rolls: Vec<LootRollEntry>, guild: LootRollChoice, winner: Option<u8>, to_bag: bool, assigned: Option<HeroId> }
 GoldGained { amount: u64 }
 GoldSpent { amount: u64 }
 ItemEquipped { hero: HeroId, slot: Slot, item: ItemInstanceId, def: String }
@@ -60,3 +60,4 @@ ConsumableUsed { item: String, count: u16, from: LootSource }
 ItemBought { item: String, price: u64 }
 SettingChanged { setting: SettingChange }
 LootRollsHeld { items: Vec<ItemInstanceId> }
+LootAssigned { item_instance: ItemInstanceId, item: String, hero: HeroId, rolls: Vec<LootRollEntry> }

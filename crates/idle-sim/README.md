@@ -91,7 +91,7 @@ run, guild, progression, loot, policy, offline, save).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into its own inventory), unknown
   talents dropped with their tier pending again, an unfinished run naming
-  missing content abandoned and banked (`[SAVE-050]`, `[SAVE-051]`), a
+  missing content abandoned and its loot handed to the heroes (`[SAVE-050]`, `[SAVE-051]`), a
   settled run's invite unable to take a random whose race/class/spec is
   gone (`RecruitUnavailable`), a pending `EventDecision` whose option labels
   content changed asked again (`EventOptionsRenewed`, task 1.8.5), a saved vendor stock
@@ -443,9 +443,14 @@ run, guild, progression, loot, policy, offline, save).
   rollers if nobody Needs (`LootRollEntry.roll` is `None` for a beaten Greed),
   `winner` takes the highest (a tie the earlier slot), emits `LootRolled`
   (with the guild's `LootRollChoice`), bags
-  a guild win or an unrolled item (a random's win leaves the run), then the
+  a guild win bound to its winner, or an unrolled item bound by `assign`
+  (`LootRolled.assigned`; a random's win leaves the run), then the
   next roll or the boss's offer step; `release` bags what is still held at
-  run end. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
+  run end. `assign` (issue #33, `[PROG-059]`) is the quiet roll for a drop
+  no one won: the run's guild heroes Need an upgrade they can wear, else
+  Greed what they can wear, else all Greed; the Need group (else the Greed
+  group) draws `1..=100` on `loot_roll` (label `loot_assign`); randoms never
+  take part, and a party with no guild hero draws nothing. Task 1.5.4, `finish` (spec 06 §3.4, §3.9, ADR-0004,
   ADR-0021): `clear_index` (`clear_at_node`, else the last boss node);
   `clear` once (`Run.cleared`, `DungeonCleared`, `record_clear` into
   `GameState.progress` (`ClearRecord { count, best_ticks` to the clear
@@ -456,8 +461,10 @@ run, guild, progression, loot, policy, offline, save).
   `progression::clear_xp`, the clear chest and coin); `tally` adds each
   fight's party totals to `PartyMember.totals`; `settle(outcome)` drops
   what is in flight (offer, queued outcome, bonus loot, sequence, pending
-  run choice), moves the bag to `Guild.bank` and coin to the guild
-  (`[PROG-051]`), guild XP (`clear_guild_xp` if `Run.cleared` else
+  run choice), assigns every unbound bag item (`LootAssigned` each, bag
+  order) and moves each into its bound hero's `Hero.inventory` (the legacy
+  `Guild.bank` only when no roster hero holds the binding, a harness), coin
+  to the guild (`[PROG-051]`, `[PROG-058]`), guild XP (`clear_guild_xp` if `Run.cleared` else
   `wipe_guild_xp`, × the modifier's `reward_mult_bp`, `GuildXpGained`,
   `GuildLevelUp` along `guild_xp_curve`, each followed by `DungeonUnlocked`
   for the dungeons its level opened), the streak (+1 / 0), a

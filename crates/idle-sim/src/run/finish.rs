@@ -220,8 +220,10 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
 /// (`[RUN-020]`, `[GUILD-030]`), each guild member's level, XP and
 /// talents written back to its roster hero with the run added to its
-/// lifetime stats, auto-equip from the bank when `Settings.auto_equip` is
-/// on (spec 08 §3.6, `[PROG-041]`), and `RunFinished`; then [`summary_next`] asks the
+/// lifetime stats, the loot bag assigned (`[PROG-059]`) and handed to each
+/// item's bound hero (`[PROG-058]`), auto-equip from each hero's inventory
+/// when `Settings.auto_equip` is on (spec 08 §3.6, `[PROG-041]`), and
+/// `RunFinished`; then [`summary_next`] asks the
 /// run-end `TalentPick`s and, on a `Cleared` run, the `Invite` (spec 07
 /// §3.6, `[GUILD-021]`). No guild (a test harness)
 /// skips the guild's part.
@@ -251,7 +253,24 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
 
     // Held boss items not yet rolled for are kept (`[PROG-056]`).
     super::rolls::release(run);
-    let items = std::mem::take(&mut run.loot_bag);
+    let mut items = std::mem::take(&mut run.loot_bag);
+    // Every item no one won by a roll goes to a guild hero by the quiet
+    // roll, in bag order (`[PROG-059]`); a guild win is already bound.
+    for item in items.iter_mut().filter(|i| i.bound_to.is_none()) {
+        if let Some((hero, rolls)) =
+            super::rolls::assign(content, &run.party, &mut ctx.state.rng, item)
+        {
+            ctx.events.emit(
+                now,
+                EventKind::LootAssigned {
+                    item_instance: item.id,
+                    item: item.def.as_str().to_owned(),
+                    hero,
+                    rolls,
+                },
+            );
+        }
+    }
     let coin = std::mem::take(&mut run.gold_copper);
     let def = content.by_id(&run.dungeon);
     let base_xp = def.map_or(0, |d| {
@@ -313,7 +332,19 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
                 add_lifetime(&mut h.lifetime, m, &outcome, run.kills);
             }
         }
-        guild.bank.items.extend(items);
+        // Bind on Pickup: each item lands in its bound hero's inventory
+        // (`[PROG-058]`). Only an item bound to no roster hero (a harness
+        // with no guild member) falls back to the legacy bank.
+        for item in items {
+            let holder = item
+                .bound_to
+                .filter(|h| guild.roster.contains(h))
+                .and_then(|h| guild.heroes.get_mut(&h));
+            match holder {
+                Some(h) => h.inventory.push(item),
+                None => guild.bank.items.push(item),
+            }
+        }
         guild.gold_copper = guild.gold_copper.saturating_add(coin);
         award_guild_xp(
             content,

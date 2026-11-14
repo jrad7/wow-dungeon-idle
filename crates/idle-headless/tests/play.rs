@@ -103,7 +103,7 @@ fn the_screens_numbers_are_reachable() {
 // [ARCH-050] [SIM-040] a whole RFC run played by hand: the guild is
 // founded, every choice (starter trait, boons, events, the invite) is
 // answered by the player with auto-pick off, the summary is closed, the
-// loot is in the bank, the game saves, time away is simulated offline, and
+// loot is in the heroes' bags ([PROG-058]), the game saves, time away is simulated offline, and
 // gear moved off a hero into its own bags in one session is equipped again
 // after a load ([PROG-058]).
 #[test]
@@ -167,7 +167,11 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
     );
     has(&text, &format!("loaded {save}"));
     assert!(!text.contains("while you were away"), "{text}");
-    has(&text, &format!("  inventory:\n    [{id}] "));
+    // The first `hero 1`, before the equip: the item is in its inventory,
+    // among the run's loot.
+    let before = &text[..text.find(&format!("equip {id} 1")).unwrap_or(text.len())];
+    let bags = &before[before.find("  inventory:\n").expect("an inventory section")..];
+    has(bags, &format!("    [{id}] "));
     // The equip line names the item it put on, as the unequip line did.
     let name = taken
         .strip_prefix("[1] takes off ")

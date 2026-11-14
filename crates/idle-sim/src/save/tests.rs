@@ -8,7 +8,7 @@ use super::*;
 use crate::combat::unit::{GambitSource, Team};
 use crate::commands::Command;
 use crate::events::{Event, EventKind};
-use crate::state::{Appearance, HeroId, Phase, RunOutcome, RunPhase, Tick};
+use crate::state::{Appearance, HeroId, ItemInstanceId, Phase, RunOutcome, RunPhase, Tick};
 use crate::tests::content;
 
 const RFC: &str = "dungeon:ragefire_chasm";
@@ -515,6 +515,10 @@ fn v12_save_migrates_with_auto_equip_off() {
 
     let mut game = populated(6, 1);
     game.state.settings.auto_equip = true;
+    // A format-12 game has no inventories: its loot was in the bank.
+    for h in game.state.guild.as_mut().unwrap().heroes.values_mut() {
+        h.inventory.clear();
+    }
     let mut v = value(&game);
     v["format_version"] = json!(12);
     let out = load(&v).expect("a format-12 save loads");
@@ -1047,14 +1051,14 @@ fn missing_core_content_fails_the_load() {
 // longer has is abandoned at load: `RunFinished { Abandoned }`, its loot
 // bag and gold banked, the fight gone.
 #[test]
-fn a_run_on_a_missing_dungeon_is_abandoned_and_banked() {
+fn a_run_on_a_missing_dungeon_is_abandoned_and_handed_out() {
     let game = populated(18, 3);
     let run = game.state.run.as_ref().unwrap();
     let bag: Vec<_> = run.loot_bag.iter().map(|i| i.id).collect();
     let gold = game.state.guild.as_ref().unwrap().gold_copper + run.gold_copper;
     let mut v = value(&game);
     v["game"]["run"]["dungeon"] = json!("dungeon:gone");
-    // And a loot bag item to bank.
+    // And a loot bag item content no longer has.
     v["game"]["run"]["loot_bag"].as_array_mut().unwrap().push(
         json!({ "id": 7777, "def": "item:gone", "count": 1, "obtained": [2, 9], "bound_to": null }),
     );
@@ -1070,11 +1074,21 @@ fn a_run_on_a_missing_dungeon_is_abandoned_and_banked() {
     assert_eq!(r.phase, RunPhase::Finished(RunOutcome::Abandoned));
     assert!(r.combat.is_none());
     let guild = state.guild.as_ref().unwrap();
+    // The bag goes to the guild heroes' inventories, bound (`[PROG-058]`,
+    // `[PROG-059]`); nothing enters the bank.
+    let held = |id: ItemInstanceId| {
+        guild
+            .heroes
+            .iter()
+            .find_map(|(h, hero)| hero.inventory.iter().find(|i| i.id == id).map(|i| (*h, i)))
+    };
     for id in &bag {
-        assert!(guild.bank.items.iter().any(|i| i.id == *id));
+        let (h, item) = held(*id).expect("handed to a hero");
+        assert_eq!(item.bound_to, Some(h));
     }
-    let banked = guild.bank.items.iter().find(|i| i.id.0 == 7777).unwrap();
-    assert!(banked.quarantined);
+    let (_, gone) = held(ItemInstanceId(7777)).expect("a quarantined item is handed out too");
+    assert!(gone.quarantined);
+    assert!(guild.bank.items.iter().all(|i| i.id.0 != 7777));
     assert_eq!(guild.gold_copper, gold + 50);
     let events = out.game.drain_events();
     assert!(events.iter().any(|e| matches!(

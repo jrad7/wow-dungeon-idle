@@ -587,6 +587,12 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                 format!("Loot roll for {item}: {}; {end}", said.join(", "))
             }
         }
+        // `[PROG-059]` the quiet roll at run end (issue #33); I33.5 words it fully.
+        EventKind::LootAssigned {
+            item: id, hero: h, ..
+        } => {
+            format!("{} goes to {}", names.of(id), hero(snapshot, *h))
+        }
         EventKind::GoldGained { amount } => format!("+{}", money(*amount)),
         EventKind::GoldSpent { amount } => format!("Spent {}", money(*amount)),
         EventKind::ItemEquipped {
@@ -734,6 +740,7 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::LootDropped { .. } => "LootDropped",
         EventKind::LootRollsHeld { .. } => "LootRollsHeld",
         EventKind::LootRolled { .. } => "LootRolled",
+        EventKind::LootAssigned { .. } => "LootAssigned",
         EventKind::GoldGained { .. } => "GoldGained",
         EventKind::GoldSpent { .. } => "GoldSpent",
         EventKind::ItemEquipped { .. } => "ItemEquipped",

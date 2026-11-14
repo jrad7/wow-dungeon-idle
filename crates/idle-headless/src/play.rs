@@ -1266,6 +1266,16 @@ impl<W: Write> Session<W> {
             .unwrap_or_else(|| format!("slot {slot}"))
     }
 
+    /// A roster hero's name, else `[id]`.
+    fn hero_label(&self, hero: HeroId) -> String {
+        self.game
+            .snapshot()
+            .roster
+            .iter()
+            .find(|h| h.id == hero)
+            .map_or_else(|| format!("[{}]", hero.0), |h| h.name.clone())
+    }
+
     /// An item's text, from a hero's bags, the bank or a roster hero's
     /// equipment.
     fn item_name(&self, id: ItemInstanceId) -> String {
@@ -1517,6 +1527,7 @@ impl<W: Write> Session<W> {
                 item,
                 rolls,
                 winner,
+                assigned,
                 ..
             } => {
                 let won = rolls
@@ -1527,8 +1538,22 @@ impl<W: Write> Session<W> {
                     .iter()
                     .map(|r| (self.slot_name(r.slot, r.hero), r.choice, r.roll))
                     .collect();
-                let winner = won;
-                Some(rolled_line(&self.name(item), &rolls, winner))
+                let to = assigned.map(|h| self.hero_label(h));
+                Some(rolled_line(&self.name(item), &rolls, won, to.as_deref()))
+            }
+            // [PROG-059] the quiet roll at run end: "ITEM goes to NAME (rolls ...)".
+            EventKind::LootAssigned {
+                item, hero, rolls, ..
+            } => {
+                let rolls: Vec<(String, LootRollChoice, Option<u8>)> = rolls
+                    .iter()
+                    .map(|r| (self.slot_name(r.slot, r.hero), r.choice, r.roll))
+                    .collect();
+                Some(assigned_line(
+                    &self.name(item),
+                    &self.hero_label(*hero),
+                    &rolls,
+                ))
             }
             EventKind::LootDropped {
                 item, count, from, ..
@@ -1714,29 +1739,57 @@ impl<W: Write> Session<W> {
             );
         }
         if !r.loot.is_empty() {
-            // Items still in the bank, grouped by name; the rest were sold
-            // or equipped on the way.
-            let mut counts: std::collections::BTreeMap<String, usize> = Default::default();
+            // Items still held, per hero in roster order ([PROG-058]), then
+            // any left in the legacy bank, grouped by name; the rest were
+            // sold or equipped on the way.
+            let mut held: Vec<(String, std::collections::BTreeMap<String, usize>)> = Vec::new();
             for id in &r.loot {
-                if let Some(item) = snap.inventory.items.iter().find(|i| i.id == *id) {
-                    let name = item.name.clone().unwrap_or_else(|| item.item.clone());
-                    *counts.entry(name).or_default() += 1;
-                }
-            }
-            let kept: Vec<String> = counts
-                .iter()
-                .map(|(name, n)| {
-                    if *n > 1 {
-                        format!("{name} x{n}")
-                    } else {
-                        name.clone()
+                let Some(item) = snap.inventory.items.iter().find(|i| i.id == *id) else {
+                    continue;
+                };
+                let who = item.holder.map_or_else(
+                    || "bank".to_owned(),
+                    |h| {
+                        snap.roster
+                            .iter()
+                            .find(|x| x.id == h)
+                            .map_or_else(|| format!("[{}]", h.0), |x| x.name.clone())
+                    },
+                );
+                let name = item.name.clone().unwrap_or_else(|| item.item.clone());
+                let at = match held.iter().position(|(w, _)| *w == who) {
+                    Some(at) => at,
+                    None => {
+                        held.push((who, Default::default()));
+                        held.len() - 1
                     }
+                };
+                *held[at].1.entry(name).or_default() += 1;
+            }
+            let kept: Vec<String> = held
+                .iter()
+                .map(|(who, counts)| {
+                    let items: Vec<String> = counts
+                        .iter()
+                        .map(|(name, n)| {
+                            if *n > 1 {
+                                format!("{name} x{n}")
+                            } else {
+                                name.clone()
+                            }
+                        })
+                        .collect();
+                    format!("{who}: {}", items.join(", "))
                 })
                 .collect();
             text += &format!(
-                "\n   loot: {} item(s); in the bank now: {}",
+                "\n   loot: {} item(s); held now: {}",
                 r.loot.len(),
-                list_or_none(&kept)
+                if kept.is_empty() {
+                    "none".to_owned()
+                } else {
+                    kept.join("; ")
+                }
             );
         }
         // The report lists every candidate queued; overflow may have dropped
@@ -1930,14 +1983,9 @@ fn loot_roll_lines(held: &[LootRollView]) -> Vec<String> {
     lines
 }
 
-/// A `LootRolled`: each Need or Greed and its roll ("-" for a Greed beaten by a Need), then who
-/// wins (a guild hero, or a random who takes it away) or that it goes to the guild bank.
-fn rolled_line(
-    item: &str,
-    rolls: &[(String, LootRollChoice, Option<u8>)],
-    winner: Option<(String, bool)>,
-) -> String {
-    let mut parts: Vec<String> = rolls
+/// Each Need or Greed and its roll ("-" for a Greed beaten by a Need).
+fn roll_parts(rolls: &[(String, LootRollChoice, Option<u8>)]) -> Vec<String> {
+    rolls
         .iter()
         .map(|(n, c, r)| {
             let verb = match c {
@@ -1948,13 +1996,34 @@ fn rolled_line(
             let roll = r.map_or_else(|| "-".to_owned(), |r| r.to_string());
             format!("{n} {verb} {roll}")
         })
-        .collect();
-    parts.push(match winner {
-        Some((name, true)) => format!("{name} wins {item}"),
-        Some((name, false)) => format!("{name} wins {item} and takes it away"),
-        None => format!("{item} goes to the guild bank"),
+        .collect()
+}
+
+/// A `LootRolled`: each Need or Greed and its roll, then who wins (a guild hero, or a random
+/// who takes it away), or, when no one rolled, the hero the quiet roll gave it to
+/// ([PROG-059]); with no guild hero (a harness) it goes to the guild bank.
+fn rolled_line(
+    item: &str,
+    rolls: &[(String, LootRollChoice, Option<u8>)],
+    winner: Option<(String, bool)>,
+    assigned: Option<&str>,
+) -> String {
+    let mut parts = roll_parts(rolls);
+    parts.push(match (winner, assigned) {
+        (Some((name, true)), _) => format!("{name} wins {item}"),
+        (Some((name, false)), _) => format!("{name} wins {item} and takes it away"),
+        (None, Some(name)) => format!("{item} goes to {name}"),
+        (None, None) => format!("{item} goes to the guild bank"),
     });
     format!("loot roll: {}", parts.join(", "))
+}
+
+/// A `LootAssigned` ([PROG-059]): "ITEM goes to NAME (rolls: ...)".
+fn assigned_line(item: &str, hero: &str, rolls: &[(String, LootRollChoice, Option<u8>)]) -> String {
+    format!(
+        "loot: {item} goes to {hero} (rolls: {})",
+        roll_parts(rolls).join(", ")
+    )
 }
 
 /// Copper as `1g 2s 3c`.
@@ -2067,17 +2136,36 @@ mod tests {
             ("Edric".to_owned(), LootRollChoice::Need, Some(88)),
         ];
         assert_eq!(
-            rolled_line("Chanting Blade", &rolls, Some(("Edric".into(), false))),
+            rolled_line(
+                "Chanting Blade",
+                &rolls,
+                Some(("Edric".into(), false)),
+                None
+            ),
             "loot roll: Grom needs 74, Gar greeds -, Edric needs 88, Edric wins Chanting Blade and \
              takes it away"
         );
         assert_eq!(
-            rolled_line("Chanting Blade", &rolls[..1], Some(("Grom".into(), true))),
+            rolled_line(
+                "Chanting Blade",
+                &rolls[..1],
+                Some(("Grom".into(), true)),
+                None
+            ),
             "loot roll: Grom needs 74, Grom wins Chanting Blade"
         );
         assert_eq!(
-            rolled_line("Chanting Blade", &[], None),
+            rolled_line("Chanting Blade", &[], None, None),
             "loot roll: Chanting Blade goes to the guild bank"
+        );
+        // [PROG-059] everyone passed: the quiet roll names who gets it.
+        assert_eq!(
+            rolled_line("Chanting Blade", &[], None, Some("Grom")),
+            "loot roll: Chanting Blade goes to Grom"
+        );
+        assert_eq!(
+            assigned_line("Chanting Blade", "Grom", &rolls[..2]),
+            "loot: Chanting Blade goes to Grom (rolls: Grom needs 74, Gar greeds -)"
         );
     }
 

@@ -742,6 +742,7 @@ fn roll_rows() {
                 guild: C::Need,
                 winner,
                 to_bag: false,
+                assigned: None,
             },
         };
         loot_rolls(&[ev], &mut out);

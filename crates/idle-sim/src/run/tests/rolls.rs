@@ -603,3 +603,146 @@ fn nothing_held_announces_nothing() {
     assert_ne!(pending_kind(&game), Some(ChoiceKind::LootRoll));
     assert!(announced(&events).is_empty());
 }
+
+/// A Chanting Blade instance no one has won, for [`crate::run::rolls::assign`].
+fn loose_blade(game: &Game) -> ItemInstance {
+    let run = game.state.run.as_ref().unwrap();
+    ItemInstance {
+        id: ItemInstanceId(8_888),
+        def: blade_id(),
+        count: 1,
+        obtained: (run.id, run.started_tick),
+        bound_to: None,
+        quarantined: false,
+    }
+}
+
+/// Runs the quiet roll on `item` with the game's party and RNG.
+fn assign(game: &mut Game, item: &mut ItemInstance) -> Option<(HeroId, Vec<LootRollEntry>)> {
+    let state = &mut game.state;
+    let run = state.run.as_ref().unwrap();
+    crate::run::rolls::assign(&game.content, &run.party, &mut state.rng, item)
+}
+
+// [PROG-055] [PROG-058] A guild hero's roll win is bound to it (Bind on
+// Pickup) and goes into the bag.
+#[test]
+fn a_guild_roll_winner_gets_the_item_bound() {
+    let (mut game, _) = boss_killed(3, 15, &[0, 1, 2, 3, 4]);
+    let blade = held_blade(&game);
+    let rolled = roll_all(&mut game, NEED);
+    let (_, rolls, _, winner, to_bag) = rolled.iter().find(|r| r.0 == blade).unwrap().clone();
+    assert!(to_bag);
+    let hero = rolls
+        .iter()
+        .find(|r| Some(r.slot) == winner)
+        .and_then(|r| r.hero)
+        .expect("a guild winner");
+    let run = game.state.run.as_ref().unwrap();
+    let item = run.loot_bag.iter().find(|i| i.id == blade).unwrap();
+    assert_eq!(item.bound_to, Some(hero));
+}
+
+// [PROG-059] The quiet roll: a guild hero the item upgrades Needs, one it
+// does not Greeds; only the Need group draws, and the Need roller wins.
+#[test]
+fn unrolled_drops_are_assigned_need_before_greed() {
+    let (mut game, _) = boss_killed(3, 15, &[0, 1]);
+    wield_blades(&mut game, 0);
+    bare_hands(&mut game, 1);
+    let mut item = loose_blade(&game);
+    let (hero, rolls) = assign(&mut game, &mut item).expect("assigned");
+    assert_eq!(
+        rolls
+            .iter()
+            .map(|r| (r.slot, r.hero, r.choice, r.roll.is_some()))
+            .collect::<Vec<_>>(),
+        [
+            (0, Some(HeroId(100)), LootRollChoice::Greed, false),
+            (1, Some(HeroId(101)), LootRollChoice::Need, true),
+        ]
+    );
+    assert!((1..=100).contains(&rolls[1].roll.unwrap()));
+    assert_eq!(hero, HeroId(101));
+    assert_eq!(item.bound_to, Some(HeroId(101)));
+}
+
+// [PROG-059] If no guild hero can wear the item, every guild hero in the
+// run Greeds and rolls; randoms stay out.
+#[test]
+fn no_one_can_wear_it_every_guild_hero_greeds() {
+    let (mut game, _) = boss_killed(3, 15, &[1, 3]);
+    for m in &mut game.state.run.as_mut().unwrap().party {
+        m.hero.level = 1; // below the blade's level 13
+    }
+    let mut item = loose_blade(&game);
+    let (hero, rolls) = assign(&mut game, &mut item).expect("assigned");
+    assert_eq!(
+        rolls
+            .iter()
+            .map(|r| (r.slot, r.choice, r.roll.is_some()))
+            .collect::<Vec<_>>(),
+        [
+            (1, LootRollChoice::Greed, true),
+            (3, LootRollChoice::Greed, true),
+        ]
+    );
+    let top = crate::run::rolls::winner(&rolls).unwrap();
+    assert_eq!(top.hero, Some(hero));
+    assert_eq!(item.bound_to, Some(hero));
+}
+
+// [PROG-059] Randoms never take an assigned drop, even one that upgrades
+// them; a party with no guild hero assigns nothing and draws nothing.
+#[test]
+fn randoms_never_take_an_assigned_drop() {
+    let (mut game, _) = boss_killed(3, 15, &[2]);
+    for slot in [0, 1, 3, 4] {
+        bare_hands(&mut game, slot);
+    }
+    wield_blades(&mut game, 2);
+    let mut item = loose_blade(&game);
+    let (hero, rolls) = assign(&mut game, &mut item).expect("assigned");
+    assert_eq!(hero, HeroId(102));
+    assert!(rolls.iter().all(|r| r.hero == Some(HeroId(102))));
+    assert_eq!(rolls.len(), 1);
+
+    let (mut game, _) = boss_killed(3, 15, &[]);
+    let rng = game.state.rng.clone();
+    let mut item = loose_blade(&game);
+    assert_eq!(assign(&mut game, &mut item), None);
+    assert_eq!(item.bound_to, None);
+    assert_eq!(game.state.rng, rng, "no draw");
+}
+
+// [PROG-059] [PROG-055] A boss item every eligible member passed on (all
+// guild, Pass) is assigned at once: `LootRolled.assigned` names the hero
+// it is bound to, and it goes into the bag.
+#[test]
+fn a_boss_item_everyone_passed_is_assigned_at_once() {
+    let (mut game, _) = boss_killed(3, 15, &[0, 1, 2, 3, 4]);
+    let blade = held_blade(&game);
+    let mut assigned = None;
+    while pending_kind(&game) == Some(ChoiceKind::LootRoll) {
+        answer(&mut game, PASS);
+        for e in game.drain_events() {
+            if let EventKind::LootRolled {
+                item_instance,
+                rolls,
+                winner,
+                assigned: to,
+                ..
+            } = e.kind
+                && item_instance == blade
+            {
+                assert!(rolls.is_empty() && winner.is_none());
+                assigned = to;
+            }
+        }
+    }
+    let hero = assigned.expect("assigned at once");
+    assert!((100..105).contains(&hero.0));
+    let run = game.state.run.as_ref().unwrap();
+    let item = run.loot_bag.iter().find(|i| i.id == blade).unwrap();
+    assert_eq!(item.bound_to, Some(hero));
+}

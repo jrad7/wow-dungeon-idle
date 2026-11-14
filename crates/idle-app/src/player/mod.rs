@@ -155,6 +155,7 @@ impl Router {
             | EventKind::LootDropped { .. }
             | EventKind::LootRollsHeld { .. }
             | EventKind::LootRolled { .. }
+            | EventKind::LootAssigned { .. }
             | EventKind::GoldGained { .. }
             | EventKind::GoldSpent { .. }
             | EventKind::BoonOffered { .. }
@@ -600,6 +601,7 @@ mod tests {
             guild: idle_sim::events::LootRollChoice::Pass,
             winner: None,
             to_bag: false,
+            assigned: None,
         };
         let asked = EventKind::ChoiceRequested {
             choice: boon_pick(),

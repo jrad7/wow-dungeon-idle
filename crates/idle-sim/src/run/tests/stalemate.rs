@@ -366,7 +366,14 @@ fn a_capped_boss_fight_is_a_wipe_at_the_boss() {
         }
     );
     let guild = game.state.guild.as_ref().unwrap();
-    assert!(guild.bank.items.iter().any(|i| i.id == id));
+    // The wipe keeps the bag, handed to the guild heroes (`[PROG-058]`).
+    assert!(
+        guild
+            .heroes
+            .values()
+            .any(|h| h.inventory.iter().any(|i| i.id == id))
+    );
+    assert!(guild.bank.items.iter().all(|i| i.id != id));
     assert_eq!(guild.gold_copper, gold + coin);
     assert!(!guild.history.last().unwrap().cleared);
     assert!(!asks_invite(&events), "no invite");

@@ -89,6 +89,21 @@ fn party(level: u8) -> Vec<PartyMember> {
     ]
 }
 
+/// Makes party slots `slots` guild heroes (`HeroId(100 + slot)`) and puts
+/// copies of them in the guild's roster, so run end can hand them loot
+/// (`[PROG-058]`).
+fn enroll(game: &mut Game, slots: &[usize]) {
+    let run = game.state.run.as_mut().unwrap();
+    let guild = game.state.guild.as_mut().unwrap();
+    for &slot in slots {
+        let m = &mut run.party[slot];
+        m.is_guild = true;
+        m.hero.id = crate::state::HeroId(100 + u64::try_from(slot).unwrap());
+        guild.heroes.insert(m.hero.id, m.hero.clone());
+        guild.roster.push(m.hero.id);
+    }
+}
+
 /// A game with an RFC run just started.
 fn started(seed: u64, level: u8) -> Game {
     let mut game = Game::new(db(), seed);

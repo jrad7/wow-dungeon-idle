@@ -1564,14 +1564,19 @@ fn bank_item(id: u64, def: &idle_content::id::ItemId) -> crate::state::ItemInsta
 }
 
 // [PRES-112] spec 08 §3.8: the bank has no cap, so "full" is more than
-// `bank_warn_count` items, the bank's own warning.
+// `bank_warn_count` items, the bank's own warning. The count is every hero's
+// inventory plus the legacy bank (`[PROG-058]`).
 #[test]
 fn a_full_bank_stops_the_repeat() {
     let mut g = on_the_summary(61);
     let warn = g.content.tuning().loot.bank_warn_count;
     let (_, def) = g.content.table::<kind::Item>().iter().next().unwrap();
     let def = def.id.clone();
-    let bank = &mut g.state.guild.as_mut().unwrap().bank.items;
+    let guild = g.state.guild.as_mut().unwrap();
+    for h in guild.heroes.values_mut() {
+        h.inventory.clear();
+    }
+    let bank = &mut guild.bank.items;
     bank.clear();
     for n in 0..u64::from(warn) {
         bank.push(bank_item(90_000 + n, &def));

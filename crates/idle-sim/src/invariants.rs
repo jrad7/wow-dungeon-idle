@@ -453,14 +453,26 @@ pub(crate) fn check_step(start: &StepStart, state: &GameState, events: &[Event])
 /// is the earliest top roll.
 fn loot_rolls(events: &[Event], out: &mut Out) {
     for e in events {
-        let EventKind::LootRolled {
-            item_instance,
-            rolls,
-            winner,
-            ..
-        } = &e.kind
-        else {
-            continue;
+        let (item_instance, rolls, winner) = match &e.kind {
+            EventKind::LootRolled {
+                item_instance,
+                rolls,
+                winner,
+                ..
+            } => (item_instance, rolls, *winner),
+            // `[PROG-059]`: the quiet roll follows the same rule, and its
+            // hero is the top roller's.
+            EventKind::LootAssigned {
+                item_instance,
+                hero,
+                rolls,
+                ..
+            } => (
+                item_instance,
+                rolls,
+                rolls.iter().find(|r| r.hero == Some(*hero)).map(|r| r.slot),
+            ),
+            _ => continue,
         };
         let group = if rolls.iter().any(|r| r.choice == LootRollChoice::Need) {
             LootRollChoice::Need
@@ -492,7 +504,7 @@ fn loot_rolls(events: &[Event], out: &mut Out) {
                 _ => Some(x),
             })
             .map(|(_, slot)| slot);
-        if *winner != top {
+        if winner != top {
             push(
                 out,
                 "INV-ROLL",
@@ -650,9 +662,21 @@ fn refs(kind: &EventKind) -> Refs {
         EventKind::LootRolled {
             item_instance,
             rolls,
+            assigned,
             ..
         } => {
             r.items.push(*item_instance);
+            r.heroes.extend(rolls.iter().filter_map(|x| x.hero));
+            r.heroes.extend(*assigned);
+        }
+        EventKind::LootAssigned {
+            item_instance,
+            hero,
+            rolls,
+            ..
+        } => {
+            r.items.push(*item_instance);
+            r.heroes.push(*hero);
             r.heroes.extend(rolls.iter().filter_map(|x| x.hero));
         }
         EventKind::ConsumableUsed { from, .. } => {

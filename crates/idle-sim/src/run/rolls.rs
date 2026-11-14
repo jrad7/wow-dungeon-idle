@@ -7,7 +7,8 @@
 //! [`resolve`] rolls it on the `loot_roll` stream, Need before Greed, and
 //! places the item, then asks the next or goes on to the offer step. A Need
 //! answer is per guild hero (issue #18): each Needs only where the item is
-//! an upgrade for it, as randoms always do.
+//! an upgrade for it, as randoms always do. [`assign`] gives a drop no one
+//! won by a roll to a guild hero by a quiet roll (issue #33, `[PROG-059]`).
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
@@ -18,8 +19,11 @@ use crate::events::{EventKind, LootRollChoice, LootRollEntry};
 use crate::loot::equip::upgrade_delta;
 use crate::loot::gear::{check_equip, home_slot};
 use crate::policy;
-use crate::rng::Stream;
-use crate::state::{ChoiceContext, ChoiceOption, OptionAction, OptionFacts, PartyMember};
+
+use crate::rng::{Rng, Stream};
+use crate::state::{
+    ChoiceContext, ChoiceOption, HeroId, ItemInstance, OptionAction, OptionFacts, PartyMember,
+};
 
 /// The party slots that may roll on `item` (`[PROG-054]`): `check_equip`
 /// passes for the member's class at its current level in the item's home
@@ -151,8 +155,10 @@ pub(crate) fn ask_next(ctx: &mut Ctx<'_>) -> bool {
 /// [`upgrade_choice`]; every eligible guild hero does too when `guild` is
 /// Need, and gives `guild` otherwise (Greed, or none on a Pass). If anyone Needs, only the Need rollers draw `1..=100` on the
 /// `loot_roll` stream, in slot order; else the Greed rollers do. The highest
-/// wins, a tie the earlier slot. A guild win or an item no one rolled on goes
-/// into the bag; a random's win leaves the run. `LootRolled`, then [`next`].
+/// wins, a tie the earlier slot. A guild win is bound to its winner
+/// (`[PROG-055]`, `[PROG-058]`); an item no one rolled on is bound by
+/// [`assign`] (`[PROG-059]`, named in `LootRolled.assigned`); both go into
+/// the bag. A random's win leaves the run. `LootRolled`, then [`next`].
 pub(crate) fn resolve(ctx: &mut Ctx<'_>, guild: LootRollChoice) {
     let content = ctx.content;
     let now = ctx.state.tick;
@@ -164,7 +170,7 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, guild: LootRollChoice) {
         next(ctx);
         return;
     }
-    let item = run.loot_rolls.remove(0);
+    let mut item = run.loot_rolls.remove(0);
     let def = content.by_id(&item.def);
     let slots = def
         .map(|def| eligible(content, &run.party, def))
@@ -199,9 +205,20 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, guild: LootRollChoice) {
     for r in rolls.iter_mut().filter(|r| r.choice == group) {
         r.roll = Some(state.rng.range(Stream::LootRoll, "loot_roll", 1u8..=100));
     }
-    let winner = winner(&rolls);
-    let to_bag = winner.is_none_or(|w| w.hero.is_some());
-    let winner = winner.map(|w| w.slot);
+    let won = winner(&rolls);
+    let to_bag = won.is_none_or(|w| w.hero.is_some());
+    let mut assigned = None;
+    match won {
+        Some(w) => {
+            if let Some(h) = w.hero {
+                item.bound_to = Some(h);
+            }
+        }
+        None => {
+            assigned = assign(content, &run.party, &mut state.rng, &mut item).map(|(h, _)| h);
+        }
+    }
+    let winner = won.map(|w| w.slot);
     ctx.events.emit(
         now,
         EventKind::LootRolled {
@@ -211,6 +228,7 @@ pub(crate) fn resolve(ctx: &mut Ctx<'_>, guild: LootRollChoice) {
             guild,
             winner,
             to_bag,
+            assigned,
         },
     );
     if to_bag && let Some(run) = ctx.state.run.as_mut() {
@@ -233,6 +251,73 @@ pub(crate) fn winner(rolls: &[LootRollEntry]) -> Option<&LootRollEntry> {
         }
     }
     best.map(|(r, _)| r)
+}
+
+/// `[PROG-059]`: gives `item`, which no one won by a roll, to one of the
+/// run's guild heroes by a quiet roll, with no choice asked. Each guild
+/// member, in slot order, Needs if `item` is an upgrade for it and
+/// `check_equip` passes at its current level in the item's home slot, else
+/// Greeds if `check_equip` passes; if none can wear it (or content no longer
+/// has it), every guild member Greeds. The Need group draws `1..=100` on the
+/// `loot_roll` stream (label `loot_assign`) in slot order, else the Greed
+/// group does; [`winner`] picks. Randoms never take part. Binds `item` to the
+/// winner and returns it with the rolls; `None`, with no draw, when the
+/// party has no guild hero (a test harness).
+pub(crate) fn assign(
+    content: &ContentDb,
+    party: &[PartyMember],
+    rng: &mut Rng,
+    item: &mut ItemInstance,
+) -> Option<(HeroId, Vec<LootRollEntry>)> {
+    let def = content.by_id(&item.def);
+    let can_wear = def
+        .map(|def| eligible(content, party, def))
+        .unwrap_or_default();
+    let mut rolls: Vec<LootRollEntry> = Vec::new();
+    for (i, m) in party.iter().enumerate() {
+        let (Some(hero), Ok(slot)) = (m.guild_hero(), u8::try_from(i)) else {
+            continue;
+        };
+        if !can_wear.contains(&slot) {
+            continue;
+        }
+        let choice = match def {
+            Some(def) => upgrade_choice(content, m, def),
+            None => LootRollChoice::Greed,
+        };
+        rolls.push(LootRollEntry {
+            slot,
+            hero: Some(hero),
+            choice,
+            roll: None,
+        });
+    }
+    if rolls.is_empty() {
+        for (i, m) in party.iter().enumerate() {
+            if let (Some(hero), Ok(slot)) = (m.guild_hero(), u8::try_from(i)) {
+                rolls.push(LootRollEntry {
+                    slot,
+                    hero: Some(hero),
+                    choice: LootRollChoice::Greed,
+                    roll: None,
+                });
+            }
+        }
+    }
+    if rolls.is_empty() {
+        return None;
+    }
+    let group = if rolls.iter().any(|r| r.choice == LootRollChoice::Need) {
+        LootRollChoice::Need
+    } else {
+        LootRollChoice::Greed
+    };
+    for r in rolls.iter_mut().filter(|r| r.choice == group) {
+        r.roll = Some(rng.range(Stream::LootRoll, "loot_assign", 1u8..=100));
+    }
+    let hero = winner(&rolls).and_then(|w| w.hero)?;
+    item.bound_to = Some(hero);
+    Some((hero, rolls))
 }
 
 /// A load dropped a stale `LootRoll` (`save::reconcile::pending_roll`):

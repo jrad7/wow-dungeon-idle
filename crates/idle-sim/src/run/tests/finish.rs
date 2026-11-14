@@ -6,7 +6,7 @@
 use super::*;
 use crate::commands::{Command, CommandError};
 use crate::events::LootSource;
-use crate::state::{Phase, WipeSite};
+use crate::state::{HeroId, ItemInstanceId, Phase, WipeSite};
 
 /// Drops the whole party to 0 HP in the fight in progress and ticks once:
 /// death resolution and the victory/wipe check end the fight as a wipe.
@@ -884,4 +884,123 @@ fn a_clear_chest_consumable_acts_in_the_epilogue() {
     for unit in combat.units.iter().take(run.party.len()) {
         assert!(unit.auras.iter().any(|a| a.def == aura));
     }
+}
+
+/// Every item a roster hero holds, as (holder, item, bound_to).
+fn held(game: &Game) -> Vec<(HeroId, ItemInstanceId, Option<HeroId>)> {
+    let guild = game.state.guild.as_ref().unwrap();
+    guild
+        .heroes
+        .iter()
+        .flat_map(|(h, hero)| hero.inventory.iter().map(|i| (*h, i.id, i.bound_to)))
+        .collect()
+}
+
+/// Every `LootAssigned` in `events`: (item, hero, rolls).
+fn assigned(events: &[Event]) -> Vec<(ItemInstanceId, HeroId, Vec<crate::events::LootRollEntry>)> {
+    events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            EventKind::LootAssigned {
+                item_instance,
+                hero,
+                rolls,
+                ..
+            } => Some((*item_instance, *hero, rolls.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+/// An RFC run at level 13 with every slot a roster hero, played to its clear.
+fn guild_clear(seed: u64) -> (Game, Vec<Event>) {
+    let mut game = started(seed, 13);
+    enroll(&mut game, &[0, 1, 2, 3, 4]);
+    let events = walk_until(&mut game, |_| false);
+    assert_eq!(phase(&game), RunPhase::Finished(RunOutcome::Cleared));
+    (game, events)
+}
+
+// [PROG-051] [PROG-058] [PROG-059] Run end: every item the run kept lands in
+// its bound hero's inventory, bound to that hero; unbound items are assigned
+// first (one `LootAssigned` each, before guild XP and `RunFinished`), and
+// nothing enters the bank.
+#[test]
+fn run_end_puts_loot_in_inventories_and_nothing_in_the_bank() {
+    let (game, events) = guild_clear(5);
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(guild.bank.items.is_empty(), "nothing in the bank");
+    let held = held(&game);
+    assert!(held.iter().all(|(h, _, b)| *b == Some(*h)), "{held:?}");
+    let mut ids: Vec<_> = held.iter().map(|(_, i, _)| *i).collect();
+    let mut kept = kept_drops(&events);
+    ids.sort_unstable();
+    kept.sort_unstable();
+    assert_eq!(ids, kept);
+    let assigned = assigned(&events);
+    assert!(!assigned.is_empty(), "trash and chest drops are assigned");
+    for (item, hero, _) in &assigned {
+        assert!(held.contains(&(*hero, *item, Some(*hero))));
+    }
+    let last_assigned = events
+        .iter()
+        .rposition(|e| matches!(e.kind, EventKind::LootAssigned { .. }))
+        .unwrap();
+    let xp = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::GuildXpGained { .. }))
+        .unwrap();
+    assert!(last_assigned < xp);
+    assert_eq!(
+        guild.history[0].loot_count,
+        u16::try_from(kept.len()).unwrap()
+    );
+}
+
+// [PROG-051] [PROG-056] A wipe keeps the bag, handed to the guild heroes'
+// inventories and bound to them.
+#[test]
+fn a_wipe_keeps_loot_in_the_winners_inventories() {
+    let mut game = started(3, 13);
+    enroll(&mut game, &[0, 1, 2, 3, 4]);
+    walk_until(&mut game, |g| {
+        let run = g.state.run.as_ref().unwrap();
+        run.phase == RunPhase::InCombat
+            && run.combat.as_ref().unwrap().site == FightSite::Boss
+            && !run.loot_bag.is_empty()
+    });
+    let bag: Vec<_> = game
+        .state
+        .run
+        .as_ref()
+        .unwrap()
+        .loot_bag
+        .iter()
+        .map(|i| i.id)
+        .collect();
+    assert!(!bag.is_empty());
+    wipe(&mut game);
+    assert!(matches!(
+        phase(&game),
+        RunPhase::Finished(RunOutcome::Wiped { .. })
+    ));
+    let held = held(&game);
+    for id in &bag {
+        assert!(
+            held.iter().any(|(h, i, b)| i == id && *b == Some(*h)),
+            "{id:?} in {held:?}"
+        );
+    }
+    assert!(game.state.guild.as_ref().unwrap().bank.items.is_empty());
+}
+
+// [PROG-059] [SIM-070] Same seed, same quiet rolls: the same `LootAssigned`
+// events and the same holders.
+#[test]
+fn assignment_is_deterministic_for_a_seed() {
+    let (a, ea) = guild_clear(5);
+    let (b, eb) = guild_clear(5);
+    assert!(!assigned(&ea).is_empty());
+    assert_eq!(assigned(&ea), assigned(&eb));
+    assert_eq!(held(&a), held(&b));
 }
