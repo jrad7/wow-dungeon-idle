@@ -325,6 +325,35 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:prelude.argent_guard",
+      "name": "Argent Blessing",
+      "icon": "Spell_Nature_SpiritArmor",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "nature",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.zoram_strand",
+      "name": "Along Zoram Strand",
+      "icon": "Ability_Rogue_Sprint",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -1500
+          }
+        }
+      ]
     }
   ]
 }

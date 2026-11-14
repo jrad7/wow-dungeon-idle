@@ -1,0 +1,281 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.naga_frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.sunder_armor",
+      "name": "Sunder Armor",
+      "icon": "Ability_Warrior_Sunder",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.renew",
+      "name": "Renew",
+      "icon": "Spell_Holy_Renew",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 20,
+              "coef_bp": 3000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ]
+    },
+    {
+      "id": "aura:creature.slow",
+      "name": "Slow",
+      "icon": "Spell_Nature_Slow",
+      "kind": "debuff",
+      "school": "arcane",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.dominate_mind",
+      "name": "Dominate Mind",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.flame_shock",
+      "name": "Flame Shock",
+      "icon": "Spell_Fire_FlameShock",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.frost_shock",
+      "name": "Frost Shock",
+      "icon": "Spell_Frost_FrostShock",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.net",
+      "name": "Net",
+      "icon": "Ability_Ensnare",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.lightning_shield",
+      "name": "Lightning Shield",
+      "icon": "Spell_Nature_LightningShield",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "dispellable": true,
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {}
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.lightning_shield_zap",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aura:boss.ghamoora.shell",
+      "name": "Tortoise Shell",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §5.3: Ghamoo-ra's shell, a hidden innate armor +50 %, his second mechanic beside Trample."
+    },
+    {
+      "id": "aura:boss.serrakis.frenzy",
+      "name": "Frenzy",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.serrakis.frenzied",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §5.3: Old Serra'kis frenzies below 50 % health (vanilla's Thrash as extra swings), Mutanus's trigger pattern."
+    },
+    {
+      "id": "aura:boss.serrakis.frenzied",
+      "name": "Frenzy",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 2500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boss.akumai.enrage",
+      "name": "Frenzied Rage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:generic.enraged_30",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §5.3 (`[DGN-022]`): Aku'mai enrages below 30 % health, `aura:generic.enraged_30` as VanCleef and Nandos."
+    },
+    {
+      "id": "aura:boss.akumai.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Issue #32 I32.6 (spec 14 §5.5): Aku'mai at 80 % of his exported attack power. At 100 % geared parties with a feral tank and two or three warlocks (low damage, so the fight runs into his enrage) wiped on him a few times in 10 000, which fails `target:wipe_spread` with no other geared wipe."
+    }
+  ]
+}

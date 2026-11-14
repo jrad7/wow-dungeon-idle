@@ -27,6 +27,13 @@
       "health_scale_bp": 20000,
       "damage_scale_bp": 27000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "blackfathom_deeps",
+      "map_id": 48,
+      "health_scale_bp": 14000,
+      "damage_scale_bp": 27000,
+      "armor_scale_bp": 10000
     }
   ]
 }

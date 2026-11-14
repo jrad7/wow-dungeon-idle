@@ -473,6 +473,28 @@ fn targets_file_holds_the_v1_bands() {
             150,
             250,
         ),
+        // [DGN-023] spec 14 §5.5, Blackfathom Deeps (issue #32 I32.6).
+        (
+            "target:bfd_fresh_clear",
+            "dungeon:blackfathom_deeps",
+            "clear_rate_bp",
+            3500,
+            5000,
+        ),
+        (
+            "target:bfd_run_duration",
+            "dungeon:blackfathom_deeps",
+            "run_ticks.p50",
+            4500,
+            6500,
+        ),
+        (
+            "target:bfd_trash_fight",
+            "dungeon:blackfathom_deeps",
+            "fight_ticks.trash.p50",
+            150,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

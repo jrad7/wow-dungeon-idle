@@ -97,7 +97,7 @@ prints the plan's own order, its rank and the eight shortest. Results are quoted
 | `aliases` | short names `--dungeon` also takes in those examples (`rfc`, `wc`, `dm`); optional |
 | `probe_segment` | the segment whose last arena `probe` stands at by default, if not the first boss's; optional |
 | `ends` | segment id → the point it ends at (any segment) |
-| `bosses` | boss segment id → a stand-in for a spawn the export has not got |
+| `bosses` | boss segment id → a stand-in for a spawn the export has not got, or one on no reachable floor (BFD's Old Serra'kis, under water) |
 | `links` | `[[from], [to]]` pairs walked both ways |
 | `notes` | where those came from |
 | `recorded` | `true` once the game's `path.json` is a recorded walk: a run re-bakes that file (`--from-recorded`) instead of walking the grid, so the owner's waypoints stay |

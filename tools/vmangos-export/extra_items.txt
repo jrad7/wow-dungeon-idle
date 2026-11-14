@@ -175,3 +175,24 @@
 9487 ragefire_chasm  # Hi-tech Supergun: bracket_blue l25
 8184 ragefire_chasm  # Firestarter: bracket_blue l25
 13079 ragefire_chasm  # Shield of Thorsen: bracket_blue l25
+
+# bracket_blue tier at required level 27 (issue #32, I32.6, D6).
+13127 ragefire_chasm  # Frostreaver Crown: bracket_blue l27
+5753 ragefire_chasm  # Ruffled Chaplet: bracket_blue l27
+1488 ragefire_chasm  # Avenger's Armor: bracket_blue l27
+9508 ragefire_chasm  # Mechbuilder's Overalls: bracket_blue l27
+6396 ragefire_chasm  # Emblazoned Chestpiece: bracket_blue l27
+9491 ragefire_chasm  # Hotshot Pilot's Gloves: bracket_blue l27
+3842 ragefire_chasm  # Green Iron Leggings: bracket_blue l27
+9510 ragefire_chasm  # Caverndeep Trudgers: bracket_blue l27
+9454 ragefire_chasm  # Acidic Walkers: bracket_blue l27
+5754 ragefire_chasm  # Wolfpack Medallion: bracket_blue l27
+14763 ragefire_chasm  # Enduring Cape: bracket_blue l27
+4462 ragefire_chasm  # Cloak of Rot: bracket_blue l27
+776 ragefire_chasm  # Vendetta: bracket_blue l27
+8226 ragefire_chasm  # The Butcher: bracket_blue l27
+13048 ragefire_chasm  # Looming Gavel: bracket_blue l27
+791 ragefire_chasm  # Gnarled Ash Staff: bracket_blue l27
+6689 ragefire_chasm  # Wind Spirit Staff: bracket_blue l27
+6696 ragefire_chasm  # Nightstalker Bow: bracket_blue l27
+7787 ragefire_chasm  # Resplendent Guardian: bracket_blue l27

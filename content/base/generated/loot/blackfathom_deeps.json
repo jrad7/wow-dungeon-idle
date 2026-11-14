@@ -1,0 +1,2591 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:akumai",
+      "entries": [
+        {
+          "reference": "loot:ref.30150",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4829,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:akumai_fisher",
+      "entries": [
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 28
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 16
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4824,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:akumai_snapjaw",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4825,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:barbed_crustacean",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:cuirboulli_boots",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30038",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4823,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blackfathom_myrmidon",
+      "entries": [
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:cuirboulli_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 16
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        72,
+        259
+      ],
+      "source": {
+        "vmangos_entry": 4807,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blackfathom_sea_witch",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:cuirboulli_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 14
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        53,
+        285
+      ],
+      "source": {
+        "vmangos_entry": 4805,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blindlight_muckdweller",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 7
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        68,
+        184
+      ],
+      "source": {
+        "vmangos_entry": 4819,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blindlight_murloc",
+      "entries": [
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:cuirboulli_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 22
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 10
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        54,
+        262
+      ],
+      "source": {
+        "vmangos_entry": 4818,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blindlight_oracle",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 13
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        76,
+        290
+      ],
+      "source": {
+        "vmangos_entry": 4820,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deep_pool_threshfin",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:cuirboulli_boots",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:threshadon_fang",
+          "chance_bp": 4700
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 9
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4827,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:fallenroot_hellcaller",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        65,
+        225
+      ],
+      "source": {
+        "vmangos_entry": 4799,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:fallenroot_shadowstalker",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 18
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        48,
+        271
+      ],
+      "source": {
+        "vmangos_entry": 4798,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:gelihast",
+      "entries": [
+        {
+          "reference": "loot:ref.30178",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        231,
+        308
+      ],
+      "source": {
+        "vmangos_entry": 6243,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ghamoo_ra",
+      "entries": [
+        {
+          "reference": "loot:ref.30156",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4887,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lady_sarevess",
+      "entries": [
+        {
+          "reference": "loot:ref.30152",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        143,
+        328
+      ],
+      "source": {
+        "vmangos_entry": 4831,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lorgus_jett",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:burnished_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:seers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bandit_shoulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:buccaneers_mantle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        122,
+        164
+      ],
+      "source": {
+        "vmangos_entry": 12902,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:murkshallow_snapclaw",
+      "entries": [
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:cuirboulli_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 11
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 20
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        72,
+        262
+      ],
+      "source": {
+        "vmangos_entry": 4815,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:old_serrakis",
+      "entries": [
+        {
+          "item": "item:threshadon_fang",
+          "chance_bp": 1900
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30151",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4830,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30014",
+      "entries": [
+        {
+          "item": "item:twisted_sabre",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_barreled_shotgun",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:black_velvet_robes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreamsinger_legguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silver_lined_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:yorgen_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:killmaim",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sword_of_corruption",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:guardian_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thunderwood",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30014,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30054",
+      "entries": [
+        {
+          "item": "item:mage_eye_blunderbuss",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_robe",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_pants",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_hat",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_leggings",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_boots",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_buckler",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_breastplate",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_gauntlets",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_greaves",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glowing_green_talisman",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:crystal_starfire_medallion",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:band_of_thorns",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_legguards",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_pauldrons",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_mail_coif",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_shoulders",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:glimmering_shield",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_armor",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_boots",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_handgrips",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_cord",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_boots",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_buckler",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_shoulder_pads",
+          "chance_bp": 114,
+          "group": 1
+        },
+        {
+          "item": "item:silver_thread_rod",
+          "chance_bp": 114,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30054,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30150",
+      "entries": [
+        {
+          "item": "item:strike_of_the_hydra",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:leech_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:moss_cinch",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30150,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30151",
+      "entries": [
+        {
+          "item": "item:glowing_thresher_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bands_of_serrakis",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bite_of_serrakis",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30151,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30152",
+      "entries": [
+        {
+          "item": "item:naga_battle_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:naga_heartpiercer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:darkwater_talwar",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30152,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30153",
+      "entries": [
+        {
+          "item": "item:rod_of_the_sleepwalker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gaze_dreamer_pants",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30153,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30156",
+      "entries": [
+        {
+          "item": "item:tortoise_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ghamoo_ras_bind",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30156,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30178",
+      "entries": [
+        {
+          "item": "item:reef_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:algae_fists",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30178,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:skittering_crustacean",
+      "entries": [
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:aboriginal_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 24
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:lupine_mantle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:bloodspattered_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30024",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4821,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:snapping_crustacean",
+      "entries": [
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 17
+        },
+        {
+          "item": "item:mystics_shoulder_pads",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:war_paint_shoulder_pads",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 20
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 14
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4822,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_acolyte",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:scholarly_robes",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scouting_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        119,
+        306
+      ],
+      "source": {
+        "vmangos_entry": 4809,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_aquamancer",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:scholarly_robes",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30023",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        120,
+        311
+      ],
+      "source": {
+        "vmangos_entry": 4811,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_elementalist",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:scholarly_robes",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        130,
+        270
+      ],
+      "source": {
+        "vmangos_entry": 4814,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_lord_kelris",
+      "entries": [
+        {
+          "reference": "loot:ref.30153",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        281,
+        372
+      ],
+      "source": {
+        "vmangos_entry": 4832,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_loreseeker",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:scholarly_robes",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 21
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        114,
+        298
+      ],
+      "source": {
+        "vmangos_entry": 4812,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_reaver",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:scholarly_robes",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:inscribed_leather_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:defender_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 12
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        137,
+        184
+      ],
+      "source": {
+        "vmangos_entry": 4810,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_shadowmage",
+      "entries": [
+        {
+          "item": "item:axe_of_the_enforcer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:grimclaw",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:tree_bark_jacket",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ring_of_precision",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:scholarly_robes",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:staff_of_the_blessed_seer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:evocators_blade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:doomspike",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:crested_scepter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_friar",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:martyrs_chain",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:onyx_claymore",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        103,
+        385
+      ],
+      "source": {
+        "vmangos_entry": 4813,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

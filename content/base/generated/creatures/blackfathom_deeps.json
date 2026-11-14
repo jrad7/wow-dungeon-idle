@@ -1,0 +1,975 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:akumai",
+      "name": "Aku'mai",
+      "level": [
+        28,
+        28
+      ],
+      "classification": "boss",
+      "kind": "not_specified",
+      "stats": {
+        "health": 11942,
+        "resource_max": 0,
+        "attack_power": 838,
+        "spell_power": 838,
+        "armor": 984,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison_cloud"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.akumai.default",
+      "loot": "loot:akumai",
+      "display": {
+        "display_id": 2837,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4829,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:akumai_fisher",
+      "name": "Aku'mai Fisher",
+      "level": [
+        23,
+        24
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2734,
+        "resource_max": 0,
+        "attack_power": 276,
+        "spell_power": 276,
+        "armor": 1822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.akumai_fisher.default",
+      "loot": "loot:akumai_fisher",
+      "display": {
+        "display_id": 1244,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4824,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:akumai_snapjaw",
+      "name": "Aku'mai Snapjaw",
+      "level": [
+        26,
+        27
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 3360,
+        "resource_max": 0,
+        "attack_power": 136,
+        "spell_power": 136,
+        "armor": 2122,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ravage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.akumai_snapjaw.default",
+      "loot": "loot:akumai_snapjaw",
+      "display": {
+        "display_id": 5026,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4825,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:barbed_crustacean",
+      "name": "Barbed Crustacean",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2415,
+        "resource_max": 0,
+        "attack_power": 131,
+        "spell_power": 131,
+        "armor": 1385,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.barbed_crustacean.default",
+      "loot": "loot:barbed_crustacean",
+      "display": {
+        "display_id": 9565,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4823,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackfathom_myrmidon",
+      "name": "Blackfathom Myrmidon",
+      "level": [
+        22,
+        23
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3812,
+        "resource_max": 0,
+        "attack_power": 265,
+        "spell_power": 265,
+        "armor": 925,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackfathom_myrmidon.default",
+      "loot": "loot:blackfathom_myrmidon",
+      "display": {
+        "display_id": 4762,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 8746
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4807,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackfathom_sea_witch",
+      "name": "Blackfathom Sea Witch",
+      "level": [
+        23,
+        24
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2398,
+        "resource_max": 1236,
+        "attack_power": 257,
+        "spell_power": 257,
+        "armor": 790,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.naga_frost_nova"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackfathom_sea_witch.default",
+      "loot": "loot:blackfathom_sea_witch",
+      "display": {
+        "display_id": 4982,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2840
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4805,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blindlight_muckdweller",
+      "name": "Blindlight Muckdweller",
+      "level": [
+        25,
+        25
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2936,
+        "resource_max": 0,
+        "attack_power": 287,
+        "spell_power": 287,
+        "armor": 992,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blindlight_muckdweller.default",
+      "loot": "loot:blindlight_muckdweller",
+      "display": {
+        "display_id": 11293,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4819,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blindlight_murloc",
+      "name": "Blindlight Murloc",
+      "level": [
+        22,
+        23
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2541,
+        "resource_max": 0,
+        "attack_power": 265,
+        "spell_power": 265,
+        "armor": 925,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blindlight_murloc.default",
+      "loot": "loot:blindlight_murloc",
+      "display": {
+        "display_id": 4920,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7434
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4818,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blindlight_oracle",
+      "name": "Blindlight Oracle",
+      "level": [
+        25,
+        25
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2562,
+        "resource_max": 1310,
+        "attack_power": 267,
+        "spell_power": 267,
+        "armor": 818,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.oracle_heal",
+        "ability:creature.renew",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blindlight_oracle.default",
+      "loot": "loot:blindlight_oracle",
+      "display": {
+        "display_id": 3617,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4820,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deep_pool_threshfin",
+      "name": "Deep Pool Threshfin",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2936,
+        "resource_max": 0,
+        "attack_power": 287,
+        "spell_power": 287,
+        "armor": 942,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.tendon_rip"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deep_pool_threshfin.default",
+      "loot": "loot:deep_pool_threshfin",
+      "display": {
+        "display_id": 2836,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4827,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fallenroot_hellcaller",
+      "name": "Fallenroot Hellcaller",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "resource": "mana",
+      "stats": {
+        "health": 2562,
+        "resource_max": 983,
+        "attack_power": 267,
+        "spell_power": 267,
+        "armor": 818,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.fallenroot_hellcaller.default",
+      "loot": "loot:fallenroot_hellcaller",
+      "display": {
+        "display_id": 2021,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4799,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fallenroot_shadowstalker",
+      "name": "Fallenroot Shadowstalker",
+      "level": [
+        23,
+        24
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "resource": "mana",
+      "stats": {
+        "health": 2398,
+        "resource_max": 618,
+        "attack_power": 378,
+        "spell_power": 378,
+        "armor": 790,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_weakness"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.fallenroot_shadowstalker.default",
+      "loot": "loot:fallenroot_shadowstalker",
+      "display": {
+        "display_id": 2014,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4798,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gelihast",
+      "name": "Gelihast",
+      "level": [
+        26,
+        26
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 6300,
+        "resource_max": 0,
+        "attack_power": 418,
+        "spell_power": 418,
+        "armor": 1026,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.net",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gelihast.default",
+      "loot": "loot:gelihast",
+      "display": {
+        "display_id": 1773,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7485,
+          "off_hand": 7420
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 6243,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ghamoo_ra",
+      "name": "Ghamoo-ra",
+      "level": [
+        25,
+        25
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 5872,
+        "resource_max": 0,
+        "attack_power": 287,
+        "spell_power": 287,
+        "armor": 7539,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ghamoo_ra.default",
+      "loot": "loot:ghamoo_ra",
+      "display": {
+        "display_id": 5027,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4887,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lady_sarevess",
+      "name": "Lady Sarevess",
+      "level": [
+        25,
+        25
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6832,
+        "resource_max": 1965,
+        "attack_power": 267,
+        "spell_power": 267,
+        "armor": 818,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.forked_lightning",
+        "ability:creature.naga_frost_nova",
+        "ability:creature.slow"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lady_sarevess.default",
+      "loot": "loot:lady_sarevess",
+      "display": {
+        "display_id": 4979,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 11289,
+          "ranged": 6232
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4831,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lorgus_jett",
+      "name": "Lorgus Jett",
+      "level": [
+        26,
+        26
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2734,
+        "resource_max": 1386,
+        "attack_power": 275,
+        "spell_power": 275,
+        "armor": 846,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_shield",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lorgus_jett.default",
+      "loot": "loot:lorgus_jett",
+      "display": {
+        "display_id": 12822,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2839
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 12902,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:murkshallow_snapclaw",
+      "name": "Murkshallow Snapclaw",
+      "level": [
+        22,
+        23
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2541,
+        "resource_max": 0,
+        "attack_power": 265,
+        "spell_power": 265,
+        "armor": 925,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.murkshallow_snapclaw.default",
+      "loot": "loot:murkshallow_snapclaw",
+      "display": {
+        "display_id": 2835,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4815,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:old_serrakis",
+      "name": "Old Serra'kis",
+      "level": [
+        26,
+        26
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 5250,
+        "resource_max": 0,
+        "attack_power": 296,
+        "spell_power": 296,
+        "armor": 975,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.old_serrakis.default",
+      "loot": "loot:old_serrakis",
+      "display": {
+        "display_id": 1816,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4830,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:skittering_crustacean",
+      "name": "Skittering Crustacean",
+      "level": [
+        22,
+        23
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2541,
+        "resource_max": 0,
+        "attack_power": 265,
+        "spell_power": 265,
+        "armor": 925,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skittering_crustacean.default",
+      "loot": "loot:skittering_crustacean",
+      "display": {
+        "display_id": 981,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4821,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:snapping_crustacean",
+      "name": "Snapping Crustacean",
+      "level": [
+        23,
+        24
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2734,
+        "resource_max": 0,
+        "attack_power": 268,
+        "spell_power": 268,
+        "armor": 911,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.snapping_crustacean.default",
+      "loot": "loot:snapping_crustacean",
+      "display": {
+        "display_id": 1001,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4822,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_acolyte",
+      "name": "Twilight Acolyte",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2562,
+        "resource_max": 655,
+        "attack_power": 188,
+        "spell_power": 188,
+        "armor": 818,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.renew"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_acolyte.default",
+      "loot": "loot:twilight_acolyte",
+      "display": {
+        "display_id": 2882,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1926
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4809,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_aquamancer",
+      "name": "Twilight Aquamancer",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2734,
+        "resource_max": 1386,
+        "attack_power": 275,
+        "spell_power": 275,
+        "armor": 846,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_aquamancer.default",
+      "loot": "loot:twilight_aquamancer",
+      "display": {
+        "display_id": 2886,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4811,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_elementalist",
+      "name": "Twilight Elementalist",
+      "level": [
+        26,
+        27
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2659,
+        "resource_max": 2718,
+        "attack_power": 225,
+        "spell_power": 225,
+        "armor": 571,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.earth_shock",
+        "ability:creature.flame_shock",
+        "ability:creature.frost_shock"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_elementalist.default",
+      "loot": "loot:twilight_elementalist",
+      "display": {
+        "display_id": 2890,
+        "scale_bp": 13500,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4814,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_lord_kelris",
+      "name": "Twilight Lord Kelris",
+      "level": [
+        27,
+        27
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 7728,
+        "resource_max": 1830,
+        "attack_power": 286,
+        "spell_power": 286,
+        "armor": 788,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mind_blast",
+        "ability:creature.sleep"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_lord_kelris.default",
+      "loot": "loot:twilight_lord_kelris",
+      "display": {
+        "display_id": 4939,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2840
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4832,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_loreseeker",
+      "name": "Twilight Loreseeker",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2562,
+        "resource_max": 1310,
+        "attack_power": 267,
+        "spell_power": 267,
+        "armor": 818,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.slow"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_loreseeker.default",
+      "loot": "loot:twilight_loreseeker",
+      "display": {
+        "display_id": 2894,
+        "scale_bp": 11500,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4812,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_reaver",
+      "name": "Twilight Reaver",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3150,
+        "resource_max": 0,
+        "attack_power": 296,
+        "spell_power": 296,
+        "armor": 1026,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcing_smash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_reaver.default",
+      "loot": "loot:twilight_reaver",
+      "display": {
+        "display_id": 2898,
+        "scale_bp": 12500,
+        "held": {
+          "main_hand": 5175
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4810,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_shadowmage",
+      "name": "Twilight Shadowmage",
+      "level": [
+        26,
+        27
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2659,
+        "resource_max": 3624,
+        "attack_power": 225,
+        "spell_power": 225,
+        "armor": 571,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.dominate_mind",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_shadowmage.default",
+      "loot": "loot:twilight_shadowmage",
+      "display": {
+        "display_id": 2876,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4813,
+        "notes": "dungeon scale: health 14000 bp, damage 27000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

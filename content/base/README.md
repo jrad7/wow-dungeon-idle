@@ -59,8 +59,8 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   no hero is above 30, and its whites at 31-32 wait for a higher cap.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
-  below, 23 or below and 25 or below (the last added for the level-30 cap,
-  issue #31), Rare where vanilla has one and Uncommon where it does not; an
+  below, 23 or below, 25 or below (added for the level-30 cap, issue #31) and
+  26-27 (for Blackfathom Deeps, issue #32), Rare where vanilla has one and Uncommon where it does not; an
   item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
@@ -100,6 +100,23 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   VanCleef). `loot/shadowfang_keep.json` holds the chest and its table of the
   boss drops. Its own prelude is `event:prelude.dalaran_ward`; clearing it
   unlocks Cursed (enemies +30 % shadow damage).
+- **Blackfathom Deeps** (spec 14 §5, issue #32): its 27 creatures (7 bosses,
+  20 trash) are exported into `generated/*/blackfathom_deeps.json` from the
+  kits in `tools/vmangos-export/creature_kits.json` (I32.3); their abilities,
+  auras and gambit lists are in `{abilities/creatures,auras,gambits}/blackfathom_deeps.json`.
+  Shared abilities are reused where the dump names the same spell (Disarm,
+  Curse of Weakness, Shadow Bolt, Lightning Bolt, Frostbolt, Tendon Rip, Sleep,
+  Poison Cloud, Heavy Strike). Lorgus Jett's Lightning Shield is a gambit whose
+  aura zaps each attacker (Thorns' pattern). `dungeons/blackfathom_deeps/`
+  (I32.4) has 18 segments in five zones (path-author split two approaches),
+  the seven bosses in the vanilla order with Aku'mai as the clear node, and 14
+  trash packs; its generated `path.json` needs two config links and a stand-in
+  for Old Serra'kis, who spawns under water (`tools/path-author/dungeons.json`). The boss packs'
+  `opening_auras` in `auras/blackfathom_deeps.json` carry Ghamoo-ra's shell
+  (armor +50 %), Old Serra'kis's frenzy below 50 % and Aku'mai's enrage below
+  30 %. `loot/blackfathom_deeps.json` holds the chest and its table of the boss
+  drops. Its own prelude is `event:prelude.argent_guard`; clearing it unlocks
+  Frigid (enemies +30 % frost damage).
 
 ## What is real and what is authored
 

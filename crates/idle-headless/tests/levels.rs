@@ -182,3 +182,34 @@ fn levels_report_names_a_tier_without_talents() {
     let out = levels(&dir, &["--to", "4"]);
     assert_eq!(out.status.code(), Some(0), "{}", stdout(&out));
 }
+
+// [PROG-001] A target at or below the cap is not a raise: it needs no talent
+// tier at the target, only the listed tiers up to it (issue #32). The fixture
+// pack's cap (3) is above the target (2) and its one tier, at 2, is full; its
+// dungeon's band is lowered to 1-2 so the target covers it.
+#[test]
+fn levels_below_the_cap_needs_no_new_tier() {
+    let dir = scratch("below-cap");
+    let file = dir.join("dungeons/rfc/dungeon.json");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let lowered = text.replacen(
+        "\"level_range\": [\n        1,\n        3\n      ]",
+        "\"level_range\": [\n        1,\n        2\n      ]",
+        1,
+    );
+    assert_ne!(lowered, text, "fixture level_range not found");
+    std::fs::write(&file, lowered).unwrap();
+
+    let out = levels(&dir, &["--to", "2", "--strict"]);
+    let text = stdout(&out);
+    assert_eq!(out.status.code(), Some(0), "{text}");
+    assert!(text.contains("level_cap: 3 (target 2)"), "{text}");
+    assert!(text.contains("tier 2: 2 specs x 2+ talents"), "{text}");
+    assert!(text.contains("missing: nothing for level 2"), "{text}");
+
+    // At the cap itself, likewise: the unmodified pack at 3.
+    let out = levels(&valid_pack(), &["--to", "3", "--strict"]);
+    assert_eq!(out.status.code(), Some(0), "{}", stdout(&out));
+    assert!(!stdout(&out).contains("tier 3"), "{}", stdout(&out));
+    let _ = std::fs::remove_dir_all(&dir);
+}

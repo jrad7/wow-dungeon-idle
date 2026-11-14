@@ -1,5 +1,5 @@
 {
-  "seed": 18,
+  "seed": 45,
   "answer_choices": true,
   "frame_limit": 600000,
   "steps": [
@@ -59,6 +59,15 @@
     {
       "command": {
         "StartRun": { "dungeon": "dungeon:shadowfang_keep", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackfathom_deeps", "guild_members": [1], "modifiers": [] }
       }
     },
     { "await": "run_walk" },

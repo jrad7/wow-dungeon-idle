@@ -37,11 +37,15 @@ pub const SMOKE: &str = include_str!("../scripts/smoke.json");
 /// `scripts/fatal.json`: into `FatalError`, for a run with no content.
 pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// `scripts/check.json`: a run of each dungeon in turn, at 4x in real time, for `--check` on a real
-/// renderer (task 4.4.1). Each dungeon unlocks the next, so its seed is one where all four clear.
+/// renderer (task 4.4.1). Each dungeon unlocks the next, so its seed is one where all five clear: 45
+/// since issue #32 added Blackfathom Deeps (seed 8, from issue #31, now wipes in Shadowfang Keep).
 pub const CHECK: &str = include_str!("../scripts/check.json");
-/// `scripts/varied.json`: `check`'s four runs with an Alliance hero, a female gnome mage with no dial at
+/// `scripts/varied.json`: `check`'s five runs with an Alliance hero, a female gnome mage with no dial at
 /// 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check that
-/// the derived asset list covers what a run draws (task 4.7.3). Seed 3 clears all four (issue #31 I31.11).
+/// the derived asset list covers what a run draws (task 4.7.3). Seed 482 (issue #32 I32.6) clears
+/// Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight Reavers; no
+/// seed in 1-640 clears all five, and 482 alone runs the script to its end (seed 3, issue #31's, now
+/// wipes in the Deadmines).
 pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
@@ -60,8 +64,8 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, a run of each dungeon
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 18 clears all four (seed 5
-/// wipes in Wailing Caverns since task 5.2.6).
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 45 clears all five
+/// (issue #32; seed 18 wipes in Blackfathom Deeps, seed 5 in Wailing Caverns since task 5.2.6).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
 
 /// `scripts/repeat.json`: "Repeat the last run" online (task 5.3.3, `[PRES-112]`): auto-pick on, which turns

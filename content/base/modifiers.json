@@ -72,6 +72,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §4.6: enemies deal +30% shadow damage. Unlocked by Shadowfang Keep (issue #31 D5)."
+    },
+    {
+      "id": "modifier:frigid",
+      "name": "Frigid",
+      "icon": "Spell_Frost_FrostArmor02",
+      "on_enemies": "aura:modifier.frigid",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §5.6: enemies deal +30% frost damage. Unlocked by Blackfathom Deeps (issue #32 D3)."
     }
   ]
 }

@@ -174,15 +174,16 @@ fn report(db: &ContentDb, to: u8, missing: &mut Vec<String>) {
         ));
     }
 
-    // Talent tiers: every listed tier up to `to`, and one at `to` itself
-    // (spec 08 §3.2: raising the cap adds a tier at the cap).
+    // Talent tiers: every listed tier up to `to`, and, when `to` raises the
+    // cap, one at `to` itself (spec 08 §3.2: raising the cap adds a tier at
+    // the cap). A target at or below the cap needs no new tier (issue #32).
     let mut tiers: Vec<u8> = p
         .talent_tiers
         .iter()
         .copied()
         .filter(|&t| t <= to)
         .collect();
-    if !tiers.contains(&to) {
+    if to > p.level_cap && !tiers.contains(&to) {
         tiers.push(to);
     }
     let mut counts: BTreeMap<(&str, u8), usize> = BTreeMap::new();

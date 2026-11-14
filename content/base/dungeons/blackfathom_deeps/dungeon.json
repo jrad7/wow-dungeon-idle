@@ -1,0 +1,345 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:blackfathom_deeps",
+      "name": "Blackfathom Deeps",
+      "tier": 5,
+      "level_range": [
+        22,
+        28
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kl_blackfathom/blackfathom_instance.wmo",
+        "map_id": 48
+      },
+      "zones": [
+        "entry",
+        "grotto",
+        "ruins",
+        "moonshrine",
+        "lair"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 190,
+        "max_steps_between_fights": 380
+      },
+      "pack_table": [
+        {
+          "pack": "pack:bfd.murlocs",
+          "weight": 30,
+          "zones": [
+            "grotto"
+          ]
+        },
+        {
+          "pack": "pack:bfd.snapclaws",
+          "weight": 25,
+          "zones": [
+            "grotto"
+          ]
+        },
+        {
+          "pack": "pack:bfd.crustaceans",
+          "weight": 25,
+          "zones": [
+            "grotto"
+          ]
+        },
+        {
+          "pack": "pack:bfd.muckdwellers",
+          "weight": 20,
+          "zones": [
+            "grotto"
+          ]
+        },
+        {
+          "pack": "pack:bfd.myrmidons",
+          "weight": 35,
+          "zones": [
+            "ruins"
+          ]
+        },
+        {
+          "pack": "pack:bfd.sea_witches",
+          "weight": 35,
+          "zones": [
+            "ruins"
+          ]
+        },
+        {
+          "pack": "pack:bfd.satyrs",
+          "weight": 30,
+          "zones": [
+            "ruins"
+          ]
+        },
+        {
+          "pack": "pack:bfd.reavers",
+          "weight": 30,
+          "zones": [
+            "moonshrine"
+          ]
+        },
+        {
+          "pack": "pack:bfd.aquamancers",
+          "weight": 25,
+          "zones": [
+            "moonshrine"
+          ]
+        },
+        {
+          "pack": "pack:bfd.shadowmages",
+          "weight": 25,
+          "zones": [
+            "moonshrine"
+          ]
+        },
+        {
+          "pack": "pack:bfd.threshfins",
+          "weight": 20,
+          "zones": [
+            "moonshrine"
+          ]
+        },
+        {
+          "pack": "pack:bfd.snapjaws",
+          "weight": 40,
+          "zones": [
+            "lair"
+          ]
+        },
+        {
+          "pack": "pack:bfd.snapjaw_threshfin",
+          "weight": 35,
+          "zones": [
+            "lair"
+          ]
+        },
+        {
+          "pack": "pack:bfd.lair_threshfins",
+          "weight": 25,
+          "zones": [
+            "lair"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.argent_guard",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entry_tunnel",
+          "zone": "entry",
+          "length_ticks": 166,
+          "encounters": false
+        },
+        {
+          "id": "murloc_grotto",
+          "zone": "grotto",
+          "length_ticks": 264
+        },
+        {
+          "id": "ghamoo_ra_pool",
+          "zone": "grotto",
+          "length_ticks": 102,
+          "encounters": false,
+          "node": {
+            "boss": "pack:bfd.ghamoo_ra"
+          }
+        },
+        {
+          "id": "naga_ruins",
+          "zone": "ruins",
+          "length_ticks": 229,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "sarevess_approach",
+          "zone": "ruins",
+          "length_ticks": 85,
+          "encounters": false,
+          "node": {
+            "boss": "pack:bfd.sarevess"
+          }
+        },
+        {
+          "id": "flooded_hall",
+          "zone": "ruins",
+          "length_ticks": 726
+        },
+        {
+          "id": "gelihast_passage",
+          "zone": "grotto",
+          "length_ticks": 203
+        },
+        {
+          "id": "gelihast_approach",
+          "zone": "grotto",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:bfd.gelihast"
+          }
+        },
+        {
+          "id": "satyr_passage",
+          "zone": "ruins",
+          "length_ticks": 165
+        },
+        {
+          "id": "lorgus_jett_approach",
+          "zone": "moonshrine",
+          "length_ticks": 63,
+          "encounters": false,
+          "node": {
+            "boss": "pack:bfd.lorgus_jett"
+          }
+        },
+        {
+          "id": "twilight_camp",
+          "zone": "moonshrine",
+          "length_ticks": 550
+        },
+        {
+          "id": "kelris_passage",
+          "zone": "moonshrine",
+          "length_ticks": 94
+        },
+        {
+          "id": "kelris_approach",
+          "zone": "moonshrine",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:bfd.kelris"
+          }
+        },
+        {
+          "id": "moonshrine_pool",
+          "zone": "moonshrine",
+          "length_ticks": 50
+        },
+        {
+          "id": "serrakis_approach",
+          "zone": "moonshrine",
+          "length_ticks": 22,
+          "encounters": false,
+          "node": {
+            "boss": "pack:bfd.serrakis"
+          }
+        },
+        {
+          "id": "snapjaw_tunnels",
+          "zone": "lair",
+          "length_ticks": 270
+        },
+        {
+          "id": "akumai_lair",
+          "zone": "lair",
+          "length_ticks": 127,
+          "encounters": false,
+          "node": {
+            "boss": "pack:bfd.akumai"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "lair",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.blackfathom_deeps",
+      "clear_xp": 1200,
+      "clear_guild_xp": 300,
+      "wipe_guild_xp": 70,
+      "clear_at_node": 16,
+      "recommended_item_level": 30,
+      "unlock_requires": [
+        "dungeon:shadowfang_keep"
+      ],
+      "unlocks_modifiers": [
+        "modifier:frigid"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenBlackfathomDeeps.blp",
+      "source": {
+        "notes": "Spec 14 §5. The hall view is a first guess from the Zoram Strand exit point (4246.7, 743.4, -24.9) looking at the portal (4252.4, 757.0), for the owner to frame with `just hall-view blackfathom_deeps`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_blackfathom/blackfathom.wmo",
+        "camera": {
+          "pos_milli": [
+            4241000,
+            730000,
+            -20000
+          ],
+          "look_at_milli": [
+            4252400,
+            757000,
+            -21000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

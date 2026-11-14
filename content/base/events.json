@@ -737,6 +737,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.argent_guard",
+      "name": "A Wounded Argent Guard",
+      "text": "An Argent Guard sits against the broken steps on Zoram Strand, binding a wound. \"The Twilight's Hammer call storms down there, and worse lives in the water. Let me bless you against their lightning before you go in.\"",
+      "options": [
+        {
+          "label": "Accept the blessing",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.argent_guard",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Wade in along the strand",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.zoram_strand",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
