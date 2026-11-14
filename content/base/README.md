@@ -85,6 +85,13 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   promises an Uncommon (WC's includes the quest-reward stand-ins, and those no
   table reaches are exported through `tools/vmangos-export/extra_items.txt`).
   Clearing WC unlocks Venomous, DM Enraged.
+- **Shadowfang Keep** (spec 14 §4, issue #31): its 26 creatures (8 bosses,
+  18 trash) are exported into `generated/*/shadowfang_keep.json` from the
+  kits in `tools/vmangos-export/creature_kits.json` (I31.8); their abilities,
+  auras and gambit lists are in `{abilities/creatures,auras,gambits}/shadowfang_keep.json`.
+  The Ragetooth's low-health rage, Springvale's Devotion Aura and Holy Light
+  and Arugal's threat wipe (Shadow Port) are gambits; Odo's Howling Rage
+  thresholds and Nandos's worgs come with the dungeon's packs (I31.9).
 
 ## What is real and what is authored
 

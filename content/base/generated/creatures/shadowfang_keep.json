@@ -1,0 +1,914 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:archmage_arugal",
+      "name": "Archmage Arugal",
+      "level": [
+        26,
+        26
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 13020,
+        "resource_max": 2772,
+        "attack_power": 581,
+        "spell_power": 581,
+        "armor": 804,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.void_bolt",
+        "ability:creature.shadow_port",
+        "ability:creature.arugals_curse",
+        "ability:creature.thundershock"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.archmage_arugal.default",
+      "loot": "loot:archmage_arugal",
+      "display": {
+        "display_id": 2353,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 11259
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4275,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:baron_silverlaine",
+      "name": "Baron Silverlaine",
+      "level": [
+        24,
+        24
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 6510,
+        "resource_max": 0,
+        "attack_power": 174,
+        "spell_power": 174,
+        "armor": 911,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.veil_of_shadow"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.baron_silverlaine.default",
+      "loot": "loot:baron_silverlaine",
+      "display": {
+        "display_id": 3222,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19635
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3887,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bleak_worg",
+      "name": "Bleak Worg",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2694,
+        "resource_max": 0,
+        "attack_power": 140,
+        "spell_power": 140,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.wavering_will"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bleak_worg.default",
+      "loot": "loot:bleak_worg",
+      "display": {
+        "display_id": 801,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3861,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blood_seeker",
+      "name": "Blood Seeker",
+      "level": [
+        23,
+        24
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 3906,
+        "resource_max": 0,
+        "attack_power": 174,
+        "spell_power": 174,
+        "armor": 911,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.expose_weakness"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blood_seeker.default",
+      "loot": "loot:blood_seeker",
+      "display": {
+        "display_id": 1955,
+        "scale_bp": 5100
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3868,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:commander_springvale",
+      "name": "Commander Springvale",
+      "level": [
+        24,
+        24
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 5710,
+        "resource_max": 1236,
+        "attack_power": 238,
+        "spell_power": 238,
+        "armor": 711,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.hammer_of_justice",
+        "ability:creature.holy_light",
+        "ability:creature.devotion_aura"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.commander_springvale.default",
+      "loot": "loot:commander_springvale",
+      "display": {
+        "display_id": 3223,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4278,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fel_steed",
+      "name": "Fel Steed",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2904,
+        "resource_max": 0,
+        "attack_power": 148,
+        "spell_power": 148,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fel_stomp"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.fel_steed.default",
+      "loot": "loot:fel_steed",
+      "display": {
+        "display_id": 1951,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3864,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fenrus_the_devourer",
+      "name": "Fenrus the Devourer",
+      "level": [
+        25,
+        25
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 6990,
+        "resource_max": 0,
+        "attack_power": 345,
+        "spell_power": 345,
+        "armor": 942,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.toxic_saliva",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.fenrus_the_devourer.default",
+      "loot": "loot:fenrus_the_devourer",
+      "display": {
+        "display_id": 2352,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4274,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:haunted_servitor",
+      "name": "Haunted Servitor",
+      "level": [
+        20,
+        21
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3126,
+        "resource_max": 0,
+        "attack_power": 154,
+        "spell_power": 154,
+        "armor": 772,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.haunting_spirits"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.haunted_servitor.default",
+      "loot": "loot:haunted_servitor",
+      "display": {
+        "display_id": 3229,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7431
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3875,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lupine_horror",
+      "name": "Lupine Horror",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 4194,
+        "resource_max": 0,
+        "attack_power": 181,
+        "spell_power": 181,
+        "armor": 942,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.summon_lupine_delusions"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lupine_horror.default",
+      "loot": "loot:lupine_horror",
+      "display": {
+        "display_id": 2446,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3863,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:odo_the_blindwatcher",
+      "name": "Odo the Blindwatcher",
+      "level": [
+        24,
+        24
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 6510,
+        "resource_max": 0,
+        "attack_power": 205,
+        "spell_power": 205,
+        "armor": 959,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.howling_rage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.odo_the_blindwatcher.default",
+      "loot": "loot:odo_the_blindwatcher",
+      "display": {
+        "display_id": 522,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4279,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorclaw_the_butcher",
+      "name": "Razorclaw the Butcher",
+      "level": [
+        22,
+        22
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4496,
+        "resource_max": 0,
+        "attack_power": 232,
+        "spell_power": 232,
+        "armor": 892,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.butcher_drain",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorclaw_the_butcher.default",
+      "loot": "loot:razorclaw_the_butcher",
+      "display": {
+        "display_id": 524,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3886,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rethilgore",
+      "name": "Rethilgore",
+      "level": [
+        20,
+        20
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3872,
+        "resource_max": 0,
+        "attack_power": 148,
+        "spell_power": 148,
+        "armor": 822,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.soul_drain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rethilgore.default",
+      "loot": "loot:rethilgore",
+      "display": {
+        "display_id": 524,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3914,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadow_charger",
+      "name": "Shadow Charger",
+      "level": [
+        20,
+        21
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 3126,
+        "resource_max": 0,
+        "attack_power": 154,
+        "spell_power": 154,
+        "armor": 858,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fel_stomp"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadow_charger.default",
+      "loot": "loot:shadow_charger",
+      "display": {
+        "display_id": 1952,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3865,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowfang_darksoul",
+      "name": "Shadowfang Darksoul",
+      "level": [
+        20,
+        21
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2784,
+        "resource_max": 1020,
+        "attack_power": 139,
+        "spell_power": 139,
+        "armor": 670,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.befuddlement",
+        "ability:creature.shadow_word_pain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowfang_darksoul.default",
+      "loot": "loot:shadowfang_darksoul",
+      "display": {
+        "display_id": 657,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3855,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowfang_glutton",
+      "name": "Shadowfang Glutton",
+      "level": [
+        21,
+        22
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3372,
+        "resource_max": 0,
+        "attack_power": 161,
+        "spell_power": 161,
+        "armor": 892,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.blood_tap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowfang_glutton.default",
+      "loot": "loot:shadowfang_glutton",
+      "display": {
+        "display_id": 202,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3857,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowfang_moonwalker",
+      "name": "Shadowfang Moonwalker",
+      "level": [
+        19,
+        20
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2598,
+        "resource_max": 980,
+        "attack_power": 138,
+        "spell_power": 138,
+        "armor": 677,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.anti_magic_shield"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowfang_moonwalker.default",
+      "loot": "loot:shadowfang_moonwalker",
+      "display": {
+        "display_id": 729,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3853,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowfang_ragetooth",
+      "name": "Shadowfang Ragetooth",
+      "level": [
+        23,
+        24
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3906,
+        "resource_max": 0,
+        "attack_power": 174,
+        "spell_power": 174,
+        "armor": 959,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.wild_rage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowfang_ragetooth.default",
+      "loot": "loot:shadowfang_ragetooth",
+      "display": {
+        "display_id": 736,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3859,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowfang_whitescalp",
+      "name": "Shadowfang Whitescalp",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2424,
+        "resource_max": 912,
+        "attack_power": 130,
+        "spell_power": 130,
+        "armor": 651,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowfang_whitescalp.default",
+      "loot": "loot:shadowfang_whitescalp",
+      "display": {
+        "display_id": 729,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3851,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowfang_wolfguard",
+      "name": "Shadowfang Wolfguard",
+      "level": [
+        20,
+        21
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3126,
+        "resource_max": 0,
+        "attack_power": 145,
+        "spell_power": 145,
+        "armor": 815,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.dark_restore"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowfang_wolfguard.default",
+      "loot": "loot:shadowfang_wolfguard",
+      "display": {
+        "display_id": 203,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3854,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:slavering_worg",
+      "name": "Slavering Worg",
+      "level": [
+        18,
+        19
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2694,
+        "resource_max": 0,
+        "attack_power": 138,
+        "spell_power": 138,
+        "armor": 789,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.slavering_worg.default",
+      "loot": "loot:slavering_worg",
+      "display": {
+        "display_id": 11421,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3862,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:son_of_arugal",
+      "name": "Son of Arugal",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4194,
+        "resource_max": 0,
+        "attack_power": 181,
+        "spell_power": 181,
+        "armor": 992,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arugals_gift"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.son_of_arugal.default",
+      "loot": "loot:son_of_arugal",
+      "display": {
+        "display_id": 1098,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 2529,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:tormented_officer",
+      "name": "Tormented Officer",
+      "level": [
+        23,
+        24
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3906,
+        "resource_max": 0,
+        "attack_power": 174,
+        "spell_power": 174,
+        "armor": 959,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.tormented_officer.default",
+      "loot": "loot:tormented_officer",
+      "display": {
+        "display_id": 3225,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7419,
+          "off_hand": 1755
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3873,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:vile_bat",
+      "name": "Vile Bat",
+      "level": [
+        22,
+        23
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 3630,
+        "resource_max": 0,
+        "attack_power": 167,
+        "spell_power": 167,
+        "armor": 833,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.diving_sweep",
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.vile_bat.default",
+      "loot": "loot:vile_bat",
+      "display": {
+        "display_id": 8808,
+        "scale_bp": 5100
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3866,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wailing_guardsman",
+      "name": "Wailing Guardsman",
+      "level": [
+        21,
+        22
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3372,
+        "resource_max": 0,
+        "attack_power": 161,
+        "spell_power": 161,
+        "armor": 892,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.screams_of_the_past"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wailing_guardsman.default",
+      "loot": "loot:wailing_guardsman",
+      "display": {
+        "display_id": 3226,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7437
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 3877,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wolf_master_nandos",
+      "name": "Wolf Master Nandos",
+      "level": [
+        25,
+        25
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 8388,
+        "resource_max": 0,
+        "attack_power": 351,
+        "spell_power": 351,
+        "armor": 992,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wolf_master_nandos.default",
+      "loot": "loot:wolf_master_nandos",
+      "display": {
+        "display_id": 11179,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3927,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wolfguard_worg",
+      "name": "Wolfguard Worg",
+      "level": [
+        20,
+        21
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 1063,
+        "resource_max": 0,
+        "attack_power": 84,
+        "spell_power": 84,
+        "armor": 815,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wolfguard_worg.default",
+      "display": {
+        "display_id": 246,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5058,
+        "notes": "dungeon scale: health 20000 bp, damage 17000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

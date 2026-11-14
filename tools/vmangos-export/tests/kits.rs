@@ -42,9 +42,10 @@ fn pack() -> ContentDb {
 fn every_kit_matches_its_creature_def() {
     let db = pack();
     let kits = kits();
-    assert_eq!(kits.len(), 53);
+    // Spec 13's 53 kits and spec 14's 26 for Shadowfang Keep (issue #31, I31.8).
+    assert_eq!(kits.len(), 53 + 26);
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
-    assert_eq!(entries.len(), 53, "an entry is listed twice");
+    assert_eq!(entries.len(), 53 + 26, "an entry is listed twice");
 
     let by_gambits: BTreeMap<&str, _> = db
         .table::<kind::Creature>()
@@ -84,7 +85,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 53);
+    assert_eq!(checked, 53 + 26);
 }
 
 // [V1-003] every creature of a dungeon's packs has a kit in that dungeon, and only the
@@ -103,6 +104,14 @@ fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
     let mut without_kit = BTreeSet::new();
     for (_, def) in db.table::<kind::Creature>().iter() {
         let id = def.id.as_str();
+        // A dungeon's creatures are exported before its def and packs land (spec 14 §3.3:
+        // Shadowfang Keep's in I31.8, its packs in I31.9); they wait for the def.
+        if dungeon_of.get(def.gambits.as_str()).is_some_and(|d| {
+            !db.table::<kind::Dungeon>()
+                .contains(&format!("dungeon:{d}"))
+        }) {
+            continue;
+        }
         let packs: Vec<&String> = referrers
             .get(id)
             .into_iter()

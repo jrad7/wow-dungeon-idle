@@ -589,6 +589,82 @@ fn v1_dungeons_follow_spec_13() {
     }
 }
 
+// [DGN-001] [DGN-012] Spec 14 §3.1/§4.3: Shadowfang Keep's eight bosses are
+// exported as `Boss` at their vmangos levels, every other creature spec 14
+// §4.2 names as `Elite`, and Archmage Arugal's kit holds the threat wipe.
+#[test]
+fn sfk_creatures_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let bosses = [
+        ("rethilgore", 20),
+        ("razorclaw_the_butcher", 22),
+        ("baron_silverlaine", 24),
+        ("commander_springvale", 24),
+        ("odo_the_blindwatcher", 24),
+        ("fenrus_the_devourer", 25),
+        ("wolf_master_nandos", 25),
+        ("archmage_arugal", 26),
+    ];
+    for (slug, level) in bosses {
+        let c = db
+            .by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap();
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+    }
+    let trash = [
+        "shadowfang_whitescalp",
+        "bleak_worg",
+        "slavering_worg",
+        "shadowfang_moonwalker",
+        "haunted_servitor",
+        "shadowfang_darksoul",
+        "shadowfang_glutton",
+        "fel_steed",
+        "shadow_charger",
+        "shadowfang_wolfguard",
+        "wolfguard_worg",
+        "wailing_guardsman",
+        "tormented_officer",
+        "vile_bat",
+        "blood_seeker",
+        "son_of_arugal",
+        "lupine_horror",
+        "shadowfang_ragetooth",
+    ];
+    for slug in trash {
+        let c = db
+            .by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap();
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert!((18..=25).contains(&c.level[0]), "{slug}: {:?}", c.level);
+    }
+    let arugal = db
+        .by_id(&CreatureId::new("creature:archmage_arugal").unwrap())
+        .unwrap();
+    let wipes_threat = arugal.abilities.iter().any(|a| {
+        let ability = db.by_id(a).unwrap();
+        matches!(
+            ability.targeting,
+            Targeting::Side {
+                side: Side::Enemies,
+                ..
+            }
+        ) && ability.effects.iter().any(|e| {
+            matches!(
+                e,
+                Effect::ModifyThreat {
+                    op: idle_content::abilities::ThreatOp::Set(0),
+                    ..
+                }
+            )
+        })
+    });
+    assert!(wipes_threat, "Arugal has no party-wide threat wipe");
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1066,8 +1142,9 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
         }
     }
     assert_eq!(wrong, Vec::<&str>::new());
-    // Spec 13's 53 kits: `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53);
+    // Spec 13's 53 kits and spec 14's 26 for Shadowfang Keep (issue #31, I31.8):
+    // `tools/vmangos-export/creature_kits.json`.
+    assert_eq!(checked, 53 + 26);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1100,7 +1177,8 @@ fn every_wearable_item_has_a_display_id() {
     assert_eq!(consumables, 4);
     // Issue #31, I31.6: the export's 31 items of the [30,34] band and bracket_blue's level-25
     // tier, and the band's 4 stand-ins.
-    assert_eq!(worn, 636 + 29, "the export's items and the stand-ins");
+    // I31.8: Shadowfang Keep's 79 exported items.
+    assert_eq!(worn, 636 + 29 + 79, "the export's items and the stand-ins");
 }
 
 // [PRES-063] The tooltip's speed line: an item that deals damage says how fast, the
@@ -1123,7 +1201,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 }
 
 // [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
-// (34 of the 53 kits; the exporter stops on one that does not resolve). The hands are the
+// (34 of spec 13's 53 kits, and 6 of Shadowfang Keep's 26; the exporter stops on one that does
+// not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1142,7 +1221,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34);
+    assert_eq!(armed, 34 + 6);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),
@@ -1305,13 +1384,29 @@ fn creature_abilities_live_in_their_directory_under_their_prefix() {
     for id in ids_in(&root) {
         assert!(!id.starts_with("ability:creature."), "{id}");
     }
-    // Each file is a dungeon's, or the shared `common` and `events`.
+    // Each file is a dungeon's, or the shared `common` and `events`. A dungeon's creatures are
+    // exported before its def exists (spec 14 §3.3), so a slug in the exporter's dungeon set
+    // counts too.
+    let exported: serde_json::Value = serde_json::from_slice(
+        &std::fs::read(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/vmangos-export/dungeons.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let exported: Vec<&str> = exported["dungeons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["slug"].as_str().unwrap())
+        .collect();
     for entry in std::fs::read_dir(root.join("creatures")).unwrap() {
         let path = entry.unwrap().path();
         let stem = path.file_stem().unwrap().to_str().unwrap().to_owned();
         let dungeon = format!("dungeon:{stem}");
         assert!(
             ["common", "events"].contains(&stem.as_str())
+                || exported.contains(&stem.as_str())
                 || db.table::<kind::Dungeon>().contains(&dungeon),
             "{path:?}"
         );

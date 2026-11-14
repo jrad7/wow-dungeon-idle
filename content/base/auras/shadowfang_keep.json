@@ -1,0 +1,344 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.wavering_will",
+      "name": "Wavering Will",
+      "icon": "Spell_Shadow_CurseOfTounges",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.anti_magic_shield",
+      "name": "Anti-Magic Shield",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 80,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "holy",
+            "bp": -5000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": -5000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "nature",
+            "bp": -5000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "frost",
+            "bp": -5000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": -5000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "arcane",
+            "bp": -5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §4.2: spell damage taken −50 %, one `DamageTaken` per non-physical school."
+    },
+    {
+      "id": "aura:creature.shadow_word_pain",
+      "name": "Shadow Word: Pain",
+      "icon": "Spell_Shadow_ShadowWordPain",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 180,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.befuddlement",
+      "name": "Befuddlement",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.blood_tap",
+      "name": "Blood Tap",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.wild_rage",
+      "name": "Wild Rage",
+      "icon": "Ability_Druid_Enrage",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.fel_stomp",
+      "name": "Fel Stomp",
+      "icon": "Ability_WarStomp",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.expose_weakness",
+      "name": "Expose Weakness",
+      "icon": "Ability_Warrior_Sunder",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.haunting_spirits",
+      "name": "Haunting Spirits",
+      "icon": "Spell_Shadow_Requiem",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.veil_of_shadow",
+      "name": "Veil of Shadow",
+      "icon": "Spell_Shadow_GatherShadows",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "healing_taken": {
+            "bp": -7500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.hammer_of_justice",
+      "name": "Hammer of Justice",
+      "icon": "Spell_Holy_SealOfMight",
+      "kind": "debuff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.devotion_aura",
+      "name": "Devotion Aura",
+      "icon": "Spell_Holy_DevotionAura",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.howling_rage",
+      "name": "Howling Rage",
+      "icon": "Ability_Racial_BloodRage",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "max_stacks": 3,
+      "stack_rule": "add_stack",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1500
+          }
+        },
+        {
+          "atb_rate": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.toxic_saliva",
+      "name": "Toxic Saliva",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "scales_with_stacks": true,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1200,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.arugals_curse_stun",
+      "name": "Arugal's Curse",
+      "icon": "Spell_Shadow_CurseOfAchimonde",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.arugals_curse",
+      "name": "Arugal's Curse",
+      "icon": "Spell_Shadow_CurseOfAchimonde",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": 2000
+          }
+        }
+      ]
+    }
+  ]
+}

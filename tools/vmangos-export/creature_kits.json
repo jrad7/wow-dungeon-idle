@@ -508,6 +508,241 @@
         "ability:creature.heavy_strike"
       ],
       "gambits": "gambit:creature.cookie.default"
+    },
+    {
+      "entry": 3851,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.shadowfang_whitescalp.default"
+    },
+    {
+      "entry": 3861,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.wavering_will"
+      ],
+      "gambits": "gambit:creature.bleak_worg.default"
+    },
+    {
+      "entry": 3862,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.slavering_worg.default"
+    },
+    {
+      "entry": 3853,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.anti_magic_shield"
+      ],
+      "gambits": "gambit:creature.shadowfang_moonwalker.default"
+    },
+    {
+      "entry": 3854,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.dark_restore"
+      ],
+      "gambits": "gambit:creature.shadowfang_wolfguard.default"
+    },
+    {
+      "entry": 3855,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.befuddlement",
+        "ability:creature.shadow_word_pain"
+      ],
+      "gambits": "gambit:creature.shadowfang_darksoul.default"
+    },
+    {
+      "entry": 3857,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.blood_tap"
+      ],
+      "gambits": "gambit:creature.shadowfang_glutton.default"
+    },
+    {
+      "entry": 3859,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.wild_rage"
+      ],
+      "gambits": "gambit:creature.shadowfang_ragetooth.default"
+    },
+    {
+      "entry": 3863,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.summon_lupine_delusions"
+      ],
+      "gambits": "gambit:creature.lupine_horror.default"
+    },
+    {
+      "entry": 3864,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fel_stomp"
+      ],
+      "gambits": "gambit:creature.fel_steed.default"
+    },
+    {
+      "entry": 3865,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fel_stomp"
+      ],
+      "gambits": "gambit:creature.shadow_charger.default"
+    },
+    {
+      "entry": 3866,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.diving_sweep",
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.vile_bat.default"
+    },
+    {
+      "entry": 3868,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.expose_weakness"
+      ],
+      "gambits": "gambit:creature.blood_seeker.default"
+    },
+    {
+      "entry": 3873,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.tormented_officer.default"
+    },
+    {
+      "entry": 3875,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.haunting_spirits"
+      ],
+      "gambits": "gambit:creature.haunted_servitor.default"
+    },
+    {
+      "entry": 3877,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.screams_of_the_past"
+      ],
+      "gambits": "gambit:creature.wailing_guardsman.default"
+    },
+    {
+      "entry": 2529,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.arugals_gift"
+      ],
+      "gambits": "gambit:creature.son_of_arugal.default"
+    },
+    {
+      "entry": 5058,
+      "dungeon": "shadowfang_keep",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.wolfguard_worg.default"
+    },
+    {
+      "entry": 3914,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.soul_drain"
+      ],
+      "gambits": "gambit:creature.rethilgore.default"
+    },
+    {
+      "entry": 3886,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.butcher_drain",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.razorclaw_the_butcher.default"
+    },
+    {
+      "entry": 3887,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.veil_of_shadow"
+      ],
+      "gambits": "gambit:creature.baron_silverlaine.default"
+    },
+    {
+      "entry": 4278,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.hammer_of_justice",
+        "ability:creature.holy_light",
+        "ability:creature.devotion_aura"
+      ],
+      "gambits": "gambit:creature.commander_springvale.default"
+    },
+    {
+      "entry": 4279,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.howling_rage"
+      ],
+      "gambits": "gambit:creature.odo_the_blindwatcher.default"
+    },
+    {
+      "entry": 4274,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.toxic_saliva",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.fenrus_the_devourer.default"
+    },
+    {
+      "entry": 3927,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [],
+      "gambits": "gambit:creature.wolf_master_nandos.default"
+    },
+    {
+      "entry": 4275,
+      "dungeon": "shadowfang_keep",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.void_bolt",
+        "ability:creature.shadow_port",
+        "ability:creature.arugals_curse",
+        "ability:creature.thundershock"
+      ],
+      "gambits": "gambit:creature.archmage_arugal.default"
     }
   ]
 }
