@@ -77,6 +77,13 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         .add_plugins(benilla_units::UnitsPlugin);
     // After `AssetPlugin`: the loaders go into the live `AssetServer`.
     benilla_assets::register_asset_loaders(app);
+    // [PRES-127] Unit names in the world, in the client's font (issue #34 rev 5).
+    let name_font = crate::images::client_font(app.world().resource::<AssetServer>());
+    app.add_plugins(crate::names::NamesPlugin)
+        .insert_resource(crate::names::NameFont::new(
+            name_font,
+            crate::images::CLIENT_FONT.trim_start_matches("mpq://"),
+        ));
 
     let renderer = WenillaRenderer::default();
     app.insert_resource(Link(renderer.shared()))

@@ -34,7 +34,7 @@ const CLASS_CRESTS: [(&str, Crest); 9] = [
 
 /// The client's UI font, in the spelling Bevy's font loader needs: it picks a loader by a
 /// case-sensitive extension. `MPQ` paths compare in any case.
-const CLIENT_FONT: &str = "mpq://fonts/frizqt__.ttf";
+pub(crate) const CLIENT_FONT: &str = "mpq://fonts/frizqt__.ttf";
 
 /// The client's font on its way (spec 10 §3.8), or `None` when `install` found no client to read. A
 /// load that fails is the caller's to notice, as the file is the client's.

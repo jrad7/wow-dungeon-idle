@@ -26,6 +26,7 @@ mod fx;
 mod images;
 mod load;
 mod models;
+mod names;
 mod port;
 mod probe;
 mod stats;
