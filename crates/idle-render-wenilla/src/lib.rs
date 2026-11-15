@@ -30,6 +30,7 @@ mod models;
 mod names;
 mod port;
 mod probe;
+mod shadows;
 mod stats;
 mod studio;
 mod studio_light;

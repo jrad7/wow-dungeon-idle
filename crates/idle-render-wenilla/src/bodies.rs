@@ -232,6 +232,15 @@ impl Models {
             .map(|slot| slot.root)
     }
 
+    /// [PRES-130] The roots of every model drawn in the world (not in front, not in the studio),
+    /// which `shadows` casts a blob shadow under once dressed.
+    pub(crate) fn world_roots(&self) -> impl Iterator<Item = Entity> + '_ {
+        self.0
+            .values()
+            .filter(|slot| slot.layer().is_none())
+            .map(|slot| slot.root)
+    }
+
     /// The height of the lowest model's feet, in Bevy's axes; `None` with no models.
     pub(crate) fn lowest_feet(&self) -> Option<f32> {
         self.0

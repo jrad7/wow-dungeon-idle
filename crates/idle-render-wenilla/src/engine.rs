@@ -87,6 +87,8 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         ))
         // [PRES-041] The client's floating combat text, in the same font (issue #35).
         .add_plugins(crate::combat_text::CombatTextPlugin);
+    // [PRES-130] The client's blob shadow under every unit in the world (issue #38).
+    app.add_plugins(crate::shadows::ShadowsPlugin);
 
     let renderer = WenillaRenderer::default();
     app.insert_resource(Link(renderer.shared()))
