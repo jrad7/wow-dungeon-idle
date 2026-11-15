@@ -4947,6 +4947,7 @@ interface/buttons/ui-checkbox-check.blp
 interface/buttons/ui-checkbox-down.blp
 interface/buttons/ui-checkbox-highlight.blp
 interface/buttons/ui-checkbox-up.blp
+interface/buttons/ui-debuff-overlays.blp
 interface/buttons/ui-emptyslot-disabled.blp
 interface/buttons/ui-grouploot-coin-down.blp
 interface/buttons/ui-grouploot-coin-highlight.blp
@@ -4966,6 +4967,8 @@ interface/buttons/ui-panel-button-highlight.blp
 interface/buttons/ui-panel-button-up.blp
 interface/buttons/ui-quickslot2.blp
 interface/buttons/white8x8.blp
+interface/castingbar/ui-castingbar-border.blp
+interface/castingbar/ui-castingbar-spark.blp
 interface/characterframe/temporaryportrait-female-dwarf.blp
 interface/characterframe/temporaryportrait-female-gnome.blp
 interface/characterframe/temporaryportrait-female-human.blp
@@ -5056,6 +5059,7 @@ interface/icons/ability_rogue_sprint.blp
 interface/icons/ability_searingarrow.blp
 interface/icons/ability_thunderbolt.blp
 interface/icons/ability_thunderclap.blp
+interface/icons/ability_tracking.blp
 interface/icons/ability_trueshot.blp
 interface/icons/ability_upgrademoonglaive.blp
 interface/icons/ability_warrior_battleshout.blp
@@ -5186,6 +5190,7 @@ interface/icons/inv_gauntlets_23.blp
 interface/icons/inv_gauntlets_24.blp
 interface/icons/inv_gauntlets_25.blp
 interface/icons/inv_gauntlets_27.blp
+interface/icons/inv_gizmo_02.blp
 interface/icons/inv_hammer_03.blp
 interface/icons/inv_hammer_04.blp
 interface/icons/inv_hammer_06.blp
@@ -5274,6 +5279,7 @@ interface/icons/inv_misc_orb_02.blp
 interface/icons/inv_misc_orb_03.blp
 interface/icons/inv_misc_pelt_bear_03.blp
 interface/icons/inv_misc_pelt_wolf_02.blp
+interface/icons/inv_misc_questionmark.blp
 interface/icons/inv_misc_root_01.blp
 interface/icons/inv_misc_rune_01.blp
 interface/icons/inv_pants_01.blp
@@ -5470,6 +5476,7 @@ interface/icons/spell_holy_mindvision.blp
 interface/icons/spell_holy_persuitofjustice.blp
 interface/icons/spell_holy_power.blp
 interface/icons/spell_holy_powerwordshield.blp
+interface/icons/spell_holy_prayerofhealing.blp
 interface/icons/spell_holy_renew.blp
 interface/icons/spell_holy_resurrection.blp
 interface/icons/spell_holy_retributionaura.blp
@@ -5508,6 +5515,7 @@ interface/icons/spell_nature_mirrorimage.blp
 interface/icons/spell_nature_moonglow.blp
 interface/icons/spell_nature_naturesblessing.blp
 interface/icons/spell_nature_nullifypoison.blp
+interface/icons/spell_nature_polymorph.blp
 interface/icons/spell_nature_protectionformnature.blp
 interface/icons/spell_nature_purge.blp
 interface/icons/spell_nature_ravenform.blp
@@ -5540,6 +5548,7 @@ interface/icons/spell_shadow_curseofmannoroth.blp
 interface/icons/spell_shadow_curseofsargeras.blp
 interface/icons/spell_shadow_curseoftounges.blp
 interface/icons/spell_shadow_darkritual.blp
+interface/icons/spell_shadow_darksummoning.blp
 interface/icons/spell_shadow_deathcoil.blp
 interface/icons/spell_shadow_gathershadows.blp
 interface/icons/spell_shadow_grimward.blp
@@ -5559,6 +5568,7 @@ interface/icons/spell_shadow_shadowworddominate.blp
 interface/icons/spell_shadow_shadowwordpain.blp
 interface/icons/spell_shadow_siphonmana.blp
 interface/icons/spell_shadow_soulgem.blp
+interface/icons/spell_shadow_summonfelhunter.blp
 interface/icons/spell_shadow_teleport.blp
 interface/icons/spell_shadow_twilight.blp
 interface/icons/spell_shadow_unholyfrenzy.blp
@@ -5598,9 +5608,13 @@ interface/talentframe/shamanrestoration-topleft.blp
 interface/talentframe/warlockcurses-topleft.blp
 interface/talentframe/warriorfury-topleft.blp
 interface/talentframe/warriorprotection-topleft.blp
+interface/targetingframe/ui-partyframe.blp
 interface/targetingframe/ui-pvp-alliance.blp
 interface/targetingframe/ui-pvp-horde.blp
 interface/targetingframe/ui-statusbar.blp
+interface/targetingframe/ui-targetingframe-elite.blp
+interface/targetingframe/ui-targetingframe-levelbackground.blp
+interface/targetingframe/ui-targetingframe.blp
 interface/tooltips/ui-tooltip-border.blp
 item/objectcomponents/ammo/arrow_a_01brown.blp
 item/objectcomponents/ammo/blue_glow2.blp

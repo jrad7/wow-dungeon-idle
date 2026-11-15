@@ -80,6 +80,10 @@ fn stand_in(part: Part) -> Image {
         Part::GoldBorder => image(32 * 8, 32, [220, 180, 40, 255]),
         Part::StatusBar => image(64, 8, [144, 144, 144, 255]),
         Part::BagSocket => image(256, 256, [60, 58, 54, 255]),
+        // The Native HUD's files at their real sizes, so their cuts are inside them (issue #36).
+        Part::TargetFrame | Part::TargetFrameElite => image(256, 128, [90, 10, 10, 255]),
+        Part::PartyFrame | Part::DebuffBorder => image(128, 64, [90, 10, 10, 255]),
+        Part::CastBorder => image(256, 64, [90, 10, 10, 255]),
         _ => image(128, 32, [90, 10, 10, 255]),
     }
 }
@@ -495,6 +499,28 @@ fn every_frame_texture_is_on_the_asset_list() {
     for part in Part::ALL {
         let name = part.file().to_lowercase();
         assert!(names.contains(name.as_str()), "{name} is not in files.txt");
+    }
+}
+
+// [PRES-091] [PRES-128] Every creature kind's enemy portrait in the Native HUD (issue #36 D2) is on
+// the derived asset list, so a page may fetch it.
+#[test]
+fn every_kind_portrait_is_on_the_asset_list() {
+    let list = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tools/asset-manifest/files.txt"
+    ))
+    .expect("the asset list");
+    let names: BTreeSet<&str> = list.lines().collect();
+    for kind in idle_app::hud::native::KINDS {
+        let name = format!(
+            "interface/icons/{}.blp",
+            idle_app::hud::native::kind_portrait(kind).to_lowercase()
+        );
+        assert!(
+            names.contains(name.as_str()),
+            "{kind:?}: {name} is not in files.txt"
+        );
     }
 }
 

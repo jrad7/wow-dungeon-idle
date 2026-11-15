@@ -12,8 +12,10 @@
 pub mod flash;
 pub mod floating;
 pub mod meter;
+pub mod metrics;
 pub mod model;
 pub mod nameplates;
+pub mod native;
 
 use std::collections::BTreeMap;
 
@@ -249,7 +251,7 @@ pub(crate) fn spawn_hud(mut commands: Commands, fonts: Res<UiFonts>, mut hud: Re
             position_type: PositionType::Absolute,
             right: px(theme::SPACE_XL),
             // Under the speed and skip bar.
-            top: px(theme::SPACE_XL * 2.0 + theme::BAR_HEIGHT * 2.0),
+            top: px(metrics::ENEMY_COLUMN_TOP),
             align_items: AlignItems::FlexEnd,
             ..column()
         },

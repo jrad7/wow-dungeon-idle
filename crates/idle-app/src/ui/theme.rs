@@ -1,9 +1,11 @@
 //! Every colour, size and font the screens use (`[PRES-060]`, spec 10 §3.8). `tests/ui_fence.rs` holds
 //! the rest of the crate to it. Panels are flat in these colours, and wear the client's frame textures
-//! over them where a renderer reads the client (`skin.rs`, task 5.4.5). The run's HUD has a flat style
-//! of its own, the `HUD_*` tokens, and wears no client texture (issue #6).
+//! over them where a renderer reads the client (`skin.rs`, task 5.4.5). The run's HUD in the Flat theme
+//! has a style of its own, the `HUD_*` tokens, and wears no client texture (issue #6). In the Native
+//! theme (issue #36) it wears the client's unit frames, laid out by the `NATIVE_*` tokens: the stock
+//! 1.12 sizes and colours, each with the FrameXML file it comes from.
 //!
-//! Tags: PRES-047, PRES-060, PRES-061.
+//! Tags: PRES-047, PRES-060, PRES-061, PRES-128.
 
 use bevy::prelude::*;
 use idle_content::common::{Rarity, School};
@@ -103,6 +105,27 @@ pub const HUD_AURA_DEBUFF_EDGE: Color = rgb8(0xCC, 0x1A, 0x1A);
 pub const HUD_AURA_BUFF_EDGE: Color = rgb8(0x00, 0x00, 0x00);
 /// The meter/log panel's chosen tab's underline.
 pub const HUD_TAB_UNDERLINE: Color = rgb8(0xFF, 0xD1, 0x00);
+
+// The Native HUD's colours (issue #36, `[PRES-128]`), the 1.12 client's own.
+/// A unit's health: `HealthBar.lua` and `UnitFrame.lua` start every health bar at (0, 1, 0).
+pub const NATIVE_HEALTH: Color = rgb8(0x00, 0xFF, 0x00);
+/// The power bars: `UnitFrame.lua`'s `ManaBarColor` 0 (mana), 1 (rage), 3 (energy).
+pub const NATIVE_MANA: Color = rgb8(0x00, 0x00, 0xFF);
+pub const NATIVE_RAGE: Color = rgb8(0xFF, 0x00, 0x00);
+pub const NATIVE_ENERGY: Color = rgb8(0xFF, 0xFF, 0x00);
+/// The casting bar's fill: `CastingBarFrame.xml`'s `BarColor r="1.0" g="0.7" b="0.0"`.
+pub const NATIVE_CAST: Color = rgb8(0xFF, 0xB2, 0x00);
+/// Behind the casting bar, and behind a target frame's bars: `Color r="0" g="0" b="0" a="0.5"`.
+pub const NATIVE_BACKING: Color = rgba8(0x00, 0x00, 0x00, 0x80);
+/// A debuff's frame: `BuffFrame.lua`'s `DebuffTypeColor["none"]`, (0.8, 0, 0). Auras carry no
+/// dispel type, so every debuff takes it.
+pub const NATIVE_DEBUFF: Color = rgb8(0xCC, 0x00, 0x00);
+/// An enemy's name band: `TargetFrame.lua`'s `UnitReactionColor[2]`, hostile, (1, 0, 0).
+pub const NATIVE_HOSTILE: Color = rgb8(0xFF, 0x00, 0x00);
+/// A frame's name and a target's level: `GameFontNormalSmall`'s gold, (1, 0.82, 0).
+pub const NATIVE_NAME: Color = rgb8(0xFF, 0xD1, 0x00);
+/// A bar's `cur / max` and the cast's spell name: `GameFontHighlight`'s white.
+pub const NATIVE_TEXT: Color = rgb8(0xFF, 0xFF, 0xFF);
 
 // The client's frame textures (`skin.rs`, task 5.4.5), where a renderer reads them. The flat colours
 // above are what a frame shows without them.
@@ -289,6 +312,68 @@ pub const HUD_PARTY_AURAS_PER_ROW: usize = 9;
 pub const HUD_TEXT_INSET: f32 = 4.0;
 /// An aura's seconds and stacks.
 pub const FONT_HUD_SMALL: f32 = 10.0;
+
+// The Native HUD's sizes (issue #36, `[PRES-128]`), in the client's UI units, read from the 1.12
+// client's FrameXML (`Interface\FrameXML\*.xml` in `patch.MPQ`) and measured in its files. A place is
+// a top-left offset from the frame's top-left.
+/// `PartyFrameTemplates.xml` `PartyMemberFrameTemplate`: the frame is 128 by 53.
+pub const NATIVE_PARTY_FRAME: Vec2 = Vec2::new(128.0, 53.0);
+/// Its art, `UI-PartyFrame` 128 by 64, `TOPLEFT` at (0, -2): it starts 2 above the frame.
+pub const NATIVE_PARTY_ART: Vec2 = Vec2::new(128.0, 64.0);
+pub const NATIVE_PARTY_ART_AT: Vec2 = Vec2::new(0.0, -2.0);
+/// `$parentPortrait` 37 by 37 at `TOPLEFT` (7, -6).
+pub const NATIVE_PARTY_PORTRAIT: f32 = 37.0;
+pub const NATIVE_PARTY_PORTRAIT_AT: Vec2 = Vec2::new(7.0, 6.0);
+/// `$parentName` `BOTTOMLEFT` (50, 43): its bottom 43 above the frame's bottom, 10 below its top.
+pub const NATIVE_PARTY_NAME_AT: Vec2 = Vec2::new(50.0, 10.0);
+/// `$parentHealthBar` and `$parentManaBar`, 70 by 8 at `TOPLEFT` (47, -12) and (47, -21).
+pub const NATIVE_PARTY_BAR: Vec2 = Vec2::new(70.0, 8.0);
+pub const NATIVE_PARTY_HEALTH_AT: Vec2 = Vec2::new(47.0, 12.0);
+pub const NATIVE_PARTY_POWER_AT: Vec2 = Vec2::new(47.0, 21.0);
+/// `TargetFrame.xml` `TargetFrame`: 232 by 100, its art `UI-TargetingFrame` cut to the same.
+pub const NATIVE_TARGET_FRAME: Vec2 = Vec2::new(232.0, 100.0);
+/// `TargetPortrait` 64 by 64 at `TOPRIGHT` (-42, -12): 126 from the left.
+pub const NATIVE_TARGET_PORTRAIT: f32 = 64.0;
+pub const NATIVE_TARGET_PORTRAIT_AT: Vec2 = Vec2::new(126.0, 12.0);
+/// `TargetFrameNameBackground` 119 by 19 at `TOPRIGHT` (-106, -22), and `TargetFrameBackground`
+/// 119 by 41 at the same place, behind the name band and both bars.
+pub const NATIVE_TARGET_NAME_BAND: Vec2 = Vec2::new(119.0, 19.0);
+pub const NATIVE_TARGET_BACKING: Vec2 = Vec2::new(119.0, 41.0);
+pub const NATIVE_TARGET_BAND_AT: Vec2 = Vec2::new(7.0, 22.0);
+/// `TargetName`'s centre, `CENTER` (-50, 19) of the frame, and `TargetLevelText`'s, (63, -16):
+/// the level sits in the ring.
+pub const NATIVE_TARGET_NAME_CENTRE: Vec2 = Vec2::new(66.0, 31.0);
+pub const NATIVE_TARGET_LEVEL_CENTRE: Vec2 = Vec2::new(179.0, 66.0);
+/// `TargetFrameHealthBar` and `TargetFrameManaBar`, 119 by 12 at `TOPRIGHT` (-106, -41) and (-106, -52).
+pub const NATIVE_TARGET_BAR: Vec2 = Vec2::new(119.0, 12.0);
+pub const NATIVE_TARGET_HEALTH_AT: Vec2 = Vec2::new(7.0, 41.0);
+pub const NATIVE_TARGET_POWER_AT: Vec2 = Vec2::new(7.0, 52.0);
+/// `CastingBarFrame.xml`: the bar is 195 by 13 (the Native HUD draws it at its frame's width).
+pub const NATIVE_CAST_BAR: Vec2 = Vec2::new(195.0, 13.0);
+/// `CastingBarBorder` 256 by 64, `TOP` (0, 28): centred on the bar, its top 28 above the bar's.
+pub const NATIVE_CAST_BORDER: Vec2 = Vec2::new(256.0, 64.0);
+pub const NATIVE_CAST_BORDER_RISE: f32 = 28.0;
+/// What of the border is drawn, measured in `UI-CastingBar-Border` ((22,16)-(234,48) of 256 by 64):
+/// round the stock bar it reaches 12 above, 7 below and 9 past each end. The cast slot keeps that room.
+pub const NATIVE_CAST_ABOVE: f32 = 12.0;
+pub const NATIVE_CAST_BELOW: f32 = 7.0;
+pub const NATIVE_CAST_SIDE: f32 = 9.0;
+/// `CastingBarSpark` 32 by 32, `CENTER` on the fill's edge, `alphaMode="ADD"`.
+pub const NATIVE_CAST_SPARK: f32 = 32.0;
+/// `BuffFrame.xml` `BuffButtonTemplate`: a 30 by 30 icon, its time left in `GameFontNormalSmall`
+/// under it (`BuffButtonDurationTemplate`, `TOP` on the icon's bottom), its stacks `BOTTOMRIGHT`
+/// (-2, 2). `BuffButtonHarmful`'s frame is 33 by 32 round it.
+pub const NATIVE_AURA_ICON: f32 = 30.0;
+pub const NATIVE_AURA_BORDER: Vec2 = Vec2::new(33.0, 32.0);
+pub const NATIVE_AURA_STACK_INSET: f32 = 2.0;
+/// The time-left line under an aura icon: `GameFontNormalSmall`'s height.
+pub const NATIVE_AURA_TIMER: f32 = 12.0;
+/// Between a frame and the next, and between aura icons: the party frames' 10 (`PartyFrame.xml`
+/// anchors each `-10` under the one before's pet frame) and the target debuffs' 3.
+pub const NATIVE_FRAME_GAP: f32 = 10.0;
+pub const NATIVE_AURA_GAP: f32 = 3.0;
+/// The smallest the enemy frames are drawn when a pack does not fit the column (issue #36 D1).
+pub const NATIVE_ENEMY_SCALE_MIN: f32 = 0.6;
 /// The meter/log panel.
 pub const HUD_PANEL_WIDTH: f32 = 300.0;
 pub const HUD_PANEL_HEADER: f32 = 18.0;

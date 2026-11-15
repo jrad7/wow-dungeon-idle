@@ -199,10 +199,26 @@ pub enum Part {
     /// One socket of `UI-Bag-4x4`'s grid, cut divider to divider: a bank cell's ground, so the cells
     /// join into one frame (issue #27 D4 (a)).
     BagSocket,
+    /// The Native HUD's unit-frame art (issue #36, `[PRES-128]`): `UI-PartyFrame`, a party member's
+    /// frame, portrait hole on the left.
+    PartyFrame,
+    /// `UI-TargetingFrame`, an enemy's frame, portrait hole on the right.
+    TargetFrame,
+    /// `UI-TargetingFrame-Elite`, the same with the gold dragon: an elite's and a boss's.
+    TargetFrameElite,
+    /// `UI-TargetingFrame-LevelBackground`: the band an enemy's name sits on, tinted by reaction.
+    TargetNameBackground,
+    /// `UI-CastingBar-Border`: the casting bar's frame.
+    CastBorder,
+    /// `UI-CastingBar-Spark`: the light at the casting bar's fill edge, added over it.
+    CastSpark,
+    /// The debuff frame in `UI-Debuff-Overlays`, tinted by debuff type: what 1.12's `BuffFrame.xml` and
+    /// `TargetFrame.xml` put round a debuff (not `UI-Debuff-Border`, which they do not use).
+    DebuffBorder,
 }
 
 impl Part {
-    pub const ALL: [Part; 59] = [
+    pub const ALL: [Part; 66] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -262,6 +278,13 @@ impl Part {
         Part::ItemHover,
         Part::ItemPicked,
         Part::BagSocket,
+        Part::PartyFrame,
+        Part::TargetFrame,
+        Part::TargetFrameElite,
+        Part::TargetNameBackground,
+        Part::CastBorder,
+        Part::CastSpark,
+        Part::DebuffBorder,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -311,6 +334,15 @@ impl Part {
             Part::ItemHover => "Interface/Buttons/ButtonHilight-Square.blp",
             Part::ItemPicked => "Interface/Buttons/CheckButtonHilight.blp",
             Part::BagSocket => "Interface/ContainerFrame/UI-Bag-4x4.blp",
+            Part::PartyFrame => "Interface/TargetingFrame/UI-PartyFrame.blp",
+            Part::TargetFrame => "Interface/TargetingFrame/UI-TargetingFrame.blp",
+            Part::TargetFrameElite => "Interface/TargetingFrame/UI-TargetingFrame-Elite.blp",
+            Part::TargetNameBackground => {
+                "Interface/TargetingFrame/UI-TargetingFrame-LevelBackground.blp"
+            }
+            Part::CastBorder => "Interface/CastingBar/UI-CastingBar-Border.blp",
+            Part::CastSpark => "Interface/CastingBar/UI-CastingBar-Spark.blp",
+            Part::DebuffBorder => "Interface/Buttons/UI-Debuff-Overlays.blp",
             Part::TooltipBorder | Part::TipBorder | Part::RoundRim => {
                 "Interface/Tooltips/UI-Tooltip-Border.blp"
             }
@@ -410,7 +442,22 @@ impl Part {
             | Part::DollSlotSecondaryHand
             | Part::DollSlotRanged
             | Part::ItemHover
-            | Part::ItemPicked => Cut::Whole,
+            | Part::ItemPicked
+            // The Native HUD's art is drawn whole at the stock sizes (issue #36): the party frame's
+            // 128 by 64 from the frame's top-left, the name band stretched over the name, the cast
+            // border's 256 by 64 round the bar, the spark's 32 by 32 at the fill's edge.
+            | Part::PartyFrame
+            | Part::TargetNameBackground
+            | Part::CastBorder
+            | Part::CastSpark => Cut::Whole,
+            // `TargetFrame.xml`'s `TexCoords left="0.09375" right="1.0" top="0" bottom="0.78125"`:
+            // the frame's 232 by 100 is (24,0)-(256,100) of the 256 by 128.
+            Part::TargetFrame | Part::TargetFrameElite => Cut::Piece {
+                rect: TARGET_FRAME_ART,
+            },
+            // `BuffButtonHarmful`'s `TexCoords left="0.296875" right="0.5703125" top="0"
+            // bottom="0.515625"` of the 128 by 64.
+            Part::DebuffBorder => Cut::Piece { rect: DEBUFF_BORDER_ART },
             // The bank's empty cell has its own frame round (10,10)-(54,54) of its 64 by 64
             // (measured, issue #26); the inside of it is drawn, in the slot frame as an icon is.
             Part::EmptySlot => Cut::Piece { rect: EMPTY_SLOT_ART },
@@ -473,7 +520,15 @@ impl Part {
                 | Part::BigGlow
                 | Part::ItemHover
                 | Part::ItemPicked
+                | Part::CastSpark
         )
+    }
+
+    /// The client tints it (`SetVertexColor`), so a frame wearing it as [`Skin::Art`] has its flat
+    /// colour turned into the picture's tint, as a status bar's is: the name band by reaction, the
+    /// debuff frame by debuff type (issue #36).
+    pub fn tinted(self) -> bool {
+        matches!(self, Part::TargetNameBackground | Part::DebuffBorder)
     }
 
     fn flipped(self) -> bool {
@@ -524,6 +579,17 @@ pub const EMPTY_SLOT_ART: Rect = Rect {
 pub const BAG_SOCKET_ART: Rect = Rect {
     min: Vec2::new(121.0, 87.0),
     max: Vec2::new(163.0, 128.0),
+};
+
+/// The target frame in `UI-TargetingFrame`'s (and `-Elite`'s) 256 by 128 (issue #36).
+pub const TARGET_FRAME_ART: Rect = Rect {
+    min: Vec2::new(24.0, 0.0),
+    max: Vec2::new(256.0, 100.0),
+};
+/// The debuff frame in `UI-Debuff-Overlays`'s 128 by 64 (issue #36).
+pub const DEBUFF_BORDER_ART: Rect = Rect {
+    min: Vec2::new(38.0, 0.0),
+    max: Vec2::new(73.0, 33.0),
 };
 
 /// The size of `UI-Quickslot2`.
@@ -778,8 +844,8 @@ pub(crate) fn dress_frames(
             continue;
         };
         if let Some(mut background) = background {
-            // A bar's colour is what its fill is tinted.
-            if *worn == Skin::StatusBar {
+            // A bar's colour is what its fill is tinted, and so is a tinted part's (issue #36).
+            if *worn == Skin::StatusBar || matches!(worn, Skin::Art(art) if art.tinted()) {
                 image.color = background.0;
             }
             // An opaque window's fill stands on a solid backing (issue #27); any other on nothing.
@@ -1359,6 +1425,35 @@ mod tests {
             assert!(Part::ALL.contains(&part));
             assert!(!part.additive());
         }
+    }
+
+    // [PRES-128] [PRES-060] issue #36: the Native HUD's art is cut as FrameXML cuts it, the spark is
+    // added, and only the name band and the debuff frame take a tint.
+    #[test]
+    fn the_native_parts_are_cut_as_the_client_cuts_them() {
+        // `TexCoords left="0.09375" right="1.0" top="0" bottom="0.78125"` of 256 by 128.
+        let target = Rect::new(0.09375 * 256.0, 0.0, 256.0, 0.78125 * 128.0);
+        assert_eq!(TARGET_FRAME_ART, target);
+        assert_eq!(target.size(), theme::NATIVE_TARGET_FRAME);
+        for part in [Part::TargetFrame, Part::TargetFrameElite] {
+            assert_eq!(part.cut(), Cut::Piece { rect: target });
+        }
+        // `TexCoords left="0.296875" right="0.5703125" top="0" bottom="0.515625"` of 128 by 64.
+        let debuff = Rect::new(0.296875 * 128.0, 0.0, 0.5703125 * 128.0, 0.515625 * 64.0);
+        assert_eq!(Part::DebuffBorder.cut(), Cut::Piece { rect: debuff });
+        for part in [
+            Part::PartyFrame,
+            Part::TargetNameBackground,
+            Part::CastBorder,
+            Part::CastSpark,
+        ] {
+            assert_eq!(part.cut(), Cut::Whole, "{part:?}");
+        }
+        let additive: Vec<_> = Part::ALL.into_iter().filter(|p| p.additive()).collect();
+        assert!(additive.contains(&Part::CastSpark));
+        assert!(!additive.contains(&Part::CastBorder));
+        let tinted: Vec<_> = Part::ALL.into_iter().filter(|p| p.tinted()).collect();
+        assert_eq!(tinted, [Part::TargetNameBackground, Part::DebuffBorder]);
     }
 
     #[test]

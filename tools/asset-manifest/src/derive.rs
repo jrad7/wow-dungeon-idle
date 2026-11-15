@@ -214,6 +214,28 @@ const FRAME_FILES: &[&str] = &[
     // `-5x4` share the socket and the 4x4 has the most whole rows; `UI-BankFrame`'s sockets are
     // flat black with no art to tile, and `UI-BackpackBackground` has none.
     "Interface\\ContainerFrame\\UI-Bag-4x4.blp",
+    // The Native HUD's unit frames (issue #36): the party and target frames, the elite border, the
+    // name band, the casting bar's border and spark, and the debuff frame (`ui/skin.rs`'s `Part`).
+    "Interface\\TargetingFrame\\UI-PartyFrame.blp",
+    "Interface\\TargetingFrame\\UI-TargetingFrame.blp",
+    "Interface\\TargetingFrame\\UI-TargetingFrame-Elite.blp",
+    "Interface\\TargetingFrame\\UI-TargetingFrame-LevelBackground.blp",
+    "Interface\\CastingBar\\UI-CastingBar-Border.blp",
+    "Interface\\CastingBar\\UI-CastingBar-Spark.blp",
+    "Interface\\Buttons\\UI-Debuff-Overlays.blp",
+    // An enemy frame's portrait by creature kind (issue #36 D2, `hud::native::kind_portrait`), all
+    // eleven, though some are on the list from content too.
+    "Interface\\Icons\\Ability_Tracking.blp",
+    "Interface\\Icons\\Spell_Holy_PrayerOfHealing.blp",
+    "Interface\\Icons\\Spell_Shadow_DarkSummoning.blp",
+    "Interface\\Icons\\Spell_Shadow_SummonFelHunter.blp",
+    "Interface\\Icons\\Spell_Nature_Polymorph.blp",
+    "Interface\\Icons\\INV_Gizmo_02.blp",
+    "Interface\\Icons\\INV_Misc_QuestionMark.blp",
+    "Interface\\Icons\\Spell_Frost_SummonWaterElemental.blp",
+    "Interface\\Icons\\Ability_Racial_Avatar.blp",
+    "Interface\\Icons\\INV_Misc_Head_Dragon_01.blp",
+    "Interface\\Icons\\Spell_Nature_StoneSkinTotem.blp",
 ];
 
 /// `CreatureDisplayInfoExtra`'s worn columns that stand models (`benilla-units` `gear.rs`).
