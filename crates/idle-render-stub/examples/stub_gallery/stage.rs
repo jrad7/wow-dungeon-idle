@@ -81,6 +81,8 @@ pub fn stage(renderer: &mut dyn Renderer) -> Staged {
 
     let interior = renderer.load_interior(&interior("deadmines.wmo"));
     renderer.set_ambience("Deadmines");
+    // The stub draws no shake (`[PRES-131]`); the call is a no-op it must take.
+    renderer.set_camera_shake(true);
     let path = [
         waypoint([0.0, 0.0, MIDDLE[2]], 0.0),
         waypoint([30.0, 0.0, MIDDLE[2]], PI / 2.0),

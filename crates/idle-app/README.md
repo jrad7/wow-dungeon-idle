@@ -560,7 +560,9 @@ written to `<slot>.json.tmp`, flushed, and renamed over `<slot>.json` (`[SAVE-01
 
 **Preferences** (`saves::prefs`, task 5.4.2): the UI scale, the renderer and unit names on or off (issue #34,
 `Prefs::unit_names`, default on; a record without it reads as on, so the version stays 1) and the theme (issue
-#36, `Prefs::theme`, Native or Flat, default Native; a record without it reads Native) that Settings picked
+#36, `Prefs::theme`, Native or Flat, default Native; a record without it reads Native) and camera shake on or
+off (issue #38, `Prefs::camera_shake`, default on; a record without it reads as on; `render::send_camera_shake`
+hands it to the renderer's `set_camera_shake` on the first frame and on each change) that Settings picked
 are the app's, not the game's, so they sit in their own small record beside the slots and the save format does not move:
 `prefs.json` in the slots' folder natively (temp file and rename, as a slot), `localStorage`'s `wdi.prefs` in
 a page, memory for a headless run with no `--saves`. It is read before the renderer is picked: a renderer

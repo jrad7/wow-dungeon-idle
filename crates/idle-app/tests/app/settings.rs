@@ -19,6 +19,7 @@ use bevy::time::TimeUpdateStrategy;
 use idle_app::diagnostics::Diagnostics;
 use idle_app::hub::{HubTab, HubTabs};
 use idle_app::menu::MenuButton;
+use idle_app::render::ActiveRenderer;
 use idle_app::saves::prefs::{PREFS_FILE, Prefs, PrefsStore};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::settings::model::{self, Edit, rule_label};
@@ -27,6 +28,7 @@ use idle_app::ui::{ActiveTheme, Disabled, Theme, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::policy::Preference;
+use idle_render::{RecordingRenderer, RenderCall, RenderLog};
 use idle_sim::state::{OfflinePlan, Policy, Speed};
 use idle_sim::{Command, Game};
 
@@ -397,6 +399,81 @@ fn the_unit_names_row_writes_unit_names_to_prefs() {
     assert!(stored(&file));
     assert!(picked(&mut app, &SettingsButton::UnitNames(true)));
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+// [PRES-131] The Camera shake row: on by default; Off turns it off in the preference record and its
+// store, and On brings it back. The picked button follows.
+#[test]
+fn camera_shake_row_turns_it_off_and_back() {
+    let dir = std::env::temp_dir().join(format!("idle-camera-shake-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join(PREFS_FILE);
+    let mut app = hub(founded());
+    app.insert_resource(PrefsStore::File(file.clone()));
+    let stored = |file: &std::path::Path| {
+        Prefs::parse(&std::fs::read_to_string(file).expect("written"))
+            .expect("a good record")
+            .camera_shake
+    };
+    assert!(
+        app.world().resource::<Prefs>().camera_shake,
+        "on by default"
+    );
+    assert!(picked(&mut app, &SettingsButton::CameraShake(true)));
+    assert!(!picked(&mut app, &SettingsButton::CameraShake(false)));
+
+    press(&mut app, &SettingsButton::CameraShake(false));
+    assert!(!app.world().resource::<Prefs>().camera_shake);
+    assert!(!stored(&file));
+    assert!(picked(&mut app, &SettingsButton::CameraShake(false)));
+    assert!(!picked(&mut app, &SettingsButton::CameraShake(true)));
+
+    press(&mut app, &SettingsButton::CameraShake(true));
+    assert!(app.world().resource::<Prefs>().camera_shake);
+    assert!(stored(&file));
+    assert!(picked(&mut app, &SettingsButton::CameraShake(true)));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// [PRES-131] [ARCH-031] The renderer hears the Camera shake preference: on once at start, off once when
+// the row turns it off, and nothing on the frames between.
+#[test]
+fn the_renderer_hears_the_camera_shake_pref() {
+    let renderer = RecordingRenderer::new();
+    let log = renderer.log();
+    let mut app = idle_app::build(AppConfig {
+        headless: true,
+        content: Some(content()),
+        ..AppConfig::default()
+    });
+    app.insert_resource(ActiveRenderer(Box::new(renderer)));
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    app.finish();
+    app.cleanup();
+    let shakes = |log: &RenderLog| {
+        log.calls()
+            .into_iter()
+            .filter(|c| matches!(c, RenderCall::SetCameraShake(_)))
+            .collect::<Vec<_>>()
+    };
+    for _ in 0..6 {
+        app.update();
+    }
+    assert_eq!(shakes(&log), [RenderCall::SetCameraShake(true)]);
+
+    app.world_mut().resource_mut::<Prefs>().camera_shake = false;
+    for _ in 0..6 {
+        app.update();
+    }
+    assert_eq!(
+        shakes(&log),
+        [
+            RenderCall::SetCameraShake(true),
+            RenderCall::SetCameraShake(false)
+        ]
+    );
 }
 
 // [PRES-128] The Theme row: Native by default; Flat writes Flat to the preference record and its store,

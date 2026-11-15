@@ -398,6 +398,12 @@ impl Plugin for GamePlugin {
             )
             .add_systems(
                 Update,
+                render::send_camera_shake.run_if(
+                    resource_exists::<ActiveRenderer>.and(resource_exists::<saves::prefs::Prefs>),
+                ),
+            )
+            .add_systems(
+                Update,
                 (
                     (
                         controls::read_keys,

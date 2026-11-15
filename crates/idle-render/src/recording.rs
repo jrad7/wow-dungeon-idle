@@ -26,6 +26,8 @@ pub enum RenderCall {
         offset: CameraOffset,
     },
     SetAmbience(String),
+    /// `WorldRenderer::set_camera_shake` (`[PRES-131]`).
+    SetCameraShake(bool),
     Spawn {
         visual: CharacterVisual,
         nameplate: String,
@@ -278,6 +280,10 @@ impl WorldRenderer for RecordingRenderer {
     /// The port's axes as they are: a test reads what it sent.
     fn scene_point(&self, point: [f32; 3]) -> [f32; 3] {
         point
+    }
+
+    fn set_camera_shake(&mut self, on: bool) {
+        self.log.push(RenderCall::SetCameraShake(on));
     }
 }
 
@@ -578,6 +584,21 @@ mod tests {
         assert_eq!(
             log.calls(),
             vec![RenderCall::SetAmbience("mine".to_owned())]
+        );
+    }
+
+    // [PRES-131] [PRES-010]
+    #[test]
+    fn set_camera_shake_records() {
+        let (mut r, log) = boxed();
+        r.set_camera_shake(false);
+        r.set_camera_shake(true);
+        assert_eq!(
+            log.calls(),
+            vec![
+                RenderCall::SetCameraShake(false),
+                RenderCall::SetCameraShake(true)
+            ]
         );
     }
 

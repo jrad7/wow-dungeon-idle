@@ -8,6 +8,7 @@ use idle_content::id::DungeonId;
 use idle_render::{InteriorHandle, InteriorRef, RenderEvent, Renderer, WmoRef};
 
 use crate::player::Moves;
+use crate::saves::prefs::Prefs;
 use crate::session::{Content, Session};
 use crate::states::RunState;
 
@@ -55,6 +56,20 @@ pub(crate) fn poll_renderer(
             failures.note(path.clone());
         }
         rendered.write(Rendered(event));
+    }
+}
+
+/// Tells the renderer Settings' *Camera shake* (`[PRES-131]`): on the first frame, and again only when it
+/// changes, so a renderer hears each value once.
+pub(crate) fn send_camera_shake(
+    prefs: Res<Prefs>,
+    mut renderer: ResMut<ActiveRenderer>,
+    mut sent: Local<Option<bool>>,
+) {
+    let on = prefs.camera_shake;
+    if *sent != Some(on) {
+        renderer.0.set_camera_shake(on);
+        *sent = Some(on);
     }
 }
 
