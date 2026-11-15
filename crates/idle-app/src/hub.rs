@@ -26,9 +26,9 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    ModalSpec, Part, Tabs, TextValue, TipLine, TipTone, Tooltip, UiEvent, UiFonts, UiWindow,
-    WindowCrest, WindowTitle, WindowTitleTail, bottom_tabs, button, coins, edit_button,
-    icon_button_sized, modal, text_field, theme, window,
+    ModalSpec, NativeSkin, OpaqueFill, Part, Skin, Tabs, TextValue, TipLine, TipTone, Tooltip,
+    UiEvent, UiFonts, UiWindow, WindowCrest, WindowTitle, WindowTitleTail, bottom_tabs, button,
+    coins, edit_button, icon_button_sized, modal, text_field, theme, window,
 };
 
 /// The hub's tabs, in the row's order.
@@ -565,6 +565,10 @@ fn level_badge(fonts: &UiFonts, level: impl std::fmt::Display) -> impl Bundle {
         },
         BackgroundColor(theme::PANEL),
         BorderColor::all(theme::BORDER),
+        // In Native the minimap button's ring, on a solid ground so the number reads (issue #37,
+        // `[PRES-129]`); `OpaqueFill` does nothing until the ring is worn.
+        NativeSkin(Skin::Art(Part::TrackingRing)),
+        OpaqueFill,
         Tooltip(vec![TipLine::new(
             format!("Guild level {level}"),
             TipTone::Body,

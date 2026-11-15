@@ -33,10 +33,11 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, GoldEdge, ModalSpec, Portrait, PortraitSource, PortraitTint, SeeThrough, TipLine,
-    TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button, cancel_box, cancel_box_sized,
-    check_box, divider, empty_portrait, gold_dot, gold_edge, icon_button, modal, portrait,
-    round_rim, rounded_row_frame, scroll_body, selectable_row_frame, slot_frame, theme, window,
+    Disabled, GoldEdge, ModalSpec, NativeSkin, Part, Portrait, PortraitSource, PortraitTint,
+    SeeThrough, Skin, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button,
+    cancel_box, cancel_box_sized, check_box, divider, empty_portrait, gold_dot, gold_edge,
+    icon_button, modal, portrait, round_rim, rounded_row_frame, scroll_body, selectable_row_frame,
+    slot_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, PLACES, Picks, Tone, blocked_line, clear_line, difficulty,
@@ -1094,6 +1095,22 @@ fn spawn_dungeons(
         bottom: px(0),
         ..default()
     });
+    // In Native the gold border over the art (issue #37, `[PRES-129]`): on a child, as a node's own
+    // picture is drawn under its children. In Flat it has no colour, so nothing shows.
+    commands.spawn((
+        ChildOf(banner),
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            right: px(0),
+            top: px(0),
+            bottom: px(0),
+            ..default()
+        },
+        ZIndex(1),
+        Pickable::IGNORE,
+        NativeSkin(Skin::Art(Part::GoldBorder)),
+    ));
     commands.spawn((
         ChildOf(banner),
         banner_text(

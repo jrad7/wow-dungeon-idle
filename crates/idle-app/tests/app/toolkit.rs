@@ -15,14 +15,16 @@ use bevy::window::{ExitCondition, PrimaryWindow, WindowResolution};
 use idle_app::render::ActiveRenderer;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    ArtImages, BankSocket, Bar, BarFill, ClientFont, Disabled, EditButton, EditLabel, ItemSlot,
-    ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture, Modal, ModalAnswer, ModalSpec,
-    ModalStack, Outset, OwnFace, PanelClose, Part, Portrait, PortraitSource, PressFlash,
-    ScrollArea, ShowToast, Skin, TabButton, Tabs, TipCompare, TipIcon, Toast, Tooltip,
-    TooltipColumn, TooltipPanel, UiButton, UiEvent, UiFonts, UpgradeArrow, UpgradeArrowImage,
-    WindowTitle, modal, portrait, text_field, theme,
+    ActiveTheme, ArtImages, BankSocket, Bar, BarFill, BarKind, ClientFont, Disabled, Dressed,
+    EditButton, EditLabel, ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture,
+    Modal, ModalAnswer, ModalSpec, ModalStack, NativeClear, Outset, OwnFace, PanelClose, Part,
+    Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast, Skin, TabButton, Tabs, Theme,
+    TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel, UiButton, UiEvent, UiFonts,
+    UpgradeArrow, UpgradeArrowImage, WindowTitle, bar, modal, panel, portrait, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
+
+use super::skin::{set_theme, skin, themed, until_settled};
 
 const FONT: &[u8] = include_bytes!("../../../../assets/fonts/Alegreya-Variable.ttf");
 
@@ -1470,4 +1472,121 @@ fn item_slot_picked_shows_its_highlight() {
         theme::ITEM_SLOT_HOVER
     );
     assert!(!is_shown(&app, child_of::<ItemSlotHover>(&app, slots[0])));
+}
+
+/// What a toolkit piece looks like: its skin, whether it is dressed, and its fill.
+fn look_of(app: &App, entity: Entity) -> (Option<Skin>, bool, Option<Color>) {
+    let entity = app.world().entity(entity);
+    (
+        entity.get::<Skin>().copied(),
+        entity.contains::<Dressed>(),
+        entity.get::<BackgroundColor>().map(|fill| fill.0),
+    )
+}
+
+/// The one entity matching `F` under `root`, itself included.
+fn one_under<F: bevy::ecs::query::QueryFilter>(app: &mut App, root: Entity) -> Entity {
+    let world = app.world_mut();
+    let found: Vec<Entity> = world.query_filtered::<Entity, F>().iter(world).collect();
+    let world = app.world();
+    let inside: Vec<Entity> = found
+        .into_iter()
+        .filter(|entity| {
+            *entity == root
+                || std::iter::successors(Some(*entity), |at| {
+                    world.entity(*at).get::<ChildOf>().map(ChildOf::parent)
+                })
+                .any(|up| up == root)
+        })
+        .collect();
+    assert_eq!(inside.len(), 1, "one match under the root");
+    inside[0]
+}
+
+// [PRES-129] Issue #37 I37.5: in Native a panel's title strip is clear and its close button wears
+// `UIPanelCloseButton` with its "X" hidden, a text field wears `Common-Input-Border`, a toast the
+// tooltip frame and a plain bar's track the client's bar texture; in Flat each is back to how it was
+// (the close button a client button again), live both ways.
+#[test]
+fn native_dresses_the_toolkits_flat_pieces() {
+    let mut app = themed(Theme::Native);
+    let fonts = app.world().resource::<UiFonts>().clone();
+    let panel = app.world_mut().spawn(panel(&fonts, "Bank", true)).id();
+    let field = app.world_mut().spawn(text_field(&fonts, "Name", 12)).id();
+    let bar = app
+        .world_mut()
+        .spawn(bar(&fonts, BarKind::Xp, 0.5, None))
+        .id();
+    app.world_mut()
+        .write_message(ShowToast::info("Saved".to_string()));
+    let skin = skin(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Native);
+    let strip = one_under::<With<NativeClear>>(&mut app, panel);
+    let close = one_under::<With<PanelClose>>(&mut app, panel);
+    let label = one_under::<(With<Text>, Without<WindowTitle>, With<ChildOf>)>(&mut app, close);
+    let toast = {
+        let world = app.world_mut();
+        // The gallery has toasts of its own: this one is the toast holding "Saved".
+        let toasts: Vec<Entity> = world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .filter(|(text, _)| text.0 == "Saved")
+            .map(|(_, parent)| parent.parent())
+            .collect();
+        assert_eq!(toasts.len(), 1);
+        assert!(app.world().entity(toasts[0]).contains::<Toast>());
+        toasts[0]
+    };
+    let seen = |app: &App, entity: Entity| app.world().entity(entity).get::<Visibility>().copied();
+
+    let clear = Some(theme::TRANSPARENT);
+    assert_eq!(look_of(&app, strip), (None, false, clear));
+    assert_eq!(look_of(&app, close), (Some(Skin::Close), true, clear));
+    assert_eq!(seen(&app, label), Some(Visibility::Hidden));
+    assert_eq!(
+        look_of(&app, field),
+        (Some(Skin::Art(Part::InputBorder)), true, clear)
+    );
+    assert_eq!(look_of(&app, toast), (Some(Skin::Tooltip), true, clear));
+    assert_eq!(look_of(&app, bar), (Some(Skin::StatusBar), true, clear));
+    let track = app
+        .world()
+        .entity(bar)
+        .get::<ImageNode>()
+        .map(|image| image.color);
+    assert_eq!(
+        track,
+        Some(theme::BAR_TRACK),
+        "the track keeps its colour as the tint"
+    );
+
+    set_theme(&mut app, Theme::Flat);
+    assert_eq!(
+        look_of(&app, strip),
+        (None, false, Some(theme::PANEL_TITLE))
+    );
+    assert_eq!(look_of(&app, close).0, Some(Skin::Button));
+    assert!(
+        look_of(&app, close).1,
+        "a client button again, as before issue #37"
+    );
+    assert_eq!(seen(&app, label), Some(Visibility::Inherited));
+    assert_eq!(look_of(&app, field), (None, false, Some(theme::SLOT)));
+    assert_eq!(look_of(&app, toast), (None, false, Some(theme::TOAST_INFO)));
+    assert_eq!(look_of(&app, bar), (None, false, Some(theme::BAR_TRACK)));
+    for flat in [field, toast, bar] {
+        assert!(!app.world().entity(flat).contains::<ImageNode>());
+    }
+    for edged in [field, toast] {
+        assert_eq!(
+            app.world().entity(edged).get::<BorderColor>(),
+            Some(&BorderColor::all(theme::BORDER))
+        );
+    }
+
+    set_theme(&mut app, Theme::Native);
+    assert_eq!(look_of(&app, close).0, Some(Skin::Close));
+    assert!(look_of(&app, field).1, "dressed again in Native");
 }

@@ -1377,7 +1377,7 @@ fn bank_cells_stand_on_the_bag_socket() {
 }
 
 /// The gallery, with the preference and the theme the game picks from it (issue #37).
-fn themed(theme: Theme) -> App {
+pub(super) fn themed(theme: Theme) -> App {
     let mut app = gallery(640, 480);
     app.insert_resource(Prefs {
         theme,
@@ -1388,7 +1388,7 @@ fn themed(theme: Theme) -> App {
     app
 }
 
-fn set_theme(app: &mut App, theme: Theme) {
+pub(super) fn set_theme(app: &mut App, theme: Theme) {
     app.world_mut().resource_mut::<Prefs>().theme = theme;
     settle(app);
 }

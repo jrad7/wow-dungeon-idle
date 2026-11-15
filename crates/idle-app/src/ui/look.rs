@@ -13,7 +13,10 @@
 //! Outside the HUD (issue #37, `[PRES-129]`) Native adds two things, and Flat takes them off again,
 //! so Flat is untouched: nothing here runs under it except removing what Native added. A
 //! [`NativeSkin`] frame wears the client's art only in Native ([`apply_native_skins`]), and every text
-//! gets the client's drop shadow ([`apply_text_shadow`]).
+//! gets the client's drop shadow ([`apply_text_shadow`]). Two smaller cases ride beside the first
+//! ([`apply_native_swaps`]): a [`NativeSwap`] frame that wears client art in both themes trades it for
+//! another skin in Native (a panel's close button), and a [`NativeClear`] frame drops its flat fill in
+//! Native (a panel's title strip, issue #37 I37.5).
 //!
 //! Tags: PRES-128, PRES-129, ARCH-031.
 
@@ -131,6 +134,66 @@ pub(crate) fn apply_native_skins(
         commands
             .entity(entity)
             .try_remove::<(Skin, Dressed, ImageNode, FlatColours)>();
+    }
+}
+
+/// A frame that wears a skin in both themes and another in Native (issue #37): a panel's close button
+/// is a client button in Flat and `UIPanelCloseButton` in Native. The swap takes the dressing off,
+/// so `dress_frames` dresses it again in the other skin the same frame.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NativeSwap {
+    pub flat: Skin,
+    pub native: Skin,
+}
+
+/// A frame whose flat fill goes in Native and comes back in Flat (issue #37): a panel's title strip,
+/// which the client's dialog leaves clear.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct NativeClear;
+
+/// Puts each [`NativeSwap`]'s skin and each [`NativeClear`]'s fill right for the active theme
+/// (`[PRES-129]`). Runs after [`apply_native_skins`] and before `dress_frames`. With no
+/// [`ActiveTheme`] it is Flat.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn apply_native_swaps(
+    mut commands: Commands,
+    active: Option<Res<ActiveTheme>>,
+    swaps: Query<(Entity, &NativeSwap, &Skin)>,
+    mut clears: Query<
+        (Entity, &mut BackgroundColor, Option<&FlatColours>),
+        (With<NativeClear>, Without<NativeSkin>),
+    >,
+) {
+    let native = active.is_some_and(|active| active.0 == Theme::Native);
+    for (entity, swap, worn) in &swaps {
+        let wanted = if native { swap.native } else { swap.flat };
+        if *worn != wanted {
+            commands
+                .entity(entity)
+                .try_remove::<(Dressed, ImageNode)>()
+                .try_insert(wanted);
+        }
+    }
+    for (entity, mut background, flat) in &mut clears {
+        match (native, flat) {
+            (true, None) => {
+                commands.entity(entity).try_insert(FlatColours {
+                    background: Some(background.0),
+                    border: None,
+                });
+                background.0 = theme::TRANSPARENT;
+            }
+            (false, Some(flat)) => {
+                if let Some(colour) = flat.background {
+                    background.0 = colour;
+                }
+                commands.entity(entity).try_remove::<FlatColours>();
+            }
+            _ => {}
+        }
     }
 }
 

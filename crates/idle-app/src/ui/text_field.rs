@@ -48,6 +48,8 @@ pub fn text_field(fonts: &UiFonts, text: impl Into<String>, max_chars: usize) ->
         },
         BackgroundColor(theme::SLOT),
         BorderColor::all(theme::BORDER),
+        // `InputBoxTemplate`'s border in Native (issue #37, `[PRES-129]`).
+        super::look::NativeSkin(super::skin::Skin::Art(super::skin::Part::InputBorder)),
         Outline::new(px(0), px(0), theme::TRANSPARENT),
         children![(
             FieldText,

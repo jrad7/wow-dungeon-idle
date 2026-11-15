@@ -233,6 +233,10 @@ fn coloured_bar(
             ..default()
         },
         BackgroundColor(theme::BAR_TRACK),
+        // In Native the track is the client's bar texture in the track's colour (issue #37): the
+        // client's own plain-bar frame (`UI-Character-Skills-BarBorder`) hangs over and past its
+        // bar, which a track that clips its fill cannot carry.
+        super::look::NativeSkin(super::Skin::StatusBar),
         Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
             parent.spawn((
                 BarFill,

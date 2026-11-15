@@ -10,6 +10,7 @@ use bevy::ui::RelativeCursorPosition;
 use super::UiEvent;
 use super::button::{UiButton, button};
 use super::fonts::UiFonts;
+use super::look::{NativeClear, NativeSwap};
 use super::modal::ModalStack;
 use super::pieces::FlatLook;
 use super::portrait::{PortraitSource, portrait};
@@ -54,6 +55,9 @@ pub fn panel(fonts: &UiFonts, title: impl Into<String>, closable: bool) -> impl 
                         ..default()
                     },
                     BackgroundColor(theme::PANEL_TITLE),
+                    // Native leaves the strip clear on the client's dialog (issue #37): the dialog
+                    // header's banner cannot sit in a strip this low the way a window's does.
+                    NativeClear,
                 ))
                 .with_children(|bar| {
                     bar.spawn(theme::text(
@@ -63,11 +67,41 @@ pub fn panel(fonts: &UiFonts, title: impl Into<String>, closable: bool) -> impl 
                         theme::TEXT_TITLE,
                     ));
                     if closable {
-                        bar.spawn((button(&fonts, "X"), PanelClose));
+                        bar.spawn((
+                            button(&fonts, "X"),
+                            PanelClose,
+                            NativeSwap {
+                                flat: Skin::Button,
+                                native: Skin::Close,
+                            },
+                        ));
                     }
                 });
         })),
     )
+}
+
+/// A close button in `UIPanelCloseButton`'s faces (Native, issue #37) shows its picture, not its
+/// "X", which stays for scripts and comes back in Flat.
+#[allow(
+    clippy::type_complexity,
+    reason = "a system's queries, read where they are written"
+)]
+pub(crate) fn hide_close_labels(
+    buttons: Query<(&Skin, &Children), (With<PanelClose>, Changed<Skin>)>,
+    mut labels: Query<&mut Visibility, With<Text>>,
+) {
+    for (worn, children) in &buttons {
+        for child in children {
+            if let Ok(mut seen) = labels.get_mut(*child) {
+                seen.set_if_neq(if *worn == Skin::Close {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                });
+            }
+        }
+    }
 }
 
 /// What goes under a panel's title bar: a padded column that takes the room left.

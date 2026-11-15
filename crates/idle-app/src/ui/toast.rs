@@ -151,6 +151,8 @@ pub(crate) fn show_toasts(
                 },
                 BackgroundColor(colour),
                 BorderColor::all(theme::BORDER),
+                // The tooltip's frame in Native (issue #37, `[PRES-129]`).
+                super::look::NativeSkin(super::skin::Skin::Tooltip),
                 Outline::new(px(0), px(0), theme::TRANSPARENT),
                 children![theme::text(
                     &fonts,

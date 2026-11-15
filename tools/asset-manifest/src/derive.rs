@@ -232,6 +232,13 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\MerchantFrame\\UI-Merchant-LabelSlots.blp",
     "Interface\\DialogFrame\\UI-DialogBox-Gold-Dragon.blp",
     "Interface\\DialogFrame\\UI-DialogBox-Gold-Corner.blp",
+    // The other screens' pieces in Native (issue #37 I37.5): a text field's border, a panel's close
+    // button, the hub's level badge ring.
+    "Interface\\Common\\Common-Input-Border.blp",
+    "Interface\\Buttons\\UI-Panel-MinimizeButton-Up.blp",
+    "Interface\\Buttons\\UI-Panel-MinimizeButton-Down.blp",
+    "Interface\\Buttons\\UI-Panel-MinimizeButton-Highlight.blp",
+    "Interface\\Minimap\\MiniMap-TrackingBorder.blp",
     // An enemy frame's portrait by creature kind (issue #36 D2, `hud::native::kind_portrait`), all
     // eleven, though some are on the list from content too.
     "Interface\\Icons\\Ability_Tracking.blp",

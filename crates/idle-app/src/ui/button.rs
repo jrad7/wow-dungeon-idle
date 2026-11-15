@@ -506,17 +506,21 @@ pub(crate) fn show_highlights(
             Has<Disabled>,
             Has<Dressed>,
             &Children,
+            Option<&Skin>,
         ),
         Without<super::containers::TabButton>,
     >,
     mut layers: Query<(&mut Visibility, &mut ImageNode), With<HoverHighlight>>,
 ) {
-    for (interaction, button, disabled, dressed, children) in &buttons {
+    for (interaction, button, disabled, dressed, children, worn) in &buttons {
+        // A close button in `UIPanelCloseButton`'s faces lights with its own highlight (issue #37).
+        let part = if worn == Some(&Skin::Close) {
+            super::skin::Part::CloseHighlight
+        } else {
+            super::skin::Part::ButtonHighlight
+        };
         let lit = (dressed && !disabled && button.shown(*interaction) == Interaction::Hovered)
-            .then(|| {
-                skin.as_deref()
-                    .and_then(|skin| skin.image(super::skin::Part::ButtonHighlight))
-            })
+            .then(|| skin.as_deref().and_then(|skin| skin.image(part)))
             .flatten();
         for child in children {
             let Ok((mut visibility, mut image)) = layers.get_mut(*child) else {

@@ -69,7 +69,8 @@ pub use containers::{
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
 pub use look::{
-    ActiveTheme, FlatColours, NativeShadow, NativeSkin, Theme, active_theme, pick_theme,
+    ActiveTheme, FlatColours, NativeClear, NativeShadow, NativeSkin, NativeSwap, Theme,
+    active_theme, pick_theme,
 };
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
@@ -219,6 +220,7 @@ pub fn plugin(app: &mut App) {
                     skin::prepare_skin,
                     // Issue #37: before dressing, so a frame put on wears its art this frame.
                     look::apply_native_skins.after(look::pick_theme),
+                    look::apply_native_swaps,
                     skin::dress_frames,
                     skin::style_dressed_buttons,
                 )
@@ -229,6 +231,7 @@ pub fn plugin(app: &mut App) {
                     pieces::style_check_boxes,
                     pieces::style_cancel_boxes,
                     pieces::style_edit_buttons,
+                    containers::hide_close_labels,
                     pieces::show_gold_edges,
                     pieces::style_big_buttons,
                     pieces::style_list_rows,
@@ -265,7 +268,11 @@ pub fn plugin(app: &mut App) {
                 tooltip::show_tooltips.after(bevy::ui::UiSystems::Layout),
                 // Again, so that what was spawned since `Update`'s pass, a tooltip included, never
                 // shows a flat frame first.
-                (look::apply_native_skins, skin::dress_frames)
+                (
+                    look::apply_native_skins,
+                    look::apply_native_swaps,
+                    skin::dress_frames,
+                )
                     .chain()
                     .after(tooltip::show_tooltips)
                     .run_if(resource_exists::<UiSkin>),

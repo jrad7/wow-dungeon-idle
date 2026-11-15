@@ -4966,6 +4966,9 @@ interface/buttons/ui-panel-button-disabled.blp
 interface/buttons/ui-panel-button-down.blp
 interface/buttons/ui-panel-button-highlight.blp
 interface/buttons/ui-panel-button-up.blp
+interface/buttons/ui-panel-minimizebutton-down.blp
+interface/buttons/ui-panel-minimizebutton-highlight.blp
+interface/buttons/ui-panel-minimizebutton-up.blp
 interface/buttons/ui-quickslot2.blp
 interface/buttons/white8x8.blp
 interface/castingbar/ui-castingbar-border.blp
@@ -4989,6 +4992,7 @@ interface/characterframe/temporaryportrait-male-troll.blp
 interface/characterframe/temporaryportrait.blp
 interface/chatframe/chatframebackground.blp
 interface/chatframe/chatframetab.blp
+interface/common/common-input-border.blp
 interface/containerframe/ui-bag-4x4.blp
 interface/dialogframe/ui-dialogbox-background.blp
 interface/dialogframe/ui-dialogbox-border.blp
@@ -5581,6 +5585,7 @@ interface/icons/spell_shadow_unholystrength.blp
 interface/icons/spell_shadow_unsummonbuilding.blp
 interface/icons/trade_engineering.blp
 interface/merchantframe/ui-merchant-labelslots.blp
+interface/minimap/minimap-trackingborder.blp
 interface/moneyframe/ui-moneyicons.blp
 interface/paperdoll/ui-paperdoll-slot-chest.blp
 interface/paperdoll/ui-paperdoll-slot-feet.blp

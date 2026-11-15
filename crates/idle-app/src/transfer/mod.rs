@@ -34,8 +34,8 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, ModalSpec, ModalStack, ShowToast, ToastAction, UiButton, UiEvent, UiFonts, button,
-    modal, panel, theme, wrap_row,
+    Disabled, ModalSpec, ModalStack, NativeSkin, ShowToast, Skin, ToastAction, UiButton, UiEvent,
+    UiFonts, button, modal, panel, theme, wrap_row,
 };
 
 /// The [`ToastAction`] a failed autosave's Export button carries.
@@ -785,6 +785,8 @@ impl Out<'_, '_, '_> {
                 },
                 BackgroundColor(theme::SLOT),
                 BorderColor::all(theme::BORDER),
+                // The tooltip's frame in Native (issue #37, `[PRES-129]`).
+                NativeSkin(Skin::Tooltip),
             ))
             .id();
         self.commands.spawn((

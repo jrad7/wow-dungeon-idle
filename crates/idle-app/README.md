@@ -141,6 +141,20 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   (`Prefs::theme`, default Native). `ui::ActiveTheme` is what is drawn: `ui::pick_theme` sets it each frame
   to the preference where there is a client (`UiSkin`), and to Flat on the stub, changing it only on a
   real change. The HUD style above is the Flat theme's; the Native HUD (issue #36) wears the client's unit frames (`hud/native.rs`): `spawn_party_frame` (`UI-PartyFrame`, the race portrait, `cur / max` bars, no level or XP strip), `spawn_enemy_frame` (the client's half-black frame background, the name on the band tinted hostile red, `cur / max` bars and the level in a box joined to the band's right end, `native::NativeLevel`; a thin black edge around the backing and the level box, `native::NativeEdge`, issue #36 round 5; no target art or portrait since issue #36 round 4, `kind_portrait` kept on the asset list unused), the client's cast bar with its spark (`spawn_cast`), under enemy frames only (a Native party frame has no cast bar, issue #36 round 3), and aura icons with the time under them (`spawn_aura`). `UnitFrame` carries a creature's `classification` and `kind` from its def. A theme change remakes the frames on the next frame. Each side's frames share one scale fitted to its column (`hud/metrics.rs`): the party's from the party's size and the window (`HudMetrics::party_frame`, `party_column_height`), the enemies' from the pack's size and the window (`HudMetrics::enemy_frame`, `enemy_column_height`), never below `theme::NATIVE_SCALE_MIN`; text keeps its size, the bar words aside (`native::bar_text_size`, no less than `NATIVE_BAR_TEXT_MIN`). A resize, a new UI scale, a new party size or a new pack remakes them. Measured at 1280×720 × 1.5: party 0.62, a four-enemy pack 1.0 (six 0.82).
+- **Native outside the HUD** (issue #37, `[PRES-129]`, `ui/look.rs`): Flat stays as it was, and Native adds
+  things that Flat takes off again, live both ways. A `NativeSkin(skin)` frame wears that skin only in Native
+  (`apply_native_skins`, which keeps its flat colours in `FlatColours` and puts them back); a `NativeSwap` frame
+  trades one skin for another (a panel's close button: a client button in Flat, `Skin::Close`,
+  `UI-Panel-MinimizeButton-*`, in Native, its "X" hidden by `containers::hide_close_labels` and lit by its own
+  highlight); a `NativeClear` frame drops its flat fill (a panel's title strip, clear on the dialog); every text
+  without a shadow of its own gets the client's (`MasterFont`'s, `theme::client_text_shadow`) with a
+  `NativeShadow` marker (`apply_text_shadow`). Native-only dressing: text fields (`Common-Input-Border` as
+  `InputBoxTemplate` cuts it), toasts and the export box (the tooltip frame), a plain bar's track (`UI-StatusBar`
+  in `theme::BAR_TRACK`), the hub's level badge (`MiniMap-TrackingBorder`'s ring on a solid ground) and the
+  hall's dungeon banner (the gold border over the art). The run panel is the client's chat frame in Native
+  (`player::ticker::spawn_chat_panel`: `ChatFrameBackground`, `containers::chat_tabs`, the meter's bars on
+  `UI-StatusBar`), rebuilt when its `PanelLook` differs from `ActiveTheme`; the boss loot pop-up is a strip per item
+  in the client's group loot frame (`loot_rolls/native.rs`, chosen when it opens). The stub is always Flat.
 - **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's
   registry to a Bevy image, which is the only code that knows both registries. `PortImage.crop` is applied there.
 - **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. The focused button wears

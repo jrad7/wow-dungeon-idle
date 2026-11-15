@@ -67,6 +67,9 @@ pub enum Skin {
     /// `UI-GuildButton-PublicNote-*`, the guild roster's note button: an edit button (issue #21). Its
     /// face follows its state (`pieces.rs`).
     EditButton,
+    /// `UI-Panel-MinimizeButton-*`, `UIPanelCloseButton`'s faces: a panel's close button in Native
+    /// (issue #37, `[PRES-129]`). Its face follows its state (`style_dressed_buttons`).
+    Close,
 }
 
 /// A coin in `UI-MoneyIcons`, which holds gold, silver and copper side by side, a quarter of its width
@@ -232,10 +235,19 @@ pub enum Part {
     GoldDragon,
     /// `UI-DialogBox-Gold-Corner`: the strip's top-right corner piece, the gold form.
     GoldCorner,
+    /// `Common-Input-Border`: a text field in Native (issue #37), `InputBoxTemplate`'s left, middle
+    /// and right.
+    InputBorder,
+    /// `UI-Panel-MinimizeButton-Up`, `-Down`, `-Highlight`: `UIPanelCloseButton`'s faces, whole.
+    CloseUp,
+    CloseDown,
+    CloseHighlight,
+    /// `MiniMap-TrackingBorder`: the minimap button's round ring, the hub's level badge in Native.
+    TrackingRing,
 }
 
 impl Part {
-    pub const ALL: [Part; 73] = [
+    pub const ALL: [Part; 78] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -309,6 +321,11 @@ impl Part {
         Part::LootNamePlate,
         Part::GoldDragon,
         Part::GoldCorner,
+        Part::InputBorder,
+        Part::CloseUp,
+        Part::CloseDown,
+        Part::CloseHighlight,
+        Part::TrackingRing,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -375,6 +392,11 @@ impl Part {
             Part::DebuffBorder => "Interface/Buttons/UI-Debuff-Overlays.blp",
             Part::ChatBackground => "Interface/ChatFrame/ChatFrameBackground.blp",
             Part::ChatTab => "Interface/ChatFrame/ChatFrameTab.blp",
+            Part::InputBorder => "Interface/Common/Common-Input-Border.blp",
+            Part::CloseUp => "Interface/Buttons/UI-Panel-MinimizeButton-Up.blp",
+            Part::CloseDown => "Interface/Buttons/UI-Panel-MinimizeButton-Down.blp",
+            Part::CloseHighlight => "Interface/Buttons/UI-Panel-MinimizeButton-Highlight.blp",
+            Part::TrackingRing => "Interface/Minimap/MiniMap-TrackingBorder.blp",
             Part::TooltipBorder | Part::TipBorder | Part::RoundRim => {
                 "Interface/Tooltips/UI-Tooltip-Border.blp"
             }
@@ -488,7 +510,23 @@ impl Part {
             | Part::LootSlot
             | Part::LootNamePlate
             | Part::GoldDragon
-            | Part::GoldCorner => Cut::Whole,
+            | Part::GoldCorner
+            // `UIPanelCloseButton`'s faces: the 32 by 32 files, whole.
+            | Part::CloseUp
+            | Part::CloseDown
+            | Part::CloseHighlight => Cut::Whole,
+            // `InputBoxTemplate`'s `Left`, `Middle`, `Right`: texture coordinates 0-0.0625,
+            // 0.0625-0.9375 and 0.9375-1 across, 0-0.625 down, of the 128 by 32 file.
+            Part::InputBorder => Cut::Ends {
+                rect: INPUT_BORDER_ART,
+                left: INPUT_BORDER_END,
+                right: INPUT_BORDER_END,
+            },
+            // `Minimap.xml` draws the ring 64 by 64 from the frame's top-left; the ring and its
+            // shadow are the file's top-left 38 by 38 (measured from its alpha), the rest empty.
+            Part::TrackingRing => Cut::Piece {
+                rect: TRACKING_RING_ART,
+            },
             // `ChatTabTemplate`'s `Left`, `Middle`, `Right`: texture coordinates 0-0.25, 0.25-0.75
             // and 0.75-1 of the 64 by 32 file, so 16-wide ends round a stretched middle.
             Part::ChatTab => Cut::Ends {
@@ -580,6 +618,7 @@ impl Part {
                 | Part::ItemHover
                 | Part::ItemPicked
                 | Part::CastSpark
+                | Part::CloseHighlight
         )
     }
 
@@ -667,6 +706,19 @@ pub const CHAT_TAB_ART: Rect = Rect {
     max: Vec2::new(64.0, 32.0),
 };
 pub const CHAT_TAB_END: f32 = 16.0;
+
+/// `Common-Input-Border`'s drawn 128 by 20 of its 128 by 32, and each end's width (issue #37).
+pub const INPUT_BORDER_ART: Rect = Rect {
+    min: Vec2::new(0.0, 0.0),
+    max: Vec2::new(128.0, 20.0),
+};
+pub const INPUT_BORDER_END: f32 = 8.0;
+
+/// `MiniMap-TrackingBorder`'s ring in its 64 by 64 (issue #37).
+pub const TRACKING_RING_ART: Rect = Rect {
+    min: Vec2::new(0.0, 0.0),
+    max: Vec2::new(38.0, 38.0),
+};
 
 /// The size of `UI-Quickslot2`.
 #[cfg(test)]
@@ -914,6 +966,7 @@ pub(crate) fn dress_frames(
             Skin::BigButton => Part::BigUp,
             Skin::CancelBox => Part::PassUp,
             Skin::EditButton => Part::EditUp,
+            Skin::Close => Part::CloseUp,
             Skin::Art(part) => *part,
         };
         let Some(mut image) = skin.image(part) else {
@@ -960,6 +1013,27 @@ pub(crate) fn button_face(
         theme::SKIN_FACE_HOVER
     } else {
         theme::SKIN_FACE
+    };
+    Some(image)
+}
+
+/// A dressed close button's face (issue #37): `UIPanelCloseButton`'s down file while pressed, its
+/// up file otherwise, greyed when disabled. Its highlight is the hover layer's (`show_highlights`).
+pub(crate) fn close_face(
+    skin: &UiSkin,
+    interaction: Interaction,
+    disabled: bool,
+) -> Option<ImageNode> {
+    let pressed = interaction == Interaction::Pressed && !disabled;
+    let mut image = skin.image(if pressed {
+        Part::CloseDown
+    } else {
+        Part::CloseUp
+    })?;
+    image.color = if disabled {
+        theme::SKIN_FACE_DISABLED
+    } else {
+        theme::SKIN_PICTURE
     };
     Some(image)
 }
@@ -1092,12 +1166,14 @@ pub(crate) fn style_dressed_buttons(
         &mut buttons
     {
         // A check box and a big button have their own faces (`pieces.rs`).
-        if *worn != Skin::Button {
-            continue;
-        }
-        background.set_if_neq(BackgroundColor(theme::TRANSPARENT));
         let interaction = button.shown(*interaction);
-        let Some(mut face) = button_face(&skin, interaction, disabled, button.selected, tab) else {
+        let face = match worn {
+            Skin::Button => button_face(&skin, interaction, disabled, button.selected, tab),
+            Skin::Close => close_face(&skin, interaction, disabled),
+            _ => continue,
+        };
+        background.set_if_neq(BackgroundColor(theme::TRANSPARENT));
+        let Some(mut face) = face else {
             continue;
         };
         // The character frame's tab art hangs down as drawn; it is turned over for a row on top.
@@ -1563,6 +1639,32 @@ mod tests {
             }
         );
         assert!(!Part::ChatTab.tinted());
+    }
+
+    // [PRES-129] issue #37 I37.5: a text field's border keeps `InputBoxTemplate`'s 8-wide ends of
+    // the file's top 20 rows; the close button's faces are whole, its highlight additive; the level
+    // badge's ring is the file's top-left 38 by 38.
+    #[test]
+    fn the_other_screens_parts_are_cut_as_the_client_cuts_them() {
+        assert_eq!(
+            Part::InputBorder.cut(),
+            Cut::Ends {
+                rect: Rect::new(0.0, 0.0, 128.0, 0.625 * 32.0),
+                left: 0.0625 * 128.0,
+                right: (1.0 - 0.9375) * 128.0
+            }
+        );
+        for part in [Part::CloseUp, Part::CloseDown, Part::CloseHighlight] {
+            assert_eq!(part.cut(), Cut::Whole, "{part:?}");
+        }
+        assert!(Part::CloseHighlight.additive());
+        assert!(!Part::CloseUp.additive() && !Part::CloseDown.additive());
+        assert_eq!(
+            Part::TrackingRing.cut(),
+            Cut::Piece {
+                rect: Rect::new(0.0, 0.0, 38.0, 38.0)
+            }
+        );
     }
 
     // [PRES-129] issue #37 D1 (a): the loot strip's border is the gold border file at
