@@ -447,7 +447,8 @@
             "talent:hunter.marksmanship.mortal_shots",
             "talent:hunter.marksmanship.ranged_weapon_specialization",
             "talent:hunter.marksmanship.trueshot_aura",
-            "talent:hunter.marksmanship.improved_arcane_shot"
+            "talent:hunter.marksmanship.improved_arcane_shot",
+            "talent:hunter.marksmanship.improved_hunters_mark"
           ]
         }
       ],

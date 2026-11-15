@@ -437,7 +437,8 @@
             "talent:warlock.affliction.shadow_mastery",
             "talent:warlock.affliction.nightfall",
             "talent:warlock.affliction.malediction",
-            "talent:warlock.affliction.siphon_life"
+            "talent:warlock.affliction.siphon_life",
+            "talent:warlock.affliction.improved_curse_of_agony"
           ]
         }
       ],

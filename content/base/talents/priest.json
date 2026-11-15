@@ -114,6 +114,30 @@
       "notes": "Vanilla Inspiration (Holy), armor on the target of a critical heal, as less damage taken."
     },
     {
+      "id": "talent:priest.holy.lightwell",
+      "spec": "spec:priest.holy",
+      "tier": 35,
+      "name": "Lightwell",
+      "icon": "Spell_Holy_SummonLightwell",
+      "description": "Healing done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.priest.lightwell"
+      },
+      "notes": "Vanilla Lightwell (Holy, 31 points), a healing well, as a healing bonus (no summons in the kit)."
+    },
+    {
+      "id": "talent:priest.holy.improved_prayer_of_healing",
+      "spec": "spec:priest.holy",
+      "tier": 35,
+      "name": "Improved Prayer of Healing",
+      "icon": "Spell_Holy_PrayerOfHealing02",
+      "description": "Healing spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_prayer_of_healing"
+      },
+      "notes": "Vanilla Improved Prayer of Healing (Holy), a cheaper group heal, as cheaper heals."
+    },
+    {
       "id": "talent:priest.shadow.spirit_tap",
       "spec": "spec:priest.shadow",
       "tier": 10,
@@ -224,6 +248,30 @@
         "aura": "aura:talent.priest.mind_flay"
       },
       "notes": "Vanilla Mind Flay (Shadow), a channelled filler, as faster casting."
+    },
+    {
+      "id": "talent:priest.shadow.improved_vampiric_embrace",
+      "spec": "spec:priest.shadow",
+      "tier": 35,
+      "name": "Improved Vampiric Embrace",
+      "icon": "Spell_Shadow_ImprovedVampiricEmbrace",
+      "description": "Shadow damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_vampiric_embrace"
+      },
+      "notes": "Vanilla Improved Vampiric Embrace (Shadow), more healing from shadow damage, as shadow damage done."
+    },
+    {
+      "id": "talent:priest.shadow.silence",
+      "spec": "spec:priest.shadow",
+      "tier": 35,
+      "name": "Silence",
+      "icon": "Spell_Shadow_ImpPhaseShift",
+      "description": "Damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.priest.silence"
+      },
+      "notes": "Vanilla Silence (Shadow), an interrupt, as less damage taken (no interrupts in the kit)."
     }
   ]
 }

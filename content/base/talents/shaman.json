@@ -114,6 +114,30 @@
       "notes": "Vanilla Mana Tide Totem (Restoration), party mana on a cooldown, as the shaman's own mana regeneration."
     },
     {
+      "id": "talent:shaman.restoration.improved_chain_heal",
+      "spec": "spec:shaman.restoration",
+      "tier": 35,
+      "name": "Improved Chain Heal",
+      "icon": "Spell_Nature_HealingWaveGreater",
+      "description": "Healing done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.shaman.improved_chain_heal"
+      },
+      "notes": "Vanilla Improved Chain Heal (Restoration), as a healing bonus."
+    },
+    {
+      "id": "talent:shaman.restoration.natures_swiftness",
+      "spec": "spec:shaman.restoration",
+      "tier": 35,
+      "name": "Nature's Swiftness",
+      "icon": "Spell_Nature_RavenForm",
+      "description": "Healing spells cast time reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.shaman.natures_swiftness"
+      },
+      "notes": "Vanilla Nature's Swiftness (Restoration), one instant spell, as faster heals."
+    },
+    {
       "id": "talent:shaman.enhancement.thundering_strikes",
       "spec": "spec:shaman.enhancement",
       "tier": 10,
@@ -224,6 +248,30 @@
         "aura": "aura:talent.shaman.parry"
       },
       "notes": "Vanilla Parry (Enhancement), parry chance, as less physical damage taken."
+    },
+    {
+      "id": "talent:shaman.enhancement.improved_weapon_totems",
+      "spec": "spec:shaman.enhancement",
+      "tier": 35,
+      "name": "Improved Weapon Totems",
+      "icon": "Spell_Fire_EnchantWeapon",
+      "description": "Attack power increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.shaman.improved_weapon_totems"
+      },
+      "notes": "Vanilla Improved Weapon Totems (Enhancement), stronger Windfury and Flametongue totems, as attack power."
+    },
+    {
+      "id": "talent:shaman.enhancement.two_handed_axes_and_maces",
+      "spec": "spec:shaman.enhancement",
+      "tier": 35,
+      "name": "Two-Handed Axes and Maces",
+      "icon": "INV_Axe_10",
+      "description": "Physical damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.shaman.two_handed_axes_and_maces"
+      },
+      "notes": "Vanilla Two-Handed Axes and Maces (Enhancement), as physical damage done."
     }
   ]
 }

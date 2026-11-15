@@ -437,7 +437,8 @@
             "talent:mage.fire.fire_power",
             "talent:mage.fire.master_of_elements",
             "talent:mage.fire.fire_mastery",
-            "talent:mage.fire.blast_wave"
+            "talent:mage.fire.blast_wave",
+            "talent:mage.fire.combustion"
           ]
         }
       ],

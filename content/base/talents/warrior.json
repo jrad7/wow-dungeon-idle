@@ -114,6 +114,30 @@
       "notes": "Vanilla Improved Shield Block (Protection), more blocking, as less physical damage taken."
     },
     {
+      "id": "talent:warrior.protection.shield_slam",
+      "spec": "spec:warrior.protection",
+      "tier": 35,
+      "name": "Shield Slam",
+      "icon": "INV_Shield_05",
+      "description": "Physical damage taken reduced by 3%; Threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.shield_slam"
+      },
+      "notes": "Vanilla Shield Slam (Protection, 31 points), a high-threat shield strike, as less physical damage taken and more threat."
+    },
+    {
+      "id": "talent:warrior.protection.improved_shield_wall",
+      "spec": "spec:warrior.protection",
+      "tier": 35,
+      "name": "Improved Shield Wall",
+      "icon": "Ability_Warrior_ShieldWall",
+      "description": "Damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_shield_wall"
+      },
+      "notes": "Vanilla Improved Shield Wall (Protection), a longer damage-reduction cooldown, as a standing reduction."
+    },
+    {
       "id": "talent:warrior.fury.cruelty",
       "spec": "spec:warrior.fury",
       "tier": 10,
@@ -224,6 +248,30 @@
         "aura": "aura:talent.warrior.dual_wield_specialization"
       },
       "notes": "Vanilla Dual Wield Specialization (Fury), off-hand damage, as physical damage done."
+    },
+    {
+      "id": "talent:warrior.fury.death_wish",
+      "spec": "spec:warrior.fury",
+      "tier": 35,
+      "name": "Death Wish",
+      "icon": "Spell_Shadow_DeathPact",
+      "description": "Physical damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.warrior.death_wish"
+      },
+      "notes": "Vanilla Death Wish (Fury), a damage cooldown, as a standing physical damage bonus."
+    },
+    {
+      "id": "talent:warrior.fury.improved_berserker_rage",
+      "spec": "spec:warrior.fury",
+      "tier": 35,
+      "name": "Improved Berserker Rage",
+      "icon": "Spell_Nature_AncestralGuardian",
+      "description": "Action speed increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_berserker_rage"
+      },
+      "notes": "Vanilla Improved Berserker Rage (Fury), rage on use, as action speed."
     }
   ]
 }

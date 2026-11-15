@@ -32,7 +32,7 @@ const PACKS: [&str; 3] = [
 /// Seeds tried per spec and pack; abilities seen in any of them count.
 const SEEDS: u64 = 5;
 
-/// A level-25 hero of `spec` with its default talents, in the
+/// A level-25 hero of `spec` with its default talents to tier 25, in the
 /// `bracket_blue` gear set (spec 12 `[TEST-043]`; its level-23 tier).
 fn trainee(db: &ContentDb, spec: &str) -> Member {
     let mut m = member(db, spec, LEVEL, &[]);
@@ -46,10 +46,14 @@ fn trainee(db: &ContentDb, spec: &str) -> Member {
         .map(|i| db.key(&i.def).unwrap())
         .collect();
     let def = db.get(m.spec);
+    // Only the tiers a level-25 hero has reached (spec 08 §3.3): the cap's
+    // higher tiers would change the fights (issue #40's tier 35 healed well
+    // enough that the healers skipped Swiftmend and Power Word: Shield).
     m.talents = def
         .default_talents
         .iter()
         .map(|t| db.key(t).unwrap())
+        .filter(|k| db.get(*k).tier <= LEVEL)
         .collect();
     m
 }

@@ -112,6 +112,30 @@
         "aura": "aura:talent.rogue.blade_flurry"
       },
       "notes": "Vanilla Blade Flurry (Combat), strikes on a second target, as physical damage done."
+    },
+    {
+      "id": "talent:rogue.combat.sword_specialization",
+      "spec": "spec:rogue.combat",
+      "tier": 35,
+      "name": "Sword Specialization",
+      "icon": "INV_Sword_27",
+      "description": "Physical damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.rogue.sword_specialization"
+      },
+      "notes": "Vanilla Sword Specialization (Combat), extra attacks, as physical damage done."
+    },
+    {
+      "id": "talent:rogue.combat.dagger_specialization",
+      "spec": "spec:rogue.combat",
+      "tier": 35,
+      "name": "Dagger Specialization",
+      "icon": "INV_Weapon_ShortBlade_05",
+      "description": "Melee critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.rogue.dagger_specialization"
+      },
+      "notes": "Vanilla Dagger Specialization (Combat), dagger crit, as melee crit."
     }
   ]
 }

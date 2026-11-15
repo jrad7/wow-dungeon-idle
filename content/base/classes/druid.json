@@ -441,7 +441,8 @@
             "talent:druid.feral.feral_instinct",
             "talent:druid.feral.heart_of_the_wild",
             "talent:druid.feral.survival_of_the_fittest",
-            "talent:druid.feral.leader_of_the_pack"
+            "talent:druid.feral.leader_of_the_pack",
+            "talent:druid.feral.feral_faerie_fire"
           ]
         },
         {
@@ -475,7 +476,8 @@
             "talent:druid.restoration.improved_healing_touch",
             "talent:druid.restoration.tranquil_spirit",
             "talent:druid.restoration.improved_regrowth",
-            "talent:druid.restoration.swiftmend"
+            "talent:druid.restoration.swiftmend",
+            "talent:druid.restoration.improved_tranquility"
           ]
         },
         {
@@ -510,7 +512,8 @@
             "talent:druid.balance.vengeance",
             "talent:druid.balance.natures_grace",
             "talent:druid.balance.balance_of_power",
-            "talent:druid.balance.moonkin_form"
+            "talent:druid.balance.moonkin_form",
+            "talent:druid.balance.hurricane"
           ]
         }
       ],
