@@ -18,8 +18,10 @@
 //! draws plate *i*, and its words are rewritten only when that plate is a different unit or says something
 //! else.
 
+use std::collections::BTreeMap;
+
 use bevy::prelude::*;
-use idle_render::{ModelHandle, Renderer, Socket};
+use idle_render::{ModelHandle, NameTone, Renderer, Socket, UnitName};
 use idle_sim::state::Team;
 
 use crate::render::ActiveRenderer;
@@ -55,6 +57,14 @@ impl Side {
             Self::Enemy => theme::NAME_ENEMY,
         }
     }
+
+    /// The port's tone, for a renderer that draws names; its colour is the renderer's.
+    pub const fn tone(self) -> NameTone {
+        match self {
+            Self::Hero => NameTone::Party,
+            Self::Enemy => NameTone::Hostile,
+        }
+    }
 }
 
 /// One shown unit's name.
@@ -72,6 +82,21 @@ pub struct Plate {
     pub serial: u64,
 }
 
+impl Plate {
+    /// What a renderer that draws names is handed: the name, then a guild hero's `<Guild>` as a second
+    /// line, as the client writes a guild under a name (D3).
+    pub fn unit_name(&self) -> UnitName {
+        let mut lines = vec![self.name.clone()];
+        if let Some(guild) = &self.guild {
+            lines.push(format!("<{guild}>"));
+        }
+        UnitName {
+            lines,
+            tone: self.side.tone(),
+        }
+    }
+}
+
 /// The names the scenes call for now.
 #[derive(Resource, Debug, Default)]
 pub struct Nameplates {
@@ -79,6 +104,8 @@ pub struct Nameplates {
     serial: u64,
     /// The guild's name, read once with the run: a run cannot rename it.
     guild: Option<String>,
+    /// What a renderer that draws names was last handed, per model ([`send_names`]).
+    sent: BTreeMap<ModelHandle, UnitName>,
 }
 
 impl Nameplates {
@@ -141,6 +168,32 @@ impl Nameplates {
         }
     }
 
+    /// The names a renderer that draws them should show now, per model: every plate's, through the same
+    /// gate as the overlay ([`Nameplates::drawn`]), so none while *Unit names* is off.
+    pub fn wanted(&self, unit_names: bool) -> BTreeMap<ModelHandle, UnitName> {
+        (0..self.plates.len())
+            .filter_map(|slot| self.drawn(slot, unit_names))
+            .map(|plate| (plate.model, plate.unit_name()))
+            .collect()
+    }
+
+    /// Hands a renderer the names that changed since the last call: `set_name(h, Some(..))` for a model
+    /// new or changed, `set_name(h, None)` for one that dropped out (`[PRES-127]`, `[PRES-100]`).
+    pub fn send(&mut self, renderer: &mut dyn Renderer, unit_names: bool) {
+        let wanted = self.wanted(unit_names);
+        for (model, name) in &wanted {
+            if self.sent.get(model) != Some(name) {
+                renderer.set_name(*model, Some(name));
+            }
+        }
+        for model in self.sent.keys() {
+            if !wanted.contains_key(model) {
+                renderer.set_name(*model, None);
+            }
+        }
+        self.sent = wanted;
+    }
+
     /// Reads each plate's head. In `PostUpdate`, after every `Update` system (see the module doc).
     pub fn anchor(&mut self, renderer: &dyn Renderer) {
         for plate in &mut self.plates {
@@ -200,10 +253,25 @@ pub(crate) fn list_nameplates(
     plates.guild = guild;
 }
 
+/// Hands this frame's names to a renderer that draws them itself, only those that changed; a renderer that
+/// does not gets nothing and the overlay draws them. In `Update`, right after [`list_nameplates`], so a name
+/// goes with the frame's list.
+pub(crate) fn send_names(
+    mut renderer: ResMut<ActiveRenderer>,
+    mut plates: ResMut<Nameplates>,
+    prefs: Res<Prefs>,
+) {
+    if !renderer.0.draws_names() {
+        return;
+    }
+    plates.send(renderer.0.as_mut(), prefs.unit_names);
+}
+
 /// Each node over its plate's head, through the engine's camera's `GlobalTransform` as of the last
 /// propagation, the same frame as the head (`PostUpdate`, after [`anchor_nameplates`], before UI layout;
 /// not `TransformHelper`, which would put the camera a frame ahead of the head). With no window there is no viewport, so
-/// every node stays hidden; with Settings' *Unit names* off (`Prefs::unit_names`) every node is hidden.
+/// every node stays hidden; with Settings' *Unit names* off (`Prefs::unit_names`), or on a renderer that
+/// draws names itself ([`send_names`]), every node is hidden.
 #[allow(
     clippy::type_complexity,
     clippy::too_many_arguments,
@@ -227,8 +295,11 @@ pub(crate) fn draw_nameplates(
     >,
 ) {
     let camera = cameras.iter().find(|(camera, _)| camera.is_active);
+    let overlay = !renderer.0.draws_names();
     for (mut node, mut layout, mut shown, children) in &mut nodes {
-        let plate = plates.drawn(node.slot, prefs.unit_names);
+        let plate = plates
+            .drawn(node.slot, prefs.unit_names)
+            .filter(|_| overlay);
         let at = plate.and_then(|plate| {
             let point = Vec3::from_array(renderer.0.scene_point(plate.point?));
             let (camera, transform) = camera?;
@@ -288,6 +359,8 @@ pub(crate) fn draw_nameplates(
 /// `AppState::Run` ended.
 pub(crate) fn forget_nameplates(mut plates: ResMut<Nameplates>) {
     plates.clear();
+    // The run's models go with it, and a renderer drops a despawned model's name.
+    plates.sent.clear();
 }
 
 #[cfg(test)]
@@ -414,7 +487,9 @@ mod tests {
         use std::time::Duration;
 
         use bevy::time::TimeUpdateStrategy;
-        use idle_render::{AnimationId, Pose, RecordingRenderer, RenderCall, RenderLog};
+        use idle_render::{
+            AnimationId, NameTone, Pose, RecordingRenderer, RenderCall, RenderLog, UnitName,
+        };
         use idle_sim::Command;
         use idle_sim::state::Speed;
 
@@ -823,6 +898,176 @@ mod tests {
                 "{} frames with names",
                 frames.checked
             );
+        }
+
+        /// What a renderer that draws names was told, replayed from its `SetName` calls.
+        #[derive(Resource, Default)]
+        struct Handed {
+            log_read: usize,
+            /// Each model's last `SetName`.
+            last: BTreeMap<ModelHandle, Option<UnitName>>,
+            frames_checked: u64,
+            names_seen: u64,
+            guild_lines: u64,
+            problems: Vec<String>,
+        }
+
+        impl Handed {
+            /// The names on the renderer now.
+            fn shown(&self) -> BTreeMap<ModelHandle, UnitName> {
+                self.last
+                    .iter()
+                    .filter_map(|(model, name)| Some((*model, name.clone()?)))
+                    .collect()
+            }
+        }
+
+        /// The names the overlay would draw this frame, written out from the plates as the overlay draws
+        /// them, not through `Nameplates::wanted`.
+        fn overlay_names(plates: &Nameplates, unit_names: bool) -> BTreeMap<ModelHandle, UnitName> {
+            if !unit_names {
+                return BTreeMap::new();
+            }
+            plates
+                .plates()
+                .iter()
+                .map(|plate| {
+                    let mut lines = vec![plate.name.clone()];
+                    if let Some(guild) = &plate.guild {
+                        lines.push(format!("<{guild}>"));
+                    }
+                    let tone = match plate.side {
+                        Side::Hero => NameTone::Party,
+                        Side::Enemy => NameTone::Hostile,
+                    };
+                    (plate.model, UnitName { lines, tone })
+                })
+                .collect()
+        }
+
+        /// At the frame's end: this frame's `SetName`s replayed, then, in a run, what the renderer shows
+        /// against what the overlay would, and every overlay node hidden.
+        fn names_handed(
+            log: Res<Log>,
+            state: Option<Res<State<AppState>>>,
+            plates: Res<Nameplates>,
+            prefs: Res<Prefs>,
+            nodes: Query<&Visibility, With<NameplateText>>,
+            mut handed: ResMut<Handed>,
+        ) {
+            let calls = log.0.calls_since(handed.log_read);
+            handed.log_read += calls.len();
+            let mut problems = Vec::new();
+            for call in calls {
+                if let RenderCall::SetName { model, name } = call {
+                    if handed.last.get(&model) == Some(&name) {
+                        problems.push(format!("{model:?} handed {name:?} twice in a row"));
+                    }
+                    handed.last.insert(model, name);
+                }
+            }
+            if state.is_some_and(|state| *state.get() == AppState::Run) {
+                let shown = handed.shown();
+                let wanted = overlay_names(&plates, prefs.unit_names);
+                if shown != wanted {
+                    problems.push(format!(
+                        "the renderer shows {shown:?}, the overlay {wanted:?}"
+                    ));
+                }
+                if nodes.iter().any(|shown| *shown != Visibility::Hidden) {
+                    problems.push("an overlay node is shown".to_owned());
+                }
+                handed.frames_checked += 1;
+                handed.names_seen += shown.len() as u64;
+                handed.guild_lines +=
+                    shown.values().filter(|name| name.lines.len() == 2).count() as u64;
+            }
+            handed.problems.extend(problems);
+        }
+
+        fn drawing_names_app() -> App {
+            let recording = RecordingRenderer::drawing_names();
+            let log = recording.log();
+            let mut app = build(AppConfig {
+                headless: true,
+                content: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")),
+                seed: Some(1),
+                ..AppConfig::default()
+            });
+            app.insert_resource(ActiveRenderer(Box::new(recording)))
+                .insert_resource(Log(log))
+                .init_resource::<Handed>()
+                .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                    50,
+                )))
+                .add_systems(Last, names_handed);
+            app
+        }
+
+        fn assert_no_problems(handed: &Handed) {
+            assert!(
+                handed.problems.is_empty(),
+                "{} problems, first {:?}",
+                handed.problems.len(),
+                handed.problems.first()
+            );
+        }
+
+        // [PRES-127] [PRES-100] A whole run on a renderer that draws names: after every frame the names its
+        // `SetName` calls leave on it are exactly the names the overlay would draw (same models, lines and
+        // tone by side), no call repeats a model's last name, and every overlay node stays hidden.
+        #[test]
+        fn a_renderer_that_draws_names_gets_exactly_the_shown_names() {
+            let mut app = drawing_names_app();
+            start_a_run(&mut app);
+            until(&mut app, "the run's end", |app| {
+                run_state(app) == Some(RunState::Summary)
+            });
+            let handed = app.world().resource::<Handed>();
+            eprintln!(
+                "{} frames checked, {} names, {} guild lines",
+                handed.frames_checked, handed.names_seen, handed.guild_lines
+            );
+            assert_no_problems(handed);
+            assert!(handed.frames_checked > 100, "{}", handed.frames_checked);
+            assert!(handed.names_seen > 0, "names were handed over");
+            assert!(
+                handed.guild_lines > 0,
+                "the guild hero's line was handed over"
+            );
+        }
+
+        // [PRES-127] With Unit names off every name comes off the renderer by the next frame; back on, they
+        // come back.
+        #[test]
+        fn unit_names_off_takes_every_name_off_the_renderer() {
+            let mut app = drawing_names_app();
+            start_a_run(&mut app);
+            until(&mut app, "names on the renderer", |app| {
+                !app.world().resource::<Handed>().shown().is_empty()
+            });
+            app.world_mut().resource_mut::<Prefs>().unit_names = false;
+            app.update();
+            {
+                let handed = app.world().resource::<Handed>();
+                assert!(!handed.last.is_empty());
+                assert!(
+                    handed.shown().is_empty(),
+                    "still shown: {:?}",
+                    handed.shown()
+                );
+            }
+            for _ in 0..20 {
+                app.update();
+            }
+            assert!(app.world().resource::<Handed>().shown().is_empty());
+            app.world_mut().resource_mut::<Prefs>().unit_names = true;
+            app.update();
+            let handed = app.world().resource::<Handed>();
+            let plates = app.world().resource::<Nameplates>();
+            assert_eq!(handed.shown(), overlay_names(plates, true));
+            assert!(!handed.shown().is_empty(), "the names are back");
+            assert_no_problems(handed);
         }
     }
 }

@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use crate::{
     AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FxHandle, FxRenderer,
     IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer,
-    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint,
+    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, UnitName, Waypoint,
     WorldRenderer,
 };
 
@@ -52,6 +52,10 @@ pub enum RenderCall {
     SetStudio {
         model: ModelHandle,
         studio: Option<CameraPose>,
+    },
+    SetName {
+        model: ModelHandle,
+        name: Option<UnitName>,
     },
     Despawn(ModelHandle),
     Anchor {
@@ -161,6 +165,8 @@ pub struct RecordingRenderer {
     assets_failed: u32,
     /// Interiors never report ready by themselves, for a test of what waits on them.
     hold_interiors: bool,
+    /// `draws_names` answers `true`, for a test of the app handing names to a renderer.
+    draw_names: bool,
 }
 
 impl Default for RecordingRenderer {
@@ -181,6 +187,15 @@ impl RecordingRenderer {
             images: 0,
             assets_failed: 0,
             hold_interiors: false,
+            draw_names: false,
+        }
+    }
+
+    /// `draws_names` answers `true`, so the app hands names over with `set_name` (`[PRES-127]`).
+    pub fn drawing_names() -> Self {
+        Self {
+            draw_names: true,
+            ..Self::new()
         }
     }
 
@@ -292,6 +307,17 @@ impl ModelRenderer for RecordingRenderer {
 
     fn set_studio(&mut self, h: ModelHandle, studio: Option<CameraPose>) {
         self.log.push(RenderCall::SetStudio { model: h, studio });
+    }
+
+    fn draws_names(&self) -> bool {
+        self.draw_names
+    }
+
+    fn set_name(&mut self, h: ModelHandle, name: Option<&UnitName>) {
+        self.log.push(RenderCall::SetName {
+            model: h,
+            name: name.cloned(),
+        });
     }
 
     fn despawn(&mut self, h: ModelHandle) {
@@ -594,6 +620,41 @@ mod tests {
             model: h,
             visible: false
         }));
+    }
+
+    // [PRES-127] `draws_names` is off by default and a switch for tests; `set_name` lands in the log in
+    // order, `None` included.
+    #[test]
+    fn set_name_is_recorded_and_draws_names_is_a_switch() {
+        let (mut r, log) = boxed();
+        assert!(!r.draws_names());
+        let drawing: Box<dyn Renderer> = Box::new(RecordingRenderer::drawing_names());
+        assert!(drawing.draws_names());
+        let h = r.spawn(&defias(), "Overseer", POSE);
+        let name = UnitName {
+            lines: vec!["Overseer".to_owned(), "<The Idle>".to_owned()],
+            tone: crate::NameTone::Hostile,
+        };
+        r.set_name(h, Some(&name));
+        r.set_name(h, None);
+        let names: Vec<RenderCall> = log
+            .calls()
+            .into_iter()
+            .filter(|call| matches!(call, RenderCall::SetName { .. }))
+            .collect();
+        assert_eq!(
+            names,
+            vec![
+                RenderCall::SetName {
+                    model: h,
+                    name: Some(name)
+                },
+                RenderCall::SetName {
+                    model: h,
+                    name: None
+                },
+            ]
+        );
     }
 
     // [PRES-122] spec 10 §3.3

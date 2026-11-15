@@ -94,6 +94,24 @@ pub enum Socket {
     Feet,
 }
 
+/// A unit's floating name, for a renderer that draws names itself (`ModelRenderer::draws_names`,
+/// `[PRES-127]`): its lines, top first (the name, then a guild hero's `<Guild>`), and its tone. Colours
+/// are the renderer's.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct UnitName {
+    pub lines: Vec<String>,
+    pub tone: NameTone,
+}
+
+/// Which side a floating name is on, which picks its colour (`[PRES-127]`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum NameTone {
+    /// A hero: the party.
+    Party,
+    /// An enemy.
+    Hostile,
+}
+
 /// A client WMO path, such as `world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct WmoRef(pub String);
@@ -333,7 +351,8 @@ pub trait WorldRenderer {
 pub trait ModelRenderer {
     /// Starts loading. `RenderEvent::ModelReady` follows, or `AssetFailed` and a
     /// capsule (`[PRES-013]`). `nameplate` is the unit's name, for logs and tests;
-    /// no renderer draws it, the app floats names itself (`[PRES-127]`).
+    /// no renderer draws it: floating names come through [`ModelRenderer::set_name`] on a renderer that
+    /// draws them, and the app floats them itself on any other (`[PRES-127]`).
     fn spawn(&mut self, visual: &CharacterVisual, nameplate: &str, pose: Pose) -> ModelHandle;
     fn set_pose(&mut self, h: ModelHandle, pose: Pose, tween_secs: f32);
     /// A loop runs until the next call. A one-shot plays once and returns to
@@ -355,6 +374,17 @@ pub trait ModelRenderer {
     /// world. A renderer that cannot may ignore this, as the default does.
     fn set_studio(&mut self, h: ModelHandle, studio: Option<CameraPose>) {
         let _ = (h, studio);
+    }
+    /// `true` if [`ModelRenderer::set_name`] draws: the renderer floats unit names in its own scene, the
+    /// 1.12 client's way, and the app draws no overlay for them (`[PRES-127]`). The default cannot.
+    fn draws_names(&self) -> bool {
+        false
+    }
+    /// Shows `name` over `h` until the next call; `None` takes it off. A stale handle is ignored, and a
+    /// despawn takes the name with the model. The app calls it only when a name changes (`[PRES-100]`),
+    /// and only where [`ModelRenderer::draws_names`] says so; the default ignores it.
+    fn set_name(&mut self, h: ModelHandle, name: Option<&UnitName>) {
+        let _ = (h, name);
     }
     fn despawn(&mut self, h: ModelHandle);
     fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3];

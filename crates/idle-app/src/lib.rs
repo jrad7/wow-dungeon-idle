@@ -437,7 +437,11 @@ impl Plugin for GamePlugin {
                             (
                                 hud::floating::take_floating,
                                 hud::flash::take_flash,
-                                hud::nameplates::list_nameplates,
+                                (
+                                    hud::nameplates::list_nameplates,
+                                    hud::nameplates::send_names,
+                                )
+                                    .chain(),
                             ),
                             scene::show_swirl,
                             (hud::floating::draw_floating, hud::flash::draw_flash),
