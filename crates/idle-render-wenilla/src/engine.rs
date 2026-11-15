@@ -87,6 +87,10 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         ))
         // [PRES-041] The client's floating combat text, in the same font (issue #35).
         .add_plugins(crate::combat_text::CombatTextPlugin);
+    // [PRES-130] The client's blob shadow under every unit in the world (issue #38).
+    app.add_plugins(crate::shadows::ShadowsPlugin);
+    // [PRES-131] The client's camera shake on spells (issue #38).
+    app.add_plugins(crate::shake::ShakePlugin);
 
     let renderer = WenillaRenderer::default();
     app.insert_resource(Link(renderer.shared()))
@@ -108,7 +112,13 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         )
         .add_systems(
             Update,
-            (apply_requests, drive_load, drive_camera, pull_in_camera)
+            (
+                apply_requests,
+                drive_load,
+                drive_camera,
+                pull_in_camera,
+                crate::shake::apply_camera_shake,
+            )
                 .chain()
                 .in_set(WorldStage::Input),
         )
@@ -119,6 +129,8 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
                 drive_models.after(UnitsSet),
                 report_worn_failures.after(UnitsSet),
                 drive_fx.after(UnitsSet),
+                crate::shake::fire_kit_shakes.after(drive_fx),
+                crate::shake::fire_creature_shakes.after(drive_models),
                 drive_images.after(WorldStage::Input),
             ),
         )
@@ -195,7 +207,7 @@ struct Interior {
 
 /// The camera the port last asked for. `None` until it asks, so the engine's optic stands.
 #[derive(Resource, Default)]
-struct EngineCamera(Option<CameraBlend>);
+pub(crate) struct EngineCamera(pub(crate) Option<CameraBlend>);
 
 #[derive(Component)]
 struct StubFloor;
@@ -260,12 +272,20 @@ struct ModelWork<'w, 's> {
     spawns: MessageWriter<'w, CombatTextSpawn>,
 }
 
+/// [PRES-131] What the camera-shake requests write to.
+#[derive(SystemParam)]
+struct ShakeWork<'w> {
+    live: ResMut<'w, crate::shake::CameraShakes>,
+    switch: ResMut<'w, crate::shake::ShakeSwitch>,
+}
+
 fn apply_requests(
     link: Res<Link>,
     mut interior: ResMut<Interior>,
     mut live: ResMut<WorldLive>,
     mut camera: ResMut<EngineCamera>,
     mut texts: ResMut<crate::combat_text::WorldTexts>,
+    mut shakes: ShakeWork,
     mut work: ModelWork,
 ) {
     let requests = std::mem::take(&mut lock(&link.0).requests);
@@ -283,6 +303,8 @@ fn apply_requests(
                     wmo: None,
                 });
                 interior.stub_floor = false;
+                // [PRES-131] A new scene's camera starts still.
+                shakes.live.clear();
             }
             Request::UnloadInterior(handle) => {
                 let mut shared = lock(&link.0);
@@ -294,6 +316,7 @@ fn apply_requests(
                     live.0 = false;
                     // [PRES-041] Its floating numbers go with it.
                     texts.unload();
+                    shakes.live.clear();
                 }
             }
             Request::SetCamera { pose, blend_secs } => match camera.0.as_mut() {
@@ -386,6 +409,9 @@ fn apply_requests(
                 &targets,
             ),
             Request::StopFx(handle) => work.fxs.stop(&mut work.commands, handle),
+            Request::SetCameraShake(on) => {
+                crate::shake::set_switch(&mut shakes.switch, &mut shakes.live, on);
+            }
         }
     }
 }

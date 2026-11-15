@@ -74,6 +74,8 @@ pub enum SettingsButton {
     Renderer(RendererChoice),
     /// Unit names on or off (`Prefs::unit_names`, `[PRES-127]`).
     UnitNames(bool),
+    /// Camera shake on or off (`Prefs::camera_shake`, `[PRES-131]`).
+    CameraShake(bool),
     /// The theme the run's HUD is drawn in (`Prefs::theme`, `[PRES-128]`).
     Theme(Theme),
     /// Opens or closes the diagnostics panel (`F3` does too).
@@ -129,6 +131,7 @@ struct Key {
     scale: u16,
     next: NextRenderer,
     unit_names: bool,
+    camera_shake: bool,
     theme: Theme,
     /// Whether the renderer reads the client, which Native needs (`[PRES-128]`).
     client: bool,
@@ -274,6 +277,10 @@ fn read_settings(
             }
             SettingsButton::UnitNames(on) => {
                 display.prefs.unit_names = on;
+                display.write();
+            }
+            SettingsButton::CameraShake(on) => {
+                display.prefs.camera_shake = on;
                 display.write();
             }
             SettingsButton::Theme(picked) => {
@@ -444,6 +451,7 @@ fn build_settings(
         scale: scale_percent(&shown.scale),
         next: *shown.next,
         unit_names: shown.prefs.unit_names,
+        camera_shake: shown.prefs.camera_shake,
         theme: shown.prefs.theme,
         client: shown.skin.is_some(),
         diagnostics: shown.diagnostics.open,
@@ -885,6 +893,16 @@ impl Screen<'_, '_, '_> {
                 label,
                 SettingsButton::UnitNames(on),
                 key.unit_names == on,
+                true,
+            );
+        }
+        let row = self.row("Camera shake");
+        for (label, on) in [("On", true), ("Off", false)] {
+            self.button(
+                row,
+                label,
+                SettingsButton::CameraShake(on),
+                key.camera_shake == on,
                 true,
             );
         }

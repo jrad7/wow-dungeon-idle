@@ -367,6 +367,13 @@ pub trait WorldRenderer {
     /// floats, so the port still names no Bevy type; the conversion is the adapter's (see *Units*). A
     /// pure mapping, the same on every frame.
     fn scene_point(&self, point: [f32; 3]) -> [f32; 3];
+    /// Whether the camera shakes as the 1.12 client's does, on footfalls, death thuds and spells
+    /// (`[PRES-131]`). On until told otherwise; the app calls it at start and on each change of
+    /// Settings' *Camera shake*. Off stops new shakes and ends live ones at once. The default
+    /// ignores it: a renderer that draws no shake has nothing to switch.
+    fn set_camera_shake(&mut self, on: bool) {
+        let _ = on;
+    }
 }
 
 /// Character and creature models.

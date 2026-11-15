@@ -6,6 +6,8 @@
 //! living by `benilla-units`' [`EffectLife`]: one-shots end themselves, and a stop plays a model's
 //! `Decay` out. Task 5.4.4 adds a cast kit's beam ([`ChainBeam`]) from the caster through the cast's
 //! targets: a cast-stage beam burns hop by hop and ends itself, and a channel's lasts until stopped.
+//! Issue #38 (`[PRES-131]`): a kit that names a camera-shake group queues it as the kit plays (an
+//! impact as it lands, a seated kit on its wearer), for `shake` to fire.
 //! Left out: a thrown weapon's clip and sounds. A flat ground quad draws as geometry, as the 1.12
 //! client draws it.
 
@@ -22,6 +24,7 @@ use idle_render::{CastPart, FxHandle, RenderEvent, SpellVisualRef};
 
 use crate::engine::Link;
 use crate::port::lock;
+use crate::shake::{KitShake, queue_kit_shake};
 
 const NO_VISUALS: &str = "DBFilesClient/SpellVisual.dbc";
 
@@ -53,6 +56,8 @@ enum Stage {
         flight: Flight,
         clock: f32,
         impact: Vec<String>,
+        /// [PRES-131] The impact kit's camera-shake group, fired as it lands.
+        shake: Option<u32>,
     },
     /// Models that end themselves or are stopped: an impact, or a kit seated on a unit. Over when
     /// they are all gone.
@@ -119,6 +124,22 @@ fn seated_beam(
     }
 }
 
+/// [PRES-131] The camera-shake group a kit names, if any.
+fn kit_shake(catalog: &SpellVisualCatalog, kit: u32) -> Option<u32> {
+    catalog
+        .kit(kit)
+        .and_then(|k| k.shake)
+        .filter(|group| *group != 0)
+}
+
+/// [PRES-131] An impact kit's shake, at its landing point.
+fn impact_shake(group: Option<u32>, to: [f32; 3]) -> Option<KitShake> {
+    group.map(|group| KitShake::At {
+        pos: wow_to_bevy(to),
+        group,
+    })
+}
+
 fn impact_bodies(commands: &mut Commands, paths: &[String], at: [f32; 3]) -> Vec<Entity> {
     paths
         .iter()
@@ -164,6 +185,12 @@ impl Fxs {
             .map(|(_, path)| path)
             .collect();
         let missile = missile_effect(catalog, id);
+        let shake = kit_shake(catalog, stages.impact);
+        let flies = missile.is_some() && flight.secs > 0.0;
+        if !flies {
+            // [PRES-131] The impact kit plays now, its shake with it, models or none.
+            queue_kit_shake(commands, impact_shake(shake, flight.to));
+        }
         if missile.is_none() && impact.is_empty() {
             return Ok(());
         }
@@ -188,6 +215,7 @@ impl Fxs {
                         flight,
                         clock: 0.0,
                         impact,
+                        shake,
                     },
                     bodies: vec![body],
                     beams: Vec::new(),
@@ -223,6 +251,11 @@ impl Fxs {
         let (catalog, id) = resolve(catalog, fx)?;
         let stages = catalog.stages(id).ok_or_else(|| no_row(fx))?;
         let (kit, stage) = seated_kit(stages, catalog, seated);
+        // [PRES-131] The kit plays now, on the wearer, its shake with it, models or none.
+        queue_kit_shake(
+            commands,
+            kit_shake(catalog, kit).map(|group| KitShake::On { wearer, group }),
+        );
         let effects = kit_effects(catalog, kit);
         let beam = seated_beam(stages, catalog, seated, kit).filter(|_| !reach.is_empty());
         if effects.is_empty() && beam.is_none() {
@@ -355,6 +388,7 @@ pub(crate) fn drive_fx(
                 flight,
                 clock,
                 impact,
+                shake,
             } => {
                 *clock += dt;
                 if *clock < flight.secs {
@@ -369,6 +403,7 @@ pub(crate) fn drive_fx(
                     commands.entity(*body).try_despawn();
                 }
                 live.bodies = impact_bodies(&mut commands, impact, flight.to);
+                queue_kit_shake(&mut commands, impact_shake(*shake, flight.to));
                 live.stage = Stage::Standing;
                 info!(
                     "fx {} lands: {} impact model(s)",
@@ -437,6 +472,7 @@ mod tests {
                     flight: FLIGHT,
                     clock: 0.0,
                     impact: vec!["i.mdx".to_owned()],
+                    shake: None,
                 },
                 bodies: vec![body],
                 beams: Vec::new(),
@@ -790,5 +826,33 @@ mod tests {
         queue.apply(&mut world);
         assert!(world.get_entity(held).is_err(), "a stop ends a held beam");
         assert!(!fxs.0.contains_key(&FxHandle(2)));
+    }
+
+    // [PRES-131] A missile's impact kit fires its camera-shake group as it lands, at the target;
+    // in flight it has fired nothing.
+    #[test]
+    fn a_landing_impact_queues_its_kits_shake() {
+        let mut world = world();
+        world.init_resource::<crate::shake::KitShakes>();
+        flying(&mut world);
+        if let Stage::Flying { shake, .. } = &mut world
+            .resource_mut::<Fxs>()
+            .0
+            .get_mut(&FxHandle(1))
+            .unwrap()
+            .stage
+        {
+            *shake = Some(3);
+        }
+        advance(&mut world, 1);
+        assert!(world.resource::<crate::shake::KitShakes>().0.is_empty());
+        advance(&mut world, 1);
+        assert_eq!(
+            world.resource::<crate::shake::KitShakes>().0,
+            vec![KitShake::At {
+                pos: wow_to_bevy(FLIGHT.to),
+                group: 3
+            }]
+        );
     }
 }

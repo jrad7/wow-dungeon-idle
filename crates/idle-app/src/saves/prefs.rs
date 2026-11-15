@@ -1,5 +1,6 @@
 //! The app's own preferences (spec 10 §3.7, task 5.4.2): the UI scale, the renderer, whether units
-//! carry names (`[PRES-127]`, issue #34) and the theme (`[PRES-128]`, issue #36), picked in
+//! carry names (`[PRES-127]`, issue #34), the theme (`[PRES-128]`, issue #36) and whether the camera
+//! shakes (`[PRES-131]`, issue #38), picked in
 //! Settings, kept beside the save slots and not in the sim's save, so the save format does not move
 //! (spec 11 §3.1). Natively a file,
 //! `<slots folder>/prefs.json`, written by temp file and rename as a slot is; in a page
@@ -7,7 +8,8 @@
 //! client's preload when the stub is preferred. A headless run with no `--saves` keeps them in memory.
 //!
 //! A record that cannot be read is the defaults, and says why once, as a toast ([`PrefsNotice`]); the
-//! next change writes a good record over it. A field added later (`unit_names`, `theme`) has a serde
+//! next change writes a good record over it. A field added later (`unit_names`, `theme`,
+//! `camera_shake`) has a serde
 //! default, so an older record still reads and the version stays one.
 
 use std::path::PathBuf;
@@ -45,9 +47,17 @@ pub struct Prefs {
     /// (`crate::ui::ActiveTheme`).
     #[serde(default)]
     pub theme: Theme,
+    /// Whether the world camera shakes as the client's does (`[PRES-131]`). A record written before
+    /// the field was added has none, and reads as on.
+    #[serde(default = "camera_shake_default")]
+    pub camera_shake: bool,
 }
 
 const fn unit_names_default() -> bool {
+    true
+}
+
+const fn camera_shake_default() -> bool {
     true
 }
 
@@ -59,6 +69,7 @@ impl Default for Prefs {
             renderer: None,
             unit_names: true,
             theme: Theme::Native,
+            camera_shake: true,
         }
     }
 }
@@ -275,6 +286,24 @@ mod tests {
             ..Prefs::default()
         };
         assert!(off.encode().contains("\"unit_names\": false"));
+        assert_eq!(Prefs::parse(&off.encode()), Ok(off));
+    }
+
+    // [PRES-131] A record from before camera shake reads with it on; off survives a round trip.
+    #[test]
+    fn an_old_record_reads_with_camera_shake_on() {
+        let old = Prefs::parse(
+            r#"{"version":1,"ui_scale_percent":110,"renderer":"stub","unit_names":false,"theme":"flat"}"#,
+        )
+        .expect("an old record is still version 1");
+        assert!(old.camera_shake);
+        assert!(!old.unit_names);
+        assert!(Prefs::default().camera_shake, "on by default");
+        let off = Prefs {
+            camera_shake: false,
+            ..Prefs::default()
+        };
+        assert!(off.encode().contains("\"camera_shake\": false"));
         assert_eq!(Prefs::parse(&off.encode()), Ok(off));
     }
 

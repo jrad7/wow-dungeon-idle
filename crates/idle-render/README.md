@@ -33,6 +33,10 @@ issue #35). The app decides what floats either way, under its client rules for a
 answers `true`; one that answers `false` (the default, and the stub) gets the app's overlay under the
 game rules. The `RecordingRenderer` logs `RenderCall::FloatText`, and
 `RecordingRenderer::drawing_combat_text()` makes it answer `true`.
+`WorldRenderer::set_camera_shake` switches the client's camera shake on or off (`[PRES-131]`, issue
+#38): on until told otherwise; the app sends Settings' *Camera shake* at start and on each change. Its
+default does nothing, for a renderer that draws no shake (the stub); the `RecordingRenderer` logs it
+as `RenderCall::SetCameraShake`.
 `ModelRenderer::height` answers a model's standing height in yards (its authored box, scale
 included), so the Guild Hall can size each model by its own (`[PRES-122]`, issue #23). Its default
 answers `None`, which the `RecordingRenderer` keeps: it has no model to measure.
