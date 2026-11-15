@@ -188,6 +188,14 @@ Each poll, for each free lane, starts at most one run, choosing in order:
    each run's context small). A run that ticks a task resets the count;
    `WDI_MAX_RESUMES` (3) runs in a row that tick nothing stop the resumes until the
    next owner command;
+
+   The code lane finishes one issue before starting another. Its focus is the issue
+   it is coding, else the `claude:in-progress` plan, else the oldest
+   `claude:approved` one, as long as it has resumes left. While there is a focus,
+   an `/approve` or `/continue` on any other issue waits, unseen, until the focus
+   plan is done. It goes ahead early in two cases: when the focus runs out of
+   resumes (stuck, so it needs the owner), and when the command is on a stuck
+   `claude:in-progress` plan;
 3. plan lane: auto-plan the oldest open issue opened by the owner that has no
    `claude:*` label and no plan file (off with `WDI_AUTO_PLAN=0`).
 

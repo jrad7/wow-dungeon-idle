@@ -660,6 +660,22 @@ def parallel() -> bool:
     return os.environ.get("WDI_PARALLEL", "1") != "0"
 
 
+def code_focus(busy: dict[str, int], issues: dict[int, dict], resumes: dict) -> int | None:
+    """The one issue the code lane is working through: the issue it is coding now, else the
+    `claude:in-progress` plan, else the oldest `claude:approved` one, among those with
+    resumes left. Code-lane commands on other issues wait until it is done; a plan that ran
+    out of resumes (stuck: it needs the owner) stops holding the lane."""
+    if CODE in busy:
+        return busy[CODE]
+    budget = env_int("WDI_MAX_RESUMES", 3)
+    for label in ("claude:in-progress", "claude:approved"):
+        found = sorted(n for n, issue in issues.items()
+                       if label in label_names(issue) and resumes.get(str(n), 0) < budget)
+        if found:
+            return found[0]
+    return None
+
+
 def choose_actions(state: dict, busy: dict[str, int], comments: list[dict],
                    issues: dict[int, dict]) -> list[Action]:
     """What to start now, given BUSY (lane -> issue of the run going in it): at most one new run
@@ -675,6 +691,7 @@ def choose_actions(state: dict, busy: dict[str, int], comments: list[dict],
     seen = set(state["seen"])
     taken = set(busy) if parallel() or not busy else {CODE, PLAN}
     held = set(busy.values())  # issues with a run going, or a command waiting
+    focus = code_focus(busy, issues, resumes)
     actions: list[Action] = []
 
     def take(action: Action, lane: str | None, hold: bool = True) -> None:
@@ -710,17 +727,19 @@ def choose_actions(state: dict, busy: dict[str, int], comments: list[dict],
             take((kind, n, rest, c), None, hold=False)
             continue
         lane = LANE_OF.get(kind)
+        # One issue at a time in the code lane: a plan already being worked is finished
+        # before an /approve or /continue on another issue starts coding it. (An owner
+        # command on a stuck in-progress plan still gets through.)
+        if lane == CODE and focus is not None and n != focus and \
+                "claude:in-progress" not in label_names(issues.get(n, {})):
+            held.add(n)
+            continue
         if n in held or (lane and lane in taken) or (kind == "push" and CODE in taken):
             held.add(n)
             continue
         take((kind, n, rest, c), lane)
-    if CODE not in taken:
-        for n, issue in issues.items():
-            labels = label_names(issue)
-            if n not in held and ("claude:in-progress" in labels or "claude:approved" in labels) and \
-                    resumes.get(str(n), 0) < env_int("WDI_MAX_RESUMES", 3):
-                take(("resume", n, "", None), CODE)
-                break
+    if CODE not in taken and focus is not None and focus not in held:
+        take(("resume", focus, "", None), CODE)
     if PLAN not in taken and os.environ.get("WDI_AUTO_PLAN", "1") != "0":
         done = set(state.get("auto_planned", []))
         issue = next((i for i in issues.values() if i["number"] not in done and i["number"] not in held

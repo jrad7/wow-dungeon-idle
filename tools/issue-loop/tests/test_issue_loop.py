@@ -182,6 +182,36 @@ class ChooseActionsTest(unittest.TestCase):
         got, _ = self.choose({"plan": 5}, [], [_issue(5, "claude:planning"), _issue(8, "claude:in-progress")])
         self.assertEqual(got, [("resume", 8)])
 
+    def test_a_plan_being_worked_finishes_before_another_approve(self) -> None:
+        # #8 is mid-plan and the code lane just freed up: resume #8, hold #6's /approve.
+        issues = [_issue(6, "claude:awaiting-approval"), _issue(8, "claude:in-progress")]
+        got, state = self.choose({}, [_comment(1, 6, "/approve")], issues)
+        self.assertEqual((got, state["seen"]), ([("resume", 8)], []))
+        got, state = self.choose({}, [_comment(1, 6, "/continue")], issues)
+        self.assertEqual((got, state["seen"]), ([("resume", 8)], []))
+        # #8 done: the held /approve starts.
+        got, state = self.choose({}, [_comment(1, 6, "/approve")],
+                                 [_issue(6, "claude:awaiting-approval"), _issue(8)])
+        self.assertEqual((got, state["seen"]), ([("approve", 6)], [1]))
+
+    def test_resume_prefers_the_in_progress_plan_then_the_oldest(self) -> None:
+        got, _ = self.choose({}, [], [_issue(9, "claude:approved"), _issue(8, "claude:in-progress")])
+        self.assertEqual(got, [("resume", 8)])
+        got, _ = self.choose({}, [], [_issue(9, "claude:approved"), _issue(7, "claude:approved")])
+        self.assertEqual(got, [("resume", 7)])
+
+    def test_a_stuck_plan_stops_holding_the_code_lane(self) -> None:
+        state = {"initialized": "x", "seen": [], "resumes": {"8": 3}}
+        got, _ = self.choose({}, [_comment(1, 6, "/approve")],
+                             [_issue(6, "claude:awaiting-approval"), _issue(8, "claude:in-progress")], state)
+        self.assertEqual(got, [("approve", 6)])
+
+    def test_continue_on_a_stuck_plan_beats_a_queued_one(self) -> None:
+        state = {"initialized": "x", "seen": [], "resumes": {"8": 3}}
+        got, _ = self.choose({}, [_comment(1, 8, "/continue")],
+                             [_issue(7, "claude:approved"), _issue(8, "claude:in-progress")], state)
+        self.assertEqual(got, [("continue", 8)])
+
     def test_a_fix_plans_in_the_plan_lane(self) -> None:
         got, _ = self.choose({"code": 4}, [_comment(1, 7, "/fix the colour")], [_issue(4), _issue(7)])
         self.assertEqual(got, [("fix", 7)])
