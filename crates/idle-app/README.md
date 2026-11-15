@@ -391,7 +391,11 @@ rewrites its words into the buffer it has (`[PRES-100]`). A skip or catch-up's l
 in-crate test plays a whole RFC run at 2× and checks each frame.
 
 **Unit names** (`hud::nameplates`, `[PRES-127]`, issue #34): every unit the walk or combat scene shows has
-its name over its `Head`, hero blue (`theme::NAME_HERO`) or enemy red (`theme::NAME_ENEMY`), a guild hero with a
+its name over it. The app decides who has a name and what it says; who draws it depends on the renderer. On
+wenilla (`draws_names`) the renderer draws the 1.12 client's overhead names in the world, at the model's
+PlayerName attachment, depth-tested and sized in the world (`idle-render-wenilla`'s `names.rs`): `send_names`
+hands each model's lines and tone over through `set_name`, only when they change, and the overlay below is
+hidden. On the stub (and any renderer that does not draw names) the app's overlay draws them, over each `Head`, hero blue (`theme::NAME_HERO`) or enemy red (`theme::NAME_ENEMY`), a guild hero with a
 `<Guild Name>` line under it. The list comes from the scenes (`FightScene::shown_units`, which takes the walk, so
 a party model is listed once), never the renderer: none over a downed, fled, held-back or stand-in unit, none
 while the swirl stages a fight. The list is taken in `Update` after `play_scene`; heads are read and names placed
@@ -399,8 +403,8 @@ in `PostUpdate`, after every `Update` system (a renderer's socket copy included)
 and the camera it is projected through are always from the same frame (issue #34 rev 2: read in `Update`, names
 jittered over running units). A pool of 11 nodes
 (`NAMEPLATE_POOL`: five heroes and content's largest fight, a test checks it), made with the run; a node rewrites
-its words only for a new unit. Settings → Display → *Unit names* off draws none (`Prefs.unit_names`). No
-renderer draws `spawn`'s `nameplate` argument, the stub included.
+its words only for a new unit. Settings → Display → *Unit names* off draws none (`Prefs.unit_names`). Off, a renderer that draws names
+is sent `None` for each. No renderer draws `spawn`'s `nameplate` argument.
 
 **Ability flash** (`hud::flash`, `[PRES-046]`, issue #5): when a party unit starts a cast (`CastStarted`) or
 uses an instant (`AbilityUsed`), its ability's icon (`AbilityDef.icon`, 36 px) shows over the centre of its

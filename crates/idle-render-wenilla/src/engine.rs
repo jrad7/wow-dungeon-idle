@@ -322,6 +322,9 @@ fn apply_requests(
                     work.studio.0 = Some(studio);
                 }
             }
+            Request::SetName { handle, name } => {
+                work.models.set_name(&mut work.commands, handle, name);
+            }
             Request::DespawnModel(handle) => work.models.despawn(&mut work.commands, handle),
             Request::LoadImage {
                 handle,

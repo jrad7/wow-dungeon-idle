@@ -1,6 +1,11 @@
 //! Floating unit names (spec 10 §3.6, `[PRES-127]`, `[PRES-100]`): each hero's and each enemy's name over
-//! its head in the walk and combat scenes, the same on every renderer, as the 1.12 client floats a unit's
-//! name: hero blue, enemy red, a guild hero's `<Guild>` under it.
+//! its head in the walk and combat scenes, as the 1.12 client floats a unit's name: hero blue, enemy red, a
+//! guild hero's `<Guild>` under it.
+//!
+//! **Who draws them.** This module always decides who has a name and what it says. A renderer that draws
+//! names itself (`draws_names`; wenilla, which draws the client's names in the world at the PlayerName
+//! attachment, depth-tested and sized in the world) is handed them by [`send_names`], only on change, and
+//! the overlay below hides every node. The overlay is for renderers that do not draw names: the stub.
 //!
 //! [`Nameplates`] is the model, with no drawing: one [`Plate`] per unit the scenes show now, listed from
 //! [`FightScene::shown_units`], the scenes' own record of what they made visible, never from the renderer.

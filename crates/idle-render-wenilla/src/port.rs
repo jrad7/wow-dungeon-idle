@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use idle_render::{
     AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FxHandle, FxRenderer,
     IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer,
-    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, Waypoint,
+    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, UnitName, Waypoint,
     WorldRenderer, camera_on_path,
 };
 
@@ -55,6 +55,10 @@ pub(crate) enum Request {
     SetStudio {
         handle: ModelHandle,
         studio: Option<CameraPose>,
+    },
+    SetName {
+        handle: ModelHandle,
+        name: Option<UnitName>,
     },
     DespawnModel(ModelHandle),
     /// An image from the client, or with no file a letter tile straight away.
@@ -202,8 +206,8 @@ impl WorldRenderer for WenillaRenderer {
 }
 
 impl ModelRenderer for WenillaRenderer {
-    /// `ModelReady` follows, or `AssetFailed` and a capsule (`[PRES-013]`). The engine draws no
-    /// nameplate, a documented degrade: a name over a unit is the app's to draw.
+    /// `ModelReady` follows, or `AssetFailed` and a capsule (`[PRES-013]`). `nameplate` is not
+    /// drawn: the name over a unit comes through [`ModelRenderer::set_name`] (`[PRES-127]`).
     fn spawn(&mut self, visual: &CharacterVisual, _nameplate: &str, pose: Pose) -> ModelHandle {
         let handle = ModelHandle(self.next_handle());
         let mut shared = lock(&self.shared);
@@ -263,6 +267,23 @@ impl ModelRenderer for WenillaRenderer {
     fn set_studio(&mut self, h: ModelHandle, studio: Option<CameraPose>) {
         if self.is_live(h) {
             self.request(Request::SetStudio { handle: h, studio });
+        }
+    }
+
+    /// The engine draws the client's overhead names in the world (`names`), so the app's overlay
+    /// steps aside (`[PRES-127]`).
+    fn draws_names(&self) -> bool {
+        true
+    }
+
+    /// The name goes on the model's root as `names::UnitNameTag`, which `names` turns into the
+    /// client's plate over its PlayerName attachment; `None` takes it off (`[PRES-127]`).
+    fn set_name(&mut self, h: ModelHandle, name: Option<&UnitName>) {
+        if self.is_live(h) {
+            self.request(Request::SetName {
+                handle: h,
+                name: name.cloned(),
+            });
         }
     }
 
@@ -508,6 +529,7 @@ mod tests {
         renderer.set_visible(model, false);
         renderer.set_in_front(model, true);
         renderer.set_studio(model, None);
+        renderer.set_name(model, None);
         assert!(lock(&renderer.shared).requests.is_empty());
         assert_eq!(renderer.anchor(model, Socket::Feet), [0.0; 3]);
         assert_eq!(renderer.diagnostics().models, 0);
@@ -534,6 +556,33 @@ mod tests {
                 Request::SetStudio { handle: a, studio: Some(given) },
                 Request::SetStudio { handle: b, studio: None },
             ] if a == model && b == model && given == pose
+        ));
+    }
+
+    // [PRES-127] spec 10 §3.3 The engine draws the client's names, so the app's overlay steps aside;
+    // `set_name` is queued for a live model, `None` too, and dropped for a stale one.
+    #[test]
+    fn the_wenilla_port_draws_names() {
+        let mut renderer = WenillaRenderer::default();
+        assert!(renderer.draws_names());
+        let model = renderer.spawn(&creature(), "Watchman", FEET);
+        lock(&renderer.shared).requests.clear();
+        let name = UnitName {
+            lines: vec!["Watchman".to_owned()],
+            tone: idle_render::NameTone::Hostile,
+        };
+        renderer.set_name(model, Some(&name));
+        renderer.set_name(model, None);
+        renderer.despawn(model);
+        renderer.set_name(model, Some(&name));
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            &requests[..],
+            [
+                Request::SetName { handle: a, name: Some(given) },
+                Request::SetName { handle: b, name: None },
+                Request::DespawnModel(c),
+            ] if *a == model && *b == model && *c == model && *given == name
         ));
     }
 

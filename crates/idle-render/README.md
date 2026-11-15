@@ -20,6 +20,12 @@ and a fixed studio light, so the Heroes tab's hero looks the same whatever view 
 (`[PRES-125]`, issue #28). Every studio model shares one studio camera at the last pose given;
 `None` puts the model back. Its default does nothing; the `RecordingRenderer` logs it as
 `RenderCall::SetStudio`.
+`ModelRenderer::draws_names` says whether the renderer draws units' names itself, and
+`ModelRenderer::set_name` hands it a model's name (`UnitName`: lines, top first, and a `NameTone`,
+party or hostile; `None` takes it off), only when it changes (`[PRES-127]`, `[PRES-100]`, issue #34).
+The app decides who has a name and what it says either way; a renderer that answers `false` (the
+default, and the stub) gets the app's own overlay instead. The `RecordingRenderer` logs
+`RenderCall::SetName`, and `RecordingRenderer::drawing_names()` makes it answer `true`.
 `ModelRenderer::height` answers a model's standing height in yards (its authored box, scale
 included), so the Guild Hall can size each model by its own (`[PRES-122]`, issue #23). Its default
 answers `None`, which the `RecordingRenderer` keeps: it has no model to measure.

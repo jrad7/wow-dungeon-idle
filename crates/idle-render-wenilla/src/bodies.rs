@@ -14,11 +14,12 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 use idle_render::{
     AnimationId, Appearance, CharacterVisual, ChrRaceId, DisplayId, EquipmentVisuals, HeldVisuals,
-    ModelHandle, Pose, RenderEvent,
+    ModelHandle, Pose, RenderEvent, UnitName,
 };
 
 use crate::front::FRONT_LAYER;
 use crate::models::{DEFAULT_HEIGHT, PoseTween, Sockets};
+use crate::names::UnitNameTag;
 use crate::port::{Shared, lock};
 use crate::studio::STUDIO_LAYER;
 
@@ -265,6 +266,28 @@ impl Models {
             } else {
                 Visibility::Hidden
             });
+        }
+    }
+
+    /// [PRES-127] Puts the name on the model's root, where `names` builds and places its plate, or
+    /// takes it off with `None`. The root outlives a failed body (the capsule stands on it), so the
+    /// name does too; a despawn takes it with the root. A stale handle does nothing.
+    pub(crate) fn set_name(
+        &self,
+        commands: &mut Commands,
+        handle: ModelHandle,
+        name: Option<UnitName>,
+    ) {
+        if let Some(slot) = self.0.get(&handle) {
+            let mut root = commands.entity(slot.root);
+            match name {
+                Some(UnitName { lines, tone }) => {
+                    root.try_insert(UnitNameTag { lines, tone });
+                }
+                None => {
+                    root.try_remove::<UnitNameTag>();
+                }
+            }
         }
     }
 
@@ -866,6 +889,50 @@ mod tests {
         let held = driver.step(false, Some);
         assert_eq!(held.map(|arm| (arm.id, arm.repeat)), Some((1, false)));
         assert_eq!(driver.step(true, Some), None);
+    }
+
+    // [PRES-127] A name lands on the root, in the frame the model spawned in too, the latest counts,
+    // `None` takes it off, and a stale handle does nothing.
+    #[test]
+    fn set_name_reaches_the_root_and_none_takes_it_off() {
+        use idle_render::NameTone;
+        let name = |lines: &[&str], tone| UnitName {
+            lines: lines.iter().map(|line| line.to_string()).collect(),
+            tone,
+        };
+        let tag = |world: &World, root| world.get::<UnitNameTag>(root).cloned();
+        let mut world = world();
+        let handle = ModelHandle(1);
+        let (rokhan, guilded) = (
+            name(&["Rokhan"], NameTone::Party),
+            name(&["Rokhan", "<Ironvein>"], NameTone::Party),
+        );
+        let (first, latest) = (rokhan.clone(), guilded.clone());
+        world
+            .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
+                models.spawn(&mut commands, handle, &creature(), pose());
+                models.set_name(&mut commands, handle, Some(first.clone()));
+                models.set_name(&mut commands, handle, Some(latest.clone()));
+            })
+            .unwrap();
+        let root = world.resource::<Models>().0[&handle].root;
+        assert_eq!(
+            tag(&world, root),
+            Some(UnitNameTag {
+                lines: guilded.lines.clone(),
+                tone: NameTone::Party,
+            }),
+            "set in the spawn frame, the latest counts"
+        );
+
+        world
+            .run_system_once(move |mut commands: Commands, models: Res<Models>| {
+                models.set_name(&mut commands, handle, None);
+                models.set_name(&mut commands, ModelHandle(9), Some(rokhan.clone()));
+            })
+            .unwrap();
+        assert_eq!(tag(&world, root), None);
+        assert_eq!(world.query::<&UnitNameTag>().iter(&world).count(), 0);
     }
 
     // A stale handle does nothing rather than panic (the port's rule).
