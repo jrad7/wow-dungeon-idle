@@ -1,6 +1,7 @@
-//! [PRES-131] The 1.12 client's camera shake: spells whose kit names a
-//! `SpellEffectCameraShakes.dbc` group shake the world camera, with the client's falloff from the
-//! eye, and Settings' *Camera shake* switch turns it off (spec 10 §3.6, issue #38).
+//! [PRES-131] The 1.12 client's camera shake: a heavy creature's footfalls and death thud, and
+//! spells whose kit names a `SpellEffectCameraShakes.dbc` group, shake the world camera with the
+//! client's falloff from the eye, and Settings' *Camera shake* switch turns it off (spec 10 §3.6,
+//! issue #38).
 //!
 //! # Ported from
 //!
@@ -33,7 +34,21 @@
 //! - **The clock** is the real one, as the camera's blend is: a shake's seconds are seconds at any
 //!   game speed.
 //!
-//! The creature emitters (footfalls and the death thud) are issue #38's I38.4.
+//! - **Creature gates.** The client skips a footfall while the unit hovers, is stealthed or is a
+//!   ghost; nothing here does any of those, so only the 50 yd camera gate is kept. Only creatures
+//!   drawn in the world are scanned, and only those whose display names a shake, so the scanner
+//!   costs nothing for the rest; heroes are characters, whose models name none.
+//!
+//! # The creature emitters
+//!
+//! Ported from the same file's `fire_shakes` and from `creature_anim/events.rs`' scanner
+//! (`advance_track`, `scan_events`, `footfall_side`, `footfall_culls`). Each frame the scanner reads
+//! a gated creature's main clip and its seek, and fires the keys crossed since last frame: a later
+//! seek fires `(prev, cur]`, a wrap fires the tail and then the head (so a `t = 0` key fires on
+//! every loop), and a new clip arms silently and opens the head next frame only if it armed near
+//! its start. `$DTH` enqueues the display's `DeathThudShakeSize` preset at the creature's feet; a
+//! footfall key (`$FL0`, `$FR1`, ...) its `FootstepShakeSize` preset at the key's posed point,
+//! unless that is over 50 yd from the eye. Other keys (`$FSD`, the sounds) do nothing.
 //!
 //! # When it applies
 //!
@@ -46,11 +61,17 @@
 
 use std::f32::consts::TAU;
 
-use benilla_assets::{AssetSet, LockRecover, WorldAssets};
-use benilla_formats::{CameraShake, CameraShakeCatalog, SpellShakeGroup};
+use benilla_assets::{AssetSet, ClipEvent, LockRecover, ModelAnimations, WorldAssets};
+use benilla_formats::{CameraShake, CameraShakeCatalog, CreatureCatalog, SpellShakeGroup};
+use benilla_units::UnitTables;
+use benilla_world::rig_anim::RigPose;
 use benilla_world::view::WorldCamera;
+use bevy::animation::graph::AnimationNodeIndex;
+use bevy::animation::transition::AnimationTransitions;
+use bevy::ecs::entity::EntityHashMap;
 use bevy::prelude::*;
 
+use crate::bodies::Models;
 use crate::engine::EngineCamera;
 
 /// Beyond 80 yd a record contributes nothing but is not retired.
@@ -291,6 +312,215 @@ pub(crate) fn apply_camera_shake(
     if offset != Vec3::ZERO {
         cam.translation += offset;
     }
+}
+
+/// The footfall handler's radius, 2500 yd² (50 yd) from the eye; the death thud has no gate.
+const FOOTFALL_RADIUS_SQ: f32 = 2500.0;
+
+/// How far (s) into its clip an arm may land and still open the next window at the head: above a
+/// hitchy frame, below a corpse's held last frame (every Death clip is over 1 s).
+const FRESH_CLIP_HEAD: f32 = 0.25;
+
+/// Whether a footfall is out of the handler's range. Summed in f64 and rounded once, as the client
+/// does, so the 50 yd edge falls where it does there; the compare is strict and keeps a NaN.
+fn footfall_culls(a: Vec3, b: Vec3) -> bool {
+    let d = |p: f32, q: f32| f64::from(p) - f64::from(q);
+    let (dx, dy, dz) = (d(a.x, b.x), d(a.y, b.y), d(a.z, b.z));
+    ((dx * dx + dy * dy + dz * dz) as f32) > FOOTFALL_RADIUS_SQ
+}
+
+/// The visual footfall channel: the foot side a per-foot key names (`$FL0` gives `L`), over the
+/// client's ten families.
+fn footfall_side(ident: &[u8; 4]) -> Option<u8> {
+    matches!(
+        &ident[..3],
+        b"$FL" | b"$FR" | b"$RL" | b"$RR" | b"$SL" | b"$SR" | b"$BL" | b"$BR" | b"$WL" | b"$WR"
+    )
+    .then_some(ident[2])
+}
+
+/// One scanned creature's memory: its playing node, its last seek, and whether that seek was the
+/// arm.
+#[derive(Clone, Copy)]
+pub(crate) struct TrackSeek {
+    node: AnimationNodeIndex,
+    seek: f32,
+    armed: bool,
+}
+
+/// Advance a creature's memory and return the seek to scan from, or `None` on an arm frame. The
+/// frame after an arm near the clip's head opens at `-1`, so a `t = 0` key fires; one armed deep in
+/// its timeline opens at its own seek.
+fn advance_track(
+    last: &mut EntityHashMap<TrackSeek>,
+    entity: Entity,
+    node: AnimationNodeIndex,
+    cur: f32,
+) -> Option<f32> {
+    let was = last.get(&entity).copied().filter(|t| t.node == node);
+    last.insert(
+        entity,
+        TrackSeek {
+            node,
+            seek: cur,
+            armed: was.is_none(),
+        },
+    );
+    let was = was?; // the arm frame itself: recorded, never scanned
+    Some(if was.armed && was.seek <= FRESH_CLIP_HEAD {
+        -1.0
+    } else {
+        was.seek
+    })
+}
+
+/// The keys a clip crossed from `prev` to `cur`: `(prev, cur]`, or on a wrap (`cur < prev`) the
+/// tail `(prev, duration]` then the head `[0, cur]`, in key order within each.
+fn keys_crossed(
+    events: &[ClipEvent],
+    prev: f32,
+    cur: f32,
+    duration: f32,
+) -> impl Iterator<Item = &ClipEvent> {
+    let windows: [Option<(f32, f32)>; 2] = if cur == prev {
+        [None, None]
+    } else if cur > prev {
+        [Some((prev, cur)), None]
+    } else {
+        [Some((prev, duration + 1.0)), Some((-1.0, cur))]
+    };
+    windows
+        .into_iter()
+        .flatten()
+        .flat_map(move |(lo, hi)| events.iter().filter(move |e| e.time > lo && e.time <= hi))
+}
+
+/// A creature display's shake presets.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Shaking {
+    footstep: Option<u32>,
+    thud: Option<u32>,
+}
+
+impl Shaking {
+    /// What `display` names, or `None` when it names nothing, which is most models.
+    fn of(creatures: &CreatureCatalog, display: u32) -> Option<Self> {
+        let shaking = Self {
+            footstep: creatures.footstep_shake(display),
+            thud: creatures.death_thud_shake(display),
+        };
+        (shaking != Self::default()).then_some(shaking)
+    }
+
+    /// The preset a key fires, and whether it is a footfall (at the key, gated by distance) rather
+    /// than the thud (at the feet, no gate).
+    fn for_key(self, ident: &[u8; 4]) -> Option<(u32, bool)> {
+        if ident == b"$DTH" {
+            self.thud.map(|id| (id, false))
+        } else if footfall_side(ident).is_some() {
+            self.footstep.map(|id| (id, true))
+        } else {
+            None
+        }
+    }
+}
+
+/// Where one crossed key happened.
+#[derive(Clone, Copy)]
+struct KeyAt {
+    /// The creature's feet, where a thud lands.
+    feet: Vec3,
+    /// The key's own posed point, where a footfall lands.
+    point: Vec3,
+    /// The camera's eye, for the footfall gate.
+    eye: Vec3,
+}
+
+/// [PRES-131] Enqueue what one crossed key shakes: the thud at the feet; a footfall at its point,
+/// unless that is beyond 50 yd of the eye. A preset the table lacks adds nothing.
+fn emit_key(
+    live: &mut CameraShakes,
+    table: &CameraShakeCatalog,
+    shaking: Shaking,
+    ident: &[u8; 4],
+    at: KeyAt,
+    now: f32,
+) {
+    let Some((id, footfall)) = shaking.for_key(ident) else {
+        return;
+    };
+    if footfall && footfall_culls(at.eye, at.point) {
+        return;
+    }
+    let Some(row) = table.get(id) else { return };
+    live.add(*row, if footfall { at.point } else { at.feet }, now);
+}
+
+/// [PRES-131] Scan each shaking creature's main clip for the keys it crossed since last frame and
+/// enqueue their shakes. With the switch off, no shake table or no creature table, nothing is
+/// scanned and the memory is dropped, so a creature re-arms rather than replay the gap.
+#[allow(clippy::type_complexity, clippy::too_many_arguments)] // one Bevy system
+pub(crate) fn fire_creature_shakes(
+    models: Res<Models>,
+    bodies: Query<(
+        &ModelAnimations,
+        &AnimationPlayer,
+        &AnimationTransitions,
+        &GlobalTransform,
+        Option<&RigPose>,
+    )>,
+    globals: Query<&GlobalTransform>,
+    camera: Query<&GlobalTransform, With<WorldCamera>>,
+    tables: Option<Res<UnitTables>>,
+    table: Option<Res<ShakeTable>>,
+    switch: Res<ShakeSwitch>,
+    time: Res<Time<Real>>,
+    mut last: Local<EntityHashMap<TrackSeek>>,
+    mut live: ResMut<CameraShakes>,
+) {
+    let (Some(tables), Some(table)) = (tables, table.filter(|_| switch.0)) else {
+        last.clear();
+        return;
+    };
+    let Ok(eye) = camera.single().map(GlobalTransform::translation) else {
+        return;
+    };
+    let now = time.elapsed_secs();
+    let mut seen = Vec::new();
+    for (root, display) in models.world_creatures() {
+        let Some(shaking) = Shaking::of(&tables.creatures, display) else {
+            continue;
+        };
+        let Ok((anims, player, transitions, world, pose)) = bodies.get(root) else {
+            continue; // not dressed yet, or a capsule
+        };
+        let Some((node, cur)) = transitions
+            .get_main_animation()
+            .and_then(|node| Some((node, player.animation(node)?.seek_time())))
+        else {
+            continue;
+        };
+        seen.push(root);
+        let Some(prev) = advance_track(&mut last, root, node, cur) else {
+            continue;
+        };
+        let Some(clip) = anims.clips.iter().find(|c| c.node == node) else {
+            continue;
+        };
+        let rig = pose.and_then(|p| Some((p, globals.get(p.joints_root).ok()?)));
+        for e in keys_crossed(&clip.events, prev, cur, clip.duration) {
+            let point = rig
+                .and_then(|(pose, joints)| pose.posed_point(joints, e.bone, e.offset))
+                .unwrap_or_else(|| world.transform_point(e.point));
+            let at = KeyAt {
+                feet: world.translation(),
+                point,
+                eye,
+            };
+            emit_key(&mut live, &table.0, shaking, &e.ident, at, now);
+        }
+    }
+    last.retain(|root, _| seen.contains(root));
 }
 
 #[cfg(test)]
@@ -796,5 +1026,166 @@ mod tests {
             "group 1's three rows, then group 3's one"
         );
         assert_eq!(live[3].pos, Vec3::new(1.0, 0.0, 0.0));
+    }
+
+    // [PRES-131] Copied from the client's scanner tests.
+    #[test]
+    fn footfall_side_reads_the_side_letter() {
+        assert_eq!(footfall_side(b"$FL0"), Some(b'L'));
+        assert_eq!(footfall_side(b"$FR0"), Some(b'R'));
+        assert_eq!(footfall_side(b"$RL2"), Some(b'L'));
+        assert_eq!(footfall_side(b"$BR0"), Some(b'R'));
+        assert_eq!(footfall_side(b"$WR3"), Some(b'R'));
+        assert_eq!(footfall_side(b"$SND"), None);
+        assert_eq!(footfall_side(b"$CSL"), None);
+        assert_eq!(
+            footfall_side(b"$FSD"),
+            None,
+            "the sound channel never shakes"
+        );
+    }
+
+    /// A giant: footsteps shake with row 2, its death with row 1.
+    const GIANT: Shaking = Shaking {
+        footstep: Some(2),
+        thud: Some(1),
+    };
+
+    fn footstep_table() -> CameraShakeCatalog {
+        CameraShakeCatalog::default()
+            .with_row(FOOTSTEP_1)
+            .with_row(CameraShake {
+                id: 2,
+                ..FOOTSTEP_2
+            })
+    }
+
+    // [PRES-131] The footfall gate is 50 yd from the eye, the edge kept; the thud has none.
+    #[test]
+    fn a_footfall_far_from_the_camera_is_culled() {
+        let table = footstep_table();
+        let step = |d: f32| {
+            let mut live = CameraShakes::default();
+            let at = KeyAt {
+                feet: Vec3::ZERO,
+                point: Vec3::X * d,
+                eye: Vec3::ZERO,
+            };
+            emit_key(&mut live, &table, GIANT, b"$FL0", at, 0.0);
+            live.live.len()
+        };
+        assert_eq!(step(49.9), 1);
+        assert_eq!(step(50.0), 1, "the edge is kept");
+        assert_eq!(step(50.1), 0);
+        assert!(
+            !footfall_culls(Vec3::ZERO, Vec3::splat(f32::NAN)),
+            "a NaN is kept"
+        );
+
+        let mut live = CameraShakes::default();
+        let far = KeyAt {
+            feet: Vec3::X * 70.0,
+            point: Vec3::X * 70.0,
+            eye: Vec3::ZERO,
+        };
+        emit_key(&mut live, &table, GIANT, b"$DTH", far, 0.0);
+        assert_eq!(live.live.len(), 1, "the death thud has no gate");
+    }
+
+    fn key(time: f32, ident: &[u8; 4]) -> ClipEvent {
+        ClipEvent {
+            time,
+            ident: *ident,
+            data: 0,
+            bone: 0,
+            offset: Vec3::ZERO,
+            point: Vec3::ZERO,
+        }
+    }
+
+    fn crossed(events: &[ClipEvent], prev: f32, cur: f32) -> Vec<[u8; 4]> {
+        keys_crossed(events, prev, cur, 1.0)
+            .map(|e| e.ident)
+            .collect()
+    }
+
+    // [PRES-131] Each key fires once as the seek passes it, and a loop wrap fires the tail then the
+    // head, so a `t = 0` key fires on every lap; a new clip arms silently.
+    #[test]
+    fn scan_fires_each_key_once_and_again_on_a_loop_wrap() {
+        let walk = [key(0.0, b"$FL0"), key(0.5, b"$FR0"), key(0.5, b"$FSD")];
+        assert_eq!(crossed(&walk, -1.0, 0.1), vec![*b"$FL0"], "the head");
+        assert!(crossed(&walk, 0.1, 0.4).is_empty(), "mid-lap");
+        assert_eq!(crossed(&walk, 0.4, 0.5), vec![*b"$FR0", *b"$FSD"]);
+        assert!(crossed(&walk, 0.5, 0.5).is_empty(), "no time passed");
+        assert!(
+            crossed(&walk, 0.5, 0.9).is_empty(),
+            "(prev, cur]: 0.5 already fired"
+        );
+        assert_eq!(
+            crossed(&walk, 0.9, 0.05),
+            vec![*b"$FL0"],
+            "the wrap: an empty tail, then the head key again"
+        );
+        assert_eq!(
+            crossed(&walk, 0.45, 0.05),
+            vec![*b"$FR0", *b"$FSD", *b"$FL0"],
+            "a wrap past both: tail first"
+        );
+
+        let mut last = EntityHashMap::default();
+        let unit = Entity::from_raw_u32(1).unwrap();
+        let (walking, dying) = (AnimationNodeIndex::new(4), AnimationNodeIndex::new(9));
+        assert_eq!(advance_track(&mut last, unit, walking, 0.0), None, "arm");
+        assert_eq!(
+            advance_track(&mut last, unit, walking, 0.02),
+            Some(-1.0),
+            "head"
+        );
+        assert_eq!(advance_track(&mut last, unit, walking, 0.04), Some(0.02));
+        assert_eq!(
+            advance_track(&mut last, unit, dying, 1.5),
+            None,
+            "a new clip arms"
+        );
+        assert_eq!(
+            advance_track(&mut last, unit, dying, 1.6),
+            Some(1.5),
+            "armed deep in its timeline: no head window"
+        );
+    }
+
+    // [PRES-131] `$DTH` enqueues the display's thud preset at the feet, a footfall its footstep
+    // preset at the key; a plain display names nothing, and other keys shake nothing.
+    #[test]
+    fn a_death_thud_enqueues_the_displays_preset_and_a_plain_model_nothing() {
+        let table = footstep_table();
+        let feet = Vec3::new(1.0, 0.0, 2.0);
+        let at = KeyAt {
+            feet,
+            point: Vec3::new(1.0, 3.0, 2.0),
+            eye: Vec3::ZERO,
+        };
+        let mut live = CameraShakes::default();
+        emit_key(&mut live, &table, GIANT, b"$DTH", at, 0.0);
+        emit_key(&mut live, &table, GIANT, b"$FR1", at, 0.0);
+        emit_key(&mut live, &table, GIANT, b"$FSD", at, 0.0);
+        emit_key(&mut live, &table, GIANT, b"$SND", at, 0.0);
+        let got: Vec<(u32, Vec3)> = live.live.iter().map(|s| (s.row.id, s.pos)).collect();
+        assert_eq!(got, vec![(1, feet), (2, at.point)]);
+
+        // A display with only a thud does not shake on its steps.
+        let mut quiet = CameraShakes::default();
+        let thud_only = Shaking {
+            footstep: None,
+            ..GIANT
+        };
+        emit_key(&mut quiet, &table, thud_only, b"$FL0", at, 0.0);
+        assert!(quiet.live.is_empty());
+
+        // A display the catalog has no shaking model for is not scanned at all.
+        let plain = CreatureCatalog::from_record_rows(&[(184, 1, 0, 0)], &[(1, 0)], &[]);
+        assert_eq!(Shaking::of(&plain, 184), None);
+        assert_eq!(Shaking::of(&plain, 999), None);
     }
 }

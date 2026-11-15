@@ -45,6 +45,9 @@ struct Slot {
     /// Its tree carries the front or studio layer, which `layer_models` takes off once neither is
     /// wanted.
     layered: bool,
+    /// A creature's `CreatureDisplayInfo` id, which names its footfall and death-thud shakes
+    /// (`[PRES-131]`); `None` for a character.
+    display: Option<u32>,
 }
 
 impl Slot {
@@ -193,6 +196,13 @@ impl Models {
         let transform =
             Transform::from_translation(pose_translation(pose)).with_rotation(pose_rotation(pose));
         let root = commands.spawn((transform, Visibility::default())).id();
+        let display = match visual {
+            CharacterVisual::Creature {
+                display: DisplayId(display),
+                ..
+            } => Some(*display),
+            CharacterVisual::Character { .. } => None,
+        };
         commands.entity(root).insert(match visual {
             CharacterVisual::Creature {
                 display: DisplayId(display),
@@ -214,6 +224,7 @@ impl Models {
                 in_front: false,
                 in_studio: false,
                 layered: false,
+                display,
             },
         );
     }
@@ -239,6 +250,15 @@ impl Models {
             .values()
             .filter(|slot| slot.layer().is_none())
             .map(|slot| slot.root)
+    }
+
+    /// [PRES-131] Every creature drawn in the world, with its display id, which `shake` scans for
+    /// footfall and death-thud keys.
+    pub(crate) fn world_creatures(&self) -> impl Iterator<Item = (Entity, u32)> + '_ {
+        self.0
+            .values()
+            .filter(|slot| slot.layer().is_none())
+            .filter_map(|slot| Some((slot.root, slot.display?)))
     }
 
     /// The height of the lowest model's feet, in Bevy's axes; `None` with no models.

@@ -130,6 +130,7 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
                 report_worn_failures.after(UnitsSet),
                 drive_fx.after(UnitsSet),
                 crate::shake::fire_kit_shakes.after(drive_fx),
+                crate::shake::fire_creature_shakes.after(drive_models),
                 drive_images.after(WorldStage::Input),
             ),
         )

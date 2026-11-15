@@ -68,6 +68,21 @@ the verdict (3.5.1) weighs it.
 
 No game code goes in the fork, and `benilla-app` stays untouched.
 
+### Ported from `benilla-app` into the adapter
+
+Client effects that live only in `benilla-app`, which the adapter must not depend on (Phase 3 D1),
+are copied into `idle-render-wenilla` less the network, on the engine's public API, with no fork
+edit and no pin move. Each module's doc names its source file and what it drops.
+
+| Adapter module | From `benilla-app` (pin) | Issue |
+|---|---|---|
+| `names.rs` | `nameplates.rs` | #34 |
+| `combat_text/` | `combat_text/` | #35 |
+| `shadows.rs` (`[PRES-130]`) | `blob_shadow.rs` (`223a7a3`) | #38 |
+| `shake.rs` (`[PRES-131]`) | `camera_shake.rs`, and `creature_anim/events.rs`' key scanner (`223a7a3`) | #38 |
+
+A pin move does not update these: compare them with the new pin's files by hand when one matters.
+
 Measure the carry with:
 
 ```bash
