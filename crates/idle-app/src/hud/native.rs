@@ -15,6 +15,12 @@
 //!   frame over the icon; here the icon shows through the frame's 27 by 26 window instead, the same
 //!   pixels, so a missing file leaves a red rim round the icon rather than a red square over it.
 //!
+//! **Fitted** (rev 2, the owner's `/revise B`): a party frame is built from
+//! [`HudMetrics::party_frame`]'s sizes, every `NATIVE_PARTY_*` size and place times its
+//! `party_scale`, its cast slot and aura icons too. Text keeps its size, and so does the line holding
+//! an aura's time; the bar words alone shrink with the frame, to no less than
+//! [`theme::NATIVE_BAR_TEXT_MIN`] (D5 (a)).
+//!
 //! Each builder fills the same [`Parts`](super::Parts) the Flat builder does, so `draw_hud`'s update
 //! path does not branch on the theme beyond the words and colours it writes.
 //!
@@ -86,7 +92,15 @@ fn placed(at: Vec2, size: Vec2) -> Node {
     }
 }
 
+/// The bar words' size on a frame drawn at `scale` (issue #36 D5 (a)): the HUD's small text at full
+/// size, shrinking with the frame so the health and power words do not run into each other, to no less
+/// than [`theme::NATIVE_BAR_TEXT_MIN`].
+pub(super) fn bar_text_size(scale: f32) -> f32 {
+    (theme::FONT_HUD_SMALL * scale).max(theme::NATIVE_BAR_TEXT_MIN)
+}
+
 /// Words centred over a bar's rect, unclipped: the client's bar text is taller than a party bar.
+#[allow(clippy::too_many_arguments, reason = "what the words are built from")]
 fn bar_words(
     commands: &mut Commands,
     fonts: &UiFonts,
@@ -94,6 +108,7 @@ fn bar_words(
     at: Vec2,
     size: Vec2,
     words: String,
+    font: f32,
 ) -> Entity {
     let over = child(
         commands,
@@ -110,12 +125,14 @@ fn bar_words(
     child(
         commands,
         over,
-        hud_text(fonts, words, theme::FONT_HUD_SMALL, theme::NATIVE_TEXT),
+        hud_text(fonts, words, font, theme::NATIVE_TEXT),
     )
 }
 
 /// A Native party frame (D3 (a)): the art over the round race portrait, the name, the health and
-/// power bars with their `cur / max`, the cast slot under it, the auras beside it.
+/// power bars with their `cur / max`, the cast slot under it, the auras beside it. `metrics` are the
+/// party frame's own ([`HudMetrics::party_frame`]): every size here is the stock one times its
+/// `party_scale`.
 #[allow(clippy::too_many_arguments, reason = "what a frame is built from")]
 pub(super) fn spawn_party_frame(
     commands: &mut Commands,
@@ -126,6 +143,7 @@ pub(super) fn spawn_party_frame(
     metrics: &HudMetrics,
     db: &ContentDb,
 ) -> Parts {
+    let k = metrics.party_scale;
     let direction = inward(frame.team);
     let root = child(
         commands,
@@ -160,8 +178,8 @@ pub(super) fn spawn_party_frame(
         block,
         (
             Node {
-                width: px(theme::NATIVE_PARTY_FRAME.x),
-                height: px(theme::NATIVE_PARTY_FRAME.y),
+                width: px(theme::NATIVE_PARTY_FRAME.x * k),
+                height: px(theme::NATIVE_PARTY_FRAME.y * k),
                 flex_shrink: 0.0,
                 ..default()
             },
@@ -174,8 +192,8 @@ pub(super) fn spawn_party_frame(
         body,
         (
             placed(
-                theme::NATIVE_PARTY_PORTRAIT_AT,
-                Vec2::splat(theme::NATIVE_PARTY_PORTRAIT),
+                theme::NATIVE_PARTY_PORTRAIT_AT * k,
+                Vec2::splat(theme::NATIVE_PARTY_PORTRAIT * k),
             ),
             Pickable::IGNORE,
         ),
@@ -189,7 +207,7 @@ pub(super) fn spawn_party_frame(
         hole,
         (
             NativePortrait,
-            portrait(PortraitSource::Art(face), theme::NATIVE_PARTY_PORTRAIT),
+            portrait(PortraitSource::Art(face), theme::NATIVE_PARTY_PORTRAIT * k),
             Pickable::IGNORE,
         ),
     );
@@ -198,7 +216,7 @@ pub(super) fn spawn_party_frame(
         body,
         (
             Skin::Art(Part::PartyFrame),
-            placed(theme::NATIVE_PARTY_ART_AT, theme::NATIVE_PARTY_ART),
+            placed(theme::NATIVE_PARTY_ART_AT * k, theme::NATIVE_PARTY_ART * k),
             BackgroundColor(theme::NATIVE_BACKING),
             Pickable::IGNORE,
         ),
@@ -209,9 +227,9 @@ pub(super) fn spawn_party_frame(
         (
             Node {
                 position_type: PositionType::Absolute,
-                left: px(theme::NATIVE_PARTY_NAME_AT.x),
+                left: px(theme::NATIVE_PARTY_NAME_AT.x * k),
                 right: px(theme::HUD_TEXT_INSET),
-                bottom: px(theme::NATIVE_PARTY_FRAME.y - theme::NATIVE_PARTY_NAME_AT.y),
+                bottom: px((theme::NATIVE_PARTY_FRAME.y - theme::NATIVE_PARTY_NAME_AT.y) * k),
                 overflow: Overflow::clip(),
                 ..default()
             },
@@ -237,7 +255,10 @@ pub(super) fn spawn_party_frame(
                 health_colour(frame),
                 fraction(frame.hp as f32, frame.hp_max),
                 theme::TRANSPARENT,
-                placed(theme::NATIVE_PARTY_HEALTH_AT, theme::NATIVE_PARTY_BAR),
+                placed(
+                    theme::NATIVE_PARTY_HEALTH_AT * k,
+                    theme::NATIVE_PARTY_BAR * k,
+                ),
             ),
         ),
     );
@@ -251,7 +272,10 @@ pub(super) fn spawn_party_frame(
                     power_colour(resource),
                     fraction(frame.resource_now as f32, frame.resource_max),
                     theme::TRANSPARENT,
-                    placed(theme::NATIVE_PARTY_POWER_AT, theme::NATIVE_PARTY_BAR),
+                    placed(
+                        theme::NATIVE_PARTY_POWER_AT * k,
+                        theme::NATIVE_PARTY_BAR * k,
+                    ),
                 ),
             ),
         )
@@ -260,24 +284,27 @@ pub(super) fn spawn_party_frame(
         commands,
         fonts,
         body,
-        theme::NATIVE_PARTY_HEALTH_AT,
-        theme::NATIVE_PARTY_BAR,
+        theme::NATIVE_PARTY_HEALTH_AT * k,
+        theme::NATIVE_PARTY_BAR * k,
         super::hp_words(frame, true),
+        bar_text_size(k),
     );
     let resource_text = frame.resource.map(|_| {
         bar_words(
             commands,
             fonts,
             body,
-            theme::NATIVE_PARTY_POWER_AT,
-            theme::NATIVE_PARTY_BAR,
+            theme::NATIVE_PARTY_POWER_AT * k,
+            theme::NATIVE_PARTY_BAR * k,
             super::resource_words(frame, db),
+            bar_text_size(k),
         )
     });
-    let cast = spawn_cast(commands, fonts, block, metrics.party_width, metrics);
+    let cast = spawn_cast(commands, fonts, block, metrics.party_width, metrics, k);
     let auras = spawn_aura_area(commands, root, direction, walk, metrics);
     Parts {
         native: true,
+        metrics: *metrics,
         frame: root,
         name,
         level: None,
@@ -294,13 +321,16 @@ pub(super) fn spawn_party_frame(
 }
 
 /// The Native cast bar in its slot under a frame `width` wide: hidden between casts, the slot keeping
-/// its room (the border's reach above and below the bar) so frames never jump.
+/// its room (the border's reach above and below the bar) so frames never jump. Every stock size is
+/// drawn times `scale` (the frame's fitted scale; `metrics.cast_height` is already the slot's); the
+/// spell's name keeps its size and may stand taller than a fitted bar.
 pub(super) fn spawn_cast(
     commands: &mut Commands,
     fonts: &UiFonts,
     block: Entity,
     width: f32,
     metrics: &HudMetrics,
+    scale: f32,
 ) -> CastParts {
     let slot = child(
         commands,
@@ -315,14 +345,15 @@ pub(super) fn spawn_cast(
             Pickable::IGNORE,
         ),
     );
-    let bar_width = width - 2.0 * theme::NATIVE_CAST_SIDE;
+    let bar_width = width - 2.0 * theme::NATIVE_CAST_SIDE * scale;
+    let bar_height = theme::NATIVE_CAST_BAR.y * scale;
     let frame = child(
         commands,
         slot,
         (
             placed(
-                Vec2::new(theme::NATIVE_CAST_SIDE, theme::NATIVE_CAST_ABOVE),
-                Vec2::new(bar_width, theme::NATIVE_CAST_BAR.y),
+                Vec2::new(theme::NATIVE_CAST_SIDE, theme::NATIVE_CAST_ABOVE) * scale,
+                Vec2::new(bar_width, bar_height),
             ),
             Visibility::Hidden,
             Pickable::IGNORE,
@@ -347,20 +378,21 @@ pub(super) fn spawn_cast(
     );
     // The border sits round the bar as the stock 256 sits round the stock 195: centred, its top
     // `NATIVE_CAST_BORDER_RISE` above the bar's.
-    let over = (theme::NATIVE_CAST_BORDER.x - theme::NATIVE_CAST_BAR.x) / 2.0;
+    let over = (theme::NATIVE_CAST_BORDER.x - theme::NATIVE_CAST_BAR.x) / 2.0 * scale;
     child(
         commands,
         frame,
         (
             Skin::Art(Part::CastBorder),
             placed(
-                Vec2::new(-over, -theme::NATIVE_CAST_BORDER_RISE),
-                Vec2::new(bar_width + 2.0 * over, theme::NATIVE_CAST_BORDER.y),
+                Vec2::new(-over, -theme::NATIVE_CAST_BORDER_RISE * scale),
+                Vec2::new(bar_width + 2.0 * over, theme::NATIVE_CAST_BORDER.y * scale),
             ),
             Pickable::IGNORE,
         ),
     );
-    let half = theme::NATIVE_CAST_SPARK / 2.0;
+    let spark_size = theme::NATIVE_CAST_SPARK * scale;
+    let half = spark_size / 2.0;
     let spark = child(
         commands,
         frame,
@@ -370,10 +402,10 @@ pub(super) fn spawn_cast(
             Node {
                 position_type: PositionType::Absolute,
                 left: percent(0),
-                top: px(theme::NATIVE_CAST_BAR.y / 2.0 - half),
+                top: px(bar_height / 2.0 - half),
                 margin: UiRect::left(px(-half)),
-                width: px(theme::NATIVE_CAST_SPARK),
-                height: px(theme::NATIVE_CAST_SPARK),
+                width: px(spark_size),
+                height: px(spark_size),
                 ..default()
             },
             Pickable::IGNORE,
@@ -391,7 +423,7 @@ pub(super) fn spawn_cast(
                 bottom: px(0),
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
-                overflow: Overflow::clip(),
+                overflow: Overflow::clip_x(),
                 ..default()
             },
             Pickable::IGNORE,
@@ -421,8 +453,10 @@ pub(super) fn aura_time(aura: &AuraFrame) -> (String, Color) {
     }
 }
 
-/// One aura's Native icon: the picture whole (a debuff's through its red frame's window), stacks bottom
-/// right, the time left under it, and its tooltip. No sweep.
+/// One aura's Native icon, `size` square ([`theme::NATIVE_AURA_ICON`], or less on a fitted party
+/// frame): the picture whole (a debuff's through its red frame's window, the frame scaled with the
+/// icon), stacks bottom right, the time left under it at full size, and its tooltip. No sweep.
+#[allow(clippy::too_many_arguments, reason = "what an icon is built from")]
 pub(super) fn spawn_aura(
     commands: &mut Commands,
     fonts: &UiFonts,
@@ -430,8 +464,9 @@ pub(super) fn spawn_aura(
     unit: Option<UnitId>,
     aura: &AuraFrame,
     tip: Vec<TipLine>,
+    size: f32,
 ) -> AuraParts {
-    let size = theme::NATIVE_AURA_ICON;
+    let k = size / theme::NATIVE_AURA_ICON;
     let icon = child(
         commands,
         row,
@@ -487,8 +522,8 @@ pub(super) fn spawn_aura(
     };
     match aura.kind {
         AuraKind::Debuff => {
-            let frame = theme::NATIVE_AURA_BORDER;
-            let rim = theme::NATIVE_AURA_RIM;
+            let frame = theme::NATIVE_AURA_BORDER * k;
+            let rim = theme::NATIVE_AURA_RIM * k;
             let edge = child(
                 commands,
                 face,
@@ -591,3 +626,22 @@ pub const KINDS: [CreatureKind; 11] = [
     CreatureKind::Totem,
     CreatureKind::NotSpecified,
 ];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // [PRES-128] issue #36 D5 (a): the bar words keep the HUD's small size on a full-size frame, shrink
+    // with a fitted one, and never go under the floor.
+    #[test]
+    fn bar_words_shrink_to_a_floor() {
+        assert_eq!(bar_text_size(1.0), theme::FONT_HUD_SMALL);
+        let fitted = bar_text_size(0.8);
+        assert!(fitted < theme::FONT_HUD_SMALL && fitted > theme::NATIVE_BAR_TEXT_MIN);
+        assert_eq!(
+            bar_text_size(theme::NATIVE_SCALE_MIN),
+            theme::NATIVE_BAR_TEXT_MIN
+        );
+        assert_eq!(bar_text_size(0.1), theme::NATIVE_BAR_TEXT_MIN);
+    }
+}

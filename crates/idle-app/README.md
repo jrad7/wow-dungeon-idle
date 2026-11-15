@@ -140,7 +140,7 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
 - **The theme** (issue #36, `[PRES-128]`, `ui/look.rs`): Settings → Display → *Theme* picks Native or Flat
   (`Prefs::theme`, default Native). `ui::ActiveTheme` is what is drawn: `ui::pick_theme` sets it each frame
   to the preference where there is a client (`UiSkin`), and to Flat on the stub, changing it only on a
-  real change. The HUD style above is the Flat theme's; the Native HUD is being built (issue #36): party frames, cast bars and aura icons are the client's (`hud/native.rs`), a theme change remakes the frames on the next frame, and the enemy frames follow in I36.5.
+  real change. The HUD style above is the Flat theme's; the Native HUD is being built (issue #36): party frames, cast bars and aura icons are the client's (`hud/native.rs`), a theme change remakes the frames on the next frame, and the party frames share one scale fitted to the party column from the party's size and the window (`hud/metrics.rs` `HudMetrics::party_frame`, `party_column_height`; a resize or new UI scale remakes them). The enemy frames follow in I36.6.
 - **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's
   registry to a Bevy image, which is the only code that knows both registries. `PortImage.crop` is applied there.
 - **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. The focused button wears

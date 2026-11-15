@@ -805,6 +805,29 @@ fn hud_layout_problems(
 // panel and the controls overlap, except the row over the panel's top edge at the small window. Measured through the fight's first seconds, as auras come and go.
 #[test]
 fn the_hud_fits_and_nothing_overlaps() {
+    hud_fits(Theme::Flat);
+}
+
+// [PRES-128] [PRES-047] [PRES-061] issue #36 rev 2: the same in the Native theme, the party frames
+// fitted to the party column (at the small window they shrink; at the large one they are the client's
+// size), the same one overlap allowed. The enemy frames are still Flat here (I36.6).
+#[test]
+fn the_native_hud_fits_and_nothing_overlaps() {
+    hud_fits(Theme::Native);
+}
+
+/// The app on a window, in `look`: Native with the stand-in client skin, Flat without one.
+fn themed_on_a_window(width: u32, height: u32, scale: f32, look: Theme) -> App {
+    let mut app = on_a_window(width, height, scale);
+    if look == Theme::Native {
+        let skin = super::skin::skin(&mut app);
+        app.insert_resource(skin);
+    }
+    app
+}
+
+/// [`the_hud_fits_and_nothing_overlaps`]'s body in `look`.
+fn hud_fits(look: Theme) {
     // At the small window and the largest scale the party buff row reaches into the ticker panel's top
     // edge and is drawn over it; the owner allowed that one overlap (answer C on issue #13). The row
     // must still start above the panel.
@@ -813,9 +836,10 @@ fn the_hud_fits_and_nothing_overlaps() {
         (1280, 720, theme::UI_SCALE_MAX, row_over_panel),
         (2560, 1440, theme::UI_SCALE_MIN, &[]),
     ] {
-        let mut app = on_a_window(width, height, scale);
+        let mut app = themed_on_a_window(width, height, scale, look);
         let mut issued = Issued::default();
         into_a_run(&mut app, &mut issued);
+        assert_eq!(app.world().resource::<ActiveTheme>().0, look);
         until(&mut app, "a fight's frames", |app| {
             app.world()
                 .resource::<Hud>()
@@ -847,7 +871,9 @@ fn the_hud_fits_and_nothing_overlaps() {
             measured += 1;
         }
         assert!(measured >= 5, "{width}x{height}: {measured} measures");
-        eprintln!("{width}x{height} at {scale}: {measured} measures, {icons} aura icons seen");
+        eprintln!(
+            "{look:?} {width}x{height} at {scale}: {measured} measures, {icons} aura icons seen"
+        );
     }
 }
 
@@ -1228,4 +1254,49 @@ fn without_a_client_native_draws_flat() {
             .all(|(_, art, face, xp)| !*art && !*face && *xp),
         "{party:?}"
     );
+}
+
+/// The size a Native party frame's art is laid out to, for each party frame.
+fn party_art_sizes(app: &mut App) -> Vec<Vec2> {
+    let world = app.world_mut();
+    let mut arts = world.query::<(&Skin, &ComputedNode)>();
+    arts.iter(world)
+        .filter(|(skin, _)| **skin == Skin::Art(Part::PartyFrame))
+        .map(|(_, node)| node.size())
+        .collect()
+}
+
+// [PRES-128] issue #36 rev 2: Native at 2560x1440 x 0.75, then the window shrinks to 1280x720 at UI
+// scale 1.5 mid-fight: the party frames are made again smaller, fitted to the new party column, and
+// still say what the sim's view says.
+#[test]
+fn the_native_party_frames_follow_a_window_resize() {
+    let mut app = themed_on_a_window(2560, 1440, theme::UI_SCALE_MIN, Theme::Native);
+    into_a_fight(&mut app);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Native);
+    let before = party_art_sizes(&mut app);
+    assert_eq!(before.len(), 5, "{before:?}");
+    {
+        let world = app.world_mut();
+        let mut windows = world.query::<&mut Window>();
+        let mut window = windows.single_mut(world).expect("the window");
+        window.resolution.set(1280.0, 720.0);
+    }
+    app.insert_resource(UiScale(theme::UI_SCALE_MAX));
+    app.update();
+    app.update();
+    let after = party_art_sizes(&mut app);
+    assert_eq!(after.len(), 5, "{after:?}");
+    // Physical pixels: the art is the client's 128 wide times the UI scale before, less than its
+    // 128 times the new UI scale after.
+    for size in &before {
+        let full = theme::NATIVE_PARTY_ART.x * theme::UI_SCALE_MIN;
+        assert!((size.x - full).abs() < 1.0, "full size before: {size}");
+    }
+    for size in &after {
+        let full = theme::NATIVE_PARTY_ART.x * theme::UI_SCALE_MAX;
+        assert!(size.x < full - 1.0, "fitted after: {size} against {full}");
+        assert!(size.x >= full * theme::NATIVE_SCALE_MIN - 1.0, "{size}");
+    }
+    assert!(frames_follow_the_view(&mut app) >= 10);
 }

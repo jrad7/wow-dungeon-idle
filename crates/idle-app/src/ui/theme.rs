@@ -375,11 +375,19 @@ pub const NATIVE_AURA_TIMER: f32 = 12.0;
 /// anchors each `-10` under the one before's pet frame) and the target debuffs' 3.
 pub const NATIVE_FRAME_GAP: f32 = 10.0;
 pub const NATIVE_AURA_GAP: f32 = 3.0;
-/// The smallest the enemy frames are drawn when a pack does not fit the column (issue #36 D1).
-pub const NATIVE_ENEMY_SCALE_MIN: f32 = 0.6;
+/// The smallest the Native frames are drawn when a column does not fit: the enemy frames (issue #36
+/// D1) and the party frames (rev 2, the owner's `/revise B`).
+pub const NATIVE_SCALE_MIN: f32 = 0.6;
+/// The smallest a fitted Native frame's bar words shrink to (issue #36 D5 (a)).
+pub const NATIVE_BAR_TEXT_MIN: f32 = 7.0;
 /// The meter/log panel.
 pub const HUD_PANEL_WIDTH: f32 = 300.0;
 pub const HUD_PANEL_HEADER: f32 = 18.0;
+/// The meter/log panel's height: its edges, header strip and body (`player/ticker.rs` builds it from
+/// the parts).
+pub const HUD_PANEL_HEIGHT: f32 = 2.0 * HUD_EDGE_WIDTH + HUD_PANEL_HEADER + TICKER_BODY_HEIGHT;
+/// One line of [`FONT_HUD_SMALL`] text, as the layout sets it (the font's size × 1.2).
+pub const HUD_SMALL_LINE: f32 = FONT_HUD_SMALL * 1.2;
 pub const HUD_TAB_UNDERLINE_HEIGHT: f32 = 2.0;
 pub const HUD_METER_BAR_HEIGHT: f32 = 18.0;
 pub const LIST_ROW: f32 = 24.0;

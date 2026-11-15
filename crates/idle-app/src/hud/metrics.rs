@@ -1,7 +1,10 @@
 //! The HUD's layout sizes by theme (issue #36, `[PRES-128]`, `[PRES-047]`). The Flat theme reads
 //! today's `HUD_*` tokens; the Native theme the client's stock sizes (`NATIVE_*`), with every enemy
 //! frame drawn at one scale fitted to the enemy column (D1 (a)): full size while the pack fits, all
-//! shrinking together when it does not, never below [`theme::NATIVE_ENEMY_SCALE_MIN`].
+//! shrinking together when it does not, never below [`theme::NATIVE_SCALE_MIN`]. The party frames,
+//! with their cast bars and auras, share one scale fitted to the party column the same way (rev 2, the
+//! owner's `/revise B`): from the party's size and the window, never from the fight, so frames do not
+//! jump between the walk and a fight.
 //!
 //! Tags: PRES-047, PRES-128.
 
@@ -31,6 +34,12 @@ pub struct HudMetrics {
     pub aura_timer: f32,
     /// What every enemy frame's size is multiplied by (text keeps its own size).
     pub enemy_scale: f32,
+    /// What every party frame's size is multiplied by: its art, bars, cast slot, aura icons and the
+    /// gaps (text keeps its own size, the bar words aside, D5). The party buff row keeps full size.
+    pub party_scale: f32,
+    /// How many rows of aura icons an aura area holds: [`theme::HUD_AURA_ROWS`], or on a fitted
+    /// party frame as many as stand beside its block (see [`Self::party_frame`]).
+    pub aura_rows: usize,
 }
 
 impl HudMetrics {
@@ -49,12 +58,15 @@ impl HudMetrics {
             aura_gap: theme::HUD_AURA_GAP,
             aura_timer: 0.0,
             enemy_scale: 1.0,
+            party_scale: 1.0,
+            aura_rows: theme::HUD_AURA_ROWS,
         }
     }
 
-    /// The Native theme for `enemies` enemy frames in a column `column_height` tall
+    /// The Native theme for `party` party frames in a column `party_room` tall
+    /// ([`party_column_height`]) and `enemies` enemy frames in a column `enemy_room` tall
     /// ([`enemy_column_height`]).
-    pub fn native(enemies: usize, column_height: f32) -> Self {
+    pub fn native(party: usize, party_room: f32, enemies: usize, enemy_room: f32) -> Self {
         let mut metrics = Self {
             party_width: theme::NATIVE_PARTY_FRAME.x,
             enemy_width: theme::NATIVE_TARGET_FRAME.x,
@@ -68,12 +80,71 @@ impl HudMetrics {
             aura_gap: theme::NATIVE_AURA_GAP,
             aura_timer: theme::NATIVE_AURA_TIMER,
             enemy_scale: 1.0,
+            party_scale: 1.0,
+            aura_rows: theme::HUD_AURA_ROWS,
         };
-        let full = metrics.enemy_column(enemies);
-        if full > 0.0 {
-            metrics.enemy_scale = (column_height / full).clamp(theme::NATIVE_ENEMY_SCALE_MIN, 1.0);
-        }
+        metrics.enemy_scale = fitted(enemy_room, metrics.enemy_column(enemies));
+        metrics.party_scale = fitted(party_room, metrics.party_column(party));
         metrics
+    }
+
+    /// The aura area's height at most: [`Self::aura_rows`] rows of icons, each with its time-left line
+    /// (none in Flat), and the gaps between.
+    pub fn aura_height(&self) -> f32 {
+        let rows = self.aura_rows as f32;
+        rows * (self.aura_icon + self.aura_timer) + (rows - 1.0) * self.aura_gap
+    }
+
+    /// How many aura icons a row of the aura area holds: [`theme::HUD_AURAS_PER_ROW`] in its
+    /// [`theme::HUD_AURA_ROWS`] rows, the same icons in fewer, longer rows when there are fewer.
+    pub fn auras_per_row(&self) -> usize {
+        (theme::HUD_AURAS_PER_ROW * theme::HUD_AURA_ROWS).div_ceil(self.aura_rows.max(1))
+    }
+
+    /// A Native party frame's block, at full size: the client's party frame over its cast slot. (The
+    /// party column is only fitted in Native; Flat's party scale is always 1.)
+    fn party_block(&self) -> f32 {
+        theme::NATIVE_PARTY_FRAME.y + self.cast_gap + self.cast_height
+    }
+
+    /// One party row at full size: the larger of the block and the aura area beside it.
+    pub fn party_row(&self) -> f32 {
+        self.party_block().max(self.aura_height())
+    }
+
+    /// How tall `party` party rows stand at full size, with the gaps between them.
+    pub fn party_column(&self, party: usize) -> f32 {
+        if party == 0 {
+            return 0.0;
+        }
+        let n = party as f32;
+        n * self.party_row() + (n - 1.0) * self.frame_gap
+    }
+
+    /// The sizes a party frame is drawn at: these, every size times [`Self::party_scale`] but the
+    /// aura time line, which holds text and keeps its size. On a fitted frame the aura area holds as
+    /// many rows as stand beside the scaled block (at least one), its icons in longer rows, so the
+    /// row never stands taller than the block and the column keeps to its room. At full size it is
+    /// these sizes unchanged.
+    pub fn party_frame(&self) -> Self {
+        let k = self.party_scale;
+        if k >= 1.0 {
+            return *self;
+        }
+        let mut scaled = Self {
+            party_width: self.party_width * k,
+            cast_height: self.cast_height * k,
+            cast_gap: self.cast_gap * k,
+            frame_gap: self.frame_gap * k,
+            aura_icon: self.aura_icon * k,
+            aura_gap: self.aura_gap * k,
+            ..*self
+        };
+        let block = self.party_block() * k;
+        let row = scaled.aura_icon + scaled.aura_timer + scaled.aura_gap;
+        let rows = ((block + scaled.aura_gap) / row).floor() as usize;
+        scaled.aura_rows = rows.clamp(1, theme::HUD_AURA_ROWS);
+        scaled
     }
 
     /// One enemy's frame with its cast slot, at full size.
@@ -90,6 +161,25 @@ impl HudMetrics {
         }
         n * self.enemy_pitch() + (n - 1.0) * self.frame_gap
     }
+}
+
+/// What a column `full` tall at full size is drawn at to fit `room`: 1 while it fits, else the
+/// fraction that fits, never below [`theme::NATIVE_SCALE_MIN`]. An empty column is full size.
+fn fitted(room: f32, full: f32) -> f32 {
+    if full > 0.0 {
+        (room / full).clamp(theme::NATIVE_SCALE_MIN, 1.0)
+    } else {
+        1.0
+    }
+}
+
+/// The room the party column has in a window `window_height` logical pixels tall at `ui_scale`
+/// (issue #36 D6 (a)): from its top ([`theme::SPACE_XL`]) down to the Damage/Log panel's top, less the
+/// gap and the "Party Buffs" heading line under the frames, so the heading stays above the panel and
+/// only the party buff row's icons may reach over it (issue #13's answer C).
+pub fn party_column_height(window_height: f32, ui_scale: f32) -> f32 {
+    let panel_top = window_height / ui_scale - theme::SPACE_XL - theme::HUD_PANEL_HEIGHT;
+    panel_top - theme::SPACE_XL - theme::HUD_FRAME_GAP - theme::HUD_SMALL_LINE
 }
 
 /// The room the enemy column has in a window `window_height` logical pixels tall at `ui_scale`: from
@@ -112,15 +202,15 @@ mod tests {
     // [PRES-128] [PRES-047] One enemy is drawn at the client's size.
     #[test]
     fn one_enemy_is_full_size() {
-        assert_eq!(HudMetrics::native(1, smallest()).enemy_scale, 1.0);
-        assert_eq!(HudMetrics::native(0, smallest()).enemy_scale, 1.0);
+        assert_eq!(HudMetrics::native(0, 0.0, 1, smallest()).enemy_scale, 1.0);
+        assert_eq!(HudMetrics::native(0, 0.0, 0, smallest()).enemy_scale, 1.0);
     }
 
     // [PRES-128] [PRES-047] A pack that does not fit shrinks, all frames together, until it fits.
     #[test]
     fn a_big_pack_shrinks_to_fit() {
         let column = smallest();
-        let metrics = HudMetrics::native(4, column);
+        let metrics = HudMetrics::native(0, 0.0, 4, column);
         assert!(metrics.enemy_scale < 1.0, "{metrics:?}");
         let drawn = metrics.enemy_column(4) * metrics.enemy_scale;
         assert!(drawn <= column + 0.01, "{drawn} > {column}");
@@ -131,12 +221,61 @@ mod tests {
     #[test]
     fn the_scale_never_drops_below_the_floor() {
         for enemies in [6, 20, 100] {
-            let metrics = HudMetrics::native(enemies, smallest());
-            assert_eq!(metrics.enemy_scale, theme::NATIVE_ENEMY_SCALE_MIN);
+            let metrics = HudMetrics::native(0, 0.0, enemies, smallest());
+            assert_eq!(metrics.enemy_scale, theme::NATIVE_SCALE_MIN);
         }
         assert_eq!(
-            HudMetrics::native(3, 1.0).enemy_scale,
-            theme::NATIVE_ENEMY_SCALE_MIN
+            HudMetrics::native(0, 0.0, 3, 1.0).enemy_scale,
+            theme::NATIVE_SCALE_MIN
+        );
+    }
+
+    // [PRES-128] [PRES-047] Five Native party frames shrink together to fit the party column in the
+    // smallest window: under full size, never under the floor, and drawn they keep to the room. The
+    // drawn row is the fitted frame's: its block, its aura area no taller than the block.
+    #[test]
+    fn a_full_party_shrinks_to_fit_the_smallest_window() {
+        let room = party_column_height(720.0, theme::UI_SCALE_MAX);
+        let metrics = HudMetrics::native(5, room, 0, 0.0);
+        assert!(metrics.party_scale < 1.0, "{metrics:?}");
+        assert!(
+            metrics.party_scale >= theme::NATIVE_SCALE_MIN,
+            "{metrics:?}"
+        );
+        assert!(metrics.party_column(5) * metrics.party_scale <= room + 0.01);
+        let frame = metrics.party_frame();
+        let block = (theme::NATIVE_PARTY_FRAME.y + metrics.cast_height) * metrics.party_scale;
+        assert!(frame.aura_height() <= block + 0.01, "{frame:?}");
+        let drawn = 5.0 * block + 4.0 * frame.frame_gap;
+        assert!(drawn <= room + 0.01, "{drawn} > {room}");
+        eprintln!("party scale {} in {room}", metrics.party_scale);
+    }
+
+    // [PRES-128] [PRES-047] In the largest window the party frames are the client's size, with their
+    // two aura rows.
+    #[test]
+    fn a_party_is_full_size_in_the_largest_window() {
+        let room = party_column_height(1440.0, theme::UI_SCALE_MIN);
+        let metrics = HudMetrics::native(5, room, 0, 0.0);
+        assert_eq!(metrics.party_scale, 1.0);
+        assert_eq!(metrics.party_frame(), metrics);
+        assert_eq!(metrics.aura_rows, theme::HUD_AURA_ROWS);
+        assert_eq!(metrics.auras_per_row(), theme::HUD_AURAS_PER_ROW);
+    }
+
+    // [PRES-128] A fitted party frame keeps every aura slot: fewer rows hold more icons each.
+    #[test]
+    fn a_fitted_frame_keeps_its_aura_slots() {
+        let room = party_column_height(720.0, theme::UI_SCALE_MAX);
+        let frame = HudMetrics::native(5, room, 0, 0.0).party_frame();
+        assert!(
+            frame.aura_rows * frame.auras_per_row()
+                >= theme::HUD_AURA_ROWS * theme::HUD_AURAS_PER_ROW
+        );
+        assert_eq!(
+            frame.aura_timer,
+            theme::NATIVE_AURA_TIMER,
+            "text keeps its line"
         );
     }
 
@@ -164,12 +303,12 @@ mod tests {
             .expect("packs");
         assert!(largest >= 4, "Shadowfang Keep has a four-unit pack");
         let column = smallest();
-        let metrics = HudMetrics::native(largest, column);
-        let at_floor = metrics.enemy_column(largest) * theme::NATIVE_ENEMY_SCALE_MIN;
+        let metrics = HudMetrics::native(0, 0.0, largest, column);
+        let at_floor = metrics.enemy_column(largest) * theme::NATIVE_SCALE_MIN;
         assert!(
             at_floor <= column,
             "{largest} enemy frames at {} need {at_floor} of {column}",
-            theme::NATIVE_ENEMY_SCALE_MIN
+            theme::NATIVE_SCALE_MIN
         );
         assert!(metrics.enemy_column(largest) * metrics.enemy_scale <= column + 0.01);
     }
