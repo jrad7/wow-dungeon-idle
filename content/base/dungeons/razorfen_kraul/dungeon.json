@@ -1,0 +1,339 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:razorfen_kraul",
+      "name": "Razorfen Kraul",
+      "tier": 6,
+      "level_range": [
+        24,
+        33
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kl_razorfen/razorfenkraul_instance.wmo",
+        "map_id": 47
+      },
+      "zones": [
+        "thornweave",
+        "deaths_head",
+        "agamar_pens",
+        "kraul_depths"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 190,
+        "max_steps_between_fights": 380
+      },
+      "pack_table": [
+        {
+          "pack": "pack:rfk.defenders",
+          "weight": 35,
+          "zones": [
+            "thornweave"
+          ]
+        },
+        {
+          "pack": "pack:rfk.quilguards",
+          "weight": 30,
+          "zones": [
+            "thornweave"
+          ]
+        },
+        {
+          "pack": "pack:rfk.handlers",
+          "weight": 20,
+          "zones": [
+            "thornweave"
+          ]
+        },
+        {
+          "pack": "pack:rfk.warriors",
+          "weight": 15,
+          "zones": [
+            "thornweave"
+          ]
+        },
+        {
+          "pack": "pack:rfk.groundshakers",
+          "weight": 35,
+          "zones": [
+            "deaths_head"
+          ]
+        },
+        {
+          "pack": "pack:rfk.adepts",
+          "weight": 25,
+          "zones": [
+            "deaths_head"
+          ]
+        },
+        {
+          "pack": "pack:rfk.dustweavers",
+          "weight": 20,
+          "zones": [
+            "deaths_head"
+          ]
+        },
+        {
+          "pack": "pack:rfk.beastmasters",
+          "weight": 20,
+          "zones": [
+            "deaths_head"
+          ]
+        },
+        {
+          "pack": "pack:rfk.agamar",
+          "weight": 35,
+          "zones": [
+            "agamar_pens"
+          ]
+        },
+        {
+          "pack": "pack:rfk.raging_agamar",
+          "weight": 25,
+          "zones": [
+            "agamar_pens"
+          ]
+        },
+        {
+          "pack": "pack:rfk.earthbreakers",
+          "weight": 25,
+          "zones": [
+            "agamar_pens"
+          ]
+        },
+        {
+          "pack": "pack:rfk.blood_of_agamaggan",
+          "weight": 15,
+          "zones": [
+            "agamar_pens"
+          ]
+        },
+        {
+          "pack": "pack:rfk.bats",
+          "weight": 30,
+          "zones": [
+            "kraul_depths"
+          ]
+        },
+        {
+          "pack": "pack:rfk.champions",
+          "weight": 30,
+          "zones": [
+            "kraul_depths"
+          ]
+        },
+        {
+          "pack": "pack:rfk.wardens",
+          "weight": 25,
+          "zones": [
+            "kraul_depths"
+          ]
+        },
+        {
+          "pack": "pack:rfk.stalkers",
+          "weight": 15,
+          "zones": [
+            "kraul_depths"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.mebok_mizzyrix",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance_tunnels",
+          "zone": "thornweave",
+          "length_ticks": 150,
+          "encounters": false
+        },
+        {
+          "id": "thornweave_passage",
+          "zone": "thornweave",
+          "length_ticks": 220
+        },
+        {
+          "id": "roogug_approach",
+          "zone": "thornweave",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfk.roogug"
+          }
+        },
+        {
+          "id": "west_warren",
+          "zone": "deaths_head",
+          "length_ticks": 240,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "aggem_approach",
+          "zone": "deaths_head",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfk.aggem"
+          }
+        },
+        {
+          "id": "deaths_head_hollow",
+          "zone": "deaths_head",
+          "length_ticks": 200
+        },
+        {
+          "id": "jargba_approach",
+          "zone": "deaths_head",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfk.jargba"
+          }
+        },
+        {
+          "id": "agamar_pens",
+          "zone": "agamar_pens",
+          "length_ticks": 260
+        },
+        {
+          "id": "ramtusk_ridge",
+          "zone": "agamar_pens",
+          "length_ticks": 200
+        },
+        {
+          "id": "ramtusk_approach",
+          "zone": "agamar_pens",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfk.ramtusk"
+          }
+        },
+        {
+          "id": "bat_caves",
+          "zone": "kraul_depths",
+          "length_ticks": 260
+        },
+        {
+          "id": "agathelos_approach",
+          "zone": "kraul_depths",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfk.agathelos"
+          }
+        },
+        {
+          "id": "kraul_depths",
+          "zone": "kraul_depths",
+          "length_ticks": 240
+        },
+        {
+          "id": "charlga_terrace",
+          "zone": "kraul_depths",
+          "length_ticks": 120,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfk.charlga"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "kraul_depths",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.razorfen_kraul",
+      "clear_xp": 1400,
+      "clear_guild_xp": 350,
+      "wipe_guild_xp": 80,
+      "clear_at_node": 13,
+      "recommended_item_level": 35,
+      "unlock_requires": [
+        "dungeon:blackfathom_deeps"
+      ],
+      "unlocks_modifiers": [
+        "modifier:thorned"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenRazorfenKraul.blp",
+      "source": {
+        "notes": "Spec 14 §6. The hall view is a first guess from the exit point on the Barrens / Thousand Needles border (-4463.3, -1664.3, 84.1) looking at the portal (-4456.7, -1656.0), for the owner to frame with `just hall-view razorfen_kraul`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_razorfen/razorfenkraul.wmo",
+        "camera": {
+          "pos_milli": [
+            -4470000,
+            -1676000,
+            92000
+          ],
+          "look_at_milli": [
+            -4456700,
+            -1656000,
+            88000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

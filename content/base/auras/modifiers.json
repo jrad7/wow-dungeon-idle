@@ -225,6 +225,33 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:modifier.thorned",
+      "name": "Thorned",
+      "icon": "Spell_Nature_Thorns",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {
+              "school": "physical"
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:modifier.thorns",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §6.6: every enemy pricks whoever hits it in melee (physical hits), WC's Thorns pattern through Who::Attacker."
     }
   ]
 }

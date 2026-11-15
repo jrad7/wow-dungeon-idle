@@ -129,6 +129,53 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:boss.aggem.boar_spirit",
+      "name": "Summon Boar Spirit",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §6.3 (`[DGN-032]`): Aggem Thorncurse's Summon Boar Spirit simplified, the waiting Raging Agam'ar in his pack wakes below 50 % health (VanCleef's and Nandos's pattern)."
+    },
+    {
+      "id": "aura:boss.agathelos.enrage",
+      "name": "Enrage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:generic.enraged_30",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §6.3 (`[DGN-032]`): Agathelos the Raging enrages below 30 % health, `aura:generic.enraged_30` as VanCleef, Nandos and Aku'mai."
     }
   ]
 }

@@ -354,6 +354,35 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:prelude.mebok_mizzyrix",
+      "name": "Thick Hide Salve",
+      "icon": "INV_Misc_Pelt_Bear_03",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.thorn_trail",
+      "name": "Through the Thorns",
+      "icon": "Ability_Rogue_Sprint",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -1500
+          }
+        }
+      ]
     }
   ]
 }

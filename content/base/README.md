@@ -129,6 +129,14 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Devotion Aura, Chain Bolt, BFD's Heal, Heavy Strike). The totems are
   abilities on their casters (Healing Ward a heal over time, Elemental
   Protection a party aura, Lava Spout a fire hit); `Summon` stays unused.
+  `dungeons/razorfen_kraul/` (I40.5) has the six bosses with Charlga
+  Razorflank as the clear node, four zones and 16 trash packs. The boss packs'
+  `opening_auras` in `auras/razorfen_kraul.json` wake Aggem Thorncurse's
+  waiting Raging Agam'ar below 50 % and enrage Agathelos below 30 %.
+  `loot/razorfen_kraul.json` holds the chest and its table of the boss drops.
+  Its own prelude is `event:prelude.mebok_mizzyrix`; clearing it unlocks
+  Thorned (every enemy pricks its melee attackers with nature damage,
+  `ability:modifier.thorns`).
 
 ## What is real and what is authored
 
