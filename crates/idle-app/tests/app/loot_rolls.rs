@@ -15,14 +15,14 @@ use bevy::ui::UiGlobalTransform;
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::loot_rolls::{
     AutoClose, LootConfirm, LootPick, LootPicks, LootPopupRoot, LootResultsContinue,
-    LootResultsRoot, NativeLootStrip, Rolled, model, results_model, ticker_value,
+    LootResultsRoot, NativeLootItem, NativeLootStrip, Rolled, model, results_model, ticker_value,
 };
 use idle_app::player::skip::Control;
 use idle_app::player::ticker::Ticker;
 use idle_app::screens::CommandFailures;
 use idle_app::ui::{
     ActiveTheme, Disabled, Dressed, Part, Skin, Theme, TipCompare, TipIcon, Tooltip, TooltipPanel,
-    UiButton, UiEvent,
+    UiButton, UiEvent, theme,
 };
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::common::ChoiceKind;
@@ -953,10 +953,11 @@ fn native_loot_answers_like_flat() {
     assert_eq!(native_lines, flat_lines);
 }
 
-// [PRES-061] [PRES-129] issue #37: a Native strip names the item's quality and slot in words, with the
-// item's name in its quality colour.
+// [PRES-061] [PRES-129] issue #39: each Native item is the stock 243 by 84 group loot frame holding
+// only the client's pieces (its only words are the item's name, in its quality colour), and our
+// extras (quality and slot in words, upgrades, who may roll) sit below it, outside the frame.
 #[test]
-fn native_strip_names_the_quality() {
+fn native_extras_sit_below_the_frame() {
     let game = game_at_a_loot_roll();
     let db = game.content().clone();
     let popup = model(&db, game.snapshot().run.as_ref().expect("a run"));
@@ -964,19 +965,92 @@ fn native_strip_names_the_quality() {
     let root = the_popup(&mut app);
     let world = app.world();
     // In child order, so in drop order as the cards are.
-    let strips: Vec<Entity> = under(world, root)
+    let items: Vec<Entity> = under(world, root)
         .into_iter()
-        .filter(|e| world.get::<NativeLootStrip>(*e).is_some())
+        .filter(|e| world.get::<NativeLootItem>(*e).is_some())
         .collect();
-    assert_eq!(strips.len(), popup.cards.len());
-    for (strip, card) in strips.into_iter().zip(&popup.cards) {
-        let said = words(world, strip);
+    assert_eq!(items.len(), popup.cards.len());
+    for (column, card) in items.into_iter().zip(&popup.cards) {
+        assert_eq!(
+            world.get::<NativeLootItem>(column).map(|i| i.item),
+            Some(card.item)
+        );
+        let frames: Vec<Entity> = under(world, column)
+            .into_iter()
+            .filter(|e| world.get::<NativeLootStrip>(*e).is_some())
+            .collect();
+        assert_eq!(frames.len(), 1, "one frame per item");
+        let frame = frames[0];
+        assert_eq!(
+            world.get::<ChildOf>(frame).map(ChildOf::parent),
+            Some(column),
+            "the frame heads its item's column"
+        );
+        let node = world.get::<Node>(frame).expect("a node");
+        assert_eq!(node.width, px(theme::NATIVE_LOOT_WIDTH));
+        assert_eq!(node.height, px(theme::NATIVE_LOOT_HEIGHT));
+        assert_eq!(
+            words(world, frame),
+            std::slice::from_ref(&card.name),
+            "only the name inside"
+        );
+        let below: Vec<String> = world
+            .get::<Children>(column)
+            .expect("children")
+            .iter()
+            .filter(|child| *child != frame)
+            .flat_map(|child| words(world, child))
+            .collect();
         assert!(!card.kind_line.is_empty());
         assert!(
-            said.contains(&card.kind_line),
-            "{:?} not in {said:?}",
+            below.contains(&card.kind_line),
+            "{:?} not below the frame: {below:?}",
             card.kind_line
         );
-        assert!(said.contains(&card.name), "{said:?}");
+        for upgrade in &card.upgrades {
+            assert!(below.contains(upgrade), "{upgrade:?} below: {below:?}");
+        }
+    }
+}
+
+// [PRES-129] [PRES-115] issue #39 D2 (a): in Native only the icon shows the item tooltip and its
+// "Currently equipped" comparison; Need, Greed and Pass show the client's one-word button tooltip.
+#[test]
+fn native_compare_is_on_the_icon_only() {
+    let game = game_at_a_loot_roll();
+    let held = game.snapshot().run.expect("a run").loot_rolls.len();
+    let mut app = native_app_on(game);
+    let root = the_popup(&mut app);
+    let world = app.world();
+    let all = under(world, root);
+    let compared: Vec<Entity> = all
+        .iter()
+        .copied()
+        .filter(|e| world.get::<TipCompare>(*e).is_some())
+        .collect();
+    assert_eq!(compared.len(), held, "one compare anchor per item");
+    for e in &compared {
+        assert!(world.get::<LootPick>(*e).is_none(), "not on a button");
+        assert!(world.get::<Tooltip>(*e).is_some());
+    }
+    for e in all.iter().copied() {
+        let Some(pick) = world.get::<LootPick>(e) else {
+            continue;
+        };
+        assert!(
+            world.get::<TipCompare>(e).is_none(),
+            "no compare on {pick:?}"
+        );
+        assert!(
+            world.get::<TipIcon>(e).is_none(),
+            "no item icon on {pick:?}"
+        );
+        let said = world.get::<Tooltip>(e).expect("a button tooltip").text();
+        let want = match pick.choice {
+            LootRollChoice::Need => "Need",
+            LootRollChoice::Greed => "Greed",
+            LootRollChoice::Pass => "Pass",
+        };
+        assert_eq!(said, [want]);
     }
 }

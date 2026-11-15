@@ -51,7 +51,7 @@ use crate::states::RunState;
 use crate::tooltips::{HeroNames, item_icon, item_tooltip, worn_tooltip};
 mod native;
 
-pub use native::{NativeLootStrip, spawn_native_popup};
+pub use native::{NativeLootItem, NativeLootStrip, spawn_native_popup};
 
 use crate::ui::{
     ActiveTheme, Disabled, PortraitSource, RollFace, Skin, Theme, TipCompare, TipIcon, TipLine,
@@ -609,6 +609,7 @@ fn spawn_card(
             .spawn((ChildOf(choices), roll_button(fonts, face_of(choice))))
             .id();
         pick_rules(commands, pick, card, choice, picked);
+        add_card_tooltip(commands, pick, card);
     }
     if !card.can_roll {
         commands.spawn((
@@ -654,7 +655,7 @@ fn spawn_roller_names(
 }
 
 /// A Need, Greed or Pass button's rules, in either look (`[PRES-113]`): it picks `choice` for the
-/// card's item and shows the card's tooltip; Need and Greed are disabled where the sim did not enable
+/// card's item; Need and Greed are disabled where the sim did not enable
 /// them, and the picked answer is selected.
 fn pick_rules(
     commands: &mut Commands,
@@ -667,7 +668,6 @@ fn pick_rules(
         item: card.item,
         choice,
     });
-    add_card_tooltip(commands, pick, card);
     if !card.can_roll && choice != LootRollChoice::Pass {
         commands.entity(pick).insert(Disabled);
     } else if choice == picked {
