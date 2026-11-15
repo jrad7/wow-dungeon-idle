@@ -393,15 +393,17 @@ through the renderer's `scene_point` and the engine's `Camera3d`, so with no win
 pool of 24 (`ui::floating_text`), made with the run; a busy fight's newest text takes the oldest's node, which
 rewrites its words into the buffer it has (`[PRES-100]`). A skip or catch-up's last stage shows none. The
 in-crate test plays a whole RFC run at 2× and checks each frame.
-Those are the **game rules** (`FloatRules::Game`). On a renderer that draws combat text itself
-(`draws_combat_text`, issue #35) `take_floating` picks the **client rules** instead, the one place the
-choice is made (issue #36 may pick it by theme): the 1.12 client's look, a bare number (a partial absorb
+Those are the **game rules** (`FloatRules::Game`). In the Native theme on a renderer that draws combat text
+itself (`draws_combat_text`, issue #35) `take_floating` picks the **client rules** instead, the one place
+the choice is made (`float_rules`, issue #36 D4); Flat keeps the game rules and the overlay on every
+renderer, so Flat on wenilla floats the overlay's text, not the client's. The client rules are the 1.12 client's look, a bare number (a partial absorb
 shows only the number), `Absorb` for a whole absorb, `+N` for a heal; white (`CLIENT_WHITE`) when the damage
 follows its source's `basic_attack`-tagged `AbilityUsed` in the same tick, else the client's gold
 (`CLIENT_GOLD`); red (`CLIENT_RED`) for damage on a hero, green (`CLIENT_HEAL`) for a heal; a crit by its
 `FloatStyle`, not its colour. Each such text is handed over once with `float_text` where its head would have
-been read (same waits), and leaves the pool; no overlay node shows. A second whole-run test checks that
-every client text reaches its target's model once. Wenilla answers `true` and draws them with the client's WORLDTEXTSTRING engine (`idle-render-wenilla`'s
+been read (same waits), and leaves the pool; no overlay node shows. A second whole-run test
+(`native_floats_by_the_client_rules`) checks that every client text reaches its target's model once, and a
+third (`flat_floats_by_the_game_rules`) that Flat on the same renderer hands it none. Wenilla answers `true` and draws them with the client's WORLDTEXTSTRING engine (`idle-render-wenilla`'s
 `combat_text/`); the stub answers `false` and keeps the overlay.
 
 **Unit names** (`hud::nameplates`, `[PRES-127]`, issue #34): every unit the walk or combat scene shows has

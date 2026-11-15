@@ -4,11 +4,13 @@
 //! [`Floating`] is the model, with no drawing: a fixed pool of [`FLOAT_POOL`] slots, each holding one
 //! event's text or nothing. A text shows its own event's `amount`, never a sum.
 //!
-//! **Two rule sets** ([`FloatRules`]), picked in one place, [`take_floating`], from the renderer:
-//! - **Game rules**, on a renderer that does not draw combat text (the stub): `absorbed` and `overheal`
-//!   go beside the amount in words, a crit is larger, and the colour is the school's. The app draws them.
-//! - **Client rules**, on a renderer that does ([`idle_render::ModelRenderer::draws_combat_text`]): the
-//!   1.12 client's look (issue #35). A bare number, `Absorb` for a whole absorb, `+N` for a heal; white
+//! **Two rule sets** ([`FloatRules`]), picked in one place, [`take_floating`], by the theme
+//! ([`float_rules`], issue #36):
+//! - **Game rules**, in the Flat theme or on a renderer that does not draw combat text (the stub):
+//!   `absorbed` and `overheal` go beside the amount in words, a crit is larger, and the colour is the
+//!   school's. The app draws them.
+//! - **Client rules**, in the Native theme on a renderer that draws combat text
+//!   ([`idle_render::ModelRenderer::draws_combat_text`]): the 1.12 client's look (issue #35). A bare number, `Absorb` for a whole absorb, `+N` for a heal; white
 //!   for a hero's basic attack, the client's gold for the rest, red for damage on a hero, green for a
 //!   heal; a crit by its style, not its colour. Each text is handed to the renderer once, with
 //!   `float_text`, where the head would be read, and leaves the pool; the renderer draws it and the app
@@ -42,7 +44,7 @@ use crate::scene::CurrentFight;
 use crate::scene::combat::{FightScene, is_basic_attack};
 use crate::session::{Content, Session};
 use crate::states::AppState;
-use crate::ui::{FloatingText, FloatingWords, UiFonts, floating_text, theme};
+use crate::ui::{ActiveTheme, FloatingText, FloatingWords, Theme, UiFonts, floating_text, theme};
 
 /// Texts on screen at once. A busy fight's newest takes the oldest's slot.
 pub const FLOAT_POOL: usize = 24;
@@ -451,23 +453,28 @@ pub(crate) fn anchor_floating(
     floating.anchor(&fight.0, renderer.0.as_mut());
 }
 
+/// The rule set (`[PRES-041]`, `[PRES-128]`): the theme picks it, and the renderer says whether the client's
+/// can be drawn. Native on a renderer that draws combat text takes the client's rules; Flat, or a renderer
+/// that draws none (the stub), keeps the game's, drawn by the app.
+pub const fn float_rules(theme: Theme, draws_combat_text: bool) -> FloatRules {
+    match (theme, draws_combat_text) {
+        (Theme::Native, true) => FloatRules::Client,
+        _ => FloatRules::Game,
+    }
+}
+
 /// What dispatch let out this frame, then the frame's game time. After `scene::play_scene`.
 pub(crate) fn take_floating(
     time: Res<Time<Real>>,
     session: Res<Session>,
     content: Res<Content>,
     renderer: Res<ActiveRenderer>,
+    theme: Res<ActiveTheme>,
     dispatch: Res<Dispatch>,
     mut floating: ResMut<Floating>,
 ) {
-    // The one place the rule set is chosen (`[PRES-041]`). Issue #36's theme switcher may choose it by
-    // theme here instead.
-    let rules = if renderer.0.draws_combat_text() {
-        FloatRules::Client
-    } else {
-        FloatRules::Game
-    };
-    floating.set_rules(rules);
+    // The one place the rule set is chosen.
+    floating.set_rules(float_rules(theme.0, renderer.0.draws_combat_text()));
     let cut = dispatch.cut_animations;
     for event in dispatch.released() {
         floating.on_event(event, &content.0, cut);
@@ -476,8 +483,8 @@ pub(crate) fn take_floating(
 }
 
 /// Each node over its text's head, through the engine's camera. With no window there is no viewport, so
-/// every node stays hidden, as the stub's nameplates do; on a renderer that draws combat text itself, every
-/// node is hidden.
+/// every node stays hidden, as the stub's nameplates do; under the client rules the renderer draws the
+/// texts, and every node is hidden.
 #[allow(clippy::type_complexity, reason = "a system's queries")]
 pub(crate) fn draw_floating(
     floating: Res<Floating>,
@@ -487,7 +494,7 @@ pub(crate) fn draw_floating(
     mut nodes: Query<(&mut FloatingText, &mut Node, &mut Visibility, &Children)>,
     mut texts: Query<(&mut Text, &mut TextColor, &mut TextFont), With<FloatingWords>>,
 ) {
-    if renderer.0.draws_combat_text() {
+    if floating.rules() == FloatRules::Client {
         for (_, _, mut shown, _) in &mut nodes {
             shown.set_if_neq(Visibility::Hidden);
         }
@@ -950,6 +957,16 @@ mod tests {
         assert!(staggers[1] > 0.0 && staggers[2] < 0.0 && staggers[0].abs() < f32::EPSILON);
     }
 
+    // [PRES-041] [PRES-128] issue #36: the theme picks the rules; only a renderer that draws combat text
+    // can take the client's, so the stub keeps the game's whatever the theme.
+    #[test]
+    fn the_theme_picks_the_float_rules() {
+        assert_eq!(float_rules(Theme::Native, true), FloatRules::Client);
+        assert_eq!(float_rules(Theme::Flat, true), FloatRules::Game);
+        assert_eq!(float_rules(Theme::Native, false), FloatRules::Game);
+        assert_eq!(float_rules(Theme::Flat, false), FloatRules::Game);
+    }
+
     /// A whole run in the real app, watched frame by frame.
     mod in_the_app {
         use std::path::Path;
@@ -1401,12 +1418,22 @@ mod tests {
             }
         }
 
-        // [PRES-041] [PRES-100] The same run on a renderer that draws combat text: the app picks the client
-        // rules, makes one text per released `Damage` and `Heal` with something to say (none in a cut),
-        // and hands each to its target's model once, on a later frame than its event and never while the
-        // swirl stages a fight; heroes get heals and damage taken; every overlay node stays hidden.
+        /// The app with a client to read (a skin whose parts never load is enough for the theme) and the
+        /// Theme preference set to `look`.
+        fn with_client(app: &mut App, look: Theme) {
+            app.insert_resource(crate::ui::UiSkin::load(|_| None));
+            app.world_mut()
+                .resource_mut::<crate::saves::prefs::Prefs>()
+                .theme = look;
+        }
+
+        // [PRES-041] [PRES-128] [PRES-100] issue #36: in the Native theme, on a renderer that draws combat
+        // text, the app picks the client rules, makes one text per released `Damage` and `Heal` with
+        // something to say (none in a cut), and hands each to its target's model once, on a later frame
+        // than its event and never while the swirl stages a fight; heroes get green heals and red damage
+        // taken; every overlay node stays hidden.
         #[test]
-        fn a_renderer_that_draws_combat_text_gets_each_client_text_once() {
+        fn native_floats_by_the_client_rules() {
             let recording = RecordingRenderer::drawing_combat_text();
             let log = recording.log();
             let mut app = build(AppConfig {
@@ -1415,6 +1442,7 @@ mod tests {
                 seed: Some(1),
                 ..AppConfig::default()
             });
+            with_client(&mut app, Theme::Native);
             app.insert_resource(ActiveRenderer(Box::new(recording)))
                 .insert_resource(Log(log.clone()))
                 .init_resource::<Handed>()
@@ -1471,6 +1499,61 @@ mod tests {
                 assert!(handed.colours.contains(&colour), "{colour:?} never sent");
             }
             assert!(handed.hero_heals > 0 && handed.hero_hurts > 0);
+        }
+
+        // [PRES-041] [PRES-128] [PRES-100] issue #36: in the Flat theme the same renderer, which could draw
+        // the client's text, is handed none: the app keeps the game rules (each event's own amount,
+        // absorbed, overheal and crit, as on the stub), reads each text's head itself, and draws its own
+        // nodes.
+        #[test]
+        fn flat_floats_by_the_game_rules() {
+            let recording = RecordingRenderer::drawing_combat_text();
+            let log = recording.log();
+            let mut app = build(AppConfig {
+                headless: true,
+                content: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")),
+                seed: Some(1),
+                ..AppConfig::default()
+            });
+            with_client(&mut app, Theme::Flat);
+            app.insert_resource(ActiveRenderer(Box::new(recording)))
+                .insert_resource(Log(log.clone()))
+                .init_resource::<Watch>()
+                .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                    50,
+                )))
+                .add_systems(First, frame_starts)
+                .add_systems(
+                    Update,
+                    texts_made.after(take_floating).before(draw_floating),
+                )
+                .add_systems(
+                    PostUpdate,
+                    update_ends.before(crate::hud::nameplates::anchor_nameplates),
+                )
+                .add_systems(Last, frame_ends);
+            app.finish();
+            app.cleanup();
+
+            play_ragefire(&mut app);
+
+            assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Flat);
+            assert_eq!(app.world().resource::<Floating>().rules(), FloatRules::Game);
+            let handed = log
+                .calls()
+                .iter()
+                .filter(|call| matches!(call, RenderCall::FloatText { .. }))
+                .count();
+            assert_eq!(handed, 0, "no text is handed to the renderer");
+            let watch = app.world().resource::<Watch>();
+            assert!(
+                watch.problems.is_empty(),
+                "{} problems, first {:?}",
+                watch.problems.len(),
+                watch.problems.first()
+            );
+            assert!(watch.texts > 400, "{} texts", watch.texts);
+            assert!(watch.anchored > 0, "heads were read");
         }
     }
 }
