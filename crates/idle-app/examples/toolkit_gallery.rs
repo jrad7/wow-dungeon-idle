@@ -187,7 +187,7 @@ fn finish(
 
 /// The loot pop-up as a boss with three wearable drops would open it: one only randoms can use.
 fn open_loot(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) {
-    use idle_app::loot_rolls::{LootCard, LootPicks, LootPopup, RollerLine, spawn_popup};
+    use idle_app::loot_rolls::{LootCard, LootPopup, RollerLine, spawn_popup};
     use idle_content::progression::Quality;
     use idle_render::IconRef;
     use idle_sim::state::ItemInstanceId;
@@ -252,8 +252,7 @@ fn open_loot(mut commands: Commands, fonts: Res<idle_app::ui::UiFonts>) {
             ),
         ],
     };
-    let picks = LootPicks::start(&popup);
-    spawn_popup(&mut commands, &fonts, &popup, &picks);
+    spawn_popup(&mut commands, &fonts, &popup);
 }
 
 /// The results of those three items' rolls: the guild's Need wins one over a Greed left unrolled, a

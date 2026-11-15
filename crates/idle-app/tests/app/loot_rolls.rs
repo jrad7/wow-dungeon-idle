@@ -1,6 +1,7 @@
 //! The boss loot pop-ups on the stub (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`, `[PRES-114]`):
 //! auto-pick off, a boss's held drops open one pop-up with Need, Greed and Pass per item (issue #12),
-//! and its "Roll!" answers every `LootRoll` of the batch; then the results show who won what and hold
+//! and a press on one locks that item (issue #39); the last lock answers every `LootRoll` of the
+//! batch; then the results show who won what and hold
 //! the run until Continue, after which the boss's boon pick opens. With auto-pick on (issue #15) no
 //! pick pop-up opens, but the results do, and close by themselves.
 //!
@@ -14,15 +15,15 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::loot_rolls::{
-    AutoClose, LootConfirm, LootPick, LootPicks, LootPopupRoot, LootResultsContinue,
-    LootResultsRoot, NativeLootStrip, Rolled, model, results_model, ticker_value,
+    AutoClose, LootItem, LootPick, LootPicks, LootPopupRoot, LootResultsContinue, LootResultsRoot,
+    NativeLootItem, NativeLootStrip, Rolled, model, results_model, ticker_value,
 };
 use idle_app::player::skip::Control;
 use idle_app::player::ticker::Ticker;
 use idle_app::screens::CommandFailures;
 use idle_app::ui::{
     ActiveTheme, Disabled, Dressed, Part, Skin, Theme, TipCompare, TipIcon, Tooltip, TooltipPanel,
-    UiButton, UiEvent,
+    UiButton, UiEvent, theme,
 };
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::common::ChoiceKind;
@@ -156,12 +157,37 @@ fn find<T: Component>(app: &mut App, keep: impl Fn(&T) -> bool) -> Vec<(Entity, 
         .collect()
 }
 
+/// The first unlocked item of the open batch, in drop order, if any.
+fn first_unlocked(app: &App) -> Option<ItemInstanceId> {
+    let picks = app.world().resource::<LootPicks>();
+    picks.items().find(|item| !picks.locked(*item))
+}
+
+/// Presses Need (Pass where Need is disabled) on each item not locked yet, one a frame, as the old
+/// "Roll!" answered with the pre-picked answers (issue #39).
+fn lock_the_rest(app: &mut App) {
+    while let Some(item) = first_unlocked(app) {
+        let need = find::<LootPick>(app, |p| p.item == item && p.choice == LootRollChoice::Need);
+        let pick = if need[0].1 {
+            find::<LootPick>(app, |p| p.item == item && p.choice == LootRollChoice::Pass)[0].0
+        } else {
+            need[0].0
+        };
+        app.world_mut().write_message(UiEvent::Pressed(pick));
+        app.update();
+        assert!(
+            app.world().resource::<LootPicks>().locked(item),
+            "the press locked {item:?}"
+        );
+    }
+}
+
 // [PRES-113] [PRES-051] With auto-pick off, the boss's held drops open the loot pop-up, a card and
-// Need, Greed and Pass buttons per item, Need picked where a guild hero may roll; picking Greed on the
-// first item and pressing "Roll!" answers its `LootRoll` with Greed and every other of the batch as
-// picked, with no second pop-up, and the run goes on to the boss's boon pick.
+// Need, Greed and Pass buttons per item; Greed on the first item locks it with Greed (issue #39) and a
+// press on each other item locks the rest; the last lock answers every `LootRoll` of the batch as
+// locked, with no second pop-up, and the run goes on to the boss's boon pick.
 #[test]
-fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
+fn locking_each_item_answers_the_batch_and_the_run_reaches_the_boon_pick() {
     let game = game_at_a_loot_roll();
     let held = game.snapshot().run.expect("a run").loot_rolls.len();
     assert!(held >= 1);
@@ -207,16 +233,7 @@ fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
         app.world().resource::<LootPicks>().choice(first),
         Some(LootRollChoice::Greed)
     );
-    {
-        let world = app.world_mut();
-        let mut q = world.query::<(&LootPick, &UiButton)>();
-        let selected: Vec<LootRollChoice> = q
-            .iter(world)
-            .filter(|(p, b)| p.item == first && b.selected)
-            .map(|(p, _)| p.choice)
-            .collect();
-        assert_eq!(selected, [LootRollChoice::Greed], "one picked answer");
-    }
+    assert!(app.world().resource::<LootPicks>().locked(first));
     {
         let world = app.world_mut();
         let mut texts = world.query::<&Text>();
@@ -225,9 +242,7 @@ fn roll_answers_the_whole_batch_and_the_run_reaches_the_boon_pick() {
             "the title names the boss"
         );
     }
-    let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
-    assert_eq!(roll.len(), 1);
-    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    lock_the_rest(&mut app);
     // [PRES-114] The results come once the batch is rolled, and hold the run: the sim is at the boon
     // pick, but its overlay does not open behind them.
     until(&mut app, "the loot results", |app| {
@@ -311,8 +326,7 @@ fn long_frames_never_open_the_boon_pick_over_the_results() {
         .resource_mut::<NextState<AppState>>()
         .set(AppState::Hub);
     until(&mut app, "the loot pop-up", |app| popups(app) == 1);
-    let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
-    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    lock_the_rest(&mut app);
     until(&mut app, "the loot results", |app| {
         !find::<LootResultsRoot>(app, |_| true).is_empty()
     });
@@ -507,8 +521,7 @@ fn continue_closes_auto_pick_results_early() {
 fn the_players_results_wait_for_continue() {
     let mut app = app_on(game_at_a_loot_roll());
     until(&mut app, "the loot pop-up", |app| popups(app) == 1);
-    let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
-    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    lock_the_rest(&mut app);
     until(&mut app, "the loot results", results_open);
     assert!(find::<AutoClose>(&mut app, |_| true).is_empty());
     assert!(
@@ -800,8 +813,7 @@ fn hovering_a_held_item_shows_its_stats_and_the_worn_gear() {
 
     // D3: the results' icons carry the item tooltip, no comparison.
     point_at(&mut app, Vec2::new(2.0, 2.0));
-    let roll = find::<LootConfirm>(&mut app, |c| !c.pass_all);
-    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    lock_the_rest(&mut app);
     until(&mut app, "the loot results", |app| {
         !find::<LootResultsRoot>(app, |_| true).is_empty()
     });
@@ -907,8 +919,9 @@ fn native_loot_is_a_strip_per_item() {
     );
 }
 
-/// Greed on the first held item, then "Roll!"; the log's loot roll lines once the results are up.
-fn greed_first_and_roll(app: &mut App) -> Vec<String> {
+/// Greed on the first held item, then Need (Pass where Need is disabled) on each other; the log's loot
+/// roll lines once the results are up.
+fn greed_first_and_lock_the_rest(app: &mut App) -> Vec<String> {
     the_popup(app);
     let first = app
         .world()
@@ -922,9 +935,7 @@ fn greed_first_and_roll(app: &mut App) -> Vec<String> {
     assert_eq!(greed.len(), 1);
     app.world_mut().write_message(UiEvent::Pressed(greed[0].0));
     app.update();
-    let roll = find::<LootConfirm>(app, |c| !c.pass_all);
-    assert_eq!(roll.len(), 1);
-    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    lock_the_rest(app);
     until(app, "the loot results", results_open);
     let failures = &app.world().resource::<CommandFailures>().0;
     assert!(failures.is_empty(), "{failures:?}");
@@ -937,14 +948,15 @@ fn greed_first_and_roll(app: &mut App) -> Vec<String> {
 }
 
 // [PRES-129] [PRES-113] issue #37: the Native strips answer the sim as the Flat cards do: Greed on the
-// first item and "Roll!" give the same rolls, in the same words, in both looks.
+// first item and Need (else Pass) on the others give the same rolls, in the same words, in both looks
+// (issue #39 D1 (b): both lock on a press).
 #[test]
 fn native_loot_answers_like_flat() {
     let mut flat = app_on(game_at_a_loot_roll());
-    let flat_lines = greed_first_and_roll(&mut flat);
+    let flat_lines = greed_first_and_lock_the_rest(&mut flat);
     assert_eq!(flat.world().resource::<ActiveTheme>().0, Theme::Flat);
     let mut native = native_app_on(game_at_a_loot_roll());
-    let native_lines = greed_first_and_roll(&mut native);
+    let native_lines = greed_first_and_lock_the_rest(&mut native);
     assert_eq!(native.world().resource::<ActiveTheme>().0, Theme::Native);
     assert!(
         native_lines.iter().any(|l| l.contains("Looter greeds")),
@@ -953,10 +965,11 @@ fn native_loot_answers_like_flat() {
     assert_eq!(native_lines, flat_lines);
 }
 
-// [PRES-061] [PRES-129] issue #37: a Native strip names the item's quality and slot in words, with the
-// item's name in its quality colour.
+// [PRES-061] [PRES-129] issue #39: each Native item is the stock 243 by 84 group loot frame holding
+// only the client's pieces (its only words are the item's name, in its quality colour), and our
+// extras (quality and slot in words, upgrades, who may roll) sit below it, outside the frame.
 #[test]
-fn native_strip_names_the_quality() {
+fn native_extras_sit_below_the_frame() {
     let game = game_at_a_loot_roll();
     let db = game.content().clone();
     let popup = model(&db, game.snapshot().run.as_ref().expect("a run"));
@@ -964,19 +977,192 @@ fn native_strip_names_the_quality() {
     let root = the_popup(&mut app);
     let world = app.world();
     // In child order, so in drop order as the cards are.
-    let strips: Vec<Entity> = under(world, root)
+    let items: Vec<Entity> = under(world, root)
         .into_iter()
-        .filter(|e| world.get::<NativeLootStrip>(*e).is_some())
+        .filter(|e| world.get::<NativeLootItem>(*e).is_some())
         .collect();
-    assert_eq!(strips.len(), popup.cards.len());
-    for (strip, card) in strips.into_iter().zip(&popup.cards) {
-        let said = words(world, strip);
+    assert_eq!(items.len(), popup.cards.len());
+    for (column, card) in items.into_iter().zip(&popup.cards) {
+        assert_eq!(
+            world.get::<NativeLootItem>(column).map(|i| i.item),
+            Some(card.item)
+        );
+        let frames: Vec<Entity> = under(world, column)
+            .into_iter()
+            .filter(|e| world.get::<NativeLootStrip>(*e).is_some())
+            .collect();
+        assert_eq!(frames.len(), 1, "one frame per item");
+        let frame = frames[0];
+        assert_eq!(
+            world.get::<ChildOf>(frame).map(ChildOf::parent),
+            Some(column),
+            "the frame heads its item's column"
+        );
+        let node = world.get::<Node>(frame).expect("a node");
+        assert_eq!(node.width, px(theme::NATIVE_LOOT_WIDTH));
+        assert_eq!(node.height, px(theme::NATIVE_LOOT_HEIGHT));
+        assert_eq!(
+            words(world, frame),
+            std::slice::from_ref(&card.name),
+            "only the name inside"
+        );
+        let below: Vec<String> = world
+            .get::<Children>(column)
+            .expect("children")
+            .iter()
+            .filter(|child| *child != frame)
+            .flat_map(|child| words(world, child))
+            .collect();
         assert!(!card.kind_line.is_empty());
         assert!(
-            said.contains(&card.kind_line),
-            "{:?} not in {said:?}",
+            below.contains(&card.kind_line),
+            "{:?} not below the frame: {below:?}",
             card.kind_line
         );
-        assert!(said.contains(&card.name), "{said:?}");
+        for upgrade in &card.upgrades {
+            assert!(below.contains(upgrade), "{upgrade:?} below: {below:?}");
+        }
+    }
+}
+
+// [PRES-129] [PRES-115] issue #39 D2 (a): in Native only the icon shows the item tooltip and its
+// "Currently equipped" comparison; Need, Greed and Pass show the client's one-word button tooltip.
+#[test]
+fn native_compare_is_on_the_icon_only() {
+    let game = game_at_a_loot_roll();
+    let held = game.snapshot().run.expect("a run").loot_rolls.len();
+    let mut app = native_app_on(game);
+    let root = the_popup(&mut app);
+    let world = app.world();
+    let all = under(world, root);
+    let compared: Vec<Entity> = all
+        .iter()
+        .copied()
+        .filter(|e| world.get::<TipCompare>(*e).is_some())
+        .collect();
+    assert_eq!(compared.len(), held, "one compare anchor per item");
+    for e in &compared {
+        assert!(world.get::<LootPick>(*e).is_none(), "not on a button");
+        assert!(world.get::<Tooltip>(*e).is_some());
+    }
+    for e in all.iter().copied() {
+        let Some(pick) = world.get::<LootPick>(e) else {
+            continue;
+        };
+        assert!(
+            world.get::<TipCompare>(e).is_none(),
+            "no compare on {pick:?}"
+        );
+        assert!(
+            world.get::<TipIcon>(e).is_none(),
+            "no item icon on {pick:?}"
+        );
+        let said = world.get::<Tooltip>(e).expect("a button tooltip").text();
+        let want = match pick.choice {
+            LootRollChoice::Need => "Need",
+            LootRollChoice::Greed => "Greed",
+            LootRollChoice::Pass => "Pass",
+        };
+        assert_eq!(said, [want]);
+    }
+}
+
+/// Every text under the open pick pop-up.
+fn popup_words(app: &mut App) -> Vec<String> {
+    let root = the_popup(app);
+    words(app.world(), root)
+}
+
+// [PRES-129] [PRES-113] issue #39 D1 (b): in neither look is there a confirm step: no "Roll!", no
+// "Pass all", and no Need/Greed/Pass shown as picked.
+#[test]
+fn loot_has_no_confirm_row_in_either_look() {
+    for mut app in [
+        app_on(game_at_a_loot_roll()),
+        native_app_on(game_at_a_loot_roll()),
+    ] {
+        let look = app.world().resource::<ActiveTheme>().0;
+        let said = popup_words(&mut app);
+        assert!(
+            !said.iter().any(|t| t == "Roll!" || t == "Pass all"),
+            "{look:?}: {said:?}"
+        );
+        let world = app.world_mut();
+        let selected = world
+            .query::<(&LootPick, &UiButton)>()
+            .iter(world)
+            .filter(|(_, b)| b.selected)
+            .count();
+        assert_eq!(selected, 0, "{look:?}: nothing picked");
+    }
+}
+
+// [PRES-129] [PRES-113] issue #39 D1 (b), D3 (a): in either look a press on Greed locks the first item:
+// its card or column hides in place, its buttons leave the tab walk and take no press, the others stay
+// shown, the focus goes to a shown button, and the batch is not answered before its last item is
+// locked. Locking the rest opens the results with nothing refused.
+#[test]
+fn a_press_locks_and_hides_the_item_in_either_look() {
+    use bevy::input_focus::InputFocus;
+    use bevy::input_focus::tab_navigation::TabIndex;
+    for mut app in [
+        app_on(game_at_a_loot_roll()),
+        native_app_on(game_at_a_loot_roll()),
+    ] {
+        let look = app.world().resource::<ActiveTheme>().0;
+        the_popup(&mut app);
+        let first = first_unlocked(&app).expect("an item");
+        let held = app.world().resource::<LootPicks>().items().count();
+        let greed = find::<LootPick>(&mut app, |p| {
+            p.item == first && p.choice == LootRollChoice::Greed
+        });
+        app.world_mut().write_message(UiEvent::Pressed(greed[0].0));
+        app.update();
+        let world = app.world_mut();
+        let boxes: Vec<(ItemInstanceId, Visibility)> = world
+            .query::<(&LootItem, &Visibility)>()
+            .iter(world)
+            .map(|(i, v)| (i.item, *v))
+            .collect();
+        assert_eq!(boxes.len(), held, "{look:?}: a box per item");
+        for (item, visibility) in &boxes {
+            if *item == first {
+                assert_eq!(*visibility, Visibility::Hidden, "{look:?}: locked hides");
+            } else {
+                assert_ne!(*visibility, Visibility::Hidden, "{look:?}: others shown");
+            }
+        }
+        let buttons: Vec<(LootPick, bool, bool)> = world
+            .query::<(&LootPick, Has<Disabled>, Has<TabIndex>)>()
+            .iter(world)
+            .map(|(p, d, t)| (*p, d, t))
+            .collect();
+        for (pick, disabled, tabbable) in buttons.iter().filter(|(p, ..)| p.item == first) {
+            assert!(*disabled && !*tabbable, "{look:?}: {pick:?} is out");
+        }
+        let picks = world.resource::<LootPicks>();
+        assert!(picks.locked(first));
+        assert_eq!(
+            picks.confirmed(),
+            held == 1,
+            "{look:?}: confirmed by the last lock only"
+        );
+        if held > 1 {
+            let focus = world.resource::<InputFocus>().0.expect("a focus");
+            let on = world.get::<LootPick>(focus).expect("on a roll button");
+            assert_ne!(on.item, first, "{look:?}: focus moved on");
+            assert!(world.get::<Disabled>(focus).is_none());
+            // A second press on the locked item changes nothing.
+            app.world_mut().write_message(UiEvent::Pressed(greed[0].0));
+            app.update();
+            assert_eq!(
+                app.world().resource::<LootPicks>().choice(first),
+                Some(LootRollChoice::Greed)
+            );
+        }
+        lock_the_rest(&mut app);
+        until(&mut app, "the loot results", results_open);
+        let failures = &app.world().resource::<CommandFailures>().0;
+        assert!(failures.is_empty(), "{look:?}: {failures:?}");
     }
 }

@@ -16,7 +16,7 @@ use thiserror::Error;
 use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
 use crate::config::RendererChoice;
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
-use crate::loot_rolls::{LootConfirm, LootResultsContinue};
+use crate::loot_rolls::{LootPick, LootResultsContinue};
 use crate::menu::MenuButton;
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
@@ -249,6 +249,8 @@ pub struct ScriptRunner {
     pub answered_by_ui: Vec<ChoiceKind>,
     /// The loot results' Continue last pressed, so it is pressed once.
     pressed_results: Option<Entity>,
+    /// The loot pop-up's Need or Pass last pressed, so each is pressed once (issue #39).
+    pressed_loot: Option<Entity>,
     /// How many loot results the script went on from (`[PRES-114]`).
     pub loot_results_seen: u32,
     /// Why it failed, if it has. The app then exits with an error.
@@ -266,6 +268,7 @@ impl ScriptRunner {
             settle: 0,
             answered_by_ui: Vec::new(),
             pressed_results: None,
+            pressed_loot: None,
             loot_results_seen: 0,
             failure: None,
         }
@@ -347,13 +350,17 @@ pub(crate) fn run_script(
         && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
         && screen_of(choice.kind) == ChoiceScreen::LootRolls
     {
-        // The loot pop-up's "Roll!" confirms the batch, and the app answers each `LootRoll` of it; the
-        // script waits while it does (`[PRES-113]`).
-        if runner.pressed != Some(choice.id)
-            && let Some(button) = ui.loot_confirm()
+        // A press on an item's Need (else Pass) locks it, one item a frame (issue #39); the last lock
+        // confirms the batch, and the app answers each `LootRoll` of it while the script waits
+        // (`[PRES-113]`). The choice counts once, as one answer by the UI.
+        if let Some(button) = ui.loot_pick()
+            && runner.pressed_loot != Some(button)
         {
-            runner.pressed = Some(choice.id);
-            runner.answered_by_ui.push(choice.kind);
+            runner.pressed_loot = Some(button);
+            if runner.pressed != Some(choice.id) {
+                runner.pressed = Some(choice.id);
+                runner.answered_by_ui.push(choice.kind);
+            }
             ui.events.write(UiEvent::Pressed(button));
         }
         return;
@@ -595,7 +602,8 @@ type Pressable = (With<UiButton>, Without<Disabled>);
 #[derive(SystemParam)]
 pub(crate) struct UiPresses<'w, 's> {
     answers: Query<'w, 's, (Entity, &'static ChoiceAnswer), Without<Disabled>>,
-    loot: Query<'w, 's, (Entity, &'static LootConfirm, &'static InheritedVisibility)>,
+    loot:
+        Query<'w, 's, (Entity, &'static LootPick, &'static InheritedVisibility), Without<Disabled>>,
     loot_results: Query<'w, 's, Entity, With<LootResultsContinue>>,
     continues: Query<'w, 's, Entity, (With<SummaryContinue>, Without<Disabled>)>,
     buttons: Query<'w, 's, (Entity, &'static Children), Pressable>,
@@ -714,11 +722,14 @@ impl UiPresses<'_, '_> {
         self.loot_results.iter().next()
     }
 
-    /// The loot pop-up's "Roll!", if it is on screen.
-    fn loot_confirm(&self) -> Option<Entity> {
+    /// A shown, unlocked item's Need in the loot pop-up, else its Pass (Need is disabled where no guild
+    /// hero may roll), if the pop-up is on screen: the answer "Roll!" sent before issue #39.
+    fn loot_pick(&self) -> Option<Entity> {
+        let (_, first, _) = self.loot.iter().find(|(_, _, shown)| shown.get())?;
         self.loot
             .iter()
-            .find(|(_, c, shown)| !c.pass_all && shown.get())
+            .filter(|(_, pick, shown)| pick.item == first.item && shown.get())
+            .min_by_key(|(_, pick, _)| pick.choice.option())
             .map(|(entity, ..)| entity)
     }
 

@@ -1,10 +1,12 @@
 //! The boss loot pop-up (issue #7, spec 10 §3.7 "Boss loot", `[PRES-113]`): with auto-pick off, a
 //! boss's held drops (`RunView.loot_rolls`, spec 08 §3.7) are shown together, a card each, and the
-//! player picks Need, Greed or Pass per item (issue #12), then confirms once.
+//! player answers Need, Greed or Pass per item (issue #12). As in the client, a press locks that
+//! item's answer and hides its card in place (issue #39 D1 (b), D3 (a)); there is no confirm step.
 //!
 //! The sim asks one `LootRoll` per item, in drop order. [`LootPicks`] keeps the player's answers by
-//! item, so once the batch is confirmed [`answer_loot_rolls`] answers each `LootRoll` the sim asks in
-//! turn with a `ResolveChoice`, and the pop-up is not shown again for the batch's later items. Who may
+//! item, and the last lock confirms the batch ([`LootPicks::lock`]), so [`answer_loot_rolls`] then
+//! answers each `LootRoll` the sim asks in turn with a `ResolveChoice`, and the pop-up is not shown
+//! again for the batch's later items. Who may
 //! roll, what randoms pick and who wins are all the sim's (`[ARCH-040]`): Need and Greed are offered
 //! only where the sim enabled them.
 //!
@@ -13,7 +15,7 @@
 //!
 //! In the Native theme (issue #37, `[PRES-129]`) [`open_popup`] builds [`spawn_native_popup`] instead: a
 //! strip per item in the client's group loot frame (`native.rs`). Both share the root, the buttons'
-//! rules and the confirm row, so they answer the sim alike.
+//! rules and the lock ([`LootItem`], [`read_loot_buttons`]), so they answer the sim alike.
 //!
 //! The results (`[PRES-114]`): as the timeline lets out the batch's `LootRolled` events,
 //! [`collect_results`] keeps them, and when the last is out it opens the results pop-up
@@ -29,7 +31,7 @@
 //! comes first. An offline catch-up's events never reach the timeline, so it shows no results.
 
 use bevy::input_focus::InputFocus;
-use bevy::input_focus::tab_navigation::TabGroup;
+use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::prelude::*;
 use bevy::ui::FocusPolicy;
 use idle_content::ContentDb;
@@ -51,11 +53,11 @@ use crate::states::RunState;
 use crate::tooltips::{HeroNames, item_icon, item_tooltip, worn_tooltip};
 mod native;
 
-pub use native::{NativeLootStrip, spawn_native_popup};
+pub use native::{NativeLootItem, NativeLootStrip, spawn_native_popup};
 
 use crate::ui::{
     ActiveTheme, Disabled, PortraitSource, RollFace, Skin, Theme, TipCompare, TipIcon, TipLine,
-    TipPanel, Tooltip, UiButton, UiEvent, UiFonts, button, portrait, roll_button, theme,
+    TipPanel, Tooltip, UiEvent, UiFonts, button, portrait, roll_button, theme,
 };
 
 /// One held item's card.
@@ -188,13 +190,16 @@ fn boss_name(content: &ContentDb, run: &RunView) -> Option<String> {
     })
 }
 
-/// The player's Need, Greed or Pass per held item, and whether the batch is confirmed. Once it is,
-/// each `LootRoll` of the batch is answered from it, once per choice.
+/// The player's Need, Greed or Pass per held item, which items are locked, and whether the batch is
+/// confirmed (every item locked). Once it is, each `LootRoll` of the batch is answered from it, once per
+/// choice.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct LootPicks {
     picks: Vec<(ItemInstanceId, LootRollChoice)>,
     /// Each card's item tooltip, kept for the results' icons (D3 of issue #11).
     tips: Vec<(ItemInstanceId, Vec<TipLine>)>,
+    /// The items whose answer a press locked (issue #39), in the order they were locked.
+    locked: Vec<ItemInstanceId>,
     confirmed: bool,
     /// The policy answers this batch (auto-pick on): the app only watches it for the results.
     watched: bool,
@@ -222,6 +227,7 @@ impl LootPicks {
                 .iter()
                 .map(|c| (c.item, c.tip.clone()))
                 .collect(),
+            locked: Vec::new(),
             confirmed: false,
             watched: false,
             sent: None,
@@ -235,6 +241,7 @@ impl LootPicks {
         Self {
             picks: items.iter().map(|i| (*i, LootRollChoice::Pass)).collect(),
             tips,
+            locked: Vec::new(),
             confirmed: true,
             watched: true,
             sent: None,
@@ -274,14 +281,24 @@ impl LootPicks {
         }
     }
 
-    /// The player confirmed: Pass on everything with `pass_all`.
-    pub fn confirm(&mut self, pass_all: bool) {
-        if pass_all {
-            for (_, picked) in &mut self.picks {
-                *picked = LootRollChoice::Pass;
-            }
+    /// Locks `choice` for `item` (issue #39): a press on Need, Greed or Pass. The first lock of an item
+    /// counts; once every item of the batch is locked, the batch is confirmed. Hands back whether this
+    /// press locked the item (false if it was locked already or is not in the batch).
+    pub fn lock(&mut self, item: ItemInstanceId, choice: LootRollChoice) -> bool {
+        if self.watched || !self.holds(item) || self.locked(item) {
+            return false;
         }
-        self.confirmed = true;
+        self.pick(item, choice);
+        self.locked.push(item);
+        if self.picks.iter().all(|(i, _)| self.locked.contains(i)) {
+            self.confirmed = true;
+        }
+        true
+    }
+
+    /// Whether a press locked `item`'s answer.
+    pub fn locked(&self, item: ItemInstanceId) -> bool {
+        self.locked.contains(&item)
     }
 
     pub const fn confirmed(&self) -> bool {
@@ -341,17 +358,17 @@ pub const fn face_of(choice: LootRollChoice) -> RollFace {
 #[derive(Component, Debug)]
 pub struct LootPopupRoot;
 
+/// One held item's card (Flat) or column (Native): what a lock hides in place (issue #39 D3 (a)).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LootItem {
+    pub item: ItemInstanceId,
+}
+
 /// One of a card's Need, Greed and Pass buttons.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LootPick {
     pub item: ItemInstanceId,
     pub choice: LootRollChoice,
-}
-
-/// "Roll!" (as picked) or "Pass all".
-#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-pub struct LootConfirm {
-    pub pass_all: bool,
 }
 
 /// Scales the pop-up in when it opens.
@@ -387,8 +404,8 @@ pub(crate) fn open_popup(
     *picks = LootPicks::start(&popup);
     // `[PRES-129]` The pop-up takes the theme it opens with (issue #37 D1 (a)).
     let (root, first) = match look.0 {
-        Theme::Native => native::spawn_native_popup(&mut commands, &fonts, &popup, &picks),
-        Theme::Flat => spawn_popup(&mut commands, &fonts, &popup, &picks),
+        Theme::Native => native::spawn_native_popup(&mut commands, &fonts, &popup),
+        Theme::Flat => spawn_popup(&mut commands, &fonts, &popup),
     };
     commands
         .entity(root)
@@ -396,12 +413,12 @@ pub(crate) fn open_popup(
     focus.0 = first;
 }
 
-/// Builds the pop-up over the whole screen; hands back the root and the "Roll!" button.
+/// Builds the pop-up over the whole screen; hands back the root and the first item's first enabled
+/// button (Need where a guild hero may roll, else Pass), which takes the focus.
 pub fn spawn_popup(
     commands: &mut Commands,
     fonts: &UiFonts,
     popup: &LootPopup,
-    picks: &LootPicks,
 ) -> (Entity, Option<Entity>) {
     let root = spawn_root(commands);
     let dialog = commands
@@ -437,7 +454,7 @@ pub fn spawn_popup(
         ChildOf(dialog),
         theme::text(
             fonts,
-            "Need, greed or pass on each item, then Roll!",
+            "Need, greed or pass on each item",
             theme::FONT_BODY,
             theme::TEXT_DIM,
         ),
@@ -455,17 +472,12 @@ pub fn spawn_popup(
             },
         ))
         .id();
+    let mut first = None;
     for card in &popup.cards {
-        spawn_card(
-            commands,
-            row,
-            fonts,
-            card,
-            picks.choice(card.item).unwrap_or(LootRollChoice::Pass),
-        );
+        let focus = spawn_card(commands, row, fonts, card);
+        first = first.or(Some(focus));
     }
-    let roll = spawn_confirm_row(commands, dialog, fonts);
-    (root, Some(roll))
+    (root, first)
 }
 
 /// The pop-up's root over the whole screen: the backdrop, the modal tab group, above the rest.
@@ -490,48 +502,13 @@ fn spawn_root(commands: &mut Commands) -> Entity {
         .id()
 }
 
-/// "Roll!" and "Pass all" in a row under `parent`; hands back "Roll!".
-fn spawn_confirm_row(commands: &mut Commands, parent: Entity, fonts: &UiFonts) -> Entity {
-    let buttons = commands
-        .spawn((
-            ChildOf(parent),
-            Node {
-                column_gap: px(theme::SPACE_L),
-                align_items: AlignItems::Center,
-                ..default()
-            },
-        ))
-        .id();
-    let roll = commands
-        .spawn((
-            ChildOf(buttons),
-            button(fonts, "Roll!"),
-            LootConfirm { pass_all: false },
-        ))
-        .id();
-    commands
-        .entity(roll)
-        .entry::<Node>()
-        .and_modify(|mut node| node.padding = UiRect::all(px(theme::LOOT_BUTTON_PAD)));
-    commands.spawn((
-        ChildOf(buttons),
-        button(fonts, "Pass all"),
-        LootConfirm { pass_all: true },
-    ));
-    roll
-}
-
-fn spawn_card(
-    commands: &mut Commands,
-    row: Entity,
-    fonts: &UiFonts,
-    card: &LootCard,
-    picked: LootRollChoice,
-) {
+/// One item's card under `row`; hands back its first enabled button.
+fn spawn_card(commands: &mut Commands, row: Entity, fonts: &UiFonts, card: &LootCard) -> Entity {
     let colour = card.quality.map_or(theme::TEXT, theme::quality_colour);
     let node = commands
         .spawn((
             ChildOf(row),
+            LootItem { item: card.item },
             Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
@@ -588,8 +565,8 @@ fn spawn_card(
         ));
     }
     spawn_roller_names(commands, node, fonts, card, JustifyContent::Center);
-    // `[PRES-113]` Need · Greed · Pass, the picked one selected; Need and Greed only where the sim
-    // enabled them.
+    // `[PRES-113]` Need · Greed · Pass; Need and Greed only where the sim enabled them. A press locks
+    // the item (issue #39).
     let choices = commands
         .spawn((
             ChildOf(node),
@@ -600,6 +577,7 @@ fn spawn_card(
             },
         ))
         .id();
+    let mut focus = None;
     for choice in [
         LootRollChoice::Need,
         LootRollChoice::Greed,
@@ -608,13 +586,28 @@ fn spawn_card(
         let pick = commands
             .spawn((ChildOf(choices), roll_button(fonts, face_of(choice))))
             .id();
-        pick_rules(commands, pick, card, choice, picked);
+        pick_rules(commands, pick, card, choice);
+        add_card_tooltip(commands, pick, card);
+        if first_enabled(card, choice) {
+            focus = Some(pick);
+        }
     }
     if !card.can_roll {
         commands.spawn((
             ChildOf(node),
             theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
         ));
+    }
+    focus.expect("Pass is always enabled")
+}
+
+/// Whether `choice` is the first enabled button of `card`'s three: Need where a guild hero may roll on
+/// it, else Pass. It takes the focus when the card is the first unlocked one.
+fn first_enabled(card: &LootCard, choice: LootRollChoice) -> bool {
+    match choice {
+        LootRollChoice::Need => card.can_roll,
+        LootRollChoice::Greed => false,
+        LootRollChoice::Pass => !card.can_roll,
     }
 }
 
@@ -653,26 +646,16 @@ fn spawn_roller_names(
     }
 }
 
-/// A Need, Greed or Pass button's rules, in either look (`[PRES-113]`): it picks `choice` for the
-/// card's item and shows the card's tooltip; Need and Greed are disabled where the sim did not enable
-/// them, and the picked answer is selected.
-fn pick_rules(
-    commands: &mut Commands,
-    pick: Entity,
-    card: &LootCard,
-    choice: LootRollChoice,
-    picked: LootRollChoice,
-) {
+/// A Need, Greed or Pass button's rules, in either look (`[PRES-113]`): a press locks `choice` for the
+/// card's item (issue #39); Need and Greed are disabled where the sim did not enable them. No answer is
+/// shown as picked: there is nothing to confirm.
+fn pick_rules(commands: &mut Commands, pick: Entity, card: &LootCard, choice: LootRollChoice) {
     commands.entity(pick).insert(LootPick {
         item: card.item,
         choice,
     });
-    add_card_tooltip(commands, pick, card);
     if !card.can_roll && choice != LootRollChoice::Pass {
         commands.entity(pick).insert(Disabled);
-    } else if choice == picked {
-        // The bundle holds a `UiButton` already: a second in its tuple would panic.
-        commands.entity(pick).insert(UiButton::picked());
     }
 }
 
@@ -686,34 +669,61 @@ fn add_card_tooltip(commands: &mut Commands, anchor: Entity, card: &LootCard) {
     }
 }
 
-/// A Need, Greed or Pass button picks its answer for the item and marks it on the card; "Roll!" or
-/// "Pass all" confirms the batch, which closes nothing by itself: the answers do, as the sim takes
-/// them. A disabled button sends no press.
+/// A Need, Greed or Pass button locks its answer for the item (issue #39, `[PRES-113]`): the item's
+/// card or column hides in place, keeping its space so no other button moves under the pointer (D3
+/// (a)); its buttons leave the tab walk and take no more presses; the focus moves to the next unlocked
+/// item's first enabled button, and `Esc` brings the focus back there. The last lock confirms the batch
+/// and hides the pop-up; the answers then go to the sim as it asks them. A disabled button sends no
+/// press, and a press on a locked item is ignored.
+#[allow(clippy::type_complexity, reason = "a Bevy system's queries")]
 pub(crate) fn read_loot_buttons(
+    mut commands: Commands,
     mut events: MessageReader<UiEvent>,
-    confirms: Query<&LootConfirm>,
-    mut buttons: Query<(Entity, &LootPick, &mut UiButton)>,
+    buttons: Query<(Entity, &LootPick, Has<Disabled>)>,
+    mut items: Query<(&LootItem, &mut Visibility), Without<LootPopupRoot>>,
     mut picks: ResMut<LootPicks>,
-    mut popups: Query<&mut Visibility, With<LootPopupRoot>>,
+    mut popups: Query<(Entity, &mut Visibility), With<LootPopupRoot>>,
+    mut focus: ResMut<InputFocus>,
 ) {
     for event in events.read() {
         let UiEvent::Pressed(entity) = event else {
             continue;
         };
-        if let Ok((_, pressed, _)) = buttons.get(*entity) {
-            let pressed = *pressed;
-            picks.pick(pressed.item, pressed.choice);
-            for (_, pick, mut button) in &mut buttons {
-                if pick.item == pressed.item {
-                    let selected = pick.choice == pressed.choice;
-                    if button.selected != selected {
-                        button.selected = selected;
-                    }
-                }
+        let Ok((_, pressed, _)) = buttons.get(*entity) else {
+            continue;
+        };
+        let pressed = *pressed;
+        if !picks.lock(pressed.item, pressed.choice) {
+            continue;
+        }
+        for (item, mut visibility) in &mut items {
+            if item.item == pressed.item {
+                *visibility = Visibility::Hidden;
             }
-        } else if let Ok(confirm) = confirms.get(*entity) {
-            picks.confirm(confirm.pass_all);
-            for mut visibility in &mut popups {
+        }
+        for (button, pick, _) in &buttons {
+            if pick.item == pressed.item {
+                commands
+                    .entity(button)
+                    .remove::<TabIndex>()
+                    .insert(Disabled);
+            }
+        }
+        // The next unlocked item, in drop order, and its first enabled button.
+        let next = picks
+            .items()
+            .filter(|item| !picks.locked(*item))
+            .find_map(|item| {
+                buttons
+                    .iter()
+                    .filter(|(_, pick, disabled)| pick.item == item && !disabled)
+                    .min_by_key(|(_, pick, _)| pick.choice.option())
+                    .map(|(button, ..)| button)
+            });
+        focus.0 = next;
+        for (root, mut visibility) in &mut popups {
+            commands.entity(root).insert(ChoiceOverlay::new(next));
+            if picks.confirmed() {
                 *visibility = Visibility::Hidden;
             }
         }
@@ -1554,9 +1564,9 @@ mod tests {
         );
     }
 
-    // [PRES-113] Picks start Need where the sim enabled it, else Pass. Confirmed picks answer each
-    // `LootRoll` of the batch once: Need 0, Greed 1, Pass 2, and Pass for a Need or Greed the sim did
-    // not enable; Pass all passes on everything; nothing is answered before the confirm.
+    // [PRES-113] Picks start Need where the sim enabled it, else Pass. A press locks its item (issue
+    // #39) and the last lock confirms the batch; then each `LootRoll` of it is answered once: Need 0,
+    // Greed 1, Pass 2, and Pass for a Need or Greed the sim did not enable; nothing before the last lock.
     #[test]
     fn picks_answer_each_loot_roll_once() {
         let card = |item, can_roll| LootCard {
@@ -1604,26 +1614,40 @@ mod tests {
         assert_eq!(picks.answer(&roll(5, 1, true)), None, "not confirmed");
         assert_eq!(picks.choice(ItemInstanceId(1)), Some(LootRollChoice::Need));
         assert_eq!(picks.choice(ItemInstanceId(3)), Some(LootRollChoice::Pass));
-        picks.pick(ItemInstanceId(2), LootRollChoice::Greed);
-        picks.confirm(false);
+        // Issue #39: each press locks its item; the batch is confirmed by the last lock only.
+        assert!(picks.lock(ItemInstanceId(2), LootRollChoice::Greed));
+        assert!(picks.locked(ItemInstanceId(2)) && !picks.locked(ItemInstanceId(1)));
+        assert!(
+            !picks.lock(ItemInstanceId(2), LootRollChoice::Pass),
+            "a locked item keeps its answer"
+        );
+        assert!(
+            !picks.lock(ItemInstanceId(9), LootRollChoice::Pass),
+            "not in the batch"
+        );
+        assert!(picks.lock(ItemInstanceId(3), LootRollChoice::Pass));
+        assert!(!picks.confirmed(), "one item still open");
+        assert_eq!(picks.answer(&roll(5, 1, true)), None, "not confirmed yet");
+        assert!(picks.lock(ItemInstanceId(1), LootRollChoice::Need));
+        assert!(picks.confirmed(), "the last lock confirms");
         assert_eq!(picks.answer(&roll(5, 1, true)), Some(0));
         assert_eq!(picks.answer(&roll(6, 2, true)), Some(1), "picked Greed");
         assert_eq!(picks.answer(&roll(7, 3, false)), Some(2));
+        let lock_all = |picks: &mut LootPicks, first: LootRollChoice, third: LootRollChoice| {
+            picks.lock(ItemInstanceId(1), first);
+            picks.lock(ItemInstanceId(2), LootRollChoice::Need);
+            picks.lock(ItemInstanceId(3), third);
+        };
         let mut pass = LootPicks::start(&popup);
-        pass.pick(ItemInstanceId(1), LootRollChoice::Pass);
-        pass.confirm(false);
-        assert_eq!(pass.answer(&roll(5, 1, true)), Some(2), "picked Pass");
+        lock_all(&mut pass, LootRollChoice::Pass, LootRollChoice::Pass);
+        assert_eq!(pass.answer(&roll(5, 1, true)), Some(2), "locked Pass");
         // A Need or Greed the sim did not enable is never sent.
         let mut stale = LootPicks::start(&popup);
-        stale.pick(ItemInstanceId(3), LootRollChoice::Greed);
-        stale.confirm(false);
+        lock_all(&mut stale, LootRollChoice::Need, LootRollChoice::Greed);
         assert_eq!(stale.answer(&roll(7, 3, false)), Some(2));
         assert_eq!(picks.answer(&roll(8, 9, true)), None, "another batch's");
         picks.sent = Some(ChoiceId(5));
         assert_eq!(picks.answer(&roll(5, 1, true)), None, "answered once");
-        let mut all = LootPicks::start(&popup);
-        all.confirm(true);
-        assert_eq!(all.answer(&roll(5, 1, true)), Some(2));
     }
 
     // [ARCH-040] [PRES-114] Issue #15: a watched batch (auto-pick on) holds its items for the results but

@@ -1,41 +1,66 @@
-//! The boss loot pop-up in the Native theme (issue #37 D1 (a), spec 10 §3.7 "Boss loot",
-//! `[PRES-129]`): each held item is a strip in the client's group loot frame (`LootFrame.xml`'s
+//! The boss loot pop-up in the Native theme (issue #37 D1 (a), issue #39, spec 10 §3.7 "Boss loot",
+//! `[PRES-129]`): each held item is the client's group loot frame (`LootFrame.xml`'s
 //! `GroupLootFrameTemplate`), stacked down the middle of the screen, with no outer dialog.
 //!
-//! A strip is the stock 243 wide and at least the stock 84 tall: the gold border and fill, the gold
-//! dragon and corner (every item binds on pickup, issue #33, so it is always the gold form
-//! `GroupLootFrame_OnShow` sets), the icon in `UI-EmptySlot`, the name in its quality colour on the
-//! `UI-Merchant-LabelSlots` plate, and Need and Greed at the template's places, with Pass where the
-//! template puts its close button. The stock frame's roll timer is left out (the player confirms), and
-//! where it was, small, go our extras: quality and slot in words (`[PRES-061]`), the upgrade badges,
-//! who may roll and "None of your heroes can use this"; the strip grows to fit them.
+//! Each item is a column ([`NativeLootItem`]): the frame ([`NativeLootStrip`]) on top, the stock 243 by
+//! 84, holding only what the client's holds: the gold border and fill, the gold dragon and corner
+//! (every item binds on pickup, issue #33, so it is always the gold form `GroupLootFrame_OnShow` sets),
+//! the icon in `UI-EmptySlot`, the name in its quality colour on the `UI-Merchant-LabelSlots` plate,
+//! and Need and Greed at the template's places, with Pass where the template puts its close button.
+//! The stock frame's roll timer is left out (the player answers in their own time). Our extras sit
+//! small *below* the frame, outside its border (issue #39): quality and slot in words (`[PRES-061]`),
+//! the upgrade badges, who may roll and "None of your heroes can use this".
 //!
-//! The buttons, their rules and the tooltips are the Flat card's (`pick_rules`, `add_card_tooltip`),
-//! and the title and "Roll!" / "Pass all" are the same widgets, so both looks answer the sim alike
-//! (`[PRES-113]`, `[ARCH-040]`).
+//! Only the icon shows the item tooltip and its comparison, as the client's `IconFrame` `OnEnter`
+//! does (issue #39 D2 (a), `[PRES-115]`); Need, Greed and Pass show the client's one-word button
+//! tooltips (`GameTooltip:SetText(NEED)`, `GREED`, `PASS`). The buttons' rules are the Flat card's
+//! (`pick_rules`), and each column is a [`LootItem`]: a press on Need, Greed or Pass locks that item
+//! and hides its column in place, as the client's frame goes away (issue #39, D3 (a)); the last lock
+//! confirms the batch. There is no "Roll!" and no "Pass all", in either look, so both answer the sim
+//! alike (`[PRES-113]`, `[ARCH-040]`).
 //!
-//! Tags: PRES-129, PRES-113, PRES-061.
+//! Tags: PRES-129, PRES-113, PRES-115, PRES-061.
 
 use bevy::prelude::*;
 use idle_render::IconRef;
 use idle_sim::events::LootRollChoice;
+use idle_sim::state::ItemInstanceId;
 
 use super::{
-    LootCard, LootPicks, LootPopup, NO_HERO_CAN_USE, PopIn, add_card_tooltip, face_of, pick_rules,
-    spawn_confirm_row, spawn_roller_names, spawn_root,
+    LootCard, LootItem, LootPopup, NO_HERO_CAN_USE, PopIn, add_card_tooltip, face_of,
+    first_enabled, pick_rules, spawn_roller_names, spawn_root,
 };
-use crate::ui::{Part, PortraitSource, Skin, UiFonts, native_roll_button, portrait, theme};
+use crate::ui::{
+    Part, PortraitSource, Skin, TipLine, TipTone, Tooltip, UiFonts, native_roll_button, portrait,
+    theme,
+};
 
-/// One item's strip in the Native loot pop-up.
+/// One item's group loot frame in the Native loot pop-up: the art, the icon, the name and the three
+/// roll buttons, nothing else.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NativeLootStrip;
 
-/// Builds the Native pop-up over the whole screen; hands back the root and the "Roll!" button.
+/// One held item in the Native loot pop-up: its frame ([`NativeLootStrip`]) and, below it, our extras.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NativeLootItem {
+    pub item: ItemInstanceId,
+}
+
+/// The client's one-word tooltips on the roll buttons (`LootFrame.xml`'s `OnEnter`s).
+fn button_tip(choice: LootRollChoice) -> &'static str {
+    match choice {
+        LootRollChoice::Need => "Need",
+        LootRollChoice::Greed => "Greed",
+        LootRollChoice::Pass => "Pass",
+    }
+}
+
+/// Builds the Native pop-up over the whole screen; hands back the root and the first item's first
+/// enabled button (Need where a guild hero may roll, else Pass), which takes the focus.
 pub fn spawn_native_popup(
     commands: &mut Commands,
     fonts: &UiFonts,
     popup: &LootPopup,
-    picks: &LootPicks,
 ) -> (Entity, Option<Entity>) {
     let root = spawn_root(commands);
     let column = commands
@@ -80,17 +105,12 @@ pub fn spawn_native_popup(
             },
         ))
         .id();
+    let mut first = None;
     for card in &popup.cards {
-        spawn_native_strip(
-            commands,
-            stack,
-            fonts,
-            card,
-            picks.choice(card.item).unwrap_or(LootRollChoice::Pass),
-        );
+        let focus = spawn_native_strip(commands, stack, fonts, card);
+        first = first.or(Some(focus));
     }
-    let roll = spawn_confirm_row(commands, column, fonts);
-    (root, Some(roll))
+    (root, first)
 }
 
 /// A node at `left`, `top` in the strip, `width` by `height`, that the pointer passes through.
@@ -108,30 +128,36 @@ fn placed(left: f32, top: f32, width: f32, height: f32) -> impl Bundle {
     )
 }
 
-/// One held item as the client's group loot frame, under `parent`.
+/// One held item as the client's group loot frame, under `parent`; hands back its first enabled
+/// button.
 fn spawn_native_strip(
     commands: &mut Commands,
     parent: Entity,
     fonts: &UiFonts,
     card: &LootCard,
-    picked: LootRollChoice,
-) {
+) -> Entity {
     let colour = card.quality.map_or(theme::TEXT, theme::quality_colour);
-    let strip = commands
+    let column = commands
         .spawn((
             ChildOf(parent),
-            NativeLootStrip,
+            NativeLootItem { item: card.item },
+            LootItem { item: card.item },
             Node {
                 flex_direction: FlexDirection::Column,
-                width: px(theme::NATIVE_LOOT_WIDTH),
-                min_height: px(theme::NATIVE_LOOT_HEIGHT),
+                align_items: AlignItems::Center,
                 row_gap: px(theme::SPACE_XS),
-                padding: UiRect {
-                    left: px(theme::NATIVE_LOOT_EXTRAS_SIDE),
-                    right: px(theme::NATIVE_LOOT_EXTRAS_SIDE),
-                    top: px(theme::NATIVE_LOOT_EXTRAS_TOP),
-                    bottom: px(theme::NATIVE_LOOT_EXTRAS_BOTTOM),
-                },
+                ..default()
+            },
+        ))
+        .id();
+    // The frame is the stock size and holds only the client's pieces, all placed absolutely.
+    let strip = commands
+        .spawn((
+            ChildOf(column),
+            NativeLootStrip,
+            Node {
+                width: px(theme::NATIVE_LOOT_WIDTH),
+                height: px(theme::NATIVE_LOOT_HEIGHT),
                 ..default()
             },
         ))
@@ -207,7 +233,7 @@ fn spawn_native_strip(
         Skin::Art(Part::GoldCorner),
         Pickable::IGNORE,
     ));
-    // The icon and the name show the item's tooltip, as on the Flat card (D2 of issue #11).
+    // Only the icon shows the item's tooltip and comparison (issue #39 D2 (a)).
     let icon = commands
         .spawn((
             ChildOf(strip),
@@ -248,35 +274,9 @@ fn spawn_native_strip(
             colour,
         ),
     ));
-    for anchor in [icon, name] {
-        add_card_tooltip(commands, anchor, card);
-    }
-    // Our extras, in the strip's flow under the buttons, small.
-    if !card.kind_line.is_empty() {
-        commands.spawn((
-            ChildOf(strip),
-            theme::text(
-                fonts,
-                card.kind_line.clone(),
-                theme::FONT_SMALL,
-                theme::TEXT_DIM,
-            ),
-        ));
-    }
-    for upgrade in &card.upgrades {
-        commands.spawn((
-            ChildOf(strip),
-            theme::text(fonts, upgrade.clone(), theme::FONT_SMALL, theme::TEXT_TITLE),
-        ));
-    }
-    spawn_roller_names(commands, strip, fonts, card, JustifyContent::FlexStart);
-    if !card.can_roll {
-        commands.spawn((
-            ChildOf(strip),
-            theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
-        ));
-    }
+    add_card_tooltip(commands, icon, card);
     // `[PRES-113]` Need and Greed where the template puts them, Pass on its close button's place.
+    let mut focus = None;
     for (choice, right, top) in [
         (
             LootRollChoice::Need,
@@ -305,6 +305,51 @@ fn spawn_native_strip(
                 node.right = px(right);
                 node.top = px(top);
             });
-        pick_rules(commands, pick, card, choice, picked);
+        pick_rules(commands, pick, card, choice);
+        if first_enabled(card, choice) {
+            focus = Some(pick);
+        }
+        commands.entity(pick).insert(Tooltip(vec![TipLine::new(
+            button_tip(choice),
+            TipTone::Title(theme::TEXT),
+        )]));
     }
+    // Our extras, small, below the frame and no wider than it (issue #39).
+    let extras = commands
+        .spawn((
+            ChildOf(column),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                max_width: px(theme::NATIVE_LOOT_WIDTH),
+                row_gap: px(theme::SPACE_XS),
+                ..default()
+            },
+        ))
+        .id();
+    if !card.kind_line.is_empty() {
+        commands.spawn((
+            ChildOf(extras),
+            theme::text(
+                fonts,
+                card.kind_line.clone(),
+                theme::FONT_SMALL,
+                theme::TEXT_DIM,
+            ),
+        ));
+    }
+    for upgrade in &card.upgrades {
+        commands.spawn((
+            ChildOf(extras),
+            theme::text(fonts, upgrade.clone(), theme::FONT_SMALL, theme::TEXT_TITLE),
+        ));
+    }
+    spawn_roller_names(commands, extras, fonts, card, JustifyContent::Center);
+    if !card.can_roll {
+        commands.spawn((
+            ChildOf(extras),
+            theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
+        ));
+    }
+    focus.expect("Pass is always enabled")
 }

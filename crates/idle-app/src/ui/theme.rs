@@ -477,11 +477,6 @@ pub const NATIVE_LOOT_GREED_RIGHT: f32 = NATIVE_LOOT_NEED_RIGHT + 2.0;
 pub const NATIVE_LOOT_GREED_TOP: f32 = NATIVE_LOOT_NEED_TOP + NATIVE_LOOT_ROLL - 2.0;
 pub const NATIVE_LOOT_PASS_RIGHT: f32 = NATIVE_LOOT_CORNER_RIGHT - 5.0;
 pub const NATIVE_LOOT_PASS_TOP: f32 = NATIVE_LOOT_CORNER_TOP - 5.0;
-/// Our extras (kind, upgrades, who may roll) start under the Greed button, where the stock frame
-/// has its roll timer, and keep inside the border.
-pub const NATIVE_LOOT_EXTRAS_TOP: f32 = NATIVE_LOOT_GREED_TOP + NATIVE_LOOT_ROLL;
-pub const NATIVE_LOOT_EXTRAS_SIDE: f32 = 16.0;
-pub const NATIVE_LOOT_EXTRAS_BOTTOM: f32 = 14.0;
 /// The gap between stacked strips: `GroupLootFrame2`'s `y="15"` over `GroupLootFrame1`.
 pub const NATIVE_LOOT_GAP: f32 = 15.0;
 pub const TOAST_WIDTH: f32 = 240.0;
