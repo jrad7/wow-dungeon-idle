@@ -18,7 +18,7 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
-use idle_app::hud::native::{CastSparkNode, NativePortrait};
+use idle_app::hud::native::{CastSparkNode, NativeLevel, NativePortrait};
 use idle_app::hud::{
     AuraIcon, AuraSweep, FrameBar, Hud, HudColumn, PARTY_BUFFS_LABEL, PartyAuraRow, PartyBuffFrame,
     UnitFrameNode,
@@ -815,8 +815,9 @@ fn the_hud_fits_and_nothing_overlaps() {
 }
 
 // [PRES-128] [PRES-047] [PRES-061] issue #36: the same in the Native theme, the party frames fitted to
-// the party column and the enemy frames (the client's target frames) to the enemy column: at the small
-// window they shrink, at the large one they are the client's size. The same one overlap allowed.
+// the party column and the enemy frames to the enemy column: at the small window the party frames
+// shrink (and a big pack would), at the large one they are the client's size. The same one overlap
+// allowed.
 #[test]
 fn the_native_hud_fits_and_nothing_overlaps() {
     hud_fits(Theme::Native);
@@ -1409,9 +1410,9 @@ fn the_native_party_frames_follow_a_window_resize() {
     assert!(frames_follow_the_view(&mut app) >= 10);
 }
 
-/// How the enemy frames stand: for each, the target frame art it wears (dressed in it), whether it has
-/// a portrait, and its level's words.
-fn enemy_frames(app: &mut App) -> Vec<(String, Vec<Part>, bool, Vec<String>)> {
+/// How the enemy frames stand: for each, its name, whether any client target frame art is under it,
+/// whether it has a portrait, and its words.
+fn enemy_frames(app: &mut App) -> Vec<(String, bool, bool, Vec<String>)> {
     let world = app.world_mut();
     let mut frames = world.query::<(Entity, &UnitFrameNode)>();
     let enemies: Vec<(Entity, String)> = frames
@@ -1423,16 +1424,12 @@ fn enemy_frames(app: &mut App) -> Vec<(String, Vec<Part>, bool, Vec<String>)> {
         .into_iter()
         .map(|(root, name)| {
             let nodes = under(world, root);
-            let art = nodes
-                .iter()
-                .filter(|&&node| world.get::<Dressed>(node).is_some())
-                .filter_map(|&node| match world.get::<Skin>(node) {
-                    Some(Skin::Art(part @ (Part::TargetFrame | Part::TargetFrameElite))) => {
-                        Some(*part)
-                    }
-                    _ => None,
-                })
-                .collect();
+            let art = nodes.iter().any(|&node| {
+                matches!(
+                    world.get::<Skin>(node),
+                    Some(Skin::Art(Part::TargetFrame | Part::TargetFrameElite))
+                )
+            });
             let face = nodes
                 .iter()
                 .any(|&node| world.get::<NativePortrait>(node).is_some());
@@ -1445,11 +1442,11 @@ fn enemy_frames(app: &mut App) -> Vec<(String, Vec<Part>, bool, Vec<String>)> {
         .collect()
 }
 
-// [PRES-128] issue #36: in Native, every enemy of the seeded Ragefire Chasm run's first fight (elites
-// all) wears the client's elite target frame, dressed in it, with a portrait and its level in the
-// words; the frames still say what the sim's view says.
+// [PRES-128] issue #36 round 4: in Native, no enemy of the seeded Ragefire Chasm run's first fight
+// (elites all) wears the client's target frame art or a portrait, each has its level in its words, and
+// the frames still say what the sim's view says. The party frames keep their portraits.
 #[test]
-fn an_elite_wears_the_elite_border() {
+fn native_enemy_frames_wear_no_art_or_portrait() {
     let mut app = native_app();
     into_a_fight(&mut app);
     let shown = app
@@ -1474,14 +1471,77 @@ fn an_elite_wears_the_elite_border() {
             ),
             "{name}: {frame:?}"
         );
-        assert_eq!(art, &[Part::TargetFrameElite], "{name}'s frame");
-        assert!(*face, "{name}'s frame has a portrait");
+        assert!(!art, "{name}'s frame wears no target art");
+        assert!(!face, "{name}'s frame has no portrait");
         assert!(
             words.contains(&frame.level.to_string()),
             "{name}: {words:?}"
         );
     }
     assert!(frames_follow_the_view(&mut app) >= 10);
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let party: Vec<Entity> = frames
+        .iter(world)
+        .filter(|(_, frame)| frame.0.team == Team::Party)
+        .map(|(entity, _)| entity)
+        .collect();
+    assert!(!party.is_empty());
+    for root in party {
+        let face = under(world, root)
+            .iter()
+            .any(|&node| world.get::<NativePortrait>(node).is_some());
+        assert!(face, "a party frame keeps its portrait");
+    }
+}
+
+// [PRES-128] issue #36 round 4: each Native enemy frame's level sits in a box joined to its name band's
+// right end, as tall as the band and level with it, the level's words inside the box.
+#[test]
+fn the_enemy_level_is_joined_to_the_name_band() {
+    let mut app = native_app();
+    into_a_fight(&mut app);
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let enemies: Vec<(Entity, UnitFrame)> = frames
+        .iter(world)
+        .filter(|(_, frame)| frame.0.team == Team::Enemy)
+        .map(|(entity, frame)| (entity, frame.0.clone()))
+        .collect();
+    assert!(!enemies.is_empty());
+    for (root, frame) in enemies {
+        let nodes = under(world, root);
+        let level_box = nodes
+            .iter()
+            .copied()
+            .find(|&node| world.get::<NativeLevel>(node).is_some())
+            .unwrap_or_else(|| panic!("{}: a level box", frame.name));
+        let band = nodes
+            .iter()
+            .copied()
+            .find(|&node| world.get::<Skin>(node) == Some(&Skin::Art(Part::TargetNameBackground)))
+            .unwrap_or_else(|| panic!("{}: a name band", frame.name));
+        let (box_min, box_max) = bounds_of(world, level_box).expect("the level box is laid out");
+        let (band_min, band_max) = bounds_of(world, band).expect("the band is laid out");
+        let name = &frame.name;
+        assert!(
+            (box_min.x - band_max.x).abs() <= EPSILON,
+            "{name}: box left {box_min} against band right {band_max}"
+        );
+        assert!(
+            (box_min.y - band_min.y).abs() <= EPSILON,
+            "{name}: tops {box_min} and {band_min}"
+        );
+        assert!(
+            ((box_max.y - box_min.y) - (band_max.y - band_min.y)).abs() <= EPSILON,
+            "{name}: the box as tall as the band"
+        );
+        let words: Vec<String> = under(world, level_box)
+            .iter()
+            .filter_map(|&node| world.get::<Text>(node).map(|text| text.0.clone()))
+            .collect();
+        assert_eq!(words, vec![frame.level.to_string()], "{name}");
+    }
 }
 
 /// A copy of the base content pack in a fresh directory named for `name`, with the Ragefire Chasm
@@ -1540,26 +1600,10 @@ fn into_four_troggs(app: &mut App) {
     }
 }
 
-// [PRES-128] issue #36: a creature content ranks normal wears the client's plain target frame, not the
-// elite border.
-#[test]
-fn a_normal_creature_wears_the_plain_frame() {
-    let mut app = on_a_window_with(1280, 720, 1.0, four_troggs("plain"));
-    let skin = super::skin::skin(&mut app);
-    app.insert_resource(skin);
-    into_four_troggs(&mut app);
-    let enemies = enemy_frames(&mut app);
-    assert_eq!(enemies.len(), 4, "{enemies:?}");
-    for (name, art, face, _) in &enemies {
-        assert_eq!(art, &[Part::TargetFrame], "{name}'s frame");
-        assert!(*face, "{name}'s frame has a portrait");
-    }
-}
-
-// [PRES-128] [PRES-047] issue #36 D1 (a): four enemies, the most a pack in content has (Shadowfang
-// Keep's), in the smallest window (1280x720 at UI scale 1.5) in Native: their target frames shrink
-// together to fit the enemy column, and the HUD is on the screen with nothing overlapping but the party
-// buff row over the panel's top edge, through the fight's first seconds.
+// [PRES-128] [PRES-047] issue #36 D1 (a), round 4: four enemies, the most a pack in content has
+// (Shadowfang Keep's), in the smallest window (1280x720 at UI scale 1.5) in Native: without the target
+// art their frames fit the enemy column at full size, and the HUD is on the screen with nothing
+// overlapping but the party buff row over the panel's top edge, through the fight's first seconds.
 #[test]
 fn four_enemies_fit_in_the_smallest_window() {
     let (width, height, scale) = (1280, 720, theme::UI_SCALE_MAX);
@@ -1570,23 +1614,26 @@ fn four_enemies_fit_in_the_smallest_window() {
     into_four_troggs(&mut app);
     let enemies = enemy_frames(&mut app);
     assert_eq!(enemies.len(), 4, "{enemies:?}");
-    // Physical pixels: each target frame's art narrower than the client's 232 times the UI scale, and
-    // no narrower than the floor allows.
-    let arts: Vec<Vec2> = {
+    // Physical pixels: each enemy name band (only enemy frames have one) the client's 119 times the
+    // UI scale.
+    let bands: Vec<Vec2> = {
         let world = app.world_mut();
-        let mut arts = world.query::<(&Skin, &ComputedNode)>();
-        arts.iter(world)
-            .filter(|(skin, _)| **skin == Skin::Art(Part::TargetFrame))
+        let mut bands = world.query::<(&Skin, &ComputedNode)>();
+        bands
+            .iter(world)
+            .filter(|(skin, _)| **skin == Skin::Art(Part::TargetNameBackground))
             .map(|(_, node)| node.size())
             .collect()
     };
-    assert_eq!(arts.len(), 4, "{arts:?}");
-    let full = theme::NATIVE_TARGET_FRAME.x * scale;
-    for size in &arts {
-        assert!(size.x < full - 1.0, "fitted: {size} against {full}");
-        assert!(size.x >= full * theme::NATIVE_SCALE_MIN - 1.0, "{size}");
+    assert_eq!(bands.len(), 4, "{bands:?}");
+    let full = theme::NATIVE_TARGET_NAME_BAND.x * scale;
+    for size in &bands {
+        assert!(
+            (size.x - full).abs() <= 1.0,
+            "full size: {size} against {full}"
+        );
     }
-    eprintln!("four target frames at {} of full size", arts[0].x / full);
+    eprintln!("four enemy frames at {} of full size", bands[0].x / full);
     let mut measured = 0;
     for step in 0..200 {
         app.update();

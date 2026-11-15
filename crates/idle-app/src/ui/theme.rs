@@ -330,24 +330,25 @@ pub const NATIVE_PARTY_NAME_AT: Vec2 = Vec2::new(50.0, 10.0);
 pub const NATIVE_PARTY_BAR: Vec2 = Vec2::new(70.0, 8.0);
 pub const NATIVE_PARTY_HEALTH_AT: Vec2 = Vec2::new(47.0, 12.0);
 pub const NATIVE_PARTY_POWER_AT: Vec2 = Vec2::new(47.0, 21.0);
-/// `TargetFrame.xml` `TargetFrame`: 232 by 100, its art `UI-TargetingFrame` cut to the same.
-pub const NATIVE_TARGET_FRAME: Vec2 = Vec2::new(232.0, 100.0);
-/// `TargetPortrait` 64 by 64 at `TOPRIGHT` (-42, -12): 126 from the left.
-pub const NATIVE_TARGET_PORTRAIT: f32 = 64.0;
-pub const NATIVE_TARGET_PORTRAIT_AT: Vec2 = Vec2::new(126.0, 12.0);
-/// `TargetFrameNameBackground` 119 by 19 at `TOPRIGHT` (-106, -22), and `TargetFrameBackground`
-/// 119 by 41 at the same place, behind the name band and both bars.
+/// A Native enemy frame: the client's `TargetFrameBackground` with the name band and both bars, plus
+/// the level box joined to the band's right end; no client frame art and no portrait (issue #36
+/// round 4). Its origin is the band's top-left.
+pub const NATIVE_TARGET_FRAME: Vec2 = Vec2::new(138.0, 41.0);
+/// `TargetFrameNameBackground` 119 by 19, and `TargetFrameBackground` 119 by 41 at the same place,
+/// behind the name band and both bars.
 pub const NATIVE_TARGET_NAME_BAND: Vec2 = Vec2::new(119.0, 19.0);
 pub const NATIVE_TARGET_BACKING: Vec2 = Vec2::new(119.0, 41.0);
-pub const NATIVE_TARGET_BAND_AT: Vec2 = Vec2::new(7.0, 22.0);
-/// `TargetName`'s centre, `CENTER` (-50, 19) of the frame, and `TargetLevelText`'s, (63, -16):
-/// the level sits in the ring.
-pub const NATIVE_TARGET_NAME_CENTRE: Vec2 = Vec2::new(66.0, 31.0);
-pub const NATIVE_TARGET_LEVEL_CENTRE: Vec2 = Vec2::new(179.0, 66.0);
-/// `TargetFrameHealthBar` and `TargetFrameManaBar`, 119 by 12 at `TOPRIGHT` (-106, -41) and (-106, -52).
+pub const NATIVE_TARGET_BAND_AT: Vec2 = Vec2::new(0.0, 0.0);
+/// `TargetName`'s centre, the middle of the name band.
+pub const NATIVE_TARGET_NAME_CENTRE: Vec2 = Vec2::new(59.5, 9.5);
+/// The level's box, the band's height and square, joined to the band's right end.
+pub const NATIVE_TARGET_LEVEL_BOX: Vec2 = Vec2::new(19.0, 19.0);
+pub const NATIVE_TARGET_LEVEL_AT: Vec2 = Vec2::new(119.0, 0.0);
+/// `TargetFrameHealthBar` and `TargetFrameManaBar`, 119 by 12, 19 and 30 below the band's top (the
+/// client's (-106, -41) and (-106, -52) against the band's (-106, -22)).
 pub const NATIVE_TARGET_BAR: Vec2 = Vec2::new(119.0, 12.0);
-pub const NATIVE_TARGET_HEALTH_AT: Vec2 = Vec2::new(7.0, 41.0);
-pub const NATIVE_TARGET_POWER_AT: Vec2 = Vec2::new(7.0, 52.0);
+pub const NATIVE_TARGET_HEALTH_AT: Vec2 = Vec2::new(0.0, 19.0);
+pub const NATIVE_TARGET_POWER_AT: Vec2 = Vec2::new(0.0, 30.0);
 /// `CastingBarFrame.xml`: the bar is 195 by 13 (the Native HUD draws it at its frame's width).
 pub const NATIVE_CAST_BAR: Vec2 = Vec2::new(195.0, 13.0);
 /// `CastingBarBorder` 256 by 64, `TOP` (0, 28): centred on the bar, its top 28 above the bar's.

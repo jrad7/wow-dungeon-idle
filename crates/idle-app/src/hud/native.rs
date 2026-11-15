@@ -5,10 +5,11 @@
 //!   (drawn under the art, as the client's `BACKGROUND` layer is; the client's race portraits are
 //!   round already, clear past the circle), the name in the client's gold, and `UI-StatusBar` health
 //!   and power bars with `cur / max` (D3 (a)): no level, no XP strip.
-//! - **The enemy frame** (I36.6): `UI-TargetingFrame`, or `-Elite` for an elite or a boss
-//!   ([`target_art`]), over the creature kind's stock icon (D2 (a), [`kind_portrait`]), the art's ring
-//!   rounding it; the name on `UI-TargetingFrame-LevelBackground` tinted the client's hostile red, the
-//!   level in the ring, health and power bars with `cur / max`.
+//! - **The enemy frame** (I36.6, round 4): no client frame art and no portrait (the owner's `/fix`):
+//!   the client's half-black `TargetFrameBackground`, the name on `UI-TargetingFrame-LevelBackground`
+//!   tinted the client's hostile red, health and power bars with `cur / max`, and the level in a box
+//!   the band's height joined to the band's right end ([`NativeLevel`]). Elites and bosses look like
+//!   any other enemy.
 //! - **The cast bar** (I36.4), under every enemy frame: the client's yellow `StatusBar` on its
 //!   see-through black, `UI-CastingBar-Border` round it as the stock border sits round the stock bar
 //!   (its ends kept, its middle fitted to the frame's width), the spark at the fill's edge and the
@@ -36,7 +37,7 @@ use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
-use idle_content::run::{Classification, CreatureKind};
+use idle_content::run::CreatureKind;
 use idle_render::IconRef;
 use idle_sim::state::UnitId;
 
@@ -54,6 +55,10 @@ use crate::ui::{
 /// The Native party frame's portrait, for a test to find.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NativePortrait;
+
+/// The box holding a Native enemy frame's level, joined to its name band, for a test to find.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NativeLevel;
 
 /// The light at a Native cast bar's fill edge, which `draw_hud` moves as the bar fills.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -324,16 +329,6 @@ pub(super) fn spawn_party_frame(
     }
 }
 
-/// The art an enemy's frame wears (issue #36 `[PRES-128]`): the elite border, gold dragon and all, for
-/// an elite and a boss, as the client draws `UnitClassification` "elite" and "worldboss"; the plain
-/// target frame for anything else, a creature content does not know too.
-pub fn target_art(classification: Option<Classification>) -> Part {
-    match classification {
-        Some(Classification::Elite | Classification::Boss) => Part::TargetFrameElite,
-        Some(Classification::Normal) | None => Part::TargetFrame,
-    }
-}
-
 /// A node centred on `centre` from its parent's top-left, `size` big, holding its child in its middle.
 fn centred(centre: Vec2, size: Vec2) -> Node {
     Node {
@@ -343,11 +338,11 @@ fn centred(centre: Vec2, size: Vec2) -> Node {
     }
 }
 
-/// A Native enemy frame (D1 (a), D2 (a), D3 (a)): the client's target frame, its elite border on an
-/// elite or a boss ([`target_art`]), over the creature kind's stock icon in its round hole
-/// ([`kind_portrait`]), the name on the band tinted the client's hostile red, the level in the ring, the
-/// health and power bars with their `cur / max`, the cast slot under it and the auras beside it, on
-/// the screen's inner side. `metrics` are the enemy frame's own ([`HudMetrics::enemy_frame`]): every
+/// A Native enemy frame (D1 (a), D3 (a), issue #36 round 4): the client's half-black frame
+/// background, the name on the band tinted the client's hostile red, the health and power bars with
+/// their `cur / max`, the level in a box the band's height joined to the band's right end
+/// ([`NativeLevel`]), the cast slot under it and the auras beside it, on the screen's inner side. No
+/// client frame art and no portrait (the owner's `/fix`). `metrics` are the enemy frame's own ([`HudMetrics::enemy_frame`]): every
 /// size here is the stock one times its `enemy_scale`; text keeps its size but the bar words (D5).
 #[allow(clippy::too_many_arguments, reason = "what a frame is built from")]
 pub(super) fn spawn_enemy_frame(
@@ -463,40 +458,6 @@ pub(super) fn spawn_enemy_frame(
             ),
         )
     });
-    // Under the art, as the client's portrait is: the art's ring rounds the square icon.
-    let hole = child(
-        commands,
-        body,
-        (
-            placed(
-                theme::NATIVE_TARGET_PORTRAIT_AT * k,
-                Vec2::splat(theme::NATIVE_TARGET_PORTRAIT * k),
-            ),
-            Pickable::IGNORE,
-        ),
-    );
-    let face = kind_portrait(frame.kind.unwrap_or(CreatureKind::NotSpecified));
-    child(
-        commands,
-        hole,
-        (
-            NativePortrait,
-            portrait(
-                PortraitSource::Icon(IconRef(face.to_owned())),
-                theme::NATIVE_TARGET_PORTRAIT * k,
-            ),
-            Pickable::IGNORE,
-        ),
-    );
-    child(
-        commands,
-        body,
-        (
-            Skin::Art(target_art(frame.classification)),
-            placed(Vec2::ZERO, theme::NATIVE_TARGET_FRAME * k),
-            Pickable::IGNORE,
-        ),
-    );
     let label = child(
         commands,
         body,
@@ -521,18 +482,27 @@ pub(super) fn spawn_enemy_frame(
             name_colour(frame),
         ),
     );
-    // The level, centred in the ring; the box is a point, the words standing round it.
-    let ring = child(
+    // The level, in its box joined to the band's right end.
+    let level_box = child(
         commands,
         body,
         (
-            centred(theme::NATIVE_TARGET_LEVEL_CENTRE * k, Vec2::ZERO),
+            NativeLevel,
+            Node {
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..placed(
+                    theme::NATIVE_TARGET_LEVEL_AT * k,
+                    theme::NATIVE_TARGET_LEVEL_BOX * k,
+                )
+            },
+            BackgroundColor(theme::NATIVE_BACKING),
             Pickable::IGNORE,
         ),
     );
     let level = child(
         commands,
-        ring,
+        level_box,
         (
             hud_text(
                 fonts,
@@ -861,7 +831,8 @@ pub(super) fn spawn_aura(
 /// stem as `Interface/Icons/<stem>.blp` names it. Most are the hunter's Track spells' icons (Track
 /// Beasts, Humanoids, Undead, Demons, Elementals, Giants, Dragonkin), whose pictures the client already
 /// ties to a kind. It is a fixed display picture, like `SlotGroup::icon`, not tuning, so it is not
-/// content. Each is on the asset list (`FRAME_FILES`).
+/// content. Each is on the asset list (`FRAME_FILES`). The HUD no longer draws it (issue #36 round 4,
+/// the owner's `/fix` took the portrait off enemy frames); it is kept with its asset-list entries.
 pub fn kind_portrait(kind: CreatureKind) -> &'static str {
     match kind {
         CreatureKind::Beast => "Ability_Tracking",
@@ -896,22 +867,6 @@ pub const KINDS: [CreatureKind; 11] = [
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    // [PRES-128] issue #36: an elite and a boss wear the client's elite border, anything else the plain
-    // target frame.
-    #[test]
-    fn an_elite_or_a_boss_wears_the_elite_border() {
-        assert_eq!(
-            target_art(Some(Classification::Elite)),
-            Part::TargetFrameElite
-        );
-        assert_eq!(
-            target_art(Some(Classification::Boss)),
-            Part::TargetFrameElite
-        );
-        assert_eq!(target_art(Some(Classification::Normal)), Part::TargetFrame);
-        assert_eq!(target_art(None), Part::TargetFrame);
-    }
 
     // [PRES-128] issue #36 D5 (a): the bar words keep the HUD's small size on a full-size frame, shrink
     // with a fitted one, and never go under the floor.

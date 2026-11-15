@@ -224,13 +224,21 @@ mod tests {
         assert_eq!(HudMetrics::native(0, 0.0, 0, smallest()).enemy_scale, 1.0);
     }
 
+    // [PRES-128] [PRES-047] issue #36 round 4: without the target art a four-pack fits the smallest
+    // window at the client's size.
+    #[test]
+    fn four_enemies_are_full_size() {
+        let metrics = HudMetrics::native(0, 0.0, 4, smallest());
+        assert_eq!(metrics.enemy_scale, 1.0, "{metrics:?}");
+    }
+
     // [PRES-128] [PRES-047] A pack that does not fit shrinks, all frames together, until it fits.
     #[test]
     fn a_big_pack_shrinks_to_fit() {
         let column = smallest();
-        let metrics = HudMetrics::native(0, 0.0, 4, column);
+        let metrics = HudMetrics::native(0, 0.0, 6, column);
         assert!(metrics.enemy_scale < 1.0, "{metrics:?}");
-        let drawn = metrics.enemy_column(4) * metrics.enemy_scale;
+        let drawn = metrics.enemy_column(6) * metrics.enemy_scale;
         assert!(drawn <= column + 0.01, "{drawn} > {column}");
         assert!(drawn > column - 0.01, "{drawn} leaves room: {column}");
     }
@@ -238,7 +246,7 @@ mod tests {
     // [PRES-128] [PRES-047] However many, the frames are never drawn smaller than the floor.
     #[test]
     fn the_scale_never_drops_below_the_floor() {
-        for enemies in [6, 20, 100] {
+        for enemies in [9, 20, 100] {
             let metrics = HudMetrics::native(0, 0.0, enemies, smallest());
             assert_eq!(metrics.enemy_scale, theme::NATIVE_SCALE_MIN);
         }
@@ -307,7 +315,7 @@ mod tests {
     #[test]
     fn a_fitted_enemy_frame_keeps_to_its_pitch() {
         let column = smallest();
-        let metrics = HudMetrics::native(0, 0.0, 4, column);
+        let metrics = HudMetrics::native(0, 0.0, 6, column);
         let frame = metrics.enemy_frame();
         let k = metrics.enemy_scale;
         assert!(k < 1.0, "{metrics:?}");
@@ -320,11 +328,11 @@ mod tests {
                 >= theme::HUD_AURA_ROWS * theme::HUD_AURAS_PER_ROW
         );
         assert_eq!(frame.aura_timer, theme::NATIVE_AURA_TIMER);
-        let drawn = 4.0 * pitch + 3.0 * frame.frame_gap;
+        let drawn = 6.0 * pitch + 5.0 * frame.frame_gap;
         assert!(drawn <= column + 0.01, "{drawn} > {column}");
         let one = HudMetrics::native(0, 0.0, 1, column);
         assert_eq!(one.enemy_frame(), one);
-        eprintln!("enemy scale {k} for four in {column}");
+        eprintln!("enemy scale {k} for six in {column}");
     }
 
     // [PRES-047] The Flat theme reads issue #6's tokens, as the HUD did before themes.

@@ -1448,7 +1448,8 @@ mod tests {
         // `TexCoords left="0.09375" right="1.0" top="0" bottom="0.78125"` of 256 by 128.
         let target = Rect::new(0.09375 * 256.0, 0.0, 256.0, 0.78125 * 128.0);
         assert_eq!(TARGET_FRAME_ART, target);
-        assert_eq!(target.size(), theme::NATIVE_TARGET_FRAME);
+        // The client's `TargetFrame` is 232 by 100 (the Native HUD no longer draws it, issue #36 round 4).
+        assert_eq!(target.size(), Vec2::new(232.0, 100.0));
         for part in [Part::TargetFrame, Part::TargetFrameElite] {
             assert_eq!(part.cut(), Cut::Piece { rect: target });
         }
