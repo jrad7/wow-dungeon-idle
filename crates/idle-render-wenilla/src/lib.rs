@@ -20,6 +20,7 @@
 //! [`install`] adds move that to the engine. Run the engine with `--profile wenilla`.
 
 mod bodies;
+mod combat_text;
 mod engine;
 mod front;
 mod fx;
