@@ -137,6 +137,10 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   `Skin`; `ui::hud_text` is outlined, unwrapped text; `ui::smooth_bar` is a flat solid fill (the HUD passes
   `theme::hud_fill`, its colour a shade deeper) over a backdrop of its own colour dimmed (`theme::hud_backdrop`),
   which `bar::follow_backdrops` keeps in step when `tint_fill` recolours the fill.
+- **The theme** (issue #36, `[PRES-128]`, `ui/look.rs`): Settings → Display → *Theme* picks Native or Flat
+  (`Prefs::theme`, default Native). `ui::ActiveTheme` is what is drawn: `ui::pick_theme` sets it each frame
+  to the preference where there is a client (`UiSkin`), and to Flat on the stub, changing it only on a
+  real change. The HUD style above is the Flat theme's; the Native HUD is being built (issue #36).
 - **Portraits** ask the port for an `ImageHandle`, and `PortImages` is the seam from each renderer's
   registry to a Bevy image, which is the only code that knows both registries. `PortImage.crop` is applied there.
 - **Keyboard** (`[PRES-062]`): the arrows move the focus and `Enter` presses. The focused button wears
@@ -553,7 +557,8 @@ to the platform's data folder: `$XDG_DATA_HOME/wow-dungeon-idle/saves` or `~/.lo
 written to `<slot>.json.tmp`, flushed, and renamed over `<slot>.json` (`[SAVE-012]`).
 
 **Preferences** (`saves::prefs`, task 5.4.2): the UI scale, the renderer and unit names on or off (issue #34,
-`Prefs::unit_names`, default on; a record without it reads as on, so the version stays 1) that Settings picked
+`Prefs::unit_names`, default on; a record without it reads as on, so the version stays 1) and the theme (issue
+#36, `Prefs::theme`, Native or Flat, default Native; a record without it reads Native) that Settings picked
 are the app's, not the game's, so they sit in their own small record beside the slots and the save format does not move:
 `prefs.json` in the slots' folder natively (temp file and rename, as a slot), `localStorage`'s `wdi.prefs` in
 a page, memory for a headless run with no `--saves`. It is read before the renderer is picked: a renderer

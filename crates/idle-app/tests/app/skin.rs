@@ -1,7 +1,7 @@
 //! The client's frame textures over the flat theme (spec 10 §3.8, task 5.4.5), with no GPU and no
 //! client: the toolkit gallery, given images the test makes in place of the client's files.
 //!
-//! Tags: PRES-060, PRES-061, PRES-091.
+//! Tags: PRES-060, PRES-061, PRES-091, PRES-128.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -12,15 +12,16 @@ use bevy::ui::UiGlobalTransform;
 use bevy::window::PrimaryWindow;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::render::ActiveRenderer;
+use idle_app::saves::prefs::Prefs;
 use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
-    BankSocket, BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox, CancelLabel,
-    CancelMark, CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed, EditButton,
-    EditGlyph, FlatGlow, FlatLook, FlatMark, GoldEdge, ItemSlot, ItemSlotEmpty, ItemSlotPick,
-    ItemSlotPicture, ItemSlotQuality, ListRow, Panel, Part, RollButton, RollFace, RollHighlight,
-    RollPicture, RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton, Tabs, Tooltip,
-    TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle, bottom_tabs, coins, gold_edge,
-    theme,
+    ActiveTheme, BankSocket, BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox,
+    CancelLabel, CancelMark, CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed,
+    EditButton, EditGlyph, FlatGlow, FlatLook, FlatMark, GoldEdge, ItemSlot, ItemSlotEmpty,
+    ItemSlotPick, ItemSlotPicture, ItemSlotQuality, ListRow, Panel, Part, RollButton, RollFace,
+    RollHighlight, RollPicture, RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton,
+    Tabs, Theme, Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle,
+    bottom_tabs, coins, gold_edge, pick_theme, theme,
 };
 use idle_content::progression::Quality;
 use idle_render_stub::{StubRenderer, headless_plugins};
@@ -460,6 +461,26 @@ fn without_a_client_the_theme_is_flat() {
     let world = app.world_mut();
     assert_eq!(world.query::<&Dressed>().iter(world).count(), 0);
     assert!(world.query::<&Skin>().iter(world).count() > 0);
+}
+
+// [PRES-128] [ARCH-031] Native is drawn only where there is a client: with no skin the theme is Flat
+// though the preference is Native; with one it is Native; a Flat preference is Flat either way.
+#[test]
+fn native_needs_a_client() {
+    let mut app = gallery(640, 480);
+    app.insert_resource(Prefs::default())
+        .init_resource::<ActiveTheme>()
+        .add_systems(Update, pick_theme);
+    app.update();
+    assert_eq!(app.world().resource::<Prefs>().theme, Theme::Native);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Flat);
+    let skin = skin(&mut app);
+    app.insert_resource(skin);
+    app.update();
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Native);
+    app.world_mut().resource_mut::<Prefs>().theme = Theme::Flat;
+    app.update();
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Flat);
 }
 
 // [PRES-091] Every file a skin asks for is on the derived asset list, so a page may fetch it.

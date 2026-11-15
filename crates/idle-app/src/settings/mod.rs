@@ -4,14 +4,14 @@
 //! `SetRepeatRuns`, `SetOfflineCap`, `SetOfflinePlan`); auto-equip has no row since issue #33 (the
 //! setting stays in the save, off; headless `autoequip` still sets it). The main menu shows them only for
 //! a game in memory. The display's (UI scale, the renderer for the next start, unit names on or off,
-//! the diagnostics panel) are the app's.
+//! the theme, the diagnostics panel) are the app's.
 //!
 //! The policy editor (`[PRES-052]`) lists a kind's rules, the player's or content's, each in words from
 //! `model`'s display table; a rule moves up or down, goes, or takes another preference, and the kind
 //! can have a rule added or go back to content's default. Each edit sends the whole `Policy` as data.
 //!
-//! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, the renderer pick and unit names
-//! (`[PRES-127]`) are the app's,
+//! UI scale is a stepped slider over `[PRES-061]`'s 0.75x–1.5x. It, the renderer pick, unit names
+//! (`[PRES-127]`) and the theme (`[PRES-128]`, Native or Flat) are the app's,
 //! not the game's, so a save does not carry them: each press writes them to the preference record beside
 //! the slots (`crate::saves::prefs`, task 5.4.2), which the next start reads. The game autosaves (`crate::saves`); the Saves rows save the game to a manual slot, export
 //! the game or any slot, delete a slot, and import (`crate::transfer`), from the hub and the menu alike.
@@ -38,8 +38,8 @@ use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::transfer::{SaveButton, Transfer, slot_line};
 use crate::ui::{
-    Disabled, ModalStack, ShowToast, UiButton, UiEvent, UiFonts, button, panel, scroll_body, theme,
-    wrap_row,
+    Disabled, ModalStack, ShowToast, Theme, UiButton, UiEvent, UiFonts, UiSkin, button, panel,
+    scroll_body, theme, wrap_row,
 };
 use model::{Edit, KINDS, kind_label, preference_choices, preference_label, rule_label, rules};
 
@@ -74,6 +74,8 @@ pub enum SettingsButton {
     Renderer(RendererChoice),
     /// Unit names on or off (`Prefs::unit_names`, `[PRES-127]`).
     UnitNames(bool),
+    /// The theme the run's HUD is drawn in (`Prefs::theme`, `[PRES-128]`).
+    Theme(Theme),
     /// Opens or closes the diagnostics panel (`F3` does too).
     Diagnostics,
     /// A Saves row's, which `crate::transfer` reads through the entity's `SaveButton`.
@@ -127,6 +129,9 @@ struct Key {
     scale: u16,
     next: NextRenderer,
     unit_names: bool,
+    theme: Theme,
+    /// Whether the renderer reads the client, which Native needs (`[PRES-128]`).
+    client: bool,
     diagnostics: bool,
     in_menu: bool,
     /// `Saves::slots_changed`, so the Saves rows follow a write or delete.
@@ -271,6 +276,10 @@ fn read_settings(
                 display.prefs.unit_names = on;
                 display.write();
             }
+            SettingsButton::Theme(picked) => {
+                display.prefs.theme = picked;
+                display.write();
+            }
             SettingsButton::Diagnostics => {
                 toggles.write(ToggleDiagnostics);
             }
@@ -390,6 +399,7 @@ struct Shown<'w> {
     prefs: Res<'w, Prefs>,
     diagnostics: Res<'w, Diagnostics>,
     renderer: Option<Res<'w, ActiveRenderer>>,
+    skin: Option<Res<'w, UiSkin>>,
     saves: Res<'w, Saves>,
 }
 
@@ -434,6 +444,8 @@ fn build_settings(
         scale: scale_percent(&shown.scale),
         next: *shown.next,
         unit_names: shown.prefs.unit_names,
+        theme: shown.prefs.theme,
+        client: shown.skin.is_some(),
         diagnostics: shown.diagnostics.open,
         in_menu,
         slots: shown.saves.slots_changed,
@@ -874,6 +886,22 @@ impl Screen<'_, '_, '_> {
                 SettingsButton::UnitNames(on),
                 key.unit_names == on,
                 true,
+            );
+        }
+        let row = self.row("Theme");
+        for choice in Theme::ALL {
+            self.button(
+                row,
+                choice.label(),
+                SettingsButton::Theme(choice),
+                key.theme == choice,
+                true,
+            );
+        }
+        if !key.client {
+            self.line(
+                "Native needs the client's files; this renderer draws Flat.",
+                theme::TEXT_DIM,
             );
         }
         let row = self.row("Diagnostics");

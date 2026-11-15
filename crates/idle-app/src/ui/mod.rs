@@ -13,7 +13,9 @@
 //! `pieces.rs`, and the item slot of the Heroes tab's paper doll and bank grid in `item_slot.rs`; client art content names by path comes through [`ArtImages`] (`art.rs`). Every
 //! button has the press feel (`button.rs`, `[PRES-120]`).
 //!
-//! Tags: PRES-060, PRES-061, PRES-062, PRES-063, PRES-120.
+//! The theme the run's HUD is drawn in, Native or Flat, is [`ActiveTheme`] (`look.rs`, `[PRES-128]`).
+//!
+//! Tags: PRES-060, PRES-061, PRES-062, PRES-063, PRES-120, PRES-128.
 
 mod art;
 mod bar;
@@ -28,6 +30,7 @@ mod fonts;
 pub mod gallery;
 mod hud_frame;
 mod item_slot;
+mod look;
 mod modal;
 mod nameplate;
 mod pieces;
@@ -65,6 +68,7 @@ pub use containers::{
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
+pub use look::{ActiveTheme, Theme, active_theme, pick_theme};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use nameplate::{NameplateGuild, NameplateName, NameplateText, nameplate_text};

@@ -23,7 +23,7 @@ use idle_app::saves::prefs::{PREFS_FILE, Prefs, PrefsStore};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::settings::model::{self, Edit, rule_label};
 use idle_app::settings::{PolicyEditor, SettingsButton, SettingsPanel};
-use idle_app::ui::{Disabled, UiButton};
+use idle_app::ui::{ActiveTheme, Disabled, Theme, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::policy::Preference;
@@ -396,6 +396,48 @@ fn the_unit_names_row_writes_unit_names_to_prefs() {
     assert!(app.world().resource::<Prefs>().unit_names);
     assert!(stored(&file));
     assert!(picked(&mut app, &SettingsButton::UnitNames(true)));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+// [PRES-128] The Theme row: Native by default; Flat writes Flat to the preference record and its store,
+// and Native brings it back. On the stub the row says Native is drawn Flat, and the HUD's theme is Flat
+// whatever is picked.
+#[test]
+fn the_theme_row_writes_the_preference() {
+    let dir = std::env::temp_dir().join(format!("idle-theme-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let file = dir.join(PREFS_FILE);
+    let mut app = hub(founded());
+    app.insert_resource(PrefsStore::File(file.clone()));
+    let stored = |file: &std::path::Path| {
+        Prefs::parse(&std::fs::read_to_string(file).expect("written"))
+            .expect("a good record")
+            .theme
+    };
+    assert_eq!(app.world().resource::<Prefs>().theme, Theme::Native);
+    assert!(picked(&mut app, &SettingsButton::Theme(Theme::Native)));
+    assert!(!picked(&mut app, &SettingsButton::Theme(Theme::Flat)));
+    assert!(
+        texts(&mut app)
+            .iter()
+            .any(|t| t == "Native needs the client's files; this renderer draws Flat.")
+    );
+    assert_eq!(
+        app.world().resource::<ActiveTheme>().0,
+        Theme::Flat,
+        "the stub"
+    );
+
+    press(&mut app, &SettingsButton::Theme(Theme::Flat));
+    assert_eq!(app.world().resource::<Prefs>().theme, Theme::Flat);
+    assert_eq!(stored(&file), Theme::Flat);
+    assert!(picked(&mut app, &SettingsButton::Theme(Theme::Flat)));
+    assert!(!picked(&mut app, &SettingsButton::Theme(Theme::Native)));
+
+    press(&mut app, &SettingsButton::Theme(Theme::Native));
+    assert_eq!(app.world().resource::<Prefs>().theme, Theme::Native);
+    assert_eq!(stored(&file), Theme::Native);
+    assert!(picked(&mut app, &SettingsButton::Theme(Theme::Native)));
     let _ = std::fs::remove_dir_all(&dir);
 }
 

@@ -270,6 +270,9 @@ impl Plugin for GamePlugin {
             .init_resource::<CurrentWalk>()
             .init_resource::<CurrentFight>()
             .init_resource::<hud::Hud>()
+            // Issue #36: the theme the HUD draws, set before it draws (`[PRES-128]`).
+            .init_resource::<ui::ActiveTheme>()
+            .add_systems(Update, ui::pick_theme.before(hud::draw_hud))
             .init_resource::<hud::floating::Floating>()
             .init_resource::<hud::nameplates::Nameplates>()
             .init_resource::<hud::flash::AbilityFlash>()

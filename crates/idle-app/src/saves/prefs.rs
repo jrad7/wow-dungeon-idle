@@ -1,12 +1,14 @@
-//! The app's own preferences (spec 10 §3.7, task 5.4.2): the UI scale, the renderer and whether units
-//! carry names (`[PRES-127]`, issue #34), picked in Settings, kept beside the save slots and not in
-//! the sim's save, so the save format does not move (spec 11 §3.1). Natively a file,
+//! The app's own preferences (spec 10 §3.7, task 5.4.2): the UI scale, the renderer, whether units
+//! carry names (`[PRES-127]`, issue #34) and the theme (`[PRES-128]`, issue #36), picked in
+//! Settings, kept beside the save slots and not in the sim's save, so the save format does not move
+//! (spec 11 §3.1). Natively a file,
 //! `<slots folder>/prefs.json`, written by temp file and rename as a slot is; in a page
 //! `localStorage`'s `wdi.prefs`, which `web/boot.js` reads too (the renderer only), to leave out the
 //! client's preload when the stub is preferred. A headless run with no `--saves` keeps them in memory.
 //!
 //! A record that cannot be read is the defaults, and says why once, as a toast ([`PrefsNotice`]); the
-//! next change writes a good record over it.
+//! next change writes a good record over it. A field added later (`unit_names`, `theme`) has a serde
+//! default, so an older record still reads and the version stays one.
 
 use std::path::PathBuf;
 
@@ -14,7 +16,7 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::config::{AppConfig, RendererChoice};
-use crate::ui::{ShowToast, theme};
+use crate::ui::{ShowToast, Theme, theme};
 
 /// The record's version: one so far.
 pub const PREFS_VERSION: u32 = 1;
@@ -38,6 +40,11 @@ pub struct Prefs {
     /// written before the field was added has none, and reads as on.
     #[serde(default = "unit_names_default")]
     pub unit_names: bool,
+    /// The theme the run's HUD is drawn in (`[PRES-128]`); a record written before the field was
+    /// added reads as Native, the default. Drawn only where a renderer reads the client
+    /// (`crate::ui::ActiveTheme`).
+    #[serde(default)]
+    pub theme: Theme,
 }
 
 const fn unit_names_default() -> bool {
@@ -51,6 +58,7 @@ impl Default for Prefs {
             ui_scale_percent: 100,
             renderer: None,
             unit_names: true,
+            theme: Theme::Native,
         }
     }
 }
@@ -268,6 +276,31 @@ mod tests {
         };
         assert!(off.encode().contains("\"unit_names\": false"));
         assert_eq!(Prefs::parse(&off.encode()), Ok(off));
+    }
+
+    // [PRES-128] A record from before the theme reads Native; Flat survives a round trip.
+    #[test]
+    fn a_record_without_a_theme_reads_native() {
+        let old = Prefs::parse(
+            r#"{"version":1,"ui_scale_percent":110,"renderer":"stub","unit_names":false}"#,
+        )
+        .expect("an old record is still version 1");
+        assert_eq!(old.theme, Theme::Native);
+        assert!(!old.unit_names);
+        assert_eq!(Prefs::default().theme, Theme::Native, "Native by default");
+    }
+
+    // [PRES-128]
+    #[test]
+    fn the_theme_round_trips() {
+        let flat = Prefs {
+            theme: Theme::Flat,
+            ..Prefs::default()
+        };
+        assert!(flat.encode().contains("\"theme\": \"flat\""));
+        assert_eq!(Prefs::parse(&flat.encode()), Ok(flat));
+        let unknown = r#"{"version":1,"ui_scale_percent":100,"renderer":null,"theme":"chrome"}"#;
+        assert!(Prefs::parse(unknown).is_err());
     }
 
     #[test]
