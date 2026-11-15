@@ -120,6 +120,15 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   30 %. `loot/blackfathom_deeps.json` holds the chest and its table of the boss
   drops. Its own prelude is `event:prelude.argent_guard`; clearing it unlocks
   Frigid (enemies +30 % frost damage).
+- **Razorfen Kraul** (spec 14 §6, issue #40): its 32 creatures (6 bosses, 26
+  trash) are exported into `generated/*/razorfen_kraul.json` from the kits in
+  `tools/vmangos-export/creature_kits.json` (I40.4); their abilities, auras and
+  gambit lists are in `{abilities/creatures,auras,gambits}/razorfen_kraul.json`.
+  Shared abilities are reused where the dump names the same spell (Lightning
+  Bolt, Frostbolt, Shadow Bolt, Renew, Healing Wave, Net, Dominate Mind,
+  Devotion Aura, Chain Bolt, BFD's Heal, Heavy Strike). The totems are
+  abilities on their casters (Healing Ward a heal over time, Elemental
+  Protection a party aura, Lava Spout a fire hit); `Summon` stays unused.
 
 ## What is real and what is authored
 

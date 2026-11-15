@@ -1,0 +1,2784 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:agamar",
+      "entries": [
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shimmering_amice",
+          "chance_bp": 500
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 14
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4511,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:agathelos_the_raging",
+      "entries": [
+        {
+          "reference": "loot:ref.30145",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4422,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:aggem_thorncurse",
+      "entries": [
+        {
+          "item": "item:thornspike",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        116,
+        356
+      ],
+      "source": {
+        "vmangos_entry": 4424,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blood_of_agamaggan",
+      "entries": [
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30055",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        96,
+        205
+      ],
+      "source": {
+        "vmangos_entry": 4541,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:charlga_razorflank",
+      "entries": [
+        {
+          "reference": "loot:ref.30144",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        328,
+        602
+      ],
+      "source": {
+        "vmangos_entry": 4421,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:death_speaker_jargba",
+      "entries": [
+        {
+          "item": "item:band_of_thorns",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30147",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        226,
+        301
+      ],
+      "source": {
+        "vmangos_entry": 4428,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deaths_head_acolyte",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        147,
+        378
+      ],
+      "source": {
+        "vmangos_entry": 4515,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deaths_head_adept",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30055",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        128,
+        216
+      ],
+      "source": {
+        "vmangos_entry": 4516,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deaths_head_priest",
+      "entries": [
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:vicars_robe",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        74,
+        298
+      ],
+      "source": {
+        "vmangos_entry": 4517,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deaths_head_sage",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        150,
+        424
+      ],
+      "source": {
+        "vmangos_entry": 4518,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deaths_head_seer",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 9
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        147,
+        373
+      ],
+      "source": {
+        "vmangos_entry": 4519,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:greater_kraul_bat",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4539,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:kraul_bat",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4538,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:overlord_ramtusk",
+      "entries": [
+        {
+          "reference": "loot:ref.30143",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        156,
+        483
+      ],
+      "source": {
+        "vmangos_entry": 4420,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:quilguard_champion",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        137,
+        506
+      ],
+      "source": {
+        "vmangos_entry": 4623,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:raging_agamar",
+      "entries": [
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4514,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_beast_trainer",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        164,
+        314
+      ],
+      "source": {
+        "vmangos_entry": 4531,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_beastmaster",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        135,
+        410
+      ],
+      "source": {
+        "vmangos_entry": 4532,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_defender",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        153,
+        400
+      ],
+      "source": {
+        "vmangos_entry": 4442,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_dustweaver",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        151,
+        202
+      ],
+      "source": {
+        "vmangos_entry": 4522,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_earthbreaker",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        163,
+        355
+      ],
+      "source": {
+        "vmangos_entry": 4525,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_geomancer",
+      "entries": [
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 12
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30055",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        86,
+        228
+      ],
+      "source": {
+        "vmangos_entry": 4520,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_groundshaker",
+      "entries": [
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        103,
+        351
+      ],
+      "source": {
+        "vmangos_entry": 4523,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_handler",
+      "entries": [
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 7
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 9
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        117,
+        184
+      ],
+      "source": {
+        "vmangos_entry": 4530,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_quilguard",
+      "entries": [
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        137,
+        350
+      ],
+      "source": {
+        "vmangos_entry": 4436,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_stalker",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        168,
+        354
+      ],
+      "source": {
+        "vmangos_entry": 6035,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_totemic",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        148,
+        284
+      ],
+      "source": {
+        "vmangos_entry": 4440,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_warden",
+      "entries": [
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30016",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        112,
+        179
+      ],
+      "source": {
+        "vmangos_entry": 4437,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorfen_warrior",
+      "entries": [
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ritual_amice",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:pagan_mantle",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:feral_shoulder_pads",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:outrunners_pauldrons",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30008",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30009",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30010",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30012",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30014",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        94,
+        182
+      ],
+      "source": {
+        "vmangos_entry": 4435,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30016",
+      "entries": [
+        {
+          "item": "item:brawler_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dense_triangle_mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:amys_blanket",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:beazels_basher",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:orb_of_mistmantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodpike",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thunderbrow_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:moccasins_of_the_white_hare",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sparkleshell_mantle",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30016,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30031",
+      "entries": [
+        {
+          "item": "item:nightsky_robe",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_chestguard",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:glyphed_bracers",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:combat_shield",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_armor",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:chief_brigadier_cloak",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:glyphed_cloak",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:mindbender_loop",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_leggings",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_trousers",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:chief_brigadier_bracers",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:aurora_cloak",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:aurora_sash",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_armor",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:explosive_shotgun",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:stonecloth_epaulets",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:stonecloth_britches",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:hawkeyes_cord",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:hawkeyes_shoes",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:hawkeyes_gloves",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:hawkeyes_buckler",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:enduring_boots",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:enduring_breeches",
+          "chance_bp": 105,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_orb",
+          "chance_bp": 105,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30031,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30055",
+      "entries": [
+        {
+          "item": "item:gnarled_ash_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:double_link_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:forest_tracker_epaulets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bearded_boneaxe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_black_knight",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:looming_gavel",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deanship_claymore",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shield_of_thorsen",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_queens_jewel",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:glowing_magical_bracelets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:trolls_bane_leggings",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30055,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30056",
+      "entries": [
+        {
+          "item": "item:bkp_sparrow_smallbore",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:combat_cloak",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_cloak",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_sash",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_cloak",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:wand_of_eventide",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:emblazoned_chestpiece",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_armguards",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_wristbands",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_bracers",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_mantle",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_tunic",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_cap",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_leggings",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:resilient_robe",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:stonecloth_cape",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_chestguard",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_gloves",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_leggings",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_mantle",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_surcoat",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_skullcap",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_pants",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:enduring_cape",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:archers_longbow",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:slayers_shield",
+          "chance_bp": 109,
+          "group": 1
+        },
+        {
+          "item": "item:satyrs_rod",
+          "chance_bp": 109,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30056,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30058",
+      "entries": [
+        {
+          "item": "item:whipwood_recurve_bow",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_cowl",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_gloves",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_cap",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_leggings",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_boots",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_buckler",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_gauntlets",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_boots",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_headguard",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_belt",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_mantle",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_mantle",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:scorching_wand",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:mail_combat_spaulders",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:nightsky_boots",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_gloves",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:insignia_belt",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:stonecloth_boots",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:stonecloth_gloves",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:stonecloth_belt",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:stonecloth_bindings",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:dokebi_hat",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:hawkeyes_bracers",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:hawkeyes_cloak",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:enduring_bracers",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:enduring_belt",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:enduring_gauntlets",
+          "chance_bp": 111,
+          "group": 1
+        },
+        {
+          "item": "item:long_redwood_bow",
+          "chance_bp": 111,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30058,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30143",
+      "entries": [
+        {
+          "item": "item:tusken_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:corpsemaker",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30143,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30144",
+      "entries": [
+        {
+          "item": "item:pronged_reaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:agamaggans_clutch",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heart_of_agamaggan",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30144,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30145",
+      "entries": [
+        {
+          "item": "item:ferine_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swinetusk_shank",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30145,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30147",
+      "entries": [
+        {
+          "item": "item:death_speaker_scepter",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:death_speaker_robes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:death_speaker_mantle",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30147,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:roogug",
+      "entries": [
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 16
+        },
+        {
+          "item": "item:slaghammer",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 16
+        },
+        {
+          "reference": "loot:ref.30011",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        128,
+        191
+      ],
+      "source": {
+        "vmangos_entry": 6168,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:rotting_agamar",
+      "entries": [
+        {
+          "item": "item:vendetta",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:sword_of_decay",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 26
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 32
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:pugilist_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4512,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ward_guardian",
+      "entries": [
+        {
+          "item": "item:avengers_armor",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pysans_old_greatsword",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:wolfclaw_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plains_ring",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:mantle_of_thieves",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:staff_of_the_shade",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        164,
+        220
+      ],
+      "source": {
+        "vmangos_entry": 4427,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

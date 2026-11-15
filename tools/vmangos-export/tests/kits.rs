@@ -42,11 +42,11 @@ fn pack() -> ContentDb {
 fn every_kit_matches_its_creature_def() {
     let db = pack();
     let kits = kits();
-    // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8) and 27 for
-    // Blackfathom Deeps (issue #32, I32.3).
-    assert_eq!(kits.len(), 53 + 26 + 27);
+    // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8), 27 for
+    // Blackfathom Deeps (issue #32, I32.3) and 32 for Razorfen Kraul (issue #40, I40.4).
+    assert_eq!(kits.len(), 53 + 26 + 27 + 32);
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
-    assert_eq!(entries.len(), 53 + 26 + 27, "an entry is listed twice");
+    assert_eq!(entries.len(), 53 + 26 + 27 + 32, "an entry is listed twice");
 
     let by_gambits: BTreeMap<&str, _> = db
         .table::<kind::Creature>()
@@ -86,7 +86,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 53 + 26 + 27);
+    assert_eq!(checked, 53 + 26 + 27 + 32);
 }
 
 // [V1-003] every creature of a dungeon's packs has a kit in that dungeon, and only the

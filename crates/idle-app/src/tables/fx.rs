@@ -139,8 +139,9 @@ mod tests {
             }
         }
         // Task 4.0.6's report: 24 abilities with visual 0, plus Shadowfang Keep's two triggered
-        // drain heals (issue #31, I31.8) and Lorgus Jett's Lightning Shield zap (issue #32, I32.3).
-        assert_eq!(schools, 27, "{rows} with a row");
+        // drain heals (issue #31, I31.8), Lorgus Jett's Lightning Shield zap (issue #32, I32.3)
+        // and Razorfen Kraul's Shoot, whose spell 6660 has no visual (issue #40, I40.4).
+        assert_eq!(schools, 28, "{rows} with a row");
         for (_, aura) in content.table::<kind::Aura>().iter() {
             assert!(visuals.aura(aura.id.as_str()).is_some(), "{}", aura.id);
         }

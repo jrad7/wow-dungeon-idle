@@ -34,6 +34,13 @@
       "health_scale_bp": 14000,
       "damage_scale_bp": 27000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "razorfen_kraul",
+      "map_id": 47,
+      "health_scale_bp": 14000,
+      "damage_scale_bp": 27000,
+      "armor_scale_bp": 10000
     }
   ]
 }
