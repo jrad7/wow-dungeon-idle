@@ -155,7 +155,7 @@ pub(crate) struct BlockMesh {
 }
 
 impl BlockMesh {
-    fn into_mesh(self) -> Mesh {
+    pub(crate) fn into_mesh(self) -> Mesh {
         let normals = vec![[0.0, 0.0, 1.0]; self.positions.len()];
         let mut mesh = Mesh::new(
             PrimitiveTopology::TriangleList,
@@ -314,7 +314,7 @@ impl Layout<'_, '_> {
     }
 
     /// A strong handle to an atlas page, for a material.
-    fn page(&mut self, id: AssetId<Image>) -> Option<Handle<Image>> {
+    pub(crate) fn page(&mut self, id: AssetId<Image>) -> Option<Handle<Image>> {
         self.images.get_strong_handle(id)
     }
 }
@@ -619,7 +619,11 @@ pub(crate) fn place_names(
 
 /// A model's overhead anchor (`overhead_anchor`): the posed PlayerName attachment, else feet
 /// `+ 1.25 ×` its standing height (or the default height for a capsule or a body still loading).
-fn overhead_anchor(root: &Transform, body: Option<&UnitBody>, rig: Option<&RigPose>) -> Vec3 {
+pub(crate) fn overhead_anchor(
+    root: &Transform,
+    body: Option<&UnitBody>,
+    rig: Option<&RigPose>,
+) -> Vec3 {
     let feet = root.translation;
     let facts = match body.map(UnitBody::state) {
         Some(BodyState::Ready(facts)) => Some(facts),

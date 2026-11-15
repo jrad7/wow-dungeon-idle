@@ -20,11 +20,13 @@ pub(super) struct Category {
     pub(super) dur_ms: f32,
     value_lo: f32,
     value_hi: f32,
+    // The rows' default colour, read only by the byte-table test: every text brings its own.
+    #[allow(dead_code)]
     pub(super) color: u32,
 }
 
 /// The category scale values, bit-exact: `0.018333` and `0.0275`.
-const VALUE_NORMAL: f32 = f32::from_bits(0x3c96_2fc9);
+pub(super) const VALUE_NORMAL: f32 = f32::from_bits(0x3c96_2fc9);
 const VALUE_CRIT: f32 = f32::from_bits(0x3ce1_47ad);
 
 /// Rows: 0 number, 1 ABSORB word, 2 crit number (the reference's 3 miss/dodge/parry word, 4 XP and
@@ -157,6 +159,9 @@ pub(super) fn scale_value(category: u8, t: f32) -> f32 {
 
 /// Packed ARGB (`0x4a2c10`) to straight-alpha sRGB RGBA; the alpha byte is dropped, as the fade
 /// replaces it every tick.
+// Kept with the law for reference: the port carries the colour as plain bytes, so the engine
+// does not unpack one.
+#[allow(dead_code)]
 pub(super) fn argb(c: u32) -> [f32; 4] {
     [
         ((c >> 16) & 0xff) as f32 / 255.0,

@@ -83,7 +83,9 @@ pub fn install(app: &mut App, data: Option<PathBuf>, window: Window) -> WenillaR
         .insert_resource(crate::names::NameFont::new(
             name_font,
             crate::images::CLIENT_FONT.trim_start_matches("mpq://"),
-        ));
+        ))
+        // [PRES-041] The client's floating combat text, in the same font (issue #35).
+        .add_plugins(crate::combat_text::CombatTextPlugin);
 
     let renderer = WenillaRenderer::default();
     app.insert_resource(Link(renderer.shared()))
@@ -261,6 +263,7 @@ fn apply_requests(
     mut interior: ResMut<Interior>,
     mut live: ResMut<WorldLive>,
     mut camera: ResMut<EngineCamera>,
+    mut texts: ResMut<crate::combat_text::WorldTexts>,
     mut work: ModelWork,
 ) {
     let requests = std::mem::take(&mut lock(&link.0).requests);
@@ -287,6 +290,8 @@ fn apply_requests(
                     interior.stub_floor = false;
                     // The engine's falling edge releases the streamed world.
                     live.0 = false;
+                    // [PRES-041] Its floating numbers go with it.
+                    texts.unload();
                 }
             }
             Request::SetCamera { pose, blend_secs } => match camera.0.as_mut() {
