@@ -125,6 +125,9 @@ pub(crate) struct Names {
     meshes: HashMap<(Vec<String>, AssetId<Image>), Handle<Mesh>>,
     materials: HashMap<(NameTone, AssetId<Image>), Handle<StandardMaterial>>,
     live: HashMap<Entity, LiveName>,
+    /// The atlas pages the last bake pass touched, whose materials are re-marked once more the
+    /// next frame (`refresh_materials`).
+    refresh_next: Vec<AssetId<Image>>,
 }
 
 /// One glyph of a laid-out line: its rect in layout pixels (y down) and its rect on its atlas page
@@ -423,6 +426,9 @@ fn bake(
     server: Option<&AssetServer>,
     link: Option<&crate::engine::Link>,
 ) {
+    // The follow-up to the last pass's refresh, before any early return.
+    let follow_up = std::mem::take(&mut names.refresh_next);
+    refresh_materials(&names.materials, materials, &follow_up);
     if names.live.values().all(|live| live.baked) {
         return;
     }
@@ -460,13 +466,23 @@ fn bake(
         meshes: mesh_cache,
         materials: material_cache,
         live,
+        refresh_next,
     } = names;
-    for live in live.values_mut().filter(|live| !live.baked) {
+    // Every atlas page a line of this pass sits on: the glyphs it rasterised went there.
+    let mut touched: Vec<AssetId<Image>> = Vec::new();
+    'names: for live in live.values_mut().filter(|live| !live.baked) {
         let mut lines = Vec::with_capacity(live.tag.lines.len());
         for text in &live.tag.lines {
             match layout.line(carrier, text) {
-                Ok(line) => lines.push(line),
-                Err(LayoutError::NotReady) => return,
+                Ok(line) => {
+                    for quad in &line.quads {
+                        if !touched.contains(&quad.page) {
+                            touched.push(quad.page);
+                        }
+                    }
+                    lines.push(line);
+                }
+                Err(LayoutError::NotReady) => break 'names,
                 Err(LayoutError::Failed(why)) => {
                     warn!("unit names: cannot lay out {text:?}: {why}");
                     lines.clear();
@@ -516,6 +532,37 @@ fn bake(
                 .entity(plate)
                 .try_insert((Mesh3d(mesh), MeshMaterial3d(material)));
             slot += 1;
+        }
+    }
+    refresh_materials(material_cache, materials, &touched);
+    *refresh_next = touched;
+}
+
+/// [PRES-127] Marks changed every cached name material on a page this bake pass touched, of
+/// either tone (issue #34 rev 6). Laying out a name rasterises its new glyphs into Bevy's shared
+/// font atlas `Image` in place, and the render world re-uploads a modified image as a brand-new
+/// GPU texture (`bevy_render` `texture/gpu_image.rs`, `GpuImage::prepare_asset`). A
+/// `StandardMaterial` builds its bind group only when the material itself is added or changed, so
+/// without this an older material keeps sampling the texture from before the new cells and draws
+/// a later name's new letters blank.
+///
+/// Called for the pages of a bake pass in that frame, and again the frame after (`refresh_next`):
+/// the render world prepares materials and images in the same set with no order between them, so
+/// in the bake frame a material may still bind the old texture; the next frame the image is
+/// settled. Bakes happen only when a name appears or changes, so a frame with nothing baked in it
+/// or the frame before touches no material (`[PRES-100]`).
+fn refresh_materials(
+    cache: &HashMap<(NameTone, AssetId<Image>), Handle<StandardMaterial>>,
+    materials: &mut Assets<StandardMaterial>,
+    touched: &[AssetId<Image>],
+) {
+    if touched.is_empty() {
+        return;
+    }
+    for ((_, page), handle) in cache {
+        if touched.contains(page) {
+            // `get_mut` alone sends `AssetEvent::Modified`, which re-prepares the material.
+            let _ = materials.get_mut(handle);
         }
     }
 }
@@ -909,5 +956,115 @@ mod tests {
             "despawned with the root"
         );
         assert!(app.world().resource::<Names>().live.is_empty());
+    }
+
+    /// The `Modified` events sent for name materials, frame by frame.
+    #[derive(Resource, Default)]
+    struct MaterialEvents(Vec<Vec<AssetId<StandardMaterial>>>);
+
+    fn record_material_events(app: &mut App) {
+        app.init_resource::<MaterialEvents>().add_systems(
+            Last,
+            |mut read: MessageReader<AssetEvent<StandardMaterial>>,
+             mut seen: ResMut<MaterialEvents>| {
+                let frame = read
+                    .read()
+                    .filter_map(|event| match event {
+                        AssetEvent::Modified { id } => Some(*id),
+                        _ => None,
+                    })
+                    .collect();
+                seen.0.push(frame);
+            },
+        );
+    }
+
+    fn take_material_events(app: &mut App) -> Vec<Vec<AssetId<StandardMaterial>>> {
+        std::mem::take(&mut app.world_mut().resource_mut::<MaterialEvents>().0)
+    }
+
+    fn tagged(app: &mut App, lines: &[&str], tone: NameTone) -> Entity {
+        let mut tag = tag(lines);
+        tag.tone = tone;
+        app.world_mut()
+            .spawn((Transform::default(), Visibility::default(), tag))
+            .id()
+    }
+
+    fn material_of(app: &App, unit: Entity) -> (AssetId<StandardMaterial>, AssetId<Image>) {
+        let plate = app.world().resource::<Names>().live[&unit].plates[0];
+        let handle = &app
+            .world()
+            .get::<MeshMaterial3d<StandardMaterial>>(plate)
+            .expect("a baked material")
+            .0;
+        let page = app
+            .world()
+            .resource::<Assets<StandardMaterial>>()
+            .get(handle)
+            .and_then(|material| material.base_color_texture.as_ref())
+            .expect("an atlas page")
+            .id();
+        (handle.id(), page)
+    }
+
+    // [PRES-127] Issue #34 rev 6: a later name's new glyphs land in the atlas, so the materials
+    // already sampling that page are re-marked, in the bake frame and the frame after.
+    #[test]
+    fn a_later_name_refreshes_the_materials_of_its_page() {
+        let mut app = app();
+        with_font(&mut app);
+        camera(&mut app);
+        record_material_events(&mut app);
+        let hero = tagged(&mut app, &["Rokhan"], NameTone::Party);
+        let first = tagged(&mut app, &["an"], NameTone::Hostile);
+        for _ in 0..6 {
+            app.update();
+        }
+        let (party, party_page) = material_of(&app, hero);
+        let (hostile, hostile_page) = material_of(&app, first);
+        assert_ne!(party, hostile, "one material a tone");
+        assert_eq!(party_page, hostile_page, "one atlas page at BAKE_PX");
+        take_material_events(&mut app);
+
+        let later = tagged(&mut app, &["an angry wolf jqxz"], NameTone::Hostile);
+        let mut frames = Vec::new();
+        for _ in 0..6 {
+            app.update();
+            frames.extend(take_material_events(&mut app));
+        }
+        assert_eq!(material_of(&app, later), (hostile, hostile_page));
+        let marked: Vec<usize> = frames
+            .iter()
+            .enumerate()
+            .filter(|(_, frame)| frame.contains(&party) && frame.contains(&hostile))
+            .map(|(at, _)| at)
+            .collect();
+        assert_eq!(marked.len(), 2, "the bake frame and the next: {frames:?}");
+        assert_eq!(marked[1], marked[0] + 1);
+        assert!(
+            frames[marked[1] + 1..].iter().all(Vec::is_empty),
+            "then quiet: {frames:?}"
+        );
+    }
+
+    // [PRES-127] [PRES-100]
+    #[test]
+    fn a_frame_with_nothing_to_bake_touches_no_material() {
+        let mut app = app();
+        with_font(&mut app);
+        camera(&mut app);
+        record_material_events(&mut app);
+        tagged(&mut app, &["Rokhan", "<Ironforge>"], NameTone::Party);
+        tagged(&mut app, &["an angry wolf"], NameTone::Hostile);
+        for _ in 0..6 {
+            app.update();
+        }
+        take_material_events(&mut app);
+        for _ in 0..3 {
+            app.update();
+        }
+        let frames = take_material_events(&mut app);
+        assert!(frames.iter().all(Vec::is_empty), "{frames:?}");
     }
 }
