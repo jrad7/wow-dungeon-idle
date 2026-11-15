@@ -9,10 +9,11 @@
 //!   ([`target_art`]), over the creature kind's stock icon (D2 (a), [`kind_portrait`]), the art's ring
 //!   rounding it; the name on `UI-TargetingFrame-LevelBackground` tinted the client's hostile red, the
 //!   level in the ring, health and power bars with `cur / max`.
-//! - **The cast bar** (I36.4), under every frame on both sides: the client's yellow `StatusBar` on its
+//! - **The cast bar** (I36.4), under every enemy frame: the client's yellow `StatusBar` on its
 //!   see-through black, `UI-CastingBar-Border` round it as the stock border sits round the stock bar
 //!   (its ends kept, its middle fitted to the frame's width), the spark at the fill's edge and the
-//!   spell's name. No icon and no seconds.
+//!   spell's name. No icon and no seconds. A Native party frame has none (issue #36 round 3, the
+//!   owner's `/fix`: it took too much room); the ability flash still shows a party cast.
 //! - **The aura icon** (I36.4), on frames and the party buff row: the icon whole, no sweep, the time
 //!   left under it in the client's form (white under a minute, gold above), stacks bottom right, a
 //!   debuff inside `UI-Debuff-Overlays`' frame tinted the client's "none" red. The client draws that
@@ -21,7 +22,7 @@
 //!
 //! **Fitted** (rev 2, the owner's `/revise B`, and D1 (a)): a party frame is built from
 //! [`HudMetrics::party_frame`]'s sizes, every `NATIVE_PARTY_*` size and place times its
-//! `party_scale`, its cast slot and aura icons too; an enemy frame from [`HudMetrics::enemy_frame`]'s,
+//! `party_scale`, its aura icons too; an enemy frame from [`HudMetrics::enemy_frame`]'s,
 //! every `NATIVE_TARGET_*` size times its `enemy_scale`. Text keeps its size, and so does the line holding
 //! an aura's time; the bar words alone shrink with the frame, to no less than
 //! [`theme::NATIVE_BAR_TEXT_MIN`] (D5 (a)).
@@ -135,8 +136,8 @@ fn bar_words(
 }
 
 /// A Native party frame (D3 (a)): the art over the round race portrait, the name, the health and
-/// power bars with their `cur / max`, the cast slot under it, the auras beside it. `metrics` are the
-/// party frame's own ([`HudMetrics::party_frame`]): every size here is the stock one times its
+/// power bars with their `cur / max`, the auras beside it, and no cast bar (issue #36 round 3).
+/// `metrics` are the party frame's own ([`HudMetrics::party_frame`]): every size here is the stock one times its
 /// `party_scale`.
 #[allow(clippy::too_many_arguments, reason = "what a frame is built from")]
 pub(super) fn spawn_party_frame(
@@ -170,7 +171,6 @@ pub(super) fn spawn_party_frame(
         (
             Node {
                 flex_direction: FlexDirection::Column,
-                row_gap: px(metrics.cast_gap),
                 width: px(metrics.party_width),
                 flex_shrink: 0.0,
                 ..default()
@@ -305,7 +305,6 @@ pub(super) fn spawn_party_frame(
             bar_text_size(k),
         )
     });
-    let cast = spawn_cast(commands, fonts, block, metrics.party_width, metrics, k);
     let auras = spawn_aura_area(commands, root, direction, walk, metrics);
     Parts {
         native: true,
@@ -318,7 +317,7 @@ pub(super) fn spawn_party_frame(
         resource,
         resource_text,
         xp: None,
-        cast,
+        cast: None,
         auras,
         aura_key: Vec::new(),
         icons: Vec::new(),
@@ -580,7 +579,7 @@ pub(super) fn spawn_enemy_frame(
         resource,
         resource_text,
         xp: None,
-        cast,
+        cast: Some(cast),
         auras,
         aura_key: Vec::new(),
         icons: Vec::new(),

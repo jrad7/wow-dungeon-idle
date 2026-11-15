@@ -2,7 +2,7 @@
 //! today's `HUD_*` tokens; the Native theme the client's stock sizes (`NATIVE_*`), with every enemy
 //! frame drawn at one scale fitted to the enemy column (D1 (a)): full size while the pack fits, all
 //! shrinking together when it does not, never below [`theme::NATIVE_SCALE_MIN`]. The party frames,
-//! with their cast bars and auras, share one scale fitted to the party column the same way (rev 2, the
+//! with their auras, share one scale fitted to the party column the same way (rev 2, the
 //! owner's `/revise B`): from the party's size and the window, never from the fight, so frames do not
 //! jump between the walk and a fight.
 //!
@@ -34,8 +34,9 @@ pub struct HudMetrics {
     pub aura_timer: f32,
     /// What every enemy frame's size is multiplied by (text keeps its own size).
     pub enemy_scale: f32,
-    /// What every party frame's size is multiplied by: its art, bars, cast slot, aura icons and the
-    /// gaps (text keeps its own size, the bar words aside, D5). The party buff row keeps full size.
+    /// What every party frame's size is multiplied by: its art, bars, aura icons and the gaps (text
+    /// keeps its own size, the bar words aside, D5); a Native party frame has no cast slot (issue #36
+    /// round 3). The party buff row keeps full size.
     pub party_scale: f32,
     /// How many rows of aura icons an aura area holds: [`theme::HUD_AURA_ROWS`], or on a fitted
     /// party frame as many as stand beside its block (see [`Self::party_frame`]).
@@ -101,10 +102,11 @@ impl HudMetrics {
         (theme::HUD_AURAS_PER_ROW * theme::HUD_AURA_ROWS).div_ceil(self.aura_rows.max(1))
     }
 
-    /// A Native party frame's block, at full size: the client's party frame over its cast slot. (The
-    /// party column is only fitted in Native; Flat's party scale is always 1.)
+    /// A Native party frame's block, at full size: the client's party frame alone, which has no cast
+    /// slot (issue #36 round 3, the owner's `/fix`). (The party column is only fitted in Native;
+    /// Flat's party scale is always 1.)
     fn party_block(&self) -> f32 {
-        theme::NATIVE_PARTY_FRAME.y + self.cast_gap + self.cast_height
+        theme::NATIVE_PARTY_FRAME.y
     }
 
     /// One party row at full size: the larger of the block and the aura area beside it.
@@ -260,11 +262,15 @@ mod tests {
         );
         assert!(metrics.party_column(5) * metrics.party_scale <= room + 0.01);
         let frame = metrics.party_frame();
-        let block = (theme::NATIVE_PARTY_FRAME.y + metrics.cast_height) * metrics.party_scale;
+        // A Native party frame has no cast slot (issue #36 round 3).
+        let block = theme::NATIVE_PARTY_FRAME.y * metrics.party_scale;
         assert!(frame.aura_height() <= block + 0.01, "{frame:?}");
         let drawn = 5.0 * block + 4.0 * frame.frame_gap;
         assert!(drawn <= room + 0.01, "{drawn} > {room}");
-        eprintln!("party scale {} in {room}", metrics.party_scale);
+        eprintln!(
+            "party scale {} in {room}, drawn row {block}, {} aura rows",
+            metrics.party_scale, frame.aura_rows
+        );
     }
 
     // [PRES-128] [PRES-047] In the largest window the party frames are the client's size, with their

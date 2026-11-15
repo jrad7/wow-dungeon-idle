@@ -104,7 +104,8 @@ struct Parts {
     resource_text: Option<Entity>,
     /// A party frame's XP strip; an enemy frame has none.
     xp: Option<Entity>,
-    cast: CastParts,
+    /// The cast bar's nodes; none on a Native party frame (issue #36 round 3).
+    cast: Option<CastParts>,
     auras: Entity,
     /// What the aura area was built for: each aura's id and stacks, in the order shown.
     aura_key: Vec<(String, u8)>,
@@ -743,7 +744,7 @@ fn spawn_flat_frame(
         resource,
         resource_text: None,
         xp,
-        cast,
+        cast: Some(cast),
         auras,
         aura_key: Vec::new(),
         icons: Vec::new(),
@@ -1278,9 +1279,11 @@ pub(crate) fn draw_hud(
             || (String::new(), String::new()),
             |cast| (cast.name.clone(), cast_time_text(cast.secs_left)),
         );
-        say(parts.cast.text, cast_name, None);
-        if let Some(time) = parts.cast.time {
-            say(time, cast_time, None);
+        if let Some(cast) = parts.cast {
+            say(cast.text, cast_name, None);
+            if let Some(time) = cast.time {
+                say(time, cast_time, None);
+            }
         }
 
         let mut move_bar = |entity: Entity, to: f32, snap: bool, colour: Option<Color>| {
@@ -1328,28 +1331,30 @@ pub(crate) fn draw_hud(
             }
         }
         // The cast moves on its own clock already, so a tween would only lag it.
-        let filled = frame.cast.as_ref().map_or(0.0, |cast| cast.fraction);
-        move_bar(parts.cast.bar, filled, true, None);
-        if let Some(spark) = parts.cast.spark
-            && let Ok(mut node) = look.sparks.get_mut(spark)
-        {
-            let at = percent(filled.clamp(0.0, 1.0) * 100.0);
-            if node.left != at {
-                node.left = at;
+        if let Some(cast_parts) = parts.cast {
+            let filled = frame.cast.as_ref().map_or(0.0, |cast| cast.fraction);
+            move_bar(cast_parts.bar, filled, true, None);
+            if let Some(spark) = cast_parts.spark
+                && let Ok(mut node) = look.sparks.get_mut(spark)
+            {
+                let at = percent(filled.clamp(0.0, 1.0) * 100.0);
+                if node.left != at {
+                    node.left = at;
+                }
             }
-        }
-        if let Ok(mut slot) = visibility.get_mut(parts.cast.frame) {
-            slot.set_if_neq(if frame.cast.is_some() {
-                Visibility::Inherited
-            } else {
-                Visibility::Hidden
-            });
-        }
-        if let Some(cast) = &frame.cast
-            && let Some(icon) = parts.cast.icon
-            && let Ok(mut icon) = portraits.get_mut(icon)
-        {
-            icon.set_source(PortraitSource::Icon(IconRef(cast.icon.clone())));
+            if let Ok(mut slot) = visibility.get_mut(cast_parts.frame) {
+                slot.set_if_neq(if frame.cast.is_some() {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+            if let Some(cast) = &frame.cast
+                && let Some(icon) = cast_parts.icon
+                && let Ok(mut icon) = portraits.get_mut(icon)
+            {
+                icon.set_source(PortraitSource::Icon(IconRef(cast.icon.clone())));
+            }
         }
 
         let key = aura_key(aura_order(frame));

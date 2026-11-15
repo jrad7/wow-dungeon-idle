@@ -3,8 +3,8 @@
 //! ticks, the walk's party frames too (D10 of Phase 5), each aura icon's tooltip is `aura_tooltip` of
 //! its aura (`[PRES-063]`), the bar's speed and Abandon buttons do what they say, and the HUD fits the
 //! screen in its own style (`[PRES-047]`, issue #6). With a client (the stand-in skin) and the Native
-//! theme, the party frames, cast bars and aura icons are the client's, and a theme switch remakes them
-//! live (`[PRES-128]`, issue #36).
+//! theme, the party frames, the enemy frames' cast bars and aura icons are the client's (a Native
+//! party frame has no cast bar, round 3), and a theme switch remakes them live (`[PRES-128]`, issue #36).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -1171,8 +1171,8 @@ fn frames_follow_the_view(app: &mut App) -> usize {
 }
 
 // [PRES-128] issue #36: with a client and the Native theme, every party frame wears the client's party
-// frame (dressed in it), has a portrait and no XP strip; every cast bar has the client's spark, and no
-// aura icon has a sweep.
+// frame (dressed in it), has a portrait and no XP strip; every enemy frame's cast bar has the client's
+// spark (a party frame has none, round 3), and no aura icon has a sweep.
 #[test]
 fn native_party_frames_wear_the_party_frame() {
     let mut app = native_app();
@@ -1186,12 +1186,17 @@ fn native_party_frames_wear_the_party_frame() {
         assert!(!*xp, "{name}'s frame has no XP strip");
     }
     let world = app.world_mut();
-    let frames = world.query::<&UnitFrameNode>().iter(world).count();
+    let enemies = world
+        .query::<&UnitFrameNode>()
+        .iter(world)
+        .filter(|frame| frame.0.team == Team::Enemy)
+        .count();
     let sparks = world
         .query_filtered::<Entity, With<CastSparkNode>>()
         .iter(world)
         .count();
-    assert_eq!(sparks, frames, "a client cast bar under every frame");
+    // Issue #36 round 3: a Native party frame has no cast bar.
+    assert_eq!(sparks, enemies, "a client cast bar under every enemy frame");
     let sweeps = world
         .query_filtered::<Entity, With<AuraSweep>>()
         .iter(world)
@@ -1204,6 +1209,90 @@ fn native_party_frames_wear_the_party_frame() {
     );
     let bars = frames_follow_the_view(&mut app);
     assert!(bars >= 10, "{bars} bars checked");
+}
+
+/// Each frame root's team, and how many cast bars and client cast sparks stand under it.
+fn cast_bars_by_frame(app: &mut App) -> Vec<(Team, String, usize, usize)> {
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let roots: Vec<(Entity, Team, String)> = frames
+        .iter(world)
+        .map(|(entity, node)| (entity, node.0.team, node.0.name.clone()))
+        .collect();
+    roots
+        .into_iter()
+        .map(|(root, team, name)| {
+            let nodes = under(world, root);
+            let bars = nodes
+                .iter()
+                .filter(|&&node| world.get::<FrameBar>(node) == Some(&FrameBar::Cast))
+                .count();
+            let sparks = nodes
+                .iter()
+                .filter(|&&node| world.get::<CastSparkNode>(node).is_some())
+                .count();
+            (team, name, bars, sparks)
+        })
+        .collect()
+}
+
+// [PRES-128] issue #36 round 3: with a client and the Native theme, a party frame has no cast bar,
+// even while its hero casts, and every enemy frame keeps the client's; back in Flat every party frame
+// has its cast bar again.
+#[test]
+fn native_party_frames_have_no_cast_bar() {
+    let mut app = native_app();
+    into_a_fight(&mut app);
+    let mut casting = None;
+    for _ in 0..2000 {
+        let world = app.world_mut();
+        let mut frames = world.query::<&UnitFrameNode>();
+        casting = frames
+            .iter(world)
+            .find(|node| node.0.team == Team::Party && node.0.cast.is_some())
+            .map(|node| node.0.name.clone());
+        if casting.is_some() {
+            break;
+        }
+        app.update();
+    }
+    let casting = casting.expect("a party member casts within 2000 updates");
+    let frames = cast_bars_by_frame(&mut app);
+    assert!(
+        frames.iter().any(|(team, ..)| *team == Team::Enemy),
+        "enemy frames stand while {casting} casts: {frames:?}"
+    );
+    for (team, name, bars, sparks) in &frames {
+        match team {
+            Team::Party => assert_eq!(
+                (*bars, *sparks),
+                (0, 0),
+                "{name}'s Native party frame has no cast bar ({casting} casting)"
+            ),
+            Team::Enemy => assert_eq!(
+                (*bars, *sparks),
+                (1, 1),
+                "{name}'s Native enemy frame keeps the client's cast bar"
+            ),
+        }
+    }
+
+    app.world_mut().resource_mut::<Prefs>().theme = Theme::Flat;
+    app.update();
+    app.update();
+    let frames = cast_bars_by_frame(&mut app);
+    let party: Vec<_> = frames
+        .iter()
+        .filter(|(team, ..)| *team == Team::Party)
+        .collect();
+    assert_eq!(party.len(), 5, "{frames:?}");
+    for (_, name, bars, sparks) in party {
+        assert_eq!(
+            (*bars, *sparks),
+            (1, 0),
+            "{name}'s Flat frame has its cast bar"
+        );
+    }
 }
 
 // [PRES-128] [PRES-040] issue #36: mid-fight, setting the theme to Flat remakes the party frames Flat
