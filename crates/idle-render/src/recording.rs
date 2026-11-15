@@ -5,10 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::{
-    AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FxHandle, FxRenderer,
-    IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer,
-    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, UnitName, Waypoint,
-    WorldRenderer,
+    AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FloatText, FxHandle,
+    FxRenderer, IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle,
+    ModelRenderer, Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef,
+    UnitName, Waypoint, WorldRenderer,
 };
 
 /// One call on the port, with its arguments. One variant per trait method.
@@ -56,6 +56,10 @@ pub enum RenderCall {
     SetName {
         model: ModelHandle,
         name: Option<UnitName>,
+    },
+    FloatText {
+        model: ModelHandle,
+        text: FloatText,
     },
     Despawn(ModelHandle),
     Anchor {
@@ -167,6 +171,8 @@ pub struct RecordingRenderer {
     hold_interiors: bool,
     /// `draws_names` answers `true`, for a test of the app handing names to a renderer.
     draw_names: bool,
+    /// `draws_combat_text` answers `true`, for a test of the app handing combat text to a renderer.
+    draw_combat_text: bool,
 }
 
 impl Default for RecordingRenderer {
@@ -188,6 +194,7 @@ impl RecordingRenderer {
             assets_failed: 0,
             hold_interiors: false,
             draw_names: false,
+            draw_combat_text: false,
         }
     }
 
@@ -195,6 +202,15 @@ impl RecordingRenderer {
     pub fn drawing_names() -> Self {
         Self {
             draw_names: true,
+            ..Self::new()
+        }
+    }
+
+    /// `draws_combat_text` answers `true`, so the app hands combat text over with `float_text`
+    /// (`[PRES-041]`).
+    pub fn drawing_combat_text() -> Self {
+        Self {
+            draw_combat_text: true,
             ..Self::new()
         }
     }
@@ -317,6 +333,17 @@ impl ModelRenderer for RecordingRenderer {
         self.log.push(RenderCall::SetName {
             model: h,
             name: name.cloned(),
+        });
+    }
+
+    fn draws_combat_text(&self) -> bool {
+        self.draw_combat_text
+    }
+
+    fn float_text(&mut self, h: ModelHandle, text: &FloatText) {
+        self.log.push(RenderCall::FloatText {
+            model: h,
+            text: text.clone(),
         });
     }
 
@@ -652,6 +679,47 @@ mod tests {
                 RenderCall::SetName {
                     model: h,
                     name: None
+                },
+            ]
+        );
+    }
+
+    // [PRES-041] `draws_combat_text` is off by default and a switch for tests; `float_text` lands in the
+    // log in order.
+    #[test]
+    fn float_text_is_recorded_and_draws_combat_text_is_a_switch() {
+        let (mut r, log) = boxed();
+        assert!(!r.draws_combat_text());
+        let drawing: Box<dyn Renderer> = Box::new(RecordingRenderer::drawing_combat_text());
+        assert!(drawing.draws_combat_text());
+        let h = r.spawn(&defias(), "Overseer", POSE);
+        let first = FloatText {
+            words: "123".to_owned(),
+            style: crate::FloatStyle::Number,
+            rgb: [255, 255, 255],
+        };
+        let second = FloatText {
+            words: "Absorb".to_owned(),
+            style: crate::FloatStyle::Word,
+            rgb: [255, 222, 0],
+        };
+        r.float_text(h, &first);
+        r.float_text(h, &second);
+        let texts: Vec<RenderCall> = log
+            .calls()
+            .into_iter()
+            .filter(|call| matches!(call, RenderCall::FloatText { .. }))
+            .collect();
+        assert_eq!(
+            texts,
+            vec![
+                RenderCall::FloatText {
+                    model: h,
+                    text: first
+                },
+                RenderCall::FloatText {
+                    model: h,
+                    text: second
                 },
             ]
         );

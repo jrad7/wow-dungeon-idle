@@ -5,8 +5,9 @@ use std::f32::consts::PI;
 
 use idle_render::{
     AnimationId, Appearance, CameraOffset, CameraPose, CastPart, CharacterVisual, ChrRaceId,
-    ClassRef, DisplayId, EquipmentVisuals, FxHandle, IconRef, InteriorHandle, InteriorRef,
-    ModelHandle, NameTone, Pose, Renderer, Socket, SpellVisualRef, UnitName, Waypoint, WmoRef,
+    ClassRef, DisplayId, EquipmentVisuals, FloatStyle, FloatText, FxHandle, IconRef,
+    InteriorHandle, InteriorRef, ModelHandle, NameTone, Pose, Renderer, Socket, SpellVisualRef,
+    UnitName, Waypoint, WmoRef,
 };
 
 /// How far the rows stand from the middle and apart, as spec 10 §3.6 has them.
@@ -247,6 +248,15 @@ pub fn stage(renderer: &mut dyn Renderer) -> Staged {
         }),
     );
     renderer.set_name(tank, None);
+    // A combat text handed over (`[PRES-041]`); the stub draws none, so the shot is the same.
+    renderer.float_text(
+        tank,
+        &FloatText {
+            words: "123".to_owned(),
+            style: FloatStyle::Number,
+            rgb: [255, 255, 255],
+        },
+    );
     let gone = renderer.spawn(&hero("warlock"), "Gone", place(0.0, 0, 1, 0.0));
     renderer.attach_aura_visual(gone, &SpellVisualRef(FROST.to_owned()));
     renderer.despawn(gone);

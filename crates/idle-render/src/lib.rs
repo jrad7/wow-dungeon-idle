@@ -112,6 +112,28 @@ pub enum NameTone {
     Hostile,
 }
 
+/// One floating combat text, for a renderer that draws combat text itself
+/// (`ModelRenderer::draws_combat_text`, `[PRES-041]`): its words, its style and its colour. The app
+/// decides all three under its client rules; the renderer decides how it rises, fades and is sized.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct FloatText {
+    pub words: String,
+    pub style: FloatStyle,
+    /// Plain sRGB bytes.
+    pub rgb: [u8; 3],
+}
+
+/// How a floating combat text moves (`[PRES-041]`), as the 1.12 client's world-text categories.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum FloatStyle {
+    /// A number that rises and fades.
+    Number,
+    /// A crit: it pops and does not rise.
+    Crit,
+    /// A word, such as `Absorb`.
+    Word,
+}
+
 /// A client WMO path, such as `world/wmo/dungeon/az_deadmines/az_deadmines_b.wmo`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct WmoRef(pub String);
@@ -385,6 +407,17 @@ pub trait ModelRenderer {
     /// and only where [`ModelRenderer::draws_names`] says so; the default ignores it.
     fn set_name(&mut self, h: ModelHandle, name: Option<&UnitName>) {
         let _ = (h, name);
+    }
+    /// `true` if [`ModelRenderer::float_text`] draws: the renderer floats combat text in its own scene,
+    /// the 1.12 client's way; the app then picks its client rules and draws no overlay text
+    /// (`[PRES-041]`, issue #35). The default cannot.
+    fn draws_combat_text(&self) -> bool {
+        false
+    }
+    /// Floats `text` over `h` once; the renderer owns its life from then on. A stale handle is ignored.
+    /// The app calls it only where [`ModelRenderer::draws_combat_text`] says so; the default ignores it.
+    fn float_text(&mut self, h: ModelHandle, text: &FloatText) {
+        let _ = (h, text);
     }
     fn despawn(&mut self, h: ModelHandle);
     fn anchor(&self, h: ModelHandle, socket: Socket) -> [f32; 3];

@@ -26,6 +26,13 @@ party or hostile; `None` takes it off), only when it changes (`[PRES-127]`, `[PR
 The app decides who has a name and what it says either way; a renderer that answers `false` (the
 default, and the stub) gets the app's own overlay instead. The `RecordingRenderer` logs
 `RenderCall::SetName`, and `RecordingRenderer::drawing_names()` makes it answer `true`.
+`ModelRenderer::draws_combat_text` says whether the renderer draws floating combat text itself, and
+`ModelRenderer::float_text` hands it one text over a model, once (`FloatText`: words, a `FloatStyle`,
+number, crit or word, and plain `rgb` bytes); the renderer owns its life from then on (`[PRES-041]`,
+issue #35). The app decides what floats either way, under its client rules for a renderer that
+answers `true`; one that answers `false` (the default, and the stub) gets the app's overlay under the
+game rules. The `RecordingRenderer` logs `RenderCall::FloatText`, and
+`RecordingRenderer::drawing_combat_text()` makes it answer `true`.
 `ModelRenderer::height` answers a model's standing height in yards (its authored box, scale
 included), so the Guild Hall can size each model by its own (`[PRES-122]`, issue #23). Its default
 answers `None`, which the `RecordingRenderer` keeps: it has no model to measure.

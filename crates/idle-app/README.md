@@ -389,6 +389,15 @@ through the renderer's `scene_point` and the engine's `Camera3d`, so with no win
 pool of 24 (`ui::floating_text`), made with the run; a busy fight's newest text takes the oldest's node, which
 rewrites its words into the buffer it has (`[PRES-100]`). A skip or catch-up's last stage shows none. The
 in-crate test plays a whole RFC run at 2× and checks each frame.
+Those are the **game rules** (`FloatRules::Game`). On a renderer that draws combat text itself
+(`draws_combat_text`, issue #35) `take_floating` picks the **client rules** instead, the one place the
+choice is made (issue #36 may pick it by theme): the 1.12 client's look, a bare number (a partial absorb
+shows only the number), `Absorb` for a whole absorb, `+N` for a heal; white (`CLIENT_WHITE`) when the damage
+follows its source's `basic_attack`-tagged `AbilityUsed` in the same tick, else the client's gold
+(`CLIENT_GOLD`); red (`CLIENT_RED`) for damage on a hero, green (`CLIENT_HEAL`) for a heal; a crit by its
+`FloatStyle`, not its colour. Each such text is handed over once with `float_text` where its head would have
+been read (same waits), and leaves the pool; no overlay node shows. A second whole-run test checks that
+every client text reaches its target's model once.
 
 **Unit names** (`hud::nameplates`, `[PRES-127]`, issue #34): every unit the walk or combat scene shows has
 its name over it. The app decides who has a name and what it says; who draws it depends on the renderer. On

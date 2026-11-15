@@ -37,6 +37,9 @@ const DEFEAT_ALPHA: f32 = 0.7;
 /// §3.6's cut-ins, in game time, as the rest of the scene. A cast's is over the caster's shoulder for 0.6 s;
 /// a big crit's is a brief push in on its target. The blends are the renderer's, in its own seconds.
 pub const CUTIN_TAG: &str = "cutin";
+/// The tag every class's basic attack carries: the client's white melee swing in combat text
+/// (`[PRES-041]`, issue #35).
+pub const BASIC_ATTACK_TAG: &str = "basic_attack";
 pub const CUTIN_CAST_SECS: f32 = 0.6;
 pub const CUTIN_CRIT_SECS: f32 = 0.4;
 const CUTIN_BLEND_IN: f32 = 0.15;
@@ -1002,6 +1005,15 @@ pub fn has_cutin(content: &ContentDb, ability: &str) -> bool {
         .ok()
         .and_then(|id| content.by_id(&id))
         .is_some_and(|def| def.tags.iter().any(|tag| tag == CUTIN_TAG))
+}
+
+/// Whether content tags an ability as a basic attack, which floats in the client's white
+/// (`[PRES-041]`).
+pub fn is_basic_attack(content: &ContentDb, ability: &str) -> bool {
+    AbilityId::new(ability)
+        .ok()
+        .and_then(|id| content.by_id(&id))
+        .is_some_and(|def| def.tags.iter().any(|tag| tag == BASIC_ATTACK_TAG))
 }
 
 /// A unit as `CombatStarted` has it: down if it comes with no HP (ADR-0034), and held back if its pack says.
@@ -2710,6 +2722,14 @@ mod tests {
 
     fn wide(f: &Fixture) -> CameraPose {
         f.fight.fight.as_ref().expect("a fight").wide
+    }
+
+    // [PRES-041] The basic attack's tag, for combat text's white.
+    #[test]
+    fn a_basic_attack_is_told_by_its_tag() {
+        assert!(is_basic_attack(db(), "ability:warrior.strike"));
+        assert!(!is_basic_attack(db(), "ability:mage.fireball"));
+        assert!(!is_basic_attack(db(), "not an id"));
     }
 
     // §3.6: a `cutin` cast goes over its caster's shoulder for 0.6 s, looking at the other side, and then
