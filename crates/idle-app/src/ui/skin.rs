@@ -215,10 +215,15 @@ pub enum Part {
     /// The debuff frame in `UI-Debuff-Overlays`, tinted by debuff type: what 1.12's `BuffFrame.xml` and
     /// `TargetFrame.xml` put round a debuff (not `UI-Debuff-Border`, which they do not use).
     DebuffBorder,
+    /// `ChatFrameBackground`: the chat frame's ground, tinted by the client's chat colour and alpha
+    /// (issue #37, `[PRES-129]`): the Native run panel's body.
+    ChatBackground,
+    /// `ChatFrameTab`: a chat tab, its 16-wide ends kept (`ChatTabTemplate`).
+    ChatTab,
 }
 
 impl Part {
-    pub const ALL: [Part; 66] = [
+    pub const ALL: [Part; 68] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -285,6 +290,8 @@ impl Part {
         Part::CastBorder,
         Part::CastSpark,
         Part::DebuffBorder,
+        Part::ChatBackground,
+        Part::ChatTab,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -343,6 +350,8 @@ impl Part {
             Part::CastBorder => "Interface/CastingBar/UI-CastingBar-Border.blp",
             Part::CastSpark => "Interface/CastingBar/UI-CastingBar-Spark.blp",
             Part::DebuffBorder => "Interface/Buttons/UI-Debuff-Overlays.blp",
+            Part::ChatBackground => "Interface/ChatFrame/ChatFrameBackground.blp",
+            Part::ChatTab => "Interface/ChatFrame/ChatFrameTab.blp",
             Part::TooltipBorder | Part::TipBorder | Part::RoundRim => {
                 "Interface/Tooltips/UI-Tooltip-Border.blp"
             }
@@ -448,7 +457,16 @@ impl Part {
             // 32 by 32 at the fill's edge.
             | Part::PartyFrame
             | Part::TargetNameBackground
-            | Part::CastSpark => Cut::Whole,
+            | Part::CastSpark
+            // `FloatingChatFrame.xml`'s `$parentBackground`: the 16 by 16 file over the whole frame.
+            | Part::ChatBackground => Cut::Whole,
+            // `ChatTabTemplate`'s `Left`, `Middle`, `Right`: texture coordinates 0-0.25, 0.25-0.75
+            // and 0.75-1 of the 64 by 32 file, so 16-wide ends round a stretched middle.
+            Part::ChatTab => Cut::Ends {
+                rect: CHAT_TAB_ART,
+                left: CHAT_TAB_END,
+                right: CHAT_TAB_END,
+            },
             // The cast border round a bar narrower than the stock 195 (I36.4): its ornamented ends
             // kept, its plain middle stretched or squeezed, so a party frame's cast bar keeps the
             // client's ends.
@@ -535,7 +553,10 @@ impl Part {
     /// colour turned into the picture's tint, as a status bar's is: the name band by reaction, the
     /// debuff frame by debuff type (issue #36).
     pub fn tinted(self) -> bool {
-        matches!(self, Part::TargetNameBackground | Part::DebuffBorder)
+        matches!(
+            self,
+            Part::TargetNameBackground | Part::DebuffBorder | Part::ChatBackground
+        )
     }
 
     fn flipped(self) -> bool {
@@ -605,6 +626,13 @@ pub const DEBUFF_BORDER_ART: Rect = Rect {
     min: Vec2::new(38.0, 0.0),
     max: Vec2::new(73.0, 33.0),
 };
+
+/// `ChatFrameTab`'s 64 by 32, and the width of each end (issue #37).
+pub const CHAT_TAB_ART: Rect = Rect {
+    min: Vec2::new(0.0, 0.0),
+    max: Vec2::new(64.0, 32.0),
+};
+pub const CHAT_TAB_END: f32 = 16.0;
 
 /// The size of `UI-Quickslot2`.
 #[cfg(test)]
@@ -1476,7 +1504,31 @@ mod tests {
         assert!(additive.contains(&Part::CastSpark));
         assert!(!additive.contains(&Part::CastBorder));
         let tinted: Vec<_> = Part::ALL.into_iter().filter(|p| p.tinted()).collect();
-        assert_eq!(tinted, [Part::TargetNameBackground, Part::DebuffBorder]);
+        assert_eq!(
+            tinted,
+            [
+                Part::TargetNameBackground,
+                Part::DebuffBorder,
+                Part::ChatBackground
+            ]
+        );
+    }
+
+    // [PRES-129] issue #37: the chat frame's ground is the whole file, tinted; a chat tab keeps
+    // `ChatTabTemplate`'s 16-wide ends of its 64 by 32.
+    #[test]
+    fn the_chat_parts_are_cut_as_the_client_cuts_them() {
+        assert_eq!(Part::ChatBackground.cut(), Cut::Whole);
+        assert!(Part::ChatBackground.tinted());
+        assert_eq!(
+            Part::ChatTab.cut(),
+            Cut::Ends {
+                rect: Rect::new(0.0, 0.0, 64.0, 32.0),
+                left: 0.25 * 64.0,
+                right: (1.0 - 0.75) * 64.0
+            }
+        );
+        assert!(!Part::ChatTab.tinted());
     }
 
     #[test]

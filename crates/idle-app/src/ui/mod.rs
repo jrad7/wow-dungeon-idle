@@ -62,9 +62,9 @@ pub use button::{
     button, icon_button, icon_button_sized,
 };
 pub use containers::{
-    BottomTab, CardSpec, Divider, FlatTab, Panel, PanelClose, ScrollArea, TabButton, TabUnderline,
-    Tabs, bottom_tabs, card, card_footer, divider, flat_tabs, grid, list, list_row, panel,
-    panel_body, scroll_body, tabs, wrap_row,
+    BottomTab, CardSpec, ChatTab, Divider, FlatTab, Panel, PanelClose, ScrollArea, TabButton,
+    TabUnderline, Tabs, bottom_tabs, card, card_footer, chat_tabs, divider, flat_tabs, grid, list,
+    list_row, panel, panel_body, scroll_body, tabs, wrap_row,
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
@@ -208,7 +208,11 @@ pub fn plugin(app: &mut App) {
                 route,
                 containers::mark_selected_tabs,
                 button::style_buttons,
-                (containers::style_flat_tabs, containers::raise_bottom_tabs),
+                (
+                    containers::style_flat_tabs,
+                    containers::style_chat_tabs,
+                    containers::raise_bottom_tabs,
+                ),
                 (
                     skin::prepare_skin,
                     // Issue #37: before dressing, so a frame put on wears its art this frame.

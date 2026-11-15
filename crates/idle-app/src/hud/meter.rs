@@ -279,9 +279,15 @@ pub struct MeterLabel {
 }
 
 /// The meter's body, as a child of the panel's body: the bars, empty until drawn, smooth and in the HUD
-/// style (issue #6, `[PRES-047]`). The fight's time is in the panel's header strip.
-pub(crate) fn spawn_meter_body(body: &mut ChildSpawnerCommands, fonts: &crate::ui::UiFonts) {
-    use crate::ui::{hud_text, smooth_bar, theme};
+/// style (issue #6, `[PRES-047]`). The fight's time is in the panel's header strip. In Native (issue
+/// #37, `[PRES-129]`) each bar is the client's `UI-StatusBar` on a clear track, tinted by class when
+/// drawn.
+pub(crate) fn spawn_meter_body(
+    body: &mut ChildSpawnerCommands,
+    fonts: &crate::ui::UiFonts,
+    look: crate::ui::Theme,
+) {
+    use crate::ui::{Theme, client_bar, hud_text, smooth_bar, theme};
     body.spawn((
         MeterBody,
         TickerBody(LogTab::Meter),
@@ -294,42 +300,50 @@ pub(crate) fn spawn_meter_body(body: &mut ChildSpawnerCommands, fonts: &crate::u
     ))
     .with_children(|meter| {
         for rank in 0..METER_SLOTS {
-            meter
-                .spawn((
-                    MeterSlot(rank),
-                    smooth_bar(
-                        theme::hud_fill(theme::HUD_TEXT),
-                        0.0,
-                        theme::HUD_METER_BAR_HEIGHT,
-                    ),
-                    Visibility::Hidden,
-                ))
-                .with_children(|bar| {
-                    bar.spawn(Node {
-                        position_type: PositionType::Absolute,
-                        left: px(0),
-                        right: px(0),
-                        top: px(0),
-                        bottom: px(0),
-                        justify_content: JustifyContent::SpaceBetween,
-                        align_items: AlignItems::Center,
-                        padding: UiRect::horizontal(px(theme::SPACE_S)),
+            let mut slot = meter.spawn((MeterSlot(rank), Visibility::Hidden));
+            match look {
+                Theme::Flat => slot.insert(smooth_bar(
+                    theme::hud_fill(theme::HUD_TEXT),
+                    0.0,
+                    theme::HUD_METER_BAR_HEIGHT,
+                )),
+                Theme::Native => slot.insert(client_bar(
+                    theme::HUD_TEXT,
+                    0.0,
+                    theme::TRANSPARENT,
+                    Node {
+                        height: px(theme::HUD_METER_BAR_HEIGHT),
+                        width: percent(100),
                         ..default()
-                    })
-                    .with_children(|label| {
-                        for right in [false, true] {
-                            label.spawn((
-                                MeterLabel { rank, right },
-                                hud_text(fonts, "", theme::FONT_SMALL, theme::HUD_TEXT),
-                                Node {
-                                    flex_shrink: if right { 0.0 } else { 1.0 },
-                                    min_width: px(0),
-                                    ..default()
-                                },
-                            ));
-                        }
-                    });
+                    },
+                )),
+            };
+            slot.with_children(|bar| {
+                bar.spawn(Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    right: px(0),
+                    top: px(0),
+                    bottom: px(0),
+                    justify_content: JustifyContent::SpaceBetween,
+                    align_items: AlignItems::Center,
+                    padding: UiRect::horizontal(px(theme::SPACE_S)),
+                    ..default()
+                })
+                .with_children(|label| {
+                    for right in [false, true] {
+                        label.spawn((
+                            MeterLabel { rank, right },
+                            hud_text(fonts, "", theme::FONT_SMALL, theme::HUD_TEXT),
+                            Node {
+                                flex_shrink: if right { 0.0 } else { 1.0 },
+                                min_width: px(0),
+                                ..default()
+                            },
+                        ));
+                    }
                 });
+            });
         }
     });
 }
@@ -351,6 +365,7 @@ pub(crate) fn draw_meter(
     mut slots: Query<(&MeterSlot, &mut crate::ui::Bar, &mut Visibility, &Children)>,
     mut fills: Query<(Option<&mut ImageNode>, &mut BackgroundColor), With<crate::ui::BarFill>>,
     mut labels: Query<(&MeterLabel, &mut Text), Without<MeterHeader>>,
+    look: Option<Res<crate::ui::ActiveTheme>>,
 ) {
     if !meter.changed || slots.is_empty() {
         return;
@@ -373,11 +388,15 @@ pub(crate) fn draw_meter(
         if bar.target() != row.fraction {
             bar.set(row.fraction);
         }
-        let colour = crate::ui::theme::hud_fill(
-            row.class
-                .as_deref()
-                .map_or(crate::ui::theme::TEXT, crate::ui::theme::class_colour),
-        );
+        let class = row
+            .class
+            .as_deref()
+            .map_or(crate::ui::theme::TEXT, crate::ui::theme::class_colour);
+        // Native's bars are the client's, in the class colour itself (issue #37).
+        let colour = match look.as_deref() {
+            Some(crate::ui::ActiveTheme(crate::ui::Theme::Native)) => class,
+            _ => crate::ui::theme::hud_fill(class),
+        };
         for child in children {
             if let Ok((image, background)) = fills.get_mut(*child) {
                 crate::ui::tint_fill(image, background, colour);

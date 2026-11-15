@@ -127,6 +127,19 @@ pub const NATIVE_NAME: Color = rgb8(0xFF, 0xD1, 0x00);
 /// A bar's `cur / max` and the cast's spell name: `GameFontHighlight`'s white.
 pub const NATIVE_TEXT: Color = rgb8(0xFF, 0xFF, 0xFF);
 
+// The Native run panel as the client's chat frame (issue #37, `[PRES-129]`).
+/// The chat frame's ground: `FloatingChatFrame.lua`'s `DEFAULT_CHATFRAME_COLOR` (0, 0, 0) at
+/// `DEFAULT_CHATFRAME_ALPHA` 0.25, the tint `FCF_SetWindowColor` and `FCF_SetWindowAlpha` give
+/// `ChatFrameBackground`.
+pub const NATIVE_CHAT_GROUND: Color = Color::srgba(0.0, 0.0, 0.0, 0.25);
+/// The chat text: `Fonts.xml`'s `ChatFontNormal`, white.
+pub const NATIVE_CHAT_TEXT: Color = rgb8(0xFF, 0xFF, 0xFF);
+/// A chat tab's label: `ChatTabTemplate`'s `NormalFont`, `GameFontNormalSmall`'s gold.
+pub const NATIVE_CHAT_TAB_TEXT: Color = rgb8(0xFF, 0xD1, 0x00);
+/// How opaque an unchosen chat tab is: `FCF_DockUpdate` sets the chosen tab's alpha to 1.0 and the
+/// others' to 0.5.
+pub const NATIVE_CHAT_TAB_DIM: f32 = 0.5;
+
 // The client's frame textures (`skin.rs`, task 5.4.5), where a renderer reads them. The flat colours
 // above are what a frame shows without them.
 /// Inside a dialog border: `UI-DialogBox-Background` is black at 60 %, but at that the hero
@@ -384,6 +397,9 @@ pub const NATIVE_BAR_TEXT_MIN: f32 = 7.0;
 /// The meter/log panel.
 pub const HUD_PANEL_WIDTH: f32 = 300.0;
 pub const HUD_PANEL_HEADER: f32 = 18.0;
+/// A Native chat tab's label starts after the tab's left end (`ChatTabTemplate`'s `$parentText` is
+/// anchored to `$parentLeft`'s right, 16 wide), and its right end is as wide (issue #37).
+pub const NATIVE_CHAT_TAB_END: f32 = 16.0;
 /// The meter/log panel's height: its edges, header strip and body (`player/ticker.rs` builds it from
 /// the parts).
 pub const HUD_PANEL_HEIGHT: f32 = 2.0 * HUD_EDGE_WIDTH + HUD_PANEL_HEADER + TICKER_BODY_HEIGHT;

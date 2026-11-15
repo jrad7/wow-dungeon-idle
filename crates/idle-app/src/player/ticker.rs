@@ -16,7 +16,9 @@ use crate::hud::meter::{
 };
 use crate::session::{Content, Session};
 use crate::states::AppState;
-use crate::ui::{UiFonts, flat_tabs, hud_frame, hud_text, theme};
+use crate::ui::{
+    ActiveTheme, Part, Skin, Theme, UiFonts, chat_tabs, flat_tabs, hud_frame, hud_text, theme,
+};
 
 /// Lines on screen: what fits under five party frames at 1280×720 (task 4.3.4).
 pub const TICKER_LINES: usize = 8;
@@ -114,6 +116,10 @@ pub struct TickerText;
 #[derive(Component)]
 pub struct TickerPanel;
 
+/// The look the ticker's panel was built in, so a theme change rebuilds it (issue #37).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PanelLook(pub Theme);
+
 /// The ticker, bottom left under the party's frames, on a see-through panel, so the middle of the screen
 /// is the fight's: its models, their floating text and the cut-ins. A long line is cut at the panel's edge
 /// rather than wrapped, so the panel keeps its height.
@@ -122,28 +128,80 @@ pub struct TickerPanel;
 /// bodies stay spawned in a body of one fixed height, so switching moves nothing; [`LogTab`] says which
 /// shows. The HUD's tabs take no keys: `1`–`4` are speed and skip in a run (`[PRES-062]`).
 ///
-/// It is drawn in the HUD style (issue #6, design A, `[PRES-047]`): a flat `hud_frame`, a header strip of
-/// flat text tabs with the fight's clock at its right end, and no client texture.
+/// In Flat it is drawn in the HUD style (issue #6, design A, `[PRES-047]`): a flat `hud_frame`, a
+/// header strip of flat text tabs with the fight's clock at its right end, and no client texture. In
+/// Native it is the client's chat frame (issue #37, `[PRES-129]`), in the same box.
 pub(crate) fn spawn_ticker(
     mut commands: Commands,
     fonts: Res<UiFonts>,
     ticker: Res<Ticker>,
     mut meter: ResMut<DamageMeter>,
+    look: Res<ActiveTheme>,
+    tab: Res<LogTab>,
 ) {
     meter.changed = true;
+    spawn_panel(&mut commands, &fonts, &ticker, look.0, *tab);
+}
+
+/// A theme change rebuilds the panel in the new look, keeping the chosen tab and the lines (issue #37,
+/// `[PRES-129]`). Once per change: the panel says which look it was built in.
+pub(crate) fn rebuild_ticker_on_theme(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    ticker: Res<Ticker>,
+    mut meter: ResMut<DamageMeter>,
+    look: Res<ActiveTheme>,
+    tab: Res<LogTab>,
+    panels: Query<(Entity, &PanelLook), With<TickerPanel>>,
+) {
+    let stale: Vec<Entity> = panels
+        .iter()
+        .filter(|(_, built)| built.0 != look.0)
+        .map(|(entity, _)| entity)
+        .collect();
+    if stale.is_empty() {
+        return;
+    }
+    for entity in stale {
+        commands.entity(entity).despawn();
+    }
+    meter.changed = true;
+    spawn_panel(&mut commands, &fonts, &ticker, look.0, *tab);
+}
+
+fn spawn_panel(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    ticker: &Ticker,
+    look: Theme,
+    tab: LogTab,
+) {
+    match look {
+        Theme::Flat => spawn_flat_panel(commands, fonts, ticker),
+        Theme::Native => spawn_chat_panel(commands, fonts, ticker, tab),
+    }
+}
+
+/// Where the panel stands and how wide it is, the same in both looks, so the HUD's fit is too.
+fn panel_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: px(theme::SPACE_XL),
+        bottom: px(theme::SPACE_XL),
+        width: px(theme::HUD_PANEL_WIDTH),
+        flex_direction: FlexDirection::Column,
+        overflow: Overflow::clip(),
+        ..default()
+    }
+}
+
+fn spawn_flat_panel(commands: &mut Commands, fonts: &UiFonts, ticker: &Ticker) {
     commands
         .spawn((
             DespawnOnExit(AppState::Run),
             TickerPanel,
-            hud_frame(Node {
-                position_type: PositionType::Absolute,
-                left: px(theme::SPACE_XL),
-                bottom: px(theme::SPACE_XL),
-                width: px(theme::HUD_PANEL_WIDTH),
-                flex_direction: FlexDirection::Column,
-                overflow: Overflow::clip(),
-                ..default()
-            }),
+            PanelLook(Theme::Flat),
+            hud_frame(panel_node()),
         ))
         .with_children(|panel| {
             panel
@@ -161,10 +219,65 @@ pub(crate) fn spawn_ticker(
                     Pickable::IGNORE,
                 ))
                 .with_children(|strip| {
-                    strip.spawn((TickerTabs, flat_tabs(&fonts, &LogTab::LABELS)));
+                    strip.spawn((TickerTabs, flat_tabs(fonts, &LogTab::LABELS)));
                     strip.spawn((
                         MeterHeader,
-                        hud_text(&fonts, header(None), theme::FONT_SMALL, theme::HUD_TEXT_DIM),
+                        hud_text(fonts, header(None), theme::FONT_SMALL, theme::HUD_TEXT_DIM),
+                        Node {
+                            align_self: AlignSelf::Center,
+                            ..default()
+                        },
+                    ));
+                });
+            panel.spawn(body_node()).with_children(|body| {
+                spawn_meter_body(body, fonts, Theme::Flat);
+                body.spawn((
+                    TickerText,
+                    TickerBody(LogTab::Log),
+                    Node::default(),
+                    theme::text(fonts, joined(ticker), theme::FONT_SMALL, theme::TEXT_DIM),
+                    TextLayout::new(Justify::Left, LineBreak::NoWrap),
+                ));
+            });
+        });
+}
+
+/// The panel as the client's chat frame (issue #37, `[PRES-129]`): the same box as Flat's (its edge
+/// kept, clear, so the size is the same to the pixel), the header strip clear holding the client's chat
+/// tabs and the clock, and the body on `ChatFrameBackground` at the client's chat colour and alpha,
+/// the log in the chat font's white. The stock tab is 32 tall, hanging above the frame; here it fills
+/// the 18-tall strip, so the panel's box does not move.
+fn spawn_chat_panel(commands: &mut Commands, fonts: &UiFonts, ticker: &Ticker, tab: LogTab) {
+    commands
+        .spawn((
+            DespawnOnExit(AppState::Run),
+            TickerPanel,
+            PanelLook(Theme::Native),
+            Node {
+                border: UiRect::all(px(theme::HUD_EDGE_WIDTH)),
+                ..panel_node()
+            },
+            BorderColor::all(theme::TRANSPARENT),
+            Pickable::IGNORE,
+        ))
+        .with_children(|panel| {
+            panel
+                .spawn((
+                    Node {
+                        height: px(theme::HUD_PANEL_HEADER),
+                        flex_shrink: 0.0,
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::Stretch,
+                        padding: UiRect::right(px(theme::SPACE_S)),
+                        ..default()
+                    },
+                    Pickable::IGNORE,
+                ))
+                .with_children(|strip| {
+                    strip.spawn((TickerTabs, chat_tabs(fonts, &LogTab::LABELS, tab.index())));
+                    strip.spawn((
+                        MeterHeader,
+                        hud_text(fonts, header(None), theme::FONT_SMALL, theme::HUD_TEXT_DIM),
                         Node {
                             align_self: AlignSelf::Center,
                             ..default()
@@ -172,25 +285,39 @@ pub(crate) fn spawn_ticker(
                     ));
                 });
             panel
-                .spawn(Node {
-                    height: px(theme::TICKER_BODY_HEIGHT),
-                    flex_shrink: 0.0,
-                    flex_direction: FlexDirection::Column,
-                    padding: UiRect::all(px(theme::SPACE_XS)),
-                    overflow: Overflow::clip(),
-                    ..default()
-                })
+                .spawn((
+                    body_node(),
+                    BackgroundColor(theme::NATIVE_CHAT_GROUND),
+                    Skin::Art(Part::ChatBackground),
+                ))
                 .with_children(|body| {
-                    spawn_meter_body(body, &fonts);
+                    spawn_meter_body(body, fonts, Theme::Native);
                     body.spawn((
                         TickerText,
                         TickerBody(LogTab::Log),
                         Node::default(),
-                        theme::text(&fonts, joined(&ticker), theme::FONT_SMALL, theme::TEXT_DIM),
+                        theme::text(
+                            fonts,
+                            joined(ticker),
+                            theme::FONT_SMALL,
+                            theme::NATIVE_CHAT_TEXT,
+                        ),
                         TextLayout::new(Justify::Left, LineBreak::NoWrap),
                     ));
                 });
         });
+}
+
+/// Under the tabs: one fixed height for either tab's body (`[PRES-045]`).
+fn body_node() -> Node {
+    Node {
+        height: px(theme::TICKER_BODY_HEIGHT),
+        flex_shrink: 0.0,
+        flex_direction: FlexDirection::Column,
+        padding: UiRect::all(px(theme::SPACE_XS)),
+        overflow: Overflow::clip(),
+        ..default()
+    }
 }
 
 fn joined(ticker: &Ticker) -> String {

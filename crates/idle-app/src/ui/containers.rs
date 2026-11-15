@@ -345,6 +345,92 @@ pub(crate) fn style_flat_tabs(
     }
 }
 
+/// A chat tab (issue #37, `[PRES-129]`): the Native run panel's tab, in the client's `ChatTabTemplate`
+/// art. It is a [`TabButton`], pressed and focused as any button is.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ChatTab;
+
+/// The Native run panel's tabs (issue #37, `[PRES-129]`): the client's chat tabs, in the same
+/// [`Tabs`] row as [`flat_tabs`], so clicks, focus and [`UiEvent::TabChosen`] work as they do there.
+/// No hotkeys (`[PRES-062]`). Each wears `ChatFrameTab` with its label in `GameFontNormalSmall`'s
+/// gold; the chosen one is drawn whole, the others at half alpha, as `FCF_DockUpdate` draws them
+/// ([`style_chat_tabs`]). Only Native builds it, so the stub never does.
+pub fn chat_tabs(fonts: &UiFonts, labels: &[&str], selected: usize) -> impl Bundle {
+    let labels: Vec<String> = labels.iter().map(|label| (*label).to_owned()).collect();
+    let count = labels.len();
+    let fonts = fonts.clone();
+    (
+        Tabs {
+            selected,
+            count,
+            hotkeys: false,
+        },
+        Node {
+            height: percent(100),
+            align_items: AlignItems::Stretch,
+            flex_shrink: 0.0,
+            ..default()
+        },
+        Children::spawn(SpawnWith(move |parent: &mut RelatedSpawner<ChildOf>| {
+            for (index, label) in labels.into_iter().enumerate() {
+                let alpha = chat_tab_alpha(index == selected);
+                parent.spawn((
+                    Button,
+                    if index == selected {
+                        UiButton::picked()
+                    } else {
+                        UiButton::default()
+                    },
+                    TabIndex(0),
+                    ChatTab,
+                    super::pieces::OwnFace,
+                    TabButton(index),
+                    Node {
+                        padding: UiRect::horizontal(px(theme::NATIVE_CHAT_TAB_END)),
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    Skin::Art(Part::ChatTab),
+                    Outline::new(px(0), px(0), theme::TRANSPARENT),
+                    children![theme::text(
+                        &fonts,
+                        label,
+                        theme::FONT_SMALL,
+                        theme::NATIVE_CHAT_TAB_TEXT.with_alpha(alpha),
+                    )],
+                ));
+            }
+        })),
+    )
+}
+
+/// A chat tab's alpha: whole while chosen or under the pointer, half otherwise.
+fn chat_tab_alpha(lit: bool) -> f32 {
+    if lit { 1.0 } else { theme::NATIVE_CHAT_TAB_DIM }
+}
+
+/// A chat tab shows how it stands: its art and label whole while chosen or under the pointer, at
+/// half alpha otherwise (`FCF_DockUpdate`).
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub(crate) fn style_chat_tabs(
+    mut tabs: Query<(&UiButton, &Interaction, &Children, Option<&mut ImageNode>), With<ChatTab>>,
+    mut labels: Query<&mut TextColor>,
+) {
+    for (button, interaction, children, image) in &mut tabs {
+        let alpha = chat_tab_alpha(button.selected || *interaction != Interaction::None);
+        if let Some(mut image) = image
+            && image.color.alpha() != alpha
+        {
+            image.color.set_alpha(alpha);
+        }
+        for child in children {
+            if let Ok(mut label) = labels.get_mut(*child) {
+                label.set_if_neq(TextColor(theme::NATIVE_CHAT_TAB_TEXT.with_alpha(alpha)));
+            }
+        }
+    }
+}
+
 /// `[PRES-062]` Which tab a key asks for, from where the row stands: `1–6`, or `Tab` to cycle.
 fn tab_from_key(keys: &ButtonInput<KeyCode>, selected: usize, count: usize) -> Option<usize> {
     const DIGITS: [KeyCode; 6] = [

@@ -24,7 +24,7 @@ use idle_app::hud::{
     UnitFrameNode,
 };
 use idle_app::player::controls::{AbandonButton, AbandonConfirm, RunControls, SpeedButton};
-use idle_app::player::ticker::TickerPanel;
+use idle_app::player::ticker::{PanelLook, TickerPanel};
 use idle_app::saves::prefs::Prefs;
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::session::Content;
@@ -863,6 +863,16 @@ fn fight_fits(
     let mut issued = Issued::default();
     into_a_run(app, &mut issued);
     assert_eq!(app.world().resource::<ActiveTheme>().0, look);
+    // The panel measured is the one drawn in `look`: in Native the chat frame (issue #37).
+    {
+        let world = app.world_mut();
+        let built = world
+            .query_filtered::<&PanelLook, With<TickerPanel>>()
+            .single(world)
+            .expect("one ticker panel")
+            .0;
+        assert_eq!(built, look, "the ticker panel's look");
+    }
     until(app, "a fight's frames", |app| {
         app.world()
             .resource::<Hud>()

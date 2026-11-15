@@ -11,9 +11,13 @@ use bevy::time::TimeUpdateStrategy;
 use idle_app::hud::meter::{
     DamageMeter, LogTab, MeterBody, MeterLabel, MeterSlot, TickerTabs, row_figures,
 };
-use idle_app::player::ticker::{TickerPanel, TickerText};
+use idle_app::player::ticker::{PanelLook, TickerPanel, TickerText};
+use idle_app::saves::prefs::Prefs;
 use idle_app::screens::{CommandFailures, Intent};
-use idle_app::ui::{Bar, FlatTab, Skin, SmoothBar, TabButton, TabUnderline, UiButton, UiEvent};
+use idle_app::ui::{
+    ActiveTheme, Bar, ChatTab, Dressed, FlatTab, Part, Skin, SmoothBar, TabButton, TabUnderline,
+    Theme, UiButton, UiEvent,
+};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_sim::Command;
 
@@ -336,4 +340,158 @@ fn a_flat_tab_takes_a_press() {
         .expect("a button")
         .selected;
     assert!(selected, "the pressed tab is the chosen one");
+}
+
+/// The app with the stand-in client skin, so the preferred Native is the theme drawn.
+fn native_app() -> App {
+    let mut app = app();
+    let skin = super::skin::skin(&mut app);
+    app.insert_resource(skin);
+    app
+}
+
+/// Whether `entity` is `ancestor` or under it.
+fn under(world: &World, entity: Entity, ancestor: Entity) -> bool {
+    let mut up = Some(entity);
+    while let Some(at) = up {
+        if at == ancestor {
+            return true;
+        }
+        up = world.get::<ChildOf>(at).map(ChildOf::parent);
+    }
+    false
+}
+
+/// The one ticker panel and the look it was built in.
+fn the_panel(app: &mut App) -> (Entity, Theme) {
+    let world = app.world_mut();
+    let (entity, look) = world
+        .query_filtered::<(Entity, &PanelLook), With<TickerPanel>>()
+        .single(world)
+        .expect("one ticker panel");
+    (entity, look.0)
+}
+
+/// Which tab index each tab of `marker`'s kind stands for, and whether it is the chosen one.
+fn tab_states<M: Component>(app: &mut App) -> Vec<(usize, bool)> {
+    let world = app.world_mut();
+    let mut tabs: Vec<(usize, bool)> = world
+        .query_filtered::<(&TabButton, &UiButton), With<M>>()
+        .iter(world)
+        .map(|(tab, button)| (tab.0, button.selected))
+        .collect();
+    tabs.sort_unstable();
+    tabs
+}
+
+fn set_theme(app: &mut App, look: Theme) {
+    app.world_mut().resource_mut::<Prefs>().theme = look;
+    app.update();
+    app.update();
+    assert_eq!(app.world().resource::<ActiveTheme>().0, look);
+}
+
+// [PRES-129] [PRES-045] issue #37: in Native the panel is the client's chat frame: its body on the
+// chat ground, two chat tabs and no flat ones, the meter's bars the client's, and the meter still ranks
+// the party.
+#[test]
+fn native_panel_is_the_chat_frame() {
+    let mut app = native_app();
+    into_a_run(&mut app);
+    until(&mut app, "damage on the meter", |app| {
+        let rows = app.world().resource::<DamageMeter>().rows();
+        rows.len() == 5 && rows.iter().filter(|r| r.damage > 0).count() >= 2
+    });
+    app.update();
+    let (panel, look) = the_panel(&mut app);
+    assert_eq!(look, Theme::Native);
+    let world = app.world_mut();
+    let mut grounds = world.query::<(Entity, &Skin, Has<Dressed>)>();
+    let grounds: Vec<(Entity, bool)> = grounds
+        .iter(world)
+        .filter(|(_, skin, _)| **skin == Skin::Art(Part::ChatBackground))
+        .map(|(entity, _, dressed)| (entity, dressed))
+        .collect();
+    assert_eq!(grounds.len(), 1, "one chat ground");
+    assert!(
+        under(world, grounds[0].0, panel),
+        "the ground is the panel's"
+    );
+    assert!(grounds[0].1, "the ground wears the client's file");
+    let mut tabs = world.query_filtered::<(Entity, &Skin), With<ChatTab>>();
+    let tabs: Vec<(Entity, Skin)> = tabs.iter(world).map(|(e, s)| (e, *s)).collect();
+    assert_eq!(tabs.len(), 2, "two chat tabs");
+    for (tab, skin) in tabs {
+        assert_eq!(skin, Skin::Art(Part::ChatTab));
+        assert!(under(world, tab, panel));
+    }
+    let mut flat = world.query_filtered::<(), With<FlatTab>>();
+    assert_eq!(flat.iter(world).count(), 0, "no flat tab");
+    let mut smooth = world.query_filtered::<(), (With<MeterSlot>, With<SmoothBar>)>();
+    assert_eq!(smooth.iter(world).count(), 0, "no flat bar");
+    let mut slots = world.query_filtered::<(), With<MeterSlot>>();
+    assert_eq!(slots.iter(world).count(), 5, "five bars");
+
+    let rows = world.resource::<DamageMeter>().rows();
+    let mut labels = world.query::<(&MeterLabel, &Text)>();
+    let labels: Vec<(MeterLabel, String)> = labels
+        .iter(world)
+        .map(|(label, text)| (*label, text.0.clone()))
+        .collect();
+    assert_eq!(labels.len(), 10);
+    for (label, text) in labels {
+        let row = &rows[label.rank];
+        let want = if label.right {
+            row_figures(row)
+        } else {
+            format!("{}. {}", label.rank + 1, row.name)
+        };
+        assert_eq!(text, want);
+    }
+}
+
+// [PRES-129] issue #37: a theme change mid-run rebuilds the panel in the new look, once, keeping the
+// chosen tab and the log's lines; and back again.
+#[test]
+fn the_panel_switches_live_and_keeps_its_tab() {
+    let mut app = native_app();
+    into_a_run(&mut app);
+    choose(&mut app, 1);
+    app.update();
+    assert_eq!(tab_states::<ChatTab>(&mut app), [(0, false), (1, true)]);
+    let log_lines = |app: &mut App| {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<TickerText>>()
+            .single(world)
+            .expect("one log")
+            .0
+            .clone()
+    };
+
+    let (native, _) = the_panel(&mut app);
+    set_theme(&mut app, Theme::Flat);
+    let (flat, look) = the_panel(&mut app);
+    assert_eq!(look, Theme::Flat);
+    assert_ne!(flat, native, "the panel was rebuilt");
+    assert_eq!(*app.world().resource::<LogTab>(), LogTab::Log);
+    assert_eq!(displays(&mut app), (Display::None, Display::Flex));
+    assert_eq!(tab_states::<FlatTab>(&mut app), [(0, false), (1, true)]);
+    assert!(tab_states::<ChatTab>(&mut app).is_empty());
+    assert!(!log_lines(&mut app).is_empty(), "the log's lines are back");
+    for _ in 0..3 {
+        app.update();
+    }
+    assert_eq!(the_panel(&mut app).0, flat, "rebuilt once per change");
+
+    set_theme(&mut app, Theme::Native);
+    let (again, look) = the_panel(&mut app);
+    assert_eq!(look, Theme::Native);
+    assert_ne!(again, flat);
+    assert_eq!(displays(&mut app), (Display::None, Display::Flex));
+    assert_eq!(tab_states::<ChatTab>(&mut app), [(0, false), (1, true)]);
+    assert!(tab_states::<FlatTab>(&mut app).is_empty());
+    assert!(!log_lines(&mut app).is_empty());
+    let failures = &app.world().resource::<CommandFailures>().0;
+    assert!(failures.is_empty(), "{failures:?}");
 }

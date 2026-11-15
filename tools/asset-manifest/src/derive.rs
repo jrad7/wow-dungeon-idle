@@ -223,6 +223,9 @@ const FRAME_FILES: &[&str] = &[
     "Interface\\CastingBar\\UI-CastingBar-Border.blp",
     "Interface\\CastingBar\\UI-CastingBar-Spark.blp",
     "Interface\\Buttons\\UI-Debuff-Overlays.blp",
+    // The Native run panel as the client's chat frame (issue #37): its ground and its tabs.
+    "Interface\\ChatFrame\\ChatFrameBackground.blp",
+    "Interface\\ChatFrame\\ChatFrameTab.blp",
     // An enemy frame's portrait by creature kind (issue #36 D2, `hud::native::kind_portrait`), all
     // eleven, though some are on the list from content too.
     "Interface\\Icons\\Ability_Tracking.blp",

@@ -342,7 +342,12 @@ impl Plugin for GamePlugin {
             )
             .add_systems(
                 Update,
-                (hud::meter::read_log_tabs, hud::meter::show_log_tab)
+                (
+                    // Issue #37: a theme change rebuilds the panel in the new look (`[PRES-129]`).
+                    ticker::rebuild_ticker_on_theme.after(ui::pick_theme),
+                    hud::meter::read_log_tabs,
+                    hud::meter::show_log_tab,
+                )
                     .chain()
                     .run_if(in_state(AppState::Run)),
             )

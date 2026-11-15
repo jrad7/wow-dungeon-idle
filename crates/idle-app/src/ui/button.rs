@@ -412,7 +412,11 @@ pub(crate) fn hold_with_enter(
 pub(crate) fn press_feel(
     buttons: Query<
         (&Interaction, &UiButton, Has<Disabled>, &Children),
-        (Without<super::containers::FlatTab>, Without<TextField>),
+        (
+            Without<super::containers::FlatTab>,
+            Without<super::containers::ChatTab>,
+            Without<TextField>,
+        ),
     >,
     mut texts: Query<&mut Node, With<Text>>,
 ) {
@@ -446,6 +450,7 @@ pub(crate) fn flash_on_activation(
             Without<Toast>,
             Without<TextField>,
             Without<super::containers::FlatTab>,
+            Without<super::containers::ChatTab>,
         ),
     >,
 ) {
