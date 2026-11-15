@@ -8,8 +8,9 @@
 //! - **The enemy frame** (I36.6, round 4): no client frame art and no portrait (the owner's `/fix`):
 //!   the client's half-black `TargetFrameBackground`, the name on `UI-TargetingFrame-LevelBackground`
 //!   tinted the client's hostile red, health and power bars with `cur / max`, and the level in a box
-//!   the band's height joined to the band's right end ([`NativeLevel`]). Elites and bosses look like
-//!   any other enemy.
+//!   the band's height joined to the band's right end ([`NativeLevel`]), and a thin black edge
+//!   around the backing and the level box (issue #36 round 5, [`NativeEdge`]). Elites and bosses look
+//!   like any other enemy.
 //! - **The cast bar** (I36.4), under every enemy frame: the client's yellow `StatusBar` on its
 //!   see-through black, `UI-CastingBar-Border` round it as the stock border sits round the stock bar
 //!   (its ends kept, its middle fitted to the frame's width), the spark at the fill's edge and the
@@ -60,6 +61,10 @@ pub struct NativePortrait;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NativeLevel;
 
+/// A thin edge drawn around part of a Native enemy frame, for a test to find.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NativeEdge;
+
 /// The light at a Native cast bar's fill edge, which `draw_hud` moves as the bar fills.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CastSparkNode;
@@ -101,6 +106,25 @@ fn placed(at: Vec2, size: Vec2) -> Node {
         height: px(size.y),
         ..default()
     }
+}
+
+/// A thin edge round a rect of `parent`'s at `at`, `size` big: the Flat HUD's black edge at its
+/// width times `k`, never under 1 px, drawn inside the rect (issue #36 round 5).
+fn edge(commands: &mut Commands, parent: Entity, at: Vec2, size: Vec2, k: f32) {
+    child(
+        commands,
+        parent,
+        (
+            NativeEdge,
+            Node {
+                border: UiRect::all(px((theme::HUD_EDGE_WIDTH * k).max(1.0))),
+                ..placed(at, size)
+            },
+            BorderColor::all(theme::HUD_EDGE),
+            BackgroundColor(theme::TRANSPARENT),
+            Pickable::IGNORE,
+        ),
+    );
 }
 
 /// The bar words' size on a frame drawn at `scale` (issue #36 D5 (a)): the HUD's small text at full
@@ -341,7 +365,8 @@ fn centred(centre: Vec2, size: Vec2) -> Node {
 /// A Native enemy frame (D1 (a), D3 (a), issue #36 round 4): the client's half-black frame
 /// background, the name on the band tinted the client's hostile red, the health and power bars with
 /// their `cur / max`, the level in a box the band's height joined to the band's right end
-/// ([`NativeLevel`]), the cast slot under it and the auras beside it, on the screen's inner side. No
+/// ([`NativeLevel`]), a thin black edge around the backing and the level box (issue #36 round 5,
+/// [`NativeEdge`]), the cast slot under it and the auras beside it, on the screen's inner side. No
 /// client frame art and no portrait (the owner's `/fix`). `metrics` are the enemy frame's own ([`HudMetrics::enemy_frame`]): every
 /// size here is the stock one times its `enemy_scale`; text keeps its size but the bar words (D5).
 #[allow(clippy::too_many_arguments, reason = "what a frame is built from")]
@@ -515,6 +540,22 @@ pub(super) fn spawn_enemy_frame(
                 ..default()
             },
         ),
+    );
+    // The Flat HUD's edge round the backing and round the level box, drawn inside so the frame keeps
+    // its size.
+    edge(
+        commands,
+        body,
+        theme::NATIVE_TARGET_BAND_AT * k,
+        theme::NATIVE_TARGET_BACKING * k,
+        k,
+    );
+    edge(
+        commands,
+        body,
+        theme::NATIVE_TARGET_LEVEL_AT * k,
+        theme::NATIVE_TARGET_LEVEL_BOX * k,
+        k,
     );
     let hp_text = bar_words(
         commands,

@@ -18,7 +18,7 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
-use idle_app::hud::native::{CastSparkNode, NativeLevel, NativePortrait};
+use idle_app::hud::native::{CastSparkNode, NativeEdge, NativeLevel, NativePortrait};
 use idle_app::hud::{
     AuraIcon, AuraSweep, FrameBar, Hud, HudColumn, PARTY_BUFFS_LABEL, PartyAuraRow, PartyBuffFrame,
     UnitFrameNode,
@@ -1541,6 +1541,88 @@ fn the_enemy_level_is_joined_to_the_name_band() {
             .filter_map(|&node| world.get::<Text>(node).map(|text| text.0.clone()))
             .collect();
         assert_eq!(words, vec![frame.level.to_string()], "{name}");
+    }
+}
+
+// [PRES-128] issue #36 round 5: each Native enemy frame has a thin black edge round its backing (the
+// name band and both bars) and round its level box, drawn inside them and on top of them.
+#[test]
+fn native_enemy_frames_have_a_thin_edge() {
+    let mut app = native_app();
+    into_a_fight(&mut app);
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let enemies: Vec<(Entity, UnitFrame)> = frames
+        .iter(world)
+        .filter(|(_, frame)| frame.0.team == Team::Enemy)
+        .map(|(entity, frame)| (entity, frame.0.clone()))
+        .collect();
+    assert!(!enemies.is_empty());
+    let tall = theme::NATIVE_TARGET_BACKING.y / theme::NATIVE_TARGET_NAME_BAND.y;
+    for (root, frame) in enemies {
+        let name = &frame.name;
+        let nodes = under(world, root);
+        let edges: Vec<Entity> = nodes
+            .iter()
+            .copied()
+            .filter(|&node| world.get::<NativeEdge>(node).is_some())
+            .collect();
+        assert_eq!(edges.len(), 2, "{name}: two edges");
+        let level_box = nodes
+            .iter()
+            .copied()
+            .find(|&node| world.get::<NativeLevel>(node).is_some())
+            .unwrap_or_else(|| panic!("{name}: a level box"));
+        let band = nodes
+            .iter()
+            .copied()
+            .find(|&node| world.get::<Skin>(node) == Some(&Skin::Art(Part::TargetNameBackground)))
+            .unwrap_or_else(|| panic!("{name}: a name band"));
+        let (band_min, band_max) = bounds_of(world, band).expect("the band is laid out");
+        let (box_min, box_max) = bounds_of(world, level_box).expect("the level box is laid out");
+        let boxes: Vec<(Vec2, Vec2)> = edges
+            .iter()
+            .map(|&edge| bounds_of(world, edge).expect("an edge is laid out"))
+            .collect();
+        let near = |a: Vec2, b: Vec2| (a - b).abs().max_element() <= EPSILON;
+        let backing_max = Vec2::new(band_max.x, band_min.y + (band_max.y - band_min.y) * tall);
+        assert!(
+            boxes
+                .iter()
+                .any(|&(min, max)| near(min, band_min) && near(max, backing_max)),
+            "{name}: an edge round the backing {band_min}..{backing_max}, edges {boxes:?}"
+        );
+        assert!(
+            boxes
+                .iter()
+                .any(|&(min, max)| near(min, box_min) && near(max, box_max)),
+            "{name}: an edge round the level box {box_min}..{box_max}, edges {boxes:?}"
+        );
+        for &edge in &edges {
+            let colour = world.get::<BorderColor>(edge).expect("an edge colour");
+            assert_eq!(
+                colour.top,
+                theme::HUD_EDGE,
+                "{name}: the Flat HUD's edge colour"
+            );
+            let width = world.get::<Node>(edge).expect("a node").border.left;
+            assert!(
+                matches!(width, Val::Px(w) if w >= 1.0),
+                "{name}: an edge at least 1 px, got {width:?}"
+            );
+            let parent = world.get::<ChildOf>(edge).expect("a parent").parent();
+            let siblings: Vec<Entity> = world
+                .get::<Children>(parent)
+                .expect("children")
+                .iter()
+                .collect();
+            let at = |node: Entity| siblings.iter().position(|&e| e == node);
+            let mine = at(edge).expect("the edge among its parent's children");
+            for (what, other) in [("band", band), ("level box", level_box)] {
+                let theirs = at(other).unwrap_or_else(|| panic!("{name}: the {what} beside it"));
+                assert!(mine > theirs, "{name}: the edge drawn over the {what}");
+            }
+        }
     }
 }
 
