@@ -366,6 +366,9 @@ pub const NATIVE_CAST_SPARK: f32 = 32.0;
 pub const NATIVE_AURA_ICON: f32 = 30.0;
 pub const NATIVE_AURA_BORDER: Vec2 = Vec2::new(33.0, 32.0);
 pub const NATIVE_AURA_STACK_INSET: f32 = 2.0;
+/// The debuff frame's rim in `UI-Debuff-Overlays`, measured: 3 of its 33 by 32 on every side, so the
+/// icon shows through a 27 by 26 window (I36.4).
+pub const NATIVE_AURA_RIM: f32 = 3.0;
 /// The time-left line under an aura icon: `GameFontNormalSmall`'s height.
 pub const NATIVE_AURA_TIMER: f32 = 12.0;
 /// Between a frame and the next, and between aura icons: the party frames' 10 (`PartyFrame.xml`

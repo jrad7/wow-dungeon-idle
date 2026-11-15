@@ -2,7 +2,9 @@
 //! screen are the sim's at every presented tick, held to a separate game fed the same commands at the same
 //! ticks, the walk's party frames too (D10 of Phase 5), each aura icon's tooltip is `aura_tooltip` of
 //! its aura (`[PRES-063]`), the bar's speed and Abandon buttons do what they say, and the HUD fits the
-//! screen in its own style (`[PRES-047]`, issue #6).
+//! screen in its own style (`[PRES-047]`, issue #6). With a client (the stand-in skin) and the Native
+//! theme, the party frames, cast bars and aura icons are the client's, and a theme switch remakes them
+//! live (`[PRES-128]`, issue #36).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -16,16 +18,20 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
+use idle_app::hud::native::{CastSparkNode, NativePortrait};
 use idle_app::hud::{
-    AuraIcon, FrameBar, Hud, HudColumn, PARTY_BUFFS_LABEL, PartyAuraRow, PartyBuffFrame,
+    AuraIcon, AuraSweep, FrameBar, Hud, HudColumn, PARTY_BUFFS_LABEL, PartyAuraRow, PartyBuffFrame,
     UnitFrameNode,
 };
 use idle_app::player::controls::{AbandonButton, AbandonConfirm, RunControls, SpeedButton};
 use idle_app::player::ticker::TickerPanel;
+use idle_app::saves::prefs::Prefs;
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::session::Content;
 use idle_app::tooltips::aura_tooltip;
-use idle_app::ui::{Bar, ModalAnswer, Skin, Tooltip, UiButton, theme};
+use idle_app::ui::{
+    ActiveTheme, Bar, Dressed, ModalAnswer, Part, Skin, Theme, Tooltip, UiButton, theme,
+};
 use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_content::abilities::AuraKind;
 use idle_render_stub::{StubRenderer, headless_plugins};
@@ -1016,4 +1022,210 @@ fn no_hud_node_wears_a_skin() {
     let mut frames = world.query::<&UnitFrameNode>();
     assert!(frames.iter(world).count() >= 2, "frames to look under");
     eprintln!("{under} skinned nodes elsewhere");
+}
+
+/// Every node under `root`, `root` too.
+fn under(world: &World, root: Entity) -> Vec<Entity> {
+    let mut out = vec![root];
+    let mut at = 0;
+    while at < out.len() {
+        if let Some(children) = world.get::<Children>(out[at]) {
+            out.extend(children.iter());
+        }
+        at += 1;
+    }
+    out
+}
+
+/// The app with a client to read (the stand-in skin) and the preference at its default, Native.
+fn native_app() -> App {
+    let mut app = app();
+    let skin = super::skin::skin(&mut app);
+    app.insert_resource(skin);
+    assert_eq!(app.world().resource::<Prefs>().theme, Theme::Native);
+    app
+}
+
+/// Into the seeded run's first fight, a few frames on so the frames are made and dressed.
+fn into_a_fight(app: &mut App) {
+    let mut issued = Issued::default();
+    into_a_run(app, &mut issued);
+    until(app, "a fight's frames", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
+    });
+    for _ in 0..6 {
+        app.update();
+    }
+}
+
+/// How the party frames stand: for each, whether it wears the party frame art (and is dressed in it),
+/// has a Native portrait, and has an XP strip.
+fn party_frames(app: &mut App) -> Vec<(String, bool, bool, bool)> {
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let party: Vec<(Entity, String)> = frames
+        .iter(world)
+        .filter(|(_, frame)| frame.0.team == Team::Party)
+        .map(|(entity, frame)| (entity, frame.0.name.clone()))
+        .collect();
+    party
+        .into_iter()
+        .map(|(root, name)| {
+            let nodes = under(world, root);
+            let art = nodes.iter().any(|&node| {
+                world.get::<Skin>(node) == Some(&Skin::Art(Part::PartyFrame))
+                    && world.get::<Dressed>(node).is_some()
+            });
+            let face = nodes
+                .iter()
+                .any(|&node| world.get::<NativePortrait>(node).is_some());
+            let xp = nodes
+                .iter()
+                .any(|&node| world.get::<FrameBar>(node) == Some(&FrameBar::Xp));
+            (name, art, face, xp)
+        })
+        .collect()
+}
+
+/// Every frame node holds what the HUD worked out from the sim's view, and its health and resource bars
+/// are going where the frame says (`[PRES-040]`), in either theme.
+fn frames_follow_the_view(app: &mut App) -> usize {
+    let world = app.world_mut();
+    let shown = world.resource::<Hud>().shown().cloned().expect("a fight");
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let frames: Vec<(Entity, UnitFrame)> = frames
+        .iter(world)
+        .map(|(entity, node)| (entity, node.0.clone()))
+        .collect();
+    let mut bars = 0;
+    for (root, frame) in &frames {
+        let model = shown
+            .all()
+            .find(|other| other.unit == frame.unit)
+            .expect("in the HUD");
+        assert_eq!(frame, model, "the node holds what the HUD worked out");
+        for node in under(world, *root) {
+            let (Some(kind), Some(bar)) = (world.get::<FrameBar>(node), world.get::<Bar>(node))
+            else {
+                continue;
+            };
+            let want = match kind {
+                FrameBar::Hp => fraction(frame.hp as f32, frame.hp_max),
+                FrameBar::Resource => fraction(frame.resource_now as f32, frame.resource_max),
+                FrameBar::Xp => frame.xp.unwrap_or(0.0),
+                FrameBar::Cast => frame.cast.as_ref().map_or(0.0, |cast| cast.fraction),
+            };
+            assert_eq!(bar.target(), want, "{kind:?} of {}", frame.name);
+            bars += 1;
+        }
+    }
+    bars
+}
+
+// [PRES-128] issue #36: with a client and the Native theme, every party frame wears the client's party
+// frame (dressed in it), has a portrait and no XP strip; every cast bar has the client's spark, and no
+// aura icon has a sweep. The enemy frames stay Flat until I36.5.
+#[test]
+fn native_party_frames_wear_the_party_frame() {
+    let mut app = native_app();
+    into_a_fight(&mut app);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Native);
+    let party = party_frames(&mut app);
+    assert_eq!(party.len(), 5, "{party:?}");
+    for (name, art, face, xp) in &party {
+        assert!(*art, "{name}'s frame wears UI-PartyFrame");
+        assert!(*face, "{name}'s frame has a portrait");
+        assert!(!*xp, "{name}'s frame has no XP strip");
+    }
+    let world = app.world_mut();
+    let frames = world.query::<&UnitFrameNode>().iter(world).count();
+    let sparks = world
+        .query_filtered::<Entity, With<CastSparkNode>>()
+        .iter(world)
+        .count();
+    assert_eq!(sparks, frames, "a client cast bar under every frame");
+    let sweeps = world
+        .query_filtered::<Entity, With<AuraSweep>>()
+        .iter(world)
+        .count();
+    assert_eq!(sweeps, 0, "a Native aura icon has no sweep");
+    let mut nodes = world.query::<&UnitFrameNode>();
+    assert!(
+        nodes.iter(world).any(|frame| frame.0.team == Team::Enemy),
+        "enemy frames stand"
+    );
+    let bars = frames_follow_the_view(&mut app);
+    assert!(bars >= 10, "{bars} bars checked");
+}
+
+// [PRES-128] [PRES-040] issue #36: mid-fight, setting the theme to Flat remakes the party frames Flat
+// (no client art, an XP strip back) on the next frames, and Native again remakes them in the client's
+// art; the fight goes on, and the frames still say what the sim's view says.
+#[test]
+fn the_theme_switches_the_hud_live() {
+    let mut app = native_app();
+    into_a_fight(&mut app);
+    let native = |party: &[(String, bool, bool, bool)]| {
+        !party.is_empty() && party.iter().all(|(_, art, face, xp)| *art && *face && !*xp)
+    };
+    assert!(native(&party_frames(&mut app)));
+    let tick = session(&app).now().0;
+
+    app.world_mut().resource_mut::<Prefs>().theme = Theme::Flat;
+    app.update();
+    app.update();
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Flat);
+    let party = party_frames(&mut app);
+    assert_eq!(party.len(), 5, "{party:?}");
+    for (name, art, face, xp) in &party {
+        assert!(!*art && !*face, "{name}'s frame is Flat");
+        assert!(*xp, "{name}'s frame has its XP strip back");
+    }
+    assert!(frames_follow_the_view(&mut app) >= 10);
+    {
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<CastSparkNode>>()
+                .iter(world)
+                .count(),
+            0,
+            "no client cast bar in Flat"
+        );
+    }
+
+    app.world_mut().resource_mut::<Prefs>().theme = Theme::Native;
+    for _ in 0..4 {
+        app.update();
+    }
+    assert!(native(&party_frames(&mut app)), "Native again");
+    assert!(frames_follow_the_view(&mut app) >= 10);
+    let fight = app
+        .world()
+        .resource::<Hud>()
+        .shown()
+        .is_some_and(|shown| !shown.walk);
+    assert!(fight, "the fight goes on");
+    assert!(session(&app).now().0 > tick, "the sim went on");
+}
+
+// [PRES-128] [ARCH-031] issue #36: on the stub, which reads no client, the preference Native still
+// draws the Flat HUD: no client art, the XP strips, the sweeps' Flat icons.
+#[test]
+fn without_a_client_native_draws_flat() {
+    let mut app = app();
+    into_a_fight(&mut app);
+    assert_eq!(app.world().resource::<Prefs>().theme, Theme::Native);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Flat);
+    let party = party_frames(&mut app);
+    assert_eq!(party.len(), 5);
+    assert!(
+        party
+            .iter()
+            .all(|(_, art, face, xp)| !*art && !*face && *xp),
+        "{party:?}"
+    );
 }

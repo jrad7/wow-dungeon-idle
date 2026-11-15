@@ -3,6 +3,10 @@
 //! for an enemy, hostile red) health bar carrying level, name and `4.2K | 87%`, a resource bar and a party
 //! frame's XP strip; a detached cast bar under it; aura icons beside it on the screen's inner side.
 //!
+//! In the Native theme (issue #36, `[PRES-128]`) the party frames, every cast bar and every aura icon
+//! are the client's instead ([`native`]), laid out by [`metrics::HudMetrics`]. Which theme is drawn is
+//! [`ActiveTheme`]; when it changes, every frame and the party buff row are made again on that frame.
+//!
 //! [`model`] says what each frame shows, from [`Frames::shown`], the sim's own view of the tick on
 //! screen, and between fights the party's from [`Frames::walk`] (D10 of Phase 5). An aura icon carries
 //! a `Tooltip` that is `aura_tooltip` of its aura as of that tick (`[PRES-063]`). This draws it: a frame per unit in the fight, made when the fight's units change and moved in
@@ -19,25 +23,28 @@ pub mod native;
 
 use std::collections::BTreeMap;
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use idle_content::ContentDb;
 use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
 use idle_render::IconRef;
 use idle_sim::snapshot::{AuraView, UnitStatus, aura_lines};
 use idle_sim::state::{Team, Tick, UnitId};
+use metrics::HudMetrics;
 use model::{
     AuraFrame, HudFrames, HudModel, UnitFrame, aura_secs_text, cast_time_text, fraction, hp_text,
-    walk_frames,
+    native_bar_text, party_portraits, walk_frames,
 };
 
 use crate::player::Player;
 use crate::player::frames::Frames;
-use crate::session::Content;
+use crate::session::{Content, Session};
 use crate::states::{AppState, RunState};
-use crate::tooltips::aura_tooltip;
+use crate::tooltips::{aura_tooltip, resource_amount};
 use crate::ui::{
-    Bar, BarFill, Portrait, PortraitSource, TipLine, TipTone, Tooltip, UiFonts, empty_portrait,
-    hud_frame, hud_text, portrait, smooth_bar, theme, tint_fill,
+    ActiveTheme, Bar, BarFill, Portrait, PortraitSource, Theme, TipLine, TipTone, Tooltip, UiFonts,
+    empty_portrait, hud_frame, hud_text, portrait, smooth_bar, theme, tint_fill,
 };
 
 /// The frames as last drawn, and what the model keeps between frames.
@@ -55,6 +62,11 @@ pub struct Hud {
     party_key: Vec<(String, u8)>,
     /// The party buff row's icons, in the order shown.
     party_icons: Vec<AuraParts>,
+    /// The theme the frames and the party buff row stand in; `None` before the first draw.
+    built: Option<Theme>,
+    /// Each party member's race portrait by unit id: from the run's party when the run's screen opens,
+    /// and from each fight's units, for the walk's frames, whose vitals carry no look (issue #36).
+    portraits: BTreeMap<UnitId, String>,
 }
 
 impl Hud {
@@ -69,23 +81,22 @@ impl Hud {
     }
 }
 
-/// One frame's nodes.
+/// One frame's nodes. A Native frame has no level, XP strip, cast icon or cast seconds (issue #36 D3
+/// (a)), and its resource bar has its own words.
 #[derive(Clone, Debug)]
 struct Parts {
+    /// Built by a Native builder: its words and colours are the client's.
+    native: bool,
     frame: Entity,
     name: Entity,
-    level: Entity,
+    level: Option<Entity>,
     hp: Entity,
     hp_text: Entity,
     resource: Option<Entity>,
+    resource_text: Option<Entity>,
     /// A party frame's XP strip; an enemy frame has none.
     xp: Option<Entity>,
-    /// The detached cast bar's frame, hidden between casts; its slot keeps its room.
-    cast_frame: Entity,
-    cast_icon: Entity,
-    cast: Entity,
-    cast_text: Entity,
-    cast_time: Entity,
+    cast: CastParts,
     auras: Entity,
     /// What the aura area was built for: each aura's id and stacks, in the order shown.
     aura_key: Vec<(String, u8)>,
@@ -93,11 +104,23 @@ struct Parts {
     icons: Vec<AuraParts>,
 }
 
-/// One aura icon's nodes.
+/// A cast bar's nodes: the Flat one's icon and seconds, or the Native one's spark.
+#[derive(Clone, Copy, Debug)]
+struct CastParts {
+    /// The cast bar's frame, hidden between casts; its slot keeps its room.
+    frame: Entity,
+    icon: Option<Entity>,
+    bar: Entity,
+    text: Entity,
+    time: Option<Entity>,
+    spark: Option<Entity>,
+}
+
+/// One aura icon's nodes. A Native icon has no sweep.
 #[derive(Clone, Copy, Debug)]
 struct AuraParts {
     icon: Entity,
-    sweep: Entity,
+    sweep: Option<Entity>,
     secs: Entity,
 }
 
@@ -161,8 +184,18 @@ pub fn aura_tip(aura: &AuraFrame, lines: &[String]) -> Vec<TipLine> {
     aura_tooltip(&view, lines, Tick(aura.clock))
 }
 
-pub(crate) fn spawn_hud(mut commands: Commands, fonts: Res<UiFonts>, mut hud: ResMut<Hud>) {
+pub(crate) fn spawn_hud(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    content: Res<Content>,
+    session: Option<Res<Session>>,
+    mut hud: ResMut<Hud>,
+) {
     hud.clear();
+    // Once, as the run's screen opens: the party does not change within a run.
+    if let Some(run) = session.and_then(|session| session.snapshot().run) {
+        hud.portraits = party_portraits(&run.party, &content.0);
+    }
     let column = || Node {
         flex_direction: FlexDirection::Column,
         row_gap: px(theme::HUD_FRAME_GAP),
@@ -228,21 +261,7 @@ pub(crate) fn spawn_hud(mut commands: Commands, fonts: Res<UiFonts>, mut hud: Re
     child(
         &mut commands,
         buffs,
-        (
-            PartyAuraRow,
-            Node {
-                flex_direction: FlexDirection::Row,
-                flex_wrap: FlexWrap::Wrap,
-                column_gap: px(theme::HUD_AURA_GAP),
-                row_gap: px(theme::HUD_AURA_GAP),
-                width: px(theme::HUD_FRAME_WIDTH),
-                max_height: px(aura_area_height()),
-                overflow: Overflow::clip(),
-                flex_shrink: 0.0,
-                ..default()
-            },
-            Pickable::IGNORE,
-        ),
+        (PartyAuraRow, party_row_node(Theme::Flat), Pickable::IGNORE),
     );
     commands.spawn((
         DespawnOnExit(AppState::Run),
@@ -269,12 +288,66 @@ fn resource_colour(resource: Resource) -> Color {
     })
 }
 
+/// The sizes `theme` lays the HUD out to. The enemy column's fitted scale comes with the Native enemy
+/// frames (I36.5); until then every enemy frame is Flat, at full size.
+fn metrics_for(theme: Theme) -> HudMetrics {
+    match theme {
+        Theme::Flat => HudMetrics::flat(),
+        Theme::Native => HudMetrics::native(0, 0.0),
+    }
+}
+
+/// The party buff row's node in `theme`: [`theme::HUD_PARTY_AURAS_PER_ROW`] icons a row in two rows,
+/// the Flat row as wide as a Flat party frame (issue #13).
+fn party_row_node(look: Theme) -> Node {
+    let metrics = metrics_for(look);
+    let width = match look {
+        Theme::Flat => theme::HUD_FRAME_WIDTH,
+        Theme::Native => icons_across(&metrics, theme::HUD_PARTY_AURAS_PER_ROW),
+    };
+    Node {
+        flex_direction: FlexDirection::Row,
+        flex_wrap: FlexWrap::Wrap,
+        column_gap: px(metrics.aura_gap),
+        row_gap: px(metrics.aura_gap),
+        width: px(width),
+        max_height: px(aura_area_height(&metrics)),
+        overflow: Overflow::clip(),
+        flex_shrink: 0.0,
+        ..default()
+    }
+}
+
+/// A health bar's words: Flat's `4.2K | 87%`, Native's `cur / max`.
+fn hp_words(frame: &UnitFrame, native: bool) -> String {
+    if native {
+        native_bar_text(frame, frame.hp.to_string(), frame.hp_max.to_string())
+    } else {
+        hp_text(frame)
+    }
+}
+
+/// A Native power bar's words: `cur / max`, rage and energy on the client's 0 to 100
+/// (`resource_amount`).
+fn resource_words(frame: &UnitFrame, db: &ContentDb) -> String {
+    let amount = |value: u32| resource_amount(db, frame.resource, i64::from(value));
+    format!(
+        "{} / {}",
+        amount(frame.resource_now),
+        amount(frame.resource_max)
+    )
+}
+
 fn gone(frame: &UnitFrame) -> bool {
     matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled)
 }
 
-/// The health bar's fill: a hero's class colour, an enemy's hostile red, grey once down.
-fn health_colour(frame: &UnitFrame) -> Color {
+/// The health bar's fill: a hero's class colour, an enemy's hostile red, grey once down; on a Native
+/// frame the client's green.
+fn health_colour(frame: &UnitFrame, native: bool) -> Color {
+    if native {
+        return native::health_colour(frame);
+    }
     theme::hud_fill(if gone(frame) {
         theme::HUD_GONE
     } else {
@@ -288,8 +361,10 @@ fn health_colour(frame: &UnitFrame) -> Color {
     })
 }
 
-fn name_colour(frame: &UnitFrame) -> Color {
-    if gone(frame) {
+fn name_colour(frame: &UnitFrame, native: bool) -> Color {
+    if native {
+        native::name_colour(frame)
+    } else if gone(frame) {
         theme::HUD_TEXT_DIM
     } else {
         theme::HUD_TEXT
@@ -349,10 +424,15 @@ fn fixed() -> Node {
     }
 }
 
+/// `icons` aura icons side by side and the gaps between.
+fn icons_across(metrics: &HudMetrics, icons: usize) -> f32 {
+    let icons = icons as f32;
+    icons * metrics.aura_icon + (icons - 1.0) * metrics.aura_gap
+}
+
 /// The aura area's width: [`theme::HUD_AURAS_PER_ROW`] icons and the gaps between.
-fn aura_area_width() -> f32 {
-    let icons = theme::HUD_AURAS_PER_ROW as f32;
-    icons * theme::HUD_AURA_ICON + (icons - 1.0) * theme::HUD_AURA_GAP
+fn aura_area_width(metrics: &HudMetrics) -> f32 {
+    icons_across(metrics, theme::HUD_AURAS_PER_ROW)
 }
 
 /// The order a frame's auras show in: debuffs first, then the rest, each as the view has them.
@@ -400,10 +480,12 @@ fn aura_key<'a>(auras: impl IntoIterator<Item = &'a AuraFrame>) -> Vec<(String, 
         .collect()
 }
 
-/// Makes an aura area's icons again: `shown`'s, then the `+N` for `folded`.
+/// Makes an aura area's icons again in `look`: `shown`'s, then the `+N` for `folded`.
+#[allow(clippy::too_many_arguments, reason = "what an aura area is built from")]
 fn build_auras(
     commands: &mut Commands,
     fonts: &UiFonts,
+    look: Theme,
     area: Entity,
     unit: Option<UnitId>,
     (shown, folded): (&[&AuraFrame], &[&AuraFrame]),
@@ -414,19 +496,52 @@ fn build_auras(
         .iter()
         .map(|aura| {
             let lines = tip(aura);
-            spawn_aura(commands, fonts, area, unit, aura, lines)
+            match look {
+                Theme::Flat => spawn_aura(commands, fonts, area, unit, aura, lines),
+                Theme::Native => native::spawn_aura(commands, fonts, area, unit, aura, lines),
+            }
         })
         .collect();
     if !folded.is_empty() {
-        spawn_more(commands, fonts, area, folded);
+        spawn_more(commands, fonts, area, folded, metrics_for(look).aura_icon);
     }
     icons
 }
 
-/// The aura area's height at most: [`theme::HUD_AURA_ROWS`] rows of icons and the gaps between.
-fn aura_area_height() -> f32 {
+/// The aura area's height at most: [`theme::HUD_AURA_ROWS`] rows of icons, each with its time-left
+/// line in Native, and the gaps between.
+fn aura_area_height(metrics: &HudMetrics) -> f32 {
     let rows = theme::HUD_AURA_ROWS as f32;
-    rows * theme::HUD_AURA_ICON + (rows - 1.0) * theme::HUD_AURA_GAP
+    rows * (metrics.aura_icon + metrics.aura_timer) + (rows - 1.0) * metrics.aura_gap
+}
+
+/// A frame's aura area, on the screen's inner side of its block; laid out to nothing on the walk.
+fn spawn_aura_area(
+    commands: &mut Commands,
+    root: Entity,
+    direction: FlexDirection,
+    walk: bool,
+    metrics: &HudMetrics,
+) -> Entity {
+    child(
+        commands,
+        root,
+        (
+            Node {
+                display: if walk { Display::None } else { Display::Flex },
+                flex_direction: direction,
+                flex_wrap: FlexWrap::Wrap,
+                column_gap: px(metrics.aura_gap),
+                row_gap: px(metrics.aura_gap),
+                width: px(aura_area_width(metrics)),
+                max_height: px(aura_area_height(metrics)),
+                overflow: Overflow::clip(),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    )
 }
 
 /// Spawns `child` under `parent` and hands back its id.
@@ -436,16 +551,39 @@ fn child(commands: &mut Commands, parent: Entity, bundle: impl Bundle) -> Entity
     id
 }
 
-/// One frame's nodes (design A): a row of the frame block and, on the screen's inner side, its auras.
-/// The block is the flat frame (health with its words, resource, a party frame's XP strip) over the
-/// detached cast bar's slot, which keeps its room between casts so frames never jump. A walk frame has
-/// no aura area (`display: none`); frames are made again when the walk gives way to a fight.
+/// One frame's nodes in `look`: a Native party frame ([`native::spawn_party_frame`]) or a Flat one.
+/// Until I36.5 an enemy's frame is Flat in both themes, with the theme's cast bar and aura icons.
+#[allow(clippy::too_many_arguments, reason = "what a frame is built from")]
 fn spawn_frame(
     commands: &mut Commands,
     fonts: &UiFonts,
     column: Entity,
     frame: &UnitFrame,
     walk: bool,
+    look: Theme,
+    db: &ContentDb,
+) -> Parts {
+    let metrics = metrics_for(look);
+    match (look, frame.team) {
+        (Theme::Native, Team::Party) => {
+            native::spawn_party_frame(commands, fonts, column, frame, walk, &metrics, db)
+        }
+        _ => spawn_flat_frame(commands, fonts, column, frame, walk, look, &metrics),
+    }
+}
+
+/// One Flat frame's nodes (design A): a row of the frame block and, on the screen's inner side, its
+/// auras. The block is the flat frame (health with its words, resource, a party frame's XP strip) over
+/// the detached cast bar's slot, which keeps its room between casts so frames never jump. A walk frame
+/// has no aura area (`display: none`); frames are made again when the walk gives way to a fight.
+fn spawn_flat_frame(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    column: Entity,
+    frame: &UnitFrame,
+    walk: bool,
+    look: Theme,
+    metrics: &HudMetrics,
 ) -> Parts {
     let direction = inward(frame.team);
     let root = child(
@@ -456,7 +594,7 @@ fn spawn_frame(
             Node {
                 flex_direction: direction,
                 align_items: AlignItems::FlexStart,
-                column_gap: px(theme::HUD_AURA_GAP),
+                column_gap: px(metrics.aura_gap),
                 ..default()
             },
             Pickable::IGNORE,
@@ -468,7 +606,7 @@ fn spawn_frame(
         (
             Node {
                 flex_direction: FlexDirection::Column,
-                row_gap: px(theme::HUD_CAST_GAP),
+                row_gap: px(metrics.cast_gap),
                 width: px(theme::HUD_FRAME_WIDTH),
                 flex_shrink: 0.0,
                 ..default()
@@ -492,7 +630,7 @@ fn spawn_frame(
         (
             FrameBar::Hp,
             smooth_bar(
-                health_colour(frame),
+                health_colour(frame, false),
                 fraction(frame.hp as f32, frame.hp_max),
                 theme::HUD_HEALTH_HEIGHT,
             ),
@@ -508,7 +646,7 @@ fn spawn_frame(
                 fonts,
                 frame.level.to_string(),
                 theme::FONT_SMALL,
-                name_colour(frame),
+                name_colour(frame, false),
             ),
             fixed(),
         ),
@@ -520,7 +658,7 @@ fn spawn_frame(
             fonts,
             frame.name.clone(),
             theme::FONT_SMALL,
-            name_colour(frame),
+            name_colour(frame, false),
         ),
     );
     let hp_text = child(
@@ -564,7 +702,38 @@ fn spawn_frame(
             ),
         )
     });
-    // The cast bar's slot: always its height, the bar in it only while the unit casts.
+    let cast = match look {
+        Theme::Flat => spawn_flat_cast(commands, fonts, block, direction),
+        Theme::Native => {
+            native::spawn_cast(commands, fonts, block, theme::HUD_FRAME_WIDTH, metrics)
+        }
+    };
+    let auras = spawn_aura_area(commands, root, direction, walk, metrics);
+    Parts {
+        native: false,
+        frame: root,
+        name,
+        level: Some(level),
+        hp,
+        hp_text,
+        resource,
+        resource_text: None,
+        xp,
+        cast,
+        auras,
+        aura_key: Vec::new(),
+        icons: Vec::new(),
+    }
+}
+
+/// The Flat cast bar in its slot: always its height, the bar in it only while the unit casts, with the
+/// spell's icon, name and seconds.
+fn spawn_flat_cast(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    block: Entity,
+    direction: FlexDirection,
+) -> CastParts {
     let slot = child(
         commands,
         block,
@@ -629,41 +798,13 @@ fn spawn_frame(
             fixed(),
         ),
     );
-    let auras = child(
-        commands,
-        root,
-        (
-            Node {
-                display: if walk { Display::None } else { Display::Flex },
-                flex_direction: direction,
-                flex_wrap: FlexWrap::Wrap,
-                column_gap: px(theme::HUD_AURA_GAP),
-                row_gap: px(theme::HUD_AURA_GAP),
-                width: px(aura_area_width()),
-                max_height: px(aura_area_height()),
-                overflow: Overflow::clip(),
-                flex_shrink: 0.0,
-                ..default()
-            },
-            Pickable::IGNORE,
-        ),
-    );
-    Parts {
-        frame: root,
-        name,
-        level,
-        hp,
-        hp_text,
-        resource,
-        xp,
-        cast_frame,
-        cast_icon,
-        cast,
-        cast_text,
-        cast_time,
-        auras,
-        aura_key: Vec::new(),
-        icons: Vec::new(),
+    CastParts {
+        frame: cast_frame,
+        icon: Some(cast_icon),
+        bar: cast,
+        text: cast_text,
+        time: Some(cast_time),
+        spark: None,
     }
 }
 
@@ -781,12 +922,22 @@ fn spawn_aura(
             ),
         );
     }
-    AuraParts { icon, sweep, secs }
+    AuraParts {
+        icon,
+        sweep: Some(sweep),
+        secs,
+    }
 }
 
-/// The `+N` icon after the shown auras: an aura icon's size and edge, `+N` in its middle, and a tooltip
+/// The `+N` icon after the shown auras: an aura icon's `size` and edge, `+N` in its middle, and a tooltip
 /// naming the folded auras, debuffs (first, as [`aura_order`] has them) in red.
-fn spawn_more(commands: &mut Commands, fonts: &UiFonts, row: Entity, folded: &[&AuraFrame]) {
+fn spawn_more(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    row: Entity,
+    folded: &[&AuraFrame],
+    size: f32,
+) {
     let mut tip = vec![TipLine::new(
         format!("{} more", folded.len()),
         TipTone::Title(theme::HUD_TEXT),
@@ -803,8 +954,8 @@ fn spawn_more(commands: &mut Commands, fonts: &UiFonts, row: Entity, folded: &[&
         row,
         (
             Node {
-                width: px(theme::HUD_AURA_ICON),
-                height: px(theme::HUD_AURA_ICON),
+                width: px(size),
+                height: px(size),
                 border: UiRect::all(px(theme::HUD_EDGE_WIDTH)),
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
@@ -865,6 +1016,7 @@ pub(crate) fn update_hud(
 ) {
     let tick = player.0.frame_tick();
     let into = into_tick(&player);
+    let hud = hud.as_mut();
     let shown = hud.model.update(frames.shown(), tick, into, &content.0);
     let run = run.map(|state| *state.get());
     hud.shown = shown.or_else(|| {
@@ -873,6 +1025,37 @@ pub(crate) fn update_hud(
             .filter(|_| walk_shows(run))
             .map(|vitals| walk_frames(vitals, tick))
     });
+    // A fight's units say each hero's portrait; the walk's frames take what the HUD knows.
+    if let Some(shown) = &mut hud.shown {
+        for frame in &mut shown.party {
+            match &frame.portrait {
+                Some(path) => {
+                    if hud.portraits.get(&frame.unit) != Some(path) {
+                        hud.portraits.insert(frame.unit, path.clone());
+                    }
+                }
+                None => frame.portrait = hud.portraits.get(&frame.unit).cloned(),
+            }
+        }
+    }
+}
+
+/// What `draw_hud` reads of the theme, kept apart so the system stays within Bevy's parameter count.
+#[derive(SystemParam)]
+pub(crate) struct HudLook<'w, 's> {
+    theme: Res<'w, ActiveTheme>,
+    content: Res<'w, Content>,
+    #[allow(clippy::type_complexity, reason = "a system's query")]
+    sparks: Query<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<native::CastSparkNode>,
+            Without<AuraSweep>,
+            Without<PartyBuffFrame>,
+        ),
+    >,
 }
 
 #[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
@@ -880,12 +1063,12 @@ pub(crate) fn update_hud(
 pub(crate) fn draw_hud(
     mut commands: Commands,
     fonts: Res<UiFonts>,
-    content: Res<Content>,
+    mut look: HudLook,
     mut hud: ResMut<Hud>,
     mut columns: Query<(Entity, &HudColumn, &mut Visibility), Without<UnitFrameNode>>,
     mut nodes: Query<&mut UnitFrameNode>,
     mut bars: Query<(&mut Bar, &Children)>,
-    mut fills: Query<&mut BackgroundColor, With<BarFill>>,
+    mut fills: Query<(Option<&mut ImageNode>, &mut BackgroundColor), With<BarFill>>,
     mut texts: Query<(&mut Text, &mut TextColor)>,
     mut visibility: Query<&mut Visibility, (Without<HudColumn>, Without<UnitFrameNode>)>,
     mut sweeps: Query<&mut Node, With<AuraSweep>>,
@@ -895,6 +1078,26 @@ pub(crate) fn draw_hud(
     mut party_frame: Query<&mut Node, (With<PartyBuffFrame>, Without<AuraSweep>)>,
 ) {
     let hud = hud.as_mut();
+    let theme_now = look.theme.0;
+    let content = &look.content.0;
+    // The theme changed (or this is the first draw): every frame and the party buff row are made
+    // again in it, on this frame (`[PRES-128]`).
+    if hud.built != Some(theme_now) {
+        for parts in hud.parts.values() {
+            commands.entity(parts.frame).try_despawn();
+        }
+        hud.parts.clear();
+        hud.layout = None;
+        if let Ok(area) = party_row.single() {
+            commands
+                .entity(area)
+                .despawn_related::<Children>()
+                .insert(party_row_node(theme_now));
+        }
+        hud.party_icons.clear();
+        hud.party_key.clear();
+        hud.built = Some(theme_now);
+    }
     let layout = hud.shown.as_ref().map(|shown| {
         let ids = |side: &[UnitFrame]| side.iter().map(|frame| frame.unit).collect::<Vec<_>>();
         (
@@ -924,7 +1127,15 @@ pub(crate) fn draw_hud(
                     Team::Enemy => &shown.enemies,
                 };
                 for frame in frames {
-                    let parts = spawn_frame(&mut commands, &fonts, column, frame, shown.walk);
+                    let parts = spawn_frame(
+                        &mut commands,
+                        &fonts,
+                        column,
+                        frame,
+                        shown.walk,
+                        theme_now,
+                        content,
+                    );
                     hud.parts.insert(frame.unit, parts);
                 }
             }
@@ -953,13 +1164,14 @@ pub(crate) fn draw_hud(
     let mut tip = |aura: &AuraFrame| {
         let lines = lines_of
             .entry(aura.aura.clone())
-            .or_insert_with(|| aura_lines(&content.0, &aura.aura));
+            .or_insert_with(|| aura_lines(content, &aura.aura));
         aura_tip(aura, lines)
     };
     for frame in shown.all() {
         let Some(parts) = hud.parts.get_mut(&frame.unit) else {
             continue;
         };
+        let native = parts.native;
         if let Ok(mut node) = nodes.get_mut(parts.frame)
             && node.0 != *frame
         {
@@ -975,19 +1187,30 @@ pub(crate) fn draw_hud(
                 }
             }
         };
-        say(parts.name, frame.name.clone(), Some(name_colour(frame)));
         say(
-            parts.level,
-            frame.level.to_string(),
-            Some(name_colour(frame)),
+            parts.name,
+            frame.name.clone(),
+            Some(name_colour(frame, native)),
         );
-        say(parts.hp_text, hp_text(frame), None);
+        if let Some(level) = parts.level {
+            say(
+                level,
+                frame.level.to_string(),
+                Some(name_colour(frame, native)),
+            );
+        }
+        say(parts.hp_text, hp_words(frame, native), None);
+        if let Some(resource_text) = parts.resource_text {
+            say(resource_text, resource_words(frame, content), None);
+        }
         let (cast_name, cast_time) = frame.cast.as_ref().map_or_else(
             || (String::new(), String::new()),
             |cast| (cast.name.clone(), cast_time_text(cast.secs_left)),
         );
-        say(parts.cast_text, cast_name, None);
-        say(parts.cast_time, cast_time, None);
+        say(parts.cast.text, cast_name, None);
+        if let Some(time) = parts.cast.time {
+            say(time, cast_time, None);
+        }
 
         let mut move_bar = |entity: Entity, to: f32, snap: bool, colour: Option<Color>| {
             let Ok((mut bar, children)) = bars.get_mut(entity) else {
@@ -1002,8 +1225,8 @@ pub(crate) fn draw_hud(
             }
             if let Some(colour) = colour {
                 for child in children {
-                    if let Ok(fill) = fills.get_mut(*child) {
-                        tint_fill(None, fill, colour);
+                    if let Ok((image, fill)) = fills.get_mut(*child) {
+                        tint_fill(image, fill, colour);
                     }
                 }
             }
@@ -1012,7 +1235,7 @@ pub(crate) fn draw_hud(
             parts.hp,
             fraction(frame.hp as f32, frame.hp_max),
             false,
-            Some(health_colour(frame)),
+            Some(health_colour(frame, native)),
         );
         if let Some(resource) = parts.resource {
             move_bar(
@@ -1034,13 +1257,17 @@ pub(crate) fn draw_hud(
             }
         }
         // The cast moves on its own clock already, so a tween would only lag it.
-        move_bar(
-            parts.cast,
-            frame.cast.as_ref().map_or(0.0, |cast| cast.fraction),
-            true,
-            None,
-        );
-        if let Ok(mut slot) = visibility.get_mut(parts.cast_frame) {
+        let filled = frame.cast.as_ref().map_or(0.0, |cast| cast.fraction);
+        move_bar(parts.cast.bar, filled, true, None);
+        if let Some(spark) = parts.cast.spark
+            && let Ok(mut node) = look.sparks.get_mut(spark)
+        {
+            let at = percent(filled.clamp(0.0, 1.0) * 100.0);
+            if node.left != at {
+                node.left = at;
+            }
+        }
+        if let Ok(mut slot) = visibility.get_mut(parts.cast.frame) {
             slot.set_if_neq(if frame.cast.is_some() {
                 Visibility::Inherited
             } else {
@@ -1048,7 +1275,8 @@ pub(crate) fn draw_hud(
             });
         }
         if let Some(cast) = &frame.cast
-            && let Ok(mut icon) = portraits.get_mut(parts.cast_icon)
+            && let Some(icon) = parts.cast.icon
+            && let Ok(mut icon) = portraits.get_mut(icon)
         {
             icon.set_source(PortraitSource::Icon(IconRef(cast.icon.clone())));
         }
@@ -1059,6 +1287,7 @@ pub(crate) fn draw_hud(
             parts.icons = build_auras(
                 &mut commands,
                 &fonts,
+                theme_now,
                 parts.auras,
                 Some(frame.unit),
                 (&shown, &folded),
@@ -1067,6 +1296,7 @@ pub(crate) fn draw_hud(
             parts.aura_key = key;
         } else {
             refresh_auras(
+                theme_now,
                 &parts.icons,
                 &shown,
                 &mut sweeps,
@@ -1087,6 +1317,7 @@ pub(crate) fn draw_hud(
         hud.party_icons = build_auras(
             &mut commands,
             &fonts,
+            theme_now,
             area,
             None,
             (&row_shown, &row_folded),
@@ -1095,6 +1326,7 @@ pub(crate) fn draw_hud(
         hud.party_key = key;
     } else {
         refresh_auras(
+            theme_now,
             &hud.party_icons,
             &row_shown,
             &mut sweeps,
@@ -1105,9 +1337,10 @@ pub(crate) fn draw_hud(
     }
 }
 
-/// Moves an aura area's icons on in place: each one's sweep, seconds and tooltip. The icons are the shown
-/// auras alone: zip them, not the whole order.
+/// Moves an aura area's icons on in place: each one's sweep, time left and tooltip, in `look`'s words.
+/// The icons are the shown auras alone: zip them, not the whole order.
 fn refresh_auras(
+    look: Theme,
     icons: &[AuraParts],
     shown: &[&AuraFrame],
     sweeps: &mut Query<&mut Node, With<AuraSweep>>,
@@ -1117,16 +1350,26 @@ fn refresh_auras(
 ) {
     for (icon, aura) in icons.iter().zip(shown) {
         let height = percent(sweep_percent(aura));
-        if let Ok(mut node) = sweeps.get_mut(icon.sweep)
+        if let Some(sweep) = icon.sweep
+            && let Ok(mut node) = sweeps.get_mut(sweep)
             && node.height != height
         {
             node.height = height;
         }
-        let secs = aura_secs_text(aura).unwrap_or_default();
-        if let Ok((mut text, _)) = texts.get_mut(icon.secs)
-            && text.0 != secs
-        {
-            text.0 = secs;
+        let (secs, colour) = match look {
+            Theme::Flat => (aura_secs_text(aura).unwrap_or_default(), None),
+            Theme::Native => {
+                let (words, colour) = native::aura_time(aura);
+                (words, Some(colour))
+            }
+        };
+        if let Ok((mut text, mut tint)) = texts.get_mut(icon.secs) {
+            if text.0 != secs {
+                text.0 = secs;
+            }
+            if let Some(colour) = colour {
+                tint.set_if_neq(TextColor(colour));
+            }
         }
         let lines = tip(aura);
         if let Ok(mut on) = tips.get_mut(icon.icon)
@@ -1287,6 +1530,7 @@ mod tests {
             name: "Taragaman".to_owned(),
             level: 16,
             class: None,
+            portrait: None,
             status: UnitStatus::Active,
             hp: 1,
             hp_max: 1,
@@ -1326,10 +1570,7 @@ mod tests {
             + 2.0 * theme::HUD_EDGE_WIDTH
             + theme::HUD_CAST_GAP
             + theme::HUD_CAST_HEIGHT;
-        assert!(
-            aura_area_height() <= block,
-            "{} > {block}",
-            aura_area_height()
-        );
+        let height = aura_area_height(&HudMetrics::flat());
+        assert!(height <= block, "{height} > {block}");
     }
 }

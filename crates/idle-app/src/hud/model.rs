@@ -30,6 +30,8 @@ use idle_sim::events::UnitVisual;
 use idle_sim::snapshot::{CombatUnitView, CombatView, MemberVitalsView, UnitStatus, XpView};
 use idle_sim::state::{TICKS_PER_SEC, Team, UnitId};
 
+use crate::hall::model::race_id_portrait;
+
 /// One unit's frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct UnitFrame {
@@ -39,6 +41,10 @@ pub struct UnitFrame {
     pub level: u8,
     /// A hero's class content id, for its colour; `None` for a creature.
     pub class: Option<String>,
+    /// A hero's race portrait, the client path `races.json` names for their race and gender, for the
+    /// Native HUD's party frame (issue #36, `[PRES-128]`); `None` for a creature, and for a hero whose
+    /// race gives none.
+    pub portrait: Option<String>,
     pub status: UnitStatus,
     pub hp: u32,
     pub hp_max: u32,
@@ -239,6 +245,12 @@ impl HudModel {
                 UnitVisual::Character(look) => Some(look.class.clone()),
                 UnitVisual::Creature { .. } => None,
             },
+            portrait: match &spawn.visual {
+                UnitVisual::Character(look) => {
+                    race_id_portrait(content, look.race_id, look.appearance.gender)
+                }
+                UnitVisual::Creature { .. } => None,
+            },
             status: unit.status,
             hp: spawn.hp,
             hp_max: spawn.hp_max,
@@ -304,6 +316,8 @@ pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
                 name: member.name.clone(),
                 level: member.level,
                 class: Some(member.class.clone()),
+                // The walk's vitals carry no look: the HUD fills it in from the run's party.
+                portrait: None,
                 status: if member.dead {
                     UnitStatus::Dead
                 } else {
@@ -386,6 +400,57 @@ pub fn aura_secs_text(aura: &AuraFrame) -> Option<String> {
     let left = aura.until?.saturating_sub(aura.clock);
     let secs = left.div_ceil(TICKS_PER_SEC);
     (secs > 0 && secs < 60).then(|| secs.to_string())
+}
+
+/// A bar's words on a Native frame (issue #36 D3 (a), the client's "Status Bar Text"): `cur / max`,
+/// each as `amount` writes it; "Dead" or "Fled" on a down unit's health bar.
+pub fn native_bar_text(frame: &UnitFrame, cur: String, max: String) -> String {
+    match frame.status {
+        UnitStatus::Dead => "Dead".to_owned(),
+        UnitStatus::Fled => "Fled".to_owned(),
+        UnitStatus::Active | UnitStatus::Inactive => format!("{cur} / {max}"),
+    }
+}
+
+/// The time left under a Native aura icon (issue #36 D3 (a)): the client's `SecondsToTimeAbbrev`
+/// (`UIParent.lua`, with `GlobalStrings.lua`'s `*_ONELETTER_ABBR`), as of the aura's clock. Over a day
+/// in days, over an hour in hours, over a minute in minutes, each rounded up; else whole seconds,
+/// dropped as the client's `%d` drops them. Whether it is under a minute, which the client draws in
+/// white rather than gold (`BuffFrame_UpdateDuration`, `BUFF_DURATION_WARNING_TIME`). `None` for an
+/// aura with no clock or none left.
+pub fn native_aura_time(aura: &AuraFrame) -> Option<(String, bool)> {
+    let left = aura.until?.saturating_sub(aura.clock);
+    if left == 0 {
+        return None;
+    }
+    let over = |secs: u64| left > secs * TICKS_PER_SEC;
+    let up = |secs: u64| left.div_ceil(secs * TICKS_PER_SEC);
+    let text = if over(86_400) {
+        format!("{} d", up(86_400))
+    } else if over(3_600) {
+        format!("{} h", up(3_600))
+    } else if over(60) {
+        format!("{} m", up(60))
+    } else {
+        format!("{} s", left / TICKS_PER_SEC)
+    };
+    Some((text, !over(60)))
+}
+
+/// Each party member's race portrait by the unit id fights give them (their slot, `[COMBAT-020]`),
+/// from the run's party: for the walk's frames, whose vitals carry no look (issue #36).
+pub fn party_portraits(
+    party: &[idle_sim::events::PartyMemberView],
+    content: &ContentDb,
+) -> BTreeMap<UnitId, String> {
+    party
+        .iter()
+        .filter_map(|member| {
+            let look = &member.look;
+            race_id_portrait(content, look.race_id, look.appearance.gender)
+                .map(|path| (UnitId(u32::from(member.slot)), path))
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -774,6 +839,7 @@ mod tests {
             name: "Brakka".to_owned(),
             level: 60,
             class: Some("class:warrior".to_owned()),
+            portrait: None,
             status,
             hp,
             hp_max,
@@ -859,5 +925,94 @@ mod tests {
         );
         assert_eq!(aura_secs_text(&aura(Some(1000), 1000)), None);
         assert_eq!(aura_secs_text(&aura(None, 1000)), None);
+    }
+
+    fn hero(id: u32, race: &str, gender: u8) -> CombatUnitView {
+        let race_id = db()
+            .table::<idle_content::id::kind::Race>()
+            .key_str(race)
+            .map(|key| db().get(key).display.race_id)
+            .expect("the race");
+        let mut hero = unit(id, Team::Party);
+        hero.spawn.visual = UnitVisual::Character(idle_sim::events::CharacterLook {
+            race_id,
+            class: "class:priest".to_owned(),
+            appearance: idle_sim::state::Appearance {
+                gender,
+                skin: 0,
+                face: 0,
+                hair_style: 0,
+                hair_color: 0,
+                facial_feature: 0,
+            },
+            gear: BTreeMap::new(),
+        });
+        hero
+    }
+
+    // [PRES-128] issue #36: a hero's frame carries the client portrait content names for their race
+    // and gender; a creature's carries none.
+    #[test]
+    fn a_heros_frame_carries_their_race_portrait() {
+        let frames = shown(vec![
+            hero(0, "race:undead", 0),
+            hero(1, "race:human", 1),
+            unit(2, Team::Enemy),
+        ]);
+        assert_eq!(
+            frames.party[0].portrait.as_deref(),
+            Some("Interface/CharacterFrame/TemporaryPortrait-Male-Scourge.blp")
+        );
+        assert_eq!(
+            frames.party[1].portrait.as_deref(),
+            Some("Interface/CharacterFrame/TemporaryPortrait-Female-Human.blp")
+        );
+        assert_eq!(frames.enemies[0].portrait, None);
+    }
+
+    // [PRES-128] issue #36 D3 (a): a Native aura's time left reads as the client's
+    // `SecondsToTimeAbbrev` writes it, white under a minute.
+    #[test]
+    fn a_native_aura_time_is_the_clients() {
+        let at = |ticks: u64| {
+            let mut aura = AuraFrame {
+                aura: "aura:x".to_owned(),
+                name: "X".to_owned(),
+                icon: None,
+                kind: AuraKind::Buff,
+                stacks: 1,
+                until: Some(1_000 + ticks),
+                remaining: None,
+                still: false,
+                clock: 1_000,
+            };
+            let time = native_aura_time(&aura);
+            aura.until = None;
+            assert_eq!(native_aura_time(&aura), None);
+            time
+        };
+        let t = TICKS_PER_SEC;
+        assert_eq!(at(0), None);
+        assert_eq!(at(t / 2), Some(("0 s".to_owned(), true)));
+        assert_eq!(at(12 * t + t / 2), Some(("12 s".to_owned(), true)));
+        assert_eq!(at(60 * t), Some(("60 s".to_owned(), true)));
+        assert_eq!(at(60 * t + 1), Some(("2 m".to_owned(), false)));
+        assert_eq!(at(180 * t), Some(("3 m".to_owned(), false)));
+        assert_eq!(at(3_600 * t + 1), Some(("2 h".to_owned(), false)));
+        assert_eq!(at(86_400 * t + 1), Some(("2 d".to_owned(), false)));
+    }
+
+    // [PRES-128] issue #36 D3 (a): a Native bar says `cur / max`, and a down unit's says so.
+    #[test]
+    fn a_native_bar_says_cur_of_max() {
+        let mut frame = sample(40, 100, UnitStatus::Active);
+        assert_eq!(
+            native_bar_text(&frame, "40".into(), "100".into()),
+            "40 / 100"
+        );
+        frame.status = UnitStatus::Dead;
+        assert_eq!(native_bar_text(&frame, "0".into(), "100".into()), "Dead");
+        frame.status = UnitStatus::Fled;
+        assert_eq!(native_bar_text(&frame, "0".into(), "100".into()), "Fled");
     }
 }

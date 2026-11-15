@@ -47,7 +47,7 @@ use bevy::prelude::*;
 
 pub use art::ArtImages;
 pub use bar::{
-    Bar, BarFill, BarKind, SmoothBar, bar, sized_bar, smooth_bar, tint_fill, tinted_bar,
+    Bar, BarFill, BarKind, SmoothBar, bar, client_bar, sized_bar, smooth_bar, tint_fill, tinted_bar,
 };
 pub use hud_frame::{hud_frame, hud_text};
 pub use item_slot::{

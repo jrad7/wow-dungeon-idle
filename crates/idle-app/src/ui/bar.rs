@@ -140,6 +140,41 @@ pub fn smooth_bar(colour: Color, fraction: f32, height: f32) -> impl Bundle {
     )
 }
 
+/// A bar in the client's look, for the Native HUD (issue #36, `[PRES-128]`): `node` places and sizes
+/// it, its empty part is `backing` (the client's see-through black behind a cast bar, nothing behind a
+/// party frame's bars), and its fill wears `UI-StatusBar` tinted `colour` once the skin dresses it, as
+/// the client's `StatusBar` does; until then, and with no client file, the fill is `colour` flat. It has
+/// no label: put its text on it as children, after the fill.
+pub fn client_bar(colour: Color, fraction: f32, backing: Color, node: Node) -> impl Bundle {
+    let state = Bar::new(fraction);
+    (
+        state,
+        Node {
+            flex_shrink: 0.0,
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            overflow: Overflow::clip(),
+            ..node
+        },
+        BackgroundColor(backing),
+        Pickable::IGNORE,
+        children![(
+            BarFill,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                bottom: px(0),
+                width: percent(state.shown * 100.0),
+                ..default()
+            },
+            BackgroundColor(colour),
+            super::Skin::StatusBar,
+            Pickable::IGNORE,
+        )],
+    )
+}
+
 /// A smooth HUD bar, whose backdrop follows its fill's colour.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct SmoothBar;

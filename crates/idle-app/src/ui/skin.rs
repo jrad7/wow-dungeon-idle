@@ -444,12 +444,19 @@ impl Part {
             | Part::ItemHover
             | Part::ItemPicked
             // The Native HUD's art is drawn whole at the stock sizes (issue #36): the party frame's
-            // 128 by 64 from the frame's top-left, the name band stretched over the name, the cast
-            // border's 256 by 64 round the bar, the spark's 32 by 32 at the fill's edge.
+            // 128 by 64 from the frame's top-left, the name band stretched over the name, the spark's
+            // 32 by 32 at the fill's edge.
             | Part::PartyFrame
             | Part::TargetNameBackground
-            | Part::CastBorder
             | Part::CastSpark => Cut::Whole,
+            // The cast border round a bar narrower than the stock 195 (I36.4): its ornamented ends
+            // kept, its plain middle stretched or squeezed, so a party frame's cast bar keeps the
+            // client's ends.
+            Part::CastBorder => Cut::Ends {
+                rect: CAST_BORDER_ART,
+                left: CAST_BORDER_END,
+                right: CAST_BORDER_END,
+            },
             // `TargetFrame.xml`'s `TexCoords left="0.09375" right="1.0" top="0" bottom="0.78125"`:
             // the frame's 232 by 100 is (24,0)-(256,100) of the 256 by 128.
             Part::TargetFrame | Part::TargetFrameElite => Cut::Piece {
@@ -586,6 +593,13 @@ pub const TARGET_FRAME_ART: Rect = Rect {
     min: Vec2::new(24.0, 0.0),
     max: Vec2::new(256.0, 100.0),
 };
+/// `UI-CastingBar-Border`, all of its 256 by 64, and each end kept whole when it is fitted to a bar:
+/// measured, the drawn end cap runs to x 37 from the left (and from the right), the rest a plain run.
+pub const CAST_BORDER_ART: Rect = Rect {
+    min: Vec2::new(0.0, 0.0),
+    max: Vec2::new(256.0, 64.0),
+};
+pub const CAST_BORDER_END: f32 = 40.0;
 /// The debuff frame in `UI-Debuff-Overlays`'s 128 by 64 (issue #36).
 pub const DEBUFF_BORDER_ART: Rect = Rect {
     min: Vec2::new(38.0, 0.0),
@@ -1444,11 +1458,19 @@ mod tests {
         for part in [
             Part::PartyFrame,
             Part::TargetNameBackground,
-            Part::CastBorder,
             Part::CastSpark,
         ] {
             assert_eq!(part.cut(), Cut::Whole, "{part:?}");
         }
+        // The cast border keeps its two end caps when fitted to a narrower bar (I36.4).
+        assert_eq!(
+            Part::CastBorder.cut(),
+            Cut::Ends {
+                rect: Rect::new(0.0, 0.0, 256.0, 64.0),
+                left: 40.0,
+                right: 40.0
+            }
+        );
         let additive: Vec<_> = Part::ALL.into_iter().filter(|p| p.additive()).collect();
         assert!(additive.contains(&Part::CastSpark));
         assert!(!additive.contains(&Part::CastBorder));

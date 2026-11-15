@@ -211,11 +211,26 @@ pub fn race_portrait(db: &ContentDb, hero: &HeroView) -> Option<String> {
         .table::<kind::Race>()
         .key_str(&hero.race)
         .map(|key| db.get(key))?;
+    gender_portrait(race, hero.appearance.gender)
+}
+
+/// A race's portrait for `gender` (`[0]` male, `[1]` female), else its first; `None` where content
+/// gives none. Shared by the hall's plates and the Native HUD's party frames (issue #36).
+pub fn gender_portrait(race: &idle_content::guild::RaceDef, gender: u8) -> Option<String> {
     let portraits = &race.display.portraits;
     portraits
-        .get(usize::from(hero.appearance.gender))
+        .get(usize::from(gender))
         .or_else(|| portraits.first())
         .cloned()
+}
+
+/// The portrait of the race whose `display.race_id` is `race_id` (a unit's `CharacterLook`), for
+/// `gender`; `None` for a race that left the pack or has no portrait.
+pub fn race_id_portrait(db: &ContentDb, race_id: u32, gender: u8) -> Option<String> {
+    db.table::<kind::Race>()
+        .iter()
+        .find(|(_, race)| race.display.race_id == race_id)
+        .and_then(|(_, race)| gender_portrait(race, gender))
 }
 
 /// A hero's spec icon, as content names it (`SpecDef.icon`); `None` where content gives none.
