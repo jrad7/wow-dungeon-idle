@@ -68,7 +68,9 @@ pub use containers::{
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
-pub use look::{ActiveTheme, Theme, active_theme, pick_theme};
+pub use look::{
+    ActiveTheme, FlatColours, NativeShadow, NativeSkin, Theme, active_theme, pick_theme,
+};
 pub use modal::ModalAnswer;
 pub use modal::{Modal, ModalSpec, ModalStack, modal};
 pub use nameplate::{NameplateGuild, NameplateName, NameplateText, nameplate_text};
@@ -186,7 +188,11 @@ pub fn plugin(app: &mut App) {
         .add_systems(
             Update,
             (
-                fonts::adopt_client_font.run_if(resource_exists::<ClientFont>),
+                (
+                    fonts::adopt_client_font.run_if(resource_exists::<ClientFont>),
+                    // Issue #37: Native's text shadow, once the theme is picked (`[PRES-129]`).
+                    look::apply_text_shadow.after(look::pick_theme),
+                ),
                 modal::track_modals,
                 modal::read_escape,
                 containers::read_tab_keys,
@@ -205,6 +211,8 @@ pub fn plugin(app: &mut App) {
                 (containers::style_flat_tabs, containers::raise_bottom_tabs),
                 (
                     skin::prepare_skin,
+                    // Issue #37: before dressing, so a frame put on wears its art this frame.
+                    look::apply_native_skins.after(look::pick_theme),
                     skin::dress_frames,
                     skin::style_dressed_buttons,
                 )
@@ -251,9 +259,12 @@ pub fn plugin(app: &mut App) {
                 tooltip::show_tooltips.after(bevy::ui::UiSystems::Layout),
                 // Again, so that what was spawned since `Update`'s pass, a tooltip included, never
                 // shows a flat frame first.
-                skin::dress_frames
+                (look::apply_native_skins, skin::dress_frames)
+                    .chain()
                     .after(tooltip::show_tooltips)
                     .run_if(resource_exists::<UiSkin>),
+                // What was spawned since `Update`'s pass gets Native's shadow before it is drawn.
+                look::apply_text_shadow.after(tooltip::show_tooltips),
             ),
         );
 }

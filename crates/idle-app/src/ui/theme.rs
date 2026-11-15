@@ -659,6 +659,13 @@ pub fn text_shadow() -> TextShadow {
     }
 }
 
+/// The client's drop shadow on its text (issue #37, `[PRES-129]`): `MasterFont` in
+/// `Interface/FrameXML/Fonts.xml`, which every game font inherits, has `<Shadow>` offset `x="1"
+/// y="-1"` (right and down) in black. That is [`text_shadow`], so this is it.
+pub fn client_text_shadow() -> TextShadow {
+    text_shadow()
+}
+
 /// A class's colour by content id (`class:warrior`); one content does not know is plain text.
 pub fn class_colour(class: &str) -> Color {
     match class.strip_prefix("class:").unwrap_or(class) {

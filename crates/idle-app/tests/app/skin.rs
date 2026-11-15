@@ -1,7 +1,7 @@
 //! The client's frame textures over the flat theme (spec 10 §3.8, task 5.4.5), with no GPU and no
 //! client: the toolkit gallery, given images the test makes in place of the client's files.
 //!
-//! Tags: PRES-060, PRES-061, PRES-091, PRES-128.
+//! Tags: PRES-060, PRES-061, PRES-091, PRES-128, PRES-129.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -18,10 +18,10 @@ use idle_app::ui::{
     ActiveTheme, BankSocket, BarFill, BigButton, BigGlow, BigHighlight, BottomTab, CancelBox,
     CancelLabel, CancelMark, CheckBox, CheckMark, Coin, CoinIcon, Disabled, Divider, Dressed,
     EditButton, EditGlyph, FlatGlow, FlatLook, FlatMark, GoldEdge, ItemSlot, ItemSlotEmpty,
-    ItemSlotPick, ItemSlotPicture, ItemSlotQuality, ListRow, Panel, Part, RollButton, RollFace,
-    RollHighlight, RollPicture, RowHighlight, Skin, SlotFrame, SlotPicture, SlotRim, TabButton,
-    Tabs, Theme, Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow, WindowTitle,
-    bottom_tabs, coins, gold_edge, pick_theme, theme,
+    ItemSlotPick, ItemSlotPicture, ItemSlotQuality, ListRow, NativeShadow, NativeSkin, Panel, Part,
+    RollButton, RollFace, RollHighlight, RollPicture, RowHighlight, Skin, SlotFrame, SlotPicture,
+    SlotRim, TabButton, Tabs, Theme, Tooltip, TooltipPanel, UiButton, UiFonts, UiSkin, UiWindow,
+    WindowTitle, bottom_tabs, coins, gold_edge, hud_text, pick_theme, theme,
 };
 use idle_content::progression::Quality;
 use idle_render_stub::{StubRenderer, headless_plugins};
@@ -1374,4 +1374,135 @@ fn bank_cells_stand_on_the_bag_socket() {
             theme::TRANSPARENT
         );
     }
+}
+
+/// The gallery, with the preference and the theme the game picks from it (issue #37).
+fn themed(theme: Theme) -> App {
+    let mut app = gallery(640, 480);
+    app.insert_resource(Prefs {
+        theme,
+        ..Prefs::default()
+    })
+    .init_resource::<ActiveTheme>()
+    .add_systems(Update, pick_theme);
+    app
+}
+
+fn set_theme(app: &mut App, theme: Theme) {
+    app.world_mut().resource_mut::<Prefs>().theme = theme;
+    settle(app);
+}
+
+/// A frame that wears the tooltip border only in Native, with flat colours of its own.
+fn native_frame(app: &mut App) -> Entity {
+    app.world_mut()
+        .spawn((
+            Node {
+                width: Val::Px(120.0),
+                height: Val::Px(40.0),
+                border: UiRect::all(Val::Px(1.0)),
+                ..default()
+            },
+            BackgroundColor(theme::SLOT),
+            BorderColor::all(theme::BORDER),
+            NativeSkin(Skin::Tooltip),
+        ))
+        .id()
+}
+
+fn is_flat(app: &App, frame: Entity) -> bool {
+    let entity = app.world().entity(frame);
+    !entity.contains::<Skin>()
+        && !entity.contains::<Dressed>()
+        && !entity.contains::<ImageNode>()
+        && entity.get::<BackgroundColor>().map(|fill| fill.0) == Some(theme::SLOT)
+        && entity.get::<BorderColor>() == Some(&BorderColor::all(theme::BORDER))
+}
+
+fn is_dressed(app: &App, frame: Entity) -> bool {
+    let entity = app.world().entity(frame);
+    entity.get::<Skin>() == Some(&Skin::Tooltip)
+        && entity.contains::<Dressed>()
+        && entity.contains::<ImageNode>()
+        && entity.get::<BackgroundColor>().map(|fill| fill.0) == Some(theme::TRANSPARENT)
+}
+
+// [PRES-129] A Native-only frame wears the client's art in Native, comes back to its flat colours
+// when the player picks Flat, and is dressed again on Native: live, both ways (issue #37).
+#[test]
+fn a_native_skin_dresses_only_in_native() {
+    let mut app = themed(Theme::Native);
+    let frame = native_frame(&mut app);
+    let skin = skin(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Native);
+    assert!(is_dressed(&app, frame), "dressed in Native");
+
+    set_theme(&mut app, Theme::Flat);
+    assert!(is_flat(&app, frame), "flat again in Flat");
+
+    set_theme(&mut app, Theme::Native);
+    assert!(is_dressed(&app, frame), "dressed again in Native");
+}
+
+// [PRES-129] [ARCH-031] With no client (the stub) the theme is Flat whatever the preference says: a
+// Native-only frame stays flat and no text gets Native's shadow.
+#[test]
+fn without_a_client_nothing_native_happens() {
+    let mut app = themed(Theme::Native);
+    let frame = native_frame(&mut app);
+    settle(&mut app);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Flat);
+    assert!(is_flat(&app, frame));
+    let world = app.world_mut();
+    assert_eq!(world.query::<&NativeShadow>().iter(world).count(), 0);
+    assert!(world.query::<&Text>().iter(world).count() > 0);
+}
+
+// [PRES-129] In Native every text has the client's drop shadow (`MasterFont`'s in `Fonts.xml`); in
+// Flat a screen's plain text has none again, while text with its own shadow (the HUD's) keeps it.
+#[test]
+fn native_text_has_the_clients_shadow() {
+    let mut app = themed(Theme::Native);
+    let fonts = app.world().resource::<UiFonts>().clone();
+    let plain = app
+        .world_mut()
+        .spawn(theme::text(&fonts, "Guild", theme::FONT_BODY, theme::TEXT))
+        .id();
+    let hud = app
+        .world_mut()
+        .spawn(hud_text(
+            &fonts,
+            "Hogger",
+            theme::FONT_SMALL,
+            theme::HUD_TEXT,
+        ))
+        .id();
+    let skin = skin(&mut app);
+    app.insert_resource(skin);
+    until_settled(&mut app);
+    let shadow = |app: &App, entity: Entity| {
+        app.world()
+            .entity(entity)
+            .get::<TextShadow>()
+            .map(|shadow| (shadow.offset, shadow.color))
+    };
+    let client = theme::client_text_shadow();
+    assert_eq!(shadow(&app, plain), Some((client.offset, client.color)));
+    assert!(shadow(&app, hud).is_some());
+    let world = app.world_mut();
+    let unshadowed = world
+        .query_filtered::<Entity, (With<Text>, Without<TextShadow>)>()
+        .iter(world)
+        .count();
+    assert_eq!(unshadowed, 0, "every text is shadowed in Native");
+
+    set_theme(&mut app, Theme::Flat);
+    assert!(
+        shadow(&app, plain).is_none(),
+        "plain text loses Native's shadow"
+    );
+    assert!(shadow(&app, hud).is_some(), "the HUD's own shadow stays");
+    assert!(!app.world().entity(hud).contains::<NativeShadow>());
 }
