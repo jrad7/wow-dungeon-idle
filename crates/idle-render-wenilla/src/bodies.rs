@@ -223,6 +223,15 @@ impl Models {
         self.0.get(&handle).map(|slot| slot.root)
     }
 
+    /// The root of a model drawn in the world, which is where combat happens; `None` for a stale
+    /// handle or a model in front or in the studio (`[PRES-041]`).
+    pub(crate) fn world_root(&self, handle: ModelHandle) -> Option<Entity> {
+        self.0
+            .get(&handle)
+            .filter(|slot| slot.layer().is_none())
+            .map(|slot| slot.root)
+    }
+
     /// The height of the lowest model's feet, in Bevy's axes; `None` with no models.
     pub(crate) fn lowest_feet(&self) -> Option<f32> {
         self.0

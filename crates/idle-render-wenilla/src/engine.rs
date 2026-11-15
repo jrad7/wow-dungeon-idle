@@ -33,6 +33,7 @@ use idle_render::{
 };
 
 use crate::bodies::{Models, drive_models, layer_models, report_worn_failures};
+use crate::combat_text::CombatTextSpawn;
 use crate::front;
 use crate::fx::{Fxs, Seated, drive_fx};
 use crate::images::{WenillaImages, drive_images};
@@ -256,6 +257,7 @@ struct ModelWork<'w, 's> {
     server: Res<'w, AssetServer>,
     client: Option<Res<'w, WorldAssets>>,
     image_assets: ResMut<'w, Assets<Image>>,
+    spawns: MessageWriter<'w, CombatTextSpawn>,
 }
 
 fn apply_requests(
@@ -330,6 +332,9 @@ fn apply_requests(
             Request::SetName { handle, name } => {
                 work.models.set_name(&mut work.commands, handle, name);
             }
+            Request::FloatText { handle, text } => {
+                float_text(&work.models, &mut work.spawns, handle, text);
+            }
             Request::DespawnModel(handle) => work.models.despawn(&mut work.commands, handle),
             Request::LoadImage {
                 handle,
@@ -382,6 +387,19 @@ fn apply_requests(
             ),
             Request::StopFx(handle) => work.fxs.stop(&mut work.commands, handle),
         }
+    }
+}
+
+/// [PRES-041] Hands `text` to the combat-text engine over the model's root. A stale handle, or a
+/// model in front or in the studio (where no combat happens), floats nothing.
+fn float_text(
+    models: &Models,
+    spawns: &mut MessageWriter<CombatTextSpawn>,
+    handle: ModelHandle,
+    text: idle_render::FloatText,
+) {
+    if let Some(root) = models.world_root(handle) {
+        spawns.write(CombatTextSpawn { root, text });
     }
 }
 
@@ -650,6 +668,55 @@ mod tests {
     use bevy::ecs::system::RunSystemOnce;
 
     use super::*;
+
+    // [PRES-041] spec 10 §3.3 A text for a live model in the world reaches the combat-text engine
+    // over its root; a stale handle, and a model in front or in the studio, float nothing.
+    #[test]
+    fn float_text_reaches_the_engine_and_a_stale_handle_is_ignored() {
+        use bevy::ecs::message::Messages;
+        use idle_render::{CharacterVisual, DisplayId, FloatStyle, FloatText, Pose};
+
+        let mut world = World::new();
+        world.init_resource::<Models>();
+        world.init_resource::<Messages<CombatTextSpawn>>();
+        world.init_resource::<Assets<Mesh>>();
+        world.init_resource::<Assets<StandardMaterial>>();
+        let (live, front, studio) = (ModelHandle(1), ModelHandle(2), ModelHandle(3));
+        world
+            .run_system_once(move |mut commands: Commands, mut models: ResMut<Models>| {
+                let pose = Pose {
+                    pos: [1.0, 2.0, 3.0],
+                    yaw: 0.0,
+                };
+                for handle in [live, front, studio] {
+                    let visual = CharacterVisual::creature(DisplayId(184));
+                    models.spawn(&mut commands, handle, &visual, pose);
+                }
+                models.set_in_front(front, true);
+                models.set_studio(studio, true);
+            })
+            .unwrap();
+        let root = world.resource::<Models>().root(live).unwrap();
+        let text = FloatText {
+            words: "80".to_owned(),
+            style: FloatStyle::Crit,
+            rgb: [255, 255, 255],
+        };
+        let sent = text.clone();
+        world
+            .run_system_once(
+                move |models: Res<Models>, mut spawns: MessageWriter<CombatTextSpawn>| {
+                    for handle in [live, ModelHandle(9), front, studio] {
+                        float_text(&models, &mut spawns, handle, sent.clone());
+                    }
+                },
+            )
+            .unwrap();
+        let messages = world.resource::<Messages<CombatTextSpawn>>();
+        let spawned: Vec<_> = messages.iter_current_update_messages().collect();
+        assert_eq!(spawned.len(), 1, "only the live model in the world floats");
+        assert_eq!((spawned[0].root, &spawned[0].text), (root, &text));
+    }
 
     // The port's axes (+x north, +y west, +z up) reach Bevy's, and the camera looks where asked.
     #[test]

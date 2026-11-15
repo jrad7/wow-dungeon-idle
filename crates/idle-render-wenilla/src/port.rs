@@ -7,10 +7,10 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use idle_render::{
-    AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FxHandle, FxRenderer,
-    IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle, ModelRenderer,
-    Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef, UnitName, Waypoint,
-    WorldRenderer, camera_on_path,
+    AnimationId, CameraOffset, CameraPose, CastPart, CharacterVisual, FloatText, FxHandle,
+    FxRenderer, IconProvider, IconRef, ImageHandle, InteriorHandle, InteriorRef, ModelHandle,
+    ModelRenderer, Pose, RenderDiagnostics, RenderEvent, Renderer, Socket, SpellVisualRef,
+    UnitName, Waypoint, WorldRenderer, camera_on_path,
 };
 
 use crate::images::{Crest, class_crest, icon_file};
@@ -59,6 +59,10 @@ pub(crate) enum Request {
     SetName {
         handle: ModelHandle,
         name: Option<UnitName>,
+    },
+    FloatText {
+        handle: ModelHandle,
+        text: FloatText,
     },
     DespawnModel(ModelHandle),
     /// An image from the client, or with no file a letter tile straight away.
@@ -283,6 +287,23 @@ impl ModelRenderer for WenillaRenderer {
             self.request(Request::SetName {
                 handle: h,
                 name: name.cloned(),
+            });
+        }
+    }
+
+    /// The engine draws the client's floating combat text in the world (`combat_text`), so the app's
+    /// overlay steps aside (`[PRES-041]`).
+    fn draws_combat_text(&self) -> bool {
+        true
+    }
+
+    /// Queued for a live model; the engine snapshots it over the model's root, under the client's
+    /// cap of 4 per unit. A model in front or in the studio takes none (`[PRES-041]`).
+    fn float_text(&mut self, h: ModelHandle, text: &FloatText) {
+        if self.is_live(h) {
+            self.request(Request::FloatText {
+                handle: h,
+                text: text.clone(),
             });
         }
     }
@@ -583,6 +604,32 @@ mod tests {
                 Request::SetName { handle: b, name: None },
                 Request::DespawnModel(c),
             ] if *a == model && *b == model && *c == model && *given == name
+        ));
+    }
+
+    // [PRES-041] spec 10 §3.3 The engine draws the client's combat text, so the app's overlay steps
+    // aside; `float_text` is queued for a live model and dropped for a stale one.
+    #[test]
+    fn the_wenilla_port_draws_combat_text() {
+        let mut renderer = WenillaRenderer::default();
+        assert!(renderer.draws_combat_text());
+        let model = renderer.spawn(&creature(), "Watchman", FEET);
+        lock(&renderer.shared).requests.clear();
+        let text = FloatText {
+            words: "80".to_owned(),
+            style: idle_render::FloatStyle::Number,
+            rgb: [255, 255, 255],
+        };
+        renderer.float_text(model, &text);
+        renderer.despawn(model);
+        renderer.float_text(model, &text);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            &requests[..],
+            [
+                Request::FloatText { handle: a, text: given },
+                Request::DespawnModel(b),
+            ] if *a == model && *b == model && *given == text
         ));
     }
 

@@ -397,7 +397,8 @@ follows its source's `basic_attack`-tagged `AbilityUsed` in the same tick, else 
 (`CLIENT_GOLD`); red (`CLIENT_RED`) for damage on a hero, green (`CLIENT_HEAL`) for a heal; a crit by its
 `FloatStyle`, not its colour. Each such text is handed over once with `float_text` where its head would have
 been read (same waits), and leaves the pool; no overlay node shows. A second whole-run test checks that
-every client text reaches its target's model once.
+every client text reaches its target's model once. Wenilla answers `true` and draws them with the client's WORLDTEXTSTRING engine (`idle-render-wenilla`'s
+`combat_text/`); the stub answers `false` and keeps the overlay.
 
 **Unit names** (`hud::nameplates`, `[PRES-127]`, issue #34): every unit the walk or combat scene shows has
 its name over it. The app decides who has a name and what it says; who draws it depends on the renderer. On
