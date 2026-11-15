@@ -14,8 +14,10 @@
 //! Only the icon shows the item tooltip and its comparison, as the client's `IconFrame` `OnEnter`
 //! does (issue #39 D2 (a), `[PRES-115]`); Need, Greed and Pass show the client's one-word button
 //! tooltips (`GameTooltip:SetText(NEED)`, `GREED`, `PASS`). The buttons' rules are the Flat card's
-//! (`pick_rules`), and the title and "Roll!" / "Pass all" are the same widgets, so both looks answer
-//! the sim alike (`[PRES-113]`, `[ARCH-040]`).
+//! (`pick_rules`), and each column is a [`LootItem`]: a press on Need, Greed or Pass locks that item
+//! and hides its column in place, as the client's frame goes away (issue #39, D3 (a)); the last lock
+//! confirms the batch. There is no "Roll!" and no "Pass all", in either look, so both answer the sim
+//! alike (`[PRES-113]`, `[ARCH-040]`).
 //!
 //! Tags: PRES-129, PRES-113, PRES-115, PRES-061.
 
@@ -25,8 +27,8 @@ use idle_sim::events::LootRollChoice;
 use idle_sim::state::ItemInstanceId;
 
 use super::{
-    LootCard, LootPicks, LootPopup, NO_HERO_CAN_USE, PopIn, add_card_tooltip, face_of, pick_rules,
-    spawn_confirm_row, spawn_roller_names, spawn_root,
+    LootCard, LootItem, LootPopup, NO_HERO_CAN_USE, PopIn, add_card_tooltip, face_of,
+    first_enabled, pick_rules, spawn_roller_names, spawn_root,
 };
 use crate::ui::{
     Part, PortraitSource, Skin, TipLine, TipTone, Tooltip, UiFonts, native_roll_button, portrait,
@@ -53,12 +55,12 @@ fn button_tip(choice: LootRollChoice) -> &'static str {
     }
 }
 
-/// Builds the Native pop-up over the whole screen; hands back the root and the "Roll!" button.
+/// Builds the Native pop-up over the whole screen; hands back the root and the first item's first
+/// enabled button (Need where a guild hero may roll, else Pass), which takes the focus.
 pub fn spawn_native_popup(
     commands: &mut Commands,
     fonts: &UiFonts,
     popup: &LootPopup,
-    picks: &LootPicks,
 ) -> (Entity, Option<Entity>) {
     let root = spawn_root(commands);
     let column = commands
@@ -103,17 +105,12 @@ pub fn spawn_native_popup(
             },
         ))
         .id();
+    let mut first = None;
     for card in &popup.cards {
-        spawn_native_strip(
-            commands,
-            stack,
-            fonts,
-            card,
-            picks.choice(card.item).unwrap_or(LootRollChoice::Pass),
-        );
+        let focus = spawn_native_strip(commands, stack, fonts, card);
+        first = first.or(Some(focus));
     }
-    let roll = spawn_confirm_row(commands, column, fonts);
-    (root, Some(roll))
+    (root, first)
 }
 
 /// A node at `left`, `top` in the strip, `width` by `height`, that the pointer passes through.
@@ -131,19 +128,20 @@ fn placed(left: f32, top: f32, width: f32, height: f32) -> impl Bundle {
     )
 }
 
-/// One held item as the client's group loot frame, under `parent`.
+/// One held item as the client's group loot frame, under `parent`; hands back its first enabled
+/// button.
 fn spawn_native_strip(
     commands: &mut Commands,
     parent: Entity,
     fonts: &UiFonts,
     card: &LootCard,
-    picked: LootRollChoice,
-) {
+) -> Entity {
     let colour = card.quality.map_or(theme::TEXT, theme::quality_colour);
     let column = commands
         .spawn((
             ChildOf(parent),
             NativeLootItem { item: card.item },
+            LootItem { item: card.item },
             Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
@@ -278,6 +276,7 @@ fn spawn_native_strip(
     ));
     add_card_tooltip(commands, icon, card);
     // `[PRES-113]` Need and Greed where the template puts them, Pass on its close button's place.
+    let mut focus = None;
     for (choice, right, top) in [
         (
             LootRollChoice::Need,
@@ -306,7 +305,10 @@ fn spawn_native_strip(
                 node.right = px(right);
                 node.top = px(top);
             });
-        pick_rules(commands, pick, card, choice, picked);
+        pick_rules(commands, pick, card, choice);
+        if first_enabled(card, choice) {
+            focus = Some(pick);
+        }
         commands.entity(pick).insert(Tooltip(vec![TipLine::new(
             button_tip(choice),
             TipTone::Title(theme::TEXT),
@@ -349,4 +351,5 @@ fn spawn_native_strip(
             theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
         ));
     }
+    focus.expect("Pass is always enabled")
 }

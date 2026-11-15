@@ -99,6 +99,8 @@ fn the_choices_script_answers_each_kind_on_screen() {
         ChoiceKind::EventDecision,
         ChoiceKind::Vendor,
         ChoiceKind::Invite,
+        // The boss loot pop-up, by a press per item (issue #39).
+        ChoiceKind::LootRoll,
     ] {
         assert!(answered.contains(&kind), "{kind:?} not in {answered:?}");
     }
