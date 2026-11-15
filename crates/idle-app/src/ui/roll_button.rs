@@ -41,8 +41,27 @@ pub fn roll_button(fonts: &UiFonts, face: RollFace) -> impl Bundle {
 /// A roll button's picture with another word under it: the Guild bank's Sell (the gold coin) and
 /// Destroy (the red cross), issue #29 D3 (a).
 pub fn roll_button_captioned(fonts: &UiFonts, face: RollFace, caption: &str) -> impl Bundle {
-    let size = theme::LOOT_ROLL_BUTTON;
-    let edge = theme::LOOT_ROLL_EDGE;
+    (
+        roll_frame(face, theme::SPACE_XS),
+        children![
+            roll_picture(face, theme::LOOT_ROLL_BUTTON, theme::LOOT_ROLL_EDGE),
+            theme::text(fonts, caption.to_owned(), theme::FONT_SMALL, theme::TEXT),
+        ],
+    )
+}
+
+/// A roll button as the client's group loot frame draws it (issue #37 D1 (a), `[PRES-129]`): the
+/// stock 32 by 32 picture alone, no caption and no edge, for the Native loot strip. Its state is
+/// drawn as [`roll_button`]'s.
+pub fn native_roll_button(face: RollFace) -> impl Bundle {
+    (
+        roll_frame(face, 0.0),
+        children![roll_picture(face, theme::NATIVE_LOOT_ROLL, 0.0)],
+    )
+}
+
+/// The pressed part of a roll button, `pad` round its children.
+fn roll_frame(face: RollFace, pad: f32) -> impl Bundle {
     (
         Button,
         UiButton::default(),
@@ -52,43 +71,45 @@ pub fn roll_button_captioned(fonts: &UiFonts, face: RollFace, caption: &str) -> 
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
             row_gap: px(theme::SPACE_XS),
-            padding: UiRect::all(px(theme::SPACE_XS)),
+            padding: UiRect::all(px(pad)),
             ..default()
         },
         BackgroundColor(theme::TRANSPARENT),
         Outline::new(px(0), px(0), theme::TRANSPARENT),
-        children![
-            (
-                RollPicture,
-                Skin::Roll(face),
-                Node {
-                    width: px(size),
-                    height: px(size),
-                    border: UiRect::all(px(edge)),
-                    ..default()
-                },
-                BackgroundColor(theme::BUTTON),
-                BorderColor::all(theme::BORDER),
-                children![(
-                    RollHighlight,
-                    // Over the whole picture, its edge included.
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: px(-edge),
-                        top: px(-edge),
-                        width: px(size),
-                        height: px(size),
-                        ..default()
-                    },
-                    ImageNode {
-                        image_mode: NodeImageMode::Stretch,
-                        ..default()
-                    },
-                    Visibility::Hidden,
-                )],
-            ),
-            theme::text(fonts, caption.to_owned(), theme::FONT_SMALL, theme::TEXT),
-        ],
+    )
+}
+
+/// A roll button's picture, `size` square with an `edge` the flat look colours, and the client's
+/// highlight over it.
+fn roll_picture(face: RollFace, size: f32, edge: f32) -> impl Bundle {
+    (
+        RollPicture,
+        Skin::Roll(face),
+        Node {
+            width: px(size),
+            height: px(size),
+            border: UiRect::all(px(edge)),
+            ..default()
+        },
+        BackgroundColor(theme::BUTTON),
+        BorderColor::all(theme::BORDER),
+        children![(
+            RollHighlight,
+            // Over the whole picture, its edge included.
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(-edge),
+                top: px(-edge),
+                width: px(size),
+                height: px(size),
+                ..default()
+            },
+            ImageNode {
+                image_mode: NodeImageMode::Stretch,
+                ..default()
+            },
+            Visibility::Hidden,
+        )],
     )
 }
 

@@ -1,0 +1,310 @@
+//! The boss loot pop-up in the Native theme (issue #37 D1 (a), spec 10 §3.7 "Boss loot",
+//! `[PRES-129]`): each held item is a strip in the client's group loot frame (`LootFrame.xml`'s
+//! `GroupLootFrameTemplate`), stacked down the middle of the screen, with no outer dialog.
+//!
+//! A strip is the stock 243 wide and at least the stock 84 tall: the gold border and fill, the gold
+//! dragon and corner (every item binds on pickup, issue #33, so it is always the gold form
+//! `GroupLootFrame_OnShow` sets), the icon in `UI-EmptySlot`, the name in its quality colour on the
+//! `UI-Merchant-LabelSlots` plate, and Need and Greed at the template's places, with Pass where the
+//! template puts its close button. The stock frame's roll timer is left out (the player confirms), and
+//! where it was, small, go our extras: quality and slot in words (`[PRES-061]`), the upgrade badges,
+//! who may roll and "None of your heroes can use this"; the strip grows to fit them.
+//!
+//! The buttons, their rules and the tooltips are the Flat card's (`pick_rules`, `add_card_tooltip`),
+//! and the title and "Roll!" / "Pass all" are the same widgets, so both looks answer the sim alike
+//! (`[PRES-113]`, `[ARCH-040]`).
+//!
+//! Tags: PRES-129, PRES-113, PRES-061.
+
+use bevy::prelude::*;
+use idle_render::IconRef;
+use idle_sim::events::LootRollChoice;
+
+use super::{
+    LootCard, LootPicks, LootPopup, NO_HERO_CAN_USE, PopIn, add_card_tooltip, face_of, pick_rules,
+    spawn_confirm_row, spawn_roller_names, spawn_root,
+};
+use crate::ui::{Part, PortraitSource, Skin, UiFonts, native_roll_button, portrait, theme};
+
+/// One item's strip in the Native loot pop-up.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NativeLootStrip;
+
+/// Builds the Native pop-up over the whole screen; hands back the root and the "Roll!" button.
+pub fn spawn_native_popup(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    popup: &LootPopup,
+    picks: &LootPicks,
+) -> (Entity, Option<Entity>) {
+    let root = spawn_root(commands);
+    let column = commands
+        .spawn((
+            ChildOf(root),
+            PopIn::default(),
+            UiTransform::from_scale(Vec2::splat(theme::LOOT_POP_FROM)),
+            Node {
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                max_width: percent(92),
+                max_height: percent(100),
+                row_gap: px(theme::SPACE_L),
+                ..default()
+            },
+        ))
+        .id();
+    commands.spawn((
+        ChildOf(column),
+        theme::text(
+            fonts,
+            popup.title.clone(),
+            theme::FONT_TITLE,
+            theme::TEXT_TITLE,
+        ),
+    ));
+    // The strips stack as the client stacks its group loot frames, and wrap into a second column
+    // rather than leave the screen.
+    let stack = commands
+        .spawn((
+            ChildOf(column),
+            Node {
+                flex_direction: FlexDirection::Column,
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::Center,
+                align_content: AlignContent::Center,
+                justify_content: JustifyContent::Center,
+                max_height: percent(80),
+                row_gap: px(theme::NATIVE_LOOT_GAP),
+                column_gap: px(theme::NATIVE_LOOT_GAP),
+                ..default()
+            },
+        ))
+        .id();
+    for card in &popup.cards {
+        spawn_native_strip(
+            commands,
+            stack,
+            fonts,
+            card,
+            picks.choice(card.item).unwrap_or(LootRollChoice::Pass),
+        );
+    }
+    let roll = spawn_confirm_row(commands, column, fonts);
+    (root, Some(roll))
+}
+
+/// A node at `left`, `top` in the strip, `width` by `height`, that the pointer passes through.
+fn placed(left: f32, top: f32, width: f32, height: f32) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(left),
+            top: px(top),
+            width: px(width),
+            height: px(height),
+            ..default()
+        },
+        Pickable::IGNORE,
+    )
+}
+
+/// One held item as the client's group loot frame, under `parent`.
+fn spawn_native_strip(
+    commands: &mut Commands,
+    parent: Entity,
+    fonts: &UiFonts,
+    card: &LootCard,
+    picked: LootRollChoice,
+) {
+    let colour = card.quality.map_or(theme::TEXT, theme::quality_colour);
+    let strip = commands
+        .spawn((
+            ChildOf(parent),
+            NativeLootStrip,
+            Node {
+                flex_direction: FlexDirection::Column,
+                width: px(theme::NATIVE_LOOT_WIDTH),
+                min_height: px(theme::NATIVE_LOOT_HEIGHT),
+                row_gap: px(theme::SPACE_XS),
+                padding: UiRect {
+                    left: px(theme::NATIVE_LOOT_EXTRAS_SIDE),
+                    right: px(theme::NATIVE_LOOT_EXTRAS_SIDE),
+                    top: px(theme::NATIVE_LOOT_EXTRAS_TOP),
+                    bottom: px(theme::NATIVE_LOOT_EXTRAS_BOTTOM),
+                },
+                ..default()
+            },
+        ))
+        .id();
+    // The backdrop: the gold fill inside the template's insets, the gold border round it all.
+    commands.spawn((
+        ChildOf(strip),
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(theme::NATIVE_LOOT_INSET_LEFT),
+            right: px(theme::NATIVE_LOOT_INSET_RIGHT),
+            top: px(theme::NATIVE_LOOT_INSET_TOP),
+            bottom: px(theme::NATIVE_LOOT_INSET_BOTTOM),
+            ..default()
+        },
+        BackgroundColor(theme::PANEL),
+        Skin::Art(Part::GoldBackground),
+        Pickable::IGNORE,
+    ));
+    commands.spawn((
+        ChildOf(strip),
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            right: px(0),
+            top: px(0),
+            bottom: px(0),
+            ..default()
+        },
+        Skin::Art(Part::LootBorder),
+        Pickable::IGNORE,
+    ));
+    commands.spawn((
+        ChildOf(strip),
+        placed(
+            theme::NATIVE_LOOT_SLOT_AT,
+            theme::NATIVE_LOOT_SLOT_AT,
+            theme::NATIVE_LOOT_SLOT,
+            theme::NATIVE_LOOT_SLOT,
+        ),
+        Skin::Art(Part::LootSlot),
+    ));
+    commands.spawn((
+        ChildOf(strip),
+        placed(
+            theme::NATIVE_LOOT_PLATE_LEFT,
+            theme::NATIVE_LOOT_PLATE_TOP,
+            theme::NATIVE_LOOT_PLATE_WIDTH,
+            theme::NATIVE_LOOT_PLATE_HEIGHT,
+        ),
+        Skin::Art(Part::LootNamePlate),
+    ));
+    commands.spawn((
+        ChildOf(strip),
+        placed(
+            theme::NATIVE_LOOT_DRAGON_LEFT,
+            theme::NATIVE_LOOT_DRAGON_TOP,
+            theme::NATIVE_LOOT_DRAGON,
+            theme::NATIVE_LOOT_DRAGON,
+        ),
+        Skin::Art(Part::GoldDragon),
+    ));
+    commands.spawn((
+        ChildOf(strip),
+        Node {
+            position_type: PositionType::Absolute,
+            right: px(theme::NATIVE_LOOT_CORNER_RIGHT),
+            top: px(theme::NATIVE_LOOT_CORNER_TOP),
+            width: px(theme::NATIVE_LOOT_CORNER),
+            height: px(theme::NATIVE_LOOT_CORNER),
+            ..default()
+        },
+        Skin::Art(Part::GoldCorner),
+        Pickable::IGNORE,
+    ));
+    // The icon and the name show the item's tooltip, as on the Flat card (D2 of issue #11).
+    let icon = commands
+        .spawn((
+            ChildOf(strip),
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(theme::NATIVE_LOOT_ICON_AT),
+                top: px(theme::NATIVE_LOOT_ICON_AT),
+                ..default()
+            },
+        ))
+        .id();
+    let source = card.icon.clone().map_or_else(
+        || PortraitSource::Icon(IconRef(String::new())),
+        PortraitSource::Icon,
+    );
+    commands.spawn((ChildOf(icon), portrait(source, theme::NATIVE_LOOT_ICON)));
+    let name = commands
+        .spawn((
+            ChildOf(strip),
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(theme::NATIVE_LOOT_NAME_LEFT),
+                top: px(theme::NATIVE_LOOT_NAME_TOP),
+                width: px(theme::NATIVE_LOOT_NAME_WIDTH),
+                height: px(theme::NATIVE_LOOT_NAME_HEIGHT),
+                align_items: AlignItems::Center,
+                overflow: Overflow::clip(),
+                ..default()
+            },
+        ))
+        .id();
+    commands.spawn((
+        ChildOf(name),
+        theme::text(
+            fonts,
+            card.name.clone(),
+            theme::NATIVE_LOOT_NAME_FONT,
+            colour,
+        ),
+    ));
+    for anchor in [icon, name] {
+        add_card_tooltip(commands, anchor, card);
+    }
+    // Our extras, in the strip's flow under the buttons, small.
+    if !card.kind_line.is_empty() {
+        commands.spawn((
+            ChildOf(strip),
+            theme::text(
+                fonts,
+                card.kind_line.clone(),
+                theme::FONT_SMALL,
+                theme::TEXT_DIM,
+            ),
+        ));
+    }
+    for upgrade in &card.upgrades {
+        commands.spawn((
+            ChildOf(strip),
+            theme::text(fonts, upgrade.clone(), theme::FONT_SMALL, theme::TEXT_TITLE),
+        ));
+    }
+    spawn_roller_names(commands, strip, fonts, card, JustifyContent::FlexStart);
+    if !card.can_roll {
+        commands.spawn((
+            ChildOf(strip),
+            theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
+        ));
+    }
+    // `[PRES-113]` Need and Greed where the template puts them, Pass on its close button's place.
+    for (choice, right, top) in [
+        (
+            LootRollChoice::Need,
+            theme::NATIVE_LOOT_NEED_RIGHT,
+            theme::NATIVE_LOOT_NEED_TOP,
+        ),
+        (
+            LootRollChoice::Greed,
+            theme::NATIVE_LOOT_GREED_RIGHT,
+            theme::NATIVE_LOOT_GREED_TOP,
+        ),
+        (
+            LootRollChoice::Pass,
+            theme::NATIVE_LOOT_PASS_RIGHT,
+            theme::NATIVE_LOOT_PASS_TOP,
+        ),
+    ] {
+        let pick = commands
+            .spawn((ChildOf(strip), native_roll_button(face_of(choice))))
+            .id();
+        commands
+            .entity(pick)
+            .entry::<Node>()
+            .and_modify(move |mut node| {
+                node.position_type = PositionType::Absolute;
+                node.right = px(right);
+                node.top = px(top);
+            });
+        pick_rules(commands, pick, card, choice, picked);
+    }
+}

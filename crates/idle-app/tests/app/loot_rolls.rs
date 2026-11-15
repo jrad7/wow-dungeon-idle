@@ -15,12 +15,15 @@ use bevy::ui::UiGlobalTransform;
 use idle_app::choice_ui::ChoiceAnswer;
 use idle_app::loot_rolls::{
     AutoClose, LootConfirm, LootPick, LootPicks, LootPopupRoot, LootResultsContinue,
-    LootResultsRoot, Rolled, model, results_model, ticker_value,
+    LootResultsRoot, NativeLootStrip, Rolled, model, results_model, ticker_value,
 };
 use idle_app::player::skip::Control;
 use idle_app::player::ticker::Ticker;
 use idle_app::screens::CommandFailures;
-use idle_app::ui::{Disabled, TipCompare, TipIcon, Tooltip, TooltipPanel, UiButton, UiEvent};
+use idle_app::ui::{
+    ActiveTheme, Disabled, Dressed, Part, Skin, Theme, TipCompare, TipIcon, Tooltip, TooltipPanel,
+    UiButton, UiEvent,
+};
 use idle_app::{AppConfig, AppState, RunState, Session};
 use idle_content::common::ChoiceKind;
 use idle_content::common::Rarity;
@@ -822,4 +825,158 @@ fn hovering_a_held_item_shows_its_stats_and_the_worn_gear() {
             .any(|(lines, _)| lines.first() == Some(&first.name)),
         "the item's name first: {tips:?}"
     );
+}
+
+/// [`app_on`] with the stand-in client skin, so the theme is Native (the preference's default).
+fn native_app_on(game: Game) -> App {
+    let mut app = app_on(game);
+    let skin = super::skin::skin(&mut app);
+    app.insert_resource(skin);
+    app
+}
+
+/// The open pick pop-up's root, once it is up and its frames are dressed.
+fn the_popup(app: &mut App) -> Entity {
+    until(app, "the loot pop-up", |app| popups(app) == 1);
+    for _ in 0..5 {
+        app.update();
+    }
+    let world = app.world_mut();
+    world
+        .query_filtered::<Entity, With<LootPopupRoot>>()
+        .single(world)
+        .expect("one loot pop-up")
+}
+
+// [PRES-129] [PRES-113] issue #37 D1 (a): in Native the boss loot pop-up is a strip per held item in
+// the client's group loot frame, each with the gold border, slot, name plate and dragon and its three
+// roll buttons, and no dialog card row.
+#[test]
+fn native_loot_is_a_strip_per_item() {
+    let game = game_at_a_loot_roll();
+    let held = game.snapshot().run.expect("a run").loot_rolls.len();
+    let mut app = native_app_on(game);
+    let root = the_popup(&mut app);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, Theme::Native);
+    let world = app.world();
+    let all = under(world, root);
+    let strips: Vec<Entity> = all
+        .iter()
+        .copied()
+        .filter(|e| world.get::<NativeLootStrip>(*e).is_some())
+        .collect();
+    assert_eq!(strips.len(), held, "a strip per held item");
+    for strip in strips {
+        let inside = under(world, strip);
+        for part in [
+            Part::LootBorder,
+            Part::GoldBackground,
+            Part::LootSlot,
+            Part::LootNamePlate,
+            Part::GoldDragon,
+            Part::GoldCorner,
+        ] {
+            let worn: Vec<Entity> = inside
+                .iter()
+                .copied()
+                .filter(|e| world.get::<Skin>(*e) == Some(&Skin::Art(part)))
+                .collect();
+            assert_eq!(worn.len(), 1, "one {part:?} per strip");
+            assert!(
+                world.get::<Dressed>(worn[0]).is_some(),
+                "{part:?} wears the client's file"
+            );
+        }
+        let picks: Vec<LootRollChoice> = inside
+            .iter()
+            .filter_map(|e| world.get::<LootPick>(*e).map(|p| p.choice))
+            .collect();
+        assert_eq!(
+            picks,
+            [
+                LootRollChoice::Need,
+                LootRollChoice::Greed,
+                LootRollChoice::Pass
+            ]
+        );
+    }
+    assert!(
+        !all.iter()
+            .any(|e| world.get::<Skin>(*e) == Some(&Skin::Dialog)),
+        "no dialog round the strips"
+    );
+}
+
+/// Greed on the first held item, then "Roll!"; the log's loot roll lines once the results are up.
+fn greed_first_and_roll(app: &mut App) -> Vec<String> {
+    the_popup(app);
+    let first = app
+        .world()
+        .resource::<LootPicks>()
+        .items()
+        .next()
+        .expect("an item");
+    let greed = find::<LootPick>(app, |p| {
+        p.item == first && p.choice == LootRollChoice::Greed
+    });
+    assert_eq!(greed.len(), 1);
+    app.world_mut().write_message(UiEvent::Pressed(greed[0].0));
+    app.update();
+    let roll = find::<LootConfirm>(app, |c| !c.pass_all);
+    assert_eq!(roll.len(), 1);
+    app.world_mut().write_message(UiEvent::Pressed(roll[0].0));
+    until(app, "the loot results", results_open);
+    let failures = &app.world().resource::<CommandFailures>().0;
+    assert!(failures.is_empty(), "{failures:?}");
+    app.world()
+        .resource::<Ticker>()
+        .lines()
+        .filter(|l| l.starts_with("Loot roll for "))
+        .map(str::to_owned)
+        .collect()
+}
+
+// [PRES-129] [PRES-113] issue #37: the Native strips answer the sim as the Flat cards do: Greed on the
+// first item and "Roll!" give the same rolls, in the same words, in both looks.
+#[test]
+fn native_loot_answers_like_flat() {
+    let mut flat = app_on(game_at_a_loot_roll());
+    let flat_lines = greed_first_and_roll(&mut flat);
+    assert_eq!(flat.world().resource::<ActiveTheme>().0, Theme::Flat);
+    let mut native = native_app_on(game_at_a_loot_roll());
+    let native_lines = greed_first_and_roll(&mut native);
+    assert_eq!(native.world().resource::<ActiveTheme>().0, Theme::Native);
+    assert!(
+        native_lines.iter().any(|l| l.contains("Looter greeds")),
+        "the guild hero greeded: {native_lines:?}"
+    );
+    assert_eq!(native_lines, flat_lines);
+}
+
+// [PRES-061] [PRES-129] issue #37: a Native strip names the item's quality and slot in words, with the
+// item's name in its quality colour.
+#[test]
+fn native_strip_names_the_quality() {
+    let game = game_at_a_loot_roll();
+    let db = game.content().clone();
+    let popup = model(&db, game.snapshot().run.as_ref().expect("a run"));
+    let mut app = native_app_on(game);
+    let root = the_popup(&mut app);
+    let world = app.world();
+    // In child order, so in drop order as the cards are.
+    let strips: Vec<Entity> = under(world, root)
+        .into_iter()
+        .filter(|e| world.get::<NativeLootStrip>(*e).is_some())
+        .collect();
+    assert_eq!(strips.len(), popup.cards.len());
+    for (strip, card) in strips.into_iter().zip(&popup.cards) {
+        let said = words(world, strip);
+        assert!(!card.kind_line.is_empty());
+        assert!(
+            said.contains(&card.kind_line),
+            "{:?} not in {said:?}",
+            card.kind_line
+        );
+        assert!(said.contains(&card.name), "{said:?}");
+    }
 }

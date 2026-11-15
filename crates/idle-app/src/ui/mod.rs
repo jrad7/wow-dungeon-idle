@@ -87,7 +87,9 @@ pub use portrait::{
     PortImages, Portrait, PortraitSource, PortraitTint, SeenImage, crop_to_pixels, empty_portrait,
     portrait,
 };
-pub use roll_button::{RollButton, RollHighlight, RollPicture, roll_button, roll_button_captioned};
+pub use roll_button::{
+    RollButton, RollHighlight, RollPicture, native_roll_button, roll_button, roll_button_captioned,
+};
 pub use skin::{Coin, Composed, Dressed, Part, Pixels, RollFace, Skin, UiSkin, compose_backdrop};
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};

@@ -4949,6 +4949,7 @@ interface/buttons/ui-checkbox-highlight.blp
 interface/buttons/ui-checkbox-up.blp
 interface/buttons/ui-debuff-overlays.blp
 interface/buttons/ui-emptyslot-disabled.blp
+interface/buttons/ui-emptyslot.blp
 interface/buttons/ui-grouploot-coin-down.blp
 interface/buttons/ui-grouploot-coin-highlight.blp
 interface/buttons/ui-grouploot-coin-up.blp
@@ -4994,6 +4995,8 @@ interface/dialogframe/ui-dialogbox-border.blp
 interface/dialogframe/ui-dialogbox-divider.blp
 interface/dialogframe/ui-dialogbox-gold-background.blp
 interface/dialogframe/ui-dialogbox-gold-border.blp
+interface/dialogframe/ui-dialogbox-gold-corner.blp
+interface/dialogframe/ui-dialogbox-gold-dragon.blp
 interface/dialogframe/ui-dialogbox-header.blp
 interface/glues/charactercreate/ui-charactercreate-classes.blp
 interface/glues/common/glues-bigbutton-down.blp
@@ -5577,6 +5580,7 @@ interface/icons/spell_shadow_unholyfrenzy.blp
 interface/icons/spell_shadow_unholystrength.blp
 interface/icons/spell_shadow_unsummonbuilding.blp
 interface/icons/trade_engineering.blp
+interface/merchantframe/ui-merchant-labelslots.blp
 interface/moneyframe/ui-moneyicons.blp
 interface/paperdoll/ui-paperdoll-slot-chest.blp
 interface/paperdoll/ui-paperdoll-slot-feet.blp

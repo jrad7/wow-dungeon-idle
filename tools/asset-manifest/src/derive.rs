@@ -226,6 +226,12 @@ const FRAME_FILES: &[&str] = &[
     // The Native run panel as the client's chat frame (issue #37): its ground and its tabs.
     "Interface\\ChatFrame\\ChatFrameBackground.blp",
     "Interface\\ChatFrame\\ChatFrameTab.blp",
+    // The Native loot pop-up as the client's group loot frame (issue #37): the item slot, the name
+    // plate, the bind-on-pickup dragon and corner (the gold border and fill are above).
+    "Interface\\Buttons\\UI-EmptySlot.blp",
+    "Interface\\MerchantFrame\\UI-Merchant-LabelSlots.blp",
+    "Interface\\DialogFrame\\UI-DialogBox-Gold-Dragon.blp",
+    "Interface\\DialogFrame\\UI-DialogBox-Gold-Corner.blp",
     // An enemy frame's portrait by creature kind (issue #36 D2, `hud::native::kind_portrait`), all
     // eleven, though some are on the list from content too.
     "Interface\\Icons\\Ability_Tracking.blp",

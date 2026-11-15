@@ -426,6 +426,64 @@ pub const LOOT_ROLL_BUTTON: f32 = 40.0;
 pub const LOOT_ROLL_EDGE: f32 = 2.0;
 /// The small dice or coin beside a roll on the loot results (issue #12).
 pub const LOOT_ROLL_MARK: f32 = 18.0;
+/// The native loot strip (issue #37 D1 (a), `[PRES-129]`): `LootFrame.xml`'s
+/// `GroupLootFrameTemplate`, at its stock sizes. The frame is 243 by 84; here 84 is its least height,
+/// as our extras under the name make it taller.
+pub const NATIVE_LOOT_WIDTH: f32 = 243.0;
+pub const NATIVE_LOOT_HEIGHT: f32 = 84.0;
+/// Its backdrop's `EdgeSize` 32, and the `BackgroundInsets` (left 11, right 12, top 12, bottom 11)
+/// the gold fill stands in.
+pub const NATIVE_LOOT_EDGE: f32 = 32.0;
+pub const NATIVE_LOOT_INSET_LEFT: f32 = 11.0;
+pub const NATIVE_LOOT_INSET_RIGHT: f32 = 12.0;
+pub const NATIVE_LOOT_INSET_TOP: f32 = 12.0;
+pub const NATIVE_LOOT_INSET_BOTTOM: f32 = 11.0;
+/// `$parentSlotTexture`: `UI-EmptySlot`, 64 by 64 at (3, 3) from the top-left.
+pub const NATIVE_LOOT_SLOT: f32 = 64.0;
+pub const NATIVE_LOOT_SLOT_AT: f32 = 3.0;
+/// `$parentIconFrame`: the 34 by 34 icon, 15 in and down from the slot's top-left.
+pub const NATIVE_LOOT_ICON: f32 = 34.0;
+pub const NATIVE_LOOT_ICON_AT: f32 = NATIVE_LOOT_SLOT_AT + 15.0;
+/// `$parentNameFrame`: `UI-Merchant-LabelSlots`, 128 by 64, its left edge 9 back over the slot's
+/// right and its middle 10 below the slot's.
+pub const NATIVE_LOOT_PLATE_WIDTH: f32 = 128.0;
+pub const NATIVE_LOOT_PLATE_HEIGHT: f32 = 64.0;
+pub const NATIVE_LOOT_PLATE_LEFT: f32 = NATIVE_LOOT_SLOT_AT + NATIVE_LOOT_SLOT - 9.0;
+pub const NATIVE_LOOT_PLATE_TOP: f32 =
+    NATIVE_LOOT_SLOT_AT + NATIVE_LOOT_SLOT / 2.0 + 10.0 - NATIVE_LOOT_PLATE_HEIGHT / 2.0;
+/// `$parentName`: 90 by 30, its left 5 back over the slot's right and its middle 5 above the slot's.
+pub const NATIVE_LOOT_NAME_WIDTH: f32 = 90.0;
+pub const NATIVE_LOOT_NAME_HEIGHT: f32 = 30.0;
+pub const NATIVE_LOOT_NAME_LEFT: f32 = NATIVE_LOOT_SLOT_AT + NATIVE_LOOT_SLOT - 5.0;
+pub const NATIVE_LOOT_NAME_TOP: f32 =
+    NATIVE_LOOT_SLOT_AT + NATIVE_LOOT_SLOT / 2.0 - 5.0 - NATIVE_LOOT_NAME_HEIGHT / 2.0;
+/// The name's font size: `GameFontNormalSmall`'s 10.
+pub const NATIVE_LOOT_NAME_FONT: f32 = 10.0;
+/// `$parentDecoration`: the gold dragon, 120 by 120, 30 left of and 15 above the frame's top-left.
+pub const NATIVE_LOOT_DRAGON: f32 = 120.0;
+pub const NATIVE_LOOT_DRAGON_LEFT: f32 = -30.0;
+pub const NATIVE_LOOT_DRAGON_TOP: f32 = -15.0;
+/// `$parentCorner`: 32 by 32, 6 in from the right and 7 down.
+pub const NATIVE_LOOT_CORNER: f32 = 32.0;
+pub const NATIVE_LOOT_CORNER_RIGHT: f32 = 6.0;
+pub const NATIVE_LOOT_CORNER_TOP: f32 = 7.0;
+/// The roll buttons' 32 by 32: `$parentRollButton` (Need) 37 in from the right and 14 down,
+/// `$parentGreedButton` under it (2 left, 2 up), `$parentPassButton` (a `UIPanelCloseButton`, 32)
+/// with its top-right 5 out from the corner's.
+pub const NATIVE_LOOT_ROLL: f32 = 32.0;
+pub const NATIVE_LOOT_NEED_RIGHT: f32 = 37.0;
+pub const NATIVE_LOOT_NEED_TOP: f32 = 14.0;
+pub const NATIVE_LOOT_GREED_RIGHT: f32 = NATIVE_LOOT_NEED_RIGHT + 2.0;
+pub const NATIVE_LOOT_GREED_TOP: f32 = NATIVE_LOOT_NEED_TOP + NATIVE_LOOT_ROLL - 2.0;
+pub const NATIVE_LOOT_PASS_RIGHT: f32 = NATIVE_LOOT_CORNER_RIGHT - 5.0;
+pub const NATIVE_LOOT_PASS_TOP: f32 = NATIVE_LOOT_CORNER_TOP - 5.0;
+/// Our extras (kind, upgrades, who may roll) start under the Greed button, where the stock frame
+/// has its roll timer, and keep inside the border.
+pub const NATIVE_LOOT_EXTRAS_TOP: f32 = NATIVE_LOOT_GREED_TOP + NATIVE_LOOT_ROLL;
+pub const NATIVE_LOOT_EXTRAS_SIDE: f32 = 16.0;
+pub const NATIVE_LOOT_EXTRAS_BOTTOM: f32 = 14.0;
+/// The gap between stacked strips: `GroupLootFrame2`'s `y="15"` over `GroupLootFrame1`.
+pub const NATIVE_LOOT_GAP: f32 = 15.0;
 pub const TOAST_WIDTH: f32 = 240.0;
 /// A window (issue #19): the header banner over its top edge, the crest in its top-left corner, and
 /// the room round its body. The banner is the client's header art, 40 tall, at three quarters. It

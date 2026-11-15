@@ -11,6 +11,10 @@
 //! [`model`] is plain data with no Bevy, as `hud/model.rs` is; [`spawn_popup`] builds it from the
 //! toolkit's widgets.
 //!
+//! In the Native theme (issue #37, `[PRES-129]`) [`open_popup`] builds [`spawn_native_popup`] instead: a
+//! strip per item in the client's group loot frame (`native.rs`). Both share the root, the buttons'
+//! rules and the confirm row, so they answer the sim alike.
+//!
 //! The results (`[PRES-114]`): as the timeline lets out the batch's `LootRolled` events,
 //! [`collect_results`] keeps them, and when the last is out it opens the results pop-up
 //! ([`results_model`], [`spawn_results`]) and holds the timeline (`Control::set_held`) until the player
@@ -45,9 +49,13 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::RunState;
 use crate::tooltips::{HeroNames, item_icon, item_tooltip, worn_tooltip};
+mod native;
+
+pub use native::{NativeLootStrip, spawn_native_popup};
+
 use crate::ui::{
-    Disabled, PortraitSource, RollFace, Skin, TipCompare, TipIcon, TipLine, TipPanel, Tooltip,
-    UiButton, UiEvent, UiFonts, button, portrait, roll_button, theme,
+    ActiveTheme, Disabled, PortraitSource, RollFace, Skin, Theme, TipCompare, TipIcon, TipLine,
+    TipPanel, Tooltip, UiButton, UiEvent, UiFonts, button, portrait, roll_button, theme,
 };
 
 /// One held item's card.
@@ -352,6 +360,7 @@ pub struct PopIn(f32);
 
 /// `OnEnter(Run::Choice)`: a `LootRoll` the timeline shows opens the pop-up, unless the batch it
 /// belongs to is already confirmed (then [`answer_loot_rolls`] answers it).
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
 pub(crate) fn open_popup(
     mut commands: Commands,
     fonts: Res<UiFonts>,
@@ -360,6 +369,7 @@ pub(crate) fn open_popup(
     mut session: ResMut<Session>,
     mut picks: ResMut<LootPicks>,
     mut focus: ResMut<InputFocus>,
+    look: Res<ActiveTheme>,
 ) {
     let Some(choice) = moves.open_choice().cloned() else {
         return;
@@ -375,7 +385,11 @@ pub(crate) fn open_popup(
     };
     let popup = model(&content.0, &run);
     *picks = LootPicks::start(&popup);
-    let (root, first) = spawn_popup(&mut commands, &fonts, &popup, &picks);
+    // `[PRES-129]` The pop-up takes the theme it opens with (issue #37 D1 (a)).
+    let (root, first) = match look.0 {
+        Theme::Native => native::spawn_native_popup(&mut commands, &fonts, &popup, &picks),
+        Theme::Flat => spawn_popup(&mut commands, &fonts, &popup, &picks),
+    };
     commands
         .entity(root)
         .insert((DespawnOnExit(RunState::Choice), ChoiceOverlay::new(first)));
@@ -389,24 +403,7 @@ pub fn spawn_popup(
     popup: &LootPopup,
     picks: &LootPicks,
 ) -> (Entity, Option<Entity>) {
-    let root = commands
-        .spawn((
-            LootPopupRoot,
-            TabGroup::modal(),
-            Node {
-                position_type: PositionType::Absolute,
-                width: percent(100),
-                height: percent(100),
-                justify_content: JustifyContent::Center,
-                align_items: AlignItems::Center,
-                ..default()
-            },
-            BackgroundColor(theme::BACKDROP),
-            FocusPolicy::Block,
-            Interaction::default(),
-            GlobalZIndex(theme::Z_OVERLAY),
-        ))
-        .id();
+    let root = spawn_root(commands);
     let dialog = commands
         .spawn((
             ChildOf(root),
@@ -467,9 +464,37 @@ pub fn spawn_popup(
             picks.choice(card.item).unwrap_or(LootRollChoice::Pass),
         );
     }
+    let roll = spawn_confirm_row(commands, dialog, fonts);
+    (root, Some(roll))
+}
+
+/// The pop-up's root over the whole screen: the backdrop, the modal tab group, above the rest.
+fn spawn_root(commands: &mut Commands) -> Entity {
+    commands
+        .spawn((
+            LootPopupRoot,
+            TabGroup::modal(),
+            Node {
+                position_type: PositionType::Absolute,
+                width: percent(100),
+                height: percent(100),
+                justify_content: JustifyContent::Center,
+                align_items: AlignItems::Center,
+                ..default()
+            },
+            BackgroundColor(theme::BACKDROP),
+            FocusPolicy::Block,
+            Interaction::default(),
+            GlobalZIndex(theme::Z_OVERLAY),
+        ))
+        .id()
+}
+
+/// "Roll!" and "Pass all" in a row under `parent`; hands back "Roll!".
+fn spawn_confirm_row(commands: &mut Commands, parent: Entity, fonts: &UiFonts) -> Entity {
     let buttons = commands
         .spawn((
-            ChildOf(dialog),
+            ChildOf(parent),
             Node {
                 column_gap: px(theme::SPACE_L),
                 align_items: AlignItems::Center,
@@ -493,7 +518,7 @@ pub fn spawn_popup(
         button(fonts, "Pass all"),
         LootConfirm { pass_all: true },
     ));
-    (root, Some(roll))
+    roll
 }
 
 fn spawn_card(
@@ -562,30 +587,7 @@ fn spawn_card(
             theme::text(fonts, upgrade.clone(), theme::FONT_SMALL, theme::TEXT_TITLE),
         ));
     }
-    let names = commands
-        .spawn((
-            ChildOf(node),
-            Node {
-                flex_wrap: FlexWrap::Wrap,
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                column_gap: px(theme::SPACE_L),
-                row_gap: px(theme::SPACE_S),
-                ..default()
-            },
-        ))
-        .id();
-    for r in &card.rollers {
-        let tone = if r.is_guild {
-            theme::class_colour(&r.class)
-        } else {
-            theme::TEXT_DISABLED
-        };
-        commands.spawn((
-            ChildOf(names),
-            theme::text(fonts, r.name.clone(), theme::FONT_SMALL, tone),
-        ));
-    }
+    spawn_roller_names(commands, node, fonts, card, JustifyContent::Center);
     // `[PRES-113]` Need · Greed · Pass, the picked one selected; Need and Greed only where the sim
     // enabled them.
     let choices = commands
@@ -604,28 +606,73 @@ fn spawn_card(
         LootRollChoice::Pass,
     ] {
         let pick = commands
-            .spawn((
-                ChildOf(choices),
-                roll_button(fonts, face_of(choice)),
-                LootPick {
-                    item: card.item,
-                    choice,
-                },
-            ))
+            .spawn((ChildOf(choices), roll_button(fonts, face_of(choice))))
             .id();
-        add_card_tooltip(commands, pick, card);
-        if !card.can_roll && choice != LootRollChoice::Pass {
-            commands.entity(pick).insert(Disabled);
-        } else if choice == picked {
-            // The bundle holds a `UiButton` already: a second in its tuple would panic.
-            commands.entity(pick).insert(UiButton::picked());
-        }
+        pick_rules(commands, pick, card, choice, picked);
     }
     if !card.can_roll {
         commands.spawn((
             ChildOf(node),
             theme::text(fonts, NO_HERO_CAN_USE, theme::FONT_SMALL, theme::TEXT_DIM),
         ));
+    }
+}
+
+/// Who may roll on `card`, a wrapping row under `parent`: guild heroes in their class colour, randoms
+/// dimmed.
+fn spawn_roller_names(
+    commands: &mut Commands,
+    parent: Entity,
+    fonts: &UiFonts,
+    card: &LootCard,
+    justify: JustifyContent,
+) {
+    let names = commands
+        .spawn((
+            ChildOf(parent),
+            Node {
+                flex_wrap: FlexWrap::Wrap,
+                align_items: AlignItems::Center,
+                justify_content: justify,
+                column_gap: px(theme::SPACE_L),
+                row_gap: px(theme::SPACE_S),
+                ..default()
+            },
+        ))
+        .id();
+    for r in &card.rollers {
+        let tone = if r.is_guild {
+            theme::class_colour(&r.class)
+        } else {
+            theme::TEXT_DISABLED
+        };
+        commands.spawn((
+            ChildOf(names),
+            theme::text(fonts, r.name.clone(), theme::FONT_SMALL, tone),
+        ));
+    }
+}
+
+/// A Need, Greed or Pass button's rules, in either look (`[PRES-113]`): it picks `choice` for the
+/// card's item and shows the card's tooltip; Need and Greed are disabled where the sim did not enable
+/// them, and the picked answer is selected.
+fn pick_rules(
+    commands: &mut Commands,
+    pick: Entity,
+    card: &LootCard,
+    choice: LootRollChoice,
+    picked: LootRollChoice,
+) {
+    commands.entity(pick).insert(LootPick {
+        item: card.item,
+        choice,
+    });
+    add_card_tooltip(commands, pick, card);
+    if !card.can_roll && choice != LootRollChoice::Pass {
+        commands.entity(pick).insert(Disabled);
+    } else if choice == picked {
+        // The bundle holds a `UiButton` already: a second in its tuple would panic.
+        commands.entity(pick).insert(UiButton::picked());
     }
 }
 

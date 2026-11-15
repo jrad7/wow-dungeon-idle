@@ -220,10 +220,22 @@ pub enum Part {
     ChatBackground,
     /// `ChatFrameTab`: a chat tab, its 16-wide ends kept (`ChatTabTemplate`).
     ChatTab,
+    /// The native loot strip's furniture (issue #37 D1 (a), `GroupLootFrameTemplate` in
+    /// `LootFrame.xml`): `UI-DialogBox-Gold-Border` at the template's `EdgeSize` 32, round nothing,
+    /// the bind-on-pickup backdrop `GroupLootFrame_OnShow` sets.
+    LootBorder,
+    /// `UI-EmptySlot`: the strip's item slot, whole, 64 by 64.
+    LootSlot,
+    /// `UI-Merchant-LabelSlots`: the plate the item's name sits on, whole, 128 by 64.
+    LootNamePlate,
+    /// `UI-DialogBox-Gold-Dragon`: the bind-on-pickup dragon over the strip's top-left corner.
+    GoldDragon,
+    /// `UI-DialogBox-Gold-Corner`: the strip's top-right corner piece, the gold form.
+    GoldCorner,
 }
 
 impl Part {
-    pub const ALL: [Part; 68] = [
+    pub const ALL: [Part; 73] = [
         Part::DialogBorder,
         Part::TooltipBorder,
         Part::TipBorder,
@@ -292,6 +304,11 @@ impl Part {
         Part::DebuffBorder,
         Part::ChatBackground,
         Part::ChatTab,
+        Part::LootBorder,
+        Part::LootSlot,
+        Part::LootNamePlate,
+        Part::GoldDragon,
+        Part::GoldCorner,
     ];
 
     /// The client's file, as the asset list names it (`[PRES-091]`).
@@ -316,7 +333,13 @@ impl Part {
             Part::CrestAlliance => "Interface/TargetingFrame/UI-PVP-Alliance.blp",
             Part::Coins => "Interface/MoneyFrame/UI-MoneyIcons.blp",
             Part::DialogDivider => "Interface/DialogFrame/UI-DialogBox-Divider.blp",
-            Part::GoldBorder => "Interface/DialogFrame/UI-DialogBox-Gold-Border.blp",
+            Part::GoldBorder | Part::LootBorder => {
+                "Interface/DialogFrame/UI-DialogBox-Gold-Border.blp"
+            }
+            Part::LootSlot => "Interface/Buttons/UI-EmptySlot.blp",
+            Part::LootNamePlate => "Interface/MerchantFrame/UI-Merchant-LabelSlots.blp",
+            Part::GoldDragon => "Interface/DialogFrame/UI-DialogBox-Gold-Dragon.blp",
+            Part::GoldCorner => "Interface/DialogFrame/UI-DialogBox-Gold-Corner.blp",
             Part::GoldBackground => "Interface/DialogFrame/UI-DialogBox-Gold-Background.blp",
             Part::SlotFrame => "Interface/Buttons/UI-Quickslot2.blp",
             Part::EditUp => "Interface/Buttons/UI-GuildButton-PublicNote-Up.blp",
@@ -459,7 +482,13 @@ impl Part {
             | Part::TargetNameBackground
             | Part::CastSpark
             // `FloatingChatFrame.xml`'s `$parentBackground`: the 16 by 16 file over the whole frame.
-            | Part::ChatBackground => Cut::Whole,
+            | Part::ChatBackground
+            // `GroupLootFrameTemplate`'s slot, name plate and corner are drawn whole at their stock
+            // sizes; the dragon's 128 by 128 squeezed to the template's 120.
+            | Part::LootSlot
+            | Part::LootNamePlate
+            | Part::GoldDragon
+            | Part::GoldCorner => Cut::Whole,
             // `ChatTabTemplate`'s `Left`, `Middle`, `Right`: texture coordinates 0-0.25, 0.25-0.75
             // and 0.75-1 of the 64 by 32 file, so 16-wide ends round a stretched middle.
             Part::ChatTab => Cut::Ends {
@@ -511,6 +540,11 @@ impl Part {
             // 32-pixel cell (measured, issue #21); drawn thinner, as a row is not a dialog.
             Part::GoldBorder => Cut::Backdrop {
                 edge: theme::GOLD_EDGE_SKIN,
+                fill: theme::TRANSPARENT,
+            },
+            // `GroupLootFrameTemplate`'s backdrop: `EdgeSize` 32, the file's 32-pixel cells at 1:1.
+            Part::LootBorder => Cut::Backdrop {
+                edge: theme::NATIVE_LOOT_EDGE,
                 fill: theme::TRANSPARENT,
             },
             // The divider's bar, measured (issue #21): (0,0)-(193,16) of its 256 by 32, its first and
@@ -1529,6 +1563,34 @@ mod tests {
             }
         );
         assert!(!Part::ChatTab.tinted());
+    }
+
+    // [PRES-129] issue #37 D1 (a): the loot strip's border is the gold border file at
+    // `GroupLootFrameTemplate`'s `EdgeSize` 32 round nothing; its slot, name plate, dragon and corner
+    // are whole files, none tinted.
+    #[test]
+    fn the_loot_strip_parts_are_cut_as_the_template_draws_them() {
+        assert_eq!(Part::LootBorder.file(), Part::GoldBorder.file());
+        assert_eq!(
+            Part::LootBorder.cut(),
+            Cut::Backdrop {
+                edge: 32.0,
+                fill: theme::TRANSPARENT
+            }
+        );
+        for part in [
+            Part::LootSlot,
+            Part::LootNamePlate,
+            Part::GoldDragon,
+            Part::GoldCorner,
+        ] {
+            assert_eq!(part.cut(), Cut::Whole, "{part:?}");
+            assert!(!part.tinted() && !part.additive(), "{part:?}");
+        }
+        assert_eq!(
+            Part::LootNamePlate.file(),
+            "Interface/MerchantFrame/UI-Merchant-LabelSlots.blp"
+        );
     }
 
     #[test]
