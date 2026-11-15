@@ -25,7 +25,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use idle_content::ContentDb;
 use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
-use idle_content::id::{AbilityId, AuraId};
+use idle_content::id::{AbilityId, AuraId, kind};
+use idle_content::run::{Classification, CreatureKind};
 use idle_sim::events::UnitVisual;
 use idle_sim::snapshot::{CombatUnitView, CombatView, MemberVitalsView, UnitStatus, XpView};
 use idle_sim::state::{TICKS_PER_SEC, Team, UnitId};
@@ -45,6 +46,10 @@ pub struct UnitFrame {
     /// Native HUD's party frame (issue #36, `[PRES-128]`); `None` for a creature, and for a hero whose
     /// race gives none.
     pub portrait: Option<String>,
+    /// A creature's rank and kind from its def, for the Native enemy frame's border and portrait
+    /// (issue #36 D1, D2, `[PRES-128]`); `None` for a hero, and for a creature content does not know.
+    pub classification: Option<Classification>,
+    pub kind: Option<CreatureKind>,
     pub status: UnitStatus,
     pub hp: u32,
     pub hp_max: u32,
@@ -236,6 +241,13 @@ impl HudModel {
             })
             .collect();
 
+        let creature = match &spawn.visual {
+            UnitVisual::Creature { .. } => content
+                .table::<kind::Creature>()
+                .key_str(&spawn.source)
+                .map(|key| content.get(key)),
+            UnitVisual::Character(_) => None,
+        };
         UnitFrame {
             unit: id,
             team: spawn.team,
@@ -251,6 +263,8 @@ impl HudModel {
                 }
                 UnitVisual::Creature { .. } => None,
             },
+            classification: creature.map(|def| def.classification),
+            kind: creature.map(|def| def.kind),
             status: unit.status,
             hp: spawn.hp,
             hp_max: spawn.hp_max,
@@ -318,6 +332,8 @@ pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
                 class: Some(member.class.clone()),
                 // The walk's vitals carry no look: the HUD fills it in from the run's party.
                 portrait: None,
+                classification: None,
+                kind: None,
                 status: if member.dead {
                     UnitStatus::Dead
                 } else {
@@ -840,6 +856,8 @@ mod tests {
             level: 60,
             class: Some("class:warrior".to_owned()),
             portrait: None,
+            classification: None,
+            kind: None,
             status,
             hp,
             hp_max,

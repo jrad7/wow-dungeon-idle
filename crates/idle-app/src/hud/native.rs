@@ -5,6 +5,10 @@
 //!   (drawn under the art, as the client's `BACKGROUND` layer is; the client's race portraits are
 //!   round already, clear past the circle), the name in the client's gold, and `UI-StatusBar` health
 //!   and power bars with `cur / max` (D3 (a)): no level, no XP strip.
+//! - **The enemy frame** (I36.6): `UI-TargetingFrame`, or `-Elite` for an elite or a boss
+//!   ([`target_art`]), over the creature kind's stock icon (D2 (a), [`kind_portrait`]), the art's ring
+//!   rounding it; the name on `UI-TargetingFrame-LevelBackground` tinted the client's hostile red, the
+//!   level in the ring, health and power bars with `cur / max`.
 //! - **The cast bar** (I36.4), under every frame on both sides: the client's yellow `StatusBar` on its
 //!   see-through black, `UI-CastingBar-Border` round it as the stock border sits round the stock bar
 //!   (its ends kept, its middle fitted to the frame's width), the spark at the fill's edge and the
@@ -15,9 +19,10 @@
 //!   frame over the icon; here the icon shows through the frame's 27 by 26 window instead, the same
 //!   pixels, so a missing file leaves a red rim round the icon rather than a red square over it.
 //!
-//! **Fitted** (rev 2, the owner's `/revise B`): a party frame is built from
+//! **Fitted** (rev 2, the owner's `/revise B`, and D1 (a)): a party frame is built from
 //! [`HudMetrics::party_frame`]'s sizes, every `NATIVE_PARTY_*` size and place times its
-//! `party_scale`, its cast slot and aura icons too. Text keeps its size, and so does the line holding
+//! `party_scale`, its cast slot and aura icons too; an enemy frame from [`HudMetrics::enemy_frame`]'s,
+//! every `NATIVE_TARGET_*` size times its `enemy_scale`. Text keeps its size, and so does the line holding
 //! an aura's time; the bar words alone shrink with the frame, to no less than
 //! [`theme::NATIVE_BAR_TEXT_MIN`] (D5 (a)).
 //!
@@ -30,7 +35,7 @@ use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::abilities::AuraKind;
 use idle_content::common::Resource;
-use idle_content::run::CreatureKind;
+use idle_content::run::{Classification, CreatureKind};
 use idle_render::IconRef;
 use idle_sim::state::UnitId;
 
@@ -308,6 +313,268 @@ pub(super) fn spawn_party_frame(
         frame: root,
         name,
         level: None,
+        hp,
+        hp_text,
+        resource,
+        resource_text,
+        xp: None,
+        cast,
+        auras,
+        aura_key: Vec::new(),
+        icons: Vec::new(),
+    }
+}
+
+/// The art an enemy's frame wears (issue #36 `[PRES-128]`): the elite border, gold dragon and all, for
+/// an elite and a boss, as the client draws `UnitClassification` "elite" and "worldboss"; the plain
+/// target frame for anything else, a creature content does not know too.
+pub fn target_art(classification: Option<Classification>) -> Part {
+    match classification {
+        Some(Classification::Elite | Classification::Boss) => Part::TargetFrameElite,
+        Some(Classification::Normal) | None => Part::TargetFrame,
+    }
+}
+
+/// A node centred on `centre` from its parent's top-left, `size` big, holding its child in its middle.
+fn centred(centre: Vec2, size: Vec2) -> Node {
+    Node {
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        ..placed(centre - size / 2.0, size)
+    }
+}
+
+/// A Native enemy frame (D1 (a), D2 (a), D3 (a)): the client's target frame, its elite border on an
+/// elite or a boss ([`target_art`]), over the creature kind's stock icon in its round hole
+/// ([`kind_portrait`]), the name on the band tinted the client's hostile red, the level in the ring, the
+/// health and power bars with their `cur / max`, the cast slot under it and the auras beside it, on
+/// the screen's inner side. `metrics` are the enemy frame's own ([`HudMetrics::enemy_frame`]): every
+/// size here is the stock one times its `enemy_scale`; text keeps its size but the bar words (D5).
+#[allow(clippy::too_many_arguments, reason = "what a frame is built from")]
+pub(super) fn spawn_enemy_frame(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    column: Entity,
+    frame: &UnitFrame,
+    walk: bool,
+    metrics: &HudMetrics,
+    db: &ContentDb,
+) -> Parts {
+    let k = metrics.enemy_scale;
+    let direction = inward(frame.team);
+    let root = child(
+        commands,
+        column,
+        (
+            UnitFrameNode(frame.clone()),
+            Node {
+                flex_direction: direction,
+                align_items: AlignItems::FlexStart,
+                column_gap: px(metrics.aura_gap),
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    let block = child(
+        commands,
+        root,
+        (
+            Node {
+                flex_direction: FlexDirection::Column,
+                row_gap: px(metrics.cast_gap),
+                width: px(metrics.enemy_width),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    let body = child(
+        commands,
+        block,
+        (
+            Node {
+                width: px(metrics.enemy_width),
+                height: px(metrics.enemy_height),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    // `TargetFrameBackground`, behind the name band and both bars.
+    child(
+        commands,
+        body,
+        (
+            placed(
+                theme::NATIVE_TARGET_BAND_AT * k,
+                theme::NATIVE_TARGET_BACKING * k,
+            ),
+            BackgroundColor(theme::NATIVE_BACKING),
+            Pickable::IGNORE,
+        ),
+    );
+    // The name band, tinted by reaction: every enemy is hostile.
+    child(
+        commands,
+        body,
+        (
+            Skin::Art(Part::TargetNameBackground),
+            placed(
+                theme::NATIVE_TARGET_BAND_AT * k,
+                theme::NATIVE_TARGET_NAME_BAND * k,
+            ),
+            BackgroundColor(theme::NATIVE_HOSTILE),
+            Pickable::IGNORE,
+        ),
+    );
+    let hp = child(
+        commands,
+        body,
+        (
+            FrameBar::Hp,
+            client_bar(
+                health_colour(frame),
+                fraction(frame.hp as f32, frame.hp_max),
+                theme::TRANSPARENT,
+                placed(
+                    theme::NATIVE_TARGET_HEALTH_AT * k,
+                    theme::NATIVE_TARGET_BAR * k,
+                ),
+            ),
+        ),
+    );
+    let resource = frame.resource.map(|resource| {
+        child(
+            commands,
+            body,
+            (
+                FrameBar::Resource,
+                client_bar(
+                    power_colour(resource),
+                    fraction(frame.resource_now as f32, frame.resource_max),
+                    theme::TRANSPARENT,
+                    placed(
+                        theme::NATIVE_TARGET_POWER_AT * k,
+                        theme::NATIVE_TARGET_BAR * k,
+                    ),
+                ),
+            ),
+        )
+    });
+    // Under the art, as the client's portrait is: the art's ring rounds the square icon.
+    let hole = child(
+        commands,
+        body,
+        (
+            placed(
+                theme::NATIVE_TARGET_PORTRAIT_AT * k,
+                Vec2::splat(theme::NATIVE_TARGET_PORTRAIT * k),
+            ),
+            Pickable::IGNORE,
+        ),
+    );
+    let face = kind_portrait(frame.kind.unwrap_or(CreatureKind::NotSpecified));
+    child(
+        commands,
+        hole,
+        (
+            NativePortrait,
+            portrait(
+                PortraitSource::Icon(IconRef(face.to_owned())),
+                theme::NATIVE_TARGET_PORTRAIT * k,
+            ),
+            Pickable::IGNORE,
+        ),
+    );
+    child(
+        commands,
+        body,
+        (
+            Skin::Art(target_art(frame.classification)),
+            placed(Vec2::ZERO, theme::NATIVE_TARGET_FRAME * k),
+            Pickable::IGNORE,
+        ),
+    );
+    let label = child(
+        commands,
+        body,
+        (
+            Node {
+                overflow: Overflow::clip_x(),
+                ..centred(
+                    theme::NATIVE_TARGET_NAME_CENTRE * k,
+                    theme::NATIVE_TARGET_NAME_BAND * k,
+                )
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    let name = child(
+        commands,
+        label,
+        hud_text(
+            fonts,
+            frame.name.clone(),
+            theme::FONT_HUD_SMALL,
+            name_colour(frame),
+        ),
+    );
+    // The level, centred in the ring; the box is a point, the words standing round it.
+    let ring = child(
+        commands,
+        body,
+        (
+            centred(theme::NATIVE_TARGET_LEVEL_CENTRE * k, Vec2::ZERO),
+            Pickable::IGNORE,
+        ),
+    );
+    let level = child(
+        commands,
+        ring,
+        (
+            hud_text(
+                fonts,
+                frame.level.to_string(),
+                theme::FONT_HUD_SMALL,
+                name_colour(frame),
+            ),
+            Node {
+                flex_shrink: 0.0,
+                ..default()
+            },
+        ),
+    );
+    let hp_text = bar_words(
+        commands,
+        fonts,
+        body,
+        theme::NATIVE_TARGET_HEALTH_AT * k,
+        theme::NATIVE_TARGET_BAR * k,
+        super::hp_words(frame, true),
+        bar_text_size(k),
+    );
+    let resource_text = frame.resource.map(|_| {
+        bar_words(
+            commands,
+            fonts,
+            body,
+            theme::NATIVE_TARGET_POWER_AT * k,
+            theme::NATIVE_TARGET_BAR * k,
+            super::resource_words(frame, db),
+            bar_text_size(k),
+        )
+    });
+    let cast = spawn_cast(commands, fonts, block, metrics.enemy_width, metrics, k);
+    let auras = spawn_aura_area(commands, root, direction, walk, metrics);
+    Parts {
+        native: true,
+        metrics: *metrics,
+        frame: root,
+        name,
+        level: Some(level),
         hp,
         hp_text,
         resource,
@@ -630,6 +897,22 @@ pub const KINDS: [CreatureKind; 11] = [
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // [PRES-128] issue #36: an elite and a boss wear the client's elite border, anything else the plain
+    // target frame.
+    #[test]
+    fn an_elite_or_a_boss_wears_the_elite_border() {
+        assert_eq!(
+            target_art(Some(Classification::Elite)),
+            Part::TargetFrameElite
+        );
+        assert_eq!(
+            target_art(Some(Classification::Boss)),
+            Part::TargetFrameElite
+        );
+        assert_eq!(target_art(Some(Classification::Normal)), Part::TargetFrame);
+        assert_eq!(target_art(None), Part::TargetFrame);
+    }
 
     // [PRES-128] issue #36 D5 (a): the bar words keep the HUD's small size on a full-size frame, shrink
     // with a fitted one, and never go under the floor.

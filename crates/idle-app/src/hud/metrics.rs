@@ -122,17 +122,33 @@ impl HudMetrics {
     }
 
     /// The sizes a party frame is drawn at: these, every size times [`Self::party_scale`] but the
-    /// aura time line, which holds text and keeps its size. On a fitted frame the aura area holds as
-    /// many rows as stand beside the scaled block (at least one), its icons in longer rows, so the
-    /// row never stands taller than the block and the column keeps to its room. At full size it is
-    /// these sizes unchanged.
+    /// aura time line, which holds text and keeps its size (see [`Self::fitted_frame`]). At full size
+    /// it is these sizes unchanged.
     pub fn party_frame(&self) -> Self {
-        let k = self.party_scale;
+        let mut frame = self.fitted_frame(self.party_scale, self.party_block());
+        frame.party_width = self.party_width * self.party_scale;
+        frame
+    }
+
+    /// The sizes an enemy frame is drawn at: these, every size times [`Self::enemy_scale`] but the
+    /// aura time line, as [`Self::party_frame`] does for the party (issue #36 D1 (a)).
+    pub fn enemy_frame(&self) -> Self {
+        let mut frame = self.fitted_frame(self.enemy_scale, self.enemy_pitch());
+        frame.enemy_width = self.enemy_width * self.enemy_scale;
+        frame.enemy_height = self.enemy_height * self.enemy_scale;
+        frame
+    }
+
+    /// The sizes a frame whose block is `block` tall at full size is drawn at, at scale `k`: its cast
+    /// slot, the gap to the next frame and its aura icons times `k`, the aura time line whole. The aura
+    /// area holds as many rows as stand beside the scaled block (at least one), its icons in longer
+    /// rows, so the row never stands taller than the block and the column keeps to its room. At full
+    /// size it is these sizes unchanged.
+    fn fitted_frame(&self, k: f32, block: f32) -> Self {
         if k >= 1.0 {
             return *self;
         }
         let mut scaled = Self {
-            party_width: self.party_width * k,
             cast_height: self.cast_height * k,
             cast_gap: self.cast_gap * k,
             frame_gap: self.frame_gap * k,
@@ -140,7 +156,7 @@ impl HudMetrics {
             aura_gap: self.aura_gap * k,
             ..*self
         };
-        let block = self.party_block() * k;
+        let block = block * k;
         let row = scaled.aura_icon + scaled.aura_timer + scaled.aura_gap;
         let rows = ((block + scaled.aura_gap) / row).floor() as usize;
         scaled.aura_rows = rows.clamp(1, theme::HUD_AURA_ROWS);
@@ -277,6 +293,32 @@ mod tests {
             theme::NATIVE_AURA_TIMER,
             "text keeps its line"
         );
+    }
+
+    // [PRES-128] [PRES-047] A fitted enemy frame: its sizes the stock ones times the enemy scale, its
+    // aura area no taller than its frame and cast slot, every aura slot kept, the aura time line whole;
+    // one enemy's frame is the stock one.
+    #[test]
+    fn a_fitted_enemy_frame_keeps_to_its_pitch() {
+        let column = smallest();
+        let metrics = HudMetrics::native(0, 0.0, 4, column);
+        let frame = metrics.enemy_frame();
+        let k = metrics.enemy_scale;
+        assert!(k < 1.0, "{metrics:?}");
+        assert_eq!(frame.enemy_width, theme::NATIVE_TARGET_FRAME.x * k);
+        assert_eq!(frame.enemy_height, theme::NATIVE_TARGET_FRAME.y * k);
+        let pitch = frame.enemy_height + frame.cast_gap + frame.cast_height;
+        assert!(frame.aura_height() <= pitch + 0.01, "{frame:?}");
+        assert!(
+            frame.aura_rows * frame.auras_per_row()
+                >= theme::HUD_AURA_ROWS * theme::HUD_AURAS_PER_ROW
+        );
+        assert_eq!(frame.aura_timer, theme::NATIVE_AURA_TIMER);
+        let drawn = 4.0 * pitch + 3.0 * frame.frame_gap;
+        assert!(drawn <= column + 0.01, "{drawn} > {column}");
+        let one = HudMetrics::native(0, 0.0, 1, column);
+        assert_eq!(one.enemy_frame(), one);
+        eprintln!("enemy scale {k} for four in {column}");
     }
 
     // [PRES-047] The Flat theme reads issue #6's tokens, as the HUD did before themes.

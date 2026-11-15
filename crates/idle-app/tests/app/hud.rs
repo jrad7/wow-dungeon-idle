@@ -34,6 +34,7 @@ use idle_app::ui::{
 };
 use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_content::abilities::AuraKind;
+use idle_content::run::Classification;
 use idle_render_stub::{StubRenderer, headless_plugins};
 use idle_sim::snapshot::{AuraView, CombatView, MemberVitalsView, UnitStatus, aura_lines};
 use idle_sim::state::{Speed, Team, Tick};
@@ -656,6 +657,12 @@ fn abandon_asks_and_then_ends_the_run() {
 
 /// The app on a window nothing draws in, `width` × `height` at `scale`, so the HUD lays out.
 fn on_a_window(width: u32, height: u32, scale: f32) -> App {
+    let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+    on_a_window_with(width, height, scale, content)
+}
+
+/// [`on_a_window`] reading the content pack at `content`.
+fn on_a_window_with(width: u32, height: u32, scale: f32, content: std::path::PathBuf) -> App {
     let renderer = StubRenderer::new();
     let plugin = renderer.plugin();
     let mut app = App::new();
@@ -668,7 +675,6 @@ fn on_a_window(width: u32, height: u32, scale: f32) -> App {
         ..default()
     }));
     app.add_plugins(plugin);
-    let content = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     app.insert_resource(UiScale(scale)).add_plugins(GamePlugin {
         config: AppConfig {
             headless: true,
@@ -808,9 +814,9 @@ fn the_hud_fits_and_nothing_overlaps() {
     hud_fits(Theme::Flat);
 }
 
-// [PRES-128] [PRES-047] [PRES-061] issue #36 rev 2: the same in the Native theme, the party frames
-// fitted to the party column (at the small window they shrink; at the large one they are the client's
-// size), the same one overlap allowed. The enemy frames are still Flat here (I36.6).
+// [PRES-128] [PRES-047] [PRES-061] issue #36: the same in the Native theme, the party frames fitted to
+// the party column and the enemy frames (the client's target frames) to the enemy column: at the small
+// window they shrink, at the large one they are the client's size. The same one overlap allowed.
 #[test]
 fn the_native_hud_fits_and_nothing_overlaps() {
     hud_fits(Theme::Native);
@@ -837,44 +843,57 @@ fn hud_fits(look: Theme) {
         (2560, 1440, theme::UI_SCALE_MIN, &[]),
     ] {
         let mut app = themed_on_a_window(width, height, scale, look);
-        let mut issued = Issued::default();
-        into_a_run(&mut app, &mut issued);
-        assert_eq!(app.world().resource::<ActiveTheme>().0, look);
-        until(&mut app, "a fight's frames", |app| {
-            app.world()
-                .resource::<Hud>()
-                .shown()
-                .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
-        });
-        let (mut measured, mut icons) = (0, 0);
-        for step in 0..400 {
-            app.update();
-            if step % 10 != 0 {
-                continue;
-            }
-            let fight = app
-                .world()
-                .resource::<Hud>()
-                .shown()
-                .is_some_and(|shown| !shown.walk);
-            if !fight {
-                break;
-            }
-            let (problems, frames) = hud_layout_problems(&mut app, width, height, allowed);
-            assert!(
-                problems.is_empty(),
-                "{width}x{height} at {scale}:\n{}",
-                problems.join("\n")
-            );
-            assert!(frames >= 2, "{width}x{height}: {frames} frames laid out");
-            icons += find::<AuraIcon>(&mut app).len();
-            measured += 1;
-        }
-        assert!(measured >= 5, "{width}x{height}: {measured} measures");
+        let (measured, icons) = fight_fits(&mut app, (width, height, scale), allowed, look);
         eprintln!(
             "{look:?} {width}x{height} at {scale}: {measured} measures, {icons} aura icons seen"
         );
     }
+}
+
+/// Into the seeded run's first fight on `app`'s window (`width` × `height` at `scale`) in `look`, and
+/// through its first seconds: every measure finds the HUD on the screen and nothing overlapping but
+/// `allowed`. Hands back how many measures and aura icons it saw.
+fn fight_fits(
+    app: &mut App,
+    (width, height, scale): (u32, u32, f32),
+    allowed: &[(&str, &str)],
+    look: Theme,
+) -> (usize, usize) {
+    let mut issued = Issued::default();
+    into_a_run(app, &mut issued);
+    assert_eq!(app.world().resource::<ActiveTheme>().0, look);
+    until(app, "a fight's frames", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
+    });
+    let (mut measured, mut icons) = (0, 0);
+    for step in 0..400 {
+        app.update();
+        if step % 10 != 0 {
+            continue;
+        }
+        let fight = app
+            .world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk);
+        if !fight {
+            break;
+        }
+        let (problems, frames) = hud_layout_problems(app, width, height, allowed);
+        assert!(
+            problems.is_empty(),
+            "{width}x{height} at {scale}:\n{}",
+            problems.join("\n")
+        );
+        assert!(frames >= 2, "{width}x{height}: {frames} frames laid out");
+        icons += find::<AuraIcon>(app).len();
+        measured += 1;
+    }
+    assert!(measured >= 5, "{width}x{height}: {measured} measures");
+    (measured, icons)
 }
 
 // [PRES-117] [PRES-047] issue #13 In the seeded Ragefire Chasm run's first fight, the party's shared
@@ -1153,7 +1172,7 @@ fn frames_follow_the_view(app: &mut App) -> usize {
 
 // [PRES-128] issue #36: with a client and the Native theme, every party frame wears the client's party
 // frame (dressed in it), has a portrait and no XP strip; every cast bar has the client's spark, and no
-// aura icon has a sweep. The enemy frames stay Flat until I36.5.
+// aura icon has a sweep.
 #[test]
 fn native_party_frames_wear_the_party_frame() {
     let mut app = native_app();
@@ -1299,4 +1318,204 @@ fn the_native_party_frames_follow_a_window_resize() {
         assert!(size.x >= full * theme::NATIVE_SCALE_MIN - 1.0, "{size}");
     }
     assert!(frames_follow_the_view(&mut app) >= 10);
+}
+
+/// How the enemy frames stand: for each, the target frame art it wears (dressed in it), whether it has
+/// a portrait, and its level's words.
+fn enemy_frames(app: &mut App) -> Vec<(String, Vec<Part>, bool, Vec<String>)> {
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let enemies: Vec<(Entity, String)> = frames
+        .iter(world)
+        .filter(|(_, frame)| frame.0.team == Team::Enemy)
+        .map(|(entity, frame)| (entity, frame.0.name.clone()))
+        .collect();
+    enemies
+        .into_iter()
+        .map(|(root, name)| {
+            let nodes = under(world, root);
+            let art = nodes
+                .iter()
+                .filter(|&&node| world.get::<Dressed>(node).is_some())
+                .filter_map(|&node| match world.get::<Skin>(node) {
+                    Some(Skin::Art(part @ (Part::TargetFrame | Part::TargetFrameElite))) => {
+                        Some(*part)
+                    }
+                    _ => None,
+                })
+                .collect();
+            let face = nodes
+                .iter()
+                .any(|&node| world.get::<NativePortrait>(node).is_some());
+            let words = nodes
+                .iter()
+                .filter_map(|&node| world.get::<Text>(node).map(|text| text.0.clone()))
+                .collect();
+            (name, art, face, words)
+        })
+        .collect()
+}
+
+// [PRES-128] issue #36: in Native, every enemy of the seeded Ragefire Chasm run's first fight (elites
+// all) wears the client's elite target frame, dressed in it, with a portrait and its level in the
+// words; the frames still say what the sim's view says.
+#[test]
+fn an_elite_wears_the_elite_border() {
+    let mut app = native_app();
+    into_a_fight(&mut app);
+    let shown = app
+        .world()
+        .resource::<Hud>()
+        .shown()
+        .cloned()
+        .expect("a fight");
+    let enemies = enemy_frames(&mut app);
+    assert!(!enemies.is_empty());
+    assert_eq!(enemies.len(), shown.enemies.len());
+    for (name, art, face, words) in &enemies {
+        let frame = shown
+            .enemies
+            .iter()
+            .find(|frame| &frame.name == name)
+            .expect("in the HUD");
+        assert!(
+            matches!(
+                frame.classification,
+                Some(Classification::Elite | Classification::Boss)
+            ),
+            "{name}: {frame:?}"
+        );
+        assert_eq!(art, &[Part::TargetFrameElite], "{name}'s frame");
+        assert!(*face, "{name}'s frame has a portrait");
+        assert!(
+            words.contains(&frame.level.to_string()),
+            "{name}: {words:?}"
+        );
+    }
+    assert!(frames_follow_the_view(&mut app) >= 10);
+}
+
+/// A copy of the base content pack in a fresh directory named for `name`, with the Ragefire Chasm
+/// run's first pack four Ragefire Troggs, ranked normal: the largest pack content has, at the start of
+/// the seeded test run (no normal creature is in the base content).
+fn four_troggs(name: &str) -> std::path::PathBuf {
+    fn copy(from: &std::path::Path, to: &std::path::Path) {
+        std::fs::create_dir_all(to).expect("a directory");
+        for entry in std::fs::read_dir(from).expect("the pack") {
+            let entry = entry.expect("an entry");
+            let path = entry.path();
+            if path.is_dir() {
+                copy(&path, &to.join(entry.file_name()));
+            } else {
+                std::fs::copy(&path, to.join(entry.file_name())).expect("a copy");
+            }
+        }
+    }
+    let base = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+    let dir = std::env::temp_dir().join(format!("idle-hud-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    copy(&base, &dir);
+    let edit = |file: &str, change: &dyn Fn(&mut serde_json::Value)| {
+        let path = dir.join(file);
+        let mut json: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&path).expect("the file")).expect("json");
+        change(&mut json);
+        std::fs::write(&path, serde_json::to_string_pretty(&json).expect("json")).expect("written");
+    };
+    edit("dungeons/ragefire_chasm/packs.json", &|json| {
+        let trogg = serde_json::json!({ "creature": "creature:ragefire_trogg" });
+        json["items"][0]["units"] = serde_json::json!([trogg, trogg, trogg, trogg]);
+    });
+    edit("generated/creatures/ragefire_chasm.json", &|json| {
+        for creature in json["items"].as_array_mut().expect("creatures") {
+            if creature["id"] == "creature:ragefire_trogg" {
+                creature["classification"] = serde_json::json!("normal");
+            }
+        }
+    });
+    dir
+}
+
+/// Into the seeded run's fight with [`four_troggs`]' four-pack, a few frames on.
+fn into_four_troggs(app: &mut App) {
+    let mut issued = Issued::default();
+    into_a_run(app, &mut issued);
+    until(app, "the four-pack's frames", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk && shown.enemies.len() == 4)
+    });
+    for _ in 0..6 {
+        app.update();
+    }
+}
+
+// [PRES-128] issue #36: a creature content ranks normal wears the client's plain target frame, not the
+// elite border.
+#[test]
+fn a_normal_creature_wears_the_plain_frame() {
+    let mut app = on_a_window_with(1280, 720, 1.0, four_troggs("plain"));
+    let skin = super::skin::skin(&mut app);
+    app.insert_resource(skin);
+    into_four_troggs(&mut app);
+    let enemies = enemy_frames(&mut app);
+    assert_eq!(enemies.len(), 4, "{enemies:?}");
+    for (name, art, face, _) in &enemies {
+        assert_eq!(art, &[Part::TargetFrame], "{name}'s frame");
+        assert!(*face, "{name}'s frame has a portrait");
+    }
+}
+
+// [PRES-128] [PRES-047] issue #36 D1 (a): four enemies, the most a pack in content has (Shadowfang
+// Keep's), in the smallest window (1280x720 at UI scale 1.5) in Native: their target frames shrink
+// together to fit the enemy column, and the HUD is on the screen with nothing overlapping but the party
+// buff row over the panel's top edge, through the fight's first seconds.
+#[test]
+fn four_enemies_fit_in_the_smallest_window() {
+    let (width, height, scale) = (1280, 720, theme::UI_SCALE_MAX);
+    let mut app = on_a_window_with(width, height, scale, four_troggs("four"));
+    let skin = super::skin::skin(&mut app);
+    app.insert_resource(skin);
+    let row_over_panel: &[(&str, &str)] = &[("the party buff row", "the ticker panel")];
+    into_four_troggs(&mut app);
+    let enemies = enemy_frames(&mut app);
+    assert_eq!(enemies.len(), 4, "{enemies:?}");
+    // Physical pixels: each target frame's art narrower than the client's 232 times the UI scale, and
+    // no narrower than the floor allows.
+    let arts: Vec<Vec2> = {
+        let world = app.world_mut();
+        let mut arts = world.query::<(&Skin, &ComputedNode)>();
+        arts.iter(world)
+            .filter(|(skin, _)| **skin == Skin::Art(Part::TargetFrame))
+            .map(|(_, node)| node.size())
+            .collect()
+    };
+    assert_eq!(arts.len(), 4, "{arts:?}");
+    let full = theme::NATIVE_TARGET_FRAME.x * scale;
+    for size in &arts {
+        assert!(size.x < full - 1.0, "fitted: {size} against {full}");
+        assert!(size.x >= full * theme::NATIVE_SCALE_MIN - 1.0, "{size}");
+    }
+    eprintln!("four target frames at {} of full size", arts[0].x / full);
+    let mut measured = 0;
+    for step in 0..200 {
+        app.update();
+        if step % 10 != 0 {
+            continue;
+        }
+        let four = app
+            .world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk && shown.enemies.len() == 4);
+        if !four {
+            break;
+        }
+        let (problems, frames) = hud_layout_problems(&mut app, width, height, row_over_panel);
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+        assert!(frames >= 9, "{frames} frames laid out");
+        measured += 1;
+    }
+    assert!(measured >= 3, "{measured} measures");
 }

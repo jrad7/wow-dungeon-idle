@@ -296,29 +296,33 @@ fn resource_colour(resource: Resource) -> Color {
     })
 }
 
-/// The sizes `theme` lays the HUD out to, the Native party column fitted for `party` frames in
-/// `party_room` ([`metrics::party_column_height`]). The enemy column's fitted scale comes with the Native
-/// enemy frames (I36.6); until then every enemy frame is Flat, at full size.
-fn metrics_for(theme: Theme, party: usize, party_room: f32) -> HudMetrics {
+/// The sizes `theme` lays the HUD out to, in Native the party column fitted for `party` frames in
+/// `party_room` ([`metrics::party_column_height`]) and the enemy column for `enemies` frames in
+/// `enemy_room` ([`metrics::enemy_column_height`]), issue #36 D1 (a) and rev 2.
+fn metrics_for(
+    theme: Theme,
+    (party, party_room): (usize, f32),
+    (enemies, enemy_room): (usize, f32),
+) -> HudMetrics {
     match theme {
         Theme::Flat => HudMetrics::flat(),
-        Theme::Native => HudMetrics::native(party, party_room, 0, 0.0),
+        Theme::Native => HudMetrics::native(party, party_room, enemies, enemy_room),
     }
 }
 
-/// The sizes a frame of `team` is built at: a party frame's fitted ones ([`HudMetrics::party_frame`]),
-/// an enemy frame's the theme's own.
+/// The sizes a frame of `team` is built at: its side's fitted ones ([`HudMetrics::party_frame`],
+/// [`HudMetrics::enemy_frame`]); in Flat, the theme's own.
 fn frame_metrics(metrics: &HudMetrics, team: Team) -> HudMetrics {
     match team {
         Team::Party => metrics.party_frame(),
-        Team::Enemy => *metrics,
+        Team::Enemy => metrics.enemy_frame(),
     }
 }
 
 /// The party buff row's node in `theme`: [`theme::HUD_PARTY_AURAS_PER_ROW`] icons a row in two rows,
 /// the Flat row as wide as a Flat party frame (issue #13).
 fn party_row_node(look: Theme) -> Node {
-    let metrics = metrics_for(look, 0, 0.0);
+    let metrics = metrics_for(look, (0, 0.0), (0, 0.0));
     let width = match look {
         Theme::Flat => theme::HUD_FRAME_WIDTH,
         Theme::Native => icons_across(&metrics, theme::HUD_PARTY_AURAS_PER_ROW),
@@ -571,9 +575,9 @@ fn child(commands: &mut Commands, parent: Entity, bundle: impl Bundle) -> Entity
     id
 }
 
-/// One frame's nodes in `look` at `metrics` (the HUD's; a party frame takes its fitted share): a
-/// Native party frame ([`native::spawn_party_frame`]) or a Flat one. Until I36.6 an enemy's frame is
-/// Flat in both themes, with the theme's cast bar and aura icons.
+/// One frame's nodes in `look` at `metrics` (the HUD's; a frame takes its side's fitted share): a
+/// Native party frame ([`native::spawn_party_frame`]), a Native enemy frame
+/// ([`native::spawn_enemy_frame`]), or a Flat one.
 #[allow(clippy::too_many_arguments, reason = "what a frame is built from")]
 fn spawn_frame(
     commands: &mut Commands,
@@ -590,7 +594,10 @@ fn spawn_frame(
         (Theme::Native, Team::Party) => {
             native::spawn_party_frame(commands, fonts, column, frame, walk, &metrics, db)
         }
-        _ => spawn_flat_frame(commands, fonts, column, frame, walk, look, &metrics),
+        (Theme::Native, Team::Enemy) => {
+            native::spawn_enemy_frame(commands, fonts, column, frame, walk, &metrics, db)
+        }
+        (Theme::Flat, _) => spawn_flat_frame(commands, fonts, column, frame, walk, &metrics),
     }
 }
 
@@ -604,7 +611,6 @@ fn spawn_flat_frame(
     column: Entity,
     frame: &UnitFrame,
     walk: bool,
-    look: Theme,
     metrics: &HudMetrics,
 ) -> Parts {
     let direction = inward(frame.team);
@@ -724,12 +730,7 @@ fn spawn_flat_frame(
             ),
         )
     });
-    let cast = match look {
-        Theme::Flat => spawn_flat_cast(commands, fonts, block, direction),
-        Theme::Native => {
-            native::spawn_cast(commands, fonts, block, theme::HUD_FRAME_WIDTH, metrics, 1.0)
-        }
-    };
+    let cast = spawn_flat_cast(commands, fonts, block, direction);
     let auras = spawn_aura_area(commands, root, direction, walk, metrics);
     Parts {
         native: false,
@@ -1071,7 +1072,7 @@ pub(crate) struct HudLook<'w, 's> {
     content: Res<'w, Content>,
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
     ui_scale: Res<'w, UiScale>,
-    /// The two columns' nodes, whose gap between frames is the theme's (the party's fitted).
+    /// The two columns' nodes, whose gap between frames is the theme's (each side's fitted).
     #[allow(clippy::type_complexity, reason = "a system's query")]
     column_nodes: Query<
         'w,
@@ -1124,19 +1125,31 @@ pub(crate) fn draw_hud(
     if let Some(shown) = &hud.shown {
         hud.party_seen = shown.party.len();
     }
-    let party_room = look.windows.single().map_or(f32::INFINITY, |window| {
-        metrics::party_column_height(window.height(), look.ui_scale.0)
-    });
-    let metrics_now = metrics_for(theme_now, hud.party_seen, party_room);
+    let (party_room, enemy_room) =
+        look.windows
+            .single()
+            .map_or((f32::INFINITY, f32::INFINITY), |window| {
+                let (height, scale) = (window.height(), look.ui_scale.0);
+                (
+                    metrics::party_column_height(height, scale),
+                    metrics::enemy_column_height(height, scale),
+                )
+            });
+    // The enemy column is fitted to the fight's pack (D1 (a)); a new pack or a reinforcement remakes
+    // the frames anyway, as their unit ids change.
+    let enemies = hud.shown.as_ref().map_or(0, |shown| shown.enemies.len());
+    let metrics_now = metrics_for(
+        theme_now,
+        (hud.party_seen, party_room),
+        (enemies, enemy_room),
+    );
     // The theme changed, the sizes did (a resize, a new UI scale, another party size), or this is the
     // first draw: every frame and the party buff row are made again, on this frame (`[PRES-128]`).
     if hud.built != Some(theme_now) || hud.metrics != Some(metrics_now) {
         for (column, mut node) in &mut look.column_nodes {
-            if column.0 == Team::Party {
-                let gap = px(metrics_now.party_frame().frame_gap);
-                if node.row_gap != gap {
-                    node.row_gap = gap;
-                }
+            let gap = px(frame_metrics(&metrics_now, column.0).frame_gap);
+            if node.row_gap != gap {
+                node.row_gap = gap;
             }
         }
         for parts in hud.parts.values() {
@@ -1377,7 +1390,7 @@ pub(crate) fn draw_hud(
             &mut commands,
             &fonts,
             theme_now,
-            &metrics_for(theme_now, 0, 0.0),
+            &metrics_for(theme_now, (0, 0.0), (0, 0.0)),
             area,
             None,
             (&row_shown, &row_folded),
@@ -1591,6 +1604,8 @@ mod tests {
             level: 16,
             class: None,
             portrait: None,
+            classification: None,
+            kind: None,
             status: UnitStatus::Active,
             hp: 1,
             hp_max: 1,
