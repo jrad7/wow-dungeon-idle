@@ -55,8 +55,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   ilvl 15-20 are also in RFC's chest reference table (spec 13 §4.4).
   `items/random_gear.json` holds only the stand-ins for floors vanilla leaves
   empty, each with its reason in `source.notes`. The `[30,34]` band came with
-  the level-30 cap (issue #31): only items of required level 30 are in it, as
-  no hero is above 30, and its whites at 31-32 wait for a higher cap.
+  the level-30 cap (issue #31) and `[35,39]` with the level-35 cap (issue
+  #40): each holds only items at its floor, required level 30 and 35 (the
+  `[30,34]` whites at 31-32 could join now that heroes pass 30). `[35,39]` is
+  greens and stand-ins, as no vendor white has required level 35.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
   below, 23 or below, 25 or below (added for the level-30 cap, issue #31) and

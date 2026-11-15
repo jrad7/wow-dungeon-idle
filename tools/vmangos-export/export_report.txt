@@ -16,7 +16,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 404
+  items/ragefire_chasm.json: 417
   items/shadowfang_keep.json: 79
   items/wailing_caverns.json: 173
   loot/blackfathom_deeps.json: 35
@@ -43,11 +43,11 @@ Left out or not mapped:
   Creature resistance or immunity dropped: 92
   Creature spells and scripts not imported: 155
   Item carry limit dropped: 19
-  Item equip spell unmapped: 8
+  Item equip spell unmapped: 9
   Item set dropped: 10
   Item skipped: 637
-  Item spell not exported: 15
-  Item stat dropped: 62
+  Item spell not exported: 16
+  Item stat dropped: 65
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 13
   Loot quest row skipped: 52
@@ -512,12 +512,13 @@ Item carry limit dropped (19):
   6332 Black Pearl Ring: 1
   6463 Deep Fathom Ring: 1
   776 Vendetta: 1
-Item equip spell unmapped (8):
+Item equip spell unmapped (9):
   12985 Ring of Defense: spell 7517
   13041 Guardian Blade: spell 13388
   13245 Kresh's Back: spell 7517
   1484 Witching Stave: spell 9412
   2271 Staff of the Blessed Seer: spell 9314
+  3854 Frost Tiger Blade: spell 7597
   5191 Cruel Barb: spell 9141
   6469 Venomstrike: spell 29636
   7787 Resplendent Guardian: spell 13674
@@ -1170,7 +1171,7 @@ Item skipped (637):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (15):
+Item spell not exported (16):
   11121 Darkwater Talwar: spell 16408 on hit
   12992 Searing Blade: spell 16413 on hit
   13016 Killmaim: spell 13318 on hit
@@ -1182,11 +1183,12 @@ Item spell not exported (15):
   2205 Duskbringer: spell 18217 on hit
   2256 Skeletal Club: spell 13440 on hit
   3194 Black Malice: spell 18205 on hit
+  3854 Frost Tiger Blade: spell 13439 on hit
   6220 Meteor Shard: spell 13442 on hit
   6472 Stinging Viper: spell 18197 on hit
   6904 Bite of Serra'kis: spell 8313 on hit
   6909 Strike of the Hydra: spell 13526 on hit
-Item stat dropped (62):
+Item stat dropped (65):
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
   12979 Firebane Cloak: fire_res 5
@@ -1226,6 +1228,7 @@ Item stat dropped (62):
   3817 Reinforced Buckler: block 9
   4064 Emblazoned Buckler: block 11
   4066 Insignia Buckler: block 14
+  4068 Chief Brigadier Shield: block 17
   4820 Guardian Buckler: block 9
   5069 Fire Wand: dmg_type1 2
   5071 Shadow Wand: dmg_type1 5
@@ -1236,6 +1239,8 @@ Item stat dropped (62):
   5212 Blazing Wand: dmg_type1 2
   5347 Pestilent Wand: dmg_type1 3
   5443 Gold-plated Buckler: block 9
+  5742 Gemstone Dagger: fire_res 5
+  5742 Gemstone Dagger: frost_res 5
   6320 Commander's Crest: block 13
   6380 Inscribed Buckler: block 6
   6383 Forest Buckler: block 9

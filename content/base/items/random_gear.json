@@ -436,6 +436,102 @@
         "notes": "Stand-in (issue #31, I31.6): No real mail legs without a class limit and below Rare has required level 30, where the level cap now stops."
       },
       "notes": "Looks like Thick Scale Legguards (item 15551, required level 30): random-property mail legs at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l35.g.cloth_chest",
+      "name": "Tailor's Embroidered Vest",
+      "icon": "INV_Shirt_13",
+      "display_id": 14646,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "armor": 53,
+        "intellect": 11,
+        "sta": 10
+      },
+      "sell_price_copper": 1250,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #40, I40.2): No real cloth chest without a class limit and below Rare has required level 35, where the level cap now stops."
+      },
+      "notes": "Looks like Twilight Armor (item 7429, required level 35): a random-property cloth vest at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l35.g.leather_hands",
+      "name": "Tracker's Grips",
+      "icon": "INV_Gauntlets_15",
+      "display_id": 18912,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "armor": 69,
+        "agi": 8,
+        "sta": 6
+      },
+      "sell_price_copper": 1250,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #40, I40.2): No real leather hands without a class limit and below Rare has required level 35, where the level cap now stops."
+      },
+      "notes": "Looks like Huntsman's Gloves (item 9892, required level 35): random-property leather gloves at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l35.g.bow",
+      "name": "Veteran's Longbow",
+      "icon": "INV_Weapon_Bow_10",
+      "display_id": 4426,
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "dps_x100": 1780,
+        "speed_ms": 1900
+      },
+      "sell_price_copper": 1250,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #40, I40.2): No real bow, gun or crossbow without a class limit and below Rare has required level 35, where the level cap now stops."
+      },
+      "notes": "Looks like Trueshot Bow (item 4087, required level 36): a random-property Uncommon bow one level off, which [PROG-030] does not export. Its speed too."
+    },
+    {
+      "id": "item:random_gear.l35.g.wand",
+      "name": "Veteran's Rod",
+      "icon": "INV_Wand_11",
+      "display_id": 20815,
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "dps_x100": 3300,
+        "speed_ms": 1500
+      },
+      "sell_price_copper": 1250,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #40, I40.2): No real wand without a class limit and below Rare has required level 35, where the level cap now stops."
+      },
+      "notes": "Looks like Ember Wand (item 5215, required level 36): a random-property Uncommon wand one level off, which [PROG-030] does not export. Its speed too."
     }
   ]
 }
