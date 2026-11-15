@@ -93,6 +93,8 @@ pub(crate) enum Request {
         targets: Vec<ModelHandle>,
     },
     StopFx(FxHandle),
+    /// [PRES-131] Settings' *Camera shake*.
+    SetCameraShake(bool),
 }
 
 /// What the port and the engine's systems pass each other.
@@ -206,6 +208,11 @@ impl WorldRenderer for WenillaRenderer {
     /// The engine's axes, as its camera and models take them (`engine::camera_transform`).
     fn scene_point(&self, point: [f32; 3]) -> [f32; 3] {
         benilla_assets::coords::wow_to_bevy(point).to_array()
+    }
+
+    /// [PRES-131] The engine's camera shakes as the client's does until this says off.
+    fn set_camera_shake(&mut self, on: bool) {
+        self.request(Request::SetCameraShake(on));
     }
 }
 
@@ -604,6 +611,22 @@ mod tests {
                 Request::SetName { handle: b, name: None },
                 Request::DespawnModel(c),
             ] if *a == model && *b == model && *c == model && *given == name
+        ));
+    }
+
+    // [PRES-131] [PRES-010] The switch goes to the engine as a request, each time it is said.
+    #[test]
+    fn set_camera_shake_is_a_request() {
+        let mut renderer = WenillaRenderer::default();
+        renderer.set_camera_shake(false);
+        renderer.set_camera_shake(true);
+        let requests = std::mem::take(&mut lock(&renderer.shared).requests);
+        assert!(matches!(
+            &requests[..],
+            [
+                Request::SetCameraShake(false),
+                Request::SetCameraShake(true)
+            ]
         ));
     }
 

@@ -31,6 +31,7 @@ mod names;
 mod port;
 mod probe;
 mod shadows;
+mod shake;
 mod stats;
 mod studio;
 mod studio_light;
