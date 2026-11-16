@@ -69,7 +69,10 @@ impl HudMetrics {
     /// ([`enemy_column_height`]).
     pub fn native(party: usize, party_room: f32, enemies: usize, enemy_room: f32) -> Self {
         let mut metrics = Self {
-            party_width: theme::NATIVE_PARTY_FRAME.x,
+            // The spec icon and its gap stand left of the frame (issue #41).
+            party_width: theme::NATIVE_PARTY_SPEC_ICON
+                + theme::NATIVE_PARTY_SPEC_GAP
+                + theme::NATIVE_PARTY_FRAME.x,
             enemy_width: theme::NATIVE_TARGET_FRAME.x,
             enemy_height: theme::NATIVE_TARGET_FRAME.y,
             cast_height: theme::NATIVE_CAST_ABOVE
@@ -333,6 +336,25 @@ mod tests {
         let one = HudMetrics::native(0, 0.0, 1, column);
         assert_eq!(one.enemy_frame(), one);
         eprintln!("enemy scale {k} for six in {column}");
+    }
+
+    // [PRES-128] issue #41: the Native party block holds the spec icon and its gap left of the frame,
+    // at full size and fitted, and the frame's height (so the fitted scale) does not change with it.
+    #[test]
+    fn the_native_party_width_holds_the_spec_icon() {
+        let full = HudMetrics::native(5, 10_000.0, 0, 0.0);
+        let room = theme::NATIVE_PARTY_SPEC_ICON + theme::NATIVE_PARTY_SPEC_GAP;
+        assert_eq!(full.party_width, room + theme::NATIVE_PARTY_FRAME.x);
+        assert_eq!(full.party_block(), theme::NATIVE_PARTY_FRAME.y);
+        let small = HudMetrics::native(5, 300.0, 0, 0.0);
+        assert!(small.party_scale < 1.0, "{small:?}");
+        let frame = small.party_frame();
+        assert!(
+            (frame.party_width - (room + theme::NATIVE_PARTY_FRAME.x) * small.party_scale).abs()
+                < 0.01,
+            "{frame:?}"
+        );
+        assert_eq!(HudMetrics::flat().party_width, theme::HUD_FRAME_WIDTH);
     }
 
     // [PRES-047] The Flat theme reads issue #6's tokens, as the HUD did before themes.

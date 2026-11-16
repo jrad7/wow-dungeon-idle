@@ -337,6 +337,11 @@ pub const NATIVE_PARTY_ART_AT: Vec2 = Vec2::new(0.0, -2.0);
 /// `$parentPortrait` 37 by 37 at `TOPLEFT` (7, -6).
 pub const NATIVE_PARTY_PORTRAIT: f32 = 37.0;
 pub const NATIVE_PARTY_PORTRAIT_AT: Vec2 = Vec2::new(7.0, 6.0);
+/// The hero's spec icon left of the party frame, outside its art: this game's, not the client's (the
+/// 1.12 party frame has no spec icon; issue #41 D1 (a)), a square this big with this gap to the
+/// frame, both scaled with the frame.
+pub const NATIVE_PARTY_SPEC_ICON: f32 = 24.0;
+pub const NATIVE_PARTY_SPEC_GAP: f32 = 2.0;
 /// `$parentName` `BOTTOMLEFT` (50, 43): its bottom 43 above the frame's bottom, 10 below its top.
 pub const NATIVE_PARTY_NAME_AT: Vec2 = Vec2::new(50.0, 10.0);
 /// `$parentHealthBar` and `$parentManaBar`, 70 by 8 at `TOPLEFT` (47, -12) and (47, -21).

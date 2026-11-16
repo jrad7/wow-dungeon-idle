@@ -18,7 +18,9 @@ use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
 use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
-use idle_app::hud::native::{CastSparkNode, NativeEdge, NativeLevel, NativePortrait};
+use idle_app::hud::native::{
+    CastSparkNode, NativeEdge, NativeLevel, NativePortrait, NativeSpecIcon,
+};
 use idle_app::hud::{
     AuraIcon, AuraSweep, FrameBar, Hud, HudColumn, PARTY_BUFFS_LABEL, PartyAuraRow, PartyBuffFrame,
     UnitFrameNode,
@@ -30,7 +32,8 @@ use idle_app::screens::{CommandFailures, Intent};
 use idle_app::session::Content;
 use idle_app::tooltips::aura_tooltip;
 use idle_app::ui::{
-    ActiveTheme, Bar, Dressed, ModalAnswer, Part, Skin, Theme, Tooltip, UiButton, theme,
+    ActiveTheme, Bar, Dressed, ModalAnswer, Part, Portrait, PortraitSource, Skin, Theme, Tooltip,
+    UiButton, theme,
 };
 use idle_app::{AppConfig, AppState, GamePlugin, RunState, Session};
 use idle_content::abilities::AuraKind;
@@ -1220,6 +1223,103 @@ fn native_party_frames_wear_the_party_frame() {
     );
     let bars = frames_follow_the_view(&mut app);
     assert!(bars >= 10, "{bars} bars checked");
+}
+
+/// Every party frame on screen holds one [`NativeSpecIcon`] showing its frame's spec icon, laid out
+/// wholly left of its portrait and level with it, with the spec's line on hover (issue #41). Hands back
+/// how many frames it checked.
+fn spec_icons_sit_left_of_the_portraits(app: &mut App) -> usize {
+    let world = app.world_mut();
+    let mut frames = world.query::<(Entity, &UnitFrameNode)>();
+    let party: Vec<(Entity, UnitFrame)> = frames
+        .iter(world)
+        .filter(|(_, frame)| frame.0.team == Team::Party)
+        .map(|(entity, frame)| (entity, frame.0.clone()))
+        .collect();
+    for (root, frame) in &party {
+        let name = &frame.name;
+        let spec = frame
+            .spec
+            .clone()
+            .unwrap_or_else(|| panic!("{name}: a spec"));
+        let path = spec
+            .icon
+            .clone()
+            .unwrap_or_else(|| panic!("{name}: a spec icon"));
+        let nodes = under(world, *root);
+        let icons: Vec<Entity> = nodes
+            .iter()
+            .copied()
+            .filter(|&node| world.get::<NativeSpecIcon>(node).is_some())
+            .collect();
+        assert_eq!(icons.len(), 1, "{name}: one spec icon");
+        let icon = icons[0];
+        let shown = &world.get::<Portrait>(icon).expect("a picture").source;
+        assert!(
+            matches!(shown, PortraitSource::Icon(at) if at.0 == path),
+            "{name}: {shown:?} against {path}"
+        );
+        let tip = world
+            .get::<ChildOf>(icon)
+            .and_then(|parent| world.get::<Tooltip>(parent.parent()))
+            .unwrap_or_else(|| panic!("{name}: a hover"));
+        assert_eq!(tip.text(), vec![spec.line.clone()], "{name}");
+        let face = nodes
+            .iter()
+            .copied()
+            .find(|&node| world.get::<NativePortrait>(node).is_some())
+            .unwrap_or_else(|| panic!("{name}: a portrait"));
+        let (icon_min, icon_max) = bounds_of(world, icon).expect("the icon laid out");
+        let (face_min, face_max) = bounds_of(world, face).expect("the portrait laid out");
+        assert!(
+            icon_max.x <= face_min.x + EPSILON,
+            "{name}: icon {icon_min}..{icon_max} left of portrait {face_min}..{face_max}"
+        );
+        let icon_mid = (icon_min.y + icon_max.y) / 2.0;
+        let face_mid = (face_min.y + face_max.y) / 2.0;
+        assert!(
+            (icon_mid - face_mid).abs() <= EPSILON,
+            "{name}: icon centre {icon_mid} level with portrait centre {face_mid}"
+        );
+    }
+    party.len()
+}
+
+// [PRES-128] issue #41: in Native, each party frame shows its hero's spec icon left of the portrait,
+// level with it, the spec and class on hover: on the walk's frames and on a fight's.
+#[test]
+fn a_native_party_frame_shows_the_spec_icon_left_of_the_portrait() {
+    let mut app = native_app();
+    let mut issued = Issued::default();
+    into_a_run(&mut app, &mut issued);
+    until(&mut app, "the walk's frames", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| shown.walk && !shown.party.is_empty())
+    });
+    for _ in 0..6 {
+        app.update();
+    }
+    assert_eq!(
+        spec_icons_sit_left_of_the_portraits(&mut app),
+        5,
+        "on the walk"
+    );
+    until(&mut app, "a fight's frames", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
+    });
+    for _ in 0..6 {
+        app.update();
+    }
+    assert_eq!(
+        spec_icons_sit_left_of_the_portraits(&mut app),
+        5,
+        "in a fight"
+    );
 }
 
 /// Each frame root's team, and how many cast bars and client cast sparks stand under it.

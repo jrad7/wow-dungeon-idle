@@ -4,7 +4,9 @@
 //! - **The party frame** (I36.4): `UI-PartyFrame` with the hero's race portrait in its round hole
 //!   (drawn under the art, as the client's `BACKGROUND` layer is; the client's race portraits are
 //!   round already, clear past the circle), the name in the client's gold, and `UI-StatusBar` health
-//!   and power bars with `cur / max` (D3 (a)): no level, no XP strip.
+//!   and power bars with `cur / max` (D3 (a)): no level, no XP strip. Left of it, outside the art,
+//!   the hero's spec icon square in a thin black edge, level with the portrait, the spec and class
+//!   on hover (issue #41, [`NativeSpecIcon`]).
 //! - **The enemy frame** (I36.6, round 4): no client frame art and no portrait (the owner's `/fix`):
 //!   the client's half-black `TargetFrameBackground`, the name on `UI-TargetingFrame-LevelBackground`
 //!   tinted the client's hostile red, health and power bars with `cur / max`, and the level in a box
@@ -50,12 +52,17 @@ use super::{
 };
 use crate::hall::model::RANDOM_PORTRAIT;
 use crate::ui::{
-    Part, PortraitSource, Skin, TipLine, Tooltip, UiFonts, client_bar, hud_text, portrait, theme,
+    Part, PortraitSource, Skin, TipLine, TipTone, Tooltip, UiFonts, client_bar, hud_text, portrait,
+    theme,
 };
 
 /// The Native party frame's portrait, for a test to find.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NativePortrait;
+
+/// The hero's spec icon left of a Native party frame (issue #41), for a test to find.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NativeSpecIcon;
 
 /// The box holding a Native enemy frame's level, joined to its name band, for a test to find.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -194,12 +201,15 @@ pub(super) fn spawn_party_frame(
             Pickable::IGNORE,
         ),
     );
+    // A row, the spec icon first: on the frame's outer side whichever way the auras go (issue #41).
     let block = child(
         commands,
         root,
         (
             Node {
-                flex_direction: FlexDirection::Column,
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: px(theme::NATIVE_PARTY_SPEC_GAP * k),
                 width: px(metrics.party_width),
                 flex_shrink: 0.0,
                 ..default()
@@ -207,6 +217,7 @@ pub(super) fn spawn_party_frame(
             Pickable::IGNORE,
         ),
     );
+    spawn_spec_icon(commands, block, frame, k);
     let body = child(
         commands,
         block,
@@ -351,6 +362,52 @@ pub(super) fn spawn_party_frame(
         aura_key: Vec::new(),
         icons: Vec::new(),
     }
+}
+
+/// The holder left of a Native party frame (issue #41 D1 (a)): the hero's spec icon square, inside the
+/// thin black edge, its centre level with the portrait's, scaled by `k`, with the spec's "Holy Priest"
+/// line in its tooltip. Empty for a frame with no spec or a spec with no icon: the frame keeps its place.
+fn spawn_spec_icon(commands: &mut Commands, block: Entity, frame: &UnitFrame, k: f32) {
+    let size = theme::NATIVE_PARTY_SPEC_ICON * k;
+    let holder = child(
+        commands,
+        block,
+        (
+            Node {
+                width: px(size),
+                height: px(theme::NATIVE_PARTY_FRAME.y * k),
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
+    let Some(spec) = &frame.spec else {
+        return;
+    };
+    let Some(icon) = &spec.icon else {
+        return;
+    };
+    let middle = theme::NATIVE_PARTY_PORTRAIT_AT.y + theme::NATIVE_PARTY_PORTRAIT / 2.0;
+    let at = Vec2::new(0.0, middle * k - size / 2.0);
+    let slot = child(
+        commands,
+        holder,
+        (
+            placed(at, Vec2::splat(size)),
+            Tooltip(vec![TipLine::new(spec.line.clone(), TipTone::Body)]),
+        ),
+    );
+    child(
+        commands,
+        slot,
+        (
+            NativeSpecIcon,
+            portrait(PortraitSource::Icon(IconRef(icon.clone())), size),
+            Pickable::IGNORE,
+        ),
+    );
+    edge(commands, slot, Vec2::ZERO, Vec2::splat(size), k);
 }
 
 /// A node centred on `centre` from its parent's top-left, `size` big, holding its child in its middle.
