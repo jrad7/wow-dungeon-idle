@@ -34,21 +34,21 @@ const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
     ("rfc_seed3", include_str!("golden/rfc_seed3.json")),
     // RFC clear, then WC.
-    ("wc_seed2", include_str!("golden/wc_seed2.json")),
+    ("wc_seed1", include_str!("golden/wc_seed1.json")),
     ("wc_seed5", include_str!("golden/wc_seed5.json")),
     // RFC and WC clears, then DM.
-    ("dm_seed4", include_str!("golden/dm_seed4.json")),
+    ("dm_seed8", include_str!("golden/dm_seed8.json")),
     ("dm_seed1", include_str!("golden/dm_seed1.json")),
     // RFC, WC and DM clears, then Shadowfang Keep (spec 14 `[DGN-005]`).
-    ("sfk_seed2", include_str!("golden/sfk_seed2.json")),
-    ("sfk_seed50", include_str!("golden/sfk_seed50.json")),
+    ("sfk_seed44", include_str!("golden/sfk_seed44.json")),
+    ("sfk_seed8", include_str!("golden/sfk_seed8.json")),
     // RFC, WC, DM and SFK clears, then Blackfathom Deeps (spec 14 `[DGN-005]`).
-    ("bfd_seed9", include_str!("golden/bfd_seed9.json")),
-    ("bfd_seed2", include_str!("golden/bfd_seed2.json")),
+    ("bfd_seed44", include_str!("golden/bfd_seed44.json")),
+    ("bfd_seed49", include_str!("golden/bfd_seed49.json")),
     // RFC, WC, DM, SFK and BFD clears, then Razorfen Kraul (spec 14 `[DGN-005]`).
-    ("rfk_seed355", include_str!("golden/rfk_seed355.json")),
-    ("rfk_seed9", include_str!("golden/rfk_seed9.json")),
-    // An RFC clear, then one hour offline (ten more clears, each queueing
+    ("rfk_seed106", include_str!("golden/rfk_seed106.json")),
+    ("rfk_seed44", include_str!("golden/rfk_seed44.json")),
+    // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
         "rfc_offline_seed6",
@@ -82,21 +82,28 @@ const GOLDENS: &[(&str, &str)] = &[
 /// auto-equip off) replaced `wc_seed1`, `dm_seed2`, `sfk_seed4`, `bfd_seed66`
 /// and `bfd_seed11`, whose ladders no longer reached their dungeon or outcome.
 /// RFK's clear `rfk_seed355` and wipe `rfk_seed9` (issue #40 I40.5): of
-/// ladder seeds 1-400, 20 reach RFK and one clears.
+/// ladder seeds 1-400, 20 reach RFK and one clears. Issue #42's role fill
+/// (randoms are DPS once the party has a tank and a healer) moved the
+/// outcomes again; the RFC rows, `wc_seed5` and `dm_seed1` still keep their
+/// promise, and the rest are the first ladder seeds that do: WC's clear
+/// `wc_seed1`, DM's clear `dm_seed8`, SFK's clear `sfk_seed44` and wipe
+/// `sfk_seed8`, BFD's clear `bfd_seed44` and wipe `bfd_seed49`, RFK's clear
+/// `rfk_seed106` and wipe `rfk_seed44` (of seeds 1-2000, 27 reach RFK and
+/// three clear: 106, 900, 1958).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
     ("rfc_seed3", "wiped", Some(RFC)),
-    ("wc_seed2", "cleared", Some(WC)),
+    ("wc_seed1", "cleared", Some(WC)),
     ("wc_seed5", "wiped", Some(WC)),
-    ("dm_seed4", "cleared", Some(DM)),
+    ("dm_seed8", "cleared", Some(DM)),
     ("dm_seed1", "wiped", Some(DM)),
-    ("sfk_seed2", "cleared", Some(SFK)),
-    ("sfk_seed50", "wiped", Some(SFK)),
-    ("bfd_seed9", "cleared", Some(BFD)),
-    ("bfd_seed2", "wiped", Some(BFD)),
-    ("rfk_seed355", "cleared", Some(RFK)),
-    ("rfk_seed9", "wiped", Some(RFK)),
+    ("sfk_seed44", "cleared", Some(SFK)),
+    ("sfk_seed8", "wiped", Some(SFK)),
+    ("bfd_seed44", "cleared", Some(BFD)),
+    ("bfd_seed49", "wiped", Some(BFD)),
+    ("rfk_seed106", "cleared", Some(RFK)),
+    ("rfk_seed44", "wiped", Some(RFK)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),

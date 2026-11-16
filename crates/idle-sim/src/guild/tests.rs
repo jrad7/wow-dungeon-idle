@@ -121,21 +121,26 @@ fn check_hero(db: &ContentDb, h: &Hero, faction: Faction, base: u8) {
 
 // [GUILD-011] [GUILD-012] [GUILD-013] [GUILD-003] [GUILD-015] [GUILD-010]
 // 10 000 generated parties over the chosen shapes of spec 07 §8 (none,
-// tank only, tank + healer, 4 dps) and both factions: the first randoms
-// fill the missing tank, then healer, so every party with the room has
-// both (4 dps leave one slot: it gets the tank), every hero passes the per-hero rules, names are
-// unique in the party, and rarities land within ±1% of their weights.
+// tank only, tank + healer, 4 dps, two tanks) and both factions: the first
+// randoms fill the missing tank, then healer, so every party with the room
+// has both (4 dps leave one slot: it gets the tank); every random after that
+// is DPS, so randoms never add a second tank or healer (issue #42), and two
+// chosen tanks get healer, DPS, DPS. Every hero passes the per-hero rules,
+// names are unique in the party, and rarities land within ±1% of their
+// weights.
 #[test]
 fn ten_thousand_parties() {
     let db = content();
     let tank = chosen("spec:warrior.protection", 14, 1);
     let healer = chosen("spec:priest.holy", 12, 2);
     let dps: Vec<Hero> = (3..7).map(|i| chosen("spec:mage.fire", 15, i)).collect();
+    let tank2 = chosen("spec:warrior.protection", 14, 7);
     let shapes: Vec<Vec<&Hero>> = vec![
         vec![],
         vec![&tank],
         vec![&tank, &healer],
         dps.iter().collect(),
+        vec![&tank, &tank2],
     ];
     let mut rng = Rng::new(42);
     let mut ids = IdCounters::default();
@@ -169,8 +174,10 @@ fn ten_thousand_parties() {
         if !shape.iter().any(|h| role(&db, h) == Role::Healer) {
             need.push(Role::Healer);
         }
-        for (h, r) in made.iter().zip(&need) {
-            assert_eq!(role(&db, h), *r, "[GUILD-011]");
+        // Then every further random is DPS: no second tank or healer.
+        for (i, h) in made.iter().enumerate() {
+            let want = need.get(i).copied().unwrap_or(Role::Dps);
+            assert_eq!(role(&db, h), want, "[GUILD-011] {roles:?}");
         }
         let base = if shape.is_empty() {
             13
@@ -199,6 +206,47 @@ fn ten_thousand_parties() {
             got_bp.abs_diff(want) <= 100,
             "{r:?}: {got_bp} bp vs {want} bp over {total} heroes"
         );
+    }
+}
+
+// [GUILD-011] Issue #42: randoms never add a second tank or healer. Over
+// 1000 seeds and the shapes none, tank, healer, tank + healer and one dps,
+// the party holds at most max(1, chosen tanks) tanks and the same for
+// healers.
+#[test]
+fn randoms_never_add_a_second_tank_or_healer() {
+    let db = content();
+    let tank = chosen("spec:warrior.protection", 14, 1);
+    let healer = chosen("spec:priest.holy", 12, 2);
+    let dps = chosen("spec:mage.fire", 15, 3);
+    let shapes: Vec<Vec<&Hero>> = vec![
+        vec![],
+        vec![&tank],
+        vec![&healer],
+        vec![&tank, &healer],
+        vec![&dps],
+    ];
+    let count = |heroes: &[&Hero], r: Role| heroes.iter().filter(|h| role(&db, h) == r).count();
+    for seed in 1..=1000 {
+        for (n, shape) in shapes.iter().enumerate() {
+            let mut rng = Rng::new(seed);
+            let mut ids = IdCounters::default();
+            let faction = if n % 2 == 0 {
+                Faction::Horde
+            } else {
+                Faction::Alliance
+            };
+            let made = generate(&db, &mut rng, &mut ids, faction, shape);
+            let party: Vec<&Hero> = shape.iter().copied().chain(&made).collect();
+            for r in [Role::Tank, Role::Healer] {
+                let most = count(shape, r).max(1);
+                assert!(
+                    count(&party, r) <= most,
+                    "[GUILD-011] seed {seed} shape {n}: {:?}",
+                    party.iter().map(|h| role(&db, h)).collect::<Vec<_>>()
+                );
+            }
+        }
     }
 }
 

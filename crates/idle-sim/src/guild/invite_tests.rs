@@ -457,8 +457,12 @@ fn clear_with_random(game: &mut Game, rarity: Rarity) -> (HeroId, CandidateFacts
     let best = randoms.next().unwrap();
     best.hero.rarity = rarity;
     let id = best.hero.id;
+    let level = best.hero.level;
+    // The others rank below `best` even at the same rarity: since issue #42
+    // they are DPS the roster needs too, so a lower level breaks the tie.
     for m in randoms {
         m.hero.rarity = Rarity::Common;
+        m.hero.level = level - 1;
     }
     run.cleared = true;
     run.kills = 7;

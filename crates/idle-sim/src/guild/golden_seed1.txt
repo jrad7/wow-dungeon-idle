@@ -1,9 +1,9 @@
 1 Otokan race:tauren spec:druid.feral L13 Uncommon ["trait:racial.endurance", "trait:greedy"] Appearance { gender: 0, skin: 4, face: 4, hair_style: 1, hair_color: 0, facial_feature: 3 }
 2 Brakdush race:orc spec:shaman.restoration L13 Common ["trait:racial.blood_fury", "trait:frostbound"] Appearance { gender: 0, skin: 3, face: 2, hair_style: 0, hair_color: 1, facial_feature: 1 }
-3 Ralias race:undead spec:warlock.affliction L14 Rare ["trait:racial.will_of_the_forsaken", "trait:meditative", "trait:pyromaniac"] Appearance { gender: 0, skin: 3, face: 9, hair_style: 7, hair_color: 5, facial_feature: 9 }
-4 Wilra race:undead spec:priest.holy L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:coward"] Appearance { gender: 1, skin: 4, face: 8, hair_style: 7, hair_color: 9, facial_feature: 6 }
-5 Maiwa race:tauren spec:druid.feral L13 Uncommon ["trait:racial.endurance", "trait:reckless"] Appearance { gender: 1, skin: 0, face: 0, hair_style: 5, hair_color: 1, facial_feature: 1 }
-6 Alanis race:night_elf spec:priest.holy L14 Common ["trait:racial.shadowmeld", "trait:reckless"] Appearance { gender: 1, skin: 1, face: 2, hair_style: 4, hair_color: 7, facial_feature: 3 }
-7 Shalrion race:night_elf spec:druid.balance L13 Common ["trait:racial.shadowmeld", "trait:slow_learner"] Appearance { gender: 0, skin: 4, face: 8, hair_style: 0, hair_color: 6, facial_feature: 1 }
-8 Alan race:human spec:priest.holy L15 Common ["trait:racial.diplomacy", "trait:brave"] Appearance { gender: 0, skin: 7, face: 0, hair_style: 4, hair_color: 6, facial_feature: 7 }
-9 Tinkzle race:gnome spec:warlock.affliction L14 Common ["trait:racial.expansive_mind", "trait:coward"] Appearance { gender: 1, skin: 0, face: 3, hair_style: 1, hair_color: 2, facial_feature: 2 }
+3 Vorric race:undead spec:mage.fire L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:brave"] Appearance { gender: 0, skin: 4, face: 6, hair_style: 9, hair_color: 9, facial_feature: 11 }
+4 Garkan race:tauren spec:druid.balance L14 Common ["trait:racial.endurance", "trait:slow_learner"] Appearance { gender: 0, skin: 12, face: 4, hair_style: 2, hair_color: 1, facial_feature: 5 }
+5 Morsa race:undead spec:priest.shadow L13 Uncommon ["trait:racial.will_of_the_forsaken", "trait:quick_learner"] Appearance { gender: 1, skin: 5, face: 3, hair_style: 4, hair_color: 3, facial_feature: 6 }
+6 Celara race:human spec:priest.holy L13 Uncommon ["trait:racial.diplomacy", "trait:meditative"] Appearance { gender: 1, skin: 2, face: 4, hair_style: 14, hair_color: 5, facial_feature: 3 }
+7 Elathas race:night_elf spec:hunter.marksmanship L14 Uncommon ["trait:racial.shadowmeld", "trait:eager"] Appearance { gender: 1, skin: 0, face: 5, hair_style: 2, hair_color: 5, facial_feature: 0 }
+8 Thorra race:dwarf spec:hunter.marksmanship L15 Common ["trait:racial.stoneform", "trait:coward"] Appearance { gender: 1, skin: 1, face: 4, hair_style: 12, hair_color: 9, facial_feature: 4 }
+9 Darra race:human spec:paladin.retribution L13 Uncommon ["trait:racial.diplomacy", "trait:frail"] Appearance { gender: 1, skin: 0, face: 7, hair_style: 2, hair_color: 5, facial_feature: 0 }

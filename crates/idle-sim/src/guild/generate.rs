@@ -248,21 +248,18 @@ fn one(
     }
 }
 
-/// Steps 1–2: the role fill (`[GUILD-011]`), then a spec of that role by
-/// `gen_weight` among the specs the faction's `races` can play.
+/// Steps 1–2: the role fill (`[GUILD-011]`): tank, healer, then DPS, with no
+/// draw, so randoms never add a second tank or healer (issue #42); then a
+/// spec of that role by `gen_weight` among the specs the faction's `races`
+/// can play.
 fn draw_spec(content: &ContentDb, rng: &mut Rng, races: &[&RaceDef], roles: &[Role]) -> SpecKey {
-    let gt = &content.tuning().guild;
     // 1. Role fill (`[GUILD-011]`).
     let role = if !roles.contains(&Role::Tank) {
         Role::Tank
     } else if !roles.contains(&Role::Healer) {
         Role::Healer
     } else {
-        let w = &gt.role_fill_weights_bp;
-        let all = [Role::Tank, Role::Healer, Role::Dps];
-        let weights = all.map(|r| *w.get(r));
-        rng.weighted(Stream::HeroGen, "role", &weights)
-            .map_or(Role::Dps, |i| all[i])
+        Role::Dps
     };
     // 2. Class and spec: the faction's specs of that role by `gen_weight`.
     let playable = |s: SpecKey| {

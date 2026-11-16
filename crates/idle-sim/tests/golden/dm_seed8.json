@@ -1,7 +1,7 @@
 {
-  "name": "rfk_seed9",
+  "name": "dm_seed8",
   "content_hash": "blake3:786855a34af243170fa8dbed88f4f87c2dae666e44cad21546528f9b83f6983e",
-  "seed": 9,
+  "seed": 8,
   "commands": [
     [
       0,
@@ -43,11 +43,11 @@
       }
     ],
     [
-      5347,
+      5229,
       "AcknowledgeSummary"
     ],
     [
-      5347,
+      5229,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17624,
+      17337,
       "AcknowledgeSummary"
     ],
     [
-      17624,
+      17337,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -73,60 +73,12 @@
           "modifiers": []
         }
       }
-    ],
-    [
-      28256,
-      "AcknowledgeSummary"
-    ],
-    [
-      28256,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:shadowfang_keep",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      35339,
-      "AcknowledgeSummary"
-    ],
-    [
-      35339,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:blackfathom_deeps",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      41976,
-      "AcknowledgeSummary"
-    ],
-    [
-      41976,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:razorfen_kraul",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
     ]
   ],
-  "ticks": 43268,
+  "ticks": 24047,
   "expect": {
-    "event_hash": "blake3:b0f11d1bd2a691726535eaf6938d6c5dfcdec983fd7c1b7e8bd894fa338accdb",
-    "state_hash": "blake3:7ecfd542bfe70ba192b38d6ccf50f77063f94e3927c7823ca12f2b1810807b0e",
-    "outcome": "wiped"
+    "event_hash": "blake3:5ac2ad2f7c9833cc3263fa1a38883a07817262d982a5d239bae7b6413ddbe540",
+    "state_hash": "blake3:dbcaecee7626c886cd34d9f9101345474684898d7c49c9a30666762a24e1147a",
+    "outcome": "cleared"
   }
 }

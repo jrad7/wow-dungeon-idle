@@ -43,10 +43,10 @@
       }
     ]
   ],
-  "ticks": 4932,
+  "ticks": 4882,
   "expect": {
-    "event_hash": "blake3:d991a12bed98b5100ec4a34633d222f4c9bec4cf9278a892e6402fb54c15ba01",
-    "state_hash": "blake3:7b661f68c263dcbe11ef8c361b12fa6c0bbd16e53c4c872c2a0beccfbb1deb21",
+    "event_hash": "blake3:fb8c47e991c15566a802a9748eed3333a2adcc73c021aa1cd3a64847591b907d",
+    "state_hash": "blake3:a4cab1f8b3ddfdf91c053798fd525f2e0baf0f7157033d9456c6df9c6e71e4fb",
     "outcome": "cleared"
   }
 }
