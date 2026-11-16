@@ -111,7 +111,6 @@ pub struct GuildTuning {
     pub roster_cap_max: u8,
     /// Cumulative guild XP per level, starting at 0.
     pub guild_xp_curve: Vec<u64>,
-    pub role_fill_weights_bp: RoleTable<u32>,
     pub rarity_weights_bp: RarityTable<u32>,
     pub traits_by_rarity: RarityTable<u8>,
     pub rarity_stat_mult_bp: RarityTable<u32>,

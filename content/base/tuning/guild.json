@@ -33,11 +33,6 @@
         63100,
         70100
       ],
-      "role_fill_weights_bp": {
-        "tank": 1500,
-        "healer": 2000,
-        "dps": 6500
-      },
       "rarity_weights_bp": {
         "common": 6000,
         "uncommon": 2800,

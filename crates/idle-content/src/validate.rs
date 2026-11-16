@@ -1944,15 +1944,6 @@ impl V<'_> {
             {
                 self.err(id, f("rarity_weights_bp"), "must sum to 10000");
             }
-            let w = &g.role_fill_weights_bp;
-            if [w.tank, w.healer, w.dps]
-                .iter()
-                .map(|&x| u64::from(x))
-                .sum::<u64>()
-                != 10_000
-            {
-                self.err(id, f("role_fill_weights_bp"), "must sum to 10000");
-            }
             if g.roster_cap_base < ROSTER_CAP_BASE_MIN {
                 self.err(
                     id,

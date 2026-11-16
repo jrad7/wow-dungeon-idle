@@ -1412,7 +1412,6 @@ const CASES: &[Case] = &[
         edit: |f| {
             set(f, GUILD, 0, &["guild_xp_curve"], json!([100, 200]));
             set(f, GUILD, 0, &["rarity_weights_bp", "common"], json!(6_001));
-            set(f, GUILD, 0, &["role_fill_weights_bp", "dps"], json!(6_501));
             set(f, GUILD, 0, &["roster_cap_base"], json!(4));
             set(f, GUILD, 0, &["name_rules"], json!({ "min": 0, "max": 12 }));
             set(f, GUILD, 0, &["starter_trait_slate"], json!(0));
@@ -1420,7 +1419,6 @@ const CASES: &[Case] = &[
         want: &[
             "tuning:guild: guild_xp_curve: must start at 0, have >= 2 entries, and strictly increase",
             "tuning:guild: rarity_weights_bp: must sum to 10000",
-            "tuning:guild: role_fill_weights_bp: must sum to 10000",
             "tuning:guild: roster_cap_base: must be >= 5",
             "tuning:guild: name_rules: must have 1 <= min <= max",
             "tuning:guild: starter_trait_slate: must be >= 1",

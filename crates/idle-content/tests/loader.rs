@@ -768,7 +768,7 @@ fn content_db_is_shareable() {
     assert_eq!(db.content_hash(), other.content_hash());
 }
 
-// Spec 07 §5.1: weight tables sum to 10000. Huge weights must be reported,
+// Spec 07 §5.1: the rarity weights sum to 10000. Huge weights must be reported,
 // not overflow (a panic in debug, a wrapped "valid" sum in release).
 #[test]
 fn weight_sums_do_not_overflow() {
@@ -777,15 +777,10 @@ fn weight_sums_do_not_overflow() {
         let g = &mut v["items"][0];
         g["rarity_weights_bp"] =
             serde_json::json!({ "common": u32::MAX, "uncommon": 10_001, "rare": 0, "epic": 0 });
-        g["role_fill_weights_bp"] =
-            serde_json::json!({ "tank": u32::MAX, "healer": 10_001, "dps": 0 });
     });
     assert_eq!(
         errors_of(load_files(&files)),
-        [
-            "error: tuning/guild.json: tuning:guild: rarity_weights_bp: must sum to 10000",
-            "error: tuning/guild.json: tuning:guild: role_fill_weights_bp: must sum to 10000",
-        ]
+        ["error: tuning/guild.json: tuning:guild: rarity_weights_bp: must sum to 10000"]
     );
 }
 

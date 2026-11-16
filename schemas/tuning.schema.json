@@ -310,33 +310,6 @@
       "properties": {
         "dps": {
           "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "healer": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        },
-        "tank": {
-          "type": "integer",
-          "format": "uint32",
-          "minimum": 0
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "tank",
-        "healer",
-        "dps"
-      ]
-    },
-    "RoleTable3": {
-      "description": "One value per role (tuning tables keyed by `Role`).",
-      "type": "object",
-      "properties": {
-        "dps": {
-          "type": "integer",
           "format": "uint8",
           "maximum": 255,
           "minimum": 0
@@ -734,7 +707,7 @@
           "type": "object",
           "properties": {
             "desired_roles": {
-              "$ref": "#/$defs/RoleTable3"
+              "$ref": "#/$defs/RoleTable2"
             },
             "guild_name_rules": {
               "description": "Guild name length bounds (`RenameGuild`, spec 07 §3.8).",
@@ -789,9 +762,6 @@
             "rarity_weights_bp": {
               "$ref": "#/$defs/RarityTable"
             },
-            "role_fill_weights_bp": {
-              "$ref": "#/$defs/RoleTable2"
-            },
             "roster_cap_base": {
               "type": "integer",
               "format": "uint8",
@@ -844,7 +814,6 @@
             "roster_cap_base",
             "roster_cap_max",
             "guild_xp_curve",
-            "role_fill_weights_bp",
             "rarity_weights_bp",
             "traits_by_rarity",
             "rarity_stat_mult_bp",

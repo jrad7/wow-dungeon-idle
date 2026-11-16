@@ -569,7 +569,7 @@ run, guild, progression, loot, policy, offline, save).
   Tests: `src/loot/equip_tests.rs`.
 - `guild` (crate-private, task 1.6.1) — spec 07. `generate::generate_heroes(
   content, rng, ids, GenContext, count)`: spec 07 §3.4 steps 1–10 from the
-  `hero_gen` stream only (role fill tank → healer → `role_fill_weights_bp`,
+  `hero_gen` stream only (role fill tank → healer → DPS, issue #42,
   spec by `gen_weight`, race uniform, level base ± `level_jitter` clamped
   to the dungeon, rarity, racial + rarity traits by pool/filter/exclusive
   group, starter gear, appearance (gender first, then each field in that gender's ranges, `[GUILD-032]`), name with the 8-try + suffix rule (the suffix replaces trailing letters at
