@@ -1,0 +1,348 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:rfk.defenders",
+      "name": "Razorfen Defenders and a Geomancer",
+      "units": [
+        {
+          "creature": "creature:razorfen_defender"
+        },
+        {
+          "creature": "creature:razorfen_defender"
+        },
+        {
+          "creature": "creature:razorfen_geomancer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.quilguards",
+      "name": "Razorfen Quilguards and a Warrior",
+      "units": [
+        {
+          "creature": "creature:razorfen_quilguard"
+        },
+        {
+          "creature": "creature:razorfen_quilguard"
+        },
+        {
+          "creature": "creature:razorfen_warrior"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.handlers",
+      "name": "A Razorfen Handler and his guards",
+      "units": [
+        {
+          "creature": "creature:razorfen_quilguard"
+        },
+        {
+          "creature": "creature:razorfen_defender"
+        },
+        {
+          "creature": "creature:razorfen_handler",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.warriors",
+      "name": "Razorfen Warriors and a Geomancer",
+      "units": [
+        {
+          "creature": "creature:razorfen_warrior"
+        },
+        {
+          "creature": "creature:razorfen_warrior"
+        },
+        {
+          "creature": "creature:razorfen_geomancer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.groundshakers",
+      "name": "Razorfen Groundshakers and a Death's Head Adept",
+      "units": [
+        {
+          "creature": "creature:razorfen_groundshaker"
+        },
+        {
+          "creature": "creature:razorfen_groundshaker"
+        },
+        {
+          "creature": "creature:deaths_head_adept",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.adepts",
+      "name": "Death's Head Adepts and an Acolyte",
+      "units": [
+        {
+          "creature": "creature:deaths_head_adept",
+          "row": "back"
+        },
+        {
+          "creature": "creature:deaths_head_adept",
+          "row": "back"
+        },
+        {
+          "creature": "creature:deaths_head_acolyte",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.dustweavers",
+      "name": "A Dustweaver, a Beast Trainer and a Groundshaker",
+      "units": [
+        {
+          "creature": "creature:razorfen_groundshaker"
+        },
+        {
+          "creature": "creature:razorfen_dustweaver"
+        },
+        {
+          "creature": "creature:razorfen_beast_trainer"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.beastmasters",
+      "name": "A Beastmaster, a Totemic and a Groundshaker",
+      "units": [
+        {
+          "creature": "creature:razorfen_groundshaker"
+        },
+        {
+          "creature": "creature:razorfen_beastmaster",
+          "row": "back"
+        },
+        {
+          "creature": "creature:razorfen_totemic",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.agamar",
+      "name": "Agam'ar and a Raging Agam'ar",
+      "units": [
+        {
+          "creature": "creature:agamar"
+        },
+        {
+          "creature": "creature:agamar"
+        },
+        {
+          "creature": "creature:raging_agamar"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.raging_agamar",
+      "name": "Raging Agam'ar and a Rotting Agam'ar",
+      "units": [
+        {
+          "creature": "creature:raging_agamar"
+        },
+        {
+          "creature": "creature:raging_agamar"
+        },
+        {
+          "creature": "creature:rotting_agamar"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.earthbreakers",
+      "name": "An Earthbreaker, a Quilguard Champion and a Death's Head Seer",
+      "units": [
+        {
+          "creature": "creature:razorfen_earthbreaker"
+        },
+        {
+          "creature": "creature:quilguard_champion"
+        },
+        {
+          "creature": "creature:deaths_head_seer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.blood_of_agamaggan",
+      "name": "Blood of Agamaggan and Agam'ar",
+      "units": [
+        {
+          "creature": "creature:blood_of_agamaggan"
+        },
+        {
+          "creature": "creature:agamar"
+        },
+        {
+          "creature": "creature:agamar"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.bats",
+      "name": "Kraul Bats and a Greater Kraul Bat",
+      "units": [
+        {
+          "creature": "creature:kraul_bat"
+        },
+        {
+          "creature": "creature:kraul_bat"
+        },
+        {
+          "creature": "creature:greater_kraul_bat"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.champions",
+      "name": "Quilguard Champions and a Death's Head Sage",
+      "units": [
+        {
+          "creature": "creature:quilguard_champion"
+        },
+        {
+          "creature": "creature:quilguard_champion"
+        },
+        {
+          "creature": "creature:deaths_head_sage",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.wardens",
+      "name": "Razorfen Wardens and a Death's Head Priest",
+      "units": [
+        {
+          "creature": "creature:razorfen_warden"
+        },
+        {
+          "creature": "creature:razorfen_warden"
+        },
+        {
+          "creature": "creature:deaths_head_priest",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.stalkers",
+      "name": "A Razorfen Stalker, a Ward Guardian and a Kraul Bat",
+      "units": [
+        {
+          "creature": "creature:razorfen_stalker"
+        },
+        {
+          "creature": "creature:kraul_bat"
+        },
+        {
+          "creature": "creature:ward_guardian",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.roogug",
+      "name": "Roogug",
+      "units": [
+        {
+          "creature": "creature:roogug"
+        },
+        {
+          "creature": "creature:razorfen_quilguard"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.aggem",
+      "name": "Aggem Thorncurse",
+      "units": [
+        {
+          "creature": "creature:aggem_thorncurse"
+        },
+        {
+          "creature": "creature:deaths_head_adept",
+          "row": "back"
+        },
+        {
+          "creature": "creature:raging_agamar",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.aggem.boar_spirit"
+      ],
+      "notes": "Spec 14 §6.3 (`[DGN-032]`): Summon Boar Spirit simplified, a Raging Agam'ar waits inactive until Aggem drops below 50 %; `optional` so an Aggem killed from above 50 % ends the fight (ADR-0017), as VanCleef's Blackguards."
+    },
+    {
+      "id": "pack:rfk.jargba",
+      "name": "Death Speaker Jargba",
+      "units": [
+        {
+          "creature": "creature:death_speaker_jargba"
+        },
+        {
+          "creature": "creature:deaths_head_acolyte",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.ramtusk",
+      "name": "Overlord Ramtusk",
+      "units": [
+        {
+          "creature": "creature:overlord_ramtusk"
+        },
+        {
+          "creature": "creature:quilguard_champion"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfk.agathelos",
+      "name": "Agathelos the Raging",
+      "units": [
+        {
+          "creature": "creature:agathelos_the_raging"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.agathelos.enrage"
+      ]
+    },
+    {
+      "id": "pack:rfk.charlga",
+      "name": "Charlga Razorflank",
+      "units": [
+        {
+          "creature": "creature:charlga_razorflank"
+        },
+        {
+          "creature": "creature:razorfen_warden"
+        },
+        {
+          "creature": "creature:deaths_head_priest",
+          "row": "back"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.charlga.tuning"
+      ]
+    }
+  ]
+}

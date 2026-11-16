@@ -45,6 +45,9 @@ const GOLDENS: &[(&str, &str)] = &[
     // RFC, WC, DM and SFK clears, then Blackfathom Deeps (spec 14 `[DGN-005]`).
     ("bfd_seed9", include_str!("golden/bfd_seed9.json")),
     ("bfd_seed2", include_str!("golden/bfd_seed2.json")),
+    // RFC, WC, DM, SFK and BFD clears, then Razorfen Kraul (spec 14 `[DGN-005]`).
+    ("rfk_seed355", include_str!("golden/rfk_seed355.json")),
+    ("rfk_seed9", include_str!("golden/rfk_seed9.json")),
     // An RFC clear, then one hour offline (ten more clears, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -78,6 +81,8 @@ const GOLDENS: &[(&str, &str)] = &[
 /// rejected commands: `every_golden_exercises_its_promise`). Issue #33 (I33.2,
 /// auto-equip off) replaced `wc_seed1`, `dm_seed2`, `sfk_seed4`, `bfd_seed66`
 /// and `bfd_seed11`, whose ladders no longer reached their dungeon or outcome.
+/// RFK's clear `rfk_seed355` and wipe `rfk_seed9` (issue #40 I40.5): of
+/// ladder seeds 1-400, 20 reach RFK and one clears.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -90,6 +95,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("sfk_seed50", "wiped", Some(SFK)),
     ("bfd_seed9", "cleared", Some(BFD)),
     ("bfd_seed2", "wiped", Some(BFD)),
+    ("rfk_seed355", "cleared", Some(RFK)),
+    ("rfk_seed9", "wiped", Some(RFK)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -100,6 +107,7 @@ const WC: &str = "dungeon:wailing_caverns";
 const DM: &str = "dungeon:deadmines";
 const SFK: &str = "dungeon:shadowfang_keep";
 const BFD: &str = "dungeon:blackfathom_deeps";
+const RFK: &str = "dungeon:razorfen_kraul";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

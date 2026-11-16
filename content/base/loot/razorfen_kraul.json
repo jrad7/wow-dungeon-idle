@@ -1,0 +1,84 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:rfk.boss_drops",
+      "entries": [
+        {
+          "item": "item:band_of_thorns",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:death_speaker_scepter",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:death_speaker_robes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:death_speaker_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tusken_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:corpsemaker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ferine_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swinetusk_shank",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pronged_reaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:agamaggans_clutch",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heart_of_agamaggan",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: spec 14 §6.4's boss reference drops, all Uncommon or better, Aggem Thorncurse to Charlga Razorflank (Roogug has no boss table of his own; Thornspike is Common and stays Aggem's own drop)."
+    },
+    {
+      "id": "loot:chest.razorfen_kraul",
+      "entries": [
+        {
+          "reference": "loot:rfk.boss_drops",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:rfk.boss_drops",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        30000,
+        40000
+      ],
+      "notes": "Spec 14 §6.4: one guaranteed Uncommon, a 35 % second, 3–4 gold."
+    }
+  ]
+}

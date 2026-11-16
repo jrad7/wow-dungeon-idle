@@ -112,11 +112,29 @@
             "item:mage_eye_blunderbuss",
             "item:resilient_handgrips",
             "item:glimmering_mail_breastplate",
-            "item:dokebi_buckler"
+            "item:dokebi_buckler",
+            "item:adventurers_pith_helmet",
+            "item:green_iron_hauberk",
+            "item:wolffear_harness",
+            "item:gem_studded_leather_belt",
+            "item:sutarns_ring",
+            "item:black_ogre_kickers",
+            "item:swampwalker_boots",
+            "item:briar_tredders",
+            "item:reticulated_bone_gauntlets",
+            "item:ring_of_the_underwood",
+            "item:sliverblade",
+            "item:stonevault_shiv",
+            "item:ebony_boneclub",
+            "item:the_pacifier",
+            "item:windweaver_staff",
+            "item:thermapluggs_left_arm",
+            "item:agamaggans_clutch",
+            "item:heart_of_agamaggan"
           ]
         }
       },
-      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26) and 27 (Blackfathom Deeps' max 28 less level_jitter; issue #32, D6: 19 exported items plus 5 of BFD's own drops; only items of required level 26-27 join, so the lower tiers dress RFC to SFK as before), worn by the auto-equip rule for the geared_bracket_max and composition presets."
+      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26) and 27 (Blackfathom Deeps' max 28 less level_jitter; issue #32, D6: 19 exported items plus 5 of BFD's own drops; only items of required level 26-27 join, so the lower tiers dress RFC to SFK as before) and 32 (Razorfen Kraul's max 33 less level_jitter; issue #40, D8: 16 exported items plus Charlga's Agamaggan's Clutch and Heart of Agamaggan; only items of required level 31-32 join, and only those some spec wears), worn by the auto-equip rule for the geared_bracket_max and composition presets."
     }
   ]
 }

@@ -784,6 +784,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.mebok_mizzyrix",
+      "name": "Mebok Mizzyrix",
+      "text": "Mebok Mizzyrix has dragged a crate up the trail from Ratchet and sits on it, out of breath. \"Quilboar hit hard and their boars hit harder. Thick hide salve, finest in the Barrens. Smear it on and they'll bounce right off. Bring me back a tusk or two and we'll call it square.\"",
+      "options": [
+        {
+          "label": "Take the salve",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.mebok_mizzyrix",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Slip in through the thorns",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.thorn_trail",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

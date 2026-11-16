@@ -1,0 +1,197 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.defensive_stance",
+      "name": "Defensive Stance",
+      "icon": "Ability_Warrior_DefensiveStance",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.poisoned_shot",
+      "name": "Poisoned Shot",
+      "icon": "Ability_PoisonArrow",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.chains_of_ice",
+      "name": "Chains of Ice",
+      "icon": "Spell_Frost_ChainsOfIce",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.healing_ward",
+      "name": "Healing Ward",
+      "icon": "INV_Spear_04",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 15,
+              "coef_bp": 2000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ]
+    },
+    {
+      "id": "aura:creature.elemental_protection",
+      "name": "Elemental Protection",
+      "icon": "Spell_Nature_NatureResistanceTotem",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": -1000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "frost",
+            "bp": -1000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "nature",
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.battle_shout",
+      "name": "Battle Shout",
+      "icon": "Ability_Warrior_BattleShout",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:boss.aggem.boar_spirit",
+      "name": "Summon Boar Spirit",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §6.3 (`[DGN-032]`): Aggem Thorncurse's Summon Boar Spirit simplified, the waiting Raging Agam'ar in his pack wakes below 50 % health (VanCleef's and Nandos's pattern)."
+    },
+    {
+      "id": "aura:boss.agathelos.enrage",
+      "name": "Enrage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:generic.enraged_30",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §6.3 (`[DGN-032]`): Agathelos the Raging enrages below 30 % health, `aura:generic.enraged_30` as VanCleef, Nandos and Aku'mai."
+    },
+    {
+      "id": "aura:boss.charlga.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": -3000
+          }
+        }
+      ],
+      "notes": "Issue #40 I40.7 (spec 14 §6.5): Charlga Razorflank at 70 % of her exported spell power (Chain Bolt and her Renew). At 100 %, and still at 85 %, a geared party with a feral tank and three warlocks wiped on her once in 10 000, which fails `target:wipe_spread` with no other geared wipe, as Arugal and Aku'mai did."
+    }
+  ]
+}

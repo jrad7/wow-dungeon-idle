@@ -62,6 +62,17 @@
         [[-818.21, -102.61, -25.80], [-818.21, -104.61, -25.80]]
       ],
       "notes": "Found with a one-off reachability probe (issue #32 I32.4). Two links: the first swims the 16.6-yard channel between the naga ruins' water and Lady Sarevess's side, wet nodes on one level that the 0.6-yard erosion closes; the second crosses a 2-yard doorway on one level into the Moonshrine, which holds Twilight Lord Kelris and the way to Aku'mai. Old Serra'kis spawns on the floor of his pool (z -50.6) under water, which the walker never stands on, and no surface above him is open, so his segment ends at the nearest reachable dry floor, the ledge above the pool 20 yards west (z -25.8)."
+    },
+    {
+      "dungeon": "razorfen_kraul",
+      "entrance": [1942.27, 1544.23, 83.31],
+      "entrance_source": "vmangos areatrigger_teleport 244, Razorfen Kraul - Entrance",
+      "entrance_trigger": 244,
+      "aliases": ["rfk"],
+      "ends": {"exit": [2192.0, 1877.5, 78.6]},
+      "bosses": {},
+      "links": [],
+      "notes": "Issue #40 I40.5. No links: every boss is reachable on the grid, with one 7.7-yard drop in the west warren. The exit is named because Charlga Razorflank's terrace is too small for the tool's own exit leg (no reachable node on its ring with a clear line); the point is 9.6 yards north of her end, found with a one-off probe of points around it."
     }
   ]
 }

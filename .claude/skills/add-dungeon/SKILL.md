@@ -48,21 +48,34 @@ The map's directory, interior WMO and loading screen are in the client, not the 
 Read them from the client, not from the folder names (the doc's step 1, "Reading the
 interior"):
 
-- **Interior WMO.** `cd ~/wow-dungeon-idle/repo && just asset-manifest | grep -i <map folder>`
-  lists the map's files. For a one-WMO map (a WDT and no ADT tiles), the interior is the WMO
-  named in the WDT's `MWMO` chunk; read it from
-  `$REPO/data/client/world/maps/<folder>/<folder>.wdt` (chunks: 4-byte reversed tag,
-  little-endian `u32` size). BFD's map folder is `blackfathom/`; its WMO folder `world/wmo/dungeon/kl_blackfathom/` holds two root WMOs; the WDT
+- **Reading the client.** `just asset-manifest` lists only the manifest (`files.txt`), so a new
+  dungeon's files are mostly not in it, and `data/client` holds only those. Read the client
+  itself with wenilla's `mpqx` (a debug build:
+  `~/wow-dungeon-idle/wenilla/target/debug/mpqx /mnt/h/WOW-IDLE/Data <virtual path> <out>`; it
+  names the archive it read from and exits 2 on a delete-marked path). The map's folder is its
+  `Map.dbc` directory name (RFK's map 47 is `RazorfenKraulInstance`).
+- **Interior WMO.** Read `world/maps/<folder>/<folder>.wdt` (chunks: 4-byte reversed tag,
+  little-endian `u32` size). For a one-WMO map (no ADT tiles), the interior is the WMO
+  named in the WDT's `MWMO` chunk. BFD's map folder is `blackfathom/`; its WMO folder `world/wmo/dungeon/kl_blackfathom/` holds two root WMOs; the WDT
   names `blackfathom_instance.wmo`, and the other, `blackfathom.wmo`, is the outside the hall
-  view uses. For a tiled map, wenilla's portal audit
-  (`benilla-world/src/wmo_portal/audit/mod.rs`) lists the interiors it knows.
-- **Loading screen.** `just asset-manifest | grep -i loadscreen` gives the real name (SFK's
-  guess `LoadScreenShadowfang.blp` was wrong; the file is `LoadScreenShadowfangKeep.blp`;
-  BFD's `LoadScreenBlackfathomDeeps.blp` was right). Mark it **unconfirmed** only if the list
+  view uses. For a tiled map the WDT's `MWMO` is empty: read the tiles' ADTs
+  (`<folder>_<a>_<b>.adt`) and take the WMO their `MWMO` chunks name. RFK's six tiles: four place
+  `kl_razorfen/razorfenkraul_instance.wmo`, the interior.
+- **Exterior (hall view).** From the "- Exit" row's target point (x, y) on the continent, the ADT
+  is `<continent>_<floor(32 - y/533.333)>_<floor(32 - x/533.333)>.adt`; its `MWMO` (and a
+  neighbour's) names the outside WMO. RFK: exit (-4463.3, -1664.3) -> `kalimdor_35_40.adt` ->
+  `kl_razorfen/razorfenkraul.wmo`.
+- **Loading screen.** Read `Interface/Glues/LoadingScreens/LoadScreen<Name>.blp` with `mpqx` to
+  confirm the real name (SFK's guess `LoadScreenShadowfang.blp` was wrong; the file is
+  `LoadScreenShadowfangKeep.blp`; BFD's `LoadScreenBlackfathomDeeps.blp` was right; RFK's is
+  `LoadScreenRazorfenKraul.blp`, and `LoadScreenRazorfen.blp` does not exist). Mark it **unconfirmed** only if the client
   could not be read; `just asset-derive` checks it again in the plan's assets task.
 - **Water and several spawn points.** Note a boss that spawns under water (BFD's Old Serra'kis:
   the walk needs a `bosses` stand-in on dry floor) and a boss with several spawn rows (BFD's
   Lorgus Jett: three; path-author takes the nearest), so the plan's walk task names them.
+- **Totems.** Vanilla casters that drop totems (RFK's Totemics, Sages, Seers) have no totem
+  units here (`Summon` stays unused): plan each totem as its effect on the caster's ability (a heal
+  over time, a party aura, a direct hit) and say so in the section.
 
 ## Step 2: Fit it to the game
 
@@ -71,6 +84,8 @@ interior"):
   `grep level_cap $REPO/content/base/tuning/progression.json`. If the range's top is above it,
   the plan raises the cap first (doc step 0). Run `just levels <top> --strict` in the repo
   and quote its report: at or below the cap, exit 0 means no raise (BFD: `levels 28` at cap 30).
+  A raise goes to the next talent tier at or above the top (RFK's 33 raised the cap to 35), and
+  its tasks come right after the spec task (issue #40: I40.2, I40.3).
 - **Ladder.** `tier` is one more than the current top tier, and `unlock_requires` is the
   dungeon at that tier (`grep -h '"tier"\|"id"' $REPO/content/base/dungeons/*/dungeon.json`).
 - **Bosses.** Bosses go in vanilla walk order, with the final boss at `clear_at_node`. Give each

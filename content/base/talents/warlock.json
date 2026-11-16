@@ -112,6 +112,30 @@
         "aura": "aura:talent.warlock.dark_pact"
       },
       "notes": "Vanilla Dark Pact (Affliction), mana drawn from the pet, as mana regeneration."
+    },
+    {
+      "id": "talent:warlock.affliction.improved_curse_of_agony",
+      "spec": "spec:warlock.affliction",
+      "tier": 35,
+      "name": "Improved Curse of Agony",
+      "icon": "Spell_Shadow_CurseOfSargeras",
+      "description": "Shadow damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.warlock.improved_curse_of_agony"
+      },
+      "notes": "Vanilla Improved Curse of Agony (Affliction), as shadow damage done."
+    },
+    {
+      "id": "talent:warlock.affliction.curse_of_exhaustion",
+      "spec": "spec:warlock.affliction",
+      "tier": 35,
+      "name": "Curse of Exhaustion",
+      "icon": "Spell_Shadow_GrimWard",
+      "description": "Damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.warlock.curse_of_exhaustion"
+      },
+      "notes": "Vanilla Curse of Exhaustion (Affliction), a slowing curse that keeps enemies off, as less damage taken."
     }
   ]
 }

@@ -353,6 +353,61 @@
             "armor": 800,
             "crit_bp": 500
           }
+        },
+        {
+          "level": 31,
+          "stats": {
+            "health": 688,
+            "resource_max": 1020,
+            "attack_power": 112,
+            "spell_power": 66,
+            "armor": 825,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 32,
+          "stats": {
+            "health": 709,
+            "resource_max": 1050,
+            "attack_power": 115,
+            "spell_power": 68,
+            "armor": 850,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 33,
+          "stats": {
+            "health": 730,
+            "resource_max": 1080,
+            "attack_power": 118,
+            "spell_power": 70,
+            "armor": 875,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 34,
+          "stats": {
+            "health": 751,
+            "resource_max": 1110,
+            "attack_power": 121,
+            "spell_power": 72,
+            "armor": 900,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 35,
+          "stats": {
+            "health": 772,
+            "resource_max": 1140,
+            "attack_power": 124,
+            "spell_power": 74,
+            "armor": 925,
+            "crit_bp": 500
+          }
         }
       ],
       "specs": [
@@ -388,7 +443,8 @@
             "talent:paladin.protection.improved_righteous_fury",
             "talent:paladin.protection.improved_hand_of_reckoning",
             "talent:paladin.protection.blessed_life",
-            "talent:paladin.protection.improved_devotion_aura"
+            "talent:paladin.protection.improved_devotion_aura",
+            "talent:paladin.protection.blessing_of_sanctuary"
           ]
         },
         {
@@ -422,7 +478,8 @@
             "talent:paladin.holy.illumination",
             "talent:paladin.holy.spiritual_focus",
             "talent:paladin.holy.holy_guidance",
-            "talent:paladin.holy.divine_favor"
+            "talent:paladin.holy.divine_favor",
+            "talent:paladin.holy.holy_shock"
           ]
         },
         {
@@ -458,7 +515,8 @@
             "talent:paladin.retribution.two_handed_weapon_specialization",
             "talent:paladin.retribution.sanctity",
             "talent:paladin.retribution.crusaders_zeal",
-            "talent:paladin.retribution.seal_of_command"
+            "talent:paladin.retribution.seal_of_command",
+            "talent:paladin.retribution.repentance"
           ]
         }
       ],

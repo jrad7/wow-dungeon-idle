@@ -114,6 +114,30 @@
       "notes": "Vanilla Savage Fury (Feral Combat), more Claw, Rake and Maul damage, as physical damage done."
     },
     {
+      "id": "talent:druid.feral.feral_faerie_fire",
+      "spec": "spec:druid.feral",
+      "tier": 35,
+      "name": "Faerie Fire (Feral)",
+      "icon": "Spell_Nature_FaerieFire",
+      "description": "Armor increased by 8%; Threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.feral_faerie_fire"
+      },
+      "notes": "Vanilla Faerie Fire (Feral), an armor debuff usable in forms, as the bear's armor and threat."
+    },
+    {
+      "id": "talent:druid.feral.blood_frenzy",
+      "spec": "spec:druid.feral",
+      "tier": 35,
+      "name": "Blood Frenzy",
+      "icon": "Ability_GhoulFrenzy",
+      "description": "Action speed increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.blood_frenzy"
+      },
+      "notes": "Vanilla Blood Frenzy (Feral), extra combo points on crits, as action speed."
+    },
+    {
       "id": "talent:druid.restoration.gift_of_nature",
       "spec": "spec:druid.restoration",
       "tier": 10,
@@ -226,6 +250,30 @@
       "notes": "Vanilla Reflection (Restoration), mana regeneration while casting."
     },
     {
+      "id": "talent:druid.restoration.improved_tranquility",
+      "spec": "spec:druid.restoration",
+      "tier": 35,
+      "name": "Improved Tranquility",
+      "icon": "Spell_Nature_Tranquility",
+      "description": "Healing done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_tranquility"
+      },
+      "notes": "Vanilla Improved Tranquility (Restoration), as a healing bonus."
+    },
+    {
+      "id": "talent:druid.restoration.natures_swiftness",
+      "spec": "spec:druid.restoration",
+      "tier": 35,
+      "name": "Nature's Swiftness",
+      "icon": "Spell_Nature_RavenForm",
+      "description": "Healing spells cast time reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.natures_swiftness"
+      },
+      "notes": "Vanilla Nature's Swiftness (Restoration), one instant spell, as faster heals."
+    },
+    {
       "id": "talent:druid.balance.improved_wrath",
       "spec": "spec:druid.balance",
       "tier": 10,
@@ -336,6 +384,30 @@
         "aura": "aura:talent.druid.improved_starfire"
       },
       "notes": "Vanilla Improved Starfire (Balance), as arcane damage done."
+    },
+    {
+      "id": "talent:druid.balance.hurricane",
+      "spec": "spec:druid.balance",
+      "tier": 35,
+      "name": "Hurricane",
+      "icon": "Spell_Nature_Cyclone",
+      "description": "Nature damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.hurricane"
+      },
+      "notes": "Vanilla Hurricane (Balance), a channeled storm, as nature damage done."
+    },
+    {
+      "id": "talent:druid.balance.improved_moonfire",
+      "spec": "spec:druid.balance",
+      "tier": 35,
+      "name": "Improved Moonfire",
+      "icon": "Spell_Nature_StarFall",
+      "description": "Spell critical strike chance increased by 3%; Arcane damage done increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_moonfire"
+      },
+      "notes": "Vanilla Improved Moonfire (Balance), more Moonfire damage and crit, flattened."
     }
   ]
 }

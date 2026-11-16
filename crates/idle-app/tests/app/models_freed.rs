@@ -144,3 +144,9 @@ fn shadowfang_keep_leaves_no_model_behind() {
 fn blackfathom_deeps_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:blackfathom_deeps");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn razorfen_kraul_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:razorfen_kraul");
+}

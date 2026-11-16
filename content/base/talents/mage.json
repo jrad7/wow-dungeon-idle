@@ -112,6 +112,30 @@
         "aura": "aura:talent.mage.improved_scorch"
       },
       "notes": "Vanilla Improved Scorch (Fire), a fire vulnerability debuff, as spell critical strike chance."
+    },
+    {
+      "id": "talent:mage.fire.combustion",
+      "spec": "spec:mage.fire",
+      "tier": 35,
+      "name": "Combustion",
+      "icon": "Spell_Fire_SealOfFire",
+      "description": "Spell critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.mage.combustion"
+      },
+      "notes": "Vanilla Combustion (Fire, 31 points), stacking fire crit, as spell crit."
+    },
+    {
+      "id": "talent:mage.fire.improved_flamestrike",
+      "spec": "spec:mage.fire",
+      "tier": 35,
+      "name": "Improved Flamestrike",
+      "icon": "Spell_Fire_SelfDestruct",
+      "description": "Fire damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.mage.improved_flamestrike"
+      },
+      "notes": "Vanilla Improved Flamestrike (Fire), as fire damage done."
     }
   ]
 }

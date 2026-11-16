@@ -1,0 +1,337 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.shield_bash",
+      "name": "Shield Bash",
+      "icon": "Ability_Warrior_ShieldBash",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 42
+      },
+      "notes": "Spec 14 §6.2: the Razorfen Defender's bash: physical damage and an interrupt."
+    },
+    {
+      "id": "ability:creature.defensive_stance",
+      "name": "Defensive Stance",
+      "icon": "Ability_Warrior_DefensiveStance",
+      "school": "physical",
+      "cooldown_ticks": 600,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.defensive_stance",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 44
+      },
+      "notes": "Spec 14 §6.2: the Razorfen Defender takes 10 % less damage, cast once by its gambit (Improved Blocking folded in)."
+    },
+    {
+      "id": "ability:creature.shoot",
+      "name": "Shoot",
+      "icon": "Ability_Marksmanship",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "ranged",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged"
+      },
+      "notes": "Spec 14 §6.2: the Razorfen Handler's and Beastmaster's shot at one hero. Spell 6660 has no visual (spellVisual1 0)."
+    },
+    {
+      "id": "ability:creature.poisoned_shot",
+      "name": "Poisoned Shot",
+      "icon": "Ability_PoisonArrow",
+      "school": "nature",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "ranged",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.poisoned_shot"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 873
+      },
+      "notes": "Spec 14 §6.2: the Razorfen Beastmaster's shot: nature damage and a nature poison over time."
+    },
+    {
+      "id": "ability:creature.chains_of_ice",
+      "name": "Chains of Ice",
+      "icon": "Spell_Frost_ChainsOfIce",
+      "school": "frost",
+      "cast_ticks": 15,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.chains_of_ice"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 14
+      },
+      "notes": "Spec 14 §6.2: the Death's Head Adept's chains: one hero's bar 50 % slower for 60 ticks (the root simplified)."
+    },
+    {
+      "id": "ability:creature.healing_ward",
+      "name": "Healing Ward",
+      "icon": "INV_Spear_04",
+      "school": "nature",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.healing_ward"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 §6.2: the Totemic's, Sage's and Seer's ward, a heal over time on the most wounded ally; the totem has no unit (`Summon` is not used, as BFD's Aquamancer)."
+    },
+    {
+      "id": "ability:creature.elemental_protection",
+      "name": "Elemental Protection",
+      "icon": "Spell_Nature_NatureResistanceTotem",
+      "school": "nature",
+      "cooldown_ticks": 600,
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.elemental_protection"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 319
+      },
+      "notes": "Spec 14 §6.2: the Death's Head Sage's totem, simplified to a party aura: allies take 10 % less fire, frost and nature damage."
+    },
+    {
+      "id": "ability:creature.lava_spout",
+      "name": "Lava Spout",
+      "icon": "Spell_Fire_Volcano",
+      "school": "fire",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 863
+      },
+      "notes": "Spec 14 §6.2: the Death's Head Seer's totem, simplified to fire damage on one hero."
+    },
+    {
+      "id": "ability:creature.battle_shout",
+      "name": "Battle Shout",
+      "icon": "Ability_Warrior_BattleShout",
+      "school": "physical",
+      "cooldown_ticks": 600,
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.battle_shout"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 246
+      },
+      "notes": "Spec 14 §6.3: Aggem Thorncurse's and Overlord Ramtusk's shout: their pack's attack power +15 % for 600 ticks. Spell 6192 is Aggem's; Ramtusk's 9128 has the same visual."
+    },
+    {
+      "id": "ability:creature.rampage",
+      "name": "Rampage",
+      "icon": "Ability_Whirlwind",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 7000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 879
+      },
+      "notes": "Spec 14 §6.3: Agathelos the Raging's physical damage to the whole party."
+    },
+    {
+      "id": "ability:creature.purity",
+      "name": "Purity",
+      "icon": "Spell_Holy_Purify",
+      "school": "holy",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "remove_aura": {
+            "dispel": {
+              "harmful": true
+            },
+            "max": 1
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "utility"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 154
+      },
+      "notes": "Spec 14 §6.3: Charlga Razorflank cleanses one dispellable harmful aura from an ally, the priest Dispel shape."
+    }
+  ]
+}

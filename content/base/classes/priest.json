@@ -346,6 +346,61 @@
             "armor": 320,
             "crit_bp": 300
           }
+        },
+        {
+          "level": 31,
+          "stats": {
+            "health": 464,
+            "resource_max": 1030,
+            "attack_power": 41,
+            "spell_power": 67,
+            "armor": 330,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 32,
+          "stats": {
+            "health": 478,
+            "resource_max": 1060,
+            "attack_power": 42,
+            "spell_power": 69,
+            "armor": 340,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 33,
+          "stats": {
+            "health": 492,
+            "resource_max": 1090,
+            "attack_power": 43,
+            "spell_power": 71,
+            "armor": 350,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 34,
+          "stats": {
+            "health": 506,
+            "resource_max": 1120,
+            "attack_power": 44,
+            "spell_power": 73,
+            "armor": 360,
+            "crit_bp": 300
+          }
+        },
+        {
+          "level": 35,
+          "stats": {
+            "health": 520,
+            "resource_max": 1150,
+            "attack_power": 45,
+            "spell_power": 75,
+            "armor": 370,
+            "crit_bp": 300
+          }
         }
       ],
       "specs": [
@@ -382,7 +437,8 @@
             "talent:priest.holy.holy_specialization",
             "talent:priest.holy.mental_agility",
             "talent:priest.holy.empowered_healing",
-            "talent:priest.holy.spirit_of_redemption"
+            "talent:priest.holy.spirit_of_redemption",
+            "talent:priest.holy.lightwell"
           ]
         },
         {
@@ -418,7 +474,8 @@
             "talent:priest.shadow.darkness",
             "talent:priest.shadow.blackout",
             "talent:priest.shadow.shadowform",
-            "talent:priest.shadow.vampiric_embrace"
+            "talent:priest.shadow.vampiric_embrace",
+            "talent:priest.shadow.improved_vampiric_embrace"
           ]
         }
       ],

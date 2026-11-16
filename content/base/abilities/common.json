@@ -40,6 +40,32 @@
         "spell_visual": 34
       },
       "notes": "Role-generic taunt used by trait:stalwart's gambit injection (spec 07 §4.3)."
+    },
+    {
+      "id": "ability:modifier.thorns",
+      "name": "Thorns",
+      "icon": "Spell_Nature_Thorns",
+      "school": "nature",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 12,
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "notes": "Spec 14 §6.6: the Thorned modifier's prick on a melee attacker. `ability:creature.thorns_prick` (7) is WC's, too small for levels 24–33."
     }
   ]
 }

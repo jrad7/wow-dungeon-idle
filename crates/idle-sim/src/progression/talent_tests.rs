@@ -510,6 +510,60 @@ fn talent_tier_30_unlocks_at_30() {
     }
 }
 
+// I40.3 [PROG-001] [PROG-010] spec 08 §3.2–§3.3 (issue #40 D1): the cap-35
+// tier unlocks at level 35 and not before, and its talent can be picked;
+// every spec has two tier-35 talents and exactly one default among them
+// (listed first among the tier's options), so a random at 35 gets one too.
+#[test]
+fn talent_tier_35_unlocks_at_35() {
+    use idle_content::id::kind;
+    let db = content();
+    let t = &db.tuning().progression;
+    assert!(t.talent_tiers.contains(&35) && t.level_cap >= 35);
+
+    let mut game = founded();
+    let me = game.state.guild.as_ref().unwrap().roster[0];
+    {
+        let g = game.state.guild.as_mut().unwrap();
+        let h = g.heroes.get_mut(&me).unwrap();
+        h.level = 34;
+        h.xp = 0;
+        h.pending_talent_tiers.clear();
+        let need = u64::from(t.xp_to_next[33]);
+        let short = super::gain(t, h, need - 1);
+        assert!(short.tiers.is_empty() && h.level == 34, "{short:?}");
+        let reached = super::gain(t, h, 1);
+        assert_eq!(reached.levels, vec![35]);
+        assert_eq!(reached.tiers, vec![35]);
+        assert_eq!(h.pending_talent_tiers, vec![35]);
+    }
+    game.apply(Command::PickTalent {
+        hero: me,
+        talent: talent("talent:warrior.protection.shield_slam"),
+    })
+    .unwrap();
+    assert!(grom(&game).talents.contains(&TalentPick {
+        tier: 35,
+        talent: talent("talent:warrior.protection.shield_slam"),
+    }));
+
+    for (_, spec) in db.table::<kind::Spec>().iter() {
+        let tier35: Vec<&TalentId> = db
+            .table::<kind::Talent>()
+            .iter()
+            .filter(|(_, d)| d.spec == spec.id && d.tier == 35)
+            .map(|(_, d)| &d.id)
+            .collect();
+        assert_eq!(tier35.len(), 2, "{}", spec.id);
+        let defaults: Vec<_> = spec
+            .default_talents
+            .iter()
+            .filter(|d| tier35.contains(d))
+            .collect();
+        assert_eq!(defaults.len(), 1, "{} needs one tier-35 default", spec.id);
+    }
+}
+
 // Done (1.7.3, 1.7.5) [PROG-012] [SIM-050] [SIM-054] spec 02 §4.12,
 // spec 08 §3.3 `TalentPick { hero, tier }`: a run-end `TalentPick` carries
 // its hero and tier as the choice's context, on `ChoiceRequested` and in

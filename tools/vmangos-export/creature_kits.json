@@ -990,6 +990,279 @@
         "ability:creature.ravage"
       ],
       "gambits": "gambit:creature.akumai_snapjaw.default"
+    },
+    {
+      "entry": 6168,
+      "dungeon": "razorfen_kraul",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.lightning_bolt",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.roogug.default"
+    },
+    {
+      "entry": 4424,
+      "dungeon": "razorfen_kraul",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.battle_shout"
+      ],
+      "gambits": "gambit:creature.aggem_thorncurse.default"
+    },
+    {
+      "entry": 4428,
+      "dungeon": "razorfen_kraul",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.dominate_mind",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.death_speaker_jargba.default"
+    },
+    {
+      "entry": 4420,
+      "dungeon": "razorfen_kraul",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.battle_shout",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.overlord_ramtusk.default"
+    },
+    {
+      "entry": 4422,
+      "dungeon": "razorfen_kraul",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.rampage"
+      ],
+      "gambits": "gambit:creature.agathelos_the_raging.default"
+    },
+    {
+      "entry": 4421,
+      "dungeon": "razorfen_kraul",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.chained_bolt",
+        "ability:creature.renew",
+        "ability:creature.purity"
+      ],
+      "gambits": "gambit:creature.charlga_razorflank.default"
+    },
+    {
+      "entry": 4442,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.defensive_stance"
+      ],
+      "gambits": "gambit:creature.razorfen_defender.default"
+    },
+    {
+      "entry": 4436,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.devotion_aura"
+      ],
+      "gambits": "gambit:creature.razorfen_quilguard.default"
+    },
+    {
+      "entry": 4435,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.razorfen_warrior.default"
+    },
+    {
+      "entry": 4520,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.razorfen_geomancer.default"
+    },
+    {
+      "entry": 4530,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.razorfen_handler.default"
+    },
+    {
+      "entry": 4523,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.razorfen_groundshaker.default"
+    },
+    {
+      "entry": 4516,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.chains_of_ice",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.deaths_head_adept.default"
+    },
+    {
+      "entry": 4515,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.renew"
+      ],
+      "gambits": "gambit:creature.deaths_head_acolyte.default"
+    },
+    {
+      "entry": 4522,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.razorfen_dustweaver.default"
+    },
+    {
+      "entry": 4531,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.razorfen_beast_trainer.default"
+    },
+    {
+      "entry": 4532,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poisoned_shot",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.razorfen_beastmaster.default"
+    },
+    {
+      "entry": 4440,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_ward"
+      ],
+      "gambits": "gambit:creature.razorfen_totemic.default"
+    },
+    {
+      "entry": 4511,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.agamar.default"
+    },
+    {
+      "entry": 4514,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.raging_agamar.default"
+    },
+    {
+      "entry": 4512,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.rotting_agamar.default"
+    },
+    {
+      "entry": 4525,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.razorfen_earthbreaker.default"
+    },
+    {
+      "entry": 4519,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_ward",
+        "ability:creature.lava_spout"
+      ],
+      "gambits": "gambit:creature.deaths_head_seer.default"
+    },
+    {
+      "entry": 4623,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.quilguard_champion.default"
+    },
+    {
+      "entry": 4541,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.blood_of_agamaggan.default"
+    },
+    {
+      "entry": 4538,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.kraul_bat.default"
+    },
+    {
+      "entry": 4539,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.greater_kraul_bat.default"
+    },
+    {
+      "entry": 4518,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.elemental_protection",
+        "ability:creature.healing_ward"
+      ],
+      "gambits": "gambit:creature.deaths_head_sage.default"
+    },
+    {
+      "entry": 4437,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.net"
+      ],
+      "gambits": "gambit:creature.razorfen_warden.default"
+    },
+    {
+      "entry": 4517,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.oracle_heal",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.deaths_head_priest.default"
+    },
+    {
+      "entry": 6035,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.razorfen_stalker.default"
+    },
+    {
+      "entry": 4427,
+      "dungeon": "razorfen_kraul",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_wave"
+      ],
+      "gambits": "gambit:creature.ward_guardian.default"
     }
   ]
 }

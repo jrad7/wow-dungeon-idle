@@ -3,8 +3,9 @@
 This is the checklist from "an issue says add dungeon X" to "merged on `main`". It was written
 from adding Shadowfang Keep (issue #31, `../planning/issues/completed/issue-31.md`), so each step
 gives the SFK files as the model. Blackfathom Deeps (issue #32,
-`../planning/issues/completed/issue-32.md`) followed it next, and what BFD taught is folded into
-the steps. The design rules come from spec 14 §3
+`../planning/issues/completed/issue-32.md`) followed it next, then Razorfen Kraul (issue #40,
+`../planning/issues/completed/issue-40.md`), the first after v1 to raise the level cap inside its own
+plan and the first post-v1 tiled map. What BFD and RFK taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
 section and the issue plan in the shape below.
@@ -36,7 +37,14 @@ few per-dungeon places that stay on purpose are listed in step 8.
   `/continue a`, cold `check-wenilla` in the worktree. For BFD the owner answered `/continue b`
   twice: `path-author` rebuilt in the main checkout's warm release target (9 s, same source) and
   run against the worktree's content (I32.4), and `check-wenilla` run once on `main` after the
-  final merge (I32.5). Offer both as options when you ask.
+  final merge (I32.5). Offer both as options when you ask. For RFK the owner made that answer
+  standing ("stop blocking for this, do b in the future", issue #40): run `path-author` from the
+  main checkout's warm release target against the worktree's content, and run `check-wenilla` on
+  `main` after the final merge, without asking. Other cold builds still ask.
+- **A worktree has no `data/`.** The dump and `data/client` live in the main checkout only. Pass the
+  dump's full path as the recipe's argument (`just export
+  /home/jared/wow-dungeon-idle/repo/data/vmangos/mysql-dump/mangos.sql`, the same for
+  `export-check`), and run `asset-derive`/`asset-export` from main's warm release binary (I40.6).
 - **Goldens move with content.** Every step that changes `content/base` (except a `path.json`,
   which is outside the hash) changes `content_hash`. Run `just golden-update`, check that each
   golden keeps its outcome (`crates/idle-sim/tests/golden.rs` `OUTCOMES`), and say why in the commit.
@@ -79,9 +87,22 @@ dungeon content:
    primitive is swapped for one that does not.
 3. `just levels N --strict` exits 0. The validator bounds `[ABIL-040]` unlock levels by `level_cap`,
    so no code changes.
+   Two traps from RFK's cap raise to 35 (I40.2–I40.3): once `level_cap` is N, `levels N --strict`
+   no longer asks for a tier at N (a target at the cap needs no new tier, issue #32), so the proof
+   that tier N is covered is `just validate` and the talent test, not that report. And tests with
+   their own content copies need the new level too: the idle-sim gear test pack
+   (`crates/idle-sim/tests/packs/gear/tuning/loot.json`) needs the new gear band, and
+   `crates/idle-sim/src/combat/tests/kits.rs`'s level-25 trainees take only talent tiers up to 25
+   (with tier 35 the training healers skipped Swiftmend and Power Word: Shield). Add a
+   `talent_tier_<N>_unlocks_at_<N>` test to `crates/idle-sim/src/progression/talent_tests.rs`. Where
+   vanilla has no vendor white at the band's required level, use stand-ins (RFK's `[35,39]` band:
+   12 real greens and 4 stand-ins).
 4. **Pace** [I31.11, step 9 below]. `balance/targets.json` keeps `career_level_25` (the owner's
    8–12 h) and bands `career_level_cap` for the new cap. If the pace misses, retune only the new
    levels' `xp_to_next` entries.
+
+A raise inside a dungeon plan puts the cap tasks first, right after the spec task, so the dungeon's
+content lands on the new cap (issue #40: I40.2, I40.3).
 
 The spec edits for a cap raise are spec 08 §3.2/§3.6 (cap, tier, band), spec 04 §4.1 and spec 12
 §3.6. Each spec gets a change-log line naming the issue.
@@ -102,10 +123,26 @@ skill drafts this section.
 its `MWMO` chunk. Read it; don't guess from the folder. `world/wmo/dungeon/kl_blackfathom/` holds
 `blackfathom.wmo`, `blackfathom_instance.wmo` and their `_NNN` group files, and only
 `blackfathom_instance.wmo` is in `world/maps/blackfathom/blackfathom.wdt`'s `MWMO`. The other root
-WMO in the folder is the outside, which the hall view uses (step 6). `just asset-manifest` lists the
-client's files (grep it for the map's folder), and `just asset-export` puts the WDT under
-`data/client/` in the main checkout. WDT chunks are a 4-byte reversed tag and a little-endian `u32`
-size, so a few lines of Python read `MWMO`.
+WMO in the folder is the outside, which the hall view uses (step 6). WDT and ADT chunks are a
+4-byte reversed tag and a little-endian `u32` size, so a few lines of Python read `MWMO`.
+
+A **tiled** map (SFK, the Deadmines, RFK) has ADT tiles and an empty WDT `MWMO`. The interior is
+the WMO the tiles' own `MWMO` chunks name: RFK's
+`world/maps/razorfenkraulinstance/razorfenkraulinstance.wdt` has six tiles, and four of them
+(`razorfenkraulinstance_28_27.adt` and so on) place `kl_razorfen/razorfenkraul_instance.wmo`.
+
+**The exterior** for the hall view is placed on the continent's map. Take the exit point of the
+dungeon's own `areatrigger_teleport` (the "- Exit" row) and work out its tile: ADT
+`<continent>_<a>_<b>.adt` with `a = floor(32 - y / 533.333)` and `b = floor(32 - x / 533.333)`.
+RFK's exit (-4463.3, -1664.3) on map 1 is `kalimdor_35_40.adt`; its `MWMO` (and its neighbour
+`kalimdor_34_40.adt`'s) names `kl_razorfen/razorfenkraul.wmo`.
+
+**Reading the client.** `just asset-manifest` lists only the manifest (`files.txt`), not the client,
+so a file the game has not used yet is not in it, and a worktree has no `data/client`. Read any
+client file through the patch chain with wenilla's `mpqx` (`benilla-formats`; a debug build is at
+`~/wow-dungeon-idle/wenilla/target/debug/mpqx`):
+`mpqx /mnt/h/WOW-IDLE/Data world/maps/<folder>/<folder>.wdt /tmp/x.wdt`. It prints the archive it
+read from and exits 2 on a delete-marked path. Use it for the WDT, the ADTs and the loading screen.
 
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
@@ -150,6 +187,14 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
   unit. `Activate` wakes every waiting add at once; there is no per-unit pick (Nandos and VanCleef
   both work that way).
 - A buff or effect on another unit of the pack is a gambit, not an opening aura.
+- **Totems have no units** (`Summon` stays unused in content). Flatten each totem into its effect on
+  the caster's ability: RFK's Healing Ward is a heal over time on the most wounded ally, a resist
+  totem a party aura, Lava Spout a fire hit on one hero. Say so in the spec section.
+- There is no "ally with a debuff" selector: a dispel on allies (Charlga's Purity) cleanses the
+  caster only.
+- A run modifier's own damage ability (RFK's Thorned prick, `ability:modifier.thorns`) goes in
+  `content/base/abilities/common.json`, with a reason row in `ability_spells.json` if it has no
+  spell.
 - A shield that answers each hit (BFD's Lorgus Jett, Lightning Shield) is a self-buff gambit whose
   aura has an `OnDamaged` trigger with a `TriggerAbility` effect. An armor shell, or a frenzy below
   some health, is a boss pack's opening aura (step 4).
@@ -170,9 +215,11 @@ Use `content/base/dungeons/shadowfang_keep/` as the model:
   `encounter_pacing`, `clear_at_node`, `clear_loot`, `clear_xp`/`clear_guild_xp`/`wipe_guild_xp`
   (rising with the tier), `unlocks_modifiers`, `path`, `art`, `interior` and a first `hall_view`
   (step 6). `art` is `Interface/Glues/LoadingScreens/LoadScreen<Name>.blp`, but check the real
-  name before writing it: `just asset-manifest | grep -i loadscreen`. SFK's is
+  name before writing it with `mpqx` (step 1, "Reading the client"; the manifest lists only the
+  screens already in use). SFK's is
   `LoadScreenShadowfangKeep.blp`, not the guessed `LoadScreenShadowfang.blp`; BFD's is
-  `LoadScreenBlackfathomDeeps.blp`. `just asset-derive` reports a wrong one as missing.
+  `LoadScreenBlackfathomDeeps.blp`; RFK's is `LoadScreenRazorfenKraul.blp` (`LoadScreenRazorfen.blp`
+  does not exist). `just asset-derive` reports a wrong one as missing.
 - `content/base/dungeons/<slug>/packs.json`: trash packs of 2–5 and bosses alone or with 1–3 adds,
   plus the boss packs' `opening_auras` (`aura:boss.<name>.*`, in `content/base/auras/<slug>.json`).
 - `content/base/loot/<slug>.json`: `loot:chest.<slug>` (one guaranteed Uncommon, a chance at a
@@ -214,7 +261,12 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    with no open surface above him (Old Serra'kis) gets a `bosses` stand-in on the nearest reachable
    dry floor (a ledge 20 yards away), and the spec section says he is fought from there.
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
-   `just path-author-check` is clean.
+   `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
+   Aggem and Agathelos: 17 segments in all).
+   **The exit leg.** With no exit named, the tool walks a short leg on from the final boss. If the
+   arena is too small for one (RFK's Charlga on her terrace: no reachable node on the ring with a
+   clear line), name the exit in `ends` (`"exit": [x, y, z]`), a point found with a throwaway
+   probe of the floor around the boss.
 5. The built walk replaces step 4's sketch, so check `encounter_pacing` again. BFD's fight
    segments came out at 2552 ticks against the sketch's 1660, and pacing went from 110–240 to
    190–380 to keep the trash fights per run in band (the `<tag>.rs` test). The new lengths change
@@ -261,7 +313,8 @@ These name dungeons by design. Add the new one to each:
   comments in `crates/idle-app/src/script.rs`. `check.rs` and `whole.rs` count runs from the script.
   Pick `varied`'s seed after balance (step 9); no test runs it. Its random parties may find no
   seed that clears all: for BFD none of 1–640 did, so it took the one seed that runs the script to
-  its end (482, BFD wiped), and the docs say so.
+  its end (482, BFD wiped), and the docs say so. A wipe locks the next dungeon, so a dungeon after
+  the one `varied` wipes in gets no block there: RFK has none (no seed in 1–1400 clears BFD).
 - `crates/idle-app/tests/app/hall.rs`: the lock line ("clear <previous> first") and the modifier
   table row.
 - `crates/idle-app/scripts/career.json` and the `justfile` `smoke` recipe's career grep end at the
@@ -289,7 +342,15 @@ These name dungeons by design. Add the new one to each:
    levels (BFD's tier 27: 26–27). Lower tiers' parties also wear the best item they can, so a
    lower-level Rare changes their kits: BFD's level 21–23 drops made level-25 parties strong enough
    that the Holy Priest never cast Power Word: Shield, and `every_kit_ability_is_used_at_level_25`
-   failed.
+   failed. Take only items some spec wears: `bracket_blue_dresses_every_spec_at_each_dungeons_max`
+   (`crates/idle-sim/src/harness/tests.rs`) fails on a tier item nobody equips (RFK's level-32 tier
+   dropped 15 such Rares). The new items move `every_wearable_item_has_a_display_id`'s count and
+   need `just asset-derive` again (their textures and icons).
+
+   **The career farms the new dungeon early.** After the clear unlocks it, the career player runs
+   it from hero level ~18, so its scales set `career_level_25` too. RFK's health 13000 / damage 27000
+   met the fresh band but put level 25 at 12.18 h; lower health and more damage (11000 / 28500)
+   kept the fresh band and brought it to 11.35 h. Run `just career` while tuning, not after.
 2. Add the dungeon's rows to `balance/targets.json` (`target:<tag>_fresh_clear`, `_run_duration`,
    `_trash_fight`; the `*` rows cover the rest). Write the run-duration band from the measured
    p50 into the spec-14 section. Add the same bands to the targets test in
@@ -327,7 +388,7 @@ Put these in the plan's hand-off section and the final summary comment:
 
 ## Every file adding a dungeon touched
 
-From Shadowfang Keep and Blackfathom Deeps, for a check against a plan or a branch
+From Shadowfang Keep, Blackfathom Deeps and Razorfen Kraul, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -336,7 +397,8 @@ From Shadowfang Keep and Blackfathom Deeps, for a check against a plan or a bran
   `content/base/generated/items/ragefire_chasm.json` (gen; new `extra_items.txt` rows such as a
   `bracket_blue` tier), `tools/vmangos-export/tests/kits.rs` (pinned counts).
 - Content: `content/base/dungeons/<slug>/{dungeon,packs,path}.json` (`path.json` gen),
-  `content/base/abilities/creatures/<slug>.json`, `content/base/auras/<slug>.json`,
+  `content/base/abilities/creatures/<slug>.json`, `content/base/abilities/common.json` (a
+  modifier's own ability), `content/base/auras/<slug>.json`,
   `content/base/gambits/<slug>.json`, `content/base/loot/<slug>.json`, `content/base/events.json`,
   `content/base/auras/run.json`, `content/base/modifiers.json`, `content/base/auras/modifiers.json`,
   `content/base/pack.json`, `content/base/README.md`, `crates/idle-content/tests/content_base.rs`
@@ -345,7 +407,9 @@ From Shadowfang Keep and Blackfathom Deeps, for a check against a plan or a bran
   `content/base/tuning/gear_presets.json` (also for a `bracket_blue` tier with no cap raise),
   `content/base/items/random_gear.json`,
   `content/base/items/bracket_blue.json`, `content/base/classes/*.json`,
-  `content/base/talents/*.json`, `content/base/auras/talents.json`.
+  `content/base/talents/*.json`, `content/base/auras/talents.json`; tests:
+  `crates/idle-sim/src/progression/talent_tests.rs`, `crates/idle-sim/src/combat/tests/kits.rs`,
+  `crates/idle-sim/tests/packs/gear/tuning/loot.json` (the gear test pack's bands).
 - Walk and view: `tools/path-author/dungeons.json`, `tools/path-author/reports/<slug>.md` (gen),
   `tools/path-author/README.md` (only if a field gains a new use, as `bosses` did for BFD).
 - Assets: `tools/asset-manifest/files.txt`, `tools/asset-manifest/preload.txt` (gen).

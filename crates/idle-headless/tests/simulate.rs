@@ -495,6 +495,28 @@ fn targets_file_holds_the_v1_bands() {
             150,
             250,
         ),
+        // [DGN-033] spec 14 §6.5, Razorfen Kraul (issue #40 I40.7).
+        (
+            "target:rfk_fresh_clear",
+            "dungeon:razorfen_kraul",
+            "clear_rate_bp",
+            3500,
+            5000,
+        ),
+        (
+            "target:rfk_run_duration",
+            "dungeon:razorfen_kraul",
+            "run_ticks.p50",
+            4500,
+            6500,
+        ),
+        (
+            "target:rfk_trash_fight",
+            "dungeon:razorfen_kraul",
+            "fight_ticks.trash.p50",
+            150,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

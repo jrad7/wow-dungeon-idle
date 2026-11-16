@@ -1,0 +1,1175 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:agamar",
+      "name": "Agam'ar",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2307,
+        "resource_max": 0,
+        "attack_power": 303,
+        "spell_power": 303,
+        "armor": 992,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.agamar.default",
+      "loot": "loot:agamar",
+      "display": {
+        "display_id": 4713,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4511,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:agathelos_the_raging",
+      "name": "Agathelos the Raging",
+      "level": [
+        33,
+        33
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 9768,
+        "resource_max": 0,
+        "attack_power": 389,
+        "spell_power": 389,
+        "armor": 1261,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rampage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.agathelos_the_raging.default",
+      "loot": "loot:agathelos_the_raging",
+      "display": {
+        "display_id": 2450,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4422,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:aggem_thorncurse",
+      "name": "Aggem Thorncurse",
+      "level": [
+        30,
+        30
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 4461,
+        "resource_max": 2556,
+        "attack_power": 334,
+        "spell_power": 334,
+        "armor": 910,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.battle_shout"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.aggem_thorncurse.default",
+      "loot": "loot:aggem_thorncurse",
+      "display": {
+        "display_id": 6097,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6454
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4424,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blood_of_agamaggan",
+      "name": "Blood of Agamaggan",
+      "level": [
+        27,
+        27
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 2640,
+        "resource_max": 0,
+        "attack_power": 325,
+        "spell_power": 325,
+        "armor": 1061,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blood_of_agamaggan.default",
+      "loot": "loot:blood_of_agamaggan",
+      "display": {
+        "display_id": 4754,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4541,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:charlga_razorflank",
+      "name": "Charlga Razorflank",
+      "level": [
+        33,
+        33
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10208,
+        "resource_max": 2889,
+        "attack_power": 351,
+        "spell_power": 351,
+        "armor": 1042,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chained_bolt",
+        "ability:creature.renew",
+        "ability:creature.purity"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.charlga_razorflank.default",
+      "loot": "loot:charlga_razorflank",
+      "display": {
+        "display_id": 4642,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4421,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:death_speaker_jargba",
+      "name": "Death Speaker Jargba",
+      "level": [
+        30,
+        30
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 4461,
+        "resource_max": 1704,
+        "attack_power": 334,
+        "spell_power": 334,
+        "armor": 958,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.dominate_mind",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.death_speaker_jargba.default",
+      "loot": "loot:death_speaker_jargba",
+      "display": {
+        "display_id": 4644,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5224
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4428,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deaths_head_acolyte",
+      "name": "Death's Head Acolyte",
+      "level": [
+        28,
+        29
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2551,
+        "resource_max": 811,
+        "attack_power": 322,
+        "spell_power": 322,
+        "armor": 931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.renew"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deaths_head_acolyte.default",
+      "loot": "loot:deaths_head_acolyte",
+      "display": {
+        "display_id": 6093,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5224
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4515,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deaths_head_adept",
+      "name": "Death's Head Adept",
+      "level": [
+        27,
+        28
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2944,
+        "resource_max": 2966,
+        "attack_power": 244,
+        "spell_power": 244,
+        "armor": 591,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chains_of_ice",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deaths_head_adept.default",
+      "loot": "loot:deaths_head_adept",
+      "display": {
+        "display_id": 6098,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5098
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4516,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deaths_head_priest",
+      "name": "Death's Head Priest",
+      "level": [
+        26,
+        27
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2277,
+        "resource_max": 2196,
+        "attack_power": 302,
+        "spell_power": 302,
+        "armor": 875,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.oracle_heal",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deaths_head_priest.default",
+      "loot": "loot:deaths_head_priest",
+      "display": {
+        "display_id": 6096,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2840
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4517,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deaths_head_sage",
+      "name": "Death's Head Sage",
+      "level": [
+        29,
+        30
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2676,
+        "resource_max": 852,
+        "attack_power": 334,
+        "spell_power": 334,
+        "armor": 862,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.elemental_protection",
+        "ability:creature.healing_ward"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deaths_head_sage.default",
+      "loot": "loot:deaths_head_sage",
+      "display": {
+        "display_id": 6099,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5010
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4518,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deaths_head_seer",
+      "name": "Death's Head Seer",
+      "level": [
+        28,
+        29
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2551,
+        "resource_max": 811,
+        "attack_power": 322,
+        "spell_power": 322,
+        "armor": 931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_ward",
+        "ability:creature.lava_spout"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deaths_head_seer.default",
+      "loot": "loot:deaths_head_seer",
+      "display": {
+        "display_id": 6100,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4519,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:greater_kraul_bat",
+      "name": "Greater Kraul Bat",
+      "level": [
+        32,
+        32
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 3488,
+        "resource_max": 0,
+        "attack_power": 379,
+        "spell_power": 379,
+        "armor": 1229,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.greater_kraul_bat.default",
+      "loot": "loot:greater_kraul_bat",
+      "display": {
+        "display_id": 1954,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4539,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:kraul_bat",
+      "name": "Kraul Bat",
+      "level": [
+        30,
+        31
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 3320,
+        "resource_max": 0,
+        "attack_power": 368,
+        "spell_power": 368,
+        "armor": 1194,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.kraul_bat.default",
+      "loot": "loot:kraul_bat",
+      "display": {
+        "display_id": 1955,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4538,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:overlord_ramtusk",
+      "name": "Overlord Ramtusk",
+      "level": [
+        32,
+        32
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 8139,
+        "resource_max": 0,
+        "attack_power": 357,
+        "spell_power": 357,
+        "armor": 1229,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.battle_shout",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.overlord_ramtusk.default",
+      "loot": "loot:overlord_ramtusk",
+      "display": {
+        "display_id": 4652,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7508,
+          "off_hand": 7508
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4420,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:quilguard_champion",
+      "name": "Quilguard Champion",
+      "level": [
+        30,
+        31
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3320,
+        "resource_max": 0,
+        "attack_power": 368,
+        "spell_power": 368,
+        "armor": 1194,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.quilguard_champion.default",
+      "loot": "loot:quilguard_champion",
+      "display": {
+        "display_id": 6103,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7485,
+          "off_hand": 1684
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4623,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:raging_agamar",
+      "name": "Raging Agam'ar",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2475,
+        "resource_max": 0,
+        "attack_power": 312,
+        "spell_power": 312,
+        "armor": 1026,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.raging_agamar.default",
+      "loot": "loot:raging_agamar",
+      "display": {
+        "display_id": 2453,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4514,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_beast_trainer",
+      "name": "Razorfen Beast Trainer",
+      "level": [
+        28,
+        29
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2987,
+        "resource_max": 0,
+        "attack_power": 346,
+        "spell_power": 346,
+        "armor": 1127,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_beast_trainer.default",
+      "loot": "loot:razorfen_beast_trainer",
+      "display": {
+        "display_id": 4453,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7426,
+          "ranged": 10671
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4531,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_beastmaster",
+      "name": "Razorfen Beastmaster",
+      "level": [
+        30,
+        31
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3320,
+        "resource_max": 0,
+        "attack_power": 368,
+        "spell_power": 368,
+        "armor": 1194,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poisoned_shot",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_beastmaster.default",
+      "loot": "loot:razorfen_beastmaster",
+      "display": {
+        "display_id": 6105,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7434,
+          "ranged": 10671
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4532,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_defender",
+      "name": "Razorfen Defender",
+      "level": [
+        27,
+        28
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2815,
+        "resource_max": 0,
+        "attack_power": 334,
+        "spell_power": 334,
+        "armor": 1093,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.defensive_stance"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_defender.default",
+      "loot": "loot:razorfen_defender",
+      "display": {
+        "display_id": 6103,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7483,
+          "off_hand": 1706
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4442,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_dustweaver",
+      "name": "Razorfen Dustweaver",
+      "level": [
+        28,
+        29
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2551,
+        "resource_max": 811,
+        "attack_power": 322,
+        "spell_power": 322,
+        "armor": 931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_dustweaver.default",
+      "loot": "loot:razorfen_dustweaver",
+      "display": {
+        "display_id": 6110,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4522,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_earthbreaker",
+      "name": "Razorfen Earthbreaker",
+      "level": [
+        30,
+        31
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2805,
+        "resource_max": 878,
+        "attack_power": 342,
+        "spell_power": 342,
+        "armor": 986,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_earthbreaker.default",
+      "loot": "loot:razorfen_earthbreaker",
+      "display": {
+        "display_id": 4647,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2840
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4525,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_geomancer",
+      "name": "Razorfen Geomancer",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2148,
+        "resource_max": 1040,
+        "attack_power": 290,
+        "spell_power": 290,
+        "armor": 846,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_geomancer.default",
+      "loot": "loot:razorfen_geomancer",
+      "display": {
+        "display_id": 4647,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5098
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4520,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_groundshaker",
+      "name": "Razorfen Groundshaker",
+      "level": [
+        27,
+        28
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2416,
+        "resource_max": 756,
+        "attack_power": 311,
+        "spell_power": 311,
+        "armor": 903,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_groundshaker.default",
+      "loot": "loot:razorfen_groundshaker",
+      "display": {
+        "display_id": 6111,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5010
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4523,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_handler",
+      "name": "Razorfen Handler",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2475,
+        "resource_max": 0,
+        "attack_power": 312,
+        "spell_power": 312,
+        "armor": 1026,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_handler.default",
+      "loot": "loot:razorfen_handler",
+      "display": {
+        "display_id": 1963,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7429,
+          "ranged": 10671
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4530,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_quilguard",
+      "name": "Razorfen Quilguard",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2475,
+        "resource_max": 0,
+        "attack_power": 312,
+        "spell_power": 312,
+        "armor": 1026,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.devotion_aura"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_quilguard.default",
+      "loot": "loot:razorfen_quilguard",
+      "display": {
+        "display_id": 6108,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7488,
+          "off_hand": 1755
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4436,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_stalker",
+      "name": "Razorfen Stalker",
+      "level": [
+        28,
+        29
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2987,
+        "resource_max": 0,
+        "attack_power": 346,
+        "spell_power": 346,
+        "armor": 1127,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_stalker.default",
+      "loot": "loot:razorfen_stalker",
+      "display": {
+        "display_id": 6106,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6443
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 6035,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_totemic",
+      "name": "Razorfen Totemic",
+      "level": [
+        29,
+        29
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2551,
+        "resource_max": 811,
+        "attack_power": 322,
+        "spell_power": 322,
+        "armor": 931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_ward"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_totemic.default",
+      "loot": "loot:razorfen_totemic",
+      "display": {
+        "display_id": 6112,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1600
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4440,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_warden",
+      "name": "Razorfen Warden",
+      "level": [
+        25,
+        26
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2475,
+        "resource_max": 0,
+        "attack_power": 312,
+        "spell_power": 312,
+        "armor": 1026,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.net"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_warden.default",
+      "loot": "loot:razorfen_warden",
+      "display": {
+        "display_id": 4758,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7476
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4437,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorfen_warrior",
+      "name": "Razorfen Warrior",
+      "level": [
+        24,
+        25
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2307,
+        "resource_max": 0,
+        "attack_power": 303,
+        "spell_power": 303,
+        "armor": 992,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorfen_warrior.default",
+      "loot": "loot:razorfen_warrior",
+      "display": {
+        "display_id": 6109,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7487
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4435,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:roogug",
+      "name": "Roogug",
+      "level": [
+        28,
+        28
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2416,
+        "resource_max": 756,
+        "attack_power": 293,
+        "spell_power": 293,
+        "armor": 858,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_bolt",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.roogug.default",
+      "loot": "loot:roogug",
+      "display": {
+        "display_id": 6110,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 6168,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rotting_agamar",
+      "name": "Rotting Agam'ar",
+      "level": [
+        28,
+        28
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 2815,
+        "resource_max": 0,
+        "attack_power": 334,
+        "spell_power": 334,
+        "armor": 1038,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rotting_agamar.default",
+      "loot": "loot:rotting_agamar",
+      "display": {
+        "display_id": 4714,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4512,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ward_guardian",
+      "name": "Ward Guardian",
+      "level": [
+        31,
+        31
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2805,
+        "resource_max": 2634,
+        "attack_power": 342,
+        "spell_power": 342,
+        "armor": 986,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_wave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ward_guardian.default",
+      "loot": "loot:ward_guardian",
+      "display": {
+        "display_id": 6104,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7428
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4427,
+        "notes": "dungeon scale: health 11000 bp, damage 28500 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

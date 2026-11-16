@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "tuning:progression",
-      "level_cap": 30,
+      "level_cap": 35,
       "xp_base_flat": 45,
       "xp_base_per_level": 5,
       "gray_soft_threshold": 5,
@@ -76,7 +76,8 @@
         15,
         20,
         25,
-        30
+        30,
+        35
       ]
     }
   ]

@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 30, talent tiers 10/15/20/25/30 (issue #31), XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 35, talent tiers 10/15/20/25/30 (issue #31) and 35 (issue #40), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -16,10 +16,11 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Druid (Feral, Restoration, Balance), Priest (Holy, Shadow), Mage (Fire),
   Rogue (Combat), Hunter (Marksmanship), Warlock (Affliction). Each spec has
   its kit, a default gambit list that uses every kit ability, and 2 talents
-  per tier (talent auras in `auras/talents.json`; tier 30's carry a `notes`
+  per tier (talent auras in `auras/talents.json`; tiers 30 and 35 carry a `notes`
   line naming the vanilla talent each stands for). Base stats for levels
   1–25 are placeholder linear curves (first balance pass is task 1.10.4),
-  26–30 extended by `just levels 30 --write` (issue #31).
+  26–30 extended by `just levels 30 --write` (issue #31), 31–35 by
+  `just levels 35 --write` (issue #40).
   Where a kit differs from the spec 05 tables (an unlock level moved for
   `[ABIL-040]`, a part not expressible yet), the ability or aura says so in
   its `notes`. Holy Priest's Dispel Magic (task 1.1.15) dispels the tank and
@@ -55,8 +56,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   ilvl 15-20 are also in RFC's chest reference table (spec 13 §4.4).
   `items/random_gear.json` holds only the stand-ins for floors vanilla leaves
   empty, each with its reason in `source.notes`. The `[30,34]` band came with
-  the level-30 cap (issue #31): only items of required level 30 are in it, as
-  no hero is above 30, and its whites at 31-32 wait for a higher cap.
+  the level-30 cap (issue #31) and `[35,39]` with the level-35 cap (issue
+  #40): each holds only items at its floor, required level 30 and 35 (the
+  `[30,34]` whites at 31-32 could join now that heroes pass 30). `[35,39]` is
+  greens and stand-ins, as no vendor white has required level 35.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
   below, 23 or below, 25 or below (added for the level-30 cap, issue #31) and
@@ -117,6 +120,26 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   30 %. `loot/blackfathom_deeps.json` holds the chest and its table of the boss
   drops. Its own prelude is `event:prelude.argent_guard`; clearing it unlocks
   Frigid (enemies +30 % frost damage).
+- **Razorfen Kraul** (spec 14 §6, issue #40): its 32 creatures (6 bosses, 26
+  trash) are exported into `generated/*/razorfen_kraul.json` from the kits in
+  `tools/vmangos-export/creature_kits.json` (I40.4); their abilities, auras and
+  gambit lists are in `{abilities/creatures,auras,gambits}/razorfen_kraul.json`.
+  Shared abilities are reused where the dump names the same spell (Lightning
+  Bolt, Frostbolt, Shadow Bolt, Renew, Healing Wave, Net, Dominate Mind,
+  Devotion Aura, Chain Bolt, BFD's Heal, Heavy Strike). The totems are
+  abilities on their casters (Healing Ward a heal over time, Elemental
+  Protection a party aura, Lava Spout a fire hit); `Summon` stays unused.
+  `dungeons/razorfen_kraul/` (I40.5) has the six bosses with Charlga
+  Razorflank as the clear node, four zones and 16 trash packs. Its walk is
+  path-author's: 17 segments (the tool split Aggem's and Agathelos's
+  approaches), 2904 ticks, no links, and an exit the config names 9.6 yards
+  past Charlga, whose terrace leaves no room for the tool's own. The boss packs'
+  `opening_auras` in `auras/razorfen_kraul.json` wake Aggem Thorncurse's
+  waiting Raging Agam'ar below 50 % and enrage Agathelos below 30 %.
+  `loot/razorfen_kraul.json` holds the chest and its table of the boss drops.
+  Its own prelude is `event:prelude.mebok_mizzyrix`; clearing it unlocks
+  Thorned (every enemy pricks its melee attackers with nature damage,
+  `ability:modifier.thorns`).
 
 ## What is real and what is authored
 

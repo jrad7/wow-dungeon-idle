@@ -213,8 +213,8 @@ fn base_pack_covers_policies_dungeon_and_races() {
         "RFC must be the root dungeon"
     );
     assert_eq!(db.table::<kind::Race>().len(), 8);
-    // Issue #31 (D1) raised the cap from 25.
-    assert_eq!(db.tuning().progression.level_cap, 30);
+    // Issue #31 (D1) raised the cap from 25 to 30, issue #40 (D1) to 35.
+    assert_eq!(db.tuning().progression.level_cap, 35);
 }
 
 // [ABIL-024] [V1-004] An aura that triggers an enemy-side ability aims it at
@@ -740,6 +740,85 @@ fn bfd_creatures_follow_spec_14() {
     assert!(shield_answers, "Lorgus Jett's shield answers no damage");
 }
 
+// [DGN-001] Spec 14 §6.2/§6.3: Razorfen Kraul's six bosses are exported as
+// `Boss` at their vmangos levels, every other creature §6.2 names as `Elite` in
+// the 24–32 band, and each boss has at least one ability of its own besides the
+// basic attack (Aggem's boar and Agathelos's enrage are pack auras, I40.5).
+#[test]
+fn rfk_creatures_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap()
+    };
+    let bosses = [
+        ("roogug", 28),
+        ("aggem_thorncurse", 30),
+        ("death_speaker_jargba", 30),
+        ("overlord_ramtusk", 32),
+        ("agathelos_the_raging", 33),
+        ("charlga_razorflank", 33),
+    ];
+    for (slug, level) in bosses {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+        assert!(!c.abilities.is_empty(), "{slug} has no ability");
+    }
+    let trash = [
+        "razorfen_defender",
+        "razorfen_quilguard",
+        "razorfen_warrior",
+        "razorfen_geomancer",
+        "razorfen_handler",
+        "razorfen_groundshaker",
+        "deaths_head_adept",
+        "deaths_head_acolyte",
+        "razorfen_dustweaver",
+        "razorfen_beast_trainer",
+        "razorfen_beastmaster",
+        "razorfen_totemic",
+        "agamar",
+        "raging_agamar",
+        "rotting_agamar",
+        "razorfen_earthbreaker",
+        "deaths_head_seer",
+        "quilguard_champion",
+        "blood_of_agamaggan",
+        "kraul_bat",
+        "greater_kraul_bat",
+        "deaths_head_sage",
+        "razorfen_warden",
+        "deaths_head_priest",
+        "razorfen_stalker",
+        "ward_guardian",
+    ];
+    for slug in trash {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert!(
+            (24..=32).contains(&c.level[0]) && (24..=32).contains(&c.level[1]),
+            "{slug}: {:?}",
+            c.level
+        );
+    }
+    // Charlga's Purity is the priest Dispel shape: it removes a harmful aura.
+    let purifies = creature("charlga_razorflank").abilities.iter().any(|a| {
+        db.by_id(a).unwrap().effects.iter().any(|e| {
+            matches!(
+                e,
+                Effect::RemoveAura {
+                    dispel: Some(_),
+                    ..
+                }
+            )
+        })
+    });
+    assert!(purifies, "Charlga Razorflank cleanses nothing");
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1171,10 +1250,11 @@ fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
         }
         stand_ins += 1;
         let reason = source.and_then(|s| s.notes.as_deref());
-        // D3's stand-ins, and the level-30 band's (issue #31), each say why.
+        // D3's stand-ins, and the level-30 and level-35 bands' (issues #31, #40), each say why.
         let prefixes = [
             "Stand-in (D3, task 2.3.6): ",
             "Stand-in (issue #31, I31.6): ",
+            "Stand-in (issue #40, I40.2): ",
         ];
         if !reason.is_some_and(|n| prefixes.iter().any(|p| n.starts_with(p))) {
             wrong.push(i.id.as_str());
@@ -1217,9 +1297,10 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
         }
     }
     assert_eq!(wrong, Vec::<&str>::new());
-    // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8) and 27 for
-    // Blackfathom Deeps (issue #32, I32.3): `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26 + 27);
+    // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8), 27 for
+    // Blackfathom Deeps (issue #32, I32.3) and 32 for Razorfen Kraul (issue #40, I40.4):
+    // `tools/vmangos-export/creature_kits.json`.
+    assert_eq!(checked, 53 + 26 + 27 + 32);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1254,9 +1335,12 @@ fn every_wearable_item_has_a_display_id() {
     // tier, and the band's 4 stand-ins.
     // I31.8: Shadowfang Keep's 79 exported items. I32.3: Blackfathom Deeps' 55.
     // I32.6: bracket_blue's level-27 tier, 19 exported items.
+    // Issue #40, I40.2: the [35,39] band's 12 exported items and 4 stand-ins, and the
+    // [25,29] band's leather gloves. I40.4: Razorfen Kraul's 107 exported items.
+    // I40.7: bracket_blue's level-32 tier, 16 exported items.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16,
         "the export's items and the stand-ins"
     );
 }
@@ -1281,8 +1365,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 }
 
 // [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
-// (34 of spec 13's 53 kits, 6 of Shadowfang Keep's 26 and 12 of Blackfathom Deeps' 27; the
-// exporter stops on one that does not resolve). The hands are the
+// (34 of spec 13's 53 kits, 6 of Shadowfang Keep's 26, 12 of Blackfathom Deeps' 27 and 25 of
+// Razorfen Kraul's 32 (issue #40, I40.4); the exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1301,7 +1385,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12);
+    assert_eq!(armed, 34 + 6 + 12 + 25);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

@@ -81,6 +81,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §5.6: enemies deal +30% frost damage. Unlocked by Blackfathom Deeps (issue #32 D3)."
+    },
+    {
+      "id": "modifier:thorned",
+      "name": "Thorned",
+      "icon": "Spell_Nature_Thorns",
+      "on_enemies": "aura:modifier.thorned",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §6.6: every enemy carries a thorns aura that pricks melee attackers with nature damage. Unlocked by Razorfen Kraul (issue #40 D4)."
     }
   ]
 }

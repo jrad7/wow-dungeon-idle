@@ -618,8 +618,26 @@
         "random_gear"
       ]
     },
+    "3845": {
+      "notes": "Golden Scale Cuirass: band 35-39, real green at the band floor, where no white has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "3850": {
       "notes": "Jade Serpentblade: band 30-34, real green at the band floor, where no white one-hand sword has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "3854": {
+      "notes": "Frost Tiger Blade: band 35-39, real green at the band floor, where no white two-hand sword has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "3856": {
+      "notes": "Shadow Crescent Axe: band 35-39, real green at the band floor, where no white two-hand axe has required level 35",
       "tags": [
         "random_gear"
       ]
@@ -630,8 +648,20 @@
         "random_gear"
       ]
     },
+    "4044": {
+      "notes": "Aurora Pants: band 35-39, real green at the band floor, where no white has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "4054": {
       "notes": "Insignia Leggings: band 30-34, real green at the band floor, where no white has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4060": {
+      "notes": "Glyphed Leggings: band 35-39, real green at the band floor, where no white has required level 35",
       "tags": [
         "random_gear"
       ]
@@ -648,8 +678,26 @@
         "random_gear"
       ]
     },
+    "4068": {
+      "notes": "Chief Brigadier Shield: band 35-39, real green at the band floor, where no white shield has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "4072": {
       "notes": "Glimmering Mail Gauntlets: band 25-29, real green, as vanilla has no white at required level 25",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4079": {
+      "notes": "Chief Brigadier Leggings: band 35-39, real green at the band floor, where no white has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4254": {
+      "notes": "Barbaric Gloves: band 25-29, real green at the band floor, the band's only leather",
       "tags": [
         "random_gear"
       ]
@@ -726,6 +774,12 @@
         "random_gear"
       ]
     },
+    "5742": {
+      "notes": "Gemstone Dagger: band 35-39, real green at the band floor, where no white dagger has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "5755": {
       "notes": "Onyx Shredder Plate: band 30-34, real green at the band floor, where no white has required level 30",
       "tags": [
@@ -762,6 +816,12 @@
         "random_gear"
       ]
     },
+    "7940": {
+      "notes": "Heavy Mithril Axe: band 35-39, real green at the band floor, where no white two-hand axe has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "11305": {
       "notes": "Dense Shortbow: band 30-34, real green at the band floor, where no white bow has required level 30",
       "tags": [
@@ -770,6 +830,18 @@
     },
     "14411": {
       "notes": "Stonecloth Gloves: band 30-34, real green at the band floor, where no white has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14422": {
+      "notes": "Silksand Gloves: band 35-39, real green at the band floor, where no white has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14592": {
+      "notes": "Hawkeye's Tunic: band 35-39, real green at the band floor, where no white has required level 35",
       "tags": [
         "random_gear"
       ]
@@ -788,6 +860,12 @@
     },
     "14764": {
       "notes": "Enduring Gauntlets: band 30-34, real green at the band floor, where no white has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14772": {
+      "notes": "Ravager's Handwraps: band 35-39, real green at the band floor, where no white has required level 35",
       "tags": [
         "random_gear"
       ]

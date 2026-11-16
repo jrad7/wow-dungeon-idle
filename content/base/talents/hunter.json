@@ -112,6 +112,30 @@
         "aura": "aura:talent.hunter.scatter_shot"
       },
       "notes": "Vanilla Scatter Shot (Marksmanship), a short disorient, as ranged critical strike chance."
+    },
+    {
+      "id": "talent:hunter.marksmanship.improved_hunters_mark",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 35,
+      "name": "Improved Hunter's Mark",
+      "icon": "Ability_Hunter_SniperShot",
+      "description": "Attack power increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.hunter.improved_hunters_mark"
+      },
+      "notes": "Vanilla Improved Hunter's Mark (Marksmanship), more attack power against the mark, as attack power."
+    },
+    {
+      "id": "talent:hunter.marksmanship.hawk_eye",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 35,
+      "name": "Hawk Eye",
+      "icon": "Ability_TownWatch",
+      "description": "Physical damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.hunter.hawk_eye"
+      },
+      "notes": "Vanilla Hawk Eye (Marksmanship), longer range, as physical damage done."
     }
   ]
 }
