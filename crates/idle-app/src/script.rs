@@ -38,15 +38,18 @@ pub const SMOKE: &str = include_str!("../scripts/smoke.json");
 pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// `scripts/check.json`: each dungeon in turn, at 4x in real time, for `--check` on a real renderer
 /// (task 4.4.1). Since issue #42 it farms as a player does: Ragefire Chasm twice and each other
-/// dungeon three times, a wipe allowed, as randoms are one tank, one healer and DPS. Each dungeon
-/// unlocks the next, so its seed is one with a clear among each dungeon's runs: 25 (5 of seeds 1-100;
-/// with one run each, no seed in 1-2000 cleared all six).
+/// dungeon three times, a wipe allowed, as randoms are one tank, one healer and DPS. The Library's
+/// runs (issue #43) take no guild member: five randoms at its level, as the hero comes to it well
+/// under 33. Each dungeon unlocks the next, so its seed is one with a clear among each dungeon's runs:
+/// 76 (of issue #42's five all-six seeds, 76 and 90 also clear the Library; 25, used from issue #42,
+/// wipes its three Library runs).
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
 /// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
 /// that the derived asset list covers what a run draws (task 4.7.3). Seed 45 (issue #42, the one seed
-/// in 1-100 that runs it to its end) clears Ragefire Chasm to Blackfathom Deeps and wipes its three
-/// Razorfen Kraul runs, which still draw the dungeon's first packs.
+/// in 1-100 that ran it to its end) clears Ragefire Chasm to Blackfathom Deeps and wipes its three
+/// Razorfen Kraul runs, which still draw the dungeon's first packs; since issue #43 it then stops on
+/// the Library's refused `StartRun` (no seed in 1-200 clears Razorfen Kraul, so none reaches it).
 pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
@@ -65,8 +68,9 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, `check`'s farming runs
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 25 clears all six
-/// among its runs (issue #42; 639, from issue #40, wipes in Blackfathom Deeps).
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 76 clears all seven
+/// among its runs (issue #43, as `check`; 25, from issue #42, wipes its Library runs; 639, from issue
+/// #40, wipes in Blackfathom Deeps).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
 
 /// `scripts/repeat.json`: "Repeat the last run" online (task 5.3.3, `[PRES-112]`): auto-pick on, which turns
