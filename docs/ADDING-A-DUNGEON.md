@@ -261,7 +261,8 @@ These name dungeons by design. Add the new one to each:
   comments in `crates/idle-app/src/script.rs`. `check.rs` and `whole.rs` count runs from the script.
   Pick `varied`'s seed after balance (step 9); no test runs it. Its random parties may find no
   seed that clears all: for BFD none of 1–640 did, so it took the one seed that runs the script to
-  its end (482, BFD wiped), and the docs say so.
+  its end (482, BFD wiped), and the docs say so. A wipe locks the next dungeon, so a dungeon after
+  the one `varied` wipes in gets no block there: RFK has none (no seed in 1–1400 clears BFD).
 - `crates/idle-app/tests/app/hall.rs`: the lock line ("clear <previous> first") and the modifier
   table row.
 - `crates/idle-app/scripts/career.json` and the `justfile` `smoke` recipe's career grep end at the

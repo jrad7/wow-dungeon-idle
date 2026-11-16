@@ -799,7 +799,7 @@ clear; it takes about 20 s.
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
 no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is
 the browser run that proves the derived asset list (task 4.7.3, `tools/asset-manifest/README.md`).
-Seed 482 (issue #32 I32.6) clears Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight Reavers (11 fights), which still draws most of the dungeon; since issue #40 added Razorfen Kraul the script then stops on its refused `StartRun` (the dungeon stays locked). No seed in 1-400 gets past Shadowfang Keep, so 482 stays until issue #40's I40.7 re-picks it after RFK's tuning. Seed 3 cleared all four (issue #31 I31.11) and now wipes in the Deadmines; seed 22 wipes in Shadowfang Keep, seed 1 in Ragefire Chasm.
+Seed 482 (issue #32 I32.6) clears Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight Reavers (11 fights), which still draws most of the dungeon. The script has no Razorfen Kraul run: a Blackfathom wipe leaves RFK locked, and no seed in 1-1400 clears Blackfathom with this party (issue #40 I40.7: at most four clears; two more Blackfathom tries for seed 482 wipe too), so `check` and `whole` cover RFK alone. Seed 3 cleared all four (issue #31 I31.11) and now wipes in the Deadmines; seed 22 wipes in Shadowfang Keep, seed 1 in Ragefire Chasm.
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`

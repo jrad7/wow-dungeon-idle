@@ -41,12 +41,12 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// since issue #40 added Razorfen Kraul (seed 9, from issue #33, now wipes in Razorfen Kraul; 9 of
 /// seeds 1-638 reach it and none clears it).
 pub const CHECK: &str = include_str!("../scripts/check.json");
-/// `scripts/varied.json`: `check`'s six runs with an Alliance hero, a female gnome mage with no dial at
-/// 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check that
-/// the derived asset list covers what a run draws (task 4.7.3). Seed 482 (issue #32 I32.6) clears
-/// Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight Reavers, so
-/// since issue #40 the script stops at Razorfen Kraul's refused `StartRun`; no seed in 1-400 gets past
-/// Shadowfang Keep, and I40.7 re-picks it after RFK's tuning (seed 3, issue #31's, wipes in the Deadmines).
+/// `scripts/varied.json`: `check`'s runs to Blackfathom Deeps with an Alliance hero, a female gnome mage
+/// with no dial at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the
+/// browser check that the derived asset list covers what a run draws (task 4.7.3). Seed 482 (issue #32
+/// I32.6) clears Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight
+/// Reavers. It has no Razorfen Kraul run: a Blackfathom wipe leaves RFK locked, and no seed in 1-1400
+/// clears Blackfathom (issue #40 I40.7; two more tries at it wipe too), so `check` covers RFK alone.
 pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
