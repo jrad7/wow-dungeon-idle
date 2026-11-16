@@ -151,6 +151,7 @@
     "ability:mage.flamestrike": { "spell": 2120 },
     "ability:mage.scorch": { "spell": 2948 },
     "ability:mage.wand": { "spell": 5019, "notes": "Its own visual is 0: the client borrows the ranged weapon's (ItemDisplayInfo's SpellVisualID)." },
+    "ability:modifier.thorns": { "notes": "The Thorned run modifier's prick (spec 14 §6.6), a nature hit like ability:creature.thorns_prick; no spell of its own." },
     "ability:paladin.blessing_of_kings": { "spell": 20217 },
     "ability:paladin.blessing_of_might": { "spell": 19740 },
     "ability:paladin.blessing_of_wisdom": { "spell": 19742 },
