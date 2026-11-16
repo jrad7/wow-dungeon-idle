@@ -130,7 +130,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   abilities on their casters (Healing Ward a heal over time, Elemental
   Protection a party aura, Lava Spout a fire hit); `Summon` stays unused.
   `dungeons/razorfen_kraul/` (I40.5) has the six bosses with Charlga
-  Razorflank as the clear node, four zones and 16 trash packs. The boss packs'
+  Razorflank as the clear node, four zones and 16 trash packs. Its walk is
+  path-author's: 17 segments (the tool split Aggem's and Agathelos's
+  approaches), 2904 ticks, no links, and an exit the config names 9.6 yards
+  past Charlga, whose terrace leaves no room for the tool's own. The boss packs'
   `opening_auras` in `auras/razorfen_kraul.json` wake Aggem Thorncurse's
   waiting Raging Agam'ar below 50 % and enrage Agathelos below 30 %.
   `loot/razorfen_kraul.json` holds the chest and its table of the boss drops.

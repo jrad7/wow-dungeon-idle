@@ -24,8 +24,8 @@
         "kraul_depths"
       ],
       "encounter_pacing": {
-        "min_steps_between_fights": 190,
-        "max_steps_between_fights": 380
+        "min_steps_between_fights": 180,
+        "max_steps_between_fights": 360
       },
       "pack_table": [
         {
@@ -197,18 +197,18 @@
         {
           "id": "entrance_tunnels",
           "zone": "thornweave",
-          "length_ticks": 150,
+          "length_ticks": 140,
           "encounters": false
         },
         {
           "id": "thornweave_passage",
           "zone": "thornweave",
-          "length_ticks": 220
+          "length_ticks": 209
         },
         {
           "id": "roogug_approach",
           "zone": "thornweave",
-          "length_ticks": 90,
+          "length_ticks": 85,
           "encounters": false,
           "node": {
             "boss": "pack:rfk.roogug"
@@ -217,15 +217,20 @@
         {
           "id": "west_warren",
           "zone": "deaths_head",
-          "length_ticks": 240,
+          "length_ticks": 519,
           "node": {
             "event": null
           }
         },
         {
+          "id": "aggem_passage",
+          "zone": "deaths_head",
+          "length_ticks": 97
+        },
+        {
           "id": "aggem_approach",
           "zone": "deaths_head",
-          "length_ticks": 90,
+          "length_ticks": 89,
           "encounters": false,
           "node": {
             "boss": "pack:rfk.aggem"
@@ -234,12 +239,12 @@
         {
           "id": "deaths_head_hollow",
           "zone": "deaths_head",
-          "length_ticks": 200
+          "length_ticks": 209
         },
         {
           "id": "jargba_approach",
           "zone": "deaths_head",
-          "length_ticks": 90,
+          "length_ticks": 99,
           "encounters": false,
           "node": {
             "boss": "pack:rfk.jargba"
@@ -248,17 +253,17 @@
         {
           "id": "agamar_pens",
           "zone": "agamar_pens",
-          "length_ticks": 260
+          "length_ticks": 154
         },
         {
           "id": "ramtusk_ridge",
           "zone": "agamar_pens",
-          "length_ticks": 200
+          "length_ticks": 113
         },
         {
           "id": "ramtusk_approach",
           "zone": "agamar_pens",
-          "length_ticks": 90,
+          "length_ticks": 56,
           "encounters": false,
           "node": {
             "boss": "pack:rfk.ramtusk"
@@ -267,7 +272,12 @@
         {
           "id": "bat_caves",
           "zone": "kraul_depths",
-          "length_ticks": 260
+          "length_ticks": 542
+        },
+        {
+          "id": "agathelos_passage",
+          "zone": "kraul_depths",
+          "length_ticks": 94
         },
         {
           "id": "agathelos_approach",
@@ -281,12 +291,12 @@
         {
           "id": "kraul_depths",
           "zone": "kraul_depths",
-          "length_ticks": 240
+          "length_ticks": 268
         },
         {
           "id": "charlga_terrace",
           "zone": "kraul_depths",
-          "length_ticks": 120,
+          "length_ticks": 128,
           "encounters": false,
           "node": {
             "boss": "pack:rfk.charlga"
@@ -295,7 +305,7 @@
         {
           "id": "exit",
           "zone": "kraul_depths",
-          "length_ticks": 15,
+          "length_ticks": 12,
           "encounters": false,
           "node": "exit"
         }
@@ -304,7 +314,7 @@
       "clear_xp": 1400,
       "clear_guild_xp": 350,
       "wipe_guild_xp": 80,
-      "clear_at_node": 13,
+      "clear_at_node": 15,
       "recommended_item_level": 35,
       "unlock_requires": [
         "dungeon:blackfathom_deeps"

@@ -91,7 +91,6 @@ fn rfk_first_clear_unlocks_thorned() {
 // RFK's `encounter_pacing`, over 2000 seeded walks, every fight won on the
 // spot (as `bfd_trash_fights_per_run_within_band` does for BFD).
 #[test]
-#[ignore = "I40.5 checkpoint: segment lengths are spec 14 §6.1's sketch until path-author builds the walk"]
 fn rfk_trash_fights_per_run_within_band() {
     let runs = 2000u32;
     let mut total = 0;
