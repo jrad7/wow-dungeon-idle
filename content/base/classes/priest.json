@@ -353,7 +353,7 @@
           "id": "spec:priest.holy",
           "name": "Holy",
           "role": "healer",
-          "icon": "Spell_Holy_HolyBolt",
+          "icon": "Spell_Holy_GreaterHeal",
           "art": "Interface/TalentFrame/PriestHoly-TopLeft.blp",
           "kit": [
             "ability:priest.power_word_fortitude",

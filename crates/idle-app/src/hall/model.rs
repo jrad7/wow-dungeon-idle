@@ -235,11 +235,26 @@ pub fn race_id_portrait(db: &ContentDb, race_id: u32, gender: u8) -> Option<Stri
 
 /// A hero's spec icon, as content names it (`SpecDef.icon`); `None` where content gives none.
 pub fn spec_icon(db: &ContentDb, hero: &HeroView) -> Option<IconRef> {
+    spec_icon_by_id(db, &hero.spec)
+}
+
+/// The spec `spec`'s icon (`SpecDef.icon`), for a unit that carries only its spec id (a fight's
+/// `UnitSpawn.source`, a run's `PartyMemberView.spec`; issue #41); `None` for an unknown spec or one
+/// content gives no icon.
+pub fn spec_icon_by_id(db: &ContentDb, spec: &str) -> Option<IconRef> {
     let spec = db
         .table::<kind::Spec>()
-        .key_str(&hero.spec)
+        .key_str(spec)
         .map(|key| db.get(key))?;
     spec.icon.clone().map(IconRef)
+}
+
+/// "Holy Priest" for the spec `spec`: its name, then the name of the class holding it, for the
+/// Native party frame's spec icon hover (issue #41); `None` for a spec the pack does not have.
+pub fn spec_line_by_id(db: &ContentDb, spec: &str) -> Option<String> {
+    let key = db.table::<kind::Spec>().key_str(spec)?;
+    let class = db.get(db.spec_class(key));
+    Some(format!("{} {}", db.get(key).name, class.name))
 }
 
 /// "Protection Warrior": what a hero does, for a slot plate.
@@ -824,5 +839,25 @@ mod tests {
         picks.party[0] = Some(HeroId(9_999));
         picks.settle(&db, &snapshot);
         assert_eq!(picks.party, [None; PARTY_SLOTS], "not on the roster");
+    }
+
+    // [PRES-128] issue #41: the party frame's spec icon hover reads "<Spec> <Class>"; Holy Priest's
+    // icon is not Holy Paladin's (issue #41 D2 (b)).
+    #[test]
+    fn spec_line_by_id_names_spec_and_class() {
+        let db = db();
+        assert_eq!(
+            spec_line_by_id(&db, "spec:priest.holy").as_deref(),
+            Some("Holy Priest")
+        );
+        assert_eq!(spec_line_by_id(&db, "spec:priest.nonesuch"), None);
+        assert_eq!(
+            spec_icon_by_id(&db, "spec:priest.holy"),
+            Some(IconRef("Spell_Holy_GreaterHeal".to_owned()))
+        );
+        assert_ne!(
+            spec_icon_by_id(&db, "spec:priest.holy"),
+            spec_icon_by_id(&db, "spec:paladin.holy")
+        );
     }
 }

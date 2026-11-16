@@ -31,7 +31,26 @@ use idle_sim::events::UnitVisual;
 use idle_sim::snapshot::{CombatUnitView, CombatView, MemberVitalsView, UnitStatus, XpView};
 use idle_sim::state::{TICKS_PER_SEC, Team, UnitId};
 
-use crate::hall::model::race_id_portrait;
+use crate::hall::model::{race_id_portrait, spec_icon_by_id, spec_line_by_id};
+
+/// What a hero's frame shows of their spec (issue #41, `[PRES-128]`): the spec's icon as content
+/// names it (`SpecDef.icon`), and the "Holy Priest" line its hover reads.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpecMark {
+    /// The client icon; `None` for a spec content gives none.
+    pub icon: Option<String>,
+    pub line: String,
+}
+
+impl SpecMark {
+    /// The mark of the spec `spec` (a content id); `None` for a spec the pack does not have.
+    pub fn of(content: &ContentDb, spec: &str) -> Option<Self> {
+        Some(Self {
+            line: spec_line_by_id(content, spec)?,
+            icon: spec_icon_by_id(content, spec).map(|icon| icon.0),
+        })
+    }
+}
 
 /// One unit's frame.
 #[derive(Clone, Debug, PartialEq)]
@@ -46,6 +65,9 @@ pub struct UnitFrame {
     /// Native HUD's party frame (issue #36, `[PRES-128]`); `None` for a creature, and for a hero whose
     /// race gives none.
     pub portrait: Option<String>,
+    /// A hero's spec, its icon and its "Holy Priest" line, for the Native party frame (issue #41,
+    /// `[PRES-128]`); `None` for a creature, and for a spec the pack does not have.
+    pub spec: Option<SpecMark>,
     /// A creature's rank and kind from its def, for the Native enemy frame's border and portrait
     /// (issue #36 D1, D2, `[PRES-128]`); `None` for a hero, and for a creature content does not know.
     pub classification: Option<Classification>,
@@ -263,6 +285,11 @@ impl HudModel {
                 }
                 UnitVisual::Creature { .. } => None,
             },
+            // A hero's spawn names their spec (`UnitSpawn.source`), randoms' too.
+            spec: match &spawn.visual {
+                UnitVisual::Character(_) => SpecMark::of(content, &spawn.source),
+                UnitVisual::Creature { .. } => None,
+            },
             classification: creature.map(|def| def.classification),
             kind: creature.map(|def| def.kind),
             status: unit.status,
@@ -330,8 +357,9 @@ pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
                 name: member.name.clone(),
                 level: member.level,
                 class: Some(member.class.clone()),
-                // The walk's vitals carry no look: the HUD fills it in from the run's party.
+                // The walk's vitals carry no look or spec: the HUD fills them in from the run's party.
                 portrait: None,
+                spec: None,
                 classification: None,
                 kind: None,
                 status: if member.dead {
@@ -465,6 +493,20 @@ pub fn party_portraits(
             let look = &member.look;
             race_id_portrait(content, look.race_id, look.appearance.gender)
                 .map(|path| (UnitId(u32::from(member.slot)), path))
+        })
+        .collect()
+}
+
+/// Each party member's spec mark by the unit id fights give them, from the run's party: for the
+/// walk's frames, whose vitals carry no spec (issue #41), as `party_portraits` does for faces.
+pub fn party_specs(
+    party: &[idle_sim::events::PartyMemberView],
+    content: &ContentDb,
+) -> BTreeMap<UnitId, SpecMark> {
+    party
+        .iter()
+        .filter_map(|member| {
+            SpecMark::of(content, &member.spec).map(|mark| (UnitId(u32::from(member.slot)), mark))
         })
         .collect()
 }
@@ -856,6 +898,7 @@ mod tests {
             level: 60,
             class: Some("class:warrior".to_owned()),
             portrait: None,
+            spec: None,
             classification: None,
             kind: None,
             status,
@@ -986,6 +1029,69 @@ mod tests {
             Some("Interface/CharacterFrame/TemporaryPortrait-Female-Human.blp")
         );
         assert_eq!(frames.enemies[0].portrait, None);
+    }
+
+    // [PRES-128] issue #41: a hero's frame carries their spec's icon (`SpecDef.icon`, from the
+    // spawn's spec id) and its "<Spec> <Class>" line; a creature's carries none.
+    #[test]
+    fn a_heros_frame_carries_their_spec_icon() {
+        let mut priest = hero(0, "race:undead", 0);
+        priest.spawn.source = "spec:priest.holy".to_owned();
+        let mut warrior = hero(1, "race:human", 1);
+        warrior.spawn.source = "spec:warrior.protection".to_owned();
+        let frames = shown(vec![priest, warrior, unit(2, Team::Enemy)]);
+        assert_eq!(
+            frames.party[0].spec,
+            Some(SpecMark {
+                icon: Some("Spell_Holy_GreaterHeal".to_owned()),
+                line: "Holy Priest".to_owned(),
+            })
+        );
+        let warrior = frames.party[1].spec.as_ref().expect("a spec mark");
+        assert_eq!(warrior.icon.as_deref(), Some("INV_Shield_06"));
+        assert_eq!(warrior.line, "Protection Warrior");
+        assert_eq!(frames.enemies[0].spec, None);
+    }
+
+    // [PRES-128] issue #41: the walk's frames take each hero's spec mark from the run's party, by the
+    // slot fights give them as a unit id.
+    #[test]
+    fn party_spec_icons_go_by_slot() {
+        let member = |slot: u8, spec: &str| idle_sim::events::PartyMemberView {
+            slot,
+            hero: None,
+            name: format!("Member {slot}"),
+            race: "race:orc".to_owned(),
+            spec: spec.to_owned(),
+            level: 1,
+            rarity: idle_content::common::Rarity::Common,
+            look: idle_sim::events::CharacterLook {
+                race_id: 2,
+                class: "class:warrior".to_owned(),
+                appearance: idle_sim::state::Appearance {
+                    gender: 0,
+                    skin: 0,
+                    face: 0,
+                    hair_style: 0,
+                    hair_color: 0,
+                    facial_feature: 0,
+                },
+                gear: BTreeMap::new(),
+            },
+        };
+        let party = [
+            member(0, "spec:warrior.protection"),
+            member(3, "spec:priest.shadow"),
+            member(4, "spec:nobody.nothing"),
+        ];
+        let specs = party_specs(&party, db());
+        assert_eq!(specs.len(), 2, "an unknown spec has no mark");
+        assert_eq!(specs[&UnitId(0)].icon.as_deref(), Some("INV_Shield_06"));
+        assert_eq!(specs[&UnitId(3)].line, "Shadow Priest");
+        assert_eq!(
+            specs[&UnitId(3)].icon.as_deref(),
+            Some("Spell_Shadow_ShadowWordPain")
+        );
     }
 
     // [PRES-128] issue #36 D3 (a): a Native aura's time left reads as the client's

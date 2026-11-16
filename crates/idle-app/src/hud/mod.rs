@@ -34,8 +34,8 @@ use idle_sim::snapshot::{AuraView, UnitStatus, aura_lines};
 use idle_sim::state::{Team, Tick, UnitId};
 use metrics::HudMetrics;
 use model::{
-    AuraFrame, HudFrames, HudModel, UnitFrame, aura_secs_text, cast_time_text, fraction, hp_text,
-    native_bar_text, party_portraits, walk_frames,
+    AuraFrame, HudFrames, HudModel, SpecMark, UnitFrame, aura_secs_text, cast_time_text, fraction,
+    hp_text, native_bar_text, party_portraits, party_specs, walk_frames,
 };
 
 use crate::player::Player;
@@ -73,6 +73,9 @@ pub struct Hud {
     /// Each party member's race portrait by unit id: from the run's party when the run's screen opens,
     /// and from each fight's units, for the walk's frames, whose vitals carry no look (issue #36).
     portraits: BTreeMap<UnitId, String>,
+    /// Each party member's spec mark by unit id, filled as `portraits` is, for the walk's frames, whose
+    /// vitals carry no spec (issue #41).
+    specs: BTreeMap<UnitId, SpecMark>,
 }
 
 impl Hud {
@@ -204,6 +207,7 @@ pub(crate) fn spawn_hud(
     // Once, as the run's screen opens: the party does not change within a run.
     if let Some(run) = session.and_then(|session| session.snapshot().run) {
         hud.portraits = party_portraits(&run.party, &content.0);
+        hud.specs = party_specs(&run.party, &content.0);
     }
     let column = || Node {
         flex_direction: FlexDirection::Column,
@@ -1061,6 +1065,15 @@ pub(crate) fn update_hud(
                 }
                 None => frame.portrait = hud.portraits.get(&frame.unit).cloned(),
             }
+            // The spec mark likewise (issue #41).
+            match &frame.spec {
+                Some(mark) => {
+                    if hud.specs.get(&frame.unit) != Some(mark) {
+                        hud.specs.insert(frame.unit, mark.clone());
+                    }
+                }
+                None => frame.spec = hud.specs.get(&frame.unit).cloned(),
+            }
         }
     }
 }
@@ -1609,6 +1622,7 @@ mod tests {
             level: 16,
             class: None,
             portrait: None,
+            spec: None,
             classification: None,
             kind: None,
             status: UnitStatus::Active,
