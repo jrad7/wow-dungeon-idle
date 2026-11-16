@@ -468,7 +468,8 @@
             "talent:warrior.protection.improved_taunt",
             "talent:warrior.protection.vitality",
             "talent:warrior.protection.last_stand",
-            "talent:warrior.protection.shield_slam"
+            "talent:warrior.protection.shield_slam",
+            "talent:warrior.protection.concussion_blow"
           ]
         },
         {
@@ -504,7 +505,8 @@
             "talent:warrior.fury.flurry",
             "talent:warrior.fury.bloodthirst",
             "talent:warrior.fury.improved_battle_shout",
-            "talent:warrior.fury.death_wish"
+            "talent:warrior.fury.death_wish",
+            "talent:warrior.fury.improved_execute"
           ]
         }
       ],

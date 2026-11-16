@@ -272,6 +272,54 @@
         "aura": "aura:talent.warrior.improved_berserker_rage"
       },
       "notes": "Vanilla Improved Berserker Rage (Fury), rage on use, as action speed."
+    },
+    {
+      "id": "talent:warrior.protection.concussion_blow",
+      "spec": "spec:warrior.protection",
+      "tier": 40,
+      "name": "Concussion Blow",
+      "icon": "Ability_ThunderBolt",
+      "description": "Damage taken reduced by 3%; Threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.concussion_blow"
+      },
+      "notes": "Vanilla Concussion Blow (Protection, 21 points), a stunning blow that holds a target, as less damage taken and more threat."
+    },
+    {
+      "id": "talent:warrior.protection.improved_revenge",
+      "spec": "spec:warrior.protection",
+      "tier": 40,
+      "name": "Improved Revenge",
+      "icon": "Ability_Warrior_Revenge",
+      "description": "Physical damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_revenge"
+      },
+      "notes": "Vanilla Improved Revenge (Protection), a stronger counter-strike, as a standing physical damage bonus."
+    },
+    {
+      "id": "talent:warrior.fury.improved_execute",
+      "spec": "spec:warrior.fury",
+      "tier": 40,
+      "name": "Improved Execute",
+      "icon": "INV_Sword_48",
+      "description": "Physical damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_execute"
+      },
+      "notes": "Vanilla Improved Execute (Fury), a cheaper finishing blow, as a standing physical damage bonus."
+    },
+    {
+      "id": "talent:warrior.fury.impale",
+      "spec": "spec:warrior.fury",
+      "tier": 40,
+      "name": "Impale",
+      "icon": "Ability_SearingArrow",
+      "description": "Melee critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.warrior.impale"
+      },
+      "notes": "Vanilla Impale (Arms), harder critical strikes, as more melee critical strike chance."
     }
   ]
 }

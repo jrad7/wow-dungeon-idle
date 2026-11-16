@@ -458,7 +458,8 @@
             "talent:rogue.combat.weapon_expertise",
             "talent:rogue.combat.surprise_attacks",
             "talent:rogue.combat.adrenaline_rush",
-            "talent:rogue.combat.sword_specialization"
+            "talent:rogue.combat.sword_specialization",
+            "talent:rogue.combat.aggression"
           ]
         }
       ],

@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 35, talent tiers 10/15/20/25/30 (issue #31) and 35 (issue #40), XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 40, talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40) and 40 (issue #43), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,

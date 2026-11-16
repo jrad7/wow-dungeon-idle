@@ -136,6 +136,30 @@
         "aura": "aura:talent.mage.improved_flamestrike"
       },
       "notes": "Vanilla Improved Flamestrike (Fire), as fire damage done."
+    },
+    {
+      "id": "talent:mage.fire.pyroblast",
+      "spec": "spec:mage.fire",
+      "tier": 40,
+      "name": "Pyroblast",
+      "icon": "Spell_Fire_Fireball02",
+      "description": "Fire damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.mage.pyroblast"
+      },
+      "notes": "Vanilla Pyroblast (Fire, 11 points), a heavy fire nuke, as fire damage."
+    },
+    {
+      "id": "talent:mage.fire.arcane_meditation",
+      "spec": "spec:mage.fire",
+      "tier": 40,
+      "name": "Arcane Meditation",
+      "icon": "Spell_Shadow_SiphonMana",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.mage.arcane_meditation"
+      },
+      "notes": "Vanilla Arcane Meditation (Arcane), mana regeneration while casting, as mana regeneration."
     }
   ]
 }

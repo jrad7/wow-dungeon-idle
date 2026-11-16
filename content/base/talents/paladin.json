@@ -408,6 +408,78 @@
         "aura": "aura:talent.paladin.improved_retribution_aura"
       },
       "notes": "Vanilla Improved Retribution Aura (Retribution), more holy damage to attackers, as holy damage done."
+    },
+    {
+      "id": "talent:paladin.protection.blessing_of_kings",
+      "spec": "spec:paladin.protection",
+      "tier": 40,
+      "name": "Blessing of Kings",
+      "icon": "Spell_Magic_MageArmor",
+      "description": "Health and armor increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.blessing_of_kings"
+      },
+      "notes": "Vanilla Blessing of Kings (Protection, 11 points), +10% to all stats, as more health and armor."
+    },
+    {
+      "id": "talent:paladin.protection.anticipation",
+      "spec": "spec:paladin.protection",
+      "tier": 40,
+      "name": "Anticipation",
+      "icon": "Spell_Magic_LesserInvisibilty",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.paladin.anticipation"
+      },
+      "notes": "Vanilla Anticipation (Protection), more defense skill, as less physical damage taken."
+    },
+    {
+      "id": "talent:paladin.holy.improved_concentration_aura",
+      "spec": "spec:paladin.holy",
+      "tier": 40,
+      "name": "Improved Concentration Aura",
+      "icon": "Spell_Holy_MindSooth",
+      "description": "Healing spells cast time reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_concentration_aura"
+      },
+      "notes": "Vanilla Improved Concentration Aura (Protection), less spell pushback, as faster heals."
+    },
+    {
+      "id": "talent:paladin.holy.guardians_favor",
+      "spec": "spec:paladin.holy",
+      "tier": 40,
+      "name": "Guardian's Favor",
+      "icon": "Spell_Holy_SealOfProtection",
+      "description": "Damage taken reduced by 3%.",
+      "grant": {
+        "aura": "aura:talent.paladin.guardians_favor"
+      },
+      "notes": "Vanilla Guardian's Favor (Protection), shorter Blessing of Protection cooldown, as a standing reduction."
+    },
+    {
+      "id": "talent:paladin.retribution.improved_blessing_of_might",
+      "spec": "spec:paladin.retribution",
+      "tier": 40,
+      "name": "Improved Blessing of Might",
+      "icon": "Spell_Holy_FistOfJustice",
+      "description": "Attack power increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_blessing_of_might"
+      },
+      "notes": "Vanilla Improved Blessing of Might (Retribution), more attack power from the blessing, as attack power."
+    },
+    {
+      "id": "talent:paladin.retribution.improved_judgement",
+      "spec": "spec:paladin.retribution",
+      "tier": 40,
+      "name": "Improved Judgement",
+      "icon": "Spell_Holy_RighteousFury",
+      "description": "Abilities cooldowns reduced by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_judgement"
+      },
+      "notes": "Vanilla Improved Judgement (Retribution), a shorter Judgement cooldown, as shorter cooldowns."
     }
   ]
 }

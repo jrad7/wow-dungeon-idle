@@ -493,7 +493,8 @@
             "talent:priest.holy.mental_agility",
             "talent:priest.holy.empowered_healing",
             "talent:priest.holy.spirit_of_redemption",
-            "talent:priest.holy.lightwell"
+            "talent:priest.holy.lightwell",
+            "talent:priest.holy.improved_renew"
           ]
         },
         {
@@ -530,7 +531,8 @@
             "talent:priest.shadow.blackout",
             "talent:priest.shadow.shadowform",
             "talent:priest.shadow.vampiric_embrace",
-            "talent:priest.shadow.improved_vampiric_embrace"
+            "talent:priest.shadow.improved_vampiric_embrace",
+            "talent:priest.shadow.force_of_will"
           ]
         }
       ],

@@ -408,6 +408,78 @@
         "aura": "aura:talent.druid.improved_moonfire"
       },
       "notes": "Vanilla Improved Moonfire (Balance), more Moonfire damage and crit, flattened."
+    },
+    {
+      "id": "talent:druid.feral.feral_charge",
+      "spec": "spec:druid.feral",
+      "tier": 40,
+      "name": "Feral Charge",
+      "icon": "Ability_Hunter_Pet_Bear",
+      "description": "Physical damage taken reduced by 3%; Threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.feral_charge"
+      },
+      "notes": "Vanilla Feral Charge (Feral Combat, 11 points), a bear charge that roots and interrupts, as less physical damage taken and more threat."
+    },
+    {
+      "id": "talent:druid.feral.improved_shred",
+      "spec": "spec:druid.feral",
+      "tier": 40,
+      "name": "Improved Shred",
+      "icon": "Spell_Shadow_VampiricAura",
+      "description": "Physical damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_shred"
+      },
+      "notes": "Vanilla Improved Shred (Feral Combat), a cheaper Shred, as a standing physical damage bonus."
+    },
+    {
+      "id": "talent:druid.restoration.improved_rejuvenation",
+      "spec": "spec:druid.restoration",
+      "tier": 40,
+      "name": "Improved Rejuvenation",
+      "icon": "Spell_Nature_Rejuvenation",
+      "description": "Healing done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_rejuvenation"
+      },
+      "notes": "Vanilla Improved Rejuvenation (Restoration), a stronger Rejuvenation, as more healing."
+    },
+    {
+      "id": "talent:druid.restoration.improved_mark_of_the_wild",
+      "spec": "spec:druid.restoration",
+      "tier": 40,
+      "name": "Improved Mark of the Wild",
+      "icon": "Spell_Nature_Regeneration",
+      "description": "Health increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_mark_of_the_wild"
+      },
+      "notes": "Vanilla Improved Mark of the Wild (Restoration), a stronger Mark, as more health."
+    },
+    {
+      "id": "talent:druid.balance.insect_swarm",
+      "spec": "spec:druid.balance",
+      "tier": 40,
+      "name": "Insect Swarm",
+      "icon": "Spell_Nature_InsectSwarm",
+      "description": "Nature damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.druid.insect_swarm"
+      },
+      "notes": "Vanilla Insect Swarm (Restoration, 11 points), a nature damage-over-time, as nature damage."
+    },
+    {
+      "id": "talent:druid.balance.omen_of_clarity",
+      "spec": "spec:druid.balance",
+      "tier": 40,
+      "name": "Omen of Clarity",
+      "icon": "Spell_Nature_CrystalBall",
+      "description": "Spells cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.druid.omen_of_clarity"
+      },
+      "notes": "Vanilla Omen of Clarity (Restoration), free spells on a proc, as cheaper spells."
     }
   ]
 }

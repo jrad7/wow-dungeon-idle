@@ -272,6 +272,54 @@
         "aura": "aura:talent.priest.silence"
       },
       "notes": "Vanilla Silence (Shadow), an interrupt, as less damage taken (no interrupts in the kit)."
+    },
+    {
+      "id": "talent:priest.holy.improved_renew",
+      "spec": "spec:priest.holy",
+      "tier": 40,
+      "name": "Improved Renew",
+      "icon": "Spell_Holy_Renew",
+      "description": "Healing done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_renew"
+      },
+      "notes": "Vanilla Improved Renew (Holy), a stronger Renew, as more healing."
+    },
+    {
+      "id": "talent:priest.holy.divine_spirit",
+      "spec": "spec:priest.holy",
+      "tier": 40,
+      "name": "Divine Spirit",
+      "icon": "Spell_Holy_DivineSpirit",
+      "description": "Regenerates 1 mana per tick in combat.",
+      "grant": {
+        "aura": "aura:talent.priest.divine_spirit"
+      },
+      "notes": "Vanilla Divine Spirit (Discipline, 21 points), more spirit, as mana regeneration."
+    },
+    {
+      "id": "talent:priest.shadow.force_of_will",
+      "spec": "spec:priest.shadow",
+      "tier": 40,
+      "name": "Force of Will",
+      "icon": "Spell_Nature_SlowingTotem",
+      "description": "Spell critical strike chance increased by 3%; Damage done increased by 3%.",
+      "grant": {
+        "aura": "aura:talent.priest.force_of_will"
+      },
+      "notes": "Vanilla Force of Will (Discipline), more spell damage and spell critical strike chance, as both."
+    },
+    {
+      "id": "talent:priest.shadow.mental_strength",
+      "spec": "spec:priest.shadow",
+      "tier": 40,
+      "name": "Mental Strength",
+      "icon": "Spell_Nature_EnchantArmor",
+      "description": "Maximum resource increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.priest.mental_strength"
+      },
+      "notes": "Vanilla Mental Strength (Discipline), more maximum mana, as more maximum resource."
     }
   ]
 }

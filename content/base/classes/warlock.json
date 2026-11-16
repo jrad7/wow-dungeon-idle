@@ -493,7 +493,8 @@
             "talent:warlock.affliction.nightfall",
             "talent:warlock.affliction.malediction",
             "talent:warlock.affliction.siphon_life",
-            "talent:warlock.affliction.improved_curse_of_agony"
+            "talent:warlock.affliction.improved_curse_of_agony",
+            "talent:warlock.affliction.demonic_sacrifice"
           ]
         }
       ],
