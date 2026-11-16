@@ -399,6 +399,9 @@ fn targets_file_holds_the_v1_bands() {
     let targets = read("balance/targets.json");
     let fresh = "party_spec:fresh_min_level";
     let n = |v: i64| Value::from(v);
+    // Issue #42 (one tank, one healer per party) moved the DM, SFK, BFD and
+    // RFK fresh clear bands to 25-40 %, their run p50 minimums, and WC's trash
+    // fight minimum (spec 12 §3.6 change log).
     for (id, dungeon, metric, min, max) in [
         ("target:rfc_fresh_clear", RFC, "clear_rate_bp", 6000, 7000),
         (
@@ -412,8 +415,8 @@ fn targets_file_holds_the_v1_bands() {
             "target:dm_fresh_clear",
             "dungeon:deadmines",
             "clear_rate_bp",
-            3500,
-            5000,
+            2500,
+            4000,
         ),
         ("target:rfc_run_duration", RFC, "run_ticks.p50", 4200, 6000),
         (
@@ -427,7 +430,7 @@ fn targets_file_holds_the_v1_bands() {
             "target:dm_run_duration",
             "dungeon:deadmines",
             "run_ticks.p50",
-            4500,
+            4000,
             6000,
         ),
         (
@@ -441,7 +444,7 @@ fn targets_file_holds_the_v1_bands() {
             "target:wc_trash_fight",
             "dungeon:wailing_caverns",
             "fight_ticks.trash.p50",
-            150,
+            130,
             250,
         ),
         (
@@ -456,14 +459,14 @@ fn targets_file_holds_the_v1_bands() {
             "target:sfk_fresh_clear",
             "dungeon:shadowfang_keep",
             "clear_rate_bp",
-            3500,
-            5000,
+            2500,
+            4000,
         ),
         (
             "target:sfk_run_duration",
             "dungeon:shadowfang_keep",
             "run_ticks.p50",
-            4200,
+            2500,
             6000,
         ),
         (
@@ -478,14 +481,14 @@ fn targets_file_holds_the_v1_bands() {
             "target:bfd_fresh_clear",
             "dungeon:blackfathom_deeps",
             "clear_rate_bp",
-            3500,
-            5000,
+            2500,
+            4000,
         ),
         (
             "target:bfd_run_duration",
             "dungeon:blackfathom_deeps",
             "run_ticks.p50",
-            4500,
+            2000,
             6500,
         ),
         (
@@ -500,14 +503,14 @@ fn targets_file_holds_the_v1_bands() {
             "target:rfk_fresh_clear",
             "dungeon:razorfen_kraul",
             "clear_rate_bp",
-            3500,
-            5000,
+            2500,
+            4000,
         ),
         (
             "target:rfk_run_duration",
             "dungeon:razorfen_kraul",
             "run_ticks.p50",
-            4500,
+            3300,
             6500,
         ),
         (
@@ -1268,4 +1271,50 @@ fn reports_count_the_walk_and_the_fights_per_run() {
     assert_eq!(fights["boss"]["p10"], bosses, "{fights}");
     assert_eq!(fights["boss"]["p90"], bosses, "{fights}");
     assert!(fights["trash"]["mean"].as_f64().unwrap() > 0.0, "{fights}");
+}
+
+// [TEST-051] issue #42: `wipe_spread` reads nothing from a handful of wipes,
+// so a report whose wipes are under 1 % of its runs is a `skip` (strict
+// passes); at 1 % or more the share is checked as before.
+#[test]
+fn balance_check_skips_wipe_spread_under_one_percent_wipes() {
+    let dir = tmp("check-few-wipes");
+    let _ = std::fs::remove_dir_all(&dir);
+    let report = |wipes: u64| {
+        format!(
+            r#"{{ "generated": "2026-01-01T00:00:00Z", "dungeon": "{RFC}", "party_spec": "party_spec:p",
+                 "runs": 10000, "wipe_by_node": {{ "pack:a": {wipes} }} }}"#
+        )
+    };
+    write(
+        &dir.join("targets.json"),
+        r#"{ "kind": "balance_targets", "items": [
+          { "id": "target:spread", "dungeon": "*", "preset": "*", "metric": "wipe_by_node.max_share_bp", "max": 6000 }
+        ] }"#,
+    );
+    let run = |reports: &str| {
+        let r = dir.join(reports).display().to_string();
+        let t = dir.join("targets.json").display().to_string();
+        cli(&[
+            "balance-check",
+            "--reports",
+            &r,
+            "--targets",
+            &t,
+            "--strict",
+        ])
+    };
+    write(&dir.join("few/r.json"), &report(99));
+    let few = run("few");
+    let text = stdout(&few);
+    assert!(few.status.success(), "{text}");
+    assert!(
+        text.contains("skip    target:spread") && text.contains("99 wipes in 10000 runs"),
+        "{text}"
+    );
+    write(&dir.join("many/r.json"), &report(100));
+    let many = run("many");
+    let text = stdout(&many);
+    assert!(!many.status.success(), "{text}");
+    assert!(text.contains("warn    target:spread"), "{text}");
 }

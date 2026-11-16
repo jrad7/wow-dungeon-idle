@@ -400,6 +400,18 @@ pub(crate) fn metric(report: &Value, path: &str, db: &ContentDb) -> Option<f64> 
     node.as_f64()
 }
 
+/// `(wipes, runs)` when the report's `wipe_by_node` sums to under 1 % of
+/// its `runs` (issue #42: too few wipes for `wipe_spread` to mean anything).
+fn few_wipes(report: &Value) -> Option<(u64, u64)> {
+    let runs = report["runs"].as_u64()?;
+    let wipes: u64 = report["wipe_by_node"]
+        .as_object()?
+        .values()
+        .filter_map(Value::as_u64)
+        .sum();
+    (wipes * 100 < runs).then_some((wipes, runs))
+}
+
 fn band(t: &Target) -> String {
     let n = |v: Option<f64>| v.map_or("-".to_owned(), |v| format!("{v}"));
     format!("[{}, {}]", n(t.min), n(t.max))
@@ -414,7 +426,8 @@ fn in_band(t: &Target, v: f64) -> bool {
 /// `pass`, `warn` (outside the band), `missing` (no report, or the report
 /// lacks the metric, or a `baseline` target has no baseline report for the
 /// dungeon, one of different content, or one of the pair was made with a
-/// preset edited since), `skip` (`exact` targets, proven by tests). Exit 0 unless
+/// preset edited since), `skip` (`exact` targets, proven by tests, and
+/// `wipe_by_node.max_share_bp` where wipes are under 1 % of the runs). Exit 0 unless
 /// `--strict` and anything warned or was missing (`[TEST-051]`).
 pub(crate) fn check(args: &[String]) -> ExitCode {
     match check_inner(args) {
@@ -564,6 +577,20 @@ fn check_inner(args: &[String]) -> Result<bool> {
                     )
                 }
             };
+            // Issue #42: where wipes from the map are under 1 % of the
+            // runs, how they spread says nothing (one wipe in 10 000 is
+            // 100 % of the wipes), so the line is a `skip`.
+            if t.baseline.is_none()
+                && t.metric == "wipe_by_node.max_share_bp"
+                && let Some((wipes, runs)) = few_wipes(report)
+            {
+                println!(
+                    "skip    {:<28} {d} {p} {}: {wipes} wipes in {runs} runs, under 1 %",
+                    t.id, t.metric
+                );
+                skip += 1;
+                continue;
+            }
             let p = match t.baseline.as_deref() {
                 Some(b) => format!("{b} - {p}"),
                 None => p.clone(),
