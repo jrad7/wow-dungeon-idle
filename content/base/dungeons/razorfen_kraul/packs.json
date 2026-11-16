@@ -339,6 +339,9 @@
           "creature": "creature:deaths_head_priest",
           "row": "back"
         }
+      ],
+      "opening_auras": [
+        "aura:boss.charlga.tuning"
       ]
     }
   ]

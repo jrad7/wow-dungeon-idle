@@ -1,0 +1,119 @@
+{
+  "generated": "2026-11-16T01:41:39Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:98760bd35f9867027a6affb2dad6cd0042e69ce0c6f5338b0b6e14762f7e9b2b"
+  },
+  "dungeon": "dungeon:razorfen_kraul",
+  "party_spec": "party_spec:no_tank",
+  "party_spec_hash": "blake3:76ba832abbaaef6132626dc239bdfc000b0e869a317b8e19800d7e53e2f34785",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 10000,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 10000,
+    "wiped": 0
+  },
+  "wipe_by_node": {},
+  "run_ticks": {
+    "p10": 4321,
+    "p50": 4465,
+    "p90": 4599,
+    "mean": 4462.625
+  },
+  "walk_ticks": {
+    "p10": 2904,
+    "p50": 2904,
+    "p90": 2904,
+    "mean": 2904.0
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 82,
+      "p50": 97,
+      "p90": 111,
+      "mean": 96.1
+    },
+    "boss": {
+      "p10": 85,
+      "p50": 98,
+      "p90": 128,
+      "mean": 105.079
+    },
+    "max": 208,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 8,
+      "p50": 9,
+      "p90": 10,
+      "mean": 8.955
+    },
+    "boss": {
+      "p10": 6,
+      "p50": 6,
+      "p90": 6,
+      "mean": 6.0
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 9798,
+      "healer": 201
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 1871,
+      "spec:mage.fire": 3034,
+      "spec:priest.holy": 201,
+      "spec:rogue.combat": 3064,
+      "spec:warrior.fury": 1827
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.holy": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 0.049,
+      "healer": 0.0,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 8945,
+    "boon:blessing_of_might": 7451,
+    "boon:elixir_of_healing_power": 712,
+    "boon:elixir_of_the_mongoose": 6504,
+    "boon:flask_of_distilled_wisdom": 2482,
+    "boon:fortune_of_sayge": 99,
+    "boon:greater_arcane_elixir": 7488,
+    "boon:greater_stoneshield": 8969,
+    "boon:light_of_elune": 2443,
+    "boon:mana_spring": 1477,
+    "boon:mark_of_the_wild": 9243,
+    "boon:rallying_cry_of_the_dragonslayer": 6516,
+    "boon:shadow_protection": 7957,
+    "boon:songflower_serenade": 7504,
+    "boon:spirit_of_zandalar": 8486,
+    "boon:treasure_map": 91,
+    "boon:warchiefs_blessing": 6492,
+    "boon:well_rested": 398
+  },
+  "loot_per_run": {
+    "items_mean": 9.073,
+    "gold_copper_mean": 43045.947,
+    "by_quality": {
+      "common": 1.057,
+      "poor": 2.097,
+      "rare": 3.207,
+      "uncommon": 2.712
+    }
+  },
+  "xp_per_run_mean": 121497.877,
+  "elapsed_wall_ms": 5629
+}

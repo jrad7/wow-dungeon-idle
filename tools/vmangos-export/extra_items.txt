@@ -212,3 +212,24 @@
 3856 ragefire_chasm  # Shadow Crescent Axe: random_gear 35-39: real green at the band floor, where no white two-hand axe has required level 35
 3854 ragefire_chasm  # Frost Tiger Blade: random_gear 35-39: real green at the band floor, where no white two-hand sword has required level 35
 4254 ragefire_chasm  # Barbaric Gloves: random_gear 25-29: real green at the band floor, the band's only leather
+
+# bracket_blue tier at required level 32 (issue #40, I40.7, D8): real Rares of required level
+# 31-32 only. Charlga's Agamaggan's Clutch and Heart of Agamaggan are RFK drops,
+# exported with the dungeon. Only items some spec wears over the lower tiers (16 more candidates left out,
+# with Engineering's Gigaflux Reactivator, the warrior-only Shoveler and Charged Gear's random property).
+9420 ragefire_chasm  # Adventurer's Pith Helmet: bracket_blue l32
+3844 ragefire_chasm  # Green Iron Hauberk: bracket_blue l32
+13110 ragefire_chasm  # Wolffear Harness: bracket_blue l32
+4262 ragefire_chasm  # Gem-studded Leather Belt: bracket_blue l32
+13105 ragefire_chasm  # Sutarn's Ring: bracket_blue l32
+1678 ragefire_chasm  # Black Ogre Kickers: bracket_blue l32
+2276 ragefire_chasm  # Swampwalker Boots: bracket_blue l32
+10582 ragefire_chasm  # Briar Tredders: bracket_blue l32
+9435 ragefire_chasm  # Reticulated Bone Gauntlets: bracket_blue l32
+2951 ragefire_chasm  # Ring of the Underwood: bracket_blue l32
+5756 ragefire_chasm  # Sliverblade: bracket_blue l32
+9384 ragefire_chasm  # Stonevault Shiv: bracket_blue l32
+10571 ragefire_chasm  # Ebony Boneclub: bracket_blue l32
+6327 ragefire_chasm  # The Pacifier: bracket_blue l32
+7757 ragefire_chasm  # Windweaver Staff: bracket_blue l32
+9459 ragefire_chasm  # Thermaplugg's Left Arm: bracket_blue l32

@@ -1,0 +1,142 @@
+{
+  "generated": "2026-11-16T01:41:21Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:98760bd35f9867027a6affb2dad6cd0042e69ce0c6f5338b0b6e14762f7e9b2b"
+  },
+  "dungeon": "dungeon:razorfen_kraul",
+  "party_spec": "party_spec:fresh_no_tank",
+  "party_spec_hash": "blake3:69a63fe6a4b15151093929ac9079e188a161712ec188749d389f0588036ca86d",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 3097,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 3097,
+    "wiped": 6903
+  },
+  "wipe_by_node": {
+    "pack:rfk.adepts": 56,
+    "pack:rfk.agamar": 48,
+    "pack:rfk.agathelos": 12,
+    "pack:rfk.aggem": 157,
+    "pack:rfk.bats": 1195,
+    "pack:rfk.beastmasters": 978,
+    "pack:rfk.blood_of_agamaggan": 18,
+    "pack:rfk.champions": 240,
+    "pack:rfk.charlga": 82,
+    "pack:rfk.defenders": 4,
+    "pack:rfk.dustweavers": 1278,
+    "pack:rfk.earthbreakers": 121,
+    "pack:rfk.groundshakers": 234,
+    "pack:rfk.handlers": 32,
+    "pack:rfk.jargba": 7,
+    "pack:rfk.quilguards": 29,
+    "pack:rfk.raging_agamar": 63,
+    "pack:rfk.ramtusk": 2117,
+    "pack:rfk.roogug": 8,
+    "pack:rfk.stalkers": 216,
+    "pack:rfk.wardens": 7,
+    "pack:rfk.warriors": 1
+  },
+  "run_ticks": {
+    "p10": 1473,
+    "p50": 3854,
+    "p90": 5904,
+    "mean": 3893.233
+  },
+  "walk_ticks": {
+    "p10": 822,
+    "p50": 1770,
+    "p90": 2904,
+    "mean": 1937.906
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 156,
+      "p50": 196,
+      "p90": 252,
+      "mean": 201.624
+    },
+    "boss": {
+      "p10": 126,
+      "p50": 168,
+      "p90": 256,
+      "mean": 183.72
+    },
+    "max": 12000,
+    "at_cap": 2
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 2,
+      "p50": 6,
+      "p90": 10,
+      "mean": 5.941
+    },
+    "boss": {
+      "p10": 1,
+      "p50": 4,
+      "p90": 6,
+      "mean": 3.816
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 9970,
+      "healer": 29
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 1753,
+      "spec:mage.fire": 1408,
+      "spec:priest.holy": 29,
+      "spec:rogue.combat": 3109,
+      "spec:warrior.fury": 3699
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.holy": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 11.229,
+      "healer": 1.486,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 5929,
+    "boon:blessing_of_might": 4200,
+    "boon:elixir_of_healing_power": 331,
+    "boon:elixir_of_the_mongoose": 3571,
+    "boon:flask_of_distilled_wisdom": 1264,
+    "boon:fortune_of_sayge": 49,
+    "boon:greater_arcane_elixir": 4386,
+    "boon:greater_stoneshield": 6063,
+    "boon:light_of_elune": 1208,
+    "boon:mana_spring": 732,
+    "boon:mark_of_the_wild": 6429,
+    "boon:rallying_cry_of_the_dragonslayer": 3511,
+    "boon:shadow_protection": 5213,
+    "boon:songflower_serenade": 4422,
+    "boon:spirit_of_zandalar": 5448,
+    "boon:treasure_map": 52,
+    "boon:warchiefs_blessing": 3519,
+    "boon:well_rested": 209
+  },
+  "loot_per_run": {
+    "items_mean": 4.639,
+    "gold_copper_mean": 15918.592,
+    "by_quality": {
+      "common": 0.786,
+      "poor": 1.252,
+      "rare": 1.277,
+      "uncommon": 1.324
+    }
+  },
+  "xp_per_run_mean": 75468.106,
+  "elapsed_wall_ms": 4426
+}

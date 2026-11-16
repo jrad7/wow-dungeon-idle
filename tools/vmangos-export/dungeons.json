@@ -38,8 +38,8 @@
     {
       "slug": "razorfen_kraul",
       "map_id": 47,
-      "health_scale_bp": 14000,
-      "damage_scale_bp": 27000,
+      "health_scale_bp": 11000,
+      "damage_scale_bp": 28500,
       "armor_scale_bp": 10000
     }
   ]

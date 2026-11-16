@@ -17,7 +17,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 417
+  items/ragefire_chasm.json: 433
   items/razorfen_kraul.json: 107
   items/shadowfang_keep.json: 79
   items/wailing_caverns.json: 173
@@ -39,20 +39,20 @@ Creature scale by dungeon, over tuning:stat_conversion:
   deadmines: health 20000 bp, damage 17000 bp, armor 10000 bp
   shadowfang_keep: health 20000 bp, damage 27000 bp, armor 10000 bp
   blackfathom_deeps: health 14000 bp, damage 27000 bp, armor 10000 bp
-  razorfen_kraul: health 14000 bp, damage 27000 bp, armor 10000 bp
+  razorfen_kraul: health 11000 bp, damage 28500 bp, armor 10000 bp
 Left out or not mapped:
-  Ability with no spell: 15
+  Ability with no spell: 16
   Classification differs from vmangos rank: 47
   Creature display data dropped: 41
   Creature pickpocket or skinning table skipped: 117
   Creature resistance or immunity dropped: 107
   Creature spells and scripts not imported: 207
-  Item carry limit dropped: 24
-  Item equip spell unmapped: 16
+  Item carry limit dropped: 26
+  Item equip spell unmapped: 17
   Item set dropped: 10
   Item skipped: 869
-  Item spell not exported: 19
-  Item stat dropped: 71
+  Item spell not exported: 21
+  Item stat dropped: 72
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 16
   Loot quest row skipped: 82
@@ -61,7 +61,7 @@ Left out or not mapped:
   Loot table pruned: 3
   Spawned, no kit, not exported: 23
 
-Ability with no spell (15):
+Ability with no spell (16):
   ability:common.flee: A creature's flight is movement, not a cast.
   ability:creature.butcher_drain_heal: The healing half of ability:creature.butcher_drain, one spell in the client.
   ability:creature.fire_shield_burn: The burn of ability:creature.fire_shield's aura, which has the visual; no row of its own.
@@ -73,6 +73,7 @@ Ability with no spell (15):
   ability:creature.soul_drain_heal: The healing half of ability:creature.soul_drain, one spell in the client.
   ability:creature.thorns_prick: The prick of ability:creature.thorns's aura, which has the visual; no row of its own.
   ability:creature.venom_bite: Invented for the Deviate Dreadfang: no spell has this name.
+  ability:modifier.thorns: The Thorned run modifier's prick (spec 14 §6.6), a nature hit like ability:creature.thorns_prick; no spell of its own.
   ability:paladin.hand_of_reckoning: Not in 1.12.1: a paladin's taunt, invented so a protection paladin can tank (spec 05).
   ability:paladin.holy_shield_burn: The burn of ability:paladin.holy_shield's aura, which has the visual; no row of its own.
   ability:priest.devouring_plague_heal: The healing half of ability:priest.devouring_plague, one spell in the client.
@@ -601,7 +602,7 @@ Creature spells and scripts not imported (207):
   creature:ward_guardian (4427): spell_list_id 44270
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (24):
+Item carry limit dropped (26):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
@@ -616,6 +617,7 @@ Item carry limit dropped (24):
   2236 Blackfang: 1
   2567 Evocator's Blade: 1
   2879 Antipodean Rod: 1
+  2951 Ring of the Underwood: 1
   4454 Talon of Vultros: 1
   5192 Thief's Blade: 1
   6220 Meteor Shard: 1
@@ -626,7 +628,8 @@ Item carry limit dropped (24):
   6692 Pronged Reaver: 1
   6693 Agamaggan's Clutch: 1
   776 Vendetta: 1
-Item equip spell unmapped (16):
+  9384 Stonevault Shiv: 1
+Item equip spell unmapped (17):
   12985 Ring of Defense: spell 7517
   13031 Orb of Mistmantle: spell 7678
   13031 Orb of Mistmantle: spell 7707
@@ -642,6 +645,7 @@ Item equip spell unmapped (16):
   3854 Frost Tiger Blade: spell 7597
   5191 Cruel Barb: spell 9141
   6469 Venomstrike: spell 29636
+  7757 Windweaver Staff: spell 13599
   7787 Resplendent Guardian: spell 13674
 Item set dropped (10):
   10399 Blackened Defias Armor: set 161
@@ -1524,7 +1528,7 @@ Item skipped (869):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (19):
+Item spell not exported (21):
   11121 Darkwater Talwar: spell 16408 on hit
   12974 The Black Knight: spell 14106 on hit
   12992 Searing Blade: spell 16413 on hit
@@ -1540,11 +1544,14 @@ Item spell not exported (19):
   2256 Skeletal Club: spell 13440 on hit
   3194 Black Malice: spell 18205 on hit
   3854 Frost Tiger Blade: spell 13439 on hit
+  4262 Gem-studded Leather Belt: spell 9163 on use
+  5756 Sliverblade: spell 18398 on hit
   6220 Meteor Shard: spell 13442 on hit
   6472 Stinging Viper: spell 18197 on hit
   6904 Bite of Serra'kis: spell 8313 on hit
   6909 Strike of the Hydra: spell 13526 on hit
-Item stat dropped (71):
+Item stat dropped (72):
+  10571 Ebony Boneclub: shadow_res 5
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
   12979 Firebane Cloak: fire_res 5

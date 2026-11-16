@@ -1337,9 +1337,10 @@ fn every_wearable_item_has_a_display_id() {
     // I32.6: bracket_blue's level-27 tier, 19 exported items.
     // Issue #40, I40.2: the [35,39] band's 12 exported items and 4 stand-ins, and the
     // [25,29] band's leather gloves. I40.4: Razorfen Kraul's 107 exported items.
+    // I40.7: bracket_blue's level-32 tier, 16 exported items.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16,
         "the export's items and the stand-ins"
     );
 }
