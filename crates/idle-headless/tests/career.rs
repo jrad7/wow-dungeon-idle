@@ -247,7 +247,8 @@ fn targets_file_holds_the_career_band() {
     assert_eq!(dm["min"], Value::Null);
     assert_eq!(dm["max"], 1.5);
     // Issue #31 D8: the owner's 8–12 h pace to 25 stays. Issue #40 D6: 30 keeps the old cap's
-    // 16–24 h as a fixed point, and the cap (35) is 26–38 h.
+    // 16–24 h as a fixed point. Issue #43 D6: 35 keeps the next cap's 26–38 h the same way,
+    // and the cap (40) is 38–54 h.
     let l25 = row("target:career_level_25");
     assert_eq!(l25["metric"], "career_levels.25.hours.p50");
     assert_eq!(
@@ -260,10 +261,16 @@ fn targets_file_holds_the_career_band() {
         (l30["min"].clone(), l30["max"].clone()),
         (16.into(), 24.into())
     );
+    let l35 = row("target:career_level_35");
+    assert_eq!(l35["metric"], "career_levels.35.hours.p50");
+    assert_eq!(
+        (l35["min"].clone(), l35["max"].clone()),
+        (26.into(), 38.into())
+    );
     let cap = row("target:career_level_cap");
     assert_eq!(cap["metric"], "career_level_cap.hours.p50");
     assert_eq!(
         (cap["min"].clone(), cap["max"].clone()),
-        (26.into(), 38.into())
+        (38.into(), 54.into())
     );
 }

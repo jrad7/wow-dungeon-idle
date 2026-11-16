@@ -532,6 +532,125 @@
         "notes": "Stand-in (issue #40, I40.2): No real wand without a class limit and below Rare has required level 35, where the level cap now stops."
       },
       "notes": "Looks like Ember Wand (item 5215, required level 36): a random-property Uncommon wand one level off, which [PROG-030] does not export. Its speed too."
+    },
+    {
+      "id": "item:random_gear.l40.g.leather_chest",
+      "name": "Scout's Brigandine",
+      "icon": "INV_Chest_Leather_08",
+      "display_id": 17099,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 40,
+      "item_level": 45,
+      "raw": {
+        "armor": 121,
+        "agi": 12,
+        "sta": 11
+      },
+      "sell_price_copper": 1600,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #43, I43.3): No real leather chest without a class limit and below Rare has required level 40, where the level cap now stops."
+      },
+      "notes": "Looks like Ranger Tunic (item 7477, required level 40): a random-property leather tunic at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l40.g.mail_chest",
+      "name": "Vanguard Hauberk",
+      "icon": "INV_Chest_Plate15",
+      "display_id": 25932,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 40,
+      "item_level": 45,
+      "raw": {
+        "armor": 248,
+        "str": 12,
+        "sta": 11
+      },
+      "sell_price_copper": 1600,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #43, I43.3): No real mail chest without a class limit and below Rare has required level 40, where the level cap now stops."
+      },
+      "notes": "Looks like Brigade Breastplate (item 9928, required level 40): a random-property mail chest at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l40.g.leather_hands",
+      "name": "Stalker's Grips",
+      "icon": "INV_Gauntlets_22",
+      "display_id": 27921,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 40,
+      "item_level": 45,
+      "raw": {
+        "armor": 76,
+        "agi": 9,
+        "sta": 7
+      },
+      "sell_price_copper": 1600,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #43, I43.3): No real leather hands without a class limit and below Rare has required level 40, where the level cap now stops."
+      },
+      "notes": "Looks like Imposing Gloves (item 15166, required level 40): random-property leather gloves at the same level, which [PROG-030] does not export."
+    },
+    {
+      "id": "item:random_gear.l40.g.bow",
+      "name": "Warden's Longbow",
+      "icon": "INV_Weapon_Bow_02",
+      "display_id": 28344,
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 40,
+      "item_level": 45,
+      "raw": {
+        "dps_x100": 2090,
+        "speed_ms": 2200
+      },
+      "sell_price_copper": 1600,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #43, I43.3): No real bow, gun or crossbow without a class limit and below Rare has required level 40, where the level cap now stops."
+      },
+      "notes": "Looks like Crusader Bow (item 15287, required level 40): a random-property Uncommon bow at the same level, which [PROG-030] does not export. Its speed too."
+    },
+    {
+      "id": "item:random_gear.l40.g.shield",
+      "name": "Vanguard Kite Shield",
+      "icon": "INV_Shield_03",
+      "display_id": 25940,
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 40,
+      "item_level": 45,
+      "raw": {
+        "armor": 1408,
+        "sta": 9
+      },
+      "sell_price_copper": 1600,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #43, I43.3): No real shield without a class limit and below Rare has required level 40, where the level cap now stops."
+      },
+      "notes": "Looks like Brigade Defender (item 9918, required level 40): a random-property Uncommon shield at the same level, which [PROG-030] does not export."
     }
   ]
 }

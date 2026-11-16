@@ -17,7 +17,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 433
+  items/ragefire_chasm.json: 445
   items/razorfen_kraul.json: 107
   items/shadowfang_keep.json: 79
   items/wailing_caverns.json: 173
@@ -48,11 +48,12 @@ Left out or not mapped:
   Creature resistance or immunity dropped: 107
   Creature spells and scripts not imported: 207
   Item carry limit dropped: 26
-  Item equip spell unmapped: 17
+  Item equip spell unmapped: 19
+  Item race limit dropped: 1
   Item set dropped: 10
   Item skipped: 869
   Item spell not exported: 21
-  Item stat dropped: 72
+  Item stat dropped: 80
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 16
   Loot quest row skipped: 82
@@ -629,7 +630,9 @@ Item carry limit dropped (26):
   6693 Agamaggan's Clutch: 1
   776 Vendetta: 1
   9384 Stonevault Shiv: 1
-Item equip spell unmapped (17):
+Item equip spell unmapped (19):
+  10018 Red Mageweave Gloves: spell 9416
+  10020 Stormcloth Vest: spell 9316
   12985 Ring of Defense: spell 7517
   13031 Orb of Mistmantle: spell 7678
   13031 Orb of Mistmantle: spell 7707
@@ -647,6 +650,8 @@ Item equip spell unmapped (17):
   6469 Venomstrike: spell 29636
   7757 Windweaver Staff: spell 13599
   7787 Resplendent Guardian: spell 13674
+Item race limit dropped (1):
+  19808 Rockhide Strongfish
 Item set dropped (10):
   10399 Blackened Defias Armor: set 161
   10400 Blackened Defias Leggings: set 161
@@ -1550,7 +1555,7 @@ Item spell not exported (21):
   6472 Stinging Viper: spell 18197 on hit
   6904 Bite of Serra'kis: spell 8313 on hit
   6909 Strike of the Hydra: spell 13526 on hit
-Item stat dropped (72):
+Item stat dropped (80):
   10571 Ebony Boneclub: shadow_res 5
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
@@ -1569,6 +1574,11 @@ Item stat dropped (72):
   15892 Slayer's Shield: block 12
   15893 Prospector's Buckler: block 7
   15894 Bristlebark Buckler: block 9
+  1604 Chromatic Sword: arcane_res 7
+  1604 Chromatic Sword: fire_res 7
+  1604 Chromatic Sword: frost_res 7
+  1604 Chromatic Sword: nature_res 7
+  1604 Chromatic Sword: shadow_res 7
   2214 Wooden Buckler: block 3
   2215 Wooden Shield: block 2
   2216 Simple Buckler: block 3
@@ -1595,6 +1605,8 @@ Item stat dropped (72):
   4065 Combat Shield: block 14
   4066 Insignia Buckler: block 14
   4068 Chief Brigadier Shield: block 17
+  4478 Iridescent Scale Leggings: fire_res 13
+  4478 Iridescent Scale Leggings: frost_res 13
   4820 Guardian Buckler: block 9
   5069 Fire Wand: dmg_type1 2
   5071 Shadow Wand: dmg_type1 5
@@ -1605,6 +1617,7 @@ Item stat dropped (72):
   5212 Blazing Wand: dmg_type1 2
   5213 Scorching Wand: dmg_type1 2
   5214 Wand of Eventide: dmg_type1 6
+  5238 Pitchwood Wand: dmg_type1 2
   5347 Pestilent Wand: dmg_type1 3
   5443 Gold-plated Buckler: block 9
   5742 Gemstone Dagger: fire_res 5

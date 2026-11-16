@@ -213,8 +213,8 @@ fn base_pack_covers_policies_dungeon_and_races() {
         "RFC must be the root dungeon"
     );
     assert_eq!(db.table::<kind::Race>().len(), 8);
-    // Issue #31 (D1) raised the cap from 25 to 30, issue #40 (D1) to 35.
-    assert_eq!(db.tuning().progression.level_cap, 35);
+    // Issue #31 (D1) raised the cap from 25 to 30, issue #40 (D1) to 35, issue #43 (D1) to 40.
+    assert_eq!(db.tuning().progression.level_cap, 40);
 }
 
 // [ABIL-024] [V1-004] An aura that triggers an enemy-side ability aims it at
@@ -1250,11 +1250,13 @@ fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
         }
         stand_ins += 1;
         let reason = source.and_then(|s| s.notes.as_deref());
-        // D3's stand-ins, and the level-30 and level-35 bands' (issues #31, #40), each say why.
+        // D3's stand-ins, and the level-30, level-35 and level-40 bands' (issues #31, #40,
+        // #43), each say why.
         let prefixes = [
             "Stand-in (D3, task 2.3.6): ",
             "Stand-in (issue #31, I31.6): ",
             "Stand-in (issue #40, I40.2): ",
+            "Stand-in (issue #43, I43.3): ",
         ];
         if !reason.is_some_and(|n| prefixes.iter().any(|p| n.starts_with(p))) {
             wrong.push(i.id.as_str());
@@ -1338,9 +1340,10 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #40, I40.2: the [35,39] band's 12 exported items and 4 stand-ins, and the
     // [25,29] band's leather gloves. I40.4: Razorfen Kraul's 107 exported items.
     // I40.7: bracket_blue's level-32 tier, 16 exported items.
+    // Issue #43, I43.3: the [40,44] band's 12 exported items and 5 stand-ins.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17,
         "the export's items and the stand-ins"
     );
 }
