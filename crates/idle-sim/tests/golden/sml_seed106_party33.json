@@ -1,7 +1,7 @@
 {
-  "name": "sfk_seed44",
-  "content_hash": "blake3:87070e611fa25dbd903243ad075e652745575afd293702998164f8ab6faa024d",
-  "seed": 44,
+  "name": "sml_seed106_party33",
+  "content_hash": "blake3:6b0bc70225670f61dcdd4722b41b632136f8d45a0e1fd278583823c6a883e64e",
+  "seed": 106,
   "commands": [
     [
       0,
@@ -43,11 +43,11 @@
       }
     ],
     [
-      5003,
+      5007,
       "AcknowledgeSummary"
     ],
     [
-      5003,
+      5007,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17666,
+      17720,
       "AcknowledgeSummary"
     ],
     [
-      17666,
+      17720,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      23542,
+      23674,
       "AcknowledgeSummary"
     ],
     [
-      23542,
+      23674,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -89,12 +89,58 @@
           "modifiers": []
         }
       }
+    ],
+    [
+      29033,
+      "AcknowledgeSummary"
+    ],
+    [
+      29033,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      35762,
+      "AcknowledgeSummary"
+    ],
+    [
+      35762,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_kraul",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      41157,
+      "AcknowledgeSummary"
+    ],
+    [
+      41157,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_library",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
     ]
   ],
-  "ticks": 29059,
+  "ticks": 42183,
   "expect": {
-    "event_hash": "blake3:60c952cd5b3e69b7754a4df1c57f4d74d8fd65caa25bea0213aa90a98b648db6",
-    "state_hash": "blake3:f5d81583f447cd199181abe8eface308ef6ee764070c9356342f090daec7d7e2",
-    "outcome": "cleared"
+    "event_hash": "blake3:97da864110d54d76386542c89f70c898a8ddae822eaf7cc46dc937af2e3d0120",
+    "state_hash": "blake3:15e7a46bc1d4cb2ea140569891c3232057d4027e80ecf7d1af144ed861711d65",
+    "outcome": "wiped"
   }
 }

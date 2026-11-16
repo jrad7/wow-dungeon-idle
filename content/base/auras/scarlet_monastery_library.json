@@ -1,0 +1,136 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.exploding_shot",
+      "name": "Exploding Shot",
+      "icon": "Spell_Fire_Fireball02",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 90,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:creature.power_word_shield",
+      "name": "Power Word: Shield",
+      "icon": "Spell_Holy_PowerWordShield",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "absorb": {
+            "amount": 150,
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "notes": "Spec 14 §7.2: the Scarlet Chaplain's shield, sized from the caster at apply time."
+    },
+    {
+      "id": "aura:creature.bloodlust",
+      "name": "Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.polymorph",
+      "name": "Polymorph",
+      "icon": "Spell_Nature_Polymorph",
+      "kind": "debuff",
+      "school": "arcane",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "asleep"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:creature.arcane_bubble",
+      "name": "Arcane Bubble",
+      "icon": "Spell_Holy_DivineIntervention",
+      "kind": "buff",
+      "school": "arcane",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": {
+              "immune": null
+            }
+          }
+        }
+      ],
+      "notes": "Spec 14 §7.3 (`[DGN-042]`): Arcanist Doan is immune to every school for 30 ticks."
+    },
+    {
+      "id": "aura:boss.doan.arcane_bubble",
+      "name": "Arcane Bubble",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.arcane_bubble",
+                "on": "caster"
+              }
+            },
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.detonation",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §7.3 (`[DGN-042]`): below 50 % health Arcanist Doan raises Arcane Bubble (30 ticks immune to every school) and casts Detonation on the whole party, once."
+    }
+  ]
+}

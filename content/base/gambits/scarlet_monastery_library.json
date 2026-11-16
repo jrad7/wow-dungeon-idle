@@ -1,0 +1,205 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.scarlet_gallant.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.hammer_of_justice",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_adept.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.oracle_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.holy_smite",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_tracking_hound.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_beastmaster.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.exploding_shot",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_diviner.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fireball",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_chaplain.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 8000
+            }
+          },
+          "ability": "ability:creature.renew",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_monk.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.houndmaster_loksey.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.bloodlust",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.bloodlust",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.arcanist_doan.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.arcane_explosion",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.silence",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.polymorph",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    }
+  ]
+}

@@ -136,6 +136,30 @@
         "aura": "aura:talent.warlock.curse_of_exhaustion"
       },
       "notes": "Vanilla Curse of Exhaustion (Affliction), a slowing curse that keeps enemies off, as less damage taken."
+    },
+    {
+      "id": "talent:warlock.affliction.demonic_sacrifice",
+      "spec": "spec:warlock.affliction",
+      "tier": 40,
+      "name": "Demonic Sacrifice",
+      "icon": "Spell_Shadow_PsychicScream",
+      "description": "Shadow damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.warlock.demonic_sacrifice"
+      },
+      "notes": "Vanilla Demonic Sacrifice (Demonology, 21 points), a sacrificed demon's power, as shadow damage."
+    },
+    {
+      "id": "talent:warlock.affliction.devastation",
+      "spec": "spec:warlock.affliction",
+      "tier": 40,
+      "name": "Devastation",
+      "icon": "Spell_Fire_Immolation",
+      "description": "Spell critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.warlock.devastation"
+      },
+      "notes": "Vanilla Devastation (Destruction), more destruction critical strike chance, as spell critical strike chance."
     }
   ]
 }

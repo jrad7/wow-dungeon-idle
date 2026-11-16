@@ -150,3 +150,9 @@ fn blackfathom_deeps_leaves_no_model_behind() {
 fn razorfen_kraul_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:razorfen_kraul");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn scarlet_monastery_library_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:scarlet_monastery_library");
+}

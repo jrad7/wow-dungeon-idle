@@ -412,6 +412,61 @@
             "armor": 735,
             "crit_bp": 500
           }
+        },
+        {
+          "level": 36,
+          "stats": {
+            "health": 717,
+            "resource_max": 985,
+            "attack_power": 162,
+            "spell_power": 40,
+            "armor": 755,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 37,
+          "stats": {
+            "health": 736,
+            "resource_max": 1010,
+            "attack_power": 166,
+            "spell_power": 41,
+            "armor": 775,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 38,
+          "stats": {
+            "health": 755,
+            "resource_max": 1035,
+            "attack_power": 170,
+            "spell_power": 42,
+            "armor": 795,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 39,
+          "stats": {
+            "health": 774,
+            "resource_max": 1060,
+            "attack_power": 174,
+            "spell_power": 43,
+            "armor": 815,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 40,
+          "stats": {
+            "health": 793,
+            "resource_max": 1085,
+            "attack_power": 178,
+            "spell_power": 44,
+            "armor": 835,
+            "crit_bp": 500
+          }
         }
       ],
       "specs": [
@@ -448,7 +503,8 @@
             "talent:hunter.marksmanship.ranged_weapon_specialization",
             "talent:hunter.marksmanship.trueshot_aura",
             "talent:hunter.marksmanship.improved_arcane_shot",
-            "talent:hunter.marksmanship.improved_hunters_mark"
+            "talent:hunter.marksmanship.improved_hunters_mark",
+            "talent:hunter.marksmanship.aimed_shot"
           ]
         }
       ],

@@ -1,5 +1,5 @@
 {
-  "seed": 25,
+  "seed": 76,
   "answer_choices": true,
   "frame_limit": 400000,
   "steps": [
@@ -166,6 +166,33 @@
     {
       "command": {
         "StartRun": { "dungeon": "dungeon:razorfen_kraul", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:scarlet_monastery_library", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:scarlet_monastery_library", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:scarlet_monastery_library", "guild_members": [], "modifiers": [] }
       }
     },
     { "await": "run_walk" },

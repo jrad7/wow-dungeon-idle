@@ -136,6 +136,30 @@
         "aura": "aura:talent.hunter.hawk_eye"
       },
       "notes": "Vanilla Hawk Eye (Marksmanship), longer range, as physical damage done."
+    },
+    {
+      "id": "talent:hunter.marksmanship.aimed_shot",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 40,
+      "name": "Aimed Shot",
+      "icon": "INV_Spear_07",
+      "description": "Physical damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.hunter.aimed_shot"
+      },
+      "notes": "Vanilla Aimed Shot (Marksmanship, 11 points), a heavy aimed shot, as a standing physical damage bonus."
+    },
+    {
+      "id": "talent:hunter.marksmanship.lightning_reflexes",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 40,
+      "name": "Lightning Reflexes",
+      "icon": "Spell_Nature_Invisibilty",
+      "description": "Ranged critical strike chance increased by 4%.",
+      "grant": {
+        "aura": "aura:talent.hunter.lightning_reflexes"
+      },
+      "notes": "Vanilla Lightning Reflexes (Survival), more agility, as more ranged critical strike chance."
     }
   ]
 }

@@ -406,6 +406,61 @@
             "armor": 740,
             "crit_bp": 500
           }
+        },
+        {
+          "level": 36,
+          "stats": {
+            "health": 717,
+            "resource_max": 1175,
+            "attack_power": 123,
+            "spell_power": 77,
+            "armor": 760,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 37,
+          "stats": {
+            "health": 736,
+            "resource_max": 1205,
+            "attack_power": 126,
+            "spell_power": 79,
+            "armor": 780,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 38,
+          "stats": {
+            "health": 755,
+            "resource_max": 1235,
+            "attack_power": 129,
+            "spell_power": 81,
+            "armor": 800,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 39,
+          "stats": {
+            "health": 774,
+            "resource_max": 1265,
+            "attack_power": 132,
+            "spell_power": 83,
+            "armor": 820,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 40,
+          "stats": {
+            "health": 793,
+            "resource_max": 1295,
+            "attack_power": 135,
+            "spell_power": 85,
+            "armor": 840,
+            "crit_bp": 500
+          }
         }
       ],
       "specs": [
@@ -441,7 +496,8 @@
             "talent:shaman.restoration.purification",
             "talent:shaman.restoration.natures_guidance",
             "talent:shaman.restoration.healing_way",
-            "talent:shaman.restoration.improved_chain_heal"
+            "talent:shaman.restoration.improved_chain_heal",
+            "talent:shaman.restoration.ancestral_healing"
           ]
         },
         {
@@ -478,7 +534,8 @@
             "talent:shaman.enhancement.flurry",
             "talent:shaman.enhancement.weapon_mastery",
             "talent:shaman.enhancement.stormstrike",
-            "talent:shaman.enhancement.improved_weapon_totems"
+            "talent:shaman.enhancement.improved_weapon_totems",
+            "talent:shaman.enhancement.improved_lightning_shield"
           ]
         }
       ],

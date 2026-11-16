@@ -258,6 +258,12 @@
         "random_gear"
       ]
     },
+    "1604": {
+      "notes": "Chromatic Sword: band 40-44, real green at the band floor, where no white two-hand sword has required level 40",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "1925": {
       "notes": "Defias Rapier: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
       "tags": [
@@ -522,6 +528,18 @@
         "random_gear"
       ]
     },
+    "2533": {
+      "notes": "War Maul: band 40-44, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2535": {
+      "notes": "War Staff: band 40-44, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "2969": {
       "notes": "Spellbinder Vest: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
       "tags": [
@@ -654,6 +672,12 @@
         "random_gear"
       ]
     },
+    "4046": {
+      "notes": "Mistscape Pants: band 40-44, real green at the band floor, where no white has required level 40",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "4054": {
       "notes": "Insignia Leggings: band 30-34, real green at the band floor, where no white has required level 30",
       "tags": [
@@ -662,6 +686,12 @@
     },
     "4060": {
       "notes": "Glyphed Leggings: band 35-39, real green at the band floor, where no white has required level 35",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4062": {
+      "notes": "Imperial Leather Pants: band 40-44, real green at the band floor, where no white has required level 40",
       "tags": [
         "random_gear"
       ]
@@ -704,6 +734,12 @@
     },
     "4256": {
       "notes": "Guardian Armor: band 30-34, real green at the band floor, where no white has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "4478": {
+      "notes": "Iridescent Scale Leggings: band 40-44, real green at the band floor, where no white has required level 40",
       "tags": [
         "random_gear"
       ]
@@ -758,6 +794,12 @@
     },
     "5212": {
       "notes": "Blazing Wand: band 10-14, world-drop green, the upgrade tier and the RFC chest pool",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "5238": {
+      "notes": "Pitchwood Wand: band 40-44, vendor white at the band floor",
       "tags": [
         "random_gear"
       ]
@@ -822,6 +864,24 @@
         "random_gear"
       ]
     },
+    "7943": {
+      "notes": "Wicked Mithril Blade: band 40-44, real green at the band floor, where no white main-hand sword has required level 40",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "10018": {
+      "notes": "Red Mageweave Gloves: band 40-44, real green at the band floor, where no white has required level 40",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "10020": {
+      "notes": "Stormcloth Vest: band 40-44, real green at the band floor, where no white has required level 40",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "11305": {
       "notes": "Dense Shortbow: band 30-34, real green at the band floor, where no white bow has required level 30",
       "tags": [
@@ -870,6 +930,12 @@
         "random_gear"
       ]
     },
+    "14782": {
+      "notes": "Khan's Gloves: band 40-44, real green at the band floor, where no white has required level 40",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "15810": {
       "notes": "Short Spear: band 20-24, vendor white",
       "tags": [
@@ -902,6 +968,12 @@
     },
     "15909": {
       "notes": "Left-Handed Blades: band 30-34, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "19808": {
+      "notes": "Rockhide Strongfish: band 40-44, real green at the band floor, where no white one-hand mace has required level 40",
       "tags": [
         "random_gear"
       ]

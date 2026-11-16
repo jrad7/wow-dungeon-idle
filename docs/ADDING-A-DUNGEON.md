@@ -5,7 +5,9 @@ from adding Shadowfang Keep (issue #31, `../planning/issues/completed/issue-31.m
 gives the SFK files as the model. Blackfathom Deeps (issue #32,
 `../planning/issues/completed/issue-32.md`) followed it next, then Razorfen Kraul (issue #40,
 `../planning/issues/completed/issue-40.md`), the first after v1 to raise the level cap inside its own
-plan and the first post-v1 tiled map. What BFD and RFK taught is folded into the steps. The design rules come from spec 14 §3
+plan and the first post-v1 tiled map, then Scarlet Monastery: Library (issue #43,
+`../planning/issues/completed/issue-43.md`), the first dungeon on a map it shares with other
+dungeons and the first with two bosses. What BFD, RFK and the Library taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
 section and the issue plan in the shape below.
@@ -82,7 +84,9 @@ dungeon content:
 2. **A talent tier** [I31.7]. Add the level to `talent_tiers`. Give each of the 16 specs two
    talents at it in `content/base/talents/<class>.json`, each a hidden aura in
    `content/base/auras/talents.json` built from existing modifiers, with a `notes` line naming the
-   vanilla talent. Append each spec's first new talent to that spec's `default_talents` in
+   vanilla talent. The 31-point talents ran out at tiers 30/35, so tier 40 (issue #43) drew on
+   11-21 point talents and deep-tree improvements (Concussion Blow, Blessing of Kings, Pyroblast);
+   check each icon is in the 1.12 client (`Spell_Fire_FlameShadow` is not). Append each spec's first new talent to that spec's `default_talents` in
    `content/base/classes/<class>.json`, so random heroes get it. A talent that needs a new effect
    primitive is swapped for one that does not.
 3. `just levels N --strict` exits 0. The validator bounds `[ABIL-040]` unlock levels by `level_cap`,
@@ -99,7 +103,11 @@ dungeon content:
    12 real greens and 4 stand-ins).
 4. **Pace** [I31.11, step 9 below]. `balance/targets.json` keeps `career_level_25` (the owner's
    8–12 h) and bands `career_level_cap` for the new cap. If the pace misses, retune only the new
-   levels' `xp_to_next` entries.
+   levels' `xp_to_next` entries first. That was not enough for the Library (issue #43): the career
+   farms the new dungeon from about level 19 (step 9), and its scales could not hold both
+   `career_level_25` and `healer_matters`, so levels 16–24 moved too (×0.7, logged in spec 08). An
+   `xp_to_next` change moves every ladder seed: re-check the goldens' outcomes, `career.json`'s seed
+   and the app tests that pin a seed (`crates/idle-app/tests/app/summary.rs`).
 
 A raise inside a dungeon plan puts the cap tasks first, right after the spec task, so the dungeon's
 content lands on the new cap (issue #40: I40.2, I40.3).
@@ -144,6 +152,19 @@ client file through the patch chain with wenilla's `mpqx` (`benilla-formats`; a 
 `mpqx /mnt/h/WOW-IDLE/Data world/maps/<folder>/<folder>.wdt /tmp/x.wdt`. It prints the archive it
 read from and exits 2 on a delete-marked path. Use it for the WDT, the ADTs and the loading screen.
 
+**A map shared by several dungeons.** Map 189 (`MonasteryInstances`) holds all four Scarlet
+Monastery wings, each with its own `areatrigger_teleport` entrance (Graveyard 45, Library 614,
+Armory 612, Cathedral 610). `dump_facts.py --map` prints the whole map's spawns, so its creature list
+mixes the wings: tell them apart by position. Read the `creature` rows' positions for the
+dungeon's bosses and its entrance's target point, and draw a box round them that holds no other
+wing's spawn (the Library's spawns are all at x 120–280, y −206 to −445; the nearest other wing's
+start at x 1630). The box goes in the exporter's `spawn_bounds` (step 2); without it path-author
+would size its nav grid round every wing (a WSL out-of-memory risk). The box's tile is
+`<folder>_<floor(32 - y/533.333)>_<floor(32 - x/533.333)>.adt` on the instance map, as for an
+exterior below; the Library's is `MonasteryInstances_32_31`, so its box is that tile,
+`[0, -533.33, 533.33, 0]`. Only one dungeon per map is allowed today: a second wing needs the
+exporter's map-id uniqueness check relaxed for rows whose boxes do not overlap.
+
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
 so in the section. Count the kits from the dump's spawn list, not from the section's prose (the BFD
@@ -153,7 +174,8 @@ plan said 19 trash kits; the spawns gave 20).
 
 1. Add a row to `tools/vmangos-export/dungeons.json`: `slug` (the folder name, `[a-z0-9_]+`),
    `map_id`, and scales starting at the previous dungeon's (`health_scale_bp`, `damage_scale_bp`,
-   `armor_scale_bp`). Append it: row order is shared-loot placement order, so appending moves no
+   `armor_scale_bp`). On a shared map, add `spawn_bounds: [x0, y0, x1, y1]` (step 1;
+   `tools/vmangos-export/README.md`). Append it: row order is shared-loot placement order, so appending moves no
    existing item.
 2. `just export`. The report `tools/vmangos-export/export_report.txt`, "Spawned, no kit, not
    exported", now lists every creature spawned on the map with its entry and name. That is the
@@ -198,6 +220,10 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
 - A shield that answers each hit (BFD's Lorgus Jett, Lightning Shield) is a self-buff gambit whose
   aura has an `OnDamaged` trigger with a `TriggerAbility` effect. An armor shell, or a frenzy below
   some health, is a boss pack's opening aura (step 4).
+- A boss's self-shield or burst that vanilla fires once at some health (the Library's Arcanist
+  Doan: Arcane Bubble, then Detonation) is an ability in no gambit, fired by the boss pack's
+  opening aura (`on_hp_below_bp`, `TriggerAbility`). A short invulnerability is a self aura with
+  `Immune(None)`; making it the ability's aura keeps the aura used.
 - `just validate` warns on an unused aura, so author only auras a creature or pack uses. Unused
   creatures are fine.
 - Every new ability's icon must exist in the client. `just asset-derive` in step 7 reports any that
@@ -235,7 +261,9 @@ chain, prelude, chest, modifier and level-cap rules, `[DGN-002]`–`[DGN-004]`).
 node, the modifier unlocked on the first clear) as `sfk.rs` does, and register it in
 `crates/idle-sim/src/run/tests.rs`. `crates/idle-sim/tests/golden.rs` fails until the dungeon has a
 clear golden and a wipe golden (`[DGN-005]`), so record them in the same commit (step 9 gives the
-commands; tuning moves them later). Check it plays headless:
+commands; tuning moves them later). If no ladder seed clears yet (the Library's first scales gave
+1.9 % fresh clears), rough-tune the scales here until one does, rather than blocking the task: the
+owner's standing answer on issue #43 is "just get it working", real balance later. Check it plays headless:
 
 ```bash
 cargo run -p idle-headless -- run --seed 1 --dungeon dungeon:<slug>
@@ -295,7 +323,9 @@ just asset-export-check
 ```
 
 `asset-derive` reads every dungeon's `interior`, `hall_view` and `art` from content, so it needs no
-list. It notes absent client files. An absent name the new dungeon's content wrote (`art`, a WMO,
+list. On a tiled map it takes every tile of the map, so a shared map brings all its dungeons'
+buildings along (the Library: all four wings, +1221 files, 802 MiB exported). That is how the
+renderer loads a map; do not trim it. It notes absent client files. An absent name the new dungeon's content wrote (`art`, a WMO,
 an icon) is a typo to fix; older absent ones are known. An absent texture that comes from the
 dungeon's own vanilla data is not a typo: BFD added three, a creature display's skins (2890) and an
 item display's sleeve (25801). Name them in the commit. Run `just check-wenilla` after this step: the wenilla examples and
@@ -317,10 +347,13 @@ These name dungeons by design. Add the new one to each:
   Pick `varied`'s seed after balance (step 9); no test runs it. Its random parties may find no
   seed that clears all: then take the first seed that runs the script to its end and say so in the
   docs (issue #42: 45, the one in 1–100, clears five and wipes its three RFK runs).
+  A dungeon well above the script hero's level (the Library's floor is 33) runs with
+  `"guild_members": []`: randoms clamp to the dungeon's floor, so the party arrives at its level.
 - `crates/idle-app/tests/app/hall.rs`: the lock line ("clear <previous> first") and the modifier
   table row.
 - `crates/idle-app/scripts/career.json` and the `justfile` `smoke` recipe's career grep end at the
-  Deadmines. Move them only if the plan says to.
+  Deadmines. Move them only if the plan says to. Its seed still has to clear the Deadmines when the
+  XP curve moves (issue #43: seed 4 stalled, 21 clears; update the note in `crates/idle-app/README.md`).
 
 ### 9. Balance, goldens, career [I31.11]
 
@@ -353,13 +386,26 @@ These name dungeons by design. Add the new one to each:
    it from hero level ~18, so its scales set `career_level_25` too. RFK's health 13000 / damage 27000
    met the fresh band but put level 25 at 12.18 h; lower health and more damage (11000 / 28500)
    kept the fresh band and brought it to 11.35 h. Run `just career` while tuning, not after.
+
+   **Bounds the scales cannot cross.** Lower health helps the career, but the Library below about
+   8000 health let a fresh party with no healer clear more often than a standard one, failing
+   `healer_matters`; where both cannot hold, move `xp_to_next` (step 0, item 4). In a two-boss
+   dungeon the first boss can take nearly all the wipes (Loksey and his hounds: 93 %), so check
+   the wipe spread by boss in the report before tuning the last one. `fresh_dps_parity` has grown at
+   each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
+   dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
+   (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
+   ladder's run with five level-33 randoms (`sml_seed106_party33`).
 2. Add the dungeon's rows to `balance/targets.json` (`target:<tag>_fresh_clear`, `_run_duration`,
    `_trash_fight`; the `*` rows cover the rest). Write the run-duration band from the measured
    p50 into the spec-14 section. Add the same bands to the targets test in
    `crates/idle-headless/tests/simulate.rs`.
 3. Goldens: one clear and one wipe, `crates/idle-sim/tests/golden/<tag>_seed<N>.json`. Record them
    with `idle-headless run --seed N --script <file> --name <tag>_seed<N>`, the run playing the ladder
-   to the new dungeon. Take the first seeds that clear and wipe, as task 5.3.2 did. Add both to
+   to the new dungeon. Take the first seeds that clear and wipe, as task 5.3.2 did. If the tuning
+   changed `xp_to_next`, older dungeons' ladder goldens may lose their outcome too: re-pick those the
+   same way (issue #43: sfk_seed44, bfd_seed44 and rfk_seed44 became sfk_seed14, bfd_seed106 and
+   rfk_seed141). Add both to
    `GOLDENS` and `OUTCOMES` in `crates/idle-sim/tests/golden.rs`. Then `just golden-update`.
 4. `just career 36` (or as many hours as reach the cap at p90) writes
    `balance/career/<date>-career-<H>h.json`. Check `career_level_25`, `career_level_cap` and that
@@ -390,14 +436,16 @@ Put these in the plan's hand-off section and the final summary comment:
 
 ## Every file adding a dungeon touched
 
-From Shadowfang Keep, Blackfathom Deeps and Razorfen Kraul, for a check against a plan or a branch
+From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul and the Library, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
   `extra_items.txt`, `item_tags.json` (cap raise), `export_report.txt` (gen),
   `content/base/generated/{creatures,items,loot,spawns}/<slug>.json` (gen),
   `content/base/generated/items/ragefire_chasm.json` (gen; new `extra_items.txt` rows such as a
-  `bracket_blue` tier), `tools/vmangos-export/tests/kits.rs` (pinned counts).
+  `bracket_blue` tier), `tools/vmangos-export/tests/kits.rs` (pinned counts). The Library's
+  `spawn_bounds` (I43.2) was a one-time exporter change: `tools/vmangos-export/src/{inputs,spawns,creatures}.rs`,
+  `tests/creatures.rs`, `README.md`.
 - Content: `content/base/dungeons/<slug>/{dungeon,packs,path}.json` (`path.json` gen),
   `content/base/abilities/creatures/<slug>.json`, `content/base/abilities/common.json` (a
   modifier's own ability), `content/base/auras/<slug>.json`,
@@ -415,7 +463,8 @@ From Shadowfang Keep, Blackfathom Deeps and Razorfen Kraul, for a check against 
 - Walk and view: `tools/path-author/dungeons.json`, `tools/path-author/reports/<slug>.md` (gen),
   `tools/path-author/README.md` (only if a field gains a new use, as `bosses` did for BFD).
 - Assets: `tools/asset-manifest/files.txt`, `tools/asset-manifest/preload.txt` (gen).
-- App: `crates/idle-app/scripts/{check,whole,varied}.json`, `crates/idle-app/tests/app/models_freed.rs`,
+- App: `crates/idle-app/scripts/{check,whole,varied,career}.json` (`career.json` only for a seed
+  move), `crates/idle-app/tests/app/summary.rs` (its seed, when the XP curve moves), `crates/idle-app/tests/app/models_freed.rs`,
   `crates/idle-app/tests/app/hall.rs`, `crates/idle-app/README.md`, `crates/idle-app/src/script.rs`
   (seed notes), `crates/idle-app/src/tables/fx.rs` (abilities with no visual).
 - Sim tests: `crates/idle-sim/src/run/tests/<tag>.rs`, `crates/idle-sim/src/run/tests.rs`,

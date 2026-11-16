@@ -1,0 +1,296 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:scarlet_monastery_library",
+      "name": "Scarlet Monastery: Library",
+      "tier": 7,
+      "level_range": [
+        33,
+        37
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/ld_scarletmonestary/monestary_library.wmo",
+        "map_id": 189
+      },
+      "zones": [
+        "gallery",
+        "huntsmans_cloister",
+        "chapel_halls",
+        "athenaeum"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 40,
+        "max_steps_between_fights": 90
+      },
+      "pack_table": [
+        {
+          "pack": "pack:sml.gallants",
+          "weight": 40,
+          "zones": [
+            "gallery"
+          ]
+        },
+        {
+          "pack": "pack:sml.gallant_patrol",
+          "weight": 30,
+          "zones": [
+            "gallery"
+          ]
+        },
+        {
+          "pack": "pack:sml.adepts",
+          "weight": 15,
+          "zones": [
+            "gallery"
+          ]
+        },
+        {
+          "pack": "pack:sml.gate_hound",
+          "weight": 15,
+          "zones": [
+            "gallery"
+          ]
+        },
+        {
+          "pack": "pack:sml.beastmasters",
+          "weight": 35,
+          "zones": [
+            "huntsmans_cloister"
+          ]
+        },
+        {
+          "pack": "pack:sml.gallant_watch",
+          "weight": 25,
+          "zones": [
+            "huntsmans_cloister"
+          ]
+        },
+        {
+          "pack": "pack:sml.kennel_guard",
+          "weight": 25,
+          "zones": [
+            "huntsmans_cloister"
+          ]
+        },
+        {
+          "pack": "pack:sml.hounds",
+          "weight": 15,
+          "zones": [
+            "huntsmans_cloister"
+          ]
+        },
+        {
+          "pack": "pack:sml.diviners",
+          "weight": 35,
+          "zones": [
+            "chapel_halls"
+          ]
+        },
+        {
+          "pack": "pack:sml.monks",
+          "weight": 30,
+          "zones": [
+            "chapel_halls"
+          ]
+        },
+        {
+          "pack": "pack:sml.chaplains",
+          "weight": 20,
+          "zones": [
+            "chapel_halls"
+          ]
+        },
+        {
+          "pack": "pack:sml.vigil",
+          "weight": 15,
+          "zones": [
+            "chapel_halls"
+          ]
+        },
+        {
+          "pack": "pack:sml.scholars",
+          "weight": 35,
+          "zones": [
+            "athenaeum"
+          ]
+        },
+        {
+          "pack": "pack:sml.stacks",
+          "weight": 35,
+          "zones": [
+            "athenaeum"
+          ]
+        },
+        {
+          "pack": "pack:sml.monk_guard",
+          "weight": 30,
+          "zones": [
+            "athenaeum"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.scarlet_deserter",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance_hall",
+          "zone": "gallery",
+          "length_ticks": 43,
+          "encounters": false
+        },
+        {
+          "id": "gallery_of_treasures",
+          "zone": "gallery",
+          "length_ticks": 68
+        },
+        {
+          "id": "kennel_passage",
+          "zone": "huntsmans_cloister",
+          "length_ticks": 59,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "huntsmans_cloister",
+          "zone": "huntsmans_cloister",
+          "length_ticks": 57
+        },
+        {
+          "id": "loksey_approach",
+          "zone": "huntsmans_cloister",
+          "length_ticks": 25,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sml.loksey"
+          }
+        },
+        {
+          "id": "chapel_halls",
+          "zone": "chapel_halls",
+          "length_ticks": 115
+        },
+        {
+          "id": "chaplains_hall",
+          "zone": "chapel_halls",
+          "length_ticks": 109
+        },
+        {
+          "id": "athenaeum_stacks",
+          "zone": "athenaeum",
+          "length_ticks": 124
+        },
+        {
+          "id": "far_stacks",
+          "zone": "athenaeum",
+          "length_ticks": 102
+        },
+        {
+          "id": "doan_approach",
+          "zone": "athenaeum",
+          "length_ticks": 46,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sml.doan"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "athenaeum",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.scarlet_monastery_library",
+      "clear_xp": 1600,
+      "clear_guild_xp": 400,
+      "wipe_guild_xp": 90,
+      "clear_at_node": 9,
+      "recommended_item_level": 39,
+      "unlock_requires": [
+        "dungeon:razorfen_kraul"
+      ],
+      "unlocks_modifiers": [
+        "modifier:zealous"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenMonastery.blp",
+      "source": {
+        "notes": "Spec 14 §7. The hall view is a first guess from near the exit point in Tirisfal Glades (2869.3, -820.8, 160.3) looking at the Library door, for the owner to frame with `just hall-view scarlet_monastery_library`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/azeroth/buildings/scarlet_monestary/scarlet_monestary.wmo",
+        "camera": {
+          "pos_milli": [
+            2895000,
+            -850000,
+            172000
+          ],
+          "look_at_milli": [
+            2869300,
+            -820800,
+            163000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

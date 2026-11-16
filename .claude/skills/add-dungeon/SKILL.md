@@ -40,6 +40,12 @@ It reads only (about 6 s) and prints Markdown:
   **entrance**. Its id is `entrance_trigger`, its target position is `entrance`, and
   its name goes in `entrance_source` as "vmangos areatrigger_teleport <id>, <name>". The
   "- Exit" row's target is the outside, near where the hall view's camera goes.
+- **A shared map mixes dungeons.** `--map` prints every spawn on the map. Map 189 holds all four
+  Scarlet Monastery wings, so its list mixes them, and the teleport table has one entrance per wing
+  (issue #43). Read the `creature` rows' positions (a throwaway read of the same rows) and keep only
+  the wing's: the spawns round its bosses and its entrance's target point. Plan a `spawn_bounds`
+  box for the exporter row (the doc's step 1, "A map shared by several dungeons"), a box that holds
+  no other wing's spawn; the box's ADT tile is the interior tile to read below.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
 followed). Notable loot in the section comes from this output only, never from memory.
@@ -85,7 +91,9 @@ interior"):
   the plan raises the cap first (doc step 0). Run `just levels <top> --strict` in the repo
   and quote its report: at or below the cap, exit 0 means no raise (BFD: `levels 28` at cap 30).
   A raise goes to the next talent tier at or above the top (RFK's 33 raised the cap to 35), and
-  its tasks come right after the spec task (issue #40: I40.2, I40.3).
+  its tasks come right after the spec task (issue #40: I40.2, I40.3; issue #43: I43.3, I43.4).
+  Do not promise the pace moves only the new levels' XP: the career farms the new dungeon from
+  about level 19, so its tuning can move earlier levels too (issue #43 moved 16–24).
 - **Ladder.** `tier` is one more than the current top tier, and `unlock_requires` is the
   dungeon at that tier (`grep -h '"tier"\|"id"' $REPO/content/base/dungeons/*/dungeon.json`).
 - **Bosses.** Bosses go in vanilla walk order, with the final boss at `clear_at_node`. Give each
@@ -94,6 +102,9 @@ interior"):
   primitive; that needs an ADR, and an owner decision says so.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
   spawn count.
+- **Balance is a rough tune.** The owner does not want a dungeon plan blocked on balance or a
+  golden seed ("just get it working", issue #43). Plan the first goldens with a rough tune of the
+  scales inside the dungeon task, and never plan a test of a party that obviously cannot win.
 - **Modifier and prelude.** Propose one run modifier (D5's pattern) and one prelude event
   of the dungeon's own, as owner decisions with a recommendation each.
 

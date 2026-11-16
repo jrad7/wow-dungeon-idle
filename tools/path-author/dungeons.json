@@ -73,6 +73,17 @@
       "bosses": {},
       "links": [],
       "notes": "Issue #40 I40.5. No links: every boss is reachable on the grid, with one 7.7-yard drop in the west warren. The exit is named because Charlga Razorflank's terrace is too small for the tool's own exit leg (no reachable node on its ring with a clear line); the point is 9.6 yards north of her end, found with a one-off probe of points around it."
+    },
+    {
+      "dungeon": "scarlet_monastery_library",
+      "entrance": [253.672, -206.624, 18.6773],
+      "entrance_source": "vmangos areatrigger_teleport 614, Scarlet Monastery Library - Entrance",
+      "entrance_trigger": 614,
+      "aliases": ["sml", "library"],
+      "ends": {},
+      "bosses": {},
+      "links": [],
+      "notes": "Issue #43 I43.6. No links, no named ends: every segment is reachable on the grid. The exporter's spawn box keeps the scene to tile 32_31 and its one WMO, the Library, not the other three wings on map 189."
     }
   ]
 }

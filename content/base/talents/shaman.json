@@ -272,6 +272,54 @@
         "aura": "aura:talent.shaman.two_handed_axes_and_maces"
       },
       "notes": "Vanilla Two-Handed Axes and Maces (Enhancement), as physical damage done."
+    },
+    {
+      "id": "talent:shaman.restoration.ancestral_healing",
+      "spec": "spec:shaman.restoration",
+      "tier": 40,
+      "name": "Ancestral Healing",
+      "icon": "Spell_Nature_UndyingStrength",
+      "description": "Healing done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.shaman.ancestral_healing"
+      },
+      "notes": "Vanilla Ancestral Healing (Restoration), armor on critically healed targets, as more healing."
+    },
+    {
+      "id": "talent:shaman.restoration.totemic_focus",
+      "spec": "spec:shaman.restoration",
+      "tier": 40,
+      "name": "Totemic Focus",
+      "icon": "Spell_Nature_MoonGlow",
+      "description": "Abilities cost 10% less.",
+      "grant": {
+        "aura": "aura:talent.shaman.totemic_focus"
+      },
+      "notes": "Vanilla Totemic Focus (Restoration), cheaper totems, as cheaper abilities."
+    },
+    {
+      "id": "talent:shaman.enhancement.improved_lightning_shield",
+      "spec": "spec:shaman.enhancement",
+      "tier": 40,
+      "name": "Improved Lightning Shield",
+      "icon": "Spell_Nature_LightningShield",
+      "description": "Nature damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.shaman.improved_lightning_shield"
+      },
+      "notes": "Vanilla Improved Lightning Shield (Enhancement), harder-hitting shield charges, as nature damage."
+    },
+    {
+      "id": "talent:shaman.enhancement.shield_specialization",
+      "spec": "spec:shaman.enhancement",
+      "tier": 40,
+      "name": "Shield Specialization",
+      "icon": "INV_Shield_06",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.shaman.shield_specialization"
+      },
+      "notes": "Vanilla Shield Specialization (Enhancement), more block, as less physical damage taken."
     }
   ]
 }

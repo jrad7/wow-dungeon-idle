@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 35, talent tiers 10/15/20/25/30 (issue #31) and 35 (issue #40), XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 40, talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40) and 40 (issue #43), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -57,9 +57,12 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `items/random_gear.json` holds only the stand-ins for floors vanilla leaves
   empty, each with its reason in `source.notes`. The `[30,34]` band came with
   the level-30 cap (issue #31) and `[35,39]` with the level-35 cap (issue
-  #40): each holds only items at its floor, required level 30 and 35 (the
-  `[30,34]` whites at 31-32 could join now that heroes pass 30). `[35,39]` is
-  greens and stand-ins, as no vendor white has required level 35.
+  #40), and `[40,44]` with the level-40 cap (issue #43): each holds only items
+  at its floor, required level 30, 35 and 40 (the `[30,34]` whites at 31-32
+  could join now that heroes pass 30). `[35,39]` is greens and stand-ins, as no
+  vendor white has required level 35; `[40,44]` is three vendor whites (two-hand
+  mace, staff, wand), nine greens and five stand-ins (leather chest and hands,
+  mail chest, bow, shield). No band holds plate.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
   below, 23 or below, 25 or below (added for the level-30 cap, issue #31) and
@@ -140,6 +143,28 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Its own prelude is `event:prelude.mebok_mizzyrix`; clearing it unlocks
   Thorned (every enemy pricks its melee attackers with nature damage,
   `ability:modifier.thorns`).
+- **Scarlet Monastery: Library** (spec 14 §7, issue #43): its 9 creatures (2
+  bosses, 7 trash) are exported into `generated/*/scarlet_monastery_library.json`
+  from the kits in `tools/vmangos-export/creature_kits.json` (I43.5). Map 189
+  holds all four Scarlet Monastery wings, so the exporter row's `spawn_bounds`
+  (tile 32_31) keeps only the Library's 78 spawns. Their abilities, auras and
+  gambit lists are in
+  `{abilities/creatures,auras,gambits}/scarlet_monastery_library.json`. Shared
+  abilities are reused where the dump names the same spell (Hammer of Justice,
+  BFD's Heal, Shoot, Fireball, Renew, Thrash, Heavy Strike). Polymorph is
+  `asleep` and Silence an interrupt (there is no silence flag); Arcanist Doan's
+  Arcane Bubble (immune to every school) and Detonation are in no gambit list:
+  his pack's opening aura fires them below 50 % health (I43.6).
+  `dungeons/scarlet_monastery_library/` (I43.6) has the two bosses with
+  Arcanist Doan as the clear node, four zones and 15 trash packs. Its walk is
+  path-author's: 11 segments, 766 ticks, no links, one WMO on one tile (the
+  spawn box keeps the other wings out of the scene). The walk is short, so
+  `encounter_pacing` is 40–90 steps for about 9 trash fights a run.
+  `aura:boss.doan.arcane_bubble` in `auras/scarlet_monastery_library.json`
+  raises Doan's bubble and fires Detonation below 50 %.
+  `loot/scarlet_monastery_library.json` holds the chest and its table of the
+  boss drops. Its own prelude is `event:prelude.scarlet_deserter`; clearing it
+  unlocks Zealous (every enemy heals for 50 % more).
 
 ## What is real and what is authored
 

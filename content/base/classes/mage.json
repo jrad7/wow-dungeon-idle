@@ -401,6 +401,61 @@
             "armor": 365,
             "crit_bp": 400
           }
+        },
+        {
+          "level": 36,
+          "stats": {
+            "health": 496,
+            "resource_max": 1272,
+            "attack_power": 46,
+            "spell_power": 114,
+            "armor": 375,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 37,
+          "stats": {
+            "health": 509,
+            "resource_max": 1304,
+            "attack_power": 47,
+            "spell_power": 117,
+            "armor": 385,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 38,
+          "stats": {
+            "health": 522,
+            "resource_max": 1336,
+            "attack_power": 48,
+            "spell_power": 120,
+            "armor": 395,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 39,
+          "stats": {
+            "health": 535,
+            "resource_max": 1368,
+            "attack_power": 49,
+            "spell_power": 123,
+            "armor": 405,
+            "crit_bp": 400
+          }
+        },
+        {
+          "level": 40,
+          "stats": {
+            "health": 548,
+            "resource_max": 1400,
+            "attack_power": 50,
+            "spell_power": 126,
+            "armor": 415,
+            "crit_bp": 400
+          }
         }
       ],
       "specs": [
@@ -438,7 +493,8 @@
             "talent:mage.fire.master_of_elements",
             "talent:mage.fire.fire_mastery",
             "talent:mage.fire.blast_wave",
-            "talent:mage.fire.combustion"
+            "talent:mage.fire.combustion",
+            "talent:mage.fire.pyroblast"
           ]
         }
       ],

@@ -204,7 +204,8 @@ fn the_talent_pick_comes_before_the_invite_and_continue_waits() {
 /// online to the summary: the run-end panels wait and `Guild.pending_invites` holds a candidate.
 fn game_over_with_a_recruit_queued() -> Game {
     let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
-    let mut game = Game::new(db, 6);
+    // Seed 7 since issue #43 I43.8's XP curve: seed 6's catch-up no longer ends inside a run.
+    let mut game = Game::new(db, 7);
     game.apply(command(
         r#"{ "CreateHero": {
             "name": "Queued", "race": "race:orc", "class": "class:warrior",

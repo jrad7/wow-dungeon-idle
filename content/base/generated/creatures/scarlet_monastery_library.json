@@ -1,0 +1,347 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:arcanist_doan",
+      "name": "Arcanist Doan",
+      "level": [
+        37,
+        37
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 7857,
+        "resource_max": 8583,
+        "attack_power": 234,
+        "spell_power": 234,
+        "armor": 830,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.silence",
+        "ability:creature.polymorph",
+        "ability:creature.arcane_bubble",
+        "ability:creature.detonation"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.arcanist_doan.default",
+      "loot": "loot:arcanist_doan",
+      "display": {
+        "display_id": 5266,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 6487,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:houndmaster_loksey",
+      "name": "Houndmaster Loksey",
+      "level": [
+        34,
+        34
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6962,
+        "resource_max": 1007,
+        "attack_power": 419,
+        "spell_power": 419,
+        "armor": 1071,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.bloodlust",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.houndmaster_loksey.default",
+      "loot": "loot:houndmaster_loksey",
+      "display": {
+        "display_id": 2040,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7508,
+          "off_hand": 7508
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3974,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_adept",
+      "name": "Scarlet Adept",
+      "level": [
+        33,
+        34
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2611,
+        "resource_max": 2014,
+        "attack_power": 161,
+        "spell_power": 161,
+        "armor": 1071,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.oracle_heal",
+        "ability:creature.holy_smite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_adept.default",
+      "loot": "loot:scarlet_adept",
+      "display": {
+        "display_id": 5726,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1600
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4296,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_beastmaster",
+      "name": "Scarlet Beastmaster",
+      "level": [
+        34,
+        35
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3294,
+        "resource_max": 0,
+        "attack_power": 303,
+        "spell_power": 303,
+        "armor": 1328,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.exploding_shot",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_beastmaster.default",
+      "loot": "loot:scarlet_beastmaster",
+      "display": {
+        "display_id": 2497,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7426,
+          "ranged": 6232
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4288,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_chaplain",
+      "name": "Scarlet Chaplain",
+      "level": [
+        34,
+        36
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2835,
+        "resource_max": 2194,
+        "attack_power": 288,
+        "spell_power": 288,
+        "armor": 1122,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.renew"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_chaplain.default",
+      "loot": "loot:scarlet_chaplain",
+      "display": {
+        "display_id": 2501,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5224
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4299,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_diviner",
+      "name": "Scarlet Diviner",
+      "level": [
+        34,
+        35
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2724,
+        "resource_max": 2134,
+        "attack_power": 166,
+        "spell_power": 166,
+        "armor": 1097,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_diviner.default",
+      "loot": "loot:scarlet_diviner",
+      "display": {
+        "display_id": 2507,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5098
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4291,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_gallant",
+      "name": "Scarlet Gallant",
+      "level": [
+        33,
+        34
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2611,
+        "resource_max": 2014,
+        "attack_power": 274,
+        "spell_power": 274,
+        "armor": 1071,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.hammer_of_justice"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_gallant.default",
+      "loot": "loot:scarlet_gallant",
+      "display": {
+        "display_id": 2463,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7477,
+          "off_hand": 1685
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4287,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_monk",
+      "name": "Scarlet Monk",
+      "level": [
+        35,
+        36
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3448,
+        "resource_max": 0,
+        "attack_power": 438,
+        "spell_power": 438,
+        "armor": 359,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_monk.default",
+      "loot": "loot:scarlet_monk",
+      "display": {
+        "display_id": 2603,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4540,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_tracking_hound",
+      "name": "Scarlet Tracking Hound",
+      "level": [
+        33,
+        34
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 3140,
+        "resource_max": 0,
+        "attack_power": 295,
+        "spell_power": 295,
+        "armor": 1296,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_tracking_hound.default",
+      "loot": "loot:scarlet_tracking_hound",
+      "display": {
+        "display_id": 2709,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4304,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

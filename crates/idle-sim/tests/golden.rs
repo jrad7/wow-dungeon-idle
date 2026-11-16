@@ -40,14 +40,21 @@ const GOLDENS: &[(&str, &str)] = &[
     ("dm_seed8", include_str!("golden/dm_seed8.json")),
     ("dm_seed1", include_str!("golden/dm_seed1.json")),
     // RFC, WC and DM clears, then Shadowfang Keep (spec 14 `[DGN-005]`).
-    ("sfk_seed44", include_str!("golden/sfk_seed44.json")),
+    ("sfk_seed14", include_str!("golden/sfk_seed14.json")),
     ("sfk_seed8", include_str!("golden/sfk_seed8.json")),
     // RFC, WC, DM and SFK clears, then Blackfathom Deeps (spec 14 `[DGN-005]`).
-    ("bfd_seed44", include_str!("golden/bfd_seed44.json")),
+    ("bfd_seed106", include_str!("golden/bfd_seed106.json")),
     ("bfd_seed49", include_str!("golden/bfd_seed49.json")),
     // RFC, WC, DM, SFK and BFD clears, then Razorfen Kraul (spec 14 `[DGN-005]`).
     ("rfk_seed106", include_str!("golden/rfk_seed106.json")),
-    ("rfk_seed44", include_str!("golden/rfk_seed44.json")),
+    ("rfk_seed141", include_str!("golden/rfk_seed141.json")),
+    // The six dungeons cleared, then the Scarlet Monastery Library (spec 14 `[DGN-005]`).
+    ("sml_seed106", include_str!("golden/sml_seed106.json")),
+    // The same ladder, the Library run with no guild member: five level-33 randoms.
+    (
+        "sml_seed106_party33",
+        include_str!("golden/sml_seed106_party33.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -89,7 +96,13 @@ const GOLDENS: &[(&str, &str)] = &[
 /// `wc_seed1`, DM's clear `dm_seed8`, SFK's clear `sfk_seed44` and wipe
 /// `sfk_seed8`, BFD's clear `bfd_seed44` and wipe `bfd_seed49`, RFK's clear
 /// `rfk_seed106` and wipe `rfk_seed44` (of seeds 1-2000, 27 reach RFK and
-/// three clear: 106, 900, 1958).
+/// three clear: 106, 900, 1958). The Library (issue #43 I43.6, damage scale
+/// 20000 bp): its clear `sml_seed106` is the first of those three, and its wipe
+/// `sml_seed106_party33` is that ladder with the Library run started with no
+/// guild member, so five level-33 randoms wipe rather than a level-18 hero.
+/// Issue #43 I43.8 cut `xp_to_next` for levels 16-24 by 30 %, and the seed-44
+/// ladder no longer clears SFK, so SFK's clear is now `sfk_seed14`, BFD's clear
+/// `bfd_seed106` and RFK's wipe `rfk_seed141` (the first ladder seeds that do).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -98,12 +111,14 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("wc_seed5", "wiped", Some(WC)),
     ("dm_seed8", "cleared", Some(DM)),
     ("dm_seed1", "wiped", Some(DM)),
-    ("sfk_seed44", "cleared", Some(SFK)),
+    ("sfk_seed14", "cleared", Some(SFK)),
     ("sfk_seed8", "wiped", Some(SFK)),
-    ("bfd_seed44", "cleared", Some(BFD)),
+    ("bfd_seed106", "cleared", Some(BFD)),
     ("bfd_seed49", "wiped", Some(BFD)),
     ("rfk_seed106", "cleared", Some(RFK)),
-    ("rfk_seed44", "wiped", Some(RFK)),
+    ("rfk_seed141", "wiped", Some(RFK)),
+    ("sml_seed106", "cleared", Some(SML)),
+    ("sml_seed106_party33", "wiped", Some(SML)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -115,6 +130,7 @@ const DM: &str = "dungeon:deadmines";
 const SFK: &str = "dungeon:shadowfang_keep";
 const BFD: &str = "dungeon:blackfathom_deeps";
 const RFK: &str = "dungeon:razorfen_kraul";
+const SML: &str = "dungeon:scarlet_monastery_library";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

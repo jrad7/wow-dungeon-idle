@@ -831,6 +831,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.scarlet_deserter",
+      "name": "A Scarlet Deserter",
+      "text": "A young man in a torn Crusade tabard waits in the trees below the monastery gate. \"I stood the Library watch for a year. I know when the Diviners change shifts and where they keep the fire wards. Take the rota and the ward-salve, and if you find Doan, tell him I'm not coming back.\"",
+      "options": [
+        {
+          "label": "Take the rota",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.scarlet_deserter",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Go in by the cellars",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.monastery_cellars",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

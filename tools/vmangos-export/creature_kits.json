@@ -1263,6 +1263,93 @@
         "ability:creature.healing_wave"
       ],
       "gambits": "gambit:creature.ward_guardian.default"
+    },
+    {
+      "entry": 4287,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.hammer_of_justice"
+      ],
+      "gambits": "gambit:creature.scarlet_gallant.default"
+    },
+    {
+      "entry": 4296,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.oracle_heal",
+        "ability:creature.holy_smite"
+      ],
+      "gambits": "gambit:creature.scarlet_adept.default"
+    },
+    {
+      "entry": 4304,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.scarlet_tracking_hound.default"
+    },
+    {
+      "entry": 4288,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.exploding_shot",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.scarlet_beastmaster.default"
+    },
+    {
+      "entry": 4291,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.scarlet_diviner.default"
+    },
+    {
+      "entry": 4299,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.renew"
+      ],
+      "gambits": "gambit:creature.scarlet_chaplain.default"
+    },
+    {
+      "entry": 4540,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.scarlet_monk.default"
+    },
+    {
+      "entry": 3974,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.bloodlust",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.houndmaster_loksey.default"
+    },
+    {
+      "entry": 6487,
+      "dungeon": "scarlet_monastery_library",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.silence",
+        "ability:creature.polymorph",
+        "ability:creature.arcane_bubble",
+        "ability:creature.detonation"
+      ],
+      "gambits": "gambit:creature.arcanist_doan.default"
     }
   ]
 }

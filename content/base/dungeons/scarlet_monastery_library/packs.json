@@ -1,0 +1,279 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:sml.gallants",
+      "name": "Scarlet Gallants and an Adept",
+      "units": [
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_adept",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.gallant_patrol",
+      "name": "A Scarlet Gallant patrol",
+      "units": [
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_gallant"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.adepts",
+      "name": "Scarlet Adepts and a Gallant",
+      "units": [
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_adept",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_adept",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.gate_hound",
+      "name": "A Beastmaster, his hound and a Gallant",
+      "units": [
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        },
+        {
+          "creature": "creature:scarlet_beastmaster",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.beastmasters",
+      "name": "A Scarlet Beastmaster and his hounds",
+      "units": [
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        },
+        {
+          "creature": "creature:scarlet_beastmaster",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.gallant_watch",
+      "name": "Scarlet Gallants and a Beastmaster",
+      "units": [
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_beastmaster",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.kennel_guard",
+      "name": "Scarlet Gallants and a Tracking Hound",
+      "units": [
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_gallant"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.hounds",
+      "name": "Scarlet Tracking Hounds",
+      "units": [
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.diviners",
+      "name": "Scarlet Diviners and a Chaplain",
+      "units": [
+        {
+          "creature": "creature:scarlet_diviner",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_diviner",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_chaplain",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.monks",
+      "name": "Scarlet Monks and a Diviner",
+      "units": [
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_diviner",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.chaplains",
+      "name": "Scarlet Chaplains and a Monk",
+      "units": [
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_chaplain",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_chaplain",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.vigil",
+      "name": "A Monk, a Diviner and a Chaplain",
+      "units": [
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_diviner",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_chaplain",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.scholars",
+      "name": "Scarlet Diviners and a Monk",
+      "units": [
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_diviner",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_diviner",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.stacks",
+      "name": "Scarlet Monks and a Chaplain",
+      "units": [
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_chaplain",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.monk_guard",
+      "name": "Scarlet Monks",
+      "units": [
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_monk"
+        }
+      ]
+    },
+    {
+      "id": "pack:sml.loksey",
+      "name": "Houndmaster Loksey",
+      "units": [
+        {
+          "creature": "creature:houndmaster_loksey"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        },
+        {
+          "creature": "creature:scarlet_tracking_hound"
+        }
+      ],
+      "notes": "Spec 14 §7.3: Houndmaster Loksey with the three Scarlet Tracking Hounds the dump spawns beside him."
+    },
+    {
+      "id": "pack:sml.doan",
+      "name": "Arcanist Doan",
+      "units": [
+        {
+          "creature": "creature:arcanist_doan"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.doan.arcane_bubble"
+      ],
+      "notes": "Spec 14 §7.3 (`[DGN-042]`): alone; below 50 % health his opening aura raises Arcane Bubble and fires Detonation, once."
+    }
+  ]
+}

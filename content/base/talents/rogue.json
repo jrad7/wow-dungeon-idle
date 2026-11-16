@@ -136,6 +136,30 @@
         "aura": "aura:talent.rogue.dagger_specialization"
       },
       "notes": "Vanilla Dagger Specialization (Combat), dagger crit, as melee crit."
+    },
+    {
+      "id": "talent:rogue.combat.aggression",
+      "spec": "spec:rogue.combat",
+      "tier": 40,
+      "name": "Aggression",
+      "icon": "Ability_Racial_Avatar",
+      "description": "Physical damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.rogue.aggression"
+      },
+      "notes": "Vanilla Aggression (Combat), harder Sinister Strike and Eviscerate, as a standing physical damage bonus."
+    },
+    {
+      "id": "talent:rogue.combat.improved_slice_and_dice",
+      "spec": "spec:rogue.combat",
+      "tier": 40,
+      "name": "Improved Slice and Dice",
+      "icon": "Ability_Rogue_SliceDice",
+      "description": "Action speed increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.rogue.improved_slice_and_dice"
+      },
+      "notes": "Vanilla Improved Slice and Dice (Assassination), a longer attack-speed buff, as action speed."
     }
   ]
 }

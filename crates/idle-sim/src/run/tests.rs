@@ -26,6 +26,7 @@ mod prepare;
 mod rfk;
 mod rolls;
 mod sfk;
+mod sml;
 mod stalemate;
 mod v1;
 

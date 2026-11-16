@@ -520,6 +520,28 @@ fn targets_file_holds_the_v1_bands() {
             150,
             250,
         ),
+        // [DGN-043] spec 14 §7.5, Scarlet Monastery: Library (issue #43 I43.8).
+        (
+            "target:sml_fresh_clear",
+            "dungeon:scarlet_monastery_library",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:sml_run_duration",
+            "dungeon:scarlet_monastery_library",
+            "run_ticks.p50",
+            800,
+            1600,
+        ),
+        (
+            "target:sml_trash_fight",
+            "dungeon:scarlet_monastery_library",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

@@ -403,6 +403,61 @@
             "armor": 550,
             "crit_bp": 500
           }
+        },
+        {
+          "level": 36,
+          "stats": {
+            "health": 680,
+            "resource_max": 1180,
+            "attack_power": 121,
+            "spell_power": 77,
+            "armor": 565,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 37,
+          "stats": {
+            "health": 698,
+            "resource_max": 1210,
+            "attack_power": 124,
+            "spell_power": 79,
+            "armor": 580,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 38,
+          "stats": {
+            "health": 716,
+            "resource_max": 1240,
+            "attack_power": 127,
+            "spell_power": 81,
+            "armor": 595,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 39,
+          "stats": {
+            "health": 734,
+            "resource_max": 1270,
+            "attack_power": 130,
+            "spell_power": 83,
+            "armor": 610,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 40,
+          "stats": {
+            "health": 752,
+            "resource_max": 1300,
+            "attack_power": 133,
+            "spell_power": 85,
+            "armor": 625,
+            "crit_bp": 500
+          }
         }
       ],
       "specs": [
@@ -442,7 +497,8 @@
             "talent:druid.feral.heart_of_the_wild",
             "talent:druid.feral.survival_of_the_fittest",
             "talent:druid.feral.leader_of_the_pack",
-            "talent:druid.feral.feral_faerie_fire"
+            "talent:druid.feral.feral_faerie_fire",
+            "talent:druid.feral.feral_charge"
           ]
         },
         {
@@ -477,7 +533,8 @@
             "talent:druid.restoration.tranquil_spirit",
             "talent:druid.restoration.improved_regrowth",
             "talent:druid.restoration.swiftmend",
-            "talent:druid.restoration.improved_tranquility"
+            "talent:druid.restoration.improved_tranquility",
+            "talent:druid.restoration.improved_rejuvenation"
           ]
         },
         {
@@ -513,7 +570,8 @@
             "talent:druid.balance.natures_grace",
             "talent:druid.balance.balance_of_power",
             "talent:druid.balance.moonkin_form",
-            "talent:druid.balance.hurricane"
+            "talent:druid.balance.hurricane",
+            "talent:druid.balance.insect_swarm"
           ]
         }
       ],

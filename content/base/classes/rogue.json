@@ -372,6 +372,56 @@
             "armor": 730,
             "crit_bp": 500
           }
+        },
+        {
+          "level": 36,
+          "stats": {
+            "health": 755,
+            "resource_max": 1000,
+            "attack_power": 162,
+            "armor": 750,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 37,
+          "stats": {
+            "health": 775,
+            "resource_max": 1000,
+            "attack_power": 166,
+            "armor": 770,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 38,
+          "stats": {
+            "health": 795,
+            "resource_max": 1000,
+            "attack_power": 170,
+            "armor": 790,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 39,
+          "stats": {
+            "health": 815,
+            "resource_max": 1000,
+            "attack_power": 174,
+            "armor": 810,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 40,
+          "stats": {
+            "health": 835,
+            "resource_max": 1000,
+            "attack_power": 178,
+            "armor": 830,
+            "crit_bp": 500
+          }
         }
       ],
       "specs": [
@@ -408,7 +458,8 @@
             "talent:rogue.combat.weapon_expertise",
             "talent:rogue.combat.surprise_attacks",
             "talent:rogue.combat.adrenaline_rush",
-            "talent:rogue.combat.sword_specialization"
+            "talent:rogue.combat.sword_specialization",
+            "talent:rogue.combat.aggression"
           ]
         }
       ],
