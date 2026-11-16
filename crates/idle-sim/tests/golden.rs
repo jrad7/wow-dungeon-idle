@@ -50,6 +50,11 @@ const GOLDENS: &[(&str, &str)] = &[
     ("rfk_seed44", include_str!("golden/rfk_seed44.json")),
     // The six dungeons cleared, then the Scarlet Monastery Library (spec 14 `[DGN-005]`).
     ("sml_seed106", include_str!("golden/sml_seed106.json")),
+    // The same ladder, the Library run with no guild member: five level-33 randoms.
+    (
+        "sml_seed106_party33",
+        include_str!("golden/sml_seed106_party33.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -91,8 +96,10 @@ const GOLDENS: &[(&str, &str)] = &[
 /// `wc_seed1`, DM's clear `dm_seed8`, SFK's clear `sfk_seed44` and wipe
 /// `sfk_seed8`, BFD's clear `bfd_seed44` and wipe `bfd_seed49`, RFK's clear
 /// `rfk_seed106` and wipe `rfk_seed44` (of seeds 1-2000, 27 reach RFK and
-/// three clear: 106, 900, 1958). The Library's wipe `sml_seed106` (issue #43
-/// I43.6): the first of those three, and all three wipe there.
+/// three clear: 106, 900, 1958). The Library (issue #43 I43.6, damage scale
+/// 20000 bp): its clear `sml_seed106` is the first of those three, and its wipe
+/// `sml_seed106_party33` is that ladder with the Library run started with no
+/// guild member, so five level-33 randoms wipe rather than a level-18 hero.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -107,7 +114,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("bfd_seed49", "wiped", Some(BFD)),
     ("rfk_seed106", "cleared", Some(RFK)),
     ("rfk_seed44", "wiped", Some(RFK)),
-    ("sml_seed106", "wiped", Some(SML)),
+    ("sml_seed106", "cleared", Some(SML)),
+    ("sml_seed106_party33", "wiped", Some(SML)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),

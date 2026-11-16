@@ -44,7 +44,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   shadowfang_keep: health 20000 bp, damage 27000 bp, armor 10000 bp
   blackfathom_deeps: health 14000 bp, damage 27000 bp, armor 10000 bp
   razorfen_kraul: health 11000 bp, damage 28500 bp, armor 10000 bp
-  scarlet_monastery_library: health 11000 bp, damage 28500 bp, armor 10000 bp
+  scarlet_monastery_library: health 11000 bp, damage 20000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 16
   Classification differs from vmangos rank: 49

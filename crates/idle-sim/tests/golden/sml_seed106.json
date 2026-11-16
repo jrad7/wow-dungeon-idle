@@ -1,6 +1,6 @@
 {
   "name": "sml_seed106",
-  "content_hash": "blake3:f461543a9a3937fbb7c774fc57d074a4d886db6a75965c99409137f4c7e7c17e",
+  "content_hash": "blake3:ad98e85bee082182f62734b8f393813382640903a45186ed7938665610f32a27",
   "seed": 106,
   "commands": [
     [
@@ -141,8 +141,8 @@
   ],
   "ticks": 41932,
   "expect": {
-    "event_hash": "blake3:848b0e0af00e26ab3b72780b23e405857ee5ee4b3e1f971c43c1c6e5189093c2",
-    "state_hash": "blake3:8f8ce578adb95f751c7fd1333d2a3f6a0ada8278bed5cff8bb7540505f72200e",
-    "outcome": "wiped"
+    "event_hash": "blake3:c9b79a0c945adeba80edfa43291e52f9cf5f3b1e850d1fa1e7aab9c22391ec9f",
+    "state_hash": "blake3:ef479814a3f521bbdc678cce380c0ae39f9747f28a769042251dbcafd79000e8",
+    "outcome": "cleared"
   }
 }
