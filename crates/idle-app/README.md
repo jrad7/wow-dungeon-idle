@@ -767,19 +767,19 @@ back row, from the swirl to the fight's end: no v1 pack has more than 3 creature
 §3.12's 11 models. They only stand, and nothing but the renderer knows of them.
 
 **`--script check`** (`scripts/check.json`) makes a hero, sets 4x, and runs every dungeon in unlock order
-(Ragefire Chasm, Wailing Caverns, the Deadmines, Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul), answering every choice with its first option, on real time. Each
-dungeon unlocks the next, so seed 639 is one where every one clears (issue #40: of seeds 1-638 only 9, 36, 97, 138, 274, 355, 361, 595 and 611 reach Razorfen Kraul, and all wipe there; seed 9 cleared the first five from issue #33) (seed 45, used through issue #32, wipes in Wailing Caverns since issue #33 turned auto-equip off) (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6, seed 12 since issue #17's preparation fight); `tests/app/check.rs` runs it on the stub,
+(Ragefire Chasm, Wailing Caverns, the Deadmines, Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul), answering every choice with its first enabled option that needs no payload (so a recruit a full roster would need a Dismiss for is declined), on real time. Since issue #42 it farms as a player does: Ragefire Chasm twice and every other dungeon three times in a row, a wipe allowed, because a party of one tank, one healer and three DPS cannot clear straight through on the hero's starting levels (the owner: "you have to stop and farm to get some levels to progress"). Each
+dungeon unlocks the next, so its seed must hold a clear among each dungeon's runs: seed 25 (issue #42: 5 of seeds 1-100 do, 25, 32, 43, 76 and 90; without the farming runs no seed in 1-2000 cleared all six). Seed 639 cleared all six in one run each from issue #40 (of seeds 1-638 only 9, 36, 97, 138, 274, 355, 361, 595 and 611 reach Razorfen Kraul, and all wipe there; seed 9 cleared the first five from issue #33) (seed 45, used through issue #32, wipes in Wailing Caverns since issue #33 turned auto-equip off) (seed 1 wipes in Wailing Caverns since task 5.2.4, seed 19 since task 5.2.6, seed 12 since issue #17's preparation fight); `tests/app/check.rs` runs it on the stub,
 fast-forwarded, and holds it to one summary per `StartRun` it holds. Seed 45 cleared all five from issue #32,
 which added Blackfathom Deeps, to issue #33 (seed 8, used through issue #31, now wipes in Shadowfang Keep); `models_freed.rs` has one test per dungeon of the script, so a new dungeon adds
 its own there.
 
 **`--script whole`** (`scripts/whole.json`, task 4.9.3) is the whole game once: a hero made on screen, a
-run of each dungeon at 4x, `Save here` on Slot 1 and that slot's `Load` from the menu, the game's
+few runs of each dungeon at 4x as `check` plays them (farming, issue #42), `Save here` on Slot 1 and that slot's `Load` from the menu, the game's
 Export copied and imported from the menu into Slot 2 with *Save to Slot 2 and play*, and 8 h away from
-the hub into the offline report and on. Seed 639 clears all six (issue #40; it plays each run as `check` does, and seed 9, which cleared all five from issue #33, wipes in Razorfen Kraul; seed 45 did from issue #32 until auto-equip went off; seed 18 wipes in Blackfathom Deeps, seed 1 wipes in the Deadmines, seed 2 there too, seed 4 in Ragefire Chasm since task
+the hub into the offline report and on. Seed 25 clears all six among its 17 runs (issue #42, the same seed and runs as `check`; seed 639 cleared all six in one run each from issue #40, and seed 9, which cleared all five from issue #33, wipes in Razorfen Kraul; seed 45 did from issue #32 until auto-equip went off; seed 18 wipes in Blackfathom Deeps, seed 1 wipes in the Deadmines, seed 2 there too, seed 4 in Ragefire Chasm since task
 5.2.4's creature scales, and seed 5, used from 5.2.4 to 5.2.5, in Wailing Caverns since task 5.2.6). It
 is written for real time, as a `--check` on wenilla natively or in a page; `just smoke` runs it on the
-stub with `--ticks-per-frame 50`, and `tests/app/whole.rs` holds it to a clear per run it starts. Steps it adds:
+stub with `--ticks-per-frame 50`, and `tests/app/whole.rs` holds it to a summary per run it starts and a clear of every dungeon it names. Steps it adds:
 `{ "press_save": "export_game" | { "save_to": N } | { "load": N } | "load_auto" }` presses a save
 button whose label repeats on screen (Settings' Export and Save here per slot, the menu's Load per
 card), and `{ "await_any": [...] }` waits for any of several stages. A scripted run holds the clipboard
@@ -789,17 +789,17 @@ paste asks no one. Give a native window `--saves DIR` so it does not write into 
 **`crates/idle-app/scripts/career.json`** (task 5.6.2, by path: no page runs it) is a fresh guild's
 first sittings on the stub, as a player would play them: a Protection Warrior made on screen, auto-pick on
 (so Repeat is too), Ragefire Chasm started once and repeated to three runs, a key on the countdown, Wailing
-Caverns the same (a wipe does not stop Repeat, so seed 3 takes four runs there, two of them clears), 8 h
+Caverns the same (a wipe does not stop Repeat), 8 h
 away into the offline report, and back to the Deadmines with Repeat off, three runs each started from the
 hub. The absence ends inside a run that Repeat started offline and leaves recruits queued, which stop
 Repeat (`CandidatesWaiting`), so the script waits for that run's summary and starts the Deadmines itself.
-Seed 3 clears all three Deadmines runs. `just smoke` runs it with a ticker and fails without a Deadmines
+Seed 4 ends on a Deadmines clear (issue #42; seed 3, used before, wipes its Wailing Caverns runs and never unlocks the Deadmines, and of seeds 1-27 only 4, 21 and 24 end on a Deadmines clear; most stall in the hub before the Deadmines). `just smoke` runs it with a ticker and fails without a Deadmines
 clear; it takes about 20 s.
 
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with
 no dial at 0, so its bodies, gear and randoms differ from `check`'s Horde party. With `check`, it is
 the browser run that proves the derived asset list (task 4.7.3, `tools/asset-manifest/README.md`).
-Seed 482 (issue #32 I32.6) clears Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight Reavers (11 fights), which still draws most of the dungeon. The script has no Razorfen Kraul run: a Blackfathom wipe leaves RFK locked, and no seed in 1-1400 clears Blackfathom with this party (issue #40 I40.7: at most four clears; two more Blackfathom tries for seed 482 wipe too), so `check` and `whole` cover RFK alone. Seed 3 cleared all four (issue #31 I31.11) and now wipes in the Deadmines; seed 22 wipes in Shadowfang Keep, seed 1 in Ragefire Chasm.
+It plays `check`'s farming runs (issue #42), Razorfen Kraul included. Seed 45 is the one seed in 1-100 that runs it to its end: it clears Ragefire Chasm to Blackfathom Deeps and wipes all three Razorfen Kraul runs, which still draw the dungeon's first packs. Seed 482 (issue #32 I32.6 to issue #42) ran one run of each dungeon to Blackfathom Deeps and wiped there, so the script then had no Razorfen Kraul run. Seed 3 cleared all four (issue #31 I31.11) and now wipes in the Deadmines; seed 22 wipes in Shadowfang Keep, seed 1 in Ragefire Chasm.
 
 **Features:** `renderer-stub` is on by default and names what is always built, since the stub is also
 the fallback (`[ARCH-031]`, `[PRES-014]`). `renderer-wenilla` adds the engine, and `just check-wenilla`

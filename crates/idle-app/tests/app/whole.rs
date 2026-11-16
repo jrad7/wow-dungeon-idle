@@ -1,7 +1,8 @@
 //! The `whole` script on the stub, headless and fast-forwarded (task 4.9.3, spec 10 §8): a hero made on
-//! screen, a run of each dungeon, a save to a slot and that slot loaded, an export imported into
-//! another slot and played, and 8 h away into the offline report. `just smoke` runs the same; on wenilla
-//! it is a `--check` in real time (`crates/idle-app/README.md`).
+//! screen, a few runs of each dungeon to farm levels as a player does (issue #42), each dungeon cleared
+//! at least once, a save to a slot and that slot loaded, an export imported into another slot and
+//! played, and 8 h away into the offline report. `just smoke` runs the same; on wenilla it is a
+//! `--check` in real time (`crates/idle-app/README.md`).
 //!
 //! Tags: PRES-110, PRES-004, SAVE-030, SAVE-031.
 
@@ -44,22 +45,31 @@ fn the_whole_game_clears_every_dungeon_saves_imports_and_comes_back() {
     let trace = &world.resource::<StateTrace>().0;
     let count = |stage: Stage| trace.iter().filter(|s| **s == stage).count();
     let script: serde_json::Value = serde_json::from_str(WHOLE).expect("the built-in parses");
-    let runs = script["steps"]
+    let starts: Vec<&str> = script["steps"]
         .as_array()
         .expect("steps")
         .iter()
-        .filter(|step| step["command"]["StartRun"].is_object())
-        .count();
+        .filter_map(|step| step["command"]["StartRun"]["dungeon"].as_str())
+        .collect();
+    let runs = starts.len();
     assert_eq!(count(Stage::RunSummary), runs, "{trace:?}");
     // Back to the menu twice: once to load the slot, once to import.
     assert_eq!(count(Stage::MainMenu), 3, "{trace:?}");
     assert_eq!(count(Stage::OfflineReport), 1, "{trace:?}");
 
-    // Each run cleared: each dungeon needs the one before it, and the last one's clear is the seed's.
+    // Each dungeon cleared at least once: each needs the one before it cleared, so a refused start
+    // would have failed the script. The runs between farm levels, as a player does (issue #42), and
+    // may wipe; the seed is one where every dungeon's runs hold a clear.
+    let mut dungeons = starts.clone();
+    dungeons.sort_unstable();
+    dungeons.dedup();
     let text = std::fs::read_to_string(&ticker).expect("the ticker file");
-    let clears: Vec<_> = text
+    let mut cleared: Vec<&str> = text
         .lines()
-        .filter(|line| line.starts_with("Run over: ") && line.contains(" cleared, "))
+        .filter_map(|line| line.strip_prefix("Run over: "))
+        .filter_map(|line| line.split_once(" cleared, ").map(|(name, _)| name))
         .collect();
-    assert_eq!(clears.len(), runs, "{clears:?}");
+    cleared.sort_unstable();
+    cleared.dedup();
+    assert_eq!(cleared.len(), dungeons.len(), "{cleared:?} of {dungeons:?}");
 }

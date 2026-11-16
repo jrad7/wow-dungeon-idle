@@ -36,17 +36,17 @@ use crate::ui::{Activated, Disabled, TextField, TextValue, UiButton, UiEvent};
 pub const SMOKE: &str = include_str!("../scripts/smoke.json");
 /// `scripts/fatal.json`: into `FatalError`, for a run with no content.
 pub const FATAL: &str = include_str!("../scripts/fatal.json");
-/// `scripts/check.json`: a run of each dungeon in turn, at 4x in real time, for `--check` on a real
-/// renderer (task 4.4.1). Each dungeon unlocks the next, so its seed is one where all six clear: 639
-/// since issue #40 added Razorfen Kraul (seed 9, from issue #33, now wipes in Razorfen Kraul; 9 of
-/// seeds 1-638 reach it and none clears it).
+/// `scripts/check.json`: each dungeon in turn, at 4x in real time, for `--check` on a real renderer
+/// (task 4.4.1). Since issue #42 it farms as a player does: Ragefire Chasm twice and each other
+/// dungeon three times, a wipe allowed, as randoms are one tank, one healer and DPS. Each dungeon
+/// unlocks the next, so its seed is one with a clear among each dungeon's runs: 25 (5 of seeds 1-100;
+/// with one run each, no seed in 1-2000 cleared all six).
 pub const CHECK: &str = include_str!("../scripts/check.json");
-/// `scripts/varied.json`: `check`'s runs to Blackfathom Deeps with an Alliance hero, a female gnome mage
-/// with no dial at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the
-/// browser check that the derived asset list covers what a run draws (task 4.7.3). Seed 482 (issue #32
-/// I32.6) clears Ragefire Chasm to Shadowfang Keep and plays Blackfathom Deeps to a wipe at the Twilight
-/// Reavers. It has no Razorfen Kraul run: a Blackfathom wipe leaves RFK locked, and no seed in 1-1400
-/// clears Blackfathom (issue #40 I40.7; two more tries at it wipe too), so `check` covers RFK alone.
+/// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
+/// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
+/// that the derived asset list covers what a run draws (task 4.7.3). Seed 45 (issue #42, the one seed
+/// in 1-100 that runs it to its end) clears Ragefire Chasm to Blackfathom Deeps and wipes its three
+/// Razorfen Kraul runs, which still draw the dungeon's first packs.
 pub const VARIED: &str = include_str!("../scripts/varied.json");
 /// `scripts/perf.json`: Ragefire Chasm at 1x and again at 4x, in real time, for spec 10 §3.12's
 /// measurement (task 4.4.3). With `--check`, its phases read apart by speed.
@@ -62,11 +62,11 @@ pub const RESUME: &str = include_str!("../scripts/resume.json");
 /// `scripts/offline.json`: Continue from the main menu into the offline report, and Continue again once
 /// it is in, for task 4.6.4's browser check of a save last seen hours ago (spec 11 §3.7).
 pub const OFFLINE: &str = include_str!("../scripts/offline.json");
-/// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, a run of each dungeon
+/// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, `check`'s farming runs
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 639 clears all six
-/// (issue #40; seed 9, from issue #33, wipes in Razorfen Kraul).
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 25 clears all six
+/// among its runs (issue #42; 639, from issue #40, wipes in Blackfathom Deeps).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
 
 /// `scripts/repeat.json`: "Repeat the last run" online (task 5.3.3, `[PRES-112]`): auto-pick on, which turns
@@ -176,7 +176,8 @@ pub struct Script {
     #[serde(default)]
     pub ticks_per_frame: Option<u32>,
     /// Answer each pending choice with its first enabled option, as they come. Other steps wait
-    /// for that, so a script need not know how many a run asks.
+    /// for that, so a script need not know how many a run asks. An option that needs a payload (a
+    /// recruit with the roster full, `requires_dismiss`) is passed over, so a long script declines.
     #[serde(default)]
     pub answer_choices: bool,
     /// The same, but by pressing the first enabled option's button on the overlay, the summary or hero
@@ -386,7 +387,11 @@ pub(crate) fn run_script(
     if (runner.script.answer_choices || runner.script.answer_with_ui)
         && let Some(choice) = session.as_ref().and_then(|s| s.pending_choice())
     {
-        let option = choice.options.iter().position(|option| option.enabled);
+        // A recruit a full roster needs a Dismiss for is passed over: the script names no one.
+        let option = choice
+            .options
+            .iter()
+            .position(|option| option.enabled && !option.facts.requires_dismiss);
         intents.write(Intent::Issue(Command::ResolveChoice {
             choice: choice.id,
             option: option.and_then(|at| u8::try_from(at).ok()).unwrap_or(0),

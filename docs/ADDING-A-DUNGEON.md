@@ -307,14 +307,16 @@ These name dungeons by design. Add the new one to each:
 
 - `crates/idle-app/tests/app/models_freed.rs`: one `#[test]` per dungeon of the `check` script,
   so the long runs go in parallel (`<slug>_leaves_no_model_behind`).
-- `crates/idle-app/scripts/check.json`, `whole.json` and `varied.json`: a `StartRun` block for the
-  new dungeon after the previous one. Their seeds must clear every dungeon; if one now wipes, sweep
-  for a seed that clears all and update the seed notes in `crates/idle-app/README.md` and the doc
+- `crates/idle-app/scripts/check.json`, `whole.json` and `varied.json`: three `StartRun` blocks for
+  the new dungeon after the previous one's. Since issue #42 the scripts farm as a player does (two
+  Ragefire Chasm runs, three of each other dungeon, a wipe allowed): randoms are one tank, one healer
+  and DPS, and that party cannot clear straight through on the starting levels. Their seeds must hold
+  a clear of every dungeon among its runs (a start the lock refuses fails the script); if one no
+  longer does, sweep for a seed that does (5 of seeds 1-100 did for six dungeons) and update the seed notes in `crates/idle-app/README.md` and the doc
   comments in `crates/idle-app/src/script.rs`. `check.rs` and `whole.rs` count runs from the script.
   Pick `varied`'s seed after balance (step 9); no test runs it. Its random parties may find no
-  seed that clears all: for BFD none of 1–640 did, so it took the one seed that runs the script to
-  its end (482, BFD wiped), and the docs say so. A wipe locks the next dungeon, so a dungeon after
-  the one `varied` wipes in gets no block there: RFK has none (no seed in 1–1400 clears BFD).
+  seed that clears all: then take the first seed that runs the script to its end and say so in the
+  docs (issue #42: 45, the one in 1–100, clears five and wipes its three RFK runs).
 - `crates/idle-app/tests/app/hall.rs`: the lock line ("clear <previous> first") and the modifier
   table row.
 - `crates/idle-app/scripts/career.json` and the `justfile` `smoke` recipe's career grep end at the

@@ -183,13 +183,13 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
 }
 
 // [SIM-040] with auto-pick on the run plays to its summary without a
-// prompt; seed 593 wipes (the first seed that does since task 5.2.3's kits;
-// 87 did from task 2.3.2), which the summary reports, and `pause on` stops after
-// each won fight.
+// prompt; seed 3 wipes (the first seed that does since issue #42's role fill;
+// 593 did from task 5.2.3's kits, 87 from task 2.3.2), which the summary reports,
+// and `pause on` stops after each won fight.
 #[test]
 fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     let text = play(
-        &["--seed", "593", "--instant"],
+        &["--seed", "3", "--instant"],
         "auto on\ncreate Hero orc warrior protection\nstart\n\nheroes\nquit\n",
     );
     has(&text, "auto-pick on");
