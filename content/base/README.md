@@ -155,6 +155,16 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `asleep` and Silence an interrupt (there is no silence flag); Arcanist Doan's
   Arcane Bubble (immune to every school) and Detonation are in no gambit list:
   his pack's opening aura fires them below 50 % health (I43.6).
+  `dungeons/scarlet_monastery_library/` (I43.6) has the two bosses with
+  Arcanist Doan as the clear node, four zones and 15 trash packs. Its walk is
+  path-author's: 11 segments, 766 ticks, no links, one WMO on one tile (the
+  spawn box keeps the other wings out of the scene). The walk is short, so
+  `encounter_pacing` is 40–90 steps for about 9 trash fights a run.
+  `aura:boss.doan.arcane_bubble` in `auras/scarlet_monastery_library.json`
+  raises Doan's bubble and fires Detonation below 50 %.
+  `loot/scarlet_monastery_library.json` holds the chest and its table of the
+  boss drops. Its own prelude is `event:prelude.scarlet_deserter`; clearing it
+  unlocks Zealous (every enemy heals for 50 % more).
 
 ## What is real and what is authored
 

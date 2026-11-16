@@ -100,6 +100,37 @@
         }
       ],
       "notes": "Spec 14 §7.3 (`[DGN-042]`): Arcanist Doan is immune to every school for 30 ticks."
+    },
+    {
+      "id": "aura:boss.doan.arcane_bubble",
+      "name": "Arcane Bubble",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.arcane_bubble",
+                "on": "caster"
+              }
+            },
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.detonation",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §7.3 (`[DGN-042]`): below 50 % health Arcanist Doan raises Arcane Bubble (30 ticks immune to every school) and casts Detonation on the whole party, once."
     }
   ]
 }

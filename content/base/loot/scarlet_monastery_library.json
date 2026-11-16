@@ -1,0 +1,59 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:sml.boss_drops",
+      "entries": [
+        {
+          "item": "item:lokseys_training_stick",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dog_training_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:illusionary_rod",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hypnotic_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robe_of_doan",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mantle_of_doan",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: spec 14 §7.4's boss reference drops, all Uncommon or better, Houndmaster Loksey's two and Arcanist Doan's four (Dog Whistle, a use item, and Phalanx Boots, a random-property item, are not exported)."
+    },
+    {
+      "id": "loot:chest.scarlet_monastery_library",
+      "entries": [
+        {
+          "reference": "loot:sml.boss_drops",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:sml.boss_drops",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        40000,
+        50000
+      ],
+      "notes": "Spec 14 §7.4: one guaranteed Uncommon, a 35 % second, 4–5 gold."
+    }
+  ]
+}

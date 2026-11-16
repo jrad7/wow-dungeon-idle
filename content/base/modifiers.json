@@ -90,6 +90,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §6.6: every enemy carries a thorns aura that pricks melee attackers with nature damage. Unlocked by Razorfen Kraul (issue #40 D4)."
+    },
+    {
+      "id": "modifier:zealous",
+      "name": "Zealous",
+      "icon": "Spell_Holy_Power",
+      "on_enemies": "aura:modifier.zealous",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §7.6: every enemy heals for 50 % more, so the Scarlet healers come first. Unlocked by the Scarlet Monastery Library (issue #43 D4)."
     }
   ]
 }

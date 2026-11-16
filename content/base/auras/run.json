@@ -383,6 +383,35 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:prelude.scarlet_deserter",
+      "name": "The Watch Rota",
+      "icon": "Spell_Fire_FireArmor",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": -800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.monastery_cellars",
+      "name": "Through the Cellars",
+      "icon": "Ability_Rogue_Sprint",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -1500
+          }
+        }
+      ]
     }
   ]
 }

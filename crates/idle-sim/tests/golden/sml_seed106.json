@@ -1,0 +1,148 @@
+{
+  "name": "sml_seed106",
+  "content_hash": "blake3:f461543a9a3937fbb7c774fc57d074a4d886db6a75965c99409137f4c7e7c17e",
+  "seed": 106,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      5007,
+      "AcknowledgeSummary"
+    ],
+    [
+      5007,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:wailing_caverns",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      17720,
+      "AcknowledgeSummary"
+    ],
+    [
+      17720,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      23674,
+      "AcknowledgeSummary"
+    ],
+    [
+      23674,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:shadowfang_keep",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      29033,
+      "AcknowledgeSummary"
+    ],
+    [
+      29033,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      35762,
+      "AcknowledgeSummary"
+    ],
+    [
+      35762,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_kraul",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      41157,
+      "AcknowledgeSummary"
+    ],
+    [
+      41157,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_library",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ]
+  ],
+  "ticks": 41932,
+  "expect": {
+    "event_hash": "blake3:848b0e0af00e26ab3b72780b23e405857ee5ee4b3e1f971c43c1c6e5189093c2",
+    "state_hash": "blake3:8f8ce578adb95f751c7fd1333d2a3f6a0ada8278bed5cff8bb7540505f72200e",
+    "outcome": "wiped"
+  }
+}

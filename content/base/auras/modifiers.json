@@ -252,6 +252,23 @@
         }
       ],
       "notes": "Spec 14 §6.6: every enemy pricks whoever hits it in melee (physical hits), WC's Thorns pattern through Who::Attacker."
+    },
+    {
+      "id": "aura:modifier.zealous",
+      "name": "Zealous",
+      "icon": "Spell_Holy_Power",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §7.6: every enemy's healing done +50 %."
     }
   ]
 }
