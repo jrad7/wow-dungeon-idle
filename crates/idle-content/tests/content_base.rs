@@ -819,6 +819,63 @@ fn rfk_creatures_follow_spec_14() {
     assert!(purifies, "Charlga Razorflank cleanses nothing");
 }
 
+// [DGN-001] Spec 14 §7.2/§7.3: the Scarlet Monastery Library's two bosses are
+// exported as `Boss` at their vmangos levels, its seven trash creatures as
+// `Elite` in the 33–36 band, and each boss has abilities of its own besides the
+// basic attack. Arcanist Doan carries his bubble, an immunity to every school,
+// for the below-50 % trigger his pack's opening aura fires (I43.6, `[DGN-042]`).
+#[test]
+fn sml_creatures_follow_spec_14() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap()
+    };
+    for (slug, level) in [("houndmaster_loksey", 34), ("arcanist_doan", 37)] {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+        assert!(!c.abilities.is_empty(), "{slug} has no ability");
+    }
+    let trash = [
+        "scarlet_gallant",
+        "scarlet_adept",
+        "scarlet_tracking_hound",
+        "scarlet_beastmaster",
+        "scarlet_diviner",
+        "scarlet_chaplain",
+        "scarlet_monk",
+    ];
+    for slug in trash {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert!(
+            (33..=36).contains(&c.level[0]) && (33..=36).contains(&c.level[1]),
+            "{slug}: {:?}",
+            c.level
+        );
+    }
+    let bubbles = creature("arcanist_doan").abilities.iter().any(|a| {
+        db.by_id(a).unwrap().effects.iter().any(|e| {
+            let Effect::ApplyAura { aura, .. } = e else {
+                return false;
+            };
+            db.by_id(aura).unwrap().modifiers.iter().any(|m| {
+                matches!(
+                    m,
+                    Modifier::Flag {
+                        flag: UnitFlag::Immune(None)
+                    }
+                )
+            })
+        })
+    });
+    assert!(bubbles, "Arcanist Doan has no immunity bubble");
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1300,9 +1357,10 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     }
     assert_eq!(wrong, Vec::<&str>::new());
     // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8), 27 for
-    // Blackfathom Deeps (issue #32, I32.3) and 32 for Razorfen Kraul (issue #40, I40.4):
+    // Blackfathom Deeps (issue #32, I32.3), 32 for Razorfen Kraul (issue #40, I40.4) and 9 for
+    // the Scarlet Monastery Library (issue #43, I43.5):
     // `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26 + 27 + 32);
+    assert_eq!(checked, 53 + 26 + 27 + 32 + 9);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1340,10 +1398,11 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #40, I40.2: the [35,39] band's 12 exported items and 4 stand-ins, and the
     // [25,29] band's leather gloves. I40.4: Razorfen Kraul's 107 exported items.
     // I40.7: bracket_blue's level-32 tier, 16 exported items.
-    // Issue #43, I43.3: the [40,44] band's 12 exported items and 5 stand-ins.
+    // Issue #43, I43.3: the [40,44] band's 12 exported items and 5 stand-ins. I43.5: the
+    // Scarlet Monastery Library's 94 exported items.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94,
         "the export's items and the stand-ins"
     );
 }
@@ -1369,7 +1428,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 
 // [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
 // (34 of spec 13's 53 kits, 6 of Shadowfang Keep's 26, 12 of Blackfathom Deeps' 27 and 25 of
-// Razorfen Kraul's 32 (issue #40, I40.4); the exporter stops on one that does not resolve). The hands are the
+// Razorfen Kraul's 32 (issue #40, I40.4), 7 of the Scarlet Monastery Library's 9 (issue #43, I43.5); the
+// exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1388,7 +1448,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12 + 25);
+    assert_eq!(armed, 34 + 6 + 12 + 25 + 7);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

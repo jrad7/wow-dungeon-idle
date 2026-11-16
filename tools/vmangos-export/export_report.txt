@@ -13,24 +13,28 @@ Items exported:
   creatures/deadmines.json: 23
   creatures/ragefire_chasm.json: 11
   creatures/razorfen_kraul.json: 32
+  creatures/scarlet_monastery_library.json: 9
   creatures/shadowfang_keep.json: 26
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
   items/ragefire_chasm.json: 445
   items/razorfen_kraul.json: 107
+  items/scarlet_monastery_library.json: 94
   items/shadowfang_keep.json: 79
   items/wailing_caverns.json: 173
   loot/blackfathom_deeps.json: 35
   loot/deadmines.json: 31
   loot/ragefire_chasm.json: 21
   loot/razorfen_kraul.json: 41
+  loot/scarlet_monastery_library.json: 15
   loot/shadowfang_keep.json: 34
   loot/wailing_caverns.json: 35
   spawns/blackfathom_deeps.json: 211
   spawns/deadmines.json: 207
   spawns/ragefire_chasm.json: 132
   spawns/razorfen_kraul.json: 186
+  spawns/scarlet_monastery_library.json: 78
   spawns/shadowfang_keep.json: 148
   spawns/wailing_caverns.json: 319
 Creature scale by dungeon, over tuning:stat_conversion:
@@ -40,25 +44,26 @@ Creature scale by dungeon, over tuning:stat_conversion:
   shadowfang_keep: health 20000 bp, damage 27000 bp, armor 10000 bp
   blackfathom_deeps: health 14000 bp, damage 27000 bp, armor 10000 bp
   razorfen_kraul: health 11000 bp, damage 28500 bp, armor 10000 bp
+  scarlet_monastery_library: health 11000 bp, damage 28500 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 16
-  Classification differs from vmangos rank: 47
-  Creature display data dropped: 41
-  Creature pickpocket or skinning table skipped: 117
-  Creature resistance or immunity dropped: 107
-  Creature spells and scripts not imported: 207
-  Item carry limit dropped: 26
-  Item equip spell unmapped: 19
+  Classification differs from vmangos rank: 49
+  Creature display data dropped: 47
+  Creature pickpocket or skinning table skipped: 126
+  Creature resistance or immunity dropped: 109
+  Creature spells and scripts not imported: 222
+  Item carry limit dropped: 30
+  Item equip spell unmapped: 31
   Item race limit dropped: 1
-  Item set dropped: 10
-  Item skipped: 869
-  Item spell not exported: 21
-  Item stat dropped: 80
+  Item set dropped: 11
+  Item skipped: 1041
+  Item spell not exported: 26
+  Item stat dropped: 89
   Loot chance raised to 1 bp: 4
-  Loot group made explicit: 16
-  Loot quest row skipped: 82
+  Loot group made explicit: 19
+  Loot quest row skipped: 90
   Loot reference dropped: 1
-  Loot row condition not applied: 2
+  Loot row condition not applied: 3
   Loot table pruned: 3
   Spawned, no kit, not exported: 23
 
@@ -79,10 +84,11 @@ Ability with no spell (16):
   ability:paladin.holy_shield_burn: The burn of ability:paladin.holy_shield's aura, which has the visual; no row of its own.
   ability:priest.devouring_plague_heal: The healing half of ability:priest.devouring_plague, one spell in the client.
   ability:warlock.drain_life_heal: The healing half of ability:warlock.drain_life, one spell in the client.
-Classification differs from vmangos rank (47):
+Classification differs from vmangos rank (49):
   creature:agathelos_the_raging (4422): rank 1, authored boss
   creature:aggem_thorncurse (4424): rank 1, authored boss
   creature:akumai (4829): rank 1, authored boss
+  creature:arcanist_doan (6487): rank 1, authored boss
   creature:archmage_arugal (4275): rank 1, authored boss
   creature:baron_silverlaine (3887): rank 1, authored boss
   creature:bazzalan (11519): rank 1, authored boss
@@ -101,6 +107,7 @@ Classification differs from vmangos rank (47):
   creature:gelihast (6243): rank 1, authored boss
   creature:ghamoo_ra (4887): rank 1, authored boss
   creature:gilnid (1763): rank 1, authored boss
+  creature:houndmaster_loksey (3974): rank 1, authored boss
   creature:jergosh (11518): rank 1, authored boss
   creature:kresh (3653): rank 1, authored boss
   creature:lady_anacondra (3671): rank 1, authored boss
@@ -127,7 +134,7 @@ Classification differs from vmangos rank (47):
   creature:verdan (5775): rank 1, authored boss
   creature:wolf_master_nandos (3927): rank 1, authored boss
   creature:wolfguard_worg (5058): rank 0, authored elite
-Creature display data dropped (41):
+Creature display data dropped (47):
   creature:defias_blackguard (636): display_id2 2315
   creature:defias_evoker (1729): display_id2 2319
   creature:defias_miner (598): display_id2 2444
@@ -144,6 +151,12 @@ Creature display data dropped (41):
   creature:haunted_servitor (3875): display_id2 3230
   creature:mr_smite (646): equipment row 10756 0 0, probability 0
   creature:mr_smite (646): equipment row 2183 2183 0, probability 0
+  creature:scarlet_adept (4296): display_id2 5725
+  creature:scarlet_beastmaster (4288): display_id2 2498
+  creature:scarlet_chaplain (4299): display_id2 2502
+  creature:scarlet_diviner (4291): display_id2 2508
+  creature:scarlet_gallant (4287): display_id2 2474
+  creature:scarlet_monk (4540): display_id2 2604
   creature:searing_blade_cultist (11322): display_id2 11436
   creature:searing_blade_cultist (11322): display_id3 11435
   creature:searing_blade_cultist (11322): display_id4 11437
@@ -169,13 +182,14 @@ Creature display data dropped (41):
   creature:twilight_reaver (4810): display_id3 2900
   creature:twilight_reaver (4810): display_id4 2901
   creature:twilight_shadowmage (4813): display_id2 2877
-Creature pickpocket or skinning table skipped (117):
+Creature pickpocket or skinning table skipped (126):
   creature:agamar (4511): skinning_loot_id 4511
   creature:agathelos_the_raging (4422): skinning_loot_id 4422
   creature:aggem_thorncurse (4424): pickpocket_loot_id 4424
   creature:akumai (4829): skinning_loot_id 4829
   creature:akumai_fisher (4824): skinning_loot_id 4824
   creature:akumai_snapjaw (4825): skinning_loot_id 4825
+  creature:arcanist_doan (6487): pickpocket_loot_id 6487
   creature:archmage_arugal (4275): pickpocket_loot_id 4275
   creature:blackfathom_myrmidon (4807): pickpocket_loot_id 4807
   creature:blackfathom_sea_witch (4805): pickpocket_loot_id 4805
@@ -228,6 +242,7 @@ Creature pickpocket or skinning table skipped (117):
   creature:goblin_shipbuilder (3947): pickpocket_loot_id 3947
   creature:goblin_woodcarver (641): pickpocket_loot_id 641
   creature:greater_kraul_bat (4539): skinning_loot_id 4539
+  creature:houndmaster_loksey (3974): pickpocket_loot_id 3974
   creature:jergosh (11518): pickpocket_loot_id 11518
   creature:kraul_bat (4538): skinning_loot_id 4538
   creature:kresh (3653): skinning_loot_id 3653
@@ -263,6 +278,13 @@ Creature pickpocket or skinning table skipped (117):
   creature:rethilgore (3914): skinning_loot_id 3914
   creature:rhahkzor (644): pickpocket_loot_id 644
   creature:rotting_agamar (4512): skinning_loot_id 4512
+  creature:scarlet_adept (4296): pickpocket_loot_id 4296
+  creature:scarlet_beastmaster (4288): pickpocket_loot_id 4288
+  creature:scarlet_chaplain (4299): pickpocket_loot_id 4299
+  creature:scarlet_diviner (4291): pickpocket_loot_id 4291
+  creature:scarlet_gallant (4287): pickpocket_loot_id 4287
+  creature:scarlet_monk (4540): pickpocket_loot_id 4540
+  creature:scarlet_tracking_hound (4304): skinning_loot_id 4304
   creature:searing_blade_cultist (11322): pickpocket_loot_id 11322
   creature:searing_blade_enforcer (11323): pickpocket_loot_id 11323
   creature:searing_blade_warlock (11324): pickpocket_loot_id 11324
@@ -287,12 +309,13 @@ Creature pickpocket or skinning table skipped (117):
   creature:ward_guardian (4427): pickpocket_loot_id 4427
   creature:wolf_master_nandos (3927): skinning_loot_id 3927
   creature:wolfguard_worg (5058): skinning_loot_id 5058
-Creature resistance or immunity dropped (107):
+Creature resistance or immunity dropped (109):
   creature:agathelos_the_raging (4422): mechanic_immune_mask 608910931
   creature:aggem_thorncurse (4424): mechanic_immune_mask 608907859
   creature:akumai (4829): immunity_flags 2
   creature:akumai (4829): mechanic_immune_mask 608908883
   creature:akumai (4829): shadow_res 40
+  creature:arcanist_doan (6487): mechanic_immune_mask 617299931
   creature:archmage_arugal (4275): mechanic_immune_mask 608910931
   creature:baron_silverlaine (3887): mechanic_immune_mask 608908883
   creature:bazzalan (11519): mechanic_immune_mask 8388624
@@ -353,6 +376,7 @@ Creature resistance or immunity dropped (107):
   creature:ghamoo_ra (4887): fire_res 75
   creature:gilnid (1763): mechanic_immune_mask 608908883
   creature:haunted_servitor (3875): mechanic_immune_mask 8397334
+  creature:houndmaster_loksey (3974): mechanic_immune_mask 617296859
   creature:jergosh (11518): mechanic_immune_mask 8388624
   creature:lady_anacondra (3671): mechanic_immune_mask 8388624
   creature:lady_sarevess (4831): mechanic_immune_mask 608908883
@@ -395,7 +419,7 @@ Creature resistance or immunity dropped (107):
   creature:verdan (5775): mechanic_immune_mask 8390736
   creature:wailing_guardsman (3877): mechanic_immune_mask 8397334
   creature:wolf_master_nandos (3927): mechanic_immune_mask 608908882
-Creature spells and scripts not imported (207):
+Creature spells and scripts not imported (222):
   creature:agamar (4511): ai_name EventAI
   creature:agathelos_the_raging (4422): ai_name EventAI
   creature:agathelos_the_raging (4422): spell_list_id 44220
@@ -404,6 +428,7 @@ Creature spells and scripts not imported (207):
   creature:akumai (4829): ai_name EventAI
   creature:akumai (4829): spell_list_id 48290
   creature:akumai_snapjaw (4825): spell_list_id 48250
+  creature:arcanist_doan (6487): script_name boss_arcanist_doan
   creature:archmage_arugal (4275): ai_name EventAI
   creature:archmage_arugal (4275): spell_list_id 42750
   creature:barbed_crustacean (4823): ai_name EventAI
@@ -494,6 +519,7 @@ Creature spells and scripts not imported (207):
   creature:goblin_woodcarver (641): spell_list_id 6410
   creature:greater_kraul_bat (4539): ai_name EventAI
   creature:haunted_servitor (3875): spell_list_id 38750
+  creature:houndmaster_loksey (3974): script_name boss_houndmaster_loksey
   creature:jergosh (11518): spell_list_id 115180
   creature:lady_anacondra (3671): ai_name EventAI
   creature:lady_anacondra (3671): spell_list_id 36710
@@ -557,6 +583,19 @@ Creature spells and scripts not imported (207):
   creature:roogug (6168): ai_name EventAI
   creature:roogug (6168): spell_list_id 61680
   creature:rotting_agamar (4512): ai_name EventAI
+  creature:scarlet_adept (4296): ai_name EventAI
+  creature:scarlet_adept (4296): spell_list_id 42960
+  creature:scarlet_beastmaster (4288): ai_name EventAI
+  creature:scarlet_beastmaster (4288): spell_list_id 42880
+  creature:scarlet_chaplain (4299): ai_name EventAI
+  creature:scarlet_chaplain (4299): auras 1006
+  creature:scarlet_chaplain (4299): spell_list_id 42990
+  creature:scarlet_diviner (4291): ai_name EventAI
+  creature:scarlet_diviner (4291): spell_list_id 42910
+  creature:scarlet_gallant (4287): ai_name EventAI
+  creature:scarlet_gallant (4287): spell_list_id 42870
+  creature:scarlet_monk (4540): ai_name EventAI
+  creature:scarlet_monk (4540): spell_list_id 45400
   creature:searing_blade_cultist (11322): spell_list_id 113220
   creature:searing_blade_enforcer (11323): spell_list_id 113230
   creature:searing_blade_warlock (11324): ai_name EventAI
@@ -603,7 +642,7 @@ Creature spells and scripts not imported (207):
   creature:ward_guardian (4427): spell_list_id 44270
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (26):
+Item carry limit dropped (30):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
@@ -616,10 +655,13 @@ Item carry limit dropped (26):
   20442 Scout's Medallion: 1
   2194 Diamond Hammer: 1
   2236 Blackfang: 1
+  2262 Mark of Kern: 1
   2567 Evocator's Blade: 1
   2879 Antipodean Rod: 1
+  2912 Claw of the Shadowmancer: 1
   2951 Ring of the Underwood: 1
   4454 Talon of Vultros: 1
+  4614 Pendant of Myzrael: 1
   5192 Thief's Blade: 1
   6220 Meteor Shard: 1
   6321 Silverlaine's Family Seal: 1
@@ -629,30 +671,44 @@ Item carry limit dropped (26):
   6692 Pronged Reaver: 1
   6693 Agamaggan's Clutch: 1
   776 Vendetta: 1
+  8225 Tainted Pierce: 1
   9384 Stonevault Shiv: 1
-Item equip spell unmapped (19):
+Item equip spell unmapped (31):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   12985 Ring of Defense: spell 7517
   13031 Orb of Mistmantle: spell 7678
   13031 Orb of Mistmantle: spell 7707
   13041 Guardian Blade: spell 13388
+  13045 Viscous Hammer: spell 15806
   13049 Deanship Claymore: spell 13390
   13245 Kresh's Back: spell 7517
+  1465 Tigerbane: spell 19691
   1484 Witching Stave: spell 9412
   1717 Double Link Tunic: spell 18369
+  1992 Swampchill Fetish: spell 9402
+  1992 Swampchill Fetish: spell 9412
+  2262 Mark of Kern: spell 9331
   2271 Staff of the Blessed Seer: spell 9314
+  2277 Necromancer Leggings: spell 7709
   2549 Staff of the Shade: spell 9328
+  2565 Rod of Molten Fire: spell 9400
+  2721 Holy Shroud: spell 9318
   2816 Death Speaker Scepter: spell 7679
   2816 Death Speaker Scepter: spell 7708
   3854 Frost Tiger Blade: spell 7597
   5191 Cruel Barb: spell 9141
   6469 Venomstrike: spell 29636
+  7710 Loksey's Training Stick: spell 18207
+  7714 Hypnotic Blade: spell 9415
+  7756 Dog Training Gloves: spell 14565
   7757 Windweaver Staff: spell 13599
   7787 Resplendent Guardian: spell 13674
+  9405 Girdle of Golem Strength: spell 7516
 Item race limit dropped (1):
   19808 Rockhide Strongfish
-Item set dropped (10):
+Item set dropped (11):
+  10332 Scarlet Boots: set 163
   10399 Blackened Defias Armor: set 161
   10400 Blackened Defias Leggings: set 161
   10401 Blackened Defias Gloves: set 161
@@ -663,7 +719,7 @@ Item set dropped (10):
   10412 Belt of the Fang: set 162
   10413 Gloves of the Fang: set 162
   6473 Armor of the Fang: set 162
-Item skipped (869):
+Item skipped (1041):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -1234,6 +1290,178 @@ Item skipped (869):
   razorfen_kraul: 9871 Renegade Leggings: random_property 589
   razorfen_kraul: 9872 Renegade Pauldrons: random_property 1177
   razorfen_kraul: 9873 Renegade Shield: random_property 2040
+  scarlet_monastery_library: 10300 Pattern: Red Mageweave Vest: inventory_type 0
+  scarlet_monastery_library: 10301 Pattern: White Bandit Mask: inventory_type 0
+  scarlet_monastery_library: 10302 Pattern: Red Mageweave Pants: inventory_type 0
+  scarlet_monastery_library: 10312 Pattern: Red Mageweave Gloves: inventory_type 0
+  scarlet_monastery_library: 10603 Schematic: Catseye Ultra Goggles: inventory_type 0
+  scarlet_monastery_library: 10604 Schematic: Mithril Heavy-bore Rifle: inventory_type 0
+  scarlet_monastery_library: 10605 Schematic: Spellpower Goggles Xtreme: inventory_type 0
+  scarlet_monastery_library: 10606 Schematic: Parachute Cloak: inventory_type 0
+  scarlet_monastery_library: 11202 Formula: Enchant Shield - Stamina: inventory_type 0
+  scarlet_monastery_library: 11204 Formula: Enchant Bracer - Greater Spirit: inventory_type 0
+  scarlet_monastery_library: 11972 Carnelian Loop: random_property 3302
+  scarlet_monastery_library: 11986 Thallium Hoop: random_property 3247
+  scarlet_monastery_library: 11997 Greenstone Circle: random_property 3264
+  scarlet_monastery_library: 12011 Forest Hoop: random_property 2129
+  scarlet_monastery_library: 12022 Iridium Chain: random_property 2048
+  scarlet_monastery_library: 12030 Jet Chain: random_property 3283
+  scarlet_monastery_library: 12040 Forest Pendant: random_property 3541
+  scarlet_monastery_library: 1207 Murphstar: random_property 5242
+  scarlet_monastery_library: 12203 Red Wolf Meat: inventory_type 0
+  scarlet_monastery_library: 14216 Geomancer's Jerkin: random_property 464
+  scarlet_monastery_library: 14220 Geomancer's Cap: random_property 632
+  scarlet_monastery_library: 14223 Geomancer's Spaulders: random_property 1135
+  scarlet_monastery_library: 14224 Geomancer's Trousers: random_property 547
+  scarlet_monastery_library: 14225 Geomancer's Wraps: random_property 464
+  scarlet_monastery_library: 14228 Embersilk Coronet: random_property 632
+  scarlet_monastery_library: 14231 Embersilk Mitts: random_property 715
+  scarlet_monastery_library: 14232 Embersilk Mantle: random_property 1135
+  scarlet_monastery_library: 14233 Embersilk Leggings: random_property 548
+  scarlet_monastery_library: 14236 Embersilk Boots: random_property 799
+  scarlet_monastery_library: 14238 Darkmist Boots: random_property 800
+  scarlet_monastery_library: 14239 Darkmist Cape: random_property 967
+  scarlet_monastery_library: 14240 Darkmist Bands: random_property 1052
+  scarlet_monastery_library: 14241 Darkmist Handguards: random_property 716
+  scarlet_monastery_library: 14245 Darkmist Girdle: random_property 884
+  scarlet_monastery_library: 14248 Lunar Bindings: random_property 1052
+  scarlet_monastery_library: 14251 Lunar Cloak: random_property 968
+  scarlet_monastery_library: 14255 Lunar Belt: random_property 884
+  scarlet_monastery_library: 1477 Scroll of Agility II: inventory_type 0
+  scarlet_monastery_library: 14902 Saltstone Shield: random_property 2046
+  scarlet_monastery_library: 15146 Ghostwalker Crown: random_property 652
+  scarlet_monastery_library: 15152 Nocturnal Shoes: random_property 821
+  scarlet_monastery_library: 15154 Nocturnal Sash: random_property 904
+  scarlet_monastery_library: 15155 Nocturnal Gloves: random_property 736
+  scarlet_monastery_library: 15157 Nocturnal Leggings: random_property 569
+  scarlet_monastery_library: 15158 Nocturnal Shoulder Pads: random_property 1157
+  scarlet_monastery_library: 15160 Nocturnal Wristbands: random_property 1072
+  scarlet_monastery_library: 15214 Nobles Brand: random_property 5249
+  scarlet_monastery_library: 15233 Savage Axe: random_property 5241
+  scarlet_monastery_library: 15234 Greater Scythe: random_property 5250
+  scarlet_monastery_library: 15260 Stone Hammer: random_property 5247
+  scarlet_monastery_library: 15261 Sequoia Branch: random_property 5256
+  scarlet_monastery_library: 15353 Headhunter's Headdress: random_property 652
+  scarlet_monastery_library: 15359 Trickster's Vest: random_property 485
+  scarlet_monastery_library: 15360 Trickster's Bindings: random_property 1072
+  scarlet_monastery_library: 15362 Trickster's Boots: random_property 820
+  scarlet_monastery_library: 15365 Trickster's Handwraps: random_property 736
+  scarlet_monastery_library: 15366 Trickster's Leggings: random_property 569
+  scarlet_monastery_library: 15367 Trickster's Protector: random_property 2038
+  scarlet_monastery_library: 15368 Trickster's Pauldrons: random_property 1156
+  scarlet_monastery_library: 15371 Wolf Rider's Cloak: random_property 989
+  scarlet_monastery_library: 15565 Marauder's Boots: random_property 841
+  scarlet_monastery_library: 15567 Marauder's Tunic: random_property 506
+  scarlet_monastery_library: 15569 Marauder's Crest: random_property 2046
+  scarlet_monastery_library: 15572 Marauder's Circlet: random_property 673
+  scarlet_monastery_library: 15573 Marauder's Leggings: random_property 589
+  scarlet_monastery_library: 15574 Marauder's Shoulder Pads: random_property 1178
+  scarlet_monastery_library: 15576 Sparkleshell Sabatons: random_property 841
+  scarlet_monastery_library: 15578 Sparkleshell Breastplate: random_property 506
+  scarlet_monastery_library: 15580 Sparkleshell Headwrap: random_property 674
+  scarlet_monastery_library: 15581 Sparkleshell Gauntlets: random_property 757
+  scarlet_monastery_library: 15582 Sparkleshell Legguards: random_property 590
+  scarlet_monastery_library: 15583 Sparkleshell Shoulder Pads: random_property 1178
+  scarlet_monastery_library: 15584 Sparkleshell Shield: random_property 2044
+  scarlet_monastery_library: 15589 Steadfast Stompers: random_property 842
+  scarlet_monastery_library: 15595 Steadfast Gloves: random_property 757
+  scarlet_monastery_library: 15596 Steadfast Legplates: random_property 590
+  scarlet_monastery_library: 15598 Steadfast Girdle: random_property 925
+  scarlet_monastery_library: 15603 Ancient Cloak: random_property 1010
+  scarlet_monastery_library: 15606 Ancient Belt: random_property 926
+  scarlet_monastery_library: 15918 Conjurer's Sphere: random_property 2038
+  scarlet_monastery_library: 15978 Geomancer's Rod: random_property 2044
+  scarlet_monastery_library: 1625 Exquisite Flamberge: random_property 5254
+  scarlet_monastery_library: 1707 Stormwind Brie: inventory_type 0
+  scarlet_monastery_library: 1708 Sweet Nectar: inventory_type 0
+  scarlet_monastery_library: 1710 Greater Healing Potion: inventory_type 0
+  scarlet_monastery_library: 2289 Scroll of Strength II: inventory_type 0
+  scarlet_monastery_library: 3358 Khadgar's Whisker: inventory_type 0
+  scarlet_monastery_library: 3456 Dog Whistle: inventory_type 0
+  scarlet_monastery_library: 3771 Wild Hog Shank: inventory_type 0
+  scarlet_monastery_library: 3827 Mana Potion: inventory_type 0
+  scarlet_monastery_library: 3831 Recipe: Mighty Troll's Blood Potion: inventory_type 0
+  scarlet_monastery_library: 3875 Plans: Golden Scale Boots: inventory_type 0
+  scarlet_monastery_library: 4087 Trueshot Bow: random_property 5851
+  scarlet_monastery_library: 4301 Pattern: Barbaric Belt: inventory_type 0
+  scarlet_monastery_library: 4305 Bolt of Silk Cloth: inventory_type 0
+  scarlet_monastery_library: 4338 Mageweave Cloth: inventory_type 0
+  scarlet_monastery_library: 4354 Pattern: Rich Purple Silk Shirt: inventory_type 0
+  scarlet_monastery_library: 4356 Pattern: Star Belt: inventory_type 0
+  scarlet_monastery_library: 4415 Schematic: Craftsman's Monocle: inventory_type 0
+  scarlet_monastery_library: 4539 Goldenbark Apple: inventory_type 0
+  scarlet_monastery_library: 4544 Mulgore Spice Bread: inventory_type 0
+  scarlet_monastery_library: 4582 Soft Bushy Tail: inventory_type 0
+  scarlet_monastery_library: 4607 Delicious Cave Mold: inventory_type 0
+  scarlet_monastery_library: 4636 Strong Iron Lockbox: inventory_type 0
+  scarlet_monastery_library: 5215 Ember Wand: random_property 5253
+  scarlet_monastery_library: 6046 Plans: Steel Weapon Chain: inventory_type 0
+  scarlet_monastery_library: 7429 Twilight Armor: random_property 464
+  scarlet_monastery_library: 7430 Twilight Robe: random_property 464
+  scarlet_monastery_library: 7431 Twilight Pants: random_property 547
+  scarlet_monastery_library: 7432 Twilight Cowl: random_property 631
+  scarlet_monastery_library: 7435 Twilight Mantle: random_property 1135
+  scarlet_monastery_library: 7439 Sentinel Breastplate: random_property 485
+  scarlet_monastery_library: 7440 Sentinel Trousers: random_property 568
+  scarlet_monastery_library: 7441 Sentinel Cap: random_property 652
+  scarlet_monastery_library: 7445 Sentinel Shoulders: random_property 1156
+  scarlet_monastery_library: 7452 Pattern: Dusky Boots: inventory_type 0
+  scarlet_monastery_library: 7454 Knight's Breastplate: random_property 505
+  scarlet_monastery_library: 7455 Knight's Legguards: random_property 589
+  scarlet_monastery_library: 7456 Knight's Headguard: random_property 673
+  scarlet_monastery_library: 7459 Knight's Pauldrons: random_property 1177
+  scarlet_monastery_library: 7463 Sentinel Buckler: random_property 2040
+  scarlet_monastery_library: 7465 Knight's Crest: random_property 2040
+  scarlet_monastery_library: 7472 Regal Boots: random_property 800
+  scarlet_monastery_library: 7474 Regal Cloak: random_property 968
+  scarlet_monastery_library: 7475 Regal Cuffs: random_property 1052
+  scarlet_monastery_library: 7476 Regal Sash: random_property 884
+  scarlet_monastery_library: 7480 Ranger Gloves: random_property 737
+  scarlet_monastery_library: 7483 Ranger Cloak: random_property 989
+  scarlet_monastery_library: 7484 Ranger Wristguards: random_property 1073
+  scarlet_monastery_library: 7485 Ranger Cord: random_property 905
+  scarlet_monastery_library: 7489 Captain's Gauntlets: random_property 758
+  scarlet_monastery_library: 7492 Captain's Cloak: random_property 1009
+  scarlet_monastery_library: 7493 Captain's Bracers: random_property 1094
+  scarlet_monastery_library: 7494 Captain's Waistguard: random_property 926
+  scarlet_monastery_library: 7556 Twilight Orb: random_property 2044
+  scarlet_monastery_library: 7975 Plans: Heavy Mithril Pants: inventory_type 0
+  scarlet_monastery_library: 7976 Plans: Mithril Shield Spike: inventory_type 0
+  scarlet_monastery_library: 7992 Plans: Blue Glittering Axe: inventory_type 0
+  scarlet_monastery_library: 8029 Plans: Wicked Mithril Blade: inventory_type 0
+  scarlet_monastery_library: 8384 Pattern: Comfortable Leather Hat: inventory_type 0
+  scarlet_monastery_library: 8385 Pattern: Turtle Scale Gloves: inventory_type 0
+  scarlet_monastery_library: 8386 Pattern: Big Voodoo Robe: inventory_type 0
+  scarlet_monastery_library: 8387 Pattern: Big Voodoo Mask: inventory_type 0
+  scarlet_monastery_library: 864 Knightly Longsword: random_property 5240
+  scarlet_monastery_library: 9293 Recipe: Magic Resistance Potion: inventory_type 0
+  scarlet_monastery_library: 9719 Broken Blade of Heroes: inventory_type 0
+  scarlet_monastery_library: 9844 Conjurer's Vest: random_property 463
+  scarlet_monastery_library: 9852 Conjurer's Robe: random_property 463
+  scarlet_monastery_library: 9854 Archer's Jerkin: random_property 484
+  scarlet_monastery_library: 9866 Renegade Chestguard: random_property 505
+  scarlet_monastery_library: 9875 Sorcerer Sash: random_property 883
+  scarlet_monastery_library: 9876 Sorcerer Slippers: random_property 800
+  scarlet_monastery_library: 9877 Sorcerer Cloak: random_property 967
+  scarlet_monastery_library: 9878 Sorcerer Hat: random_property 632
+  scarlet_monastery_library: 9879 Sorcerer Bracelets: random_property 1051
+  scarlet_monastery_library: 9880 Sorcerer Gloves: random_property 716
+  scarlet_monastery_library: 9881 Sorcerer Mantle: random_property 1136
+  scarlet_monastery_library: 9885 Huntsman's Boots: random_property 821
+  scarlet_monastery_library: 9886 Huntsman's Bands: random_property 1072
+  scarlet_monastery_library: 9889 Huntsman's Cap: random_property 653
+  scarlet_monastery_library: 9890 Huntsman's Cape: random_property 988
+  scarlet_monastery_library: 9891 Huntsman's Belt: random_property 904
+  scarlet_monastery_library: 9892 Huntsman's Gloves: random_property 737
+  scarlet_monastery_library: 9894 Huntsman's Shoulders: random_property 1157
+  scarlet_monastery_library: 9895 Jazeraint Boots: random_property 842
+  scarlet_monastery_library: 9896 Jazeraint Bracers: random_property 1093
+  scarlet_monastery_library: 9898 Jazeraint Cloak: random_property 1009
+  scarlet_monastery_library: 9900 Jazeraint Gauntlets: random_property 758
+  scarlet_monastery_library: 9901 Jazeraint Belt: random_property 926
+  scarlet_monastery_library: 9902 Jazeraint Helm: random_property 674
+  scarlet_monastery_library: 9904 Jazeraint Pauldrons: random_property 1178
+  scarlet_monastery_library: 9929 Brigade Cloak: random_property 1010
   shadowfang_keep: 1015 Lean Wolf Flank: inventory_type 0
   shadowfang_keep: 10287 Greenweave Mantle: random_property 1131
   shadowfang_keep: 11390 Broken Bat Fang: inventory_type 0
@@ -1533,7 +1761,7 @@ Item skipped (869):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (21):
+Item spell not exported (26):
   11121 Darkwater Talwar: spell 16408 on hit
   12974 The Black Knight: spell 14106 on hit
   12992 Searing Blade: spell 16413 on hit
@@ -1547,6 +1775,8 @@ Item spell not exported (21):
   1727 Sword of Decay: spell 13528 on hit
   2205 Duskbringer: spell 18217 on hit
   2256 Skeletal Club: spell 13440 on hit
+  2299 Burning War Axe: spell 18199 on hit
+  2912 Claw of the Shadowmancer: spell 16409 on hit
   3194 Black Malice: spell 18205 on hit
   3854 Frost Tiger Blade: spell 13439 on hit
   4262 Gem-studded Leather Belt: spell 9163 on use
@@ -1555,7 +1785,10 @@ Item spell not exported (21):
   6472 Stinging Viper: spell 18197 on hit
   6904 Bite of Serra'kis: spell 8313 on hit
   6909 Strike of the Hydra: spell 13526 on hit
-Item stat dropped (80):
+  7730 Cobalt Crusher: spell 18204 on hit
+  7753 Bloodspiller: spell 18200 on hit
+  8225 Tainted Pierce: spell 13530 on hit
+Item stat dropped (89):
   10571 Ebony Boneclub: shadow_res 5
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
@@ -1563,6 +1796,7 @@ Item stat dropped (80):
   12984 Skycaller: dmg_type1 6
   12997 Redbeard Crest: block 11
   13062 Thunderwood: dmg_type1 3
+  13063 Starfaller: dmg_type1 6
   13079 Shield of Thorsen: block 14
   1318 Night Reaver: dmg_type2 5
   13245 Kresh's Back: block 9
@@ -1574,11 +1808,14 @@ Item stat dropped (80):
   15892 Slayer's Shield: block 12
   15893 Prospector's Buckler: block 7
   15894 Bristlebark Buckler: block 9
+  15990 Enduring Shield: block 16
   1604 Chromatic Sword: arcane_res 7
   1604 Chromatic Sword: fire_res 7
   1604 Chromatic Sword: frost_res 7
   1604 Chromatic Sword: nature_res 7
   1604 Chromatic Sword: shadow_res 7
+  1992 Swampchill Fetish: frost_res 5
+  1992 Swampchill Fetish: shadow_res 5
   2214 Wooden Buckler: block 3
   2215 Wooden Shield: block 2
   2216 Simple Buckler: block 3
@@ -1591,6 +1828,7 @@ Item stat dropped (80):
   2292 Necrology Robes: shadow_res 5
   2445 Large Metal Shield: block 7
   2446 Kite Shield: block 9
+  2565 Rod of Molten Fire: fire_res 6
   3194 Black Malice: dmg_type2 5
   3649 Tribal Buckler: block 3
   3651 Veteran Shield: block 5
@@ -1604,7 +1842,9 @@ Item stat dropped (80):
   4064 Emblazoned Buckler: block 11
   4065 Combat Shield: block 14
   4066 Insignia Buckler: block 14
+  4067 Glyphed Buckler: block 16
   4068 Chief Brigadier Shield: block 17
+  4070 Jouster's Crest: block 17
   4478 Iridescent Scale Leggings: fire_res 13
   4478 Iridescent Scale Leggings: frost_res 13
   4820 Guardian Buckler: block 9
@@ -1622,6 +1862,7 @@ Item stat dropped (80):
   5443 Gold-plated Buckler: block 9
   5742 Gemstone Dagger: fire_res 5
   5742 Gemstone Dagger: frost_res 5
+  5819 Sunblaze Coif: fire_res 10
   6320 Commander's Crest: block 13
   6380 Inscribed Buckler: block 6
   6383 Forest Buckler: block 9
@@ -1630,6 +1871,7 @@ Item stat dropped (80):
   6630 Seedcloud Buckler: block 11
   6631 Living Root: nature_res 5
   6694 Heart of Agamaggan: block 17
+  7730 Cobalt Crusher: dmg_type2 4
   7787 Resplendent Guardian: block 14
   8184 Firestarter: dmg_type1 2
   8186 Dire Wand: dmg_type1 5
@@ -1641,7 +1883,7 @@ Loot chance raised to 1 bp (4):
   creature 3637: item 14728
   creature 3851: item 1974
   creature 4416: item 10405
-Loot group made explicit (16):
+Loot group made explicit (19):
   loot:ref.30009: group 1: 18 of 58 equal rows, at 172 bp
   loot:ref.30011: group 1: 18 of 62 equal rows, at 161 bp
   loot:ref.30013: group 1: 32 of 80 equal rows, at 125 bp
@@ -1651,14 +1893,17 @@ Loot group made explicit (16):
   loot:ref.30021: group 1: 14 of 42 equal rows, at 238 bp
   loot:ref.30022: group 1: 21 of 60 equal rows, at 166 bp
   loot:ref.30024: group 1: 21 of 59 equal rows, at 169 bp
+  loot:ref.30025: group 1: 24 of 94 equal rows, at 106 bp
   loot:ref.30031: group 1: 24 of 95 equal rows, at 105 bp
+  loot:ref.30033: group 1: 34 of 91 equal rows, at 109 bp
   loot:ref.30038: group 1: 25 of 57 equal rows, at 175 bp
   loot:ref.30042: group 7: 21 of 59 equal rows, at 169 bp
   loot:ref.30054: group 1: 26 of 87 equal rows, at 114 bp
   loot:ref.30056: group 1: 27 of 91 equal rows, at 109 bp
   loot:ref.30058: group 1: 29 of 90 equal rows, at 111 bp
   loot:ref.30126: group 1: 2 of 3 equal rows, at 3333 bp
-Loot quest row skipped (82):
+  loot:ref.30133: group 1: 2 of 3 equal rows, at 3333 bp
+Loot quest row skipped (90):
   creature 11322: item 14395
   creature 11322: item 14396
   creature 11324: item 14395
@@ -1678,7 +1923,13 @@ Loot quest row skipped (82):
   creature 3673: item 9741
   creature 3674: item 6443
   creature 3855: item 6915
+  creature 3974: item 5805
   creature 4275: item 5442
+  creature 4287: item 5805
+  creature 4288: item 5805
+  creature 4291: item 5805
+  creature 4296: item 5805
+  creature 4299: item 5805
   creature 4416: item 915
   creature 4417: item 915
   creature 4418: item 915
@@ -1708,6 +1959,7 @@ Loot quest row skipped (82):
   creature 4532: item 5825
   creature 4538: item 5801
   creature 4539: item 5801
+  creature 4540: item 5805
   creature 4623: item 5825
   creature 4798: item 5952
   creature 4799: item 5952
@@ -1739,12 +1991,14 @@ Loot quest row skipped (82):
   creature 639: item 3637
   creature 641: item 6994
   creature 642: item 7365
+  creature 6487: item 5805
   creature 657: item 915
   creature 8886: item 6443
 Loot reference dropped (1):
   creature 5775: loot:ref.30162 group 0
-Loot row condition not applied (2):
+Loot row condition not applied (3):
   creature 4421: item 17008: 2
+  creature 4540: item 8029: 4
   creature 639: item 2874: 3
 Loot table pruned (3):
   creature 2520

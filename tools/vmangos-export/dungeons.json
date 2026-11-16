@@ -41,6 +41,14 @@
       "health_scale_bp": 11000,
       "damage_scale_bp": 28500,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "scarlet_monastery_library",
+      "map_id": 189,
+      "spawn_bounds": [0, -533.33, 533.33, 0],
+      "health_scale_bp": 11000,
+      "damage_scale_bp": 28500,
+      "armor_scale_bp": 10000
     }
   ]
 }

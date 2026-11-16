@@ -1,0 +1,278 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.holy_smite",
+      "name": "Holy Smite",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "cast_ticks": 25,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 128
+      },
+      "notes": "Spec 14 §7.2: the Scarlet Adept's holy damage on one hero."
+    },
+    {
+      "id": "ability:creature.exploding_shot",
+      "name": "Exploding Shot",
+      "icon": "Spell_Fire_Fireball02",
+      "school": "fire",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "ranged",
+            "coef_bp": 7000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.exploding_shot"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 794
+      },
+      "notes": "Spec 14 §7.2: the Scarlet Beastmaster's shot: fire damage and a short fire DoT."
+    },
+    {
+      "id": "ability:creature.power_word_shield",
+      "name": "Power Word: Shield",
+      "icon": "Spell_Holy_PowerWordShield",
+      "school": "holy",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.power_word_shield"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 784
+      },
+      "notes": "Spec 14 §7.2: the Scarlet Chaplain's absorb on the most wounded ally."
+    },
+    {
+      "id": "ability:creature.bloodlust",
+      "name": "Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "school": "nature",
+      "cooldown_ticks": 450,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.bloodlust",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 6682
+      },
+      "notes": "Spec 14 §7.3: Houndmaster Loksey's self-buff, his bar 30 % faster for 150 ticks."
+    },
+    {
+      "id": "ability:creature.arcane_explosion",
+      "name": "Arcane Explosion",
+      "icon": "Spell_Nature_WispSplode",
+      "school": "arcane",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 965
+      },
+      "notes": "Spec 14 §7.3: Arcanist Doan's arcane damage to the whole party."
+    },
+    {
+      "id": "ability:creature.polymorph",
+      "name": "Polymorph",
+      "icon": "Spell_Nature_Polymorph",
+      "school": "arcane",
+      "cast_ticks": 15,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.polymorph"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 131
+      },
+      "notes": "Spec 14 §7.3: Arcanist Doan's Polymorph, simplified to `asleep` on one hero for 40 ticks (broken by damage, as sleep is)."
+    },
+    {
+      "id": "ability:creature.silence",
+      "name": "Silence",
+      "icon": "Spell_Holy_Silence",
+      "school": "arcane",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 3000,
+            "scaling": "spell_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 179
+      },
+      "notes": "Spec 14 §7.3: Arcanist Doan's Silence, simplified to an interrupt and light arcane damage on one hero (there is no silence flag)."
+    },
+    {
+      "id": "ability:creature.arcane_bubble",
+      "name": "Arcane Bubble",
+      "icon": "Spell_Holy_DivineIntervention",
+      "school": "arcane",
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.arcane_bubble",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 968
+      },
+      "notes": "Spec 14 §7.3 (`[DGN-042]`): Arcanist Doan's bubble below 50 % health, triggered by his pack's opening aura (I43.6), not by a gambit."
+    },
+    {
+      "id": "ability:creature.detonation",
+      "name": "Detonation",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 40,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 1585
+      },
+      "notes": "Spec 14 §7.3 (`[DGN-042]`): Arcanist Doan's heavy fire hit on the whole party after his bubble, triggered by his pack's opening aura (I43.6), not by a gambit."
+    }
+  ]
+}

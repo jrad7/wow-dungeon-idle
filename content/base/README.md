@@ -143,6 +143,18 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Its own prelude is `event:prelude.mebok_mizzyrix`; clearing it unlocks
   Thorned (every enemy pricks its melee attackers with nature damage,
   `ability:modifier.thorns`).
+- **Scarlet Monastery: Library** (spec 14 §7, issue #43): its 9 creatures (2
+  bosses, 7 trash) are exported into `generated/*/scarlet_monastery_library.json`
+  from the kits in `tools/vmangos-export/creature_kits.json` (I43.5). Map 189
+  holds all four Scarlet Monastery wings, so the exporter row's `spawn_bounds`
+  (tile 32_31) keeps only the Library's 78 spawns. Their abilities, auras and
+  gambit lists are in
+  `{abilities/creatures,auras,gambits}/scarlet_monastery_library.json`. Shared
+  abilities are reused where the dump names the same spell (Hammer of Justice,
+  BFD's Heal, Shoot, Fireball, Renew, Thrash, Heavy Strike). Polymorph is
+  `asleep` and Silence an interrupt (there is no silence flag); Arcanist Doan's
+  Arcane Bubble (immune to every school) and Detonation are in no gambit list:
+  his pack's opening aura fires them below 50 % health (I43.6).
 
 ## What is real and what is authored
 
