@@ -1,6 +1,6 @@
 {
   "name": "sfk_seed8",
-  "content_hash": "blake3:ad98e85bee082182f62734b8f393813382640903a45186ed7938665610f32a27",
+  "content_hash": "blake3:6b0bc70225670f61dcdd4722b41b632136f8d45a0e1fd278583823c6a883e64e",
   "seed": 8,
   "commands": [
     [
@@ -93,8 +93,8 @@
   ],
   "ticks": 25673,
   "expect": {
-    "event_hash": "blake3:7225041f66803a50d8c328e3dec92fc23d1fbc7c913471779d871831201d92a9",
-    "state_hash": "blake3:ebdf6456f24bb3d664c3a2a12b629659ac2d59d213ecf45ec53dc4bc217991c7",
+    "event_hash": "blake3:9e1fc406e7bb17ed1d1f0da2b7772fbdffaafccca9a50c2e1cfe65ba8ecc7a33",
+    "state_hash": "blake3:1b894790b700cf4992a9c904e94166ef7737a6d89e831e679eefaab119df77e3",
     "outcome": "wiped"
   }
 }

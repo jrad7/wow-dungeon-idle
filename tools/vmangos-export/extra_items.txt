@@ -249,3 +249,33 @@
 2533 ragefire_chasm  # War Maul: random_gear 40-44: vendor white at the band floor
 2535 ragefire_chasm  # War Staff: random_gear 40-44: vendor white at the band floor
 5238 ragefire_chasm  # Pitchwood Wand: random_gear 40-44: vendor white at the band floor
+
+# bracket_blue tier at required level 36 (issue #43, I43.8, D8): real Rares of required level
+# 33-36 only. Doan's Illusionary Rod and Hypnotic Blade and the Library's other Rares are exported
+# with the dungeon. Only items some spec wears over the lower tiers.
+13103 ragefire_chasm  # Pads of the Venom Spider: bracket_blue l36
+936 ragefire_chasm  # Midnight Mace: bracket_blue l36
+9378 ragefire_chasm  # Shovelphlange's Mining Axe: bracket_blue l36
+13081 ragefire_chasm  # Skullance Shield: bracket_blue l36
+10567 ragefire_chasm  # Quillshooter: bracket_blue l36
+13121 ragefire_chasm  # Wing of the Whelpling: bracket_blue l36
+9381 ragefire_chasm  # Earthen Rod: bracket_blue l36
+10328 ragefire_chasm  # Scarlet Chestpiece: bracket_blue l36
+9396 ragefire_chasm  # Legguards of the Vault: bracket_blue l36
+13119 ragefire_chasm  # Enchanted Kodo Bracers: bracket_blue l36
+10574 ragefire_chasm  # Corpseshroud: bracket_blue l36
+10581 ragefire_chasm  # Death's Head Vestment: bracket_blue l36
+9407 ragefire_chasm  # Stoneweaver Leggings: bracket_blue l36
+18238 ragefire_chasm  # Shadowskin Gloves: bracket_blue l36
+9392 ragefire_chasm  # Annealed Blade: bracket_blue l36
+10776 ragefire_chasm  # Silky Spider Cape: bracket_blue l36
+9383 ragefire_chasm  # Obsidian Cleaver: bracket_blue l36
+10758 ragefire_chasm  # X'caliboar: bracket_blue l36
+13088 ragefire_chasm  # Gazlowe's Charm: bracket_blue l36
+10771 ragefire_chasm  # Deathmage Sash: bracket_blue l36
+13199 ragefire_chasm  # Crushridge Bindings: bracket_blue l36
+9424 ragefire_chasm  # Ginn-su Sword: bracket_blue l36
+13034 ragefire_chasm  # Speedsteel Rapier: bracket_blue l36
+9426 ragefire_chasm  # Monolithic Bow: bracket_blue l36
+23178 ragefire_chasm  # Mantle of Lady Falther'ess: bracket_blue l36
+23177 ragefire_chasm  # Lady Falther'ess' Finger: bracket_blue l36

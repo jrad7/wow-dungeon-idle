@@ -793,7 +793,7 @@ Caverns the same (a wipe does not stop Repeat), 8 h
 away into the offline report, and back to the Deadmines with Repeat off, three runs each started from the
 hub. The absence ends inside a run that Repeat started offline and leaves recruits queued, which stop
 Repeat (`CandidatesWaiting`), so the script waits for that run's summary and starts the Deadmines itself.
-Seed 4 ends on a Deadmines clear (issue #42; seed 3, used before, wipes its Wailing Caverns runs and never unlocks the Deadmines, and of seeds 1-27 only 4, 21 and 24 end on a Deadmines clear; most stall in the hub before the Deadmines). `just smoke` runs it with a ticker and fails without a Deadmines
+Seed 21 ends on a Deadmines clear (issue #43 I43.8: the new XP curve left seed 4 stalled before the Deadmines; seed 24 also clears it, 1, 5 and 6 do not. Issue #42: seed 3, used before, wipes its Wailing Caverns runs and never unlocks the Deadmines, and of seeds 1-27 only 4, 21 and 24 end on a Deadmines clear; most stall in the hub before the Deadmines). `just smoke` runs it with a ticker and fails without a Deadmines
 clear; it takes about 20 s.
 
 **`--script varied`** (`scripts/varied.json`) is `check` with an Alliance hero, a female gnome mage with

@@ -1,6 +1,6 @@
 {
   "name": "sml_seed106_party33",
-  "content_hash": "blake3:ad98e85bee082182f62734b8f393813382640903a45186ed7938665610f32a27",
+  "content_hash": "blake3:6b0bc70225670f61dcdd4722b41b632136f8d45a0e1fd278583823c6a883e64e",
   "seed": 106,
   "commands": [
     [
@@ -139,8 +139,8 @@
   ],
   "ticks": 42183,
   "expect": {
-    "event_hash": "blake3:5af6dc2835177c2da24ed254965229088e335aa4a74e880e7a2a97d9edcf1e35",
-    "state_hash": "blake3:8e5bef09b6c72f7518dbd036a9b0b1e2f25c66e1df4de0079c7c495f9c4fbd68",
+    "event_hash": "blake3:97da864110d54d76386542c89f70c898a8ddae822eaf7cc46dc937af2e3d0120",
+    "state_hash": "blake3:15e7a46bc1d4cb2ea140569891c3232057d4027e80ecf7d1af144ed861711d65",
     "outcome": "wiped"
   }
 }

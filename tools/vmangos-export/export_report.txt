@@ -18,7 +18,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 445
+  items/ragefire_chasm.json: 471
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_library.json: 94
   items/shadowfang_keep.json: 79
@@ -44,7 +44,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   shadowfang_keep: health 20000 bp, damage 27000 bp, armor 10000 bp
   blackfathom_deeps: health 14000 bp, damage 27000 bp, armor 10000 bp
   razorfen_kraul: health 11000 bp, damage 28500 bp, armor 10000 bp
-  scarlet_monastery_library: health 11000 bp, damage 20000 bp, armor 10000 bp
+  scarlet_monastery_library: health 9000 bp, damage 21000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 16
   Classification differs from vmangos rank: 49
@@ -52,13 +52,13 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 126
   Creature resistance or immunity dropped: 109
   Creature spells and scripts not imported: 222
-  Item carry limit dropped: 30
-  Item equip spell unmapped: 31
-  Item race limit dropped: 1
-  Item set dropped: 11
+  Item carry limit dropped: 31
+  Item equip spell unmapped: 36
+  Item race limit dropped: 2
+  Item set dropped: 12
   Item skipped: 1041
   Item spell not exported: 26
-  Item stat dropped: 89
+  Item stat dropped: 95
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 19
   Loot quest row skipped: 90
@@ -642,7 +642,7 @@ Creature spells and scripts not imported (222):
   creature:ward_guardian (4427): spell_list_id 44270
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (30):
+Item carry limit dropped (31):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
@@ -672,10 +672,12 @@ Item carry limit dropped (30):
   6693 Agamaggan's Clutch: 1
   776 Vendetta: 1
   8225 Tainted Pierce: 1
+  9378 Shovelphlange's Mining Axe: 1
   9384 Stonevault Shiv: 1
-Item equip spell unmapped (31):
+Item equip spell unmapped (36):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
+  10567 Quillshooter: spell 29634
   12985 Ring of Defense: spell 7517
   13031 Orb of Mistmantle: spell 7678
   13031 Orb of Mistmantle: spell 7707
@@ -686,11 +688,14 @@ Item equip spell unmapped (31):
   1465 Tigerbane: spell 19691
   1484 Witching Stave: spell 9412
   1717 Double Link Tunic: spell 18369
+  18238 Shadowskin Gloves: spell 7597
   1992 Swampchill Fetish: spell 9402
   1992 Swampchill Fetish: spell 9412
   2262 Mark of Kern: spell 9331
   2271 Staff of the Blessed Seer: spell 9314
   2277 Necromancer Leggings: spell 7709
+  23177 Lady Falther'ess' Finger: spell 7709
+  23178 Mantle of Lady Falther'ess: spell 9415
   2549 Staff of the Shade: spell 9328
   2565 Rod of Molten Fire: spell 9400
   2721 Holy Shroud: spell 9318
@@ -704,10 +709,13 @@ Item equip spell unmapped (31):
   7756 Dog Training Gloves: spell 14565
   7757 Windweaver Staff: spell 13599
   7787 Resplendent Guardian: spell 13674
+  9378 Shovelphlange's Mining Axe: spell 9140
   9405 Girdle of Golem Strength: spell 7516
-Item race limit dropped (1):
+Item race limit dropped (2):
   19808 Rockhide Strongfish
-Item set dropped (11):
+  23177 Lady Falther'ess' Finger
+Item set dropped (12):
+  10328 Scarlet Chestpiece: set 163
   10332 Scarlet Boots: set 163
   10399 Blackened Defias Armor: set 161
   10400 Blackened Defias Leggings: set 161
@@ -1788,7 +1796,7 @@ Item spell not exported (26):
   7730 Cobalt Crusher: spell 18204 on hit
   7753 Bloodspiller: spell 18200 on hit
   8225 Tainted Pierce: spell 13530 on hit
-Item stat dropped (89):
+Item stat dropped (95):
   10571 Ebony Boneclub: shadow_res 5
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
@@ -1798,6 +1806,8 @@ Item stat dropped (89):
   13062 Thunderwood: dmg_type1 3
   13063 Starfaller: dmg_type1 6
   13079 Shield of Thorsen: block 14
+  13081 Skullance Shield: block 19
+  13103 Pads of the Venom Spider: nature_res 5
   1318 Night Reaver: dmg_type2 5
   13245 Kresh's Back: block 9
   14607 Hawkeye's Buckler: block 15
@@ -1826,6 +1836,7 @@ Item stat dropped (89):
   2222 Tower Shield: block 8
   2236 Blackfang: shadow_res 5
   2292 Necrology Robes: shadow_res 5
+  23177 Lady Falther'ess' Finger: dmg_type1 5
   2445 Large Metal Shield: block 7
   2446 Kite Shield: block 9
   2565 Rod of Molten Fire: fire_res 6
@@ -1875,6 +1886,9 @@ Item stat dropped (89):
   7787 Resplendent Guardian: block 14
   8184 Firestarter: dmg_type1 2
   8186 Dire Wand: dmg_type1 5
+  936 Midnight Mace: dmg_type2 5
+  936 Midnight Mace: shadow_res 10
+  9381 Earthen Rod: dmg_type1 3
   9454 Acidic Walkers: nature_res 5
   9508 Mechbuilder's Overalls: arcane_res 5
   9509 Petrolspill Leggings: fire_res -10

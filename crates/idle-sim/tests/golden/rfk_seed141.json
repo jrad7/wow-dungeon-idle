@@ -1,7 +1,7 @@
 {
-  "name": "bfd_seed44",
-  "content_hash": "blake3:ad98e85bee082182f62734b8f393813382640903a45186ed7938665610f32a27",
-  "seed": 44,
+  "name": "rfk_seed141",
+  "content_hash": "blake3:6b0bc70225670f61dcdd4722b41b632136f8d45a0e1fd278583823c6a883e64e",
+  "seed": 141,
   "commands": [
     [
       0,
@@ -43,11 +43,11 @@
       }
     ],
     [
-      5003,
+      5196,
       "AcknowledgeSummary"
     ],
     [
-      5003,
+      5196,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17666,
+      16932,
       "AcknowledgeSummary"
     ],
     [
-      17666,
+      16932,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      23542,
+      23170,
       "AcknowledgeSummary"
     ],
     [
-      23542,
+      23170,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      29059,
+      29132,
       "AcknowledgeSummary"
     ],
     [
-      29059,
+      29132,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -105,12 +105,28 @@
           "modifiers": []
         }
       }
+    ],
+    [
+      34877,
+      "AcknowledgeSummary"
+    ],
+    [
+      34877,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_kraul",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
     ]
   ],
-  "ticks": 36253,
+  "ticks": 38659,
   "expect": {
-    "event_hash": "blake3:ad19697b65c5b3cfe25693524814c5bc66a133b0142531fcbb2810fde2ead6f5",
-    "state_hash": "blake3:c6e8fbac92ee2d98b2286011f8a23fa2fdceddf93d28218b28e2925b20e73892",
-    "outcome": "cleared"
+    "event_hash": "blake3:d49305d4f62d162d9040e51b3c2bef1a25b728a94713d7a8ecd297cf68e30397",
+    "state_hash": "blake3:12fe0a70f48e7d3aabe4b1787e418e5d4c43b245163535a8d717c483f48bf5c0",
+    "outcome": "wiped"
   }
 }
