@@ -1,5 +1,5 @@
 {
-  "seed": 9,
+  "seed": 639,
   "answer_choices": true,
   "frame_limit": 400000,
   "steps": [
@@ -58,6 +58,15 @@
     {
       "command": {
         "StartRun": { "dungeon": "dungeon:blackfathom_deeps", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:razorfen_kraul", "guild_members": [1], "modifiers": [] }
       }
     },
     { "await": "run_walk" },

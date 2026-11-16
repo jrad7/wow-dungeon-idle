@@ -4025,6 +4025,10 @@ character/troll/scalpupperhair02_07.blp
 character/troll/scalpupperhair02_08.blp
 character/troll/scalpupperhair02_09.blp
 creature/bear/bearskinbrown.blp
+creature/boar/boar.m2
+creature/boar/boarskinbluearmored.blp
+creature/boar/boarskinbrownarmored.blp
+creature/boar/boarskinivoryarmored.blp
 creature/bogbeast/bogbeast.m2
 creature/bogbeast/bogbeastskindiseased.blp
 creature/bogbeast/bogbeastskindiseasedalpha.blp
@@ -4109,6 +4113,30 @@ creature/ogre/ogre.m2
 creature/ogre/ogreskinbeige.blp
 creature/ogremage/ogremageskin1.blp
 creature/orcmalewarriorheavy/orcmalesamuhairskin.blp
+creature/quillboar/quilboarcasterskinbeige.blp
+creature/quillboar/quilboarcasterskinbeige_alpha.blp
+creature/quillboar/quilboarcasterskinblack.blp
+creature/quillboar/quilboarcasterskinblack_alpha.blp
+creature/quillboar/quilboarcasterskinbrown.blp
+creature/quillboar/quilboarcasterskinbrown_alpha.blp
+creature/quillboar/quilboarcasterskinpink.blp
+creature/quillboar/quilboarcasterskinpink_alpha.blp
+creature/quillboar/quilboarskin_alpha.blp
+creature/quillboar/quilboarskinarmoredblack.blp
+creature/quillboar/quilboarskinarmoredblack_alpha.blp
+creature/quillboar/quilboarskinarmoreddeathshead.blp
+creature/quillboar/quilboarskinarmoreddeathshead_alpha.blp
+creature/quillboar/quilboarskinarmoredwhite.blp
+creature/quillboar/quilboarskinarmoredwhite_alpha.blp
+creature/quillboar/quilboarskinblack.blp
+creature/quillboar/quilboarskinblack_alpha.blp
+creature/quillboar/quilboarskindeathshead.blp
+creature/quillboar/quilboarskindeathshead_alpha.blp
+creature/quillboar/quilboarskinwhite.blp
+creature/quillboar/quilboarskinwhite_alpha.blp
+creature/quillboar/quillboar.m2
+creature/quillboar/quillboarcaster.m2
+creature/quillboar/quillboarwarrior.m2
 creature/raptor/raptor.m2
 creature/raptor/raptorskinmottledbluegreen.blp
 creature/raptor/raptorskinviolet.blp
@@ -4126,11 +4154,13 @@ creature/serpent/serpantskinpurple.blp
 creature/serpent/serpent.m2
 creature/slime/slime.m2
 creature/slime/slimeskinaquablue.blp
+creature/slime/slimeskincrimson.blp
 creature/slime/slimespurtsmall02.blp
 creature/slime/slimespurtsmall03.blp
 creature/snake/snake.m2
 creature/snake/snakeskinwhite.blp
 creature/spells/genericglow2_32.blp
+creature/spells/ribbonne1.blp
 creature/spells/shockwave4white.blp
 creature/spells/toonsmoke16_2.blp
 creature/tallstrider/tallstriderskingray.blp
@@ -4359,8 +4389,12 @@ dungeons/textures/decoration/jlo_goblinzep_balloon02.blp
 dungeons/textures/decoration/jlo_goblinzep_balloon03.blp
 dungeons/textures/decoration/jlo_goblinzep_cloth.blp
 dungeons/textures/decoration/jlo_goblinzep_rope.blp
+dungeons/textures/decoration/jlo_rfundead_bridgevines.blp
+dungeons/textures/decoration/jlo_rfundead_loghide.blp
+dungeons/textures/decoration/jlo_rfundead_tornhide.blp
 dungeons/textures/decoration/jlo_undeadzigg_chain.blp
 dungeons/textures/decoration/mm_gnome_botface_01.blp
+dungeons/textures/decoration/mm_irnfg_war_deco_01.blp
 dungeons/textures/decoration/mm_ne_design_01.blp
 dungeons/textures/decoration/mm_ne_ds_design_01.blp
 dungeons/textures/decoration/mm_ogrmr_banner_01.blp
@@ -4381,11 +4415,14 @@ dungeons/textures/devices/mm_barrel_side_opt.blp
 dungeons/textures/devices/mm_chain_01.blp
 dungeons/textures/devices/mm_clockface_01.blp
 dungeons/textures/devices/mm_cork_01.blp
+dungeons/textures/devices/mm_dwrf_fireplace_01.blp
+dungeons/textures/devices/mm_dwrf_fireplace_02.blp
 dungeons/textures/devices/mm_gnome_bolt_01.blp
 dungeons/textures/devices/mm_gnome_gear_01.blp
 dungeons/textures/devices/mm_gnome_rings_01.blp
 dungeons/textures/devices/mm_gob_stick_01.blp
 dungeons/textures/devices/mm_orc_kennel_01.blp
+dungeons/textures/devices/mm_pan_side_01.blp
 dungeons/textures/devices/mm_rope_01.blp
 dungeons/textures/devices/mm_sawblade_01.blp
 dungeons/textures/devices/mm_stone_tabletop_01.blp
@@ -4418,6 +4455,9 @@ dungeons/textures/floor/bm_shdwfang_plainwood_01.blp
 dungeons/textures/floor/bm_shdwfang_stonewood_01.blp
 dungeons/textures/floor/bm_shdwfang_woodplanks_01.blp
 dungeons/textures/floor/bm_shdwfang_wzrdfloor_01.blp
+dungeons/textures/floor/bm_thunder_kodoplatform_01.blp
+dungeons/textures/floor/bm_thunder_ramp_01.blp
+dungeons/textures/floor/bm_thunder_wdfloor_01.blp
 dungeons/textures/floor/bm_tmbrmw_grass01.blp
 dungeons/textures/floor/bm_tmbrmw_ground01.blp
 dungeons/textures/floor/bm_tmbrmw_ground02.blp
@@ -4428,6 +4468,11 @@ dungeons/textures/floor/bm_uldaman_sandflr01.blp
 dungeons/textures/floor/bm_uldaman_sandtrans01.blp
 dungeons/textures/floor/jacryptfloor01.blp
 dungeons/textures/floor/jlo_bbay_floor.blp
+dungeons/textures/floor/jlo_rfundead_floor01.blp
+dungeons/textures/floor/jlo_rfundead_floor02.blp
+dungeons/textures/floor/jlo_rfundead_floor03.blp
+dungeons/textures/floor/jlo_rfundead_floortrans.blp
+dungeons/textures/floor/jlo_rfundead_hutbottom.blp
 dungeons/textures/floor/jlo_wc_floorborder04.blp
 dungeons/textures/floor/mm_blcksmth_floor_01.blp
 dungeons/textures/floor/mm_cavefloor_01.blp
@@ -4438,6 +4483,9 @@ dungeons/textures/floor/mm_drnss_floor_01.blp
 dungeons/textures/floor/mm_drnss_floor_04.blp
 dungeons/textures/floor/mm_duskwood_stonefloor_01.blp
 dungeons/textures/floor/mm_duskwood_wood_floor_01.blp
+dungeons/textures/floor/mm_dwrf_floor_01.blp
+dungeons/textures/floor/mm_dwrf_floor_02.blp
+dungeons/textures/floor/mm_dwrf_floor_04.blp
 dungeons/textures/floor/mm_dwrf_gryph_floor_01.blp
 dungeons/textures/floor/mm_gnome_floor_04.blp
 dungeons/textures/floor/mm_gob_floor_01.blp
@@ -4451,6 +4499,7 @@ dungeons/textures/floor/mm_ne_floor_01.blp
 dungeons/textures/floor/mm_ne_floor_02.blp
 dungeons/textures/floor/mm_ne_treerings_01.blp
 dungeons/textures/floor/mm_ogrmnd_floor_01.blp
+dungeons/textures/floor/mm_ogrmnd_floor_02.blp
 dungeons/textures/floor/mm_ogrmr_afloor_03.blp
 dungeons/textures/floor/mm_ogrmr_floor_01.blp
 dungeons/textures/floor/mm_ogrmr_floor_02.blp
@@ -4481,6 +4530,7 @@ dungeons/textures/metal/jlo_gnome_solidmetal.blp
 dungeons/textures/metal/jlo_goblinzep_bottom.blp
 dungeons/textures/metal/jlo_goblinzep_metal01.blp
 dungeons/textures/metal/mm_copper_01.blp
+dungeons/textures/metal/mm_dwrf_bunker_01.blp
 dungeons/textures/metal/mm_furnace_bottom_01.blp
 dungeons/textures/metal/mm_gnome_metal_02.blp
 dungeons/textures/metal/mm_metal_plating_01.blp
@@ -4497,7 +4547,38 @@ dungeons/textures/pillar/bm_shdwfang_stblepllr_01.blp
 dungeons/textures/pillar/bm_shdwfang_stnpillar_01.blp
 dungeons/textures/pillar/bm_shdwfng_railpilrs.blp
 dungeons/textures/pillar/mm_drnss_pillar_02.blp
+dungeons/textures/pillar/mm_irnfg_war_pillar_01.blp
+dungeons/textures/pillar/mm_ogrmnd_pillar_01.blp
+dungeons/textures/pillar/mm_ogrmnd_sticks_01.blp
+dungeons/textures/razorfen/jlo_rfkraul_cave_ceiling.blp
+dungeons/textures/razorfen/jlo_rfkraul_cavepainting.blp
+dungeons/textures/razorfen/jlo_rfkraul_cavepainting_02.blp
+dungeons/textures/razorfen/jlo_rfkraul_exterior_rock.blp
+dungeons/textures/razorfen/jlo_rfkraul_ledge_transition.blp
+dungeons/textures/razorfen/jlo_rfkraul_ledge_transition02.blp
+dungeons/textures/razorfen/jlo_rfkraul_outrock.blp
+dungeons/textures/razorfen/jlo_rfundead_thorns.blp
+dungeons/textures/razorfen/jlo_rfundead_vine.blp
+dungeons/textures/razorfen/stu_plank00.blp
+dungeons/textures/razorfen/stu_rf_bridgevines.blp
+dungeons/textures/razorfen/stu_rf_cavernfloor01.blp
+dungeons/textures/razorfen/stu_rf_cavernfloor02.blp
+dungeons/textures/razorfen/stu_rf_crackedrock.blp
+dungeons/textures/razorfen/stu_rf_pighutbottom.blp
+dungeons/textures/razorfen/stu_rf_pighutwall.blp
 dungeons/textures/razorfen/stu_rf_piglog.blp
+dungeons/textures/razorfen/stu_rf_pigroof.blp
+dungeons/textures/razorfen/stu_rf_pigrooftop.blp
+dungeons/textures/razorfen/stu_rf_thorn00.blp
+dungeons/textures/razorfen/stu_rf_thorn02.blp
+dungeons/textures/razorfen/stu_rf_tornhide.blp
+dungeons/textures/razorfen/stu_rf_trenchwall.blp
+dungeons/textures/razorfen/stu_rf_trenchwall01.blp
+dungeons/textures/razorfen/stu_rf_trenchwall02.blp
+dungeons/textures/razorfen/stu_rf_trenchwalltop00.blp
+dungeons/textures/razorfen/stu_rf_trenchwalltop01.blp
+dungeons/textures/razorfen/stu_rf_vine00.blp
+dungeons/textures/razorfen/stu_rf_wall2floor00.blp
 dungeons/textures/revdan/wreckedbuildingfireplace.blp
 dungeons/textures/revdan/wreckedbuildingfloor.blp
 dungeons/textures/revdan/wreckedbuildingredbrick.blp
@@ -4529,6 +4610,7 @@ dungeons/textures/rock/jlo_mcave_walla.blp
 dungeons/textures/rock/jlo_mcaveex_cave.blp
 dungeons/textures/rock/jlo_mcaveex_crystalrock.blp
 dungeons/textures/rock/jlo_mcaveex_rock.blp
+dungeons/textures/rock/jlo_mcaveexg_cave.blp
 dungeons/textures/rock/jlo_mcaveexw_cave.blp
 dungeons/textures/rock/jlo_mcaveexw_crystal.blp
 dungeons/textures/rock/jlo_mcaveexw_crystalrock.blp
@@ -4545,6 +4627,12 @@ dungeons/textures/rock/jlo_mcavew_rock.blp
 dungeons/textures/rock/jlo_mcavew_trans.blp
 dungeons/textures/rock/jlo_mcavew_wall.blp
 dungeons/textures/rock/jlo_mcavew_wall2.blp
+dungeons/textures/rock/jlo_rf_trenchwall_bloody.blp
+dungeons/textures/rock/jlo_rfundead_skullrock.blp
+dungeons/textures/rock/jlo_rfundead_trenchwall.blp
+dungeons/textures/rock/jlo_rfundead_trenchwalltop00.blp
+dungeons/textures/rock/jlo_rfundead_wallbloody02.blp
+dungeons/textures/rock/jlo_rfundead_wallscratched.blp
 dungeons/textures/rock/jlo_wc_brownrock.blp
 dungeons/textures/rock/jlo_wc_gr_cavernwall02.blp
 dungeons/textures/rock/jlo_wc_rubble.blp
@@ -4563,8 +4651,15 @@ dungeons/textures/rock/mm_minefront_02.blp
 dungeons/textures/rock/mm_minerocks_01.blp
 dungeons/textures/rock/mm_ne_ds_stone_01.blp
 dungeons/textures/rock/mm_ne_stone_01.blp
+dungeons/textures/rock/mm_ogrmnd_rock_01.blp
+dungeons/textures/rock/mm_ogrmnd_rock_02.blp
+dungeons/textures/rock/mm_ogrmnd_rock_03.blp
+dungeons/textures/rock/mm_ogrmnd_rock_04.blp
+dungeons/textures/rock/mm_ogrmnd_rock_05.blp
+dungeons/textures/rock/mm_ogrmnd_rock_06.blp
 dungeons/textures/rock/mm_ogrmr_rock_01.blp
 dungeons/textures/rock/mm_ogrmr_rock_02.blp
+dungeons/textures/rock/mm_rock_02.blp
 dungeons/textures/roof/bh_neoutpost_roof_01.blp
 dungeons/textures/roof/bm_barrow_roofruin01.blp
 dungeons/textures/roof/bm_shdwfang_redroof_01.blp
@@ -4573,18 +4668,23 @@ dungeons/textures/roof/bm_thunder_roof_02.blp
 dungeons/textures/roof/bm_troll_kotoskin01.blp
 dungeons/textures/roof/bm_troll_strawroof.blp
 dungeons/textures/roof/bm_troll_strawroof01.blp
+dungeons/textures/roof/gp_thunder_roof_ruin_01.blp
+dungeons/textures/roof/gp_thunder_roof_ruin_02.blp
 dungeons/textures/roof/jacryptceiling.blp
 dungeons/textures/roof/jacryptpillar.blp
 dungeons/textures/roof/jacryptshingles.blp
 dungeons/textures/roof/jlo_bbay_spanishroof.blp
 dungeons/textures/roof/jlo_bbay_woodroof.blp
 dungeons/textures/roof/jlo_bbay_woodroof2.blp
+dungeons/textures/roof/jlo_rfundead_hutroof.blp
+dungeons/textures/roof/jlo_rfundead_hutrooftop.blp
 dungeons/textures/roof/mm_aduskwood_roof_01.blp
 dungeons/textures/roof/mm_aduskwood_roof_02.blp
 dungeons/textures/roof/mm_blueshingles_ledge_01x.blp
 dungeons/textures/roof/mm_brownshingles_02.blp
 dungeons/textures/roof/mm_duskwood_roof_01.blp
 dungeons/textures/roof/mm_duskwood_roof_02.blp
+dungeons/textures/roof/mm_dwrf_roof_01.blp
 dungeons/textures/roof/mm_gob_roof_01.blp
 dungeons/textures/roof/mm_ne_drnss_roof_01.blp
 dungeons/textures/roof/mm_ne_drnss_roof_03.blp
@@ -4670,12 +4770,15 @@ dungeons/textures/trim/bm_shdwfng_wzrdshlf_01.blp
 dungeons/textures/trim/bm_thunder_eaglecow.blp
 dungeons/textures/trim/bm_thunder_eagleowl.blp
 dungeons/textures/trim/bm_thunder_rope_01.blp
+dungeons/textures/trim/bm_thunder_ttmcow_01.blp
+dungeons/textures/trim/bm_thunder_ttmdesign_01.blp
 dungeons/textures/trim/bm_tmbrmw_trims01.blp
 dungeons/textures/trim/bm_troll_bonerailing01.blp
 dungeons/textures/trim/bm_troll_trim01.blp
 dungeons/textures/trim/bm_troll_trim02.blp
 dungeons/textures/trim/cagreat_wall_trim_01.blp
 dungeons/textures/trim/duskwood_woodtrim_burnt01.blp
+dungeons/textures/trim/gp_thunder_rope_ruin01.blp
 dungeons/textures/trim/jacryptbrick02.blp
 dungeons/textures/trim/jacryptbrick03.blp
 dungeons/textures/trim/jlo_bbay_misc.blp
@@ -4683,6 +4786,8 @@ dungeons/textures/trim/jlo_bbay_trim_01.blp
 dungeons/textures/trim/jlo_bbay_trim_02.blp
 dungeons/textures/trim/jlo_bbay_trim_03.blp
 dungeons/textures/trim/jlo_goblinzep_trim01.blp
+dungeons/textures/trim/jlo_rfundead_trenchwalltop.blp
+dungeons/textures/trim/jlo_rfundead_wall2floor00.blp
 dungeons/textures/trim/jlo_snkntmp_border02.blp
 dungeons/textures/trim/mm_chimney_top_01x.blp
 dungeons/textures/trim/mm_dragon_ltrim_01.blp
@@ -4692,6 +4797,9 @@ dungeons/textures/trim/mm_drnss_trim_02.blp
 dungeons/textures/trim/mm_duskwood_stonebase_01.blp
 dungeons/textures/trim/mm_duskwood_supports_01.blp
 dungeons/textures/trim/mm_duskwood_woodtrim_01.blp
+dungeons/textures/trim/mm_dwrf_trim_01.blp
+dungeons/textures/trim/mm_dwrf_trim_02.blp
+dungeons/textures/trim/mm_dwrf_trim_03.blp
 dungeons/textures/trim/mm_gnome_trim_01.blp
 dungeons/textures/trim/mm_gnome_trim_02.blp
 dungeons/textures/trim/mm_gnome_trim_03.blp
@@ -4702,6 +4810,7 @@ dungeons/textures/trim/mm_gob_trim_02.blp
 dungeons/textures/trim/mm_gob_trim_03.blp
 dungeons/textures/trim/mm_gob_trim_04.blp
 dungeons/textures/trim/mm_gob_trim_05.blp
+dungeons/textures/trim/mm_irnfg_entry_trim_01.blp
 dungeons/textures/trim/mm_metal_floor_border_01x.blp
 dungeons/textures/trim/mm_ne_ds_trim_01.blp
 dungeons/textures/trim/mm_ne_ds_trim_02.blp
@@ -4711,6 +4820,9 @@ dungeons/textures/trim/mm_ne_trim_01.blp
 dungeons/textures/trim/mm_ne_trim_02.blp
 dungeons/textures/trim/mm_ne_trim_03.blp
 dungeons/textures/trim/mm_ne_trim_04.blp
+dungeons/textures/trim/mm_ogrmnd_bracket_01.blp
+dungeons/textures/trim/mm_ogrmnd_trim_01.blp
+dungeons/textures/trim/mm_ogrmnd_trim_02.blp
 dungeons/textures/trim/mm_ogrmr_int_trim_01.blp
 dungeons/textures/trim/mm_ogrmr_int_trim_02.blp
 dungeons/textures/trim/mm_ogrmr_int_trim_03.blp
@@ -4796,6 +4908,7 @@ dungeons/textures/walls/bm_shdwfang_outergate_01.blp
 dungeons/textures/walls/bm_shdwfang_outerwall_01.blp
 dungeons/textures/walls/bm_shdwfang_outerwall_03.blp
 dungeons/textures/walls/bm_shdwfang_outerwall_04.blp
+dungeons/textures/walls/bm_thunder_elvtrbase_01.blp
 dungeons/textures/walls/bm_thunder_wall_01.blp
 dungeons/textures/walls/bm_thunder_wall_02.blp
 dungeons/textures/walls/bm_thunder_wall_03.blp
@@ -4808,6 +4921,9 @@ dungeons/textures/walls/bm_troll_intwall01.blp
 dungeons/textures/walls/cagreat_wall_stone_01.blp
 dungeons/textures/walls/cagreat_wall_stone_02.blp
 dungeons/textures/walls/duskwood_int_wall_burnt01.blp
+dungeons/textures/walls/gp_thunder_wall_ruin_04.blp
+dungeons/textures/walls/gp_thunder_wall_ruin_05.blp
+dungeons/textures/walls/gp_thunder_wall_ruins_02.blp
 dungeons/textures/walls/jlo_bbay_stuccowall_01.blp
 dungeons/textures/walls/jlo_bbay_wallpaper.blp
 dungeons/textures/walls/jlo_bbay_woodwall.blp
@@ -4833,6 +4949,7 @@ dungeons/textures/walls/mm_drnss_wall_05.blp
 dungeons/textures/walls/mm_duskwood_clocktower_01.blp
 dungeons/textures/walls/mm_duskwood_int_wall_01.blp
 dungeons/textures/walls/mm_duskwood_wall_01.blp
+dungeons/textures/walls/mm_dwrf_wall_03.blp
 dungeons/textures/walls/mm_gnome_trench_02.blp
 dungeons/textures/walls/mm_gnome_wall_07.blp
 dungeons/textures/walls/mm_gnome_wall_08.blp
@@ -4840,6 +4957,7 @@ dungeons/textures/walls/mm_gob_wall_01.blp
 dungeons/textures/walls/mm_gob_wall_02.blp
 dungeons/textures/walls/mm_gob_wall_03.blp
 dungeons/textures/walls/mm_gob_wall_04.blp
+dungeons/textures/walls/mm_irnfg_entry_wall_01.blp
 dungeons/textures/walls/mm_ne_ds_intwall_01.blp
 dungeons/textures/walls/mm_ne_ds_wall_01.blp
 dungeons/textures/walls/mm_ne_ds_wall_02.blp
@@ -4849,6 +4967,8 @@ dungeons/textures/walls/mm_ne_tower_wall_03.blp
 dungeons/textures/walls/mm_ne_wall_01.blp
 dungeons/textures/walls/mm_ne_wall_02.blp
 dungeons/textures/walls/mm_ne_wall_03.blp
+dungeons/textures/walls/mm_ogrmnd_wall_01.blp
+dungeons/textures/walls/mm_ogrmnd_wall_02.blp
 dungeons/textures/walls/mm_ogrmr_int_wall_01.blp
 dungeons/textures/walls/mm_ogrmr_int_wall_02.blp
 dungeons/textures/walls/mm_ogrmr_int_wall_03.blp
@@ -4900,6 +5020,8 @@ dungeons/textures/windows/mm_elwynn_wnd_ext__01.blp
 dungeons/textures/windows/mm_elwynn_wnd_int__01.blp
 dungeons/textures/windows/mm_gnome_window_01.blp
 dungeons/textures/windows/mm_gob_window_01.blp
+dungeons/textures/windows/mm_irnfg_slats_01.blp
+dungeons/textures/windows/mm_irnfg_windows_01.blp
 dungeons/textures/windows/mm_ne_ds_windows_01.blp
 dungeons/textures/windows/mm_ne_windows_01.blp
 dungeons/textures/windows/mm_ogrmr_window_01.blp
@@ -4912,6 +5034,7 @@ dungeons/textures/wood/bm_barrow_treebark_ruin02.blp
 dungeons/textures/wood/bm_barrow_treeinterior_ruin01.blp
 dungeons/textures/wood/bm_barrow_treering_ruin01.blp
 dungeons/textures/wood/bm_barrow_treeroot_ruin01.blp
+dungeons/textures/wood/bm_thunder_logcap_01.blp
 dungeons/textures/wood/bm_thunder_logs_01.blp
 dungeons/textures/wood/bm_tmbrmw_trunk01.blp
 dungeons/textures/wood/bm_tmbrmw_trunk02.blp
@@ -4922,9 +5045,14 @@ dungeons/textures/wood/bm_tmbrmw_wood04.blp
 dungeons/textures/wood/bm_troll_supports01.blp
 dungeons/textures/wood/bm_troll_woodplanks01.blp
 dungeons/textures/wood/elwynnfence.blp
+dungeons/textures/wood/gp_thunder_logs_ruins_01.blp
 dungeons/textures/wood/jacryptbeamcap.blp
 dungeons/textures/wood/jlo_bbay_plank.blp
 dungeons/textures/wood/jlo_goblinzep_hull.blp
+dungeons/textures/wood/jlo_rfundead_log02.blp
+dungeons/textures/wood/jlo_rfundead_logteeth.blp
+dungeons/textures/wood/jlo_rfundead_plank.blp
+dungeons/textures/wood/jlo_rfundead_wood.blp
 dungeons/textures/wood/mm_beam_end__01x.blp
 dungeons/textures/wood/mm_beam_side__01x.blp
 dungeons/textures/wood/mm_benchcombo.blp
@@ -5010,6 +5138,7 @@ interface/glues/common/glues-bigbutton-up.blp
 interface/glues/loadingscreens/loadscreenblackfathomdeeps.blp
 interface/glues/loadingscreens/loadscreendeadmines.blp
 interface/glues/loadingscreens/loadscreenragefirechasm.blp
+interface/glues/loadingscreens/loadscreenrazorfenkraul.blp
 interface/glues/loadingscreens/loadscreenshadowfangkeep.blp
 interface/glues/loadingscreens/loadscreenwailingcaverns.blp
 interface/glues/models/ui_human/elwynntreetallcomp_01.blp
@@ -5056,6 +5185,7 @@ interface/icons/ability_meleedamage.blp
 interface/icons/ability_parry.blp
 interface/icons/ability_physical_taunt.blp
 interface/icons/ability_piercedamage.blp
+interface/icons/ability_poisonarrow.blp
 interface/icons/ability_poisonsting.blp
 interface/icons/ability_racial_avatar.blp
 interface/icons/ability_racial_bearform.blp
@@ -5068,6 +5198,7 @@ interface/icons/ability_rogue_sprint.blp
 interface/icons/ability_searingarrow.blp
 interface/icons/ability_thunderbolt.blp
 interface/icons/ability_thunderclap.blp
+interface/icons/ability_townwatch.blp
 interface/icons/ability_tracking.blp
 interface/icons/ability_trueshot.blp
 interface/icons/ability_upgrademoonglaive.blp
@@ -5081,6 +5212,8 @@ interface/icons/ability_warrior_punishingblow.blp
 interface/icons/ability_warrior_revenge.blp
 interface/icons/ability_warrior_riposte.blp
 interface/icons/ability_warrior_savageblow.blp
+interface/icons/ability_warrior_shieldbash.blp
+interface/icons/ability_warrior_shieldwall.blp
 interface/icons/ability_warrior_sunder.blp
 interface/icons/ability_warstomp.blp
 interface/icons/ability_whirlwind.blp
@@ -5136,6 +5269,7 @@ interface/icons/inv_boots_wolf.blp
 interface/icons/inv_bracer_01.blp
 interface/icons/inv_bracer_02.blp
 interface/icons/inv_bracer_03.blp
+interface/icons/inv_bracer_04.blp
 interface/icons/inv_bracer_05.blp
 interface/icons/inv_bracer_06.blp
 interface/icons/inv_bracer_07.blp
@@ -5144,12 +5278,16 @@ interface/icons/inv_bracer_09.blp
 interface/icons/inv_bracer_11.blp
 interface/icons/inv_bracer_12.blp
 interface/icons/inv_bracer_13.blp
+interface/icons/inv_bracer_18.blp
 interface/icons/inv_bracer_19.blp
 interface/icons/inv_chest_chain.blp
 interface/icons/inv_chest_chain_06.blp
+interface/icons/inv_chest_chain_07.blp
 interface/icons/inv_chest_chain_09.blp
+interface/icons/inv_chest_chain_13.blp
 interface/icons/inv_chest_chain_15.blp
 interface/icons/inv_chest_cloth_04.blp
+interface/icons/inv_chest_cloth_05.blp
 interface/icons/inv_chest_cloth_06.blp
 interface/icons/inv_chest_cloth_08.blp
 interface/icons/inv_chest_cloth_09.blp
@@ -5158,17 +5296,23 @@ interface/icons/inv_chest_cloth_14.blp
 interface/icons/inv_chest_cloth_15.blp
 interface/icons/inv_chest_cloth_16.blp
 interface/icons/inv_chest_cloth_17.blp
+interface/icons/inv_chest_cloth_20.blp
 interface/icons/inv_chest_cloth_22.blp
 interface/icons/inv_chest_cloth_24.blp
 interface/icons/inv_chest_cloth_26.blp
+interface/icons/inv_chest_cloth_28.blp
 interface/icons/inv_chest_cloth_31.blp
 interface/icons/inv_chest_cloth_32.blp
 interface/icons/inv_chest_cloth_36.blp
 interface/icons/inv_chest_cloth_40.blp
+interface/icons/inv_chest_cloth_41.blp
+interface/icons/inv_chest_cloth_42.blp
 interface/icons/inv_chest_cloth_48.blp
 interface/icons/inv_chest_fur.blp
+interface/icons/inv_chest_leather_01.blp
 interface/icons/inv_chest_leather_03.blp
 interface/icons/inv_chest_leather_04.blp
+interface/icons/inv_chest_leather_06.blp
 interface/icons/inv_chest_leather_07.blp
 interface/icons/inv_chest_leather_08.blp
 interface/icons/inv_chest_leather_09.blp
@@ -5178,6 +5322,7 @@ interface/icons/inv_chest_plate08.blp
 interface/icons/inv_chest_plate15.blp
 interface/icons/inv_chest_plate16.blp
 interface/icons/inv_chest_wolf.blp
+interface/icons/inv_crown_02.blp
 interface/icons/inv_drink_04.blp
 interface/icons/inv_enchant_essenceeternallarge.blp
 interface/icons/inv_fabric_silk_02.blp
@@ -5190,6 +5335,7 @@ interface/icons/inv_gauntlets_10.blp
 interface/icons/inv_gauntlets_11.blp
 interface/icons/inv_gauntlets_12.blp
 interface/icons/inv_gauntlets_13.blp
+interface/icons/inv_gauntlets_15.blp
 interface/icons/inv_gauntlets_16.blp
 interface/icons/inv_gauntlets_18.blp
 interface/icons/inv_gauntlets_19.blp
@@ -5217,8 +5363,11 @@ interface/icons/inv_helmet_20.blp
 interface/icons/inv_helmet_24.blp
 interface/icons/inv_helmet_28.blp
 interface/icons/inv_helmet_29.blp
+interface/icons/inv_helmet_30.blp
+interface/icons/inv_helmet_34.blp
 interface/icons/inv_helmet_39.blp
 interface/icons/inv_helmet_48.blp
+interface/icons/inv_helmet_59.blp
 interface/icons/inv_jewelry_amulet_03.blp
 interface/icons/inv_jewelry_necklace_01.blp
 interface/icons/inv_jewelry_necklace_02.blp
@@ -5234,24 +5383,29 @@ interface/icons/inv_jewelry_ring_10.blp
 interface/icons/inv_jewelry_ring_14.blp
 interface/icons/inv_jewelry_ring_15.blp
 interface/icons/inv_jewelry_ring_21.blp
+interface/icons/inv_jewelry_ring_26.blp
 interface/icons/inv_jewelry_ring_28.blp
 interface/icons/inv_jewelry_ring_31.blp
 interface/icons/inv_mace_01.blp
 interface/icons/inv_mace_02.blp
 interface/icons/inv_mace_03.blp
 interface/icons/inv_mace_06.blp
+interface/icons/inv_mace_07.blp
 interface/icons/inv_mace_08.blp
 interface/icons/inv_mace_10.blp
 interface/icons/inv_mace_11.blp
+interface/icons/inv_mace_13.blp
 interface/icons/inv_mace_16.blp
 interface/icons/inv_misc_bag_10.blp
 interface/icons/inv_misc_bandana_03.blp
 interface/icons/inv_misc_bomb_08.blp
+interface/icons/inv_misc_bone_05.blp
 interface/icons/inv_misc_bone_06.blp
 interface/icons/inv_misc_bone_elfskull_01.blp
 interface/icons/inv_misc_book_06.blp
 interface/icons/inv_misc_book_09.blp
 interface/icons/inv_misc_cape_02.blp
+interface/icons/inv_misc_cape_03.blp
 interface/icons/inv_misc_cape_04.blp
 interface/icons/inv_misc_cape_05.blp
 interface/icons/inv_misc_cape_06.blp
@@ -5286,6 +5440,7 @@ interface/icons/inv_misc_note_02.blp
 interface/icons/inv_misc_orb_01.blp
 interface/icons/inv_misc_orb_02.blp
 interface/icons/inv_misc_orb_03.blp
+interface/icons/inv_misc_orb_04.blp
 interface/icons/inv_misc_pelt_bear_03.blp
 interface/icons/inv_misc_pelt_wolf_02.blp
 interface/icons/inv_misc_questionmark.blp
@@ -5303,6 +5458,7 @@ interface/icons/inv_pants_09.blp
 interface/icons/inv_pants_10.blp
 interface/icons/inv_pants_11.blp
 interface/icons/inv_pants_12.blp
+interface/icons/inv_pants_13.blp
 interface/icons/inv_pants_14.blp
 interface/icons/inv_pants_wolf.blp
 interface/icons/inv_pick_02.blp
@@ -5325,6 +5481,7 @@ interface/icons/inv_shield_06.blp
 interface/icons/inv_shield_09.blp
 interface/icons/inv_shield_10.blp
 interface/icons/inv_shield_11.blp
+interface/icons/inv_shield_15.blp
 interface/icons/inv_shield_18.blp
 interface/icons/inv_shield_19.blp
 interface/icons/inv_shield_21.blp
@@ -5342,16 +5499,20 @@ interface/icons/inv_shirt_black_01.blp
 interface/icons/inv_shirt_blue_01.blp
 interface/icons/inv_shirt_grey_01.blp
 interface/icons/inv_shirt_yellow_01.blp
+interface/icons/inv_shoulder_03.blp
 interface/icons/inv_shoulder_05.blp
 interface/icons/inv_shoulder_06.blp
 interface/icons/inv_shoulder_07.blp
 interface/icons/inv_shoulder_08.blp
 interface/icons/inv_shoulder_09.blp
 interface/icons/inv_shoulder_13.blp
+interface/icons/inv_shoulder_18.blp
 interface/icons/inv_shoulder_20.blp
 interface/icons/inv_shoulder_23.blp
 interface/icons/inv_shoulder_27.blp
 interface/icons/inv_shoulder_28.blp
+interface/icons/inv_spear_02.blp
+interface/icons/inv_spear_04.blp
 interface/icons/inv_spear_05.blp
 interface/icons/inv_spear_06.blp
 interface/icons/inv_spear_07.blp
@@ -5373,6 +5534,7 @@ interface/icons/inv_staff_27.blp
 interface/icons/inv_staff_31.blp
 interface/icons/inv_staff_32.blp
 interface/icons/inv_sword_04.blp
+interface/icons/inv_sword_05.blp
 interface/icons/inv_sword_06.blp
 interface/icons/inv_sword_10.blp
 interface/icons/inv_sword_13.blp
@@ -5384,6 +5546,7 @@ interface/icons/inv_sword_23.blp
 interface/icons/inv_sword_24.blp
 interface/icons/inv_sword_25.blp
 interface/icons/inv_sword_26.blp
+interface/icons/inv_sword_27.blp
 interface/icons/inv_sword_29.blp
 interface/icons/inv_sword_30.blp
 interface/icons/inv_sword_32.blp
@@ -5392,6 +5555,7 @@ interface/icons/inv_sword_40.blp
 interface/icons/inv_sword_41.blp
 interface/icons/inv_sword_42.blp
 interface/icons/inv_sword_43.blp
+interface/icons/inv_sword_46.blp
 interface/icons/inv_sword_48.blp
 interface/icons/inv_throwingaxe_01.blp
 interface/icons/inv_throwingaxe_03.blp
@@ -5413,6 +5577,7 @@ interface/icons/inv_weapon_bow_07.blp
 interface/icons/inv_weapon_bow_10.blp
 interface/icons/inv_weapon_bow_11.blp
 interface/icons/inv_weapon_bow_12.blp
+interface/icons/inv_weapon_halbard_01.blp
 interface/icons/inv_weapon_halberd_06.blp
 interface/icons/inv_weapon_halberd_08.blp
 interface/icons/inv_weapon_rifle_01.blp
@@ -5438,6 +5603,7 @@ interface/icons/spell_arcane_blink.blp
 interface/icons/spell_arcane_starfire.blp
 interface/icons/spell_arcane_teleportorgrimmar.blp
 interface/icons/spell_fire_elementaldevastation.blp
+interface/icons/spell_fire_enchantweapon.blp
 interface/icons/spell_fire_firearmor.blp
 interface/icons/spell_fire_fireball.blp
 interface/icons/spell_fire_firebolt02.blp
@@ -5450,6 +5616,8 @@ interface/icons/spell_fire_masterofelements.blp
 interface/icons/spell_fire_sealoffire.blp
 interface/icons/spell_fire_selfdestruct.blp
 interface/icons/spell_fire_soulburn.blp
+interface/icons/spell_fire_volcano.blp
+interface/icons/spell_frost_chainsofice.blp
 interface/icons/spell_frost_frostarmor02.blp
 interface/icons/spell_frost_frostbolt02.blp
 interface/icons/spell_frost_frostnova.blp
@@ -5486,6 +5654,8 @@ interface/icons/spell_holy_persuitofjustice.blp
 interface/icons/spell_holy_power.blp
 interface/icons/spell_holy_powerwordshield.blp
 interface/icons/spell_holy_prayerofhealing.blp
+interface/icons/spell_holy_prayerofhealing02.blp
+interface/icons/spell_holy_purify.blp
 interface/icons/spell_holy_renew.blp
 interface/icons/spell_holy_resurrection.blp
 interface/icons/spell_holy_retributionaura.blp
@@ -5497,16 +5667,20 @@ interface/icons/spell_holy_sealofwisdom.blp
 interface/icons/spell_holy_sealofwrath.blp
 interface/icons/spell_holy_searinglight.blp
 interface/icons/spell_holy_spiritualguidence.blp
+interface/icons/spell_holy_summonlightwell.blp
 interface/icons/spell_holy_unyieldingfaith.blp
 interface/icons/spell_holy_wordfortitude.blp
 interface/icons/spell_magic_magearmor.blp
 interface/icons/spell_nature_abolishmagic.blp
 interface/icons/spell_nature_acid_01.blp
+interface/icons/spell_nature_ancestralguardian.blp
 interface/icons/spell_nature_bloodlust.blp
 interface/icons/spell_nature_chainlightning.blp
 interface/icons/spell_nature_corrosivebreath.blp
+interface/icons/spell_nature_cyclone.blp
 interface/icons/spell_nature_earthbindtotem.blp
 interface/icons/spell_nature_earthshock.blp
+interface/icons/spell_nature_faeriefire.blp
 interface/icons/spell_nature_forceofnature.blp
 interface/icons/spell_nature_guardianward.blp
 interface/icons/spell_nature_healingtouch.blp
@@ -5522,6 +5696,7 @@ interface/icons/spell_nature_magicimmunity.blp
 interface/icons/spell_nature_manaregentotem.blp
 interface/icons/spell_nature_mirrorimage.blp
 interface/icons/spell_nature_moonglow.blp
+interface/icons/spell_nature_natureresistancetotem.blp
 interface/icons/spell_nature_naturesblessing.blp
 interface/icons/spell_nature_nullifypoison.blp
 interface/icons/spell_nature_polymorph.blp
@@ -5559,8 +5734,11 @@ interface/icons/spell_shadow_curseoftounges.blp
 interface/icons/spell_shadow_darkritual.blp
 interface/icons/spell_shadow_darksummoning.blp
 interface/icons/spell_shadow_deathcoil.blp
+interface/icons/spell_shadow_deathpact.blp
 interface/icons/spell_shadow_gathershadows.blp
 interface/icons/spell_shadow_grimward.blp
+interface/icons/spell_shadow_impphaseshift.blp
+interface/icons/spell_shadow_improvedvampiricembrace.blp
 interface/icons/spell_shadow_lifedrain.blp
 interface/icons/spell_shadow_lifedrain02.blp
 interface/icons/spell_shadow_manaburn.blp
@@ -5636,6 +5814,8 @@ item/objectcomponents/cape/cape_cloth_a_02green.blp
 item/objectcomponents/cape/cape_cloth_a_02orange.blp
 item/objectcomponents/cape/cape_cloth_a_02purple.blp
 item/objectcomponents/cape/cape_cloth_a_02sky.blp
+item/objectcomponents/cape/cape_cloth_a_02white.blp
+item/objectcomponents/cape/cape_cloth_b_01blue.blp
 item/objectcomponents/cape/cape_cloth_b_02red.blp
 item/objectcomponents/cape/cape_leather_a_02black.blp
 item/objectcomponents/cape/cape_leather_a_02brown.blp
@@ -5645,14 +5825,18 @@ item/objectcomponents/cape/cape_leather_a_02red.blp
 item/objectcomponents/cape/cape_leather_a_02yellow.blp
 item/objectcomponents/cape/cape_leather_b_01black.blp
 item/objectcomponents/cape/cape_leather_b_01blue.blp
+item/objectcomponents/cape/cape_leather_b_01golden.blp
 item/objectcomponents/cape/cape_leather_b_01green.blp
 item/objectcomponents/cape/cape_leather_b_01purple.blp
 item/objectcomponents/cape/cape_leather_b_01violet.blp
+item/objectcomponents/cape/cape_leather_c_01blue.blp
 item/objectcomponents/cape/cape_leather_horde_c_01black.blp
 item/objectcomponents/cape/cape_leather_horde_c_01brown.blp
+item/objectcomponents/cape/cape_leather_hored_b_01yellow.blp
 item/objectcomponents/cape/cape_mage_a_01aqua.blp
 item/objectcomponents/cape/cape_mage_a_01cyan.blp
 item/objectcomponents/cape/cape_mage_a_01orange.blp
+item/objectcomponents/cape/cape_mage_a_01violet.blp
 item/objectcomponents/cape/cape_mail_a_01bloody.blp
 item/objectcomponents/cape/cape_mail_a_01red.blp
 item/objectcomponents/cape/cape_mail_a_02olive.blp
@@ -5663,6 +5847,22 @@ item/objectcomponents/cape/cape_mail_horde_a_01red.blp
 item/objectcomponents/cape/cape_mail_horde_a_0green.blp
 item/objectcomponents/cape/cape_mail_horde_a_0violet.blp
 item/objectcomponents/head/helm_circlet_a_01_hum.m2
+item/objectcomponents/head/helm_circlet_c_01_dwf.m2
+item/objectcomponents/head/helm_circlet_c_01_dwm.m2
+item/objectcomponents/head/helm_circlet_c_01_gnf.m2
+item/objectcomponents/head/helm_circlet_c_01_gnm.m2
+item/objectcomponents/head/helm_circlet_c_01_huf.m2
+item/objectcomponents/head/helm_circlet_c_01_hum.m2
+item/objectcomponents/head/helm_circlet_c_01_nif.m2
+item/objectcomponents/head/helm_circlet_c_01_nim.m2
+item/objectcomponents/head/helm_circlet_c_01_orf.m2
+item/objectcomponents/head/helm_circlet_c_01_orm.m2
+item/objectcomponents/head/helm_circlet_c_01_scf.m2
+item/objectcomponents/head/helm_circlet_c_01_scm.m2
+item/objectcomponents/head/helm_circlet_c_01_taf.m2
+item/objectcomponents/head/helm_circlet_c_01_tam.m2
+item/objectcomponents/head/helm_circlet_c_01_trf.m2
+item/objectcomponents/head/helm_circlet_c_01_trm.m2
 item/objectcomponents/head/helm_cloth_a_01_dwf.m2
 item/objectcomponents/head/helm_cloth_a_01_dwm.m2
 item/objectcomponents/head/helm_cloth_a_01_gnf.m2
@@ -5681,6 +5881,7 @@ item/objectcomponents/head/helm_cloth_a_01_trf.m2
 item/objectcomponents/head/helm_cloth_a_01_trm.m2
 item/objectcomponents/head/helm_cloth_a_01blackcool.blp
 item/objectcomponents/head/helm_cloth_a_01blue.blp
+item/objectcomponents/head/helm_cloth_a_01brown.blp
 item/objectcomponents/head/helm_cloth_a_01crimson.blp
 item/objectcomponents/head/helm_cloth_a_01deathguard.blp
 item/objectcomponents/head/helm_cloth_a_01purple.blp
@@ -5703,6 +5904,7 @@ item/objectcomponents/head/helm_leather_a_01_tam.m2
 item/objectcomponents/head/helm_leather_a_01_trf.m2
 item/objectcomponents/head/helm_leather_a_01_trm.m2
 item/objectcomponents/head/helm_leather_a_01black.blp
+item/objectcomponents/head/helm_leather_a_01dark.blp
 item/objectcomponents/head/helm_leather_a_02_dwf.m2
 item/objectcomponents/head/helm_leather_a_02_dwm.m2
 item/objectcomponents/head/helm_leather_a_02_gnf.m2
@@ -5753,6 +5955,7 @@ item/objectcomponents/head/helm_leather_b_01_taf.m2
 item/objectcomponents/head/helm_leather_b_01_tam.m2
 item/objectcomponents/head/helm_leather_b_01_trf.m2
 item/objectcomponents/head/helm_leather_b_01_trm.m2
+item/objectcomponents/head/helm_leather_b_01brown.blp
 item/objectcomponents/head/helm_leather_b_01purple.blp
 item/objectcomponents/head/helm_leather_b_01yellow.blp
 item/objectcomponents/head/helm_leather_d_01_dwf.m2
@@ -5772,6 +5975,24 @@ item/objectcomponents/head/helm_leather_d_01_tam.m2
 item/objectcomponents/head/helm_leather_d_01_trf.m2
 item/objectcomponents/head/helm_leather_d_01_trm.m2
 item/objectcomponents/head/helm_leather_d_01gray.blp
+item/objectcomponents/head/helm_leather_d_02_dwf.m2
+item/objectcomponents/head/helm_leather_d_02_dwm.m2
+item/objectcomponents/head/helm_leather_d_02_gnf.m2
+item/objectcomponents/head/helm_leather_d_02_gnm.m2
+item/objectcomponents/head/helm_leather_d_02_huf.m2
+item/objectcomponents/head/helm_leather_d_02_hum.m2
+item/objectcomponents/head/helm_leather_d_02_nif.m2
+item/objectcomponents/head/helm_leather_d_02_nim.m2
+item/objectcomponents/head/helm_leather_d_02_orf.m2
+item/objectcomponents/head/helm_leather_d_02_orm.m2
+item/objectcomponents/head/helm_leather_d_02_scf.m2
+item/objectcomponents/head/helm_leather_d_02_scm.m2
+item/objectcomponents/head/helm_leather_d_02_taf.m2
+item/objectcomponents/head/helm_leather_d_02_tam.m2
+item/objectcomponents/head/helm_leather_d_02_trf.m2
+item/objectcomponents/head/helm_leather_d_02_trm.m2
+item/objectcomponents/head/helm_leather_d_02blackred.blp
+item/objectcomponents/head/helm_mail_a_01copper.blp
 item/objectcomponents/head/helm_mail_a_02_dwf.m2
 item/objectcomponents/head/helm_mail_a_02_dwm.m2
 item/objectcomponents/head/helm_mail_a_02_gnf.m2
@@ -5809,6 +6030,23 @@ item/objectcomponents/head/helm_plate_b_03sentinel_trf.m2
 item/objectcomponents/head/helm_plate_b_03sentinel_trm.m2
 item/objectcomponents/head/helm_plate_d_03_hum.m2
 item/objectcomponents/head/helm_plate_d_03silver.blp
+item/objectcomponents/head/helm_plate_d_04_dwf.m2
+item/objectcomponents/head/helm_plate_d_04_dwm.m2
+item/objectcomponents/head/helm_plate_d_04_gnf.m2
+item/objectcomponents/head/helm_plate_d_04_gnm.m2
+item/objectcomponents/head/helm_plate_d_04_huf.m2
+item/objectcomponents/head/helm_plate_d_04_hum.m2
+item/objectcomponents/head/helm_plate_d_04_nif.m2
+item/objectcomponents/head/helm_plate_d_04_nim.m2
+item/objectcomponents/head/helm_plate_d_04_orf.m2
+item/objectcomponents/head/helm_plate_d_04_orm.m2
+item/objectcomponents/head/helm_plate_d_04_scf.m2
+item/objectcomponents/head/helm_plate_d_04_scm.m2
+item/objectcomponents/head/helm_plate_d_04_taf.m2
+item/objectcomponents/head/helm_plate_d_04_tam.m2
+item/objectcomponents/head/helm_plate_d_04_trf.m2
+item/objectcomponents/head/helm_plate_d_04_trm.m2
+item/objectcomponents/head/helm_plate_d_04browngold.blp
 item/objectcomponents/head/helm_robe_c_03silver.blp
 item/objectcomponents/head/helm_robe_c_04_hum.m2
 item/objectcomponents/shield/buckler_damaged_a_01.m2
@@ -5830,8 +6068,13 @@ item/objectcomponents/shield/shield_crest_a_01gold.blp
 item/objectcomponents/shield/shield_crest_a_01silver.blp
 item/objectcomponents/shield/shield_crest_b_01.m2
 item/objectcomponents/shield/shield_crest_b_01gold.blp
+item/objectcomponents/shield/shield_crest_b_02.m2
+item/objectcomponents/shield/shield_crest_b_02woodcopper.blp
 item/objectcomponents/shield/shield_crest_b_03.m2
 item/objectcomponents/shield/shield_crest_b_03woodcopper03.blp
+item/objectcomponents/shield/shield_crest_b_03woodsteelne01.blp
+item/objectcomponents/shield/shield_horde_a_03.m2
+item/objectcomponents/shield/shield_horde_a_03red.blp
 item/objectcomponents/shield/shield_horde_a_04.blp
 item/objectcomponents/shield/shield_horde_a_04.m2
 item/objectcomponents/shield/shield_horde_c_02.blp
@@ -5851,6 +6094,7 @@ item/objectcomponents/shield/shield_rectangle_a_01silver.blp
 item/objectcomponents/shield/shield_rectangle_b_01.m2
 item/objectcomponents/shield/shield_rectangle_b_01blue.blp
 item/objectcomponents/shield/shield_round_a_01.m2
+item/objectcomponents/shield/shield_round_a_01blue.blp
 item/objectcomponents/shield/shield_round_b_01.m2
 item/objectcomponents/shield/shield_round_b_01blackblackcap.blp
 item/objectcomponents/shoulder/lshoulder_leather_a_01.m2
@@ -5860,6 +6104,7 @@ item/objectcomponents/shoulder/lshoulder_leather_a_04.m2
 item/objectcomponents/shoulder/lshoulder_leather_b_01.m2
 item/objectcomponents/shoulder/lshoulder_leather_b_03.m2
 item/objectcomponents/shoulder/lshoulder_leather_b_04.m2
+item/objectcomponents/shoulder/lshoulder_leather_c_01.m2
 item/objectcomponents/shoulder/lshoulder_leather_d_02.m2
 item/objectcomponents/shoulder/lshoulder_mail_a_01.m2
 item/objectcomponents/shoulder/lshoulder_mail_a_02.m2
@@ -5885,6 +6130,7 @@ item/objectcomponents/shoulder/rshoulder_leather_a_04.m2
 item/objectcomponents/shoulder/rshoulder_leather_b_01.m2
 item/objectcomponents/shoulder/rshoulder_leather_b_03.m2
 item/objectcomponents/shoulder/rshoulder_leather_b_04.m2
+item/objectcomponents/shoulder/rshoulder_leather_c_01.m2
 item/objectcomponents/shoulder/rshoulder_leather_d_02.m2
 item/objectcomponents/shoulder/rshoulder_mail_a_01.m2
 item/objectcomponents/shoulder/rshoulder_mail_a_02.m2
@@ -5906,6 +6152,7 @@ item/objectcomponents/shoulder/rshoulder_robe_d_01.m2
 item/objectcomponents/shoulder/shoulder_leather_a_01black.blp
 item/objectcomponents/shoulder/shoulder_leather_a_01dark.blp
 item/objectcomponents/shoulder/shoulder_leather_a_01tan.blp
+item/objectcomponents/shoulder/shoulder_leather_a_01white.blp
 item/objectcomponents/shoulder/shoulder_leather_a_01yellow.blp
 item/objectcomponents/shoulder/shoulder_leather_a_02gold.blp
 item/objectcomponents/shoulder/shoulder_leather_a_03red.blp
@@ -5918,6 +6165,8 @@ item/objectcomponents/shoulder/shoulder_leather_b_03brown.blp
 item/objectcomponents/shoulder/shoulder_leather_b_03green.blp
 item/objectcomponents/shoulder/shoulder_leather_b_03maroon.blp
 item/objectcomponents/shoulder/shoulder_leather_b_04black.blp
+item/objectcomponents/shoulder/shoulder_leather_c_01dark.blp
+item/objectcomponents/shoulder/shoulder_leather_c_01green.blp
 item/objectcomponents/shoulder/shoulder_leather_d_02black.blp
 item/objectcomponents/shoulder/shoulder_leather_horde_b_03blue.blp
 item/objectcomponents/shoulder/shoulder_mail_a_01.blp
@@ -5929,8 +6178,10 @@ item/objectcomponents/shoulder/shoulder_mail_b_01black.blp
 item/objectcomponents/shoulder/shoulder_mail_b_01red.blp
 item/objectcomponents/shoulder/shoulder_mail_b_02green.blp
 item/objectcomponents/shoulder/shoulder_mail_d_01gold.blp
+item/objectcomponents/shoulder/shoulder_mail_d_01green.blp
 item/objectcomponents/shoulder/shoulder_plate_b_01stormwind.blp
 item/objectcomponents/shoulder/shoulder_plate_b_02red.blp
+item/objectcomponents/shoulder/shoulder_robe_a_01brown.blp
 item/objectcomponents/shoulder/shoulder_robe_a_01gray.blp
 item/objectcomponents/shoulder/shoulder_robe_a_01green.blp
 item/objectcomponents/shoulder/shoulder_robe_a_01maroon.blp
@@ -5939,10 +6190,12 @@ item/objectcomponents/shoulder/shoulder_robe_a_02yellow.blp
 item/objectcomponents/shoulder/shoulder_robe_a_03brown.blp
 item/objectcomponents/shoulder/shoulder_robe_a_03green.blp
 item/objectcomponents/shoulder/shoulder_robe_a_03purple.blp
+item/objectcomponents/shoulder/shoulder_robe_b_01black.blp
 item/objectcomponents/shoulder/shoulder_robe_b_01purple.blp
 item/objectcomponents/shoulder/shoulder_robe_b_01red.blp
 item/objectcomponents/shoulder/shoulder_robe_b_01redder.blp
 item/objectcomponents/shoulder/shoulder_robe_b_01silver.blp
+item/objectcomponents/shoulder/shoulder_robe_b_02blue.blp
 item/objectcomponents/shoulder/shoulder_robe_b_02gold.blp
 item/objectcomponents/shoulder/shoulder_robe_b_02white.blp
 item/objectcomponents/shoulder/shoulder_robe_b_03red.blp
@@ -5971,6 +6224,7 @@ item/objectcomponents/weapon/axe_1h_hatchet_a_03.m2
 item/objectcomponents/weapon/axe_1h_hatchet_b_01.m2
 item/objectcomponents/weapon/axe_1h_hatchet_b_01gold.blp
 item/objectcomponents/weapon/axe_1h_hatchet_b_02.m2
+item/objectcomponents/weapon/axe_1h_hatchet_b_02green.blp
 item/objectcomponents/weapon/axe_1h_hatchet_b_02silver.blp
 item/objectcomponents/weapon/axe_1h_hatchet_b_03.m2
 item/objectcomponents/weapon/axe_1h_hatchet_b_03black.blp
@@ -5982,6 +6236,7 @@ item/objectcomponents/weapon/axe_1h_hatchet_d_01.m2
 item/objectcomponents/weapon/axe_1h_horde_a_02.m2
 item/objectcomponents/weapon/axe_1h_horde_a_02blue .blp
 item/objectcomponents/weapon/axe_1h_horde_a_04.m2
+item/objectcomponents/weapon/axe_1h_horde_a_04brown.blp
 item/objectcomponents/weapon/axe_1h_horde_a_04purple.blp
 item/objectcomponents/weapon/axe_1h_pick_a_01.m2
 item/objectcomponents/weapon/axe_1h_pick_a_01black.blp
@@ -6001,6 +6256,7 @@ item/objectcomponents/weapon/axe_2h_war_a_03blue.blp
 item/objectcomponents/weapon/axe_2h_war_a_03gold.blp
 item/objectcomponents/weapon/axe_2h_war_a_03white.blp
 item/objectcomponents/weapon/axe_2h_war_b_01.m2
+item/objectcomponents/weapon/axe_2h_war_b_01black.blp
 item/objectcomponents/weapon/axe_2h_war_b_01red.blp
 item/objectcomponents/weapon/axe_2h_war_b_02.m2
 item/objectcomponents/weapon/axe_2h_war_b_02green.blp
@@ -6027,6 +6283,9 @@ item/objectcomponents/weapon/bow_1h_standard_c_01red.blp
 item/objectcomponents/weapon/bow_1h_standard_c_01white.blp
 item/objectcomponents/weapon/bow_1h_standard_c_02.m2
 item/objectcomponents/weapon/bow_1h_standard_c_02green.blp
+item/objectcomponents/weapon/bow_1h_standard_c_02purple.blp
+item/objectcomponents/weapon/bow_2h_crossbow_a_01.m2
+item/objectcomponents/weapon/bow_2h_crossbow_a_01silver.blp
 item/objectcomponents/weapon/club_1h_spiked_a_01.m2
 item/objectcomponents/weapon/club_1h_spiked_a_01_v01.blp
 item/objectcomponents/weapon/club_1h_torch_a_01.blp
@@ -6102,6 +6361,7 @@ item/objectcomponents/weapon/knife_1h_dagger_a_03black.blp
 item/objectcomponents/weapon/knife_1h_dagger_a_04.m2
 item/objectcomponents/weapon/knife_1h_dagger_a_04bloody.blp
 item/objectcomponents/weapon/knife_1h_dagger_a_04light.blp
+item/objectcomponents/weapon/knife_1h_dagger_a_04medium.blp
 item/objectcomponents/weapon/knife_1h_dagger_b_01.m2
 item/objectcomponents/weapon/knife_1h_dagger_b_01gold.blp
 item/objectcomponents/weapon/knife_1h_dagger_b_01green.blp
@@ -6109,6 +6369,8 @@ item/objectcomponents/weapon/knife_1h_dagger_b_01silver.blp
 item/objectcomponents/weapon/knife_1h_dagger_b_03.m2
 item/objectcomponents/weapon/knife_1h_dagger_b_03silver.blp
 item/objectcomponents/weapon/knife_1h_dagger_b_04gold.blp
+item/objectcomponents/weapon/knife_1h_dagger_b_05.m2
+item/objectcomponents/weapon/knife_1h_dagger_b_05light.blp
 item/objectcomponents/weapon/knife_1h_dagger_b_06.m2
 item/objectcomponents/weapon/knife_1h_dagger_b_06rusty.blp
 item/objectcomponents/weapon/knife_1h_exotic_a_01.m2
@@ -6131,6 +6393,8 @@ item/objectcomponents/weapon/knife_1h_hunting_b_02.m2
 item/objectcomponents/weapon/knife_1h_hunting_b_02copper.blp
 item/objectcomponents/weapon/knife_1h_katana_b_01.m2
 item/objectcomponents/weapon/knife_1h_katana_b_01blue.blp
+item/objectcomponents/weapon/knife_1h_standard_a_01.blp
+item/objectcomponents/weapon/knife_1h_standard_a_01.m2
 item/objectcomponents/weapon/knife_1h_tarantula_b_01.m2
 item/objectcomponents/weapon/knife_1h_tarantula_b_01grey.blp
 item/objectcomponents/weapon/knife_1h_vulture_a_01.m2
@@ -6147,20 +6411,24 @@ item/objectcomponents/weapon/mace_1h_flanged_b_02.m2
 item/objectcomponents/weapon/mace_1h_flanged_b_02green.blp
 item/objectcomponents/weapon/mace_1h_spiked_a_02.m2
 item/objectcomponents/weapon/mace_1h_spiked_a_02_brass.blp
+item/objectcomponents/weapon/mace_1h_spiked_a_02_gray.blp
 item/objectcomponents/weapon/mace_1h_spiked_a_03.m2
 item/objectcomponents/weapon/mace_1h_spiked_a_03_skullred.blp
 item/objectcomponents/weapon/mace_1h_spiked_b_01.blp
 item/objectcomponents/weapon/mace_1h_spiked_b_01.m2
+item/objectcomponents/weapon/mace_1h_spiked_b_01black.blp
 item/objectcomponents/weapon/mace_1h_spiked_b_02.m2
 item/objectcomponents/weapon/mace_1h_spiked_b_02gray.blp
 item/objectcomponents/weapon/mace_1h_standard_a_01.m2
 item/objectcomponents/weapon/mace_2h_flanged_a_01.m2
 item/objectcomponents/weapon/mace_2h_flanged_a_01silver.blp
+item/objectcomponents/weapon/mace_2h_flanged_c_01.m2
 item/objectcomponents/weapon/mace_2h_flanged_c_01silver.blp
 item/objectcomponents/weapon/mace_2h_spiked_a_02.m2
 item/objectcomponents/weapon/mace_2h_spiked_a_02red.blp
 item/objectcomponents/weapon/mace_2h_standard_a_01.m2
 item/objectcomponents/weapon/mace_2h_standard_a_01silver.blp
+item/objectcomponents/weapon/mace_2h_standard_a_02white.blp
 item/objectcomponents/weapon/misc_1h_bone_a_01.m2
 item/objectcomponents/weapon/misc_1h_bone_a_01brown.blp
 item/objectcomponents/weapon/misc_1h_fish_a_01blue.blp
@@ -6170,8 +6438,10 @@ item/objectcomponents/weapon/misc_1h_fish_a_01purple.blp
 item/objectcomponents/weapon/misc_1h_lantern_b_01.m2
 item/objectcomponents/weapon/misc_1h_lantern_b_01silver.blp
 item/objectcomponents/weapon/misc_1h_orb_a_01.m2
+item/objectcomponents/weapon/misc_1h_orb_a_01black.blp
 item/objectcomponents/weapon/misc_1h_orb_a_01white.blp
 item/objectcomponents/weapon/misc_1h_orb_a_02.m2
+item/objectcomponents/weapon/misc_1h_orb_a_02blue.blp
 item/objectcomponents/weapon/misc_1h_orb_a_02red.blp
 item/objectcomponents/weapon/misc_1h_orb_a_02white.blp
 item/objectcomponents/weapon/misc_1h_potion_b_01.m2
@@ -6194,6 +6464,7 @@ item/objectcomponents/weapon/polearm_2h_bladed_a_02green.blp
 item/objectcomponents/weapon/polearm_2h_bladed_b_01.blp
 item/objectcomponents/weapon/polearm_2h_bladed_b_01.m2
 item/objectcomponents/weapon/polearm_2h_bladed_b_01black.blp
+item/objectcomponents/weapon/polearm_2h_bladed_c_01red.blp
 item/objectcomponents/weapon/polearm_2h_trident_a_02.m2
 item/objectcomponents/weapon/polearm_2h_trident_a_02copper.blp
 item/objectcomponents/weapon/stave_2h_flaming_d_01.m2
@@ -6202,8 +6473,10 @@ item/objectcomponents/weapon/stave_2h_jeweled_a_01red.blp
 item/objectcomponents/weapon/stave_2h_jeweled_a_02red.blp
 item/objectcomponents/weapon/stave_2h_jeweled_a_02white.blp
 item/objectcomponents/weapon/stave_2h_jeweled_a_03.m2
+item/objectcomponents/weapon/stave_2h_jeweled_a_03orange.blp
 item/objectcomponents/weapon/stave_2h_jeweled_b_01.m2
 item/objectcomponents/weapon/stave_2h_jeweled_b_01black.blp
+item/objectcomponents/weapon/stave_2h_jeweled_b_01red.blp
 item/objectcomponents/weapon/stave_2h_jeweled_b_02yellow.blp
 item/objectcomponents/weapon/stave_2h_jeweled_c_01.m2
 item/objectcomponents/weapon/stave_2h_jeweled_c_01green.blp
@@ -6214,6 +6487,7 @@ item/objectcomponents/weapon/stave_2h_long_a_01teal.blp
 item/objectcomponents/weapon/stave_2h_long_a_02.m2
 item/objectcomponents/weapon/stave_2h_long_a_02blue.blp
 item/objectcomponents/weapon/stave_2h_long_a_03.m2
+item/objectcomponents/weapon/stave_2h_long_a_03blue.blp
 item/objectcomponents/weapon/stave_2h_long_a_03green.blp
 item/objectcomponents/weapon/stave_2h_long_a_03red.blp
 item/objectcomponents/weapon/stave_2h_long_a_04.m2
@@ -6230,22 +6504,29 @@ item/objectcomponents/weapon/stave_2h_long_b_03gold.blp
 item/objectcomponents/weapon/stave_2h_long_b_03silver.blp
 item/objectcomponents/weapon/stave_2h_long_b_04.m2
 item/objectcomponents/weapon/stave_2h_long_b_04green.blp
+item/objectcomponents/weapon/stave_2h_long_b_04red.blp
 item/objectcomponents/weapon/stave_2h_long_c_01.m2
 item/objectcomponents/weapon/stave_2h_long_c_02.m2
 item/objectcomponents/weapon/stave_2h_long_d_01.m2
 item/objectcomponents/weapon/stave_2h_long_d_01silver.blp
+item/objectcomponents/weapon/stave_2h_other_a_01.m2
 item/objectcomponents/weapon/stave_2h_other_a_01blue.blp
+item/objectcomponents/weapon/stave_2h_other_a_01yellow.blp
 item/objectcomponents/weapon/stave_2h_other_b_01.m2
+item/objectcomponents/weapon/stave_2h_other_b_01blue.blp
 item/objectcomponents/weapon/stave_2h_other_b_01red.blp
 item/objectcomponents/weapon/stave_2h_other_b_01white.blp
 item/objectcomponents/weapon/stave_2h_other_d_01green.blp
 item/objectcomponents/weapon/sword_1h_horde_a_01.m2
 item/objectcomponents/weapon/sword_1h_horde_a_01rusty.blp
 item/objectcomponents/weapon/sword_1h_horde_a_01silver.blp
+item/objectcomponents/weapon/sword_1h_long_a_02.m2
+item/objectcomponents/weapon/sword_1h_long_a_02brown.blp
 item/objectcomponents/weapon/sword_1h_long_a_03.m2
 item/objectcomponents/weapon/sword_1h_long_a_03silver.blp
 item/objectcomponents/weapon/sword_1h_long_b_02.m2
 item/objectcomponents/weapon/sword_1h_long_b_02gold.blp
+item/objectcomponents/weapon/sword_1h_long_b_03.m2
 item/objectcomponents/weapon/sword_1h_long_b_03black.blp
 item/objectcomponents/weapon/sword_1h_long_c_01_v01.blp
 item/objectcomponents/weapon/sword_1h_machete_b_01.m2
@@ -6261,6 +6542,7 @@ item/objectcomponents/weapon/sword_1h_sabre_a_02.m2
 item/objectcomponents/weapon/sword_1h_sabre_a_02blue.blp
 item/objectcomponents/weapon/sword_1h_sabre_a_03.m2
 item/objectcomponents/weapon/sword_1h_sabre_a_03brown.blp
+item/objectcomponents/weapon/sword_1h_sabre_a_03white.blp
 item/objectcomponents/weapon/sword_1h_sabre_b_01.m2
 item/objectcomponents/weapon/sword_1h_sabre_b_01bronze.blp
 item/objectcomponents/weapon/sword_1h_sabre_b_01gold.blp
@@ -6276,6 +6558,7 @@ item/objectcomponents/weapon/sword_1h_scimitar_a_02_v01.blp
 item/objectcomponents/weapon/sword_1h_scimitar_a_02black.blp
 item/objectcomponents/weapon/sword_1h_scimitar_a_02ebony.blp
 item/objectcomponents/weapon/sword_1h_scimitar_a_02rusty.blp
+item/objectcomponents/weapon/sword_1h_short_a_01.m2
 item/objectcomponents/weapon/sword_1h_short_a_01rusty.blp
 item/objectcomponents/weapon/sword_1h_short_a_02.m2
 item/objectcomponents/weapon/sword_1h_short_a_02black.blp
@@ -6302,7 +6585,9 @@ item/objectcomponents/weapon/sword_2h_claymore_a_02black.blp
 item/objectcomponents/weapon/sword_2h_claymore_a_02orange.blp
 item/objectcomponents/weapon/sword_2h_claymore_b_01.m2
 item/objectcomponents/weapon/sword_2h_claymore_b_01copper.blp
+item/objectcomponents/weapon/sword_2h_claymore_b_01gold.blp
 item/objectcomponents/weapon/sword_2h_claymore_b_02.m2
+item/objectcomponents/weapon/sword_2h_claymore_b_02white.blp
 item/objectcomponents/weapon/sword_2h_horde_c_02.m2
 item/objectcomponents/weapon/sword_2h_horde_c_02red.blp
 item/objectcomponents/weapon/sword_2h_katana_b_01.m2
@@ -6353,11 +6638,14 @@ item/texturecomponents/armlowertexture/cloth_horde_a_03white_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_01red_bracer_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_01red_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_01red_sleeve_al_u.blp
+item/texturecomponents/armlowertexture/cloth_horde_b_01white_bracer_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_01white_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_02black_bracer_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_02brown_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_02red_bracer_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_02red_glove_al_u.blp
+item/texturecomponents/armlowertexture/cloth_horde_b_03black_bracer_al_u.blp
+item/texturecomponents/armlowertexture/cloth_horde_b_03black_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_b_03purple_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_c_01purple_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_horde_c_01red_glove_al_u.blp
@@ -6384,13 +6672,20 @@ item/texturecomponents/armlowertexture/leather_b_03maroon_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_b_03maroon_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_b_05green_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_b_05green_glove_al_u.blp
+item/texturecomponents/armlowertexture/leather_c_01dark_glove_al_u.blp
+item/texturecomponents/armlowertexture/leather_c_01green_glove_al_u.blp
+item/texturecomponents/armlowertexture/leather_c_03blue_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_01black_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_01brown_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_03brown_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_05brown_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_05brown_glove_al_u.blp
+item/texturecomponents/armlowertexture/leather_horde_b_01red_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_b_02black_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_b_02brown_bracer_al_u.blp
+item/texturecomponents/armlowertexture/leather_horde_b_02brown_glove_al_u.blp
+item/texturecomponents/armlowertexture/leather_horde_b_02yellow_bracer_al_u.blp
+item/texturecomponents/armlowertexture/leather_horde_b_02yellow_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_a_01_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_a_01white_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_a_02_bracer_al_u.blp
@@ -6401,12 +6696,15 @@ item/texturecomponents/armlowertexture/mail_a_04gold_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_a_04gold_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_01_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_01green_glove_al_u.blp
+item/texturecomponents/armlowertexture/mail_b_02copper_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_02gold_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_02gold_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_02silver_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_03bronze_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_05gold_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_b_05gold_glove_al_u.blp
+item/texturecomponents/armlowertexture/mail_b_06brown_bracer_al_u.blp
+item/texturecomponents/armlowertexture/mail_b_06brown_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_c_01black_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_c_01silver_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_c_03green_glove_al_u.blp
@@ -6420,9 +6718,14 @@ item/texturecomponents/armlowertexture/mail_horde_b_01black_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_horde_b_01black_glove_al_u.blp
 item/texturecomponents/armlowertexture/mail_horde_b_01red_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_horde_b_01red_glove_al_u.blp
+item/texturecomponents/armlowertexture/mail_horde_b_02purple_bracer_al_u.blp
 item/texturecomponents/armlowertexture/mail_horde_b_02purple_glove_al_u.blp
+item/texturecomponents/armlowertexture/plate_a_04black_bracer_al_u.blp
+item/texturecomponents/armlowertexture/plate_horde_a_04red_glove_al_u.blp
+item/texturecomponents/armlowertexture/plate_horde_c_03gold_bracer_al_u.blp
 item/texturecomponents/armlowertexture/robe_a_02black_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/robe_a_04blue_sleeve_al_u.blp
+item/texturecomponents/armlowertexture/robe_b_01black_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/robe_b_01silver_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/robe_b_01yellow_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/robe_b_02black_sleeve_al_u.blp
@@ -6457,6 +6760,11 @@ item/texturecomponents/armuppertexture/cloth_horde_a_01black_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/cloth_horde_a_01blue_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/cloth_horde_a_01blue_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/cloth_horde_b_01red_sleeve_au_u.blp
+item/texturecomponents/armuppertexture/cloth_horde_b_02blue_sleeve_au_f.blp
+item/texturecomponents/armuppertexture/cloth_horde_b_02blue_sleeve_au_m.blp
+item/texturecomponents/armuppertexture/cloth_horde_b_02red_sleeve_au_f.blp
+item/texturecomponents/armuppertexture/cloth_horde_b_02red_sleeve_au_m.blp
+item/texturecomponents/armuppertexture/cloth_horde_b_03black_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/leather_a_01_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/leather_a_01dark_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/leather_a_01green_sleeve_au_u.blp
@@ -6475,8 +6783,11 @@ item/texturecomponents/armuppertexture/leather_b_04black_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/leather_b_04black_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/leather_b_04gold_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/leather_b_04gold_sleeve_au_m.blp
+item/texturecomponents/armuppertexture/leather_c_01dark_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/leather_horde_a_01black_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/leather_horde_a_05brown_sleeve_au_u.blp
+item/texturecomponents/armuppertexture/leather_horde_b_02brown_sleeve_au_u.blp
+item/texturecomponents/armuppertexture/leather_horde_b_02yellow_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/mail_a_01black_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/mail_a_01black_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/mail_a_02_sleeve_au_u.blp
@@ -6492,6 +6803,7 @@ item/texturecomponents/armuppertexture/mail_b_01red_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/mail_b_02gold_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/mail_b_02gold_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/mail_b_05gold_sleeve_au_f.blp
+item/texturecomponents/armuppertexture/mail_b_06brown_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/mail_c_01copper_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/mail_horde_a_02green_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/mail_horde_a_02green_sleeve_au_m.blp
@@ -6499,6 +6811,7 @@ item/texturecomponents/armuppertexture/plate_a_02silver_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/plate_a_02silver_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/robe_a_02black_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/robe_a_04blue_sleeve_au_u.blp
+item/texturecomponents/armuppertexture/robe_b_01black_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/robe_b_01silver_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/robe_b_01yellow_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/robe_b_02black_sleeve_au_u.blp
@@ -6512,6 +6825,7 @@ item/texturecomponents/armuppertexture/robe_horde_a_02red_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/robe_horde_a_04purple_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/robe_horde_b_01purple_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/robe_horde_b_01red_sleeve_au_m.blp
+item/texturecomponents/armuppertexture/robe_horde_b_02blue_sleeve_au_u.blp
 item/texturecomponents/foottexture/cloth_a_01purple_boot_fo_f.blp
 item/texturecomponents/foottexture/cloth_a_01purple_boot_fo_m.blp
 item/texturecomponents/foottexture/cloth_a_05brown_boot_fo_u.blp
@@ -6527,7 +6841,9 @@ item/texturecomponents/foottexture/cloth_horde_a_01blue_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_horde_a_02tan_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_horde_a_03black_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_horde_b_01red_boot_fo_u.blp
+item/texturecomponents/foottexture/cloth_horde_b_01white_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_horde_b_02red_boot_fo_u.blp
+item/texturecomponents/foottexture/cloth_horde_b_03black_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_horde_c_01purple_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_a_01_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_a_01dark_boot_fo_u.blp
@@ -6544,11 +6860,14 @@ item/texturecomponents/foottexture/leather_b_03black_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_b_03green_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_b_03maroon_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_b_03venture_boot_fo_u.blp
+item/texturecomponents/foottexture/leather_c_01dark_boot_fo_u.blp
+item/texturecomponents/foottexture/leather_c_02white_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_horde_a_01black_boot_fo_f.blp
 item/texturecomponents/foottexture/leather_horde_a_01black_boot_fo_m.blp
 item/texturecomponents/foottexture/leather_horde_a_03brown_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_horde_b_02black_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_horde_b_02brown_boot_fo_u.blp
+item/texturecomponents/foottexture/leather_horde_b_02yellow_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_a_01_boot_fo_f.blp
 item/texturecomponents/foottexture/mail_a_01_boot_fo_m.blp
 item/texturecomponents/foottexture/mail_a_03bronze_boot_fo_u.blp
@@ -6557,12 +6876,14 @@ item/texturecomponents/foottexture/mail_b_02gold_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_b_02green_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_b_02silver_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_b_05gold_boot_fo_u.blp
+item/texturecomponents/foottexture/mail_b_06brown_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_b_06green_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_horde_a_01_blue_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_horde_a_01_green_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_horde_a_01_red_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_horde_a_02red_boot_fo_u.blp
 item/texturecomponents/foottexture/mail_horde_b_01red_boot_fo_u.blp
+item/texturecomponents/foottexture/mail_horde_b_02purple_boot_fo_u.blp
 item/texturecomponents/foottexture/robe_a_05blue_boot_fo_u.blp
 item/texturecomponents/handtexture/cloth_a_01blue_glove_ha_u.blp
 item/texturecomponents/handtexture/cloth_a_02black_glove_ha_u.blp
@@ -6588,6 +6909,7 @@ item/texturecomponents/handtexture/cloth_horde_b_01red_glove_ha_u.blp
 item/texturecomponents/handtexture/cloth_horde_b_01white_glove_ha_u.blp
 item/texturecomponents/handtexture/cloth_horde_b_02brown_glove_ha_u.blp
 item/texturecomponents/handtexture/cloth_horde_b_02red_glove_ha_u.blp
+item/texturecomponents/handtexture/cloth_horde_b_03black_glove_ha_u.blp
 item/texturecomponents/handtexture/cloth_horde_c_01purple_glove_ha_u.blp
 item/texturecomponents/handtexture/cloth_horde_c_01red_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_a_01_glove_ha_u.blp
@@ -6609,10 +6931,15 @@ item/texturecomponents/handtexture/leather_b_03black_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_b_03green_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_b_03maroon_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_b_05green_glove_ha_u.blp
+item/texturecomponents/handtexture/leather_c_01dark_glove_ha_u.blp
+item/texturecomponents/handtexture/leather_c_01green_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_horde_a_01black_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_horde_a_01brown_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_horde_a_03brown_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_horde_a_05brown_glove_ha_u.blp
+item/texturecomponents/handtexture/leather_horde_b_01red_glove_ha_u.blp
+item/texturecomponents/handtexture/leather_horde_b_02brown_glove_ha_u.blp
+item/texturecomponents/handtexture/leather_horde_b_02yellow_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_a_01_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_a_01white_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_a_02_glove_ha_u.blp
@@ -6623,6 +6950,7 @@ item/texturecomponents/handtexture/mail_b_01green_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_b_02gold_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_b_03bronze_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_b_05gold_glove_ha_u.blp
+item/texturecomponents/handtexture/mail_b_06brown_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_c_01black_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_c_01silver_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_c_03green_glove_ha_u.blp
@@ -6632,6 +6960,7 @@ item/texturecomponents/handtexture/mail_horde_a_02black_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_horde_b_01black_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_horde_b_01red_glove_ha_u.blp
 item/texturecomponents/handtexture/mail_horde_b_02purple_glove_ha_u.blp
+item/texturecomponents/handtexture/plate_horde_a_04red_glove_ha_u.blp
 item/texturecomponents/leglowertexture/cloth_a_01purple_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_a_02black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_a_02brown_pant_ll_u.blp
@@ -6659,6 +6988,7 @@ item/texturecomponents/leglowertexture/cloth_b_06brown_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_b_07blue_boot_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_b_07brown_boot_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_b_07brown_pant_ll_u.blp
+item/texturecomponents/leglowertexture/cloth_b_07white_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_horde_a_01black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_horde_a_01blue_boot_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_horde_a_01blue_pant_ll_u.blp
@@ -6669,8 +6999,14 @@ item/texturecomponents/leglowertexture/cloth_horde_b_01brown_pant_ll_m.blp
 item/texturecomponents/leglowertexture/cloth_horde_b_01red_boot_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_horde_b_01red_pant_ll_f.blp
 item/texturecomponents/leglowertexture/cloth_horde_b_01red_pant_ll_m.blp
+item/texturecomponents/leglowertexture/cloth_horde_b_01white_boot_ll_u.blp
+item/texturecomponents/leglowertexture/cloth_horde_b_01white_pant_ll_f.blp
+item/texturecomponents/leglowertexture/cloth_horde_b_01white_pant_ll_m.blp
 item/texturecomponents/leglowertexture/cloth_horde_b_02brown_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_horde_b_02red_boot_ll_u.blp
+item/texturecomponents/leglowertexture/cloth_horde_b_02red_pant_ll_u.blp
+item/texturecomponents/leglowertexture/cloth_horde_b_03black_boot_ll_u.blp
+item/texturecomponents/leglowertexture/cloth_horde_b_03black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_horde_c_01purple_boot_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_horde_c_01purple_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_a_01_boot_ll_u.blp
@@ -6705,7 +7041,11 @@ item/texturecomponents/leglowertexture/leather_b_03maroon_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_b_03maroon_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_b_03venture_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_b_04black_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_b_04purple_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_c_01dark_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_c_01dark_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_c_02white_boot_ll_u.blp
+item/texturecomponents/leglowertexture/leather_c_03blue_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_a_01black_boot_ll_f.blp
 item/texturecomponents/leglowertexture/leather_horde_a_01black_boot_ll_m.blp
 item/texturecomponents/leglowertexture/leather_horde_a_01black_pant_ll_f.blp
@@ -6714,9 +7054,12 @@ item/texturecomponents/leglowertexture/leather_horde_a_01brown_pant_ll_m.blp
 item/texturecomponents/leglowertexture/leather_horde_a_02red_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_a_03brown_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_a_05brown_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_horde_b_01green_pants_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_b_02black_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_b_02brown_boot_ll_u.blp
+item/texturecomponents/leglowertexture/leather_horde_b_02brown_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_b_02red_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_horde_b_02yellow_boot_ll_u.blp
 item/texturecomponents/leglowertexture/mail_a_01_boot_ll_f.blp
 item/texturecomponents/leglowertexture/mail_a_01_boot_ll_m.blp
 item/texturecomponents/leglowertexture/mail_a_01_pant_ll_f.blp
@@ -6737,6 +7080,9 @@ item/texturecomponents/leglowertexture/mail_b_02silver_boot_ll_u.blp
 item/texturecomponents/leglowertexture/mail_b_05gold_boot_ll_u.blp
 item/texturecomponents/leglowertexture/mail_b_05gold_pant_ll_f.blp
 item/texturecomponents/leglowertexture/mail_b_05gold_pant_ll_m.blp
+item/texturecomponents/leglowertexture/mail_b_06brown_boot_ll_u.blp
+item/texturecomponents/leglowertexture/mail_b_06brown_pant_ll_f.blp
+item/texturecomponents/leglowertexture/mail_b_06brown_pant_ll_m.blp
 item/texturecomponents/leglowertexture/mail_b_06green_boot_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_01black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_01silver_pant_ll_u.blp
@@ -6751,8 +7097,14 @@ item/texturecomponents/leglowertexture/mail_horde_b_01black_boot_ll_u.blp
 item/texturecomponents/leglowertexture/mail_horde_b_01black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/mail_horde_b_01green_pant_ll_u.blp
 item/texturecomponents/leglowertexture/mail_horde_b_01red_boot_ll_u.blp
+item/texturecomponents/leglowertexture/mail_horde_b_01red_pant_ll_u.blp
+item/texturecomponents/leglowertexture/mail_horde_b_02purple_boot_ll_u.blp
+item/texturecomponents/leglowertexture/mail_horde_b_02purple_pant_ll_u.blp
+item/texturecomponents/leglowertexture/plate_a_04black_pant_ll_f.blp
+item/texturecomponents/leglowertexture/plate_a_04black_pant_ll_m.blp
 item/texturecomponents/leglowertexture/robe_a_02black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_a_04blue_pant_ll_u.blp
+item/texturecomponents/leglowertexture/robe_b_01black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_b_01redder_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_b_01silver_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_b_01yellow_pant_ll_u.blp
@@ -6760,15 +7112,19 @@ item/texturecomponents/leglowertexture/robe_b_02black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_b_03gray_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_b_04purple_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_b_04white_pant_ll_u.blp
+item/texturecomponents/leglowertexture/robe_b_04yellow_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_c_03blackblack_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_horde_a_01brown_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_horde_a_01dark_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_horde_a_02red_pant_ll_u.blp
+item/texturecomponents/leglowertexture/robe_horde_a_03brown_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_horde_a_04purple_pant_ll_u.blp
 item/texturecomponents/leglowertexture/robe_horde_b_01purple_pant_ll_f.blp
 item/texturecomponents/leglowertexture/robe_horde_b_01purple_pant_ll_m.blp
 item/texturecomponents/leglowertexture/robe_horde_b_01red_pant_ll_f.blp
 item/texturecomponents/leglowertexture/robe_horde_b_01red_pant_ll_m.blp
+item/texturecomponents/leglowertexture/robe_horde_b_02blue_pant_ll_f.blp
+item/texturecomponents/leglowertexture/robe_horde_b_02blue_pant_ll_m.blp
 item/texturecomponents/leguppertexture/cloth_a_01purple_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_a_01purple_pant_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_a_02black_pant_lu_u.blp
@@ -6797,6 +7153,8 @@ item/texturecomponents/leguppertexture/cloth_b_04whitegreen_pant_lu_m.blp
 item/texturecomponents/leguppertexture/cloth_b_06brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_b_07brown_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_b_07brown_pant_lu_u.blp
+item/texturecomponents/leguppertexture/cloth_b_07white_belt_lu_u.blp
+item/texturecomponents/leguppertexture/cloth_b_07white_pant_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_a_01black_pant_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_a_01blue_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_a_01blue_pant_lu_u.blp
@@ -6809,8 +7167,14 @@ item/texturecomponents/leguppertexture/cloth_horde_b_01brown_pant_lu_m.blp
 item/texturecomponents/leguppertexture/cloth_horde_b_01red_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_b_01red_pant_lu_f.blp
 item/texturecomponents/leguppertexture/cloth_horde_b_01red_pant_lu_m.blp
+item/texturecomponents/leguppertexture/cloth_horde_b_01white_belt_lu_u.blp
+item/texturecomponents/leguppertexture/cloth_horde_b_01white_pant_lu_f.blp
+item/texturecomponents/leguppertexture/cloth_horde_b_01white_pant_lu_m.blp
 item/texturecomponents/leguppertexture/cloth_horde_b_02brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_b_02red_belt_lu_u.blp
+item/texturecomponents/leguppertexture/cloth_horde_b_02red_pant_lu_u.blp
+item/texturecomponents/leguppertexture/cloth_horde_b_03black_belt_lu_u.blp
+item/texturecomponents/leguppertexture/cloth_horde_b_03black_pant_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_c_01purple_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_c_01purple_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_a_01_belt_lu_u.blp
@@ -6841,8 +7205,11 @@ item/texturecomponents/leguppertexture/leather_b_03green_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_b_03maroon_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_b_03maroon_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_b_04black_pant_lu_u.blp
+item/texturecomponents/leguppertexture/leather_b_04purple_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_b_05green_belt_lu_u.blp
+item/texturecomponents/leguppertexture/leather_c_01dark_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_c_01dark_pant_lu_u.blp
+item/texturecomponents/leguppertexture/leather_c_03blue_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_a_01black_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_a_01black_pant_lu_f.blp
 item/texturecomponents/leguppertexture/leather_horde_a_01black_pant_lu_m.blp
@@ -6851,9 +7218,12 @@ item/texturecomponents/leguppertexture/leather_horde_a_01brown_pant_lu_f.blp
 item/texturecomponents/leguppertexture/leather_horde_a_01brown_pant_lu_m.blp
 item/texturecomponents/leguppertexture/leather_horde_a_02red_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_a_05brown_pant_lu_u.blp
+item/texturecomponents/leguppertexture/leather_horde_b_01green_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_b_02black_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_b_02brown_belt_lu_u.blp
+item/texturecomponents/leguppertexture/leather_horde_b_02brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_b_02red_pant_lu_u.blp
+item/texturecomponents/leguppertexture/leather_horde_b_02yellow_belt_lu_u.blp
 item/texturecomponents/leguppertexture/mail_a_01_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_a_01black_pant_lu_f.blp
 item/texturecomponents/leguppertexture/mail_a_01black_pant_lu_m.blp
@@ -6868,9 +7238,12 @@ item/texturecomponents/leguppertexture/mail_b_01black_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_b_02gold_belt_lu_u.blp
 item/texturecomponents/leguppertexture/mail_b_02gold_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_b_02green_belt_lu_u.blp
+item/texturecomponents/leguppertexture/mail_b_03silver_belt_lu_u.blp
 item/texturecomponents/leguppertexture/mail_b_05gold_belt_lu_u.blp
 item/texturecomponents/leguppertexture/mail_b_05gold_pant_lu_f.blp
 item/texturecomponents/leguppertexture/mail_b_05gold_pant_lu_m.blp
+item/texturecomponents/leguppertexture/mail_b_06brown_pant_lu_f.blp
+item/texturecomponents/leguppertexture/mail_b_06brown_pant_lu_m.blp
 item/texturecomponents/leguppertexture/mail_c_01black_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_c_01silver_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_c_03green_pant_lu_u.blp
@@ -6884,10 +7257,16 @@ item/texturecomponents/leguppertexture/mail_horde_b_01black_belt_lu_u.blp
 item/texturecomponents/leguppertexture/mail_horde_b_01black_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_horde_b_01green_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_horde_b_01red_belt_lu_u.blp
+item/texturecomponents/leguppertexture/mail_horde_b_01red_pant_lu_u.blp
+item/texturecomponents/leguppertexture/mail_horde_b_02purple_belt_lu_u.blp
+item/texturecomponents/leguppertexture/mail_horde_b_02purple_pant_lu_u.blp
 item/texturecomponents/leguppertexture/plate_a_01black_belt_lu_u.blp
+item/texturecomponents/leguppertexture/plate_a_04black_pant_lu_f.blp
+item/texturecomponents/leguppertexture/plate_a_04black_pant_lu_m.blp
 item/texturecomponents/leguppertexture/robe_a_02black_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_a_03purple_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_a_04blue_pant_lu_u.blp
+item/texturecomponents/leguppertexture/robe_b_01black_pants_lu_u.blp
 item/texturecomponents/leguppertexture/robe_b_01redder_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_b_01silver_pants_lu_u.blp
 item/texturecomponents/leguppertexture/robe_b_01violet_belt_lu_u.blp
@@ -6897,18 +7276,22 @@ item/texturecomponents/leguppertexture/robe_b_02white_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_b_03gray_pants_lu_u.blp
 item/texturecomponents/leguppertexture/robe_b_04purple_pants_lu_u.blp
 item/texturecomponents/leguppertexture/robe_b_04white_pants_lu_u.blp
+item/texturecomponents/leguppertexture/robe_b_04yellow_pants_lu_u.blp
 item/texturecomponents/leguppertexture/robe_c_03blackblack_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_c_03blackblack_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_01brown_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_01brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_01dark_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_02red_pant_lu_u.blp
+item/texturecomponents/leguppertexture/robe_horde_a_03brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_04green_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_04purple_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_b_01purple_pant_lu_f.blp
 item/texturecomponents/leguppertexture/robe_horde_b_01purple_pant_lu_m.blp
 item/texturecomponents/leguppertexture/robe_horde_b_01red_pant_lu_f.blp
 item/texturecomponents/leguppertexture/robe_horde_b_01red_pant_lu_m.blp
+item/texturecomponents/leguppertexture/robe_horde_b_02blue_pant_lu_f.blp
+item/texturecomponents/leguppertexture/robe_horde_b_02blue_pant_lu_m.blp
 item/texturecomponents/torsolowertexture/cloth_a_01purple_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/cloth_a_01purple_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/cloth_a_02black_chest_tl_f.blp
@@ -6955,6 +7338,12 @@ item/texturecomponents/torsolowertexture/cloth_horde_a_03white_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/cloth_horde_a_03white_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/cloth_horde_b_01red_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/cloth_horde_b_01red_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/cloth_horde_b_02blue_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/cloth_horde_b_02blue_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/cloth_horde_b_02red_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/cloth_horde_b_02red_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/cloth_horde_b_03black_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/cloth_horde_b_03black_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/cloth_horde_c_01purple_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/leather_a_01_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/leather_a_01dark_chest_tl_u.blp
@@ -6983,6 +7372,7 @@ item/texturecomponents/torsolowertexture/leather_b_04black_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/leather_b_04black_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/leather_b_04gold_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/leather_b_04gold_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/leather_c_01dark_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/leather_horde_a_01black_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/leather_horde_a_01black_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/leather_horde_a_01brown_chest_tl_f.blp
@@ -6991,6 +7381,10 @@ item/texturecomponents/torsolowertexture/leather_horde_a_02yellow_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/leather_horde_a_02yellow_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/leather_horde_a_05brown_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/leather_horde_a_05brown_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/leather_horde_b_02brown_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/leather_horde_b_02brown_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/leather_horde_b_02yellow_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/leather_horde_b_02yellow_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_a_01_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_a_01_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_a_01black_chest_tl_f.blp
@@ -7011,9 +7405,12 @@ item/texturecomponents/torsolowertexture/mail_b_02gold_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_b_02gold_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_b_05gold_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_b_05gold_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/mail_b_06brown_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/mail_b_06brown_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_c_01_silver_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/mail_c_01black_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/mail_c_01copper_chest_tl_u.blp
+item/texturecomponents/torsolowertexture/mail_c_01gold_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/mail_horde_a_01_blue_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_horde_a_01_blue_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_horde_a_01_green_chest_tl_f.blp
@@ -7022,6 +7419,8 @@ item/texturecomponents/torsolowertexture/mail_horde_a_02green_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_horde_a_02green_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_horde_b_01black_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_horde_b_01black_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/mail_horde_b_01red_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/mail_horde_b_01red_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/plate_a_01black_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/plate_a_02silver_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/plate_a_02silver_chest_tl_m.blp
@@ -7029,6 +7428,8 @@ item/texturecomponents/torsolowertexture/robe_a_02black_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_a_02black_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_a_04blue_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_a_04blue_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/robe_b_01black_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/robe_b_01black_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_b_01redder_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_b_01redder_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_b_01silver_chest_tl_f.blp
@@ -7043,16 +7444,22 @@ item/texturecomponents/torsolowertexture/robe_b_04purple_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_b_04purple_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_b_04white_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_b_04white_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/robe_b_04yellow_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/robe_b_04yellow_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_c_03blackblack_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_c_03blackblack_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_horde_a_02red_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_horde_a_02red_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/robe_horde_a_03brown_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/robe_horde_a_03brown_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_horde_a_04purple_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_horde_a_04purple_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_horde_b_01purple_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_horde_b_01purple_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/robe_horde_b_01red_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/robe_horde_b_01red_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/robe_horde_b_02blue_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/robe_horde_b_02blue_chest_tl_m.blp
 item/texturecomponents/torsouppertexture/cloth_a_01purple_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/cloth_a_01purple_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/cloth_a_02black_chest_tu_f.blp
@@ -7099,6 +7506,12 @@ item/texturecomponents/torsouppertexture/cloth_horde_a_03white_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/cloth_horde_a_03white_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/cloth_horde_b_01red_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/cloth_horde_b_01red_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/cloth_horde_b_02blue_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/cloth_horde_b_02blue_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/cloth_horde_b_02red_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/cloth_horde_b_02red_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/cloth_horde_b_03black_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/cloth_horde_b_03black_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/cloth_horde_c_01purple_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/leather_a_01_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/leather_a_01dark_chest_tu_u.blp
@@ -7127,6 +7540,7 @@ item/texturecomponents/torsouppertexture/leather_b_04black_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/leather_b_04black_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/leather_b_04gold_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/leather_b_04gold_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/leather_c_01dark_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/leather_horde_a_01black_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/leather_horde_a_01black_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/leather_horde_a_01brown_chest_tu_f.blp
@@ -7135,6 +7549,10 @@ item/texturecomponents/torsouppertexture/leather_horde_a_02yellow_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/leather_horde_a_02yellow_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/leather_horde_a_05brown_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/leather_horde_a_05brown_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/leather_horde_b_02brown_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/leather_horde_b_02brown_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/leather_horde_b_02yellow_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/leather_horde_b_02yellow_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_a_01_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_a_01_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_a_01black_chest_tu_f.blp
@@ -7155,8 +7573,11 @@ item/texturecomponents/torsouppertexture/mail_b_02gold_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_b_02gold_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_b_05gold_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_b_05gold_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/mail_b_06brown_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/mail_b_06brown_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_c_01black_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/mail_c_01copper_chest_tu_u.blp
+item/texturecomponents/torsouppertexture/mail_c_01gold_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/mail_c_01silver_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/mail_horde_a_01_blue_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_horde_a_01_blue_chest_tu_m.blp
@@ -7166,6 +7587,8 @@ item/texturecomponents/torsouppertexture/mail_horde_a_02green_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_horde_a_02green_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_horde_b_01black_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_horde_b_01black_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/mail_horde_b_01red_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/mail_horde_b_01red_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/plate_a_01black_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/plate_a_02silver_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/plate_a_02silver_chest_tu_m.blp
@@ -7173,6 +7596,8 @@ item/texturecomponents/torsouppertexture/robe_a_02black_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_a_02black_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_a_04blue_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_a_04blue_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/robe_b_01black_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/robe_b_01black_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_b_01redder_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_b_01redder_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_b_01silver_chest_tu_f.blp
@@ -7187,6 +7612,8 @@ item/texturecomponents/torsouppertexture/robe_b_04purple_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_b_04purple_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_b_04white_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_b_04white_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/robe_b_04yellow_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/robe_b_04yellow_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_c_03blackblack_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_c_03blackblack_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_horde_a_01brown_chest_tu_f.blp
@@ -7195,12 +7622,16 @@ item/texturecomponents/torsouppertexture/robe_horde_a_01dark_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_horde_a_01dark_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_horde_a_02red_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_horde_a_02red_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/robe_horde_a_03brown_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/robe_horde_a_03brown_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_horde_a_04purple_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_horde_a_04purple_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_horde_b_01purple_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_horde_b_01purple_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/robe_horde_b_01red_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/robe_horde_b_01red_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/robe_horde_b_02blue_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/robe_horde_b_02blue_chest_tu_m.blp
 particles/bloodspurts/bloodspurtgreensmall01.blp
 particles/breath24.blp
 particles/dust1.blp
@@ -7220,6 +7651,7 @@ particles/snow1.blp
 particles/snowflake.blp
 particles/star11b.blp
 particles/tail_dust3.blp
+spells/acidsplash1.blp
 spells/agility_128.blp
 spells/alphacloud.blp
 spells/antimagic_precast_hand.m2
@@ -7282,6 +7714,7 @@ spells/demon_rune_ribbonb.blp
 spells/devotionaura_base.m2
 spells/disarm_impact_chest.m2
 spells/dispel_low_base.m2
+spells/divineshield_low_base.m2
 spells/druidmorph_impact_base.m2
 spells/dust1_a.blp
 spells/earthshock_impact_chest.m2
@@ -7327,6 +7760,7 @@ spells/genericglow2c.blp
 spells/genericglow64.blp
 spells/genericglow_black.blp
 spells/glowstar_yellow.blp
+spells/goobolt_missile_low.m2
 spells/gouge_precast_state_hand.m2
 spells/grad2db.blp
 spells/grad6.blp
@@ -7419,6 +7853,7 @@ spells/net_missile.m2
 spells/net_state.m2
 spells/pestilence_impact_chest.m2
 spells/poison_impact_chest.m2
+spells/poison_impactdot_med_base.m2
 spells/poisonshot_missile.m2
 spells/potiona_spellobject.m2
 spells/purple_glow.blp
@@ -7461,6 +7896,7 @@ spells/shadowward_impact_chest.m2
 spells/shadowwordbefuddle_head.m2
 spells/shadowworddominate_chest.m2
 spells/shadowwordpain_chest.m2
+spells/shieldbash_impact_chest.m2
 spells/shieldwall_impact_base.m2
 spells/shock_impact_chest.m2
 spells/shockringcrescent.blp
@@ -7476,6 +7912,7 @@ spells/shockwave1bgrey.blp
 spells/shockwave1blue.blp
 spells/shockwave1red.blp
 spells/shockwave2white.blp
+spells/shockwave4.blp
 spells/shockwave8.blp
 spells/shockwave_invertgrey.blp
 spells/shockwavewater1.blp
@@ -7601,6 +8038,7 @@ tileset/alteracmtns/alteracgrasshighlight02_s.blp
 tileset/alteracmtns/alteracgrasshighlight03_s.blp
 tileset/alteracmtns/alteracrockbase.blp
 tileset/alteracmtns/alteracrockbase_s.blp
+tileset/alteracmtns/alteracrockhighlight_s.blp
 tileset/alteracmtns/alteracrockroadbase_s.blp
 tileset/alteracmtns/alteracrubblebase_s.blp
 tileset/araithihighlands/arathihighlandsrubblebase_s.blp
@@ -7618,6 +8056,7 @@ tileset/ashzara/ashzaraseaweed_s.blp
 tileset/barrens/barrensbasebush_s.blp
 tileset/barrens/barrensbasedirt_s.blp
 tileset/barrens/barrensbasegrass_s.blp
+tileset/barrens/barrensbasegrassdead_s.blp
 tileset/barrens/barrensbasegrassgrey_s.blp
 tileset/barrens/barrensroad01_s.blp
 tileset/barrens/barrensrock01_s.blp
@@ -7635,11 +8074,18 @@ tileset/deadwind pass/deadwindpassdirt_s.blp
 tileset/deadwind pass/deadwindpassrockbase_s.blp
 tileset/deadwind pass/deadwindpassshale_s.blp
 tileset/deadwind pass/deadwindpassweeds_s.blp
+tileset/desolace/desolacerockhighlight_s.blp
 tileset/durotar/durotardirt_s.blp
 tileset/durotar/durotardirtsmooth_s.blp
 tileset/durotar/durotarroad_s.blp
 tileset/durotar/durotarrock_s.blp
+tileset/duskwallow marsh/duskwallowbrush_s.blp
+tileset/duskwallow marsh/duskwallowdirt_s.blp
+tileset/duskwallow marsh/duskwallowmoss_s.blp
+tileset/duskwallow marsh/duskwallowmuck_s.blp
+tileset/duskwallow marsh/duskwallowrock_s.blp
 tileset/duskwallow marsh/duskwallowstoneroad_s.blp
+tileset/duskwallow marsh/duskwallowvines_s.blp
 tileset/duskwood/duskwoodcobblestone_s.blp
 tileset/duskwood/duskwooddirt.blp
 tileset/duskwood/duskwooddirt_s.blp
@@ -7658,8 +8104,11 @@ tileset/felwood/felwoodfernsorange2alpha_s.blp
 tileset/felwood/felwoodrootscorrupt_s.blp
 tileset/feralas/feralasbrush_s.blp
 tileset/feralas/feralasbrushcol_s.blp
+tileset/feralas/feralasbrushroots_s.blp
 tileset/feralas/feralasdirt_s.blp
 tileset/feralas/feralasgrass_s.blp
+tileset/feralas/feralasroad_s.blp
+tileset/feralas/feralasrockbrown_s.blp
 tileset/generic/black_s.blp
 tileset/generic/underwatergrass02_s.blp
 tileset/generic/underwaterrock01_s.blp
@@ -7670,6 +8119,7 @@ tileset/kalidar/kalidarleaf_s.blp
 tileset/kalidar/kalidarroad_s.blp
 tileset/kalidar/kalidarrock_s.blp
 tileset/kalidar/kalidarroots_s.blp
+tileset/mullgore/mullgorealphacracks_s.blp
 tileset/mullgore/mullgorebasebush_s.blp
 tileset/mullgore/mullgorebasedirt_s.blp
 tileset/mullgore/mullgorebasegrass_s.blp
@@ -7699,10 +8149,16 @@ tileset/stranglethorn/stranglethornmossroot01alpha_s.blp
 tileset/stranglethorn/stranglethornplantsalpha01_s.blp
 tileset/stranglethorn/stranglethornrock05_s.blp
 tileset/stranglethorn/stranglethornrockcracked_s.blp
+tileset/swamp of sorrows/swampsorrowsrock02.blp
 tileset/swamp of sorrows/swampsorrowsrock02_s.blp
 tileset/the badlands/badlandsrock_s.blp
+tileset/the badlands/cobrapillartile01_s.blp
 tileset/the blasted lands/blastedlandsblack_s.blp
 tileset/the blasted lands/blastedlandschardrock_s.blp
+tileset/thousandneedles/thousandneedlesdirt_s.blp
+tileset/thousandneedles/thousandneedlesrock_s.blp
+tileset/thousandneedles/thousandneedlesrockhighlight02_s.blp
+tileset/thousandneedles/thousandneedlesrockhighlight_s.blp
 tileset/tirisfall/tirisfallshore_s.blp
 tileset/westwood/alphawestfallleaf_s.blp
 tileset/westwood/westfallcobblestonebase_s.blp
@@ -7764,11 +8220,13 @@ world/azeroth/burningsteppes/passivedoodads/rocks/laveflame2.blp
 world/azeroth/burningsteppes/passivedoodads/ruins/burnedbeam.m2
 world/azeroth/burningsteppes/passivedoodads/ruins/burnedboard07.blp
 world/azeroth/burningsteppes/passivedoodads/smeltingcauldron/wood03.blp
+world/azeroth/burningsteppes/passivedoodads/smoke/ashtreesmoke01.m2
 world/azeroth/burningsteppes/passivedoodads/smoke/burningsteppessmoke.blp
 world/azeroth/burningsteppes/passivedoodads/smoke/burningstepptree02a.blp
 world/azeroth/burningsteppes/passivedoodads/trees/ashedtreebranch01_128.blp
 world/azeroth/burningsteppes/passivedoodads/trees/ashedtreebranch02_128.blp
 world/azeroth/burningsteppes/passivedoodads/trees/ashedtreebranch_white.blp
+world/azeroth/burningsteppes/passivedoodads/trees/ashfallentrunk001.blp
 world/azeroth/burningsteppes/passivedoodads/trees/ashtree01.m2
 world/azeroth/burningsteppes/passivedoodads/trees/ashtree02.m2
 world/azeroth/burningsteppes/passivedoodads/trees/ashtree03.m2
@@ -7779,6 +8237,7 @@ world/azeroth/burningsteppes/passivedoodads/trees/burningmidtree01trunk.blp
 world/azeroth/burningsteppes/passivedoodads/trees/burningmidtree02.m2
 world/azeroth/burningsteppes/passivedoodads/trees/burningmidtree02trunk.blp
 world/azeroth/burningsteppes/passivedoodads/trees/burningmidtree03.m2
+world/azeroth/burningsteppes/passivedoodads/trees/burningmidtree04.m2
 world/azeroth/burningsteppes/passivedoodads/trees/burningsteppestree01.m2
 world/azeroth/burningsteppes/passivedoodads/trees/burningsteppstreetrunk02.blp
 world/azeroth/burningsteppes/passivedoodads/trees/burningstepptree02b.blp
@@ -7795,6 +8254,8 @@ world/azeroth/deadmines/passivedoodads/goblinmeltingpot/moltonsteelalpha01.blp
 world/azeroth/deadwindpass/buildings/rockbridge/deadwindpassrockbase.blp
 world/azeroth/deadwindpass/buildings/rockbridge/deadwindrockbridge.m2
 world/azeroth/deadwindpass/buildings/rockbridge/rockbridgetop.blp
+world/azeroth/deadwindpass/passivedoodads/deadwindtotems/deadwindtotem01.m2
+world/azeroth/deadwindpass/passivedoodads/deadwindtotems/totem06.blp
 world/azeroth/deadwindpass/passivedoodads/hangingbodies/hangingtreecorpse6.blp
 world/azeroth/deadwindpass/passivedoodads/hangingtree/deadwindpassmidtree02branch.blp
 world/azeroth/deadwindpass/passivedoodads/rocks/deadwindpasscliffrock01dnr.m2
@@ -7930,6 +8391,7 @@ world/azeroth/duskwood/passivedoodads/tombs/woodcross01.m2
 world/azeroth/duskwood/passivedoodads/tombs/woodcross02.m2
 world/azeroth/duskwood/passivedoodads/trees/dusktree07_talltrunk.blp
 world/azeroth/duskwood/passivedoodads/trees/dusktreetalltrunk_07.blp
+world/azeroth/duskwood/passivedoodads/trees/duskwoodbrowntree.m2
 world/azeroth/duskwood/passivedoodads/trees/duskwoodtree01_trunk3.blp
 world/azeroth/duskwood/passivedoodads/trees/duskwoodtree01_web.blp
 world/azeroth/duskwood/passivedoodads/trees/duskwoodtree03_branch2.blp
@@ -7941,6 +8403,10 @@ world/azeroth/duskwood/passivedoodads/trees/duskwoodtreecanopy02.m2
 world/azeroth/duskwood/passivedoodads/trees/duskwoodtreecanopy03.m2
 world/azeroth/duskwood/passivedoodads/trees/duskwoodtreecanopy11.blp
 world/azeroth/duskwood/passivedoodads/trees/duskwoodtreetalltrunk_7.blp
+world/azeroth/duskwood/passivedoodads/trees/duskwoodwhitetree.m2
+world/azeroth/duskwood/passivedoodads/trees/duskwoodwhitetree03skin.blp
+world/azeroth/duskwood/passivedoodads/trees/duskwoodwhitetreetop02skin.blp
+world/azeroth/duskwood/passivedoodads/trees/duskwoodwhitetreetrunk01.blp
 world/azeroth/duskwood/passivedoodads/trees/westfalltreetop02skin.blp
 world/azeroth/duskwood/passivedoodads/warningtree/warningtree.m2
 world/azeroth/duskwood/passivedoodads/warningtree/warningtreebranches.blp
@@ -8142,6 +8608,7 @@ world/azeroth/stranglethorn/activedoodads/cages/stranglethorncagebar01.blp
 world/azeroth/stranglethorn/activedoodads/cages/stranglethornlocka.blp
 world/azeroth/stranglethorn/activedoodads/cages/stranglethornlockb.blp
 world/azeroth/stranglethorn/buildings/crashzeppelin/lever.blp
+world/azeroth/stranglethorn/buildings/crashzeppelin/meter2.blp
 world/azeroth/stranglethorn/passivedoodads/bridge/jaguarstatue.m2
 world/azeroth/stranglethorn/passivedoodads/bridge/stranglejaguar4.blp
 world/azeroth/stranglethorn/passivedoodads/detail/ashenvalefernplants01.blp
@@ -8264,6 +8731,7 @@ world/azeroth/swamposorrow/passivedoodads/plants/swampplant03.m2
 world/azeroth/swamposorrow/passivedoodads/plants/swampplant04.m2
 world/azeroth/swamposorrow/passivedoodads/plants/swampplant05.m2
 world/azeroth/swamposorrow/passivedoodads/plants/westfallflower01.blp
+world/azeroth/swamposorrow/passivedoodads/rocks/swampsorrowrock01.m2
 world/azeroth/swamposorrow/passivedoodads/swampbeastbones/swampbeastbone01.m2
 world/azeroth/swamposorrow/passivedoodads/swampbeastbones/swampbeastspine01.blp
 world/azeroth/swamposorrow/passivedoodads/swampbeastbones/swampbeastteeth01.blp
@@ -8276,6 +8744,12 @@ world/azeroth/swamposorrow/passivedoodads/swampskulls/swampskulls02.m2
 world/azeroth/swamposorrow/passivedoodads/treehuts/losttreehuts01.m2
 world/azeroth/swamposorrow/passivedoodads/treehuts/losttreehuts02.m2
 world/azeroth/swamposorrow/passivedoodads/treehuts/losttreehuts03.m2
+world/azeroth/swamposorrow/passivedoodads/treelogs/swamptreelog01.m2
+world/azeroth/swamposorrow/passivedoodads/treelogs/swamptreelog02.m2
+world/azeroth/swamposorrow/passivedoodads/treelogs/swamptreelog03.m2
+world/azeroth/swamposorrow/passivedoodads/treelogs/swamptreelog04.m2
+world/azeroth/swamposorrow/passivedoodads/treelogs/swamptreetrunk01.blp
+world/azeroth/swamposorrow/passivedoodads/trees/swampcanopytree03_branch.blp
 world/azeroth/swamposorrow/passivedoodads/vines/stranglebrownvine01_256.blp
 world/azeroth/swamposorrow/passivedoodads/vines/stranglethornlongvine02.blp
 world/azeroth/swamposorrow/passivedoodads/vines/swamphangingvines02.m2
@@ -8304,6 +8778,10 @@ world/azeroth/theblastedlands/passivedoodads/ruins/brokengatewall.m2
 world/azeroth/theblastedlands/passivedoodads/ruins/brokengatewood06.blp
 world/azeroth/theblastedlands/passivedoodads/ruins/finishedwood.blp
 world/azeroth/theblastedlands/passivedoodads/ruins/ruinwallrock01.blp
+world/azeroth/theblastedlands/passivedoodads/trees/blastedlandsblastedtree01.m2
+world/azeroth/theblastedlands/passivedoodads/trees/blastedlandsblastedtree03.m2
+world/azeroth/theblastedlands/passivedoodads/trees/blastedlandsblastedtree04.m2
+world/azeroth/theblastedlands/passivedoodads/trees/blastedtrunk08.blp
 world/azeroth/westfall/buildings/church/westfallbasestone.blp
 world/azeroth/westfall/buildings/church/westfalldoor.blp
 world/azeroth/westfall/buildings/church/westfarmwindow.blp
@@ -8425,8 +8903,10 @@ world/critter/birds/crow03.blp
 world/critter/birds/seagull01.blp
 world/critter/butterflies/butterflyorange01.m2
 world/critter/butterflies/butterflypurple01.m2
+world/critter/butterflies/butterflywhite01.m2
 world/critter/butterflies/butterflywingorange01.blp
 world/critter/butterflies/butterflywingpurple01.blp
+world/critter/butterflies/butterflywingwhite01.blp
 world/critter/fireflies/fireflies01.m2
 world/critter/fireflies/firefly01.blp
 world/critter/fish/fish01.m2
@@ -8456,10 +8936,14 @@ world/environment/building/general/murloc huts/texture/brian/waterhutseeweed01.b
 world/environment/building/stranglethorn/humantents/textures/brian/humantentsdoor.blp
 world/environment/building/swampofsorrow/lostonehut/texture/brian/losthutcover.blp
 world/environment/doodad/azshara/nagacamp/texture/nagapavilion01.blp
+world/environment/doodad/badlands/excavation/texture/rev.dan/barriers.blp
+world/environment/doodad/barrens/razorfen_canopies/texture/jlo3_thorn_canopy_512.blp
 world/environment/doodad/darkshore/giantseaturtlebones/texture/brian/turtlerope1.blp
 world/environment/doodad/darkshore/giantseaturtlebones/texture/brian/turtlerope3.blp
 world/environment/doodad/darkshore/lamppost/texture/brian/darkshorelamppost01.blp
 world/environment/doodad/duskwallowmarsh/bridge/tex/brandon/duskwallowtree04_branch.blp
+world/environment/doodad/duskwallowmarsh/bridge/tex/brandon/dustwallowfence.blp
+world/environment/doodad/duskwallowmarsh/bridge/tex/brandon/dustwallowplankbottom02.blp
 world/environment/doodad/generaldoodads/nightelflanternblue/ne_lanternblue01.m2
 world/environment/doodad/generaldoodads/nightelftent/texture/nightelftentpurple.blp
 world/environment/doodad/generaldoodads/package/bm_package01.blp
@@ -8478,6 +8962,7 @@ world/environment/doodad/swampofsorrows/canopytrees/texture/justin/swampcanopytr
 world/environment/doodad/swampofsorrows/dock/texture/brian/swampdockplanks.blp
 world/environment/doodad/swampofsorrows/dock/texture/brian/swampdocksupport.blp
 world/environment/doodad/swampofsorrows/plants/reeds/texture/swampreeds01a.blp
+world/environment/doodad/thunderbluff/thunderbluffbridge/thunderbluffbridge.blp
 world/environment/doodad/thunderbluff/thunderbluffbridge/thunderblufftex_03.blp
 world/environment/doodad/westwood/deadseamonster/texture/fins.blp
 world/environment/doodad/westwood/deadseamonster/texture/gutsd.blp
@@ -8512,6 +8997,10 @@ world/generic/darkirondwarf/passive doodads/haypiles/darkhaystack.blp
 world/generic/darkirondwarf/passive doodads/stretchedskins/blackrockorcposts.blp
 world/generic/darkirondwarf/passive doodads/stretchedskins/blackrockorcskingrey.blp
 world/generic/darkirondwarf/passive doodads/stretchedskins/blackrockstretchedskin02.m2
+world/generic/dwarf/passive doodads/battlements/dwarvenbattlementmossy02.m2
+world/generic/dwarf/passive doodads/battlements/dwarvenbattlementmossy03.m2
+world/generic/dwarf/passive doodads/battlements/mm_battlement_02.blp
+world/generic/dwarf/passive doodads/battlements/towertrim01.blp
 world/generic/dwarf/passive doodads/bookshelves/bookshelfdwarvensimple03.m2
 world/generic/dwarf/passive doodads/chairs/highchair_01.blp
 world/generic/dwarf/passive doodads/dwarfcorpse/corpseskeleton.blp
@@ -8520,6 +9009,7 @@ world/generic/dwarf/passive doodads/dynamite/gunshopdynamitebundle.m2
 world/generic/dwarf/passive doodads/excavationbannerstands/excavationbannerstand01.m2
 world/generic/dwarf/passive doodads/excavationbannerstands/ironforgebanner.blp
 world/generic/dwarf/passive doodads/excavationbarrierplank/excavationbarrierplank02.m2
+world/generic/dwarf/passive doodads/excavationbarrierplank/excavationbarrierplank03.m2
 world/generic/dwarf/passive doodads/excavationbarriers/excavationbarrier01.m2
 world/generic/dwarf/passive doodads/excavationbarriers/excavationbarrier01b.m2
 world/generic/dwarf/passive doodads/excavationbarriers/excavationbarrier02.m2
@@ -8554,10 +9044,14 @@ world/generic/dwarf/passive doodads/gunracks/dwarventargetrangeboard.blp
 world/generic/dwarf/passive doodads/gunracks/gunrack01b.m2
 world/generic/dwarf/passive doodads/gunracks/gunrack01c.m2
 world/generic/dwarf/passive doodads/gunracks/gunrack01d.m2
+world/generic/dwarf/passive doodads/gunracks/gunrack02a.m2
 world/generic/dwarf/passive doodads/gunracks/gunrack02b.m2
 world/generic/dwarf/passive doodads/gunracks/gunrack02c.m2
 world/generic/dwarf/passive doodads/gunracks/gunrack02d.m2
 world/generic/dwarf/passive doodads/guns/rifledwarven.m2
+world/generic/dwarf/passive doodads/gyrocopter/gyrocopter.blp
+world/generic/dwarf/passive doodads/gyrocopter/gyrocopter.m2
+world/generic/dwarf/passive doodads/lampposts/lochlamppost.m2
 world/generic/dwarf/passive doodads/lanterns/chain.blp
 world/generic/dwarf/passive doodads/lanterns/chainwhat02.blp
 world/generic/dwarf/passive doodads/lanterns/dwarvenhanginglanternhuge.m2
@@ -8571,14 +9065,22 @@ world/generic/dwarf/passive doodads/lanterns/dwarvenlanternhanging03.blp
 world/generic/dwarf/passive doodads/lanterns/glowfade.blp
 world/generic/dwarf/passive doodads/lanterns/gypsywagon.blp
 world/generic/dwarf/passive doodads/lanterns/hanginglantern01.blp
+world/generic/dwarf/passive doodads/lanterns/new_small_lantern01.m2
 world/generic/dwarf/passive doodads/museum/breadfossillunchbox.blp
 world/generic/dwarf/passive doodads/powderkegs/powderkeg01.m2
+world/generic/dwarf/passive doodads/powderkegs/powderkegfused.m2
 world/generic/dwarf/passive doodads/sharpeningwheel/bar.blp
 world/generic/dwarf/passive doodads/sharpeningwheel/middlebar.blp
 world/generic/dwarf/passive doodads/steins/dwarvenstein01.m2
 world/generic/dwarf/passive doodads/steins/steinironforge02large.blp
+world/generic/dwarf/passive doodads/tables/dwarventablesimple03.m2
+world/generic/dwarf/passive doodads/tables/dwarventablesimple04.m2
+world/generic/dwarf/passive doodads/tables/dwarventablesimple05.m2
+world/generic/dwarf/passive doodads/tables/dwarventablessimple01.blp
 world/generic/dwarf/passive doodads/tavernstuff/alekeg01.blp
+world/generic/dwarf/passive doodads/tavernstuff/alekegfoot.m2
 world/generic/dwarf/passive doodads/tavernstuff/alekegs01.m2
+world/generic/dwarf/passive doodads/tavernstuff/alekegsingle.m2
 world/generic/dwarf/passive doodads/tavernstuff/brewerytanks01.m2
 world/generic/dwarf/passive doodads/tavernstuff/breweryvats01.blp
 world/generic/dwarf/passive doodads/tavernstuff/grainsac01.blp
@@ -8701,6 +9203,7 @@ world/generic/human/passive doodads/armor/armorbreastplategold.m2
 world/generic/human/passive doodads/armor/armorbreastplategreen.m2
 world/generic/human/passive doodads/armor/armorbreastplatetrim.m2
 world/generic/human/passive doodads/armor/armorermisc.blp
+world/generic/human/passive doodads/armor/armorhelmbluevisordown.m2
 world/generic/human/passive doodads/armor/armorhelmbluevisorup.m2
 world/generic/human/passive doodads/armor/armorhelmgold.m2
 world/generic/human/passive doodads/armor/armorhelmgreen.m2
@@ -8730,6 +9233,8 @@ world/generic/human/passive doodads/armor/armorstandmailcoifblue.m2
 world/generic/human/passive doodads/armor/leatherandbootshuman.blp
 world/generic/human/passive doodads/artwork/azharapainting.blp
 world/generic/human/passive doodads/artwork/coastlinesunset.blp
+world/generic/human/passive doodads/artwork/female5.blp
+world/generic/human/passive doodads/artwork/painting14.m2
 world/generic/human/passive doodads/artwork/silverpinepainting.blp
 world/generic/human/passive doodads/artwork/stormwindpainting01.m2
 world/generic/human/passive doodads/artwork/stormwindpainting02.m2
@@ -8914,6 +9419,7 @@ world/generic/human/passive doodads/dolls/ragdoll01.m2
 world/generic/human/passive doodads/dolls/woodendummy.blp
 world/generic/human/passive doodads/dredge/cavekobolddredge.m2
 world/generic/human/passive doodads/dredge/dredgewoodwheel.blp
+world/generic/human/passive doodads/fire/undeadcampfire.m2
 world/generic/human/passive doodads/firewood/firewoodburned01.blp
 world/generic/human/passive doodads/firewood/firewoodpile01.m2
 world/generic/human/passive doodads/firewood/firewoodpile03.m2
@@ -8932,6 +9438,7 @@ world/generic/human/passive doodads/food&utensils/cleaver_001.blp
 world/generic/human/passive doodads/food&utensils/haunch.m2
 world/generic/human/passive doodads/food&utensils/haunchskin.blp
 world/generic/human/passive doodads/food&utensils/kitchenknife.m2
+world/generic/human/passive doodads/food&utensils/kitchenknife01.m2
 world/generic/human/passive doodads/food&utensils/turkeyleg.m2
 world/generic/human/passive doodads/food&utensils/turkeyskin.blp
 world/generic/human/passive doodads/food/bread01.m2
@@ -8941,6 +9448,8 @@ world/generic/human/passive doodads/food/breadfrenchhalf.m2
 world/generic/human/passive doodads/food/breadloaf01.m2
 world/generic/human/passive doodads/food/breadloafhalf.m2
 world/generic/human/passive doodads/food/cheesewedge01.m2
+world/generic/human/passive doodads/food/cheesewedgeswiss01.m2
+world/generic/human/passive doodads/food/cheesewheelswiss01.m2
 world/generic/human/passive doodads/food/fishplatter01.m2
 world/generic/human/passive doodads/food/jewelleddining.blp
 world/generic/human/passive doodads/food/muffin01.m2
@@ -8978,6 +9487,8 @@ world/generic/human/passive doodads/gunshop/gunshopgunbarrel.m2
 world/generic/human/passive doodads/gunshop/gunshopgunstock.m2
 world/generic/human/passive doodads/gunshop/gunshopmortarshell.m2
 world/generic/human/passive doodads/gunshop/gunshoppowderkegopen.m2
+world/generic/human/passive doodads/gunshop/gunshoptarget01.m2
+world/generic/human/passive doodads/gunshop/gunshoptarget03.m2
 world/generic/human/passive doodads/gunshop/gunsniperrifle.m2
 world/generic/human/passive doodads/gunshop/guntripod.m2
 world/generic/human/passive doodads/gypsywagons/overhang copy.blp
@@ -9014,6 +9525,7 @@ world/generic/human/passive doodads/logmachines/logmachine02.m2
 world/generic/human/passive doodads/logmachines/logmachine03.m2
 world/generic/human/passive doodads/logmachines/stonetreetrunk03.blp
 world/generic/human/passive doodads/logmachines/stonetreetrunk_fallen.blp
+world/generic/human/passive doodads/loom/loomhumanblue.m2
 world/generic/human/passive doodads/loom/loomhumanwhite.m2
 world/generic/human/passive doodads/lumberpiles/deadminelumberpilelarge.m2
 world/generic/human/passive doodads/lumberpiles/deadminelumberpilesmall.m2
@@ -9096,11 +9608,14 @@ world/generic/human/passive doodads/shopcounter/duskwoodshopcounter.m2
 world/generic/human/passive doodads/shopcounter/duskwoodshopcounter02.m2
 world/generic/human/passive doodads/signposts/humansignpost03.m2
 world/generic/human/passive doodads/signposts/humansignpost04.m2
+world/generic/human/passive doodads/signposts/humansignpostpointer04.m2
 world/generic/human/passive doodads/signposts/signpost01.blp
 world/generic/human/passive doodads/signposts/signpost02.blp
 world/generic/human/passive doodads/signposts/woodsignpostworn01.m2
 world/generic/human/passive doodads/signposts/wornwoodsigns01.blp
+world/generic/human/passive doodads/signs/cavekobolddangersign.m2
 world/generic/human/passive doodads/signs/chain_sign03_mip2.blp
+world/generic/human/passive doodads/signs/dangersign.blp
 world/generic/human/passive doodads/signs/visitorscenter01.blp
 world/generic/human/passive doodads/signs/visitorscenter01.m2
 world/generic/human/passive doodads/smokestack/treerope01.blp
@@ -9146,6 +9661,7 @@ world/generic/human/passive doodads/walls/greatwall_portcullis.m2
 world/generic/human/passive doodads/wardrobe/duskwoodwardrobe01.m2
 world/generic/human/passive doodads/wardrobe/duskwoodwardrobe02.m2
 world/generic/human/passive doodads/weaponracks/generalweaponrack01.m2
+world/generic/human/passive doodads/weapons&armor/2sidedpickaxe.m2
 world/generic/human/passive doodads/weapons&armor/blade_sword1h_01.blp
 world/generic/human/passive doodads/weapons&armor/crimsonwallshield01.m2
 world/generic/human/passive doodads/weapons&armor/crimsonwallshield02.blp
@@ -9165,6 +9681,7 @@ world/generic/human/passive doodads/weapons&armor/humanspear02.m2
 world/generic/human/passive doodads/weapons&armor/humanstaff02.m2
 world/generic/human/passive doodads/weapons&armor/humansword01.m2
 world/generic/human/passive doodads/weapons&armor/humansword02.m2
+world/generic/human/passive doodads/weapons&armor/orcarrow.m2
 world/generic/human/passive doodads/weapons&armor/waeponpage01.blp
 world/generic/human/passive doodads/weapons&armor/wallshield03.m2
 world/generic/human/passive doodads/weapons&armor/wallsword01.m2
@@ -9174,6 +9691,7 @@ world/generic/human/passive doodads/woodendummies/generalwoodendummy02.m2
 world/generic/human/passive doodads/woodendummies/stormwindwoodendummy01.m2
 world/generic/human/passive doodads/woodendummies/woodendummy_02.blp
 world/generic/human/passive doodads/wreckedbuildings/wreckedbuildinghredbrick01.m2
+world/generic/human/passive doodads/wreckedbuildings/wreckedbuildinghwall01.m2
 world/generic/makura/passive doodads/makurashells/lobstrokdead.blp
 world/generic/makura/passive doodads/makurashells/makurashells01.m2
 world/generic/makura/passive doodads/makurashells/makurashells02.m2
@@ -9284,6 +9802,7 @@ world/generic/nightelf/passive doodads/screens/nightelfscreen01.blp
 world/generic/nightelf/passive doodads/signposts/nightelfsignpost01.blp
 world/generic/nightelf/passive doodads/signposts/nightelfsignpost01.m2
 world/generic/nightelf/passive doodads/signposts/nightelfsignpost02.m2
+world/generic/nightelf/passive doodads/signposts/nightelfsignpostpointer02.m2
 world/generic/nightelf/passive doodads/statue/kalidarwoodstatue02.m2
 world/generic/nightelf/passive doodads/statue/owlstatue02.blp
 world/generic/nightelf/passive doodads/steppingstones/steppingstone01.m2
@@ -9325,16 +9844,22 @@ world/generic/ogre/passive doodads/ogremeatchains/ogremeatchain01.m2
 world/generic/ogre/passive doodads/ogremeatchains/ogremeatchain02.m2
 world/generic/ogre/passive doodads/ogremeatchains/ogremeatchain03.m2
 world/generic/ogre/passive doodads/ogremeatchains/ogremeatchain04.m2
+world/generic/ogre/passive doodads/ogremoundrocks/ogremoundrock01.m2
+world/generic/ogre/passive doodads/ogremoundrocks/ogremoundrock02.m2
+world/generic/ogre/passive doodads/ogremoundrocks/ogremoundrock04.m2
 world/generic/ogre/passive doodads/ogremoundvent/ogresmokevent01.m2
 world/generic/ogre/passive doodads/ogremoundvent/volcanicvent09.blp
 world/generic/ogre/passive doodads/poodad/fly.blp
 world/generic/ogre/passive doodads/torches/flamelicksmallmagicblue.blp
 world/generic/ogre/passive doodads/torches/ogretorch03.blp
+world/generic/ogre/passive doodads/torches/ogretorch04.blp
 world/generic/ogre/passive doodads/torches/ogretorchblue02.blp
 world/generic/ogre/passive doodads/torches/ogretorchgreen02.blp
 world/generic/ogre/passive doodads/torches/ogrewalltorch.m2
 world/generic/ogre/passive doodads/torches/ogrewalltorchblue.m2
 world/generic/ogre/passive doodads/torches/ogrewalltorchgreen.m2
+world/generic/ogre/passive doodads/torches/ogrewalltorchpurple.m2
+world/generic/ogre/passive doodads/torches/ogrewalltorchred.m2
 world/generic/ogre/passive doodads/torches/pixies1.blp
 world/generic/orc/passive doodads/animalskulls/boarskull.m2
 world/generic/orc/passive doodads/animalskulls/carnosaurskull.m2
@@ -9346,7 +9871,12 @@ world/generic/orc/passive doodads/banners/anyhandleredwrapped04.blp
 world/generic/orc/passive doodads/banners/clanbanner.m2
 world/generic/orc/passive doodads/banners/clanbanner04.blp
 world/generic/orc/passive doodads/banners/clanbanner04.m2
+world/generic/orc/passive doodads/banners/ogrebannerboar.blp
+world/generic/orc/passive doodads/banners/ogrebannerboar.m2
 world/generic/orc/passive doodads/banners/ogrimmarbanners01.blp
+world/generic/orc/passive doodads/banners/orcbanner03.blp
+world/generic/orc/passive doodads/banners/orcbanner3.m2
+world/generic/orc/passive doodads/banners/palanquin.blp
 world/generic/orc/passive doodads/barrelsandcrates/bar_but_hay_har_car_orc5.blp
 world/generic/orc/passive doodads/barrelsandcrates/beermug.blp
 world/generic/orc/passive doodads/barrelsandcrates/crate.blp
@@ -9386,11 +9916,20 @@ world/generic/orc/passive doodads/bowls/bowlwood02.m2
 world/generic/orc/passive doodads/bowls/woodenbowl01.blp
 world/generic/orc/passive doodads/bowls/woodenbowl02.blp
 world/generic/orc/passive doodads/braziers/mediumbrazier01.m2
+world/generic/orc/passive doodads/braziers/orcbraziertex_new01.blp
 world/generic/orc/passive doodads/braziers/smallbraziernoomni01.m2
 world/generic/orc/passive doodads/braziers/smallbrazierpurplehanging.m2
 world/generic/orc/passive doodads/braziers/tallbrazier01.blp
 world/generic/orc/passive doodads/braziers/tallbrazier01.m2
 world/generic/orc/passive doodads/braziers/wood04.blp
+world/generic/orc/passive doodads/burntoutposts/burntoutpost01.m2
+world/generic/orc/passive doodads/burntoutposts/burntoutpost02.m2
+world/generic/orc/passive doodads/burntoutposts/burntoutpost03.m2
+world/generic/orc/passive doodads/burntoutposts/burntoutpost04.m2
+world/generic/orc/passive doodads/burntoutposts/burntoutpost05.m2
+world/generic/orc/passive doodads/burntoutposts/burntoutpost06.m2
+world/generic/orc/passive doodads/burntoutposts/burntoutpost07.m2
+world/generic/orc/passive doodads/burntoutposts/outpostburntwood01.blp
 world/generic/orc/passive doodads/feedingtroughs/feedtroph01.blp
 world/generic/orc/passive doodads/feedingtroughs/feedtroph01.m2
 world/generic/orc/passive doodads/geyser/steamgeyser.m2
@@ -9430,6 +9969,7 @@ world/generic/orc/passive doodads/jugs/orcjug02.m2
 world/generic/orc/passive doodads/kodowagon/caveminecar_front.blp
 world/generic/orc/passive doodads/kodowagon/flowersack02_128.blp
 world/generic/orc/passive doodads/lampposts/orcbrazier_lightpostbarrens.m2
+world/generic/orc/passive doodads/lampposts/orcbrazierlamppost01.m2
 world/generic/orc/passive doodads/lampposts/orcbrazierstreetlamp.m2
 world/generic/orc/passive doodads/lampposts/orcbraziertex01.blp
 world/generic/orc/passive doodads/lampposts/orcbraziertex_new02.blp
@@ -9487,6 +10027,7 @@ world/generic/orc/passive doodads/shields/orcshield03.m2
 world/generic/orc/passive doodads/signposts/orc_signtex01.blp
 world/generic/orc/passive doodads/signposts/orcsignpost03.m2
 world/generic/orc/passive doodads/signposts/orcsignpostpointer03.m2
+world/generic/orc/passive doodads/spits/spitwood.m2
 world/generic/orc/passive doodads/stonebrazier/wailingstonebrazier.m2
 world/generic/orc/passive doodads/tablecooker/orctablecooker.blp
 world/generic/orc/passive doodads/tables/orctable01.m2
@@ -9547,6 +10088,9 @@ world/generic/orc/passive doodads/weapons/orcsword02.blp
 world/generic/orc/passive doodads/weapons/orcsword02.m2
 world/generic/orc/passive doodads/weapons/orcsword03.blp
 world/generic/orc/passive doodads/weapons/orcsword03.m2
+world/generic/orc/passive doodads/wyvernnests/newwyvernegg01.blp
+world/generic/orc/passive doodads/wyvernnests/wyvernnest01.blp
+world/generic/orc/passive doodads/wyvernnests/wyvernnest01.m2
 world/generic/orc/passive doodads/wyvernnests/wyvernnest02.m2
 world/generic/orc/passive doodads/wyvernroost/wyvernroost.blp
 world/generic/orc/passive doodads/wyvernroost/wyvernroost01.m2
@@ -9555,6 +10099,9 @@ world/generic/passivedoodads/barrel/barrel04dark2.blp
 world/generic/passivedoodads/barrel/brokenbarrel01.m2
 world/generic/passivedoodads/barrel/brokenbarrel02.m2
 world/generic/passivedoodads/barrel/westfallbarrel01skin.blp
+world/generic/passivedoodads/bindstone/bindstonesign07.blp
+world/generic/passivedoodads/bindstone/newbindrock07.blp
+world/generic/passivedoodads/bindstone/newbindstone.m2
 world/generic/passivedoodads/crate01/crate01.m2
 world/generic/passivedoodads/crate01/crates01sides.blp
 world/generic/passivedoodads/crate02/crate02.m2
@@ -9641,6 +10188,8 @@ world/generic/passivedoodads/particleemitters/housesmoke.m2
 world/generic/passivedoodads/particleemitters/lavasmokeemitterb.m2
 world/generic/passivedoodads/particleemitters/mountaincaveriver.m2
 world/generic/passivedoodads/particleemitters/shrineaurablue.m2
+world/generic/passivedoodads/particleemitters/steam02.m2
+world/generic/passivedoodads/particleemitters/steam03.m2
 world/generic/passivedoodads/particleemitters/sunkenflame01.m2
 world/generic/passivedoodads/skeletons/bonelight.blp
 world/generic/passivedoodads/skeletons/lightskeletonlaying01.m2
@@ -9701,11 +10250,21 @@ world/generic/passivedoodads/well/elwynnpillarwood01.blp
 world/generic/passivedoodads/well/well.m2
 world/generic/passivedoodads/windblown/dust_wind.blp
 world/generic/passivedoodads/windblown/dustwestfall.m2
+world/generic/quilboar/passive doodads/barbs/barbs_01.m2
+world/generic/quilboar/passive doodads/barbs/barbs_02.m2
 world/generic/quilboar/passive doodads/huts/leanto02.blp
 world/generic/quilboar/passive doodads/huts/quillboar_hut01.m2
 world/generic/quilboar/passive doodads/huts/quillboar_small_hut01.m2
 world/generic/quilboar/passive doodads/huts/quillboarhut02.blp
 world/generic/quilboar/passive doodads/leantos/razorfen leanto03.m2
+world/generic/quilboar/passive doodads/post/quillboarpost.m2
+world/generic/quilboar/passive doodads/quilboarrockpaintings/quillboarpaintingcliff01.m2
+world/generic/quilboar/passive doodads/quilboarrockpaintings/quillboarpaintingrock01.m2
+world/generic/quilboar/passive doodads/quilboarrockpaintings/quillboarpaintingscliff01.blp
+world/generic/quilboar/passive doodads/quilboarrockpaintings/quillboarpaintingsrock01.blp
+world/generic/quilboar/passive doodads/thorncanopies/jlo2_thorn_canopy_512.blp
+world/generic/quilboar/passive doodads/thorncanopies/razorfen_canopy01_hole.m2
+world/generic/quilboar/passive doodads/thorncanopies/razorfen_canopy02.m2
 world/generic/quilboar/passive doodads/troughs/razorfentrough01.blp
 world/generic/quilboar/passive doodads/troughs/razorfentrough01.m2
 world/generic/satyr/passive doodads/container/satyrcontainer01.m2
@@ -9728,7 +10287,10 @@ world/generic/tauren/passive doodads/babywheels/tbluffwindmill01.blp
 world/generic/tauren/passive doodads/ballandhoop/taurenleatherball.m2
 world/generic/tauren/passive doodads/baskets/flatbasket01.m2
 world/generic/tauren/passive doodads/baskets/largebasket01.m2
+world/generic/tauren/passive doodads/baskets/largebasket02.m2
+world/generic/tauren/passive doodads/baskets/largebasket03.m2
 world/generic/tauren/passive doodads/baskets/smallbasket01.m2
+world/generic/tauren/passive doodads/baskets/smallbasket02.m2
 world/generic/tauren/passive doodads/bowls/taurenbowl01.m2
 world/generic/tauren/passive doodads/bowls/taurenbowl02.m2
 world/generic/tauren/passive doodads/bowls/taurenbowl03.m2
@@ -9768,7 +10330,10 @@ world/generic/tauren/passive doodads/kodohide/taurenkodohide.m2
 world/generic/tauren/passive doodads/kodohorncontainers/bagkodohorns.m2
 world/generic/tauren/passive doodads/kodohorncontainers/basketkodohorns.m2
 world/generic/tauren/passive doodads/kodohorncontainers/basketkodohorns2.m2
+world/generic/tauren/passive doodads/kodoskulls/kodoskulls03.m2
 world/generic/tauren/passive doodads/kodoskulls/kotobeastskull02.blp
+world/generic/tauren/passive doodads/lampposts/fireplacetex01.blp
+world/generic/tauren/passive doodads/lampposts/taurenlamppost.m2
 world/generic/tauren/passive doodads/loom/tailoringsuppliestauren01.blp
 world/generic/tauren/passive doodads/loom/taurenloomblue.m2
 world/generic/tauren/passive doodads/loom/taurenloomwhite.m2
@@ -9780,6 +10345,8 @@ world/generic/tauren/passive doodads/sacks/taurensack02.m2
 world/generic/tauren/passive doodads/sacks/taurensack03.m2
 world/generic/tauren/passive doodads/signposts/tauren_signtex01.blp
 world/generic/tauren/passive doodads/signposts/taurensignpost01.m2
+world/generic/tauren/passive doodads/tallstridermeat/tallstridermeat02.m2
+world/generic/tauren/passive doodads/tallstridermeat/tallstriderskin04.blp
 world/generic/tauren/passive doodads/taurencurtains/taurenbeadcurtain01.m2
 world/generic/tauren/passive doodads/taurenmummies/taurenmummy.m2
 world/generic/tauren/passive doodads/taurenplow/taurenplow.m2
@@ -9801,8 +10368,20 @@ world/generic/tauren/passive doodads/taurenwallscrolls/taurenwallscroll02.m2
 world/generic/tauren/passive doodads/taurenwallscrolls/taurenwallscroll03.m2
 world/generic/tauren/passive doodads/taurenwaterpump/totem05.blp
 world/generic/tauren/passive doodads/taurenwaterpump/waterpump.m2
+world/generic/tauren/passive doodads/totems/bm_eaglecow_totem.blp
+world/generic/tauren/passive doodads/totems/grimtotem01.m2
+world/generic/tauren/passive doodads/totems/grimtotem02.m2
+world/generic/tauren/passive doodads/totems/grimtotem03.m2
+world/generic/tauren/passive doodads/totems/grimtotem04.m2
+world/generic/tauren/passive doodads/totems/taurentotem01.m2
+world/generic/tauren/passive doodads/totems/taurentotem02.m2
+world/generic/tauren/passive doodads/totems/taurentotem03.m2
+world/generic/tauren/passive doodads/totems/taurentotem04.m2
 world/generic/tauren/passive doodads/totems/taurentotem05.m2
 world/generic/tauren/passive doodads/totems/taurentotem06.m2
+world/generic/tauren/passive doodads/totems/taurentotem07.m2
+world/generic/tauren/passive doodads/totems/taurentotem09.m2
+world/generic/tauren/passive doodads/totems/tbgrimtotem01.blp
 world/generic/tauren/passive doodads/warharnasses/warharness.blp
 world/generic/tauren/passive doodads/warharnasses/warharnessfloor01.m2
 world/generic/tauren/passive doodads/warharnasses/warharnessfloor02.m2
@@ -9852,6 +10431,7 @@ world/generic/troll/passive doodads/trollskullpile/trollskullpile.m2
 world/generic/troll/passive doodads/trolltablets/trolltablet.blp
 world/generic/troll/passive doodads/trolltablets/trolltablet.m2
 world/generic/troll/passive doodads/troughs/basetrim01.blp
+world/generic/troll/passive doodads/troughs/trough.m2
 world/generic/undead/passive doodads/batroost/batroost.blp
 world/generic/undead/passive doodads/batroost/batroost.m2
 world/generic/undead/passive doodads/batroost/batroost02.m2
@@ -9908,6 +10488,7 @@ world/generic/underwater/passivedoodads/seaweed/seaweed07.blp
 world/generic/underwater/passivedoodads/seaweed/seeweed01.blp
 world/goober/bubble.blp
 world/goober/fireplume64.blp
+world/goober/flyingmachine.blp
 world/goober/g_booktraplightevil.blp
 world/goober/g_booktraplightgood.blp
 world/goober/g_fissure.m2
@@ -10019,6 +10600,7 @@ world/kalimdor/barrens/passivedoodads/bones/barrenstreeleaves02.blp
 world/kalimdor/barrens/passivedoodads/bones/kodobeastdrum01.blp
 world/kalimdor/barrens/passivedoodads/bones/kodobeastrag01.blp
 world/kalimdor/barrens/passivedoodads/bones/kotobeastbone01.m2
+world/kalimdor/barrens/passivedoodads/bones/kotobeastbone02.m2
 world/kalimdor/barrens/passivedoodads/bones/kotobeastbone03.m2
 world/kalimdor/barrens/passivedoodads/bones/kotobeastbone04.m2
 world/kalimdor/barrens/passivedoodads/bushes/badpalmtree02.blp
@@ -10036,6 +10618,7 @@ world/kalimdor/barrens/passivedoodads/mkshrine/orcarmored.blp
 world/kalimdor/barrens/passivedoodads/mkshrine/orcsword01.blp
 world/kalimdor/barrens/passivedoodads/mounds/barrenstermitemound01.m2
 world/kalimdor/barrens/passivedoodads/mounds/barrenstermitemound02.m2
+world/kalimdor/barrens/passivedoodads/mounds/barrenstermitemound03.m2
 world/kalimdor/barrens/passivedoodads/mounds/barrenstermitemounds01.blp
 world/kalimdor/barrens/passivedoodads/raptorhuts/raptorhut01.m2
 world/kalimdor/barrens/passivedoodads/raptorhuts/raptorhut02.m2
@@ -10051,9 +10634,11 @@ world/kalimdor/barrens/passivedoodads/trees/barrenstree04.m2
 world/kalimdor/barrens/passivedoodads/trees/barrenstree05.m2
 world/kalimdor/barrens/passivedoodads/trees/barrenstree06.blp
 world/kalimdor/barrens/passivedoodads/trees/barrenstree06.m2
+world/kalimdor/barrens/passivedoodads/trees/barrenstree07.m2
 world/kalimdor/barrens/passivedoodads/trees/barrenstree07skin.blp
 world/kalimdor/barrens/passivedoodads/trees/barrenstree08.m2
 world/kalimdor/barrens/passivedoodads/trees/barrenstree09.m2
+world/kalimdor/barrens/passivedoodads/trees/barrenstree10.m2
 world/kalimdor/barrens/passivedoodads/trees/barrenstreebranch07.blp
 world/kalimdor/barrens/passivedoodads/trees/barrenstreeleaves04.blp
 world/kalimdor/barrens/passivedoodads/trees/barrenstreeleaves04_copy.blp
@@ -10237,17 +10822,30 @@ world/kalimdor/durotar/passivedoodads/trees/durotartree05.m2
 world/kalimdor/dustwallow/passivedoodads/bushes/duskwallowbranch01.blp
 world/kalimdor/dustwallow/passivedoodads/bushes/dustwallowbush01.m2
 world/kalimdor/dustwallow/passivedoodads/bushes/dustwallowbush02.m2
+world/kalimdor/dustwallow/passivedoodads/bushes/dustwallowshrub01.m2
+world/kalimdor/dustwallow/passivedoodads/bushes/dustwallowshrub02.m2
 world/kalimdor/dustwallow/passivedoodads/bushes/dustwallowshrub03.m2
+world/kalimdor/dustwallow/passivedoodads/bushes/dustwallowshrub04.m2
+world/kalimdor/dustwallow/passivedoodads/outposts/dustwallowoutpost04.m2
+world/kalimdor/dustwallow/passivedoodads/outposts/dustwallowoutpost06.m2
+world/kalimdor/dustwallow/passivedoodads/outposts/orcoutpostwall01.blp
 world/kalimdor/dustwallow/passivedoodads/trees/duskwallowtree03_branch.blp
 world/kalimdor/dustwallow/passivedoodads/trees/duskwallowtree04a_branch.blp
 world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree01.m2
 world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree02.m2
+world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree03.m2
 world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree04.m2
 world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree05.m2
 world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree06.m2
+world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree07.m2
 world/kalimdor/dustwallow/passivedoodads/trees/dustwallowtree08.m2
 world/kalimdor/dustwallow/passivedoodads/trees/dwmtreetop01.blp
 world/kalimdor/dustwallow/passivedoodads/trees/dwmtrunk03.blp
+world/kalimdor/dustwallow/passivedoodads/walls/dustwallowstonewall.blp
+world/kalimdor/dustwallow/passivedoodads/walls/dustwallowwall01.m2
+world/kalimdor/dustwallow/passivedoodads/walls/dustwallowwall02.m2
+world/kalimdor/dustwallow/passivedoodads/walls/dustwallowwall03.m2
+world/kalimdor/dustwallow/passivedoodads/walls/dustwallowwallpost.m2
 world/kalimdor/felwood/passivedoodads/bush/felwoodbush01.blp
 world/kalimdor/felwood/passivedoodads/bush/felwoodbush01.m2
 world/kalimdor/felwood/passivedoodads/bush/felwoodbush02.blp
@@ -10306,10 +10904,28 @@ world/kalimdor/felwood/passivedoodads/tree/felwoodtreetrunk03a_new.blp
 world/kalimdor/felwood/passivedoodads/tree/felwoodtreetrunk04.blp
 world/kalimdor/felwood/passivedoodads/tree/felwoodtreetrunk06.blp
 world/kalimdor/felwood/passivedoodads/tree/plaguebranch_12.blp
+world/kalimdor/feralas/passivedoodads/fern/feralasferns01.m2
+world/kalimdor/feralas/passivedoodads/fern/lochmodanshrub02.blp
+world/kalimdor/feralas/passivedoodads/tree/feralastree01.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastree02.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastree03.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastree04.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastree05.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastreebranch_01.blp
+world/kalimdor/feralas/passivedoodads/tree/feralastreeroots01.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastreeroots01_128.blp
+world/kalimdor/feralas/passivedoodads/tree/feralastreeroots02.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastreeroots04.m2
+world/kalimdor/feralas/passivedoodads/tree/feralastreetop_blue01.blp
+world/kalimdor/feralas/passivedoodads/tree/feralastreetrunk01.blp
+world/kalimdor/feralas/passivedoodads/tree/feralastreetrunk02_128.blp
+world/kalimdor/feralas/passivedoodads/tree/feralastreetrunk03.blp
+world/kalimdor/feralas/passivedoodads/tree/feralastreevine01.blp
 world/kalimdor/feralas/passivedoodads/tree/frostglowball64.blp
 world/kalimdor/feralas/passivedoodads/tree/johnnyhangingvine02.blp
 world/kalimdor/feralas/passivedoodads/tree/kalidarlightbeam.blp
 world/kalimdor/feralas/passivedoodads/tree/kalidarlightbeam02.blp
+world/kalimdor/feralas/passivedoodads/tree/kalidartree_fatleaf_022.blp
 world/kalimdor/generic/passivedoodads/elevendestoryerwreckback/destoryerlamp.blp
 world/kalimdor/generic/passivedoodads/elevendestoryerwreckback/destoryerlamptop.blp
 world/kalimdor/generic/passivedoodads/elevendestoryerwreckback/destoryerpole.blp
@@ -10333,9 +10949,11 @@ world/kalimdor/kalidar/passivedoodads/furbolgtent/furbolgtent2.m2
 world/kalimdor/kalidar/passivedoodads/furbolgtotem/furbolgtotem01.m2
 world/kalimdor/kalidar/passivedoodads/furbolgtotem/furbolgtotem02.m2
 world/kalimdor/kalidar/passivedoodads/furbolgtotem/furbolgtotems.blp
+world/kalimdor/kalidar/passivedoodads/kalidarbushes/kalidarbush01.m2
 world/kalimdor/kalidar/passivedoodads/kalidarbushes/kalidarbush02.m2
 world/kalimdor/kalidar/passivedoodads/kalidarbushes/kalidarbush03.m2
 world/kalimdor/kalidar/passivedoodads/kalidarbushes/kalidarbush04.m2
+world/kalimdor/kalidar/passivedoodads/kalidarbushes/kalidarbush_01.blp
 world/kalimdor/kalidar/passivedoodads/kalidarbushes/kalidarshrub01.blp
 world/kalimdor/kalidar/passivedoodads/kalidarbushes/moonglademidtree01_purple.blp
 world/kalimdor/kalidar/passivedoodads/kalidarharpynest/kalidarnest.blp
@@ -10452,6 +11070,24 @@ world/kalimdor/tanaris/passivedoodads/watertower/gp_watertowerroof.blp
 world/kalimdor/tanaris/passivedoodads/watertower/gp_watertowerwood.blp
 world/kalimdor/tanaris/passivedoodads/watertower/tanariswatertower.m2
 world/kalimdor/tanaris/passivedoodads/watertower/watertank.blp
+world/kalimdor/thousandneedles/passivedoodads/bridge/thousandneedlesbridge.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock01.blp
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock01.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock02.blp
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock05.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock06.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock07.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock08.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock10.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock11.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock12.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock13.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock14.m2
+world/kalimdor/thousandneedles/passivedoodads/rocks/thousandrock15.m2
+world/kalimdor/thousandneedles/passivedoodads/snakenests/felwood_branches.blp
+world/kalimdor/thousandneedles/passivedoodads/snakenests/snake_nest_001.m2
+world/kalimdor/thousandneedles/passivedoodads/snakenests/snake_nest_002.m2
+world/kalimdor/thousandneedles/passivedoodads/snakenests/snakenest.blp
 world/kalimdor/wailingcaverns/passivedoodads/baskets/bloodybasket.blp
 world/kalimdor/wailingcaverns/passivedoodads/baskets/wc_basket01.m2
 world/kalimdor/wailingcaverns/passivedoodads/cages/cage branches.blp
@@ -10513,6 +11149,17 @@ world/khazmodan/badlands/passivedoodads/cactus/badlandscactus_9.m2
 world/khazmodan/badlands/passivedoodads/rune/fire10020.blp
 world/khazmodan/badlands/passivedoodads/rune/pentagramdirt03.blp
 world/khazmodan/badlands/passivedoodads/rune/pentagramdirtbadlands.m2
+world/khazmodan/badlands/passivedoodads/statues/badlandscobrapillar01.m2
+world/khazmodan/badlands/passivedoodads/statues/badlandscobrapillar02.m2
+world/khazmodan/badlands/passivedoodads/statues/badlandscobrapillar03.m2
+world/khazmodan/badlands/passivedoodads/statues/badlandscobrastatue01.m2
+world/khazmodan/badlands/passivedoodads/statues/badlandscobrastatue02.m2
+world/khazmodan/badlands/passivedoodads/statues/badlandscobrastatue03.m2
+world/khazmodan/badlands/passivedoodads/statues/cobrapillarcrack01.blp
+world/khazmodan/badlands/passivedoodads/statues/snakebodystatue01a.blp
+world/khazmodan/badlands/passivedoodads/statues/snakeheadpillar01.blp
+world/khazmodan/badlands/passivedoodads/statues/snakeheadstatue02.blp
+world/khazmodan/badlands/passivedoodads/statues/test.blp
 world/khazmodan/badlands/passivedoodads/trees/badcatus05.blp
 world/khazmodan/badlands/passivedoodads/trees/badcatus06.blp
 world/khazmodan/badlands/passivedoodads/trees/badcatusneedles01.blp
@@ -10527,10 +11174,28 @@ world/khazmodan/badlands/passivedoodads/trees/badpalmtree02_leaves.blp
 world/khazmodan/badlands/passivedoodads/trees/badpalmtree_trunk01.blp
 world/khazmodan/badlands/passivedoodads/trees/catusflower01.blp
 world/khazmodan/badlands/passivedoodads/wagon/badlandssunkenwagon.m2
+world/khazmodan/ironforge/passivedoodads/steamtank/gryphonhead.blp
+world/khazmodan/ironforge/passivedoodads/steamtank/ironforgesteamtank.m2
+world/khazmodan/ironforge/passivedoodads/steamtank/ironforgesteamtank01.blp
+world/khazmodan/ironforge/passivedoodads/steamtank/ironforgesteamtank02.blp
+world/khazmodan/ironforge/passivedoodads/steamtank/ironforgesteamtankdrag.m2
 world/khazmodan/ironforge/passivedoodads/steamtank/ruinedsteamtankaxle01.m2
+world/khazmodan/ironforge/passivedoodads/steamtank/ruinedsteamtankgastank01.m2
+world/khazmodan/ironforge/passivedoodads/steamtank/ruinedsteamtankgear01.m2
+world/khazmodan/ironforge/passivedoodads/steamtank/steamtankwrecked01.blp
 world/khazmodan/ironforge/passivedoodads/steamtank/steamtankwrecked02.blp
 world/khazmodan/ironforge/passivedoodads/throneroom/mithril_crystal.blp
 world/khazmodan/ironforge/passivedoodads/throneroom/mithril_crystal_environment_map.blp
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanbush_03_128.blp
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanbushleaf01.blp
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanshrub01.m2
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanshrub02.m2
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanshrub02b.blp
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanshrub03.m2
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanshrub06.m2
+world/khazmodan/lochmodan/passivedoodads/bushes/lochmodanshurb05.m2
+world/khazmodan/lochmodan/passivedoodads/bushes/locmodanmidtreetop2.blp
+world/khazmodan/lochmodan/passivedoodads/fences/lochmodanstone_256.blp
 world/khazmodan/wetlands/passivedoodads/blackrockbanners/wetlandsbonesandeggs.blp
 world/khazmodan/wetlands/passivedoodads/bushes/grass1.blp
 world/khazmodan/wetlands/passivedoodads/bushes/grass2.blp
@@ -10555,13 +11220,23 @@ world/khazmodan/wetlands/passivedoodads/dragonmawgates/dragonmawgate_01.blp
 world/khazmodan/wetlands/passivedoodads/dwarfbones/dwarvebone01.m2
 world/khazmodan/wetlands/passivedoodads/dwarfbones/dwarvebone02.m2
 world/khazmodan/wetlands/passivedoodads/raptorbones/raptorbone01.m2
+world/khazmodan/wetlands/passivedoodads/totem/dragontotem01.m2
+world/khazmodan/wetlands/passivedoodads/totem/dragontotem02.m2
+world/khazmodan/wetlands/passivedoodads/totem/ropecloth.blp
+world/khazmodan/wetlands/passivedoodads/totem/wetlandswood02.blp
+world/khazmodan/wetlands/passivedoodads/trees/arathitreetrunk01b.blp
 world/khazmodan/wetlands/passivedoodads/trees/swamp01_roots.blp
+world/khazmodan/wetlands/passivedoodads/trees/wetlandsnest.blp
+world/khazmodan/wetlands/passivedoodads/trees/wetlandsnest01.m2
+world/khazmodan/wetlands/passivedoodads/trees/wetlandsnest02.m2
 world/khazmodan/wetlands/passivedoodads/trees/wetlandstree04.m2
+world/khazmodan/wetlands/passivedoodads/trees/wetlandstreebranch.blp
 world/khazmodan/wetlands/passivedoodads/trees/wetlandstreebranch_brown.blp
 world/khazmodan/wetlands/passivedoodads/trees/wetlandstreeleaf07a.blp
 world/khazmodan/wetlands/passivedoodads/trees/wetlandstreestump01.m2
 world/khazmodan/wetlands/passivedoodads/trees/wetlandstreestump02.m2
 world/khazmodan/wetlands/passivedoodads/trees/wetlandstreestump03.m2
+world/khazmodan/wetlands/passivedoodads/trees/wetlandstreetrunk01.blp
 world/khazmodan/wetlands/passivedoodads/trees/wettreetrunk02_dead.blp
 world/khazmodan/wetlands/passivedoodads/trees/wettreetrunk03_dead.blp
 world/khazmodan/wetlands/passivedoodads/wetlandswagons/wetlandsdragonnesthay.blp
@@ -10571,7 +11246,9 @@ world/khazmodan/wetlands/passivedoodads/wetlandswagons/wetlandswagon02.m2
 world/khazmodan/wetlands/passivedoodads/wetlandswagons/wetlandswagon03.m2
 world/khazmodan/wetlands/passivedoodads/wetlandswagons/wetlandswagon_02.blp
 world/khazmodan/wetlands/passivedoodads/wetlandswagons/wetlandswagonnest.m2
+world/lordaeron/aeriepeaks/passivedoodads/bushes/aeriepeaksbush01.m2
 world/lordaeron/aeriepeaks/passivedoodads/bushes/aeriepeaksbush02.m2
+world/lordaeron/aeriepeaks/passivedoodads/bushes/aeriepeaksbush_128.blp
 world/lordaeron/aeriepeaks/passivedoodads/bushes/aeriepeaksgrass02.blp
 world/lordaeron/alteracmountains/passivedoodads/bushes/alteracbush02.blp
 world/lordaeron/alteracmountains/passivedoodads/bushes/alteracshrub02.m2
@@ -10780,26 +11457,51 @@ world/maps/kalimdor/kalimdor_32_23.adt
 world/maps/kalimdor/kalimdor_32_24.adt
 world/maps/kalimdor/kalimdor_32_25.adt
 world/maps/kalimdor/kalimdor_32_26.adt
+world/maps/kalimdor/kalimdor_33_38.adt
+world/maps/kalimdor/kalimdor_33_39.adt
+world/maps/kalimdor/kalimdor_33_40.adt
+world/maps/kalimdor/kalimdor_33_41.adt
+world/maps/kalimdor/kalimdor_33_42.adt
 world/maps/kalimdor/kalimdor_34_31.adt
 world/maps/kalimdor/kalimdor_34_32.adt
 world/maps/kalimdor/kalimdor_34_33.adt
 world/maps/kalimdor/kalimdor_34_34.adt
 world/maps/kalimdor/kalimdor_34_35.adt
+world/maps/kalimdor/kalimdor_34_38.adt
+world/maps/kalimdor/kalimdor_34_39.adt
+world/maps/kalimdor/kalimdor_34_40.adt
+world/maps/kalimdor/kalimdor_34_41.adt
+world/maps/kalimdor/kalimdor_34_42.adt
 world/maps/kalimdor/kalimdor_35_31.adt
 world/maps/kalimdor/kalimdor_35_32.adt
 world/maps/kalimdor/kalimdor_35_33.adt
 world/maps/kalimdor/kalimdor_35_34.adt
 world/maps/kalimdor/kalimdor_35_35.adt
+world/maps/kalimdor/kalimdor_35_38.adt
+world/maps/kalimdor/kalimdor_35_39.adt
+world/maps/kalimdor/kalimdor_35_40.adt
+world/maps/kalimdor/kalimdor_35_41.adt
+world/maps/kalimdor/kalimdor_35_42.adt
 world/maps/kalimdor/kalimdor_36_31.adt
 world/maps/kalimdor/kalimdor_36_32.adt
 world/maps/kalimdor/kalimdor_36_33.adt
 world/maps/kalimdor/kalimdor_36_34.adt
 world/maps/kalimdor/kalimdor_36_35.adt
+world/maps/kalimdor/kalimdor_36_38.adt
+world/maps/kalimdor/kalimdor_36_39.adt
+world/maps/kalimdor/kalimdor_36_40.adt
+world/maps/kalimdor/kalimdor_36_41.adt
+world/maps/kalimdor/kalimdor_36_42.adt
 world/maps/kalimdor/kalimdor_37_31.adt
 world/maps/kalimdor/kalimdor_37_32.adt
 world/maps/kalimdor/kalimdor_37_33.adt
 world/maps/kalimdor/kalimdor_37_34.adt
 world/maps/kalimdor/kalimdor_37_35.adt
+world/maps/kalimdor/kalimdor_37_38.adt
+world/maps/kalimdor/kalimdor_37_39.adt
+world/maps/kalimdor/kalimdor_37_40.adt
+world/maps/kalimdor/kalimdor_37_41.adt
+world/maps/kalimdor/kalimdor_37_42.adt
 world/maps/kalimdor/kalimdor_38_26.adt
 world/maps/kalimdor/kalimdor_38_27.adt
 world/maps/kalimdor/kalimdor_38_28.adt
@@ -10832,6 +11534,14 @@ world/maps/kalimdor/kalimdor_42_29.adt
 world/maps/kalimdor/kalimdor_42_30.adt
 world/maps/orgrimmarinstance/orgrimmarinstance.wdl
 world/maps/orgrimmarinstance/orgrimmarinstance.wdt
+world/maps/razorfenkraulinstance/razorfenkraulinstance.wdl
+world/maps/razorfenkraulinstance/razorfenkraulinstance.wdt
+world/maps/razorfenkraulinstance/razorfenkraulinstance_27_27.adt
+world/maps/razorfenkraulinstance/razorfenkraulinstance_27_28.adt
+world/maps/razorfenkraulinstance/razorfenkraulinstance_28_27.adt
+world/maps/razorfenkraulinstance/razorfenkraulinstance_28_28.adt
+world/maps/razorfenkraulinstance/razorfenkraulinstance_29_27.adt
+world/maps/razorfenkraulinstance/razorfenkraulinstance_29_28.adt
 world/maps/shadowfang/shadowfang.wdl
 world/maps/shadowfang/shadowfang.wdt
 world/maps/shadowfang/shadowfang_25_30.adt
@@ -10865,10 +11575,12 @@ world/nodxt/detail/aeriepeaksdetaildoodads_256.blp
 world/nodxt/detail/alteracdetaildoodads_256.blp
 world/nodxt/detail/apkbus01.m2
 world/nodxt/detail/apkbus02.m2
+world/nodxt/detail/apkbus03.m2
 world/nodxt/detail/apkbus04.m2
 world/nodxt/detail/apkbus05.m2
 world/nodxt/detail/apkgra01.m2
 world/nodxt/detail/apkgra02.m2
+world/nodxt/detail/apkgra04.m2
 world/nodxt/detail/atcbus01.m2
 world/nodxt/detail/atcbus02.m2
 world/nodxt/detail/atcbus03.m2
@@ -10904,6 +11616,7 @@ world/nodxt/detail/bargra08.m2
 world/nodxt/detail/barrensdetaildoodad_256.blp
 world/nodxt/detail/barroc01.m2
 world/nodxt/detail/barroc02.m2
+world/nodxt/detail/barroc05.m2
 world/nodxt/detail/darkshoredetaildoodads.blp
 world/nodxt/detail/drkbus01.m2
 world/nodxt/detail/drkbus02.m2
@@ -10926,6 +11639,18 @@ world/nodxt/detail/durotardetaildoodad_256.blp
 world/nodxt/detail/durroc02.m2
 world/nodxt/detail/durroc04.m2
 world/nodxt/detail/duskwooddetails.blp
+world/nodxt/detail/dustwallowdetaildoodads_256.blp
+world/nodxt/detail/dwmbus01.m2
+world/nodxt/detail/dwmbus02.m2
+world/nodxt/detail/dwmbus03.m2
+world/nodxt/detail/dwmbus04.m2
+world/nodxt/detail/dwmbus05.m2
+world/nodxt/detail/dwmgra01.m2
+world/nodxt/detail/dwmgra02.m2
+world/nodxt/detail/dwmgra03.m2
+world/nodxt/detail/dwmgra04.m2
+world/nodxt/detail/dwmgra05.m2
+world/nodxt/detail/dwmgra06.m2
 world/nodxt/detail/elwflo01.m2
 world/nodxt/detail/elwflo02.m2
 world/nodxt/detail/elwflo03.m2
@@ -11020,7 +11745,9 @@ world/nodxt/detail/weswea01.m2
 world/nodxt/detail/weswea02.m2
 world/nodxt/detail/weswea03.m2
 world/nodxt/detail/weswea04.m2
+world/nodxt/generic/passivedoodads/volumetriclights/ld_lightshaft02.m2
 world/nodxt/generic/passivedoodads/volumetriclights/lightbeama.blp
+world/nodxt/generic/passivedoodads/volumetriclights/lightbeamc.blp
 world/nodxt/generic/passivedoodads/volumetriclights/lightbeammedium.blp
 world/nodxt/generic/passivedoodads/volumetriclights/lightshafta.m2
 world/nodxt/generic/passivedoodads/volumetriclights/lightshaftb.m2
@@ -11457,6 +12184,45 @@ world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon_008.wmo
 world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon_009.wmo
 world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon_010.wmo
 world/wmo/dungeon/kl_orgrimmarlavadungeon/lavadungeon_011.wmo
+world/wmo/dungeon/kl_razorfen/razorfendowns.wmo
+world/wmo/dungeon/kl_razorfen/razorfendowns_000.wmo
+world/wmo/dungeon/kl_razorfen/razorfendowns_001.wmo
+world/wmo/dungeon/kl_razorfen/razorfendowns_002.wmo
+world/wmo/dungeon/kl_razorfen/razorfendowns_003.wmo
+world/wmo/dungeon/kl_razorfen/razorfendowns_004.wmo
+world/wmo/dungeon/kl_razorfen/razorfendowns_005.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_000.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_001.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_002.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_003.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_000.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_001.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_002.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_003.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_004.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_005.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_006.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_007.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_008.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_009.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_010.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_011.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_012.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_013.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_014.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_015.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_016.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_017.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_018.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_019.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_020.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_021.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_022.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_023.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_024.wmo
+world/wmo/dungeon/kl_razorfen/razorfenkraul_instance_025.wmo
 world/wmo/dungeon/kl_wailing/wailingcaverns.wmo
 world/wmo/dungeon/kl_wailing/wailingcaverns_000.wmo
 world/wmo/dungeon/kl_wailing/wailingcaverns_001.wmo
@@ -11588,6 +12354,9 @@ world/wmo/dungeon/ld_shadowfang/ld_shadowfanginterior_072.wmo
 world/wmo/dungeon/ld_shadowfang/ld_shadowfanginterior_073.wmo
 world/wmo/dungeon/ld_shadowfang/ld_shadowfanginterior_074.wmo
 world/wmo/dungeon/ld_shadowfang/ld_shadowfanginterior_075.wmo
+world/wmo/dungeon/md_animalden/animalden.wmo
+world/wmo/dungeon/md_animalden/animalden_000.wmo
+world/wmo/dungeon/md_animalden/animalden_001.wmo
 world/wmo/dungeon/md_barrowdens/barrowdens_c.wmo
 world/wmo/dungeon/md_barrowdens/barrowdens_c_000.wmo
 world/wmo/dungeon/md_barrowdens/barrowdens_c_001.wmo
@@ -11625,6 +12394,11 @@ world/wmo/dungeon/md_caveden/md_mushroomden_001.wmo
 world/wmo/dungeon/md_caveden/md_warmden.wmo
 world/wmo/dungeon/md_caveden/md_warmden_000.wmo
 world/wmo/dungeon/md_caveden/md_warmden_001.wmo
+world/wmo/dungeon/md_cavetunnels/md_cavetunnel01.wmo
+world/wmo/dungeon/md_cavetunnels/md_cavetunnel01_000.wmo
+world/wmo/dungeon/md_cavetunnels/md_cavetunnel01_001.wmo
+world/wmo/dungeon/md_cavetunnels/md_cavetunnel01_002.wmo
+world/wmo/dungeon/md_cavetunnels/md_cavetunnel01_003.wmo
 world/wmo/dungeon/md_cavetunnels/md_warmcavetunnel01.wmo
 world/wmo/dungeon/md_cavetunnels/md_warmcavetunnel01_000.wmo
 world/wmo/dungeon/md_cavetunnels/md_warmcavetunnel01_001.wmo
@@ -11719,6 +12493,19 @@ world/wmo/dungeon/md_mountaincave/md_warmcave_medium_004.wmo
 world/wmo/dungeon/md_mountaincave/md_warmcave_medium_005.wmo
 world/wmo/dungeon/md_mountaincave/md_warmcave_medium_006.wmo
 world/wmo/dungeon/md_mountaincave/md_warmcave_medium_007.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound1room.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound1room_000.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound1room_001.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_000.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_001.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_002.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_003.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_004.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_005.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_006.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_007.wmo
+world/wmo/dungeon/md_ogremound/md_ogremound_008.wmo
 world/wmo/dungeon/md_shipwreck/shipwreck_a.wmo
 world/wmo/dungeon/md_shipwreck/shipwreck_a_000.wmo
 world/wmo/dungeon/md_shipwreck/shipwreck_a_001.wmo
@@ -11735,6 +12522,9 @@ world/wmo/dungeon/md_timbermawhold/md_furbog_01_001.wmo
 world/wmo/dungeon/md_timbermawhold/md_furbog_01_002.wmo
 world/wmo/dungeon/md_timbermawhold/md_furbog_01_003.wmo
 world/wmo/dungeon/md_timbermawhold/md_furbog_01_004.wmo
+world/wmo/elevators/thousandneedleselevator/thousandneedleselevator.wmo
+world/wmo/elevators/thousandneedleselevator/thousandneedleselevator_000.wmo
+world/wmo/elevators/thousandneedleselevator/thousandneedleselevator_001.wmo
 world/wmo/kalimdor/buildings/classicalelfruins/azr_wall05.blp
 world/wmo/kalimdor/buildings/classicalelfruins/azrclassicalelfruin01.wmo
 world/wmo/kalimdor/buildings/classicalelfruins/azrclassicalelfruin01_000.wmo
@@ -11776,6 +12566,8 @@ world/wmo/kalimdor/buildings/nightelfinn/nightelfinn.wmo
 world/wmo/kalimdor/buildings/nightelfinn/nightelfinn_000.wmo
 world/wmo/kalimdor/buildings/nightelfmoonwell/dsnightelfmoonwellornate.wmo
 world/wmo/kalimdor/buildings/nightelfmoonwell/dsnightelfmoonwellornate_000.wmo
+world/wmo/kalimdor/buildings/nightelfmoonwell/nightelfmoonwell.wmo
+world/wmo/kalimdor/buildings/nightelfmoonwell/nightelfmoonwell_000.wmo
 world/wmo/kalimdor/buildings/nightelfoutpost/nightelfoutpost.wmo
 world/wmo/kalimdor/buildings/nightelfoutpost/nightelfoutpost_000.wmo
 world/wmo/kalimdor/buildings/nightelfoutpost/nightelfoutpost_001.wmo
@@ -11838,12 +12630,34 @@ world/wmo/kalimdor/buildings/orctwostory/orctwostory_001.wmo
 world/wmo/kalimdor/buildings/orczeppelinhouse/orczeppelinhouse.wmo
 world/wmo/kalimdor/buildings/orczeppelinhouse/orczeppelinhouse_000.wmo
 world/wmo/kalimdor/buildings/orczeppelinhouse/orczeppelinhouse_001.wmo
+world/wmo/kalimdor/buildings/quillboar/bighouse.wmo
+world/wmo/kalimdor/buildings/quillboar/bighouse_000.wmo
+world/wmo/kalimdor/buildings/quillboar/hut.wmo
+world/wmo/kalimdor/buildings/quillboar/hut_000.wmo
+world/wmo/kalimdor/buildings/quillboar/ladder.wmo
+world/wmo/kalimdor/buildings/quillboar/ladder_000.wmo
+world/wmo/kalimdor/buildings/quillboar/wallhut.wmo
+world/wmo/kalimdor/buildings/quillboar/wallhut2.wmo
+world/wmo/kalimdor/buildings/quillboar/wallhut2_000.wmo
+world/wmo/kalimdor/buildings/quillboar/wallhut_000.wmo
+world/wmo/kalimdor/buildings/taurenhuts/ruinedtaurenhutb.wmo
+world/wmo/kalimdor/buildings/taurenhuts/ruinedtaurenhutb_000.wmo
+world/wmo/kalimdor/buildings/taurenhuts/ruinedtaurentallhut.wmo
+world/wmo/kalimdor/buildings/taurenhuts/ruinedtaurentallhut_000.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurenchickenhut.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurenchickenhut_000.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurenhuta.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurenhuta_000.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurenhutb.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurenhutb_000.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutbig.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutbig_000.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutbig_001.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutc.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutc_000.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutd.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutd_000.wmo
+world/wmo/kalimdor/buildings/taurenhuts/taurenhutd_001.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurentallhut.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurentallhut_000.wmo
 world/wmo/kalimdor/buildings/taurenhuts/taurentepee.wmo
@@ -11857,6 +12671,8 @@ world/wmo/kalimdor/buildings/trollshop/trollshop01.wmo
 world/wmo/kalimdor/buildings/trollshop/trollshop01_000.wmo
 world/wmo/kalimdor/buildings/trollshoppingmall/trollshoppingmall01.wmo
 world/wmo/kalimdor/buildings/trollshoppingmall/trollshoppingmall01_000.wmo
+world/wmo/kalimdor/collidabledoodads/barrens/excavationplatform/excavationplatform.wmo
+world/wmo/kalimdor/collidabledoodads/barrens/excavationplatform/excavationplatform_000.wmo
 world/wmo/kalimdor/collidabledoodads/darkshore/bridge/darkshorebridge/brian/darkshorebridge01.wmo
 world/wmo/kalimdor/collidabledoodads/darkshore/bridge/darkshorebridge/brian/darkshorebridge01_000.wmo
 world/wmo/kalimdor/collidabledoodads/darkshore/bridge/darkshorebridge/brian/darkshorebridge03.wmo
@@ -11875,6 +12691,8 @@ world/wmo/kalimdor/collidabledoodads/darkshore/wreckedelvendestroyer/elvendestro
 world/wmo/kalimdor/collidabledoodads/darkshore/wreckedelvendestroyer/elvendestroyerwreckback_000.wmo
 world/wmo/kalimdor/collidabledoodads/darkshore/wreckedelvendestroyer/elvendestroyerwreckfront.wmo
 world/wmo/kalimdor/collidabledoodads/darkshore/wreckedelvendestroyer/elvendestroyerwreckfront_000.wmo
+world/wmo/kalimdor/collidabledoodads/dustwallowmarsh/dustwallowfootbridge/dustwallowfootbridge.wmo
+world/wmo/kalimdor/collidabledoodads/dustwallowmarsh/dustwallowfootbridge/dustwallowfootbridge_000.wmo
 world/wmo/kalimdor/collidabledoodads/feralas/feralasstonebridge/feralasstonebridge01.wmo
 world/wmo/kalimdor/collidabledoodads/feralas/feralasstonebridge/feralasstonebridge01_000.wmo
 world/wmo/kalimdor/collidabledoodads/kalidar/kalidarbridge/kalidarbridge01.wmo
@@ -11891,8 +12709,12 @@ world/wmo/kalimdor/collidabledoodads/orcbridge/orcbridge.wmo
 world/wmo/kalimdor/collidabledoodads/orcbridge/orcbridge_000.wmo
 world/wmo/kalimdor/collidabledoodads/silithus/nightelfmoonwelldefiled.wmo
 world/wmo/kalimdor/collidabledoodads/silithus/nightelfmoonwelldefiled_000.wmo
+world/wmo/kalimdor/collidabledoodads/stonetalon/landingpad/landingpad01.wmo
+world/wmo/kalimdor/collidabledoodads/stonetalon/landingpad/landingpad01_000.wmo
 world/wmo/kalimdor/collidabledoodads/tanaris/trolltent/trolltentsand01.wmo
 world/wmo/kalimdor/collidabledoodads/tanaris/trolltent/trolltentsand01_000.wmo
+world/wmo/kalimdor/collidabledoodads/thousandneedles/bridge/1000needlesbridge.wmo
+world/wmo/kalimdor/collidabledoodads/thousandneedles/bridge/1000needlesbridge_000.wmo
 world/wmo/kalimdor/ogrimmar/ogrimmar.wmo
 world/wmo/kalimdor/ogrimmar/ogrimmar_000.wmo
 world/wmo/kalimdor/ogrimmar/ogrimmar_001.wmo
@@ -12040,6 +12862,19 @@ world/wmo/kalimdor/ogrimmar/ogrimmar_142.wmo
 world/wmo/kalimdor/ogrimmar/ogrimmar_143.wmo
 world/wmo/kalimdor/pvp/collidabledoodads/netents/nightelftent01_pvp.wmo
 world/wmo/kalimdor/pvp/collidabledoodads/netents/nightelftent01_pvp_000.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_000.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_001.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_002.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_003.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_004.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_005.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_006.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_007.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_008.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_009.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_010.wmo
+world/wmo/khazmodan/buildings/dwarven_barracks/wetlands_barracks/wet_dwarfbarracks_011.wmo
 world/wmo/khazmodan/buildings/greatwall/greatwall_gate.wmo
 world/wmo/khazmodan/buildings/greatwall/greatwall_gate_000.wmo
 world/wmo/khazmodan/buildings/greatwall/greatwall_tower_01.wmo
@@ -12068,10 +12903,14 @@ world/wmo/lorderon/collidabledoodads/arathihighlands/humanruinedbuildings/huruin
 world/wmo/lorderon/collidabledoodads/arathihighlands/humanruinedbuildings/huruinedbuildingssmall01_000.wmo
 world/wmo/lorderon/collidabledoodads/arathihighlands/humanruinedbuildings/huruinedbuildingssmall02.wmo
 world/wmo/lorderon/collidabledoodads/arathihighlands/humanruinedbuildings/huruinedbuildingssmall02_000.wmo
+world/wmo/lorderon/collidabledoodads/arathihighlands/wreckedbuildinghcorner02/wreckedbuildinghcorner02.wmo
+world/wmo/lorderon/collidabledoodads/arathihighlands/wreckedbuildinghcorner02/wreckedbuildinghcorner02_000.wmo
 world/wmo/outland/orcbuildings/outlandorcpigfarm01.wmo
 world/wmo/outland/orcbuildings/outlandorcpigfarm01_000.wmo
 world/wmo/outland/orcbuildings/outlandorctower01.wmo
 world/wmo/outland/orcbuildings/outlandorctower01_000.wmo
+world/wmo/outland/orcbuildings/outlandorctower04.wmo
+world/wmo/outland/orcbuildings/outlandorctower04_000.wmo
 world/wmo/outland/orcbuildings/outlandpigfarmruin02.wmo
 world/wmo/outland/orcbuildings/outlandpigfarmruin02_000.wmo
 wow.ini

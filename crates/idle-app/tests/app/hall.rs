@@ -380,12 +380,17 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:blackfathom_deeps".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:razorfen_kraul".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
         "Locked: clear Wailing Caverns first",
         "Locked: clear Deadmines first",
         "Locked: clear Shadowfang Keep first",
+        "Locked: clear Blackfathom Deeps first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -397,6 +402,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Unlocked by clearing Deadmines",
         "Unlocked by clearing Shadowfang Keep",
         "Unlocked by clearing Blackfathom Deeps",
+        "Unlocked by clearing Razorfen Kraul",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -410,6 +416,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:enraged_final_boss", true),
         ("modifier:cursed", true),
         ("modifier:frigid", true),
+        ("modifier:thorned", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }
