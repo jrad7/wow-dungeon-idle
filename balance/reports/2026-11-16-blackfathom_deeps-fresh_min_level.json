@@ -1,0 +1,151 @@
+{
+  "generated": "2026-11-16T07:30:08Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:87070e611fa25dbd903243ad075e652745575afd293702998164f8ab6faa024d"
+  },
+  "dungeon": "dungeon:blackfathom_deeps",
+  "party_spec": "party_spec:fresh_min_level",
+  "party_spec_hash": "blake3:bb686de191040de9af8b307b8aa46924d5891a36c470ecab29a4ec601c4c1e12",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 2836,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 2836,
+    "wiped": 7164
+  },
+  "wipe_by_node": {
+    "pack:bfd.akumai": 44,
+    "pack:bfd.aquamancers": 55,
+    "pack:bfd.crustaceans": 802,
+    "pack:bfd.gelihast": 272,
+    "pack:bfd.ghamoo_ra": 773,
+    "pack:bfd.lorgus_jett": 36,
+    "pack:bfd.muckdwellers": 1142,
+    "pack:bfd.murlocs": 2,
+    "pack:bfd.myrmidons": 1120,
+    "pack:bfd.reavers": 293,
+    "pack:bfd.sarevess": 255,
+    "pack:bfd.satyrs": 165,
+    "pack:bfd.sea_witches": 1861,
+    "pack:bfd.serrakis": 9,
+    "pack:bfd.shadowmages": 35,
+    "pack:bfd.snapclaws": 296,
+    "pack:bfd.threshfins": 4
+  },
+  "run_ticks": {
+    "p10": 670,
+    "p50": 2414,
+    "p90": 6668,
+    "mean": 3281.338
+  },
+  "walk_ticks": {
+    "p10": 376,
+    "p50": 1056,
+    "p90": 3311,
+    "mean": 1586.243
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 144,
+      "p50": 191,
+      "p90": 266,
+      "mean": 199.979
+    },
+    "boss": {
+      "p10": 124,
+      "p50": 221,
+      "p90": 403,
+      "mean": 246.952
+    },
+    "max": 1213,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 1,
+      "p50": 3,
+      "p90": 10,
+      "mean": 4.526
+    },
+    "boss": {
+      "p10": 0,
+      "p50": 2,
+      "p90": 7,
+      "mean": 2.899
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 8110,
+      "healer": 407,
+      "tank": 1481
+    },
+    "by_spec": {
+      "spec:druid.balance": 1040,
+      "spec:druid.feral": 118,
+      "spec:druid.restoration": 195,
+      "spec:hunter.marksmanship": 964,
+      "spec:mage.fire": 546,
+      "spec:priest.holy": 10,
+      "spec:priest.shadow": 861,
+      "spec:rogue.combat": 1360,
+      "spec:shaman.enhancement": 1092,
+      "spec:shaman.restoration": 201,
+      "spec:warlock.affliction": 454,
+      "spec:warrior.fury": 1791,
+      "spec:warrior.protection": 1362
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:druid.feral": 313,
+      "spec:druid.restoration": 3224,
+      "spec:priest.holy": 2613,
+      "spec:priest.shadow": 38,
+      "spec:shaman.restoration": 3758,
+      "spec:warlock.affliction": 51
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 3.557,
+      "healer": 0.908,
+      "tank": 1.61
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 2020,
+    "boon:blessing_of_might": 4223,
+    "boon:elixir_of_healing_power": 989,
+    "boon:elixir_of_the_mongoose": 3843,
+    "boon:flask_of_distilled_wisdom": 2979,
+    "boon:fortune_of_sayge": 142,
+    "boon:greater_arcane_elixir": 4282,
+    "boon:greater_stoneshield": 1954,
+    "boon:light_of_elune": 2962,
+    "boon:mana_spring": 2142,
+    "boon:mark_of_the_wild": 2903,
+    "boon:rallying_cry_of_the_dragonslayer": 3735,
+    "boon:shadow_protection": 307,
+    "boon:songflower_serenade": 4336,
+    "boon:spirit_of_zandalar": 1087,
+    "boon:treasure_map": 131,
+    "boon:warchiefs_blessing": 3786,
+    "boon:well_rested": 654
+  },
+  "loot_per_run": {
+    "items_mean": 4.716,
+    "gold_copper_mean": 9379.896,
+    "by_quality": {
+      "common": 0.078,
+      "poor": 1.591,
+      "rare": 1.614,
+      "uncommon": 1.433
+    }
+  },
+  "xp_per_run_mean": 47680.286,
+  "elapsed_wall_ms": 3448
+}
