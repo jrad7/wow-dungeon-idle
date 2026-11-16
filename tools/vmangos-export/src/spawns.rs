@@ -15,14 +15,18 @@ use crate::output::{Plan, Section};
 /// chance and stays; 0 means no creature in that column.
 pub const CREATURE_COLUMNS: [&str; 5] = ["id", "id2", "id3", "id4", "id5"];
 
-/// Adds every spawn on each listed dungeon's map. A dungeon with none is an error: a
-/// listed dungeon with nothing to export is a wrong `map_id` or a changed dump.
+/// Adds every spawn that stands in each listed dungeon: on its map and inside its
+/// `spawn_bounds`, if it has one ([`DungeonDef::holds`]). A dungeon with none is an
+/// error: a listed dungeon with nothing to export is a wrong `map_id`, a wrong box or
+/// a changed dump.
+///
+/// [`DungeonDef::holds`]: crate::inputs::DungeonDef::holds
 pub fn add_to_plan(dump: &Dump, dungeons: &Dungeons, plan: &mut Plan) -> Result<()> {
     let rows = dump.table("creature")?;
     for dungeon in dungeons.iter() {
         let mut spawned = false;
         for row in rows.rows() {
-            if row.int("map")? == dungeon.map_id {
+            if dungeon.holds(row)? {
                 let guid = row.int("guid")?;
                 let item = spawn_item(guid, row).with_context(|| format!("spawn guid {guid}"))?;
                 plan.add(Section::Spawns, &dungeon.slug, item)?;
@@ -31,9 +35,14 @@ pub fn add_to_plan(dump: &Dump, dungeons: &Dungeons, plan: &mut Plan) -> Result<
         }
         ensure!(
             spawned,
-            "no spawn at patch {} on map {} ({})",
+            "no spawn at patch {} on map {}{} ({})",
             crate::source::TARGET_PATCH,
             dungeon.map_id,
+            if dungeon.spawn_bounds.is_some() {
+                " inside spawn_bounds"
+            } else {
+                ""
+            },
             dungeon.slug
         );
     }

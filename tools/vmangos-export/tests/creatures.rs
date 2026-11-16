@@ -455,3 +455,80 @@ fn a_dungeon_scale_of_10000_changes_no_byte() {
         plain.plan.render()
     );
 }
+
+/// The `spawn:<guid>` ids in one dungeon's spawns file.
+fn spawn_ids(export: &Export, dungeon: &DungeonSlug) -> Vec<String> {
+    let text = &export.plan.render()[&relative_path(Section::Spawns, dungeon)];
+    let file: serde_json::Value = serde_json::from_str(text).unwrap();
+    file["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| item["id"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+fn with_bounds(inputs: &mut Inputs, corners: &str) {
+    assert_eq!(inputs.dungeons.dungeons[0].slug, rfc());
+    inputs.dungeons.dungeons[0].spawn_bounds = Some(serde_json::from_str(corners).unwrap());
+}
+
+// [CONTENT-001] [CONTENT-031] issue #43 D3: a dungeon with `spawn_bounds` takes only the
+// spawns inside the box, for its spawns file, the "Spawned, no kit" list and the kit
+// check alike; the other dungeons on other maps are untouched.
+#[test]
+fn spawn_bounds_keeps_only_spawns_inside() {
+    let plain = export_of(&sql(), &inputs()).unwrap();
+    assert_eq!(
+        spawn_ids(&plain, &rfc()),
+        ["spawn:1", "spawn:10", "spawn:2"]
+    );
+
+    // Spawns 3 and 4 are not at patch 10. Spawn 1 (-243.5, 12.25) and spawn 10 (5, 6)
+    // are outside the box.
+    let mut boxed = inputs();
+    with_bounds(&mut boxed, "[-1, -2, 3, 3]");
+    let export = export_of(&sql(), &boxed).unwrap();
+    assert_eq!(spawn_ids(&export, &rfc()), ["spawn:2"]);
+    assert!(
+        export
+            .report
+            .lines(NO_KIT)
+            .contains(&"ragefire_chasm: 11519 Bazzalan"),
+        "Bazzalan is spawn 2's alternate"
+    );
+    let path = relative_path(Section::Spawns, &dm());
+    assert_eq!(export.plan.render()[&path], plain.plan.render()[&path]);
+
+    // A box without spawn 2 leaves 11518 (kitted for RFC) standing outside it.
+    let mut boxed = inputs();
+    with_bounds(&mut boxed, "[-250, 0, 2, 13]");
+    let error = format!("{:#}", export_of(&sql(), &boxed).unwrap_err());
+    assert!(
+        error.contains("entry 11518 is in ragefire_chasm"),
+        "{error}"
+    );
+    assert!(error.contains("outside its spawn_bounds"), "{error}");
+
+    // With that kit gone, Bazzalan (spawns 2 and 10) is no longer on RFC's list.
+    boxed.kits.retain(|kit| kit.entry != 11518);
+    let export = export_of(&sql(), &boxed).unwrap();
+    assert_eq!(spawn_ids(&export, &rfc()), ["spawn:1"]);
+    assert_eq!(
+        export.report.lines(NO_KIT),
+        [
+            "deadmines: 11519 Bazzalan",
+            "wailing_caverns: 3636 no creature_template row",
+            "wailing_caverns: 3637 no creature_template row",
+        ]
+    );
+
+    // An empty box is "no spawn", as a wrong map id is.
+    let mut boxed = inputs();
+    with_bounds(&mut boxed, "[100, 100, 200, 200]");
+    let error = format!("{:#}", export_of(&sql(), &boxed).unwrap_err());
+    assert!(
+        error.contains("on map 389 inside spawn_bounds (ragefire_chasm)"),
+        "{error}"
+    );
+}

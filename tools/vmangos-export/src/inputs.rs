@@ -12,6 +12,8 @@ use idle_content::tuning::CreatureConversion;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
+use crate::decimal;
+use crate::dump::Row;
 use crate::output::DungeonSlug;
 
 /// One exported creature: what vmangos cannot supply. The list decides what is
@@ -195,9 +197,53 @@ impl DungeonScale {
     }
 }
 
+/// Decimal places a spawn box and a spawn position are compared at: micro-yards, so the
+/// comparison is exact for every coordinate the dump prints ([CONTENT-030]).
+const BOUNDS_PLACES: usize = 6;
+
+/// A `dungeons.json` row's `spawn_bounds: [x0, y0, x1, y1]` (spec 09 §6, issue #43 D3):
+/// world yards, inclusive, held as integers at [`BOUNDS_PLACES`] so no position passes
+/// through a float. `x0 > x1` or `y0 > y1` is an error.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "[serde_json::Number; 4]")]
+pub struct SpawnBounds {
+    x0: i64,
+    y0: i64,
+    x1: i64,
+    y1: i64,
+}
+
+impl TryFrom<[serde_json::Number; 4]> for SpawnBounds {
+    type Error = anyhow::Error;
+
+    fn try_from(corners: [serde_json::Number; 4]) -> Result<Self> {
+        let [x0, y0, x1, y1] = corners.map(|number| {
+            let text = number.to_string();
+            decimal::scaled(&text, BOUNDS_PLACES)
+                .with_context(|| format!("spawn_bounds: {text} is not a plain decimal"))
+        });
+        let bounds = Self {
+            x0: x0?,
+            y0: y0?,
+            x1: x1?,
+            y1: y1?,
+        };
+        ensure!(bounds.x0 <= bounds.x1, "spawn_bounds: x0 is above x1");
+        ensure!(bounds.y0 <= bounds.y1, "spawn_bounds: y0 is above y1");
+        Ok(bounds)
+    }
+}
+
+impl SpawnBounds {
+    fn holds(&self, x: i64, y: i64) -> bool {
+        (self.x0..=self.x1).contains(&x) && (self.y0..=self.y1).contains(&y)
+    }
+}
+
 /// One row of `dungeons.json` (spec 09 §6, ADR-0045): a dungeon the export covers, its
-/// vmangos `map` id, and its creature scale (ADR-0048 D4). A scale field left out is
-/// 10000.
+/// vmangos `map` id, its creature scale (ADR-0048 D4), and, on a map other dungeons
+/// share, the box its own spawns stand in. A scale field left out is 10000; no
+/// `spawn_bounds` is the whole map.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DungeonDef {
@@ -209,9 +255,26 @@ pub struct DungeonDef {
     pub damage_scale_bp: u32,
     #[serde(default = "unscaled")]
     pub armor_scale_bp: u32,
+    #[serde(default)]
+    pub spawn_bounds: Option<SpawnBounds>,
 }
 
 impl DungeonDef {
+    /// True when a `creature` row stands in this dungeon: on its map and, if the row has
+    /// `spawn_bounds`, inside the box. The spawns file, the "Spawned, no kit" report
+    /// and the kit check all ask this, so they cannot disagree ([CONTENT-001]).
+    pub fn holds(&self, spawn: Row<'_>) -> Result<bool> {
+        if spawn.int("map")? != self.map_id {
+            return Ok(false);
+        }
+        let Some(bounds) = self.spawn_bounds else {
+            return Ok(true);
+        };
+        let x = spawn.scaled("position_x", BOUNDS_PLACES)?;
+        let y = spawn.scaled("position_y", BOUNDS_PLACES)?;
+        Ok(bounds.holds(x, y))
+    }
+
     pub fn scale(&self) -> DungeonScale {
         DungeonScale {
             health_scale_bp: self.health_scale_bp,
@@ -555,6 +618,50 @@ mod tests {
         assert!(dungeons(&good.replace("15000", "-1")).is_err());
         assert!(dungeons(&good.replace("\"map_id\": 36, ", "")).is_err());
         assert!(dungeons(r#"{ "dungeons": [] }"#).is_err());
+    }
+
+    // [CONTENT-031] issue #43 D3: `spawn_bounds` may be left out (the whole map), takes
+    // four plain numbers, and refuses a box whose corners are out of order.
+    #[test]
+    fn spawn_bounds_is_optional_and_ordered() {
+        let file = three();
+        assert!(file.iter().all(|d| d.spawn_bounds.is_none()));
+
+        let boxed = |corners: &str| {
+            dungeons(&format!(
+                r#"{{ "dungeons": [ {{ "slug": "scarlet_monastery_library", "map_id": 189,
+                    "spawn_bounds": {corners} }} ] }}"#
+            ))
+        };
+        let file = boxed("[0, -533.33, 533.33, 0]").unwrap();
+        let bounds = file
+            .get(&slug("scarlet_monastery_library"))
+            .unwrap()
+            .spawn_bounds;
+        assert_eq!(
+            bounds,
+            Some(SpawnBounds {
+                x0: 0,
+                y0: -533_330_000,
+                x1: 533_330_000,
+                y1: 0,
+            })
+        );
+        let bounds = bounds.unwrap();
+        assert!(bounds.holds(0, 0), "inclusive");
+        assert!(bounds.holds(533_330_000, -533_330_000), "inclusive");
+        assert!(!bounds.holds(533_330_001, -1));
+        assert!(!bounds.holds(1, 1));
+        assert!(boxed("[1, 1, 1, 1]").is_ok(), "a point is a box");
+
+        let error = format!("{:#}", boxed("[533.33, -533.33, 0, 0]").unwrap_err());
+        assert!(error.contains("x0 is above x1"), "{error}");
+        let error = format!("{:#}", boxed("[0, 0, 533.33, -533.33]").unwrap_err());
+        assert!(error.contains("y0 is above y1"), "{error}");
+        assert!(boxed("[0, 0, 1]").is_err(), "three corners");
+        assert!(boxed("[0, 0, 1, 1, 2]").is_err(), "five corners");
+        assert!(boxed(r#"[0, 0, "1", 1]"#).is_err(), "a string");
+        assert!(boxed("[0, 0, 1e30, 1]").is_err(), "not a plain decimal");
     }
 
     // [CONTENT-031] ADR-0045: two rows for one dungeon, or for one map, are an error.

@@ -19,11 +19,11 @@ use serde::Serialize;
 
 use crate::creature_stats::{ClassLevelStats, CreatureNumbers, creature_stats};
 use crate::dump::{Dump, Row};
-use crate::inputs::{CreatureKit, DungeonScale, Inputs};
+use crate::inputs::{CreatureKit, DungeonScale, Dungeons, Inputs};
 use crate::items::read_icons;
 use crate::json::Json;
 use crate::loot::{LootTables, creature_table_id};
-use crate::output::{Plan, Section};
+use crate::output::{DungeonSlug, Plan, Section};
 use crate::report::Report;
 use crate::spawns::CREATURE_COLUMNS;
 
@@ -70,7 +70,7 @@ pub fn add_to_plan(
         .map(|row| Ok((row.int("entry")?, row)))
         .collect::<Result<_>>()?;
     let class_levels = ClassLevelStats::from_dump(dump)?;
-    let spawn_maps = spawn_maps(dump)?;
+    let spawns = Spawns::read(dump, &inputs.dungeons)?;
     let equipment = Equipment::read(dump)?;
 
     // Across dungeons too: `Plan` only sees repeats within one file.
@@ -89,19 +89,24 @@ pub fn add_to_plan(
                 crate::source::TARGET_PATCH
             )
         })?;
-        // [V1-003] no spawn row at all is a summoned creature; any other must stand on
-        // its dungeon's map.
-        if let Some(maps) = spawn_maps.get(&kit.entry) {
-            let map_id = inputs
+        // [V1-003] no spawn row at all is a summoned creature; any other must stand in
+        // its dungeon: on its map, and inside its `spawn_bounds` if it has one.
+        if let Some(spawned) = spawns.of.get(&kit.entry) {
+            let dungeon = inputs
                 .dungeons
                 .get(&kit.dungeon)
-                .map(|dungeon| dungeon.map_id)
                 .ok_or_else(|| anyhow!("creature_kits.json: entry {}", kit.entry))?;
             ensure!(
-                maps.contains(&map_id),
-                "creature_kits.json: entry {} is in {}, but spawns only on maps {maps:?}",
+                spawned.dungeons.contains(&kit.dungeon),
+                "creature_kits.json: entry {} is in {}, but spawns only on maps {:?}{}",
                 kit.entry,
-                kit.dungeon
+                kit.dungeon,
+                spawned.maps,
+                if spawned.maps.contains(&dungeon.map_id) {
+                    ", outside its spawn_bounds"
+                } else {
+                    ""
+                }
             );
         }
         let creature = Creature::read(kit, *row, inputs, &class_levels, &equipment)
@@ -141,7 +146,7 @@ pub fn add_to_plan(
         )?;
     }
 
-    for (entry, maps) in &spawn_maps {
+    for (entry, spawned) in &spawns.of {
         if kit_entries.contains(entry) {
             continue;
         }
@@ -150,7 +155,7 @@ pub fn add_to_plan(
             None => "no creature_template row",
         };
         for dungeon in inputs.dungeons.iter() {
-            if maps.contains(&dungeon.map_id) {
+            if spawned.dungeons.contains(&dungeon.slug) {
                 report.add(NO_KIT, format!("{}: {entry} {name}", dungeon.slug));
             }
         }
@@ -205,19 +210,44 @@ fn report_left_out(row: Row<'_>, label: &str, report: &mut Report) -> Result<()>
     Ok(())
 }
 
-/// Every map each creature spawns on, alternates included.
-fn spawn_maps(dump: &Dump) -> Result<BTreeMap<i64, BTreeSet<i64>>> {
-    let mut maps: BTreeMap<i64, BTreeSet<i64>> = BTreeMap::new();
-    for row in dump.table("creature")?.rows() {
-        let map = row.int("map")?;
-        for column in CREATURE_COLUMNS {
-            let entry = row.int(column)?;
-            if entry != 0 {
-                maps.entry(entry).or_default().insert(map);
+/// Where one creature entry spawns, alternates included.
+#[derive(Default)]
+struct Spawned {
+    /// Every map it has a `creature` row on.
+    maps: BTreeSet<i64>,
+    /// The listed dungeons it stands in ([`DungeonDef::holds`]).
+    ///
+    /// [`DungeonDef::holds`]: crate::inputs::DungeonDef::holds
+    dungeons: BTreeSet<DungeonSlug>,
+}
+
+/// Every spawned creature entry and where it stands.
+struct Spawns {
+    of: BTreeMap<i64, Spawned>,
+}
+
+impl Spawns {
+    fn read(dump: &Dump, dungeons: &Dungeons) -> Result<Self> {
+        let mut of: BTreeMap<i64, Spawned> = BTreeMap::new();
+        for row in dump.table("creature")?.rows() {
+            let map = row.int("map")?;
+            let mut stands_in = Vec::new();
+            for dungeon in dungeons.iter() {
+                if dungeon.holds(row)? {
+                    stands_in.push(&dungeon.slug);
+                }
+            }
+            for column in CREATURE_COLUMNS {
+                let entry = row.int(column)?;
+                if entry != 0 {
+                    let spawned = of.entry(entry).or_default();
+                    spawned.maps.insert(map);
+                    spawned.dungeons.extend(stands_in.iter().copied().cloned());
+                }
             }
         }
+        Ok(Self { of })
     }
-    Ok(maps)
 }
 
 /// `creature_equip_template` by `entry`, and what the items it names look like.
