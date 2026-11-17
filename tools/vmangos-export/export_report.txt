@@ -11,6 +11,7 @@ Rows read, and at patch 10:
 Items exported:
   creatures/blackfathom_deeps.json: 27
   creatures/deadmines.json: 23
+  creatures/maraudon.json: 15
   creatures/ragefire_chasm.json: 11
   creatures/razorfen_downs.json: 22
   creatures/razorfen_kraul.json: 32
@@ -35,6 +36,7 @@ Items exported:
   items/zul_farrak.json: 59
   loot/blackfathom_deeps.json: 35
   loot/deadmines.json: 31
+  loot/maraudon.json: 15
   loot/ragefire_chasm.json: 21
   loot/razorfen_downs.json: 27
   loot/razorfen_kraul.json: 41
@@ -47,6 +49,7 @@ Items exported:
   loot/zul_farrak.json: 36
   spawns/blackfathom_deeps.json: 211
   spawns/deadmines.json: 207
+  spawns/maraudon.json: 626
   spawns/ragefire_chasm.json: 132
   spawns/razorfen_downs.json: 263
   spawns/razorfen_kraul.json: 186
@@ -70,28 +73,29 @@ Creature scale by dungeon, over tuning:stat_conversion:
   razorfen_downs: health 11000 bp, damage 26000 bp, armor 10000 bp
   uldaman: health 13500 bp, damage 15000 bp, armor 10000 bp
   zul_farrak: health 13500 bp, damage 12500 bp, armor 10000 bp
+  maraudon: health 13500 bp, damage 12500 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 19
   Classification differs from vmangos rank: 80
   Creature display data dropped: 67
-  Creature pickpocket or skinning table skipped: 196
-  Creature resistance or immunity dropped: 184
-  Creature spells and scripts not imported: 376
+  Creature pickpocket or skinning table skipped: 203
+  Creature resistance or immunity dropped: 186
+  Creature spells and scripts not imported: 401
   Item carry limit dropped: 59
   Item equip spell unmapped: 95
   Item race limit dropped: 6
   Item set dropped: 16
-  Item skipped: 1586
+  Item skipped: 1594
   Item spell not exported: 72
   Item stack size dropped: 1
   Item stat dropped: 159
-  Loot chance raised to 1 bp: 22
+  Loot chance raised to 1 bp: 31
   Loot group made explicit: 29
-  Loot quest row skipped: 132
+  Loot quest row skipped: 144
   Loot reference dropped: 3
-  Loot row condition not applied: 36
+  Loot row condition not applied: 46
   Loot table pruned: 8
-  Spawned, no kit, not exported: 52
+  Spawned, no kit, not exported: 80
 
 Ability with no spell (19):
   ability:common.flee: A creature's flight is movement, not a cast.
@@ -262,7 +266,7 @@ Creature display data dropped (67):
   creature:twilight_shadowmage (4813): display_id2 2877
   creature:zulfarrak_dead_hero (7276): display_id2 6437
   creature:zulfarrak_zombie (7286): display_id2 6418
-Creature pickpocket or skinning table skipped (196):
+Creature pickpocket or skinning table skipped (203):
   creature:agamar (4511): skinning_loot_id 4511
   creature:agathelos_the_raging (4422): skinning_loot_id 4422
   creature:aggem_thorncurse (4424): pickpocket_loot_id 4424
@@ -283,10 +287,12 @@ Creature pickpocket or skinning table skipped (196):
   creature:blood_seeker (3868): skinning_loot_id 3868
   creature:boneflayer_ghoul (7347): pickpocket_loot_id 7347
   creature:captain_greenskin (647): pickpocket_loot_id 647
+  creature:celebrian_dryad (11793): pickpocket_loot_id 11793
   creature:charlga_razorflank (4421): pickpocket_loot_id 4421
   creature:chief_ukorz_sandscalp (7267): pickpocket_loot_id 7267
   creature:cleft_scorpid (7078): skinning_loot_id 7078
   creature:cookie (645): pickpocket_loot_id 645
+  creature:creeping_sludge (12222): pickpocket_loot_id 12222
   creature:deadly_cleft_scorpid (7405): skinning_loot_id 7405
   creature:death_speaker_jargba (4428): pickpocket_loot_id 4428
   creature:deaths_head_acolyte (4515): pickpocket_loot_id 4515
@@ -356,11 +362,15 @@ Creature pickpocket or skinning table skipped (196):
   creature:mr_smite (646): pickpocket_loot_id 646
   creature:murkshallow_snapclaw (4815): pickpocket_loot_id 4815
   creature:murta_grimgut (7608): pickpocket_loot_id 7608
+  creature:noxious_slime (12221): pickpocket_loot_id 12221
   creature:odo_the_blindwatcher (4279): skinning_loot_id 4279
   creature:olaf (6908): pickpocket_loot_id 6908
   creature:old_serrakis (4830): skinning_loot_id 4830
   creature:oro_eyegouge (7606): pickpocket_loot_id 7606
   creature:overlord_ramtusk (4420): pickpocket_loot_id 4420
+  creature:putridus_satyr (11790): pickpocket_loot_id 11790
+  creature:putridus_shadowstalker (11792): pickpocket_loot_id 11792
+  creature:putridus_trickster (11791): pickpocket_loot_id 11791
   creature:quilguard_champion (4623): pickpocket_loot_id 4623
   creature:ragefire_shaman (11319): pickpocket_loot_id 11319
   creature:ragefire_trogg (11318): pickpocket_loot_id 11318
@@ -421,6 +431,7 @@ Creature pickpocket or skinning table skipped (196):
   creature:shadowfang_whitescalp (3851): skinning_loot_id 3851
   creature:shadowforge_relic_hunter (4847): pickpocket_loot_id 4847
   creature:shrike_bat (4861): skinning_loot_id 4861
+  creature:sister_of_celebrian (11794): pickpocket_loot_id 11794
   creature:skeletal_frostweaver (7341): pickpocket_loot_id 7341
   creature:skeletal_summoner (7342): pickpocket_loot_id 7342
   creature:skum (3674): skinning_loot_id 3674
@@ -459,7 +470,7 @@ Creature pickpocket or skinning table skipped (196):
   creature:withered_warrior (7327): pickpocket_loot_id 7327
   creature:wolf_master_nandos (3927): skinning_loot_id 3927
   creature:wolfguard_worg (5058): skinning_loot_id 5058
-Creature resistance or immunity dropped (184):
+Creature resistance or immunity dropped (186):
   creature:agathelos_the_raging (4422): mechanic_immune_mask 608910931
   creature:aggem_thorncurse (4424): mechanic_immune_mask 608907859
   creature:akumai (4829): immunity_flags 2
@@ -480,6 +491,7 @@ Creature resistance or immunity dropped (184):
   creature:bazzalan (11519): mechanic_immune_mask 8388624
   creature:boneflayer_ghoul (7347): mechanic_immune_mask 8388624
   creature:captain_greenskin (647): mechanic_immune_mask 608908883
+  creature:celebrian_dryad (11793): nature_res 69
   creature:charlga_razorflank (4421): mechanic_immune_mask 608908883
   creature:chief_ukorz_sandscalp (7267): immunity_flags 4
   creature:chief_ukorz_sandscalp (7267): mechanic_immune_mask 646659931
@@ -608,6 +620,7 @@ Creature resistance or immunity dropped (184):
   creature:shadowfang_darksoul (3855): school_immune_mask 32
   creature:shadowfang_whitescalp (3851): school_immune_mask 16
   creature:shadowpriest_sezzziz (7275): mechanic_immune_mask 613095263
+  creature:sister_of_celebrian (11794): nature_res 69
   creature:skeletal_frostweaver (7341): frost_res 190
   creature:skeletal_frostweaver (7341): mechanic_immune_mask 8602131
   creature:skeletal_summoner (7342): mechanic_immune_mask 8602131
@@ -644,7 +657,7 @@ Creature resistance or immunity dropped (184):
   creature:wolf_master_nandos (3927): mechanic_immune_mask 608908882
   creature:zulfarrak_dead_hero (7276): mechanic_immune_mask 8388624
   creature:zulfarrak_zombie (7286): mechanic_immune_mask 8388608
-Creature spells and scripts not imported (376):
+Creature spells and scripts not imported (401):
   creature:agamar (4511): ai_name EventAI
   creature:agathelos_the_raging (4422): ai_name EventAI
   creature:agathelos_the_raging (4422): spell_list_id 44220
@@ -665,6 +678,7 @@ Creature spells and scripts not imported (376):
   creature:baelog (6906): ai_name EventAI
   creature:baelog (6906): spell_list_id 69060
   creature:barbed_crustacean (4823): ai_name EventAI
+  creature:barbed_lasher (12219): ai_name EventAI
   creature:baron_silverlaine (3887): spell_list_id 38870
   creature:bazzalan (11519): ai_name EventAI
   creature:blackfathom_myrmidon (4807): ai_name EventAI
@@ -682,6 +696,8 @@ Creature spells and scripts not imported (376):
   creature:blood_seeker (3868): spell_list_id 38680
   creature:boneflayer_ghoul (7347): spell_list_id 73470
   creature:captain_greenskin (647): spell_list_id 6470
+  creature:cavern_lurker (12223): ai_name EventAI
+  creature:celebrian_dryad (11793): spell_list_id 117930
   creature:charlga_razorflank (4421): ai_name EventAI
   creature:charlga_razorflank (4421): spell_list_id 44210
   creature:chief_ukorz_sandscalp (7267): ai_name EventAI
@@ -689,8 +705,12 @@ Creature spells and scripts not imported (376):
   creature:cleft_scorpid (7078): ai_name EventAI
   creature:commander_springvale (4278): ai_name EventAI
   creature:commander_springvale (4278): spell_list_id 42780
+  creature:constrictor_vine (12220): ai_name EventAI
   creature:cookie (645): ai_name EventAI
   creature:cookie (645): spell_list_id 6450
+  creature:corruptor (12217): ai_name EventAI
+  creature:creeping_sludge (12222): ai_name EventAI
+  creature:creeping_sludge (12222): auras 22638
   creature:deadly_cleft_scorpid (7405): ai_name EventAI
   creature:death_speaker_jargba (4428): spell_list_id 44280
   creature:deaths_head_acolyte (4515): ai_name EventAI
@@ -708,6 +728,10 @@ Creature spells and scripts not imported (376):
   creature:deaths_head_seer (4519): ai_name EventAI
   creature:deaths_head_seer (4519): spell_list_id 45190
   creature:deep_pool_threshfin (4827): spell_list_id 48270
+  creature:deeprot_stomper (13141): ai_name EventAI
+  creature:deeprot_stomper (13141): spell_list_id 131410
+  creature:deeprot_tangler (13142): ai_name EventAI
+  creature:deeprot_tangler (13142): auras 21337
   creature:defias_blackguard (636): ai_name EventAI
   creature:defias_blackguard (636): auras 1785
   creature:defias_evoker (1729): ai_name EventAI
@@ -817,6 +841,7 @@ Creature spells and scripts not imported (376):
   creature:mutanus (3654): ai_name EventAI
   creature:mutanus (3654): spell_list_id 36540
   creature:nekrum_gutchewer (7796): spell_list_id 77960
+  creature:noxious_slime (12221): ai_name EventAI
   creature:odo_the_blindwatcher (4279): ai_name EventAI
   creature:oggleflint (11517): spell_list_id 115170
   creature:olaf (6908): ai_name EventAI
@@ -827,6 +852,16 @@ Creature spells and scripts not imported (376):
   creature:overlord_ramtusk (4420): spell_list_id 44200
   creature:plaguemaw_the_rotting (7356): auras 12947
   creature:plaguemaw_the_rotting (7356): spell_list_id 73560
+  creature:poison_sprite (12216): ai_name EventAI
+  creature:poison_sprite (12216): spell_list_id 122160
+  creature:putridus_satyr (11790): ai_name EventAI
+  creature:putridus_satyr (11790): auras 21061
+  creature:putridus_satyr (11790): spell_list_id 117900
+  creature:putridus_shadowstalker (11792): ai_name EventAI
+  creature:putridus_shadowstalker (11792): auras 5916
+  creature:putridus_shadowstalker (11792): spell_list_id 117920
+  creature:putridus_trickster (11791): auras 3417 13299
+  creature:putridus_trickster (11791): spell_list_id 117910
   creature:quilguard_champion (4623): ai_name EventAI
   creature:ragefire_shaman (11319): ai_name EventAI
   creature:ragefire_shaman (11319): spell_list_id 113190
@@ -947,6 +982,8 @@ Creature spells and scripts not imported (376):
   creature:shadowpriest_sezzziz (7275): ai_name EventAI
   creature:shadowpriest_sezzziz (7275): spell_list_id 72750
   creature:shrike_bat (4861): spell_list_id 48610
+  creature:sister_of_celebrian (11794): ai_name EventAI
+  creature:sister_of_celebrian (11794): spell_list_id 117940
   creature:skeletal_frostweaver (7341): spell_list_id 73410
   creature:skeletal_summoner (7342): spell_list_id 73420
   creature:skittering_crustacean (4821): ai_name EventAI
@@ -1003,6 +1040,7 @@ Creature spells and scripts not imported (376):
   creature:verdan (5775): ai_name EventAI
   creature:vile_bat (3866): ai_name EventAI
   creature:vile_bat (3866): spell_list_id 38660
+  creature:vile_larva (12218): ai_name EventAI
   creature:wailing_guardsman (3877): spell_list_id 38770
   creature:ward_guardian (4427): ai_name EventAI
   creature:ward_guardian (4427): spell_list_id 44270
@@ -1201,7 +1239,7 @@ Item set dropped (16):
   10412 Belt of the Fang: set 162
   10413 Gloves of the Fang: set 162
   6473 Armor of the Fang: set 162
-Item skipped (1586):
+Item skipped (1594):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -1312,6 +1350,14 @@ Item skipped (1586):
   deadmines: 814 Flask of Oil: inventory_type 0
   deadmines: 8490 Cat Carrier (Siamese): inventory_type 0
   deadmines: 8492 Parrot Cage (Green Wing Macaw): inventory_type 0
+  maraudon: 10286 Heart of the Wild: inventory_type 0
+  maraudon: 20763 Broken Weapon: inventory_type 0
+  maraudon: 20767 Scum Covered Bag: inventory_type 0
+  maraudon: 22529 Savage Frond: inventory_type 0
+  maraudon: 3819 Wintersbite: inventory_type 0
+  maraudon: 4625 Firebloom: inventory_type 0
+  maraudon: 8845 Ghost Mushroom: inventory_type 0
+  maraudon: 9262 Black Vitriol: inventory_type 0
   ragefire_chasm: 10316 Pattern: Colorful Kilt: inventory_type 0
   ragefire_chasm: 11039 Formula: Enchant Cloak - Minor Agility: inventory_type 0
   ragefire_chasm: 1179 Ice Cold Milk: inventory_type 0
@@ -3023,7 +3069,16 @@ Item stat dropped (159):
   9483 Flaming Incinerator: fire_res 8
   9508 Mechbuilder's Overalls: arcane_res 5
   9509 Petrolspill Leggings: fire_res -10
-Loot chance raised to 1 bp (22):
+Loot chance raised to 1 bp (31):
+  creature 12216: loot:ref.30035
+  creature 12216: loot:ref.30036
+  creature 12216: loot:ref.30073
+  creature 12217: loot:ref.30036
+  creature 12217: loot:ref.30073
+  creature 12217: loot:ref.30075
+  creature 12218: loot:ref.30051
+  creature 12218: loot:ref.30073
+  creature 12218: loot:ref.30075
   creature 3636: item 14728
   creature 3637: item 14728
   creature 3851: item 1974
@@ -3076,12 +3131,24 @@ Loot group made explicit (29):
   loot:ref.30201: group 1: 2 of 3 equal rows, at 3333 bp
   loot:ref.30207: group 1: 2 of 3 equal rows, at 3333 bp
   loot:ref.30215: group 1: 3 of 4 equal rows, at 2500 bp
-Loot quest row skipped (132):
+Loot quest row skipped (144):
   creature 11322: item 14395
   creature 11322: item 14396
   creature 11324: item 14395
   creature 11324: item 14396
   creature 11520: item 14540
+  creature 11790: item 17684
+  creature 11791: item 17684
+  creature 11792: item 17684
+  creature 11793: item 17684
+  creature 11794: item 17684
+  creature 12216: item 17684
+  creature 12218: item 17684
+  creature 12219: item 17684
+  creature 12220: item 17684
+  creature 12221: item 17684
+  creature 12222: item 17684
+  creature 12223: item 17684
   creature 1725: item 915
   creature 1729: item 915
   creature 1732: item 915
@@ -3213,7 +3280,17 @@ Loot reference dropped (3):
   creature 5775: loot:ref.30162 group 0
   creature 6908: loot:ref.30187 group 0
   creature 6910: loot:ref.30189 group 0
-Loot row condition not applied (36):
+Loot row condition not applied (46):
+  creature 11791: item 8029: 4
+  creature 12216: item 8029: 4
+  creature 12217: item 8029: 4
+  creature 12218: item 8029: 4
+  creature 12219: item 8029: 4
+  creature 12220: item 8029: 4
+  creature 12221: item 8029: 4
+  creature 12223: item 8029: 4
+  creature 13141: item 8029: 4
+  creature 13142: item 8029: 4
   creature 4286: item 8029: 4
   creature 4290: item 8029: 4
   creature 4294: item 8029: 4
@@ -3259,10 +3336,38 @@ Loot table pruned (8):
   loot:ref.30162
   loot:ref.30187
   loot:ref.30189
-Spawned, no kit, not exported (52):
+Spawned, no kit, not exported (80):
   blackfathom_deeps: 4787 Argent Guard Thaelrid
   deadmines: 3586 Miner Johnson
   deadmines: 4075 Rat
+  maraudon: 11783 Theradrim Shardling
+  maraudon: 11784 Theradrim Guardian
+  maraudon: 11789 Deep Borer
+  maraudon: 12201 Princess Theradras
+  maraudon: 12203 Landslide
+  maraudon: 12206 Primordial Behemoth
+  maraudon: 12207 Thessala Hydra
+  maraudon: 12224 Cavern Shambler
+  maraudon: 12225 Celebras the Cursed
+  maraudon: 12236 Lord Vyletongue
+  maraudon: 12237 Meshlok the Harvester
+  maraudon: 12238 Zaetar's Spirit
+  maraudon: 12242 Spirit of Maraudos
+  maraudon: 12243 Spirit of Veng
+  maraudon: 12258 Razorlash
+  maraudon: 13282 Noxxion
+  maraudon: 13321 Frog
+  maraudon: 13323 Subterranean Diemetradon
+  maraudon: 13533 Spewed Larva
+  maraudon: 13596 Rotgrip
+  maraudon: 13599 Stolid Snapjaw
+  maraudon: 13601 Tinkerer Gizlock
+  maraudon: 13716 Celebras the Redeemed
+  maraudon: 13743 Corrupt Force of Nature
+  maraudon: 15556 Elder Splitrock
+  maraudon: 2914 Snake
+  maraudon: 4076 Roach
+  maraudon: 6145 School of Fish
   ragefire_chasm: 11834 Maur Grimtotem
   razorfen_downs: 14686 Lady Falther'ess
   razorfen_downs: 2110 Black Rat

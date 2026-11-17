@@ -1,0 +1,538 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:barbed_lasher",
+      "name": "Barbed Lasher",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 11227,
+        "resource_max": 0,
+        "attack_power": 412,
+        "spell_power": 412,
+        "armor": 2668,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thorn_volley"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.barbed_lasher.default",
+      "loot": "loot:barbed_lasher",
+      "display": {
+        "display_id": 12347,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12219,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:cavern_lurker",
+      "name": "Cavern Lurker",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 7772,
+        "resource_max": 0,
+        "attack_power": 465,
+        "spell_power": 465,
+        "armor": 2587,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.knockdown"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.cavern_lurker.default",
+      "loot": "loot:cavern_lurker",
+      "display": {
+        "display_id": 3386,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12223,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:celebrian_dryad",
+      "name": "Celebrian Dryad",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6217,
+        "resource_max": 2381,
+        "attack_power": 391,
+        "spell_power": 391,
+        "armor": 2190,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.celebrian_dryad.default",
+      "loot": "loot:celebrian_dryad",
+      "display": {
+        "display_id": 11714,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 12857,
+          "ranged": 22671
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11793,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:constrictor_vine",
+      "name": "Constrictor Vine",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 7772,
+        "resource_max": 0,
+        "attack_power": 438,
+        "spell_power": 438,
+        "armor": 2587,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.entangling_roots"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.constrictor_vine.default",
+      "loot": "loot:constrictor_vine",
+      "display": {
+        "display_id": 12348,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12220,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:corruptor",
+      "name": "Corruptor",
+      "level": [
+        42,
+        43
+      ],
+      "classification": "normal",
+      "kind": "demon",
+      "stats": {
+        "health": 1737,
+        "resource_max": 0,
+        "attack_power": 138,
+        "spell_power": 138,
+        "armor": 2226,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.corruption"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.corruptor.default",
+      "loot": "loot:corruptor",
+      "display": {
+        "display_id": 12345,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12217,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:creeping_sludge",
+      "name": "Creeping Sludge",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 7772,
+        "resource_max": 0,
+        "attack_power": 657,
+        "spell_power": 657,
+        "armor": 2587,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison_cloud"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.creeping_sludge.default",
+      "loot": "loot:creeping_sludge",
+      "display": {
+        "display_id": 14350,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 1000,
+      "source": {
+        "vmangos_entry": 12222,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deeprot_stomper",
+      "name": "Deeprot Stomper",
+      "level": [
+        43,
+        44
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 7217,
+        "resource_max": 0,
+        "attack_power": 393,
+        "spell_power": 393,
+        "armor": 2502,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deeprot_stomper.default",
+      "loot": "loot:deeprot_stomper",
+      "display": {
+        "display_id": 2079,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13141,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deeprot_tangler",
+      "name": "Deeprot Tangler",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 7484,
+        "resource_max": 0,
+        "attack_power": 429,
+        "spell_power": 429,
+        "armor": 2401,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thorns",
+        "ability:creature.entangling_roots"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deeprot_tangler.default",
+      "loot": "loot:deeprot_tangler",
+      "display": {
+        "display_id": 13098,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13142,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:noxious_slime",
+      "name": "Noxious Slime",
+      "level": [
+        46,
+        47
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 6716,
+        "resource_max": 0,
+        "attack_power": 397,
+        "spell_power": 397,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison_cloud"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.noxious_slime.default",
+      "loot": "loot:noxious_slime",
+      "display": {
+        "display_id": 1145,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12221,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:poison_sprite",
+      "name": "Poison Sprite",
+      "level": [
+        42,
+        43
+      ],
+      "classification": "normal",
+      "kind": "demon",
+      "stats": {
+        "health": 1737,
+        "resource_max": 0,
+        "attack_power": 138,
+        "spell_power": 138,
+        "armor": 2226,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.poison_sprite.default",
+      "loot": "loot:poison_sprite",
+      "display": {
+        "display_id": 2452,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12216,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:putridus_satyr",
+      "name": "Putridus Satyr",
+      "level": [
+        43,
+        44
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "stats": {
+        "health": 7217,
+        "resource_max": 0,
+        "attack_power": 398,
+        "spell_power": 398,
+        "armor": 2252,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.gouge",
+        "ability:creature.sinister_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.putridus_satyr.default",
+      "loot": "loot:putridus_satyr",
+      "display": {
+        "display_id": 11345,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19556
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11790,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:putridus_shadowstalker",
+      "name": "Putridus Shadowstalker",
+      "level": [
+        42,
+        44
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "stats": {
+        "health": 7217,
+        "resource_max": 0,
+        "attack_power": 409,
+        "spell_power": 409,
+        "armor": 2502,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cripple"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.putridus_shadowstalker.default",
+      "loot": "loot:putridus_shadowstalker",
+      "display": {
+        "display_id": 2021,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7485
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11792,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:putridus_trickster",
+      "name": "Putridus Trickster",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "stats": {
+        "health": 7484,
+        "resource_max": 0,
+        "attack_power": 440,
+        "spell_power": 440,
+        "armor": 2401,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.backstab"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.putridus_trickster.default",
+      "loot": "loot:putridus_trickster",
+      "display": {
+        "display_id": 11338,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6443
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11791,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sister_of_celebrian",
+      "name": "Sister of Celebrian",
+      "level": [
+        46,
+        47
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 8060,
+        "resource_max": 0,
+        "attack_power": 457,
+        "spell_power": 457,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sister_of_celebrian.default",
+      "loot": "loot:sister_of_celebrian",
+      "display": {
+        "display_id": 12337,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 20036,
+          "ranged": 22671
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11794,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:vile_larva",
+      "name": "Vile Larva",
+      "level": [
+        45,
+        47
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 2015,
+        "resource_max": 0,
+        "attack_power": 138,
+        "spell_power": 138,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.larva_goo"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.vile_larva.default",
+      "loot": "loot:vile_larva",
+      "display": {
+        "display_id": 12346,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12218,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

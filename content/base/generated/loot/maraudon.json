@@ -1,0 +1,952 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:barbed_lasher",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 12219,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:cavern_lurker",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        320,
+        1162
+      ],
+      "source": {
+        "vmangos_entry": 12223,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:celebrian_dryad",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        273,
+        1090
+      ],
+      "source": {
+        "vmangos_entry": 11793,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:constrictor_vine",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 12220,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:corruptor",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        62,
+        267
+      ],
+      "source": {
+        "vmangos_entry": 12217,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:creeping_sludge",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        221,
+        498
+      ],
+      "source": {
+        "vmangos_entry": 12222,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deeprot_stomper",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        282,
+        880
+      ],
+      "source": {
+        "vmangos_entry": 13141,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deeprot_tangler",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        310,
+        1354
+      ],
+      "source": {
+        "vmangos_entry": 13142,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:noxious_slime",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        179,
+        866
+      ],
+      "source": {
+        "vmangos_entry": 12221,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:poison_sprite",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        65,
+        281
+      ],
+      "source": {
+        "vmangos_entry": 12216,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:putridus_satyr",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        300,
+        856
+      ],
+      "source": {
+        "vmangos_entry": 11790,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:putridus_shadowstalker",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        298,
+        856
+      ],
+      "source": {
+        "vmangos_entry": 11792,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:putridus_trickster",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        199,
+        1008
+      ],
+      "source": {
+        "vmangos_entry": 11791,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sister_of_celebrian",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        330,
+        1476
+      ],
+      "source": {
+        "vmangos_entry": 11794,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:vile_larva",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 12218,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

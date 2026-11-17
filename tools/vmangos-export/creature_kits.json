@@ -2296,6 +2296,146 @@
         "ability:creature.petrify"
       ],
       "gambits": "gambit:creature.servant_of_antusul.default"
+    },
+    {
+      "entry": 11790,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.gouge",
+        "ability:creature.sinister_strike"
+      ],
+      "gambits": "gambit:creature.putridus_satyr.default"
+    },
+    {
+      "entry": 11791,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.backstab"
+      ],
+      "gambits": "gambit:creature.putridus_trickster.default"
+    },
+    {
+      "entry": 11792,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cripple"
+      ],
+      "gambits": "gambit:creature.putridus_shadowstalker.default"
+    },
+    {
+      "entry": 13141,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.deeprot_stomper.default"
+    },
+    {
+      "entry": 13142,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thorns",
+        "ability:creature.entangling_roots"
+      ],
+      "gambits": "gambit:creature.deeprot_tangler.default"
+    },
+    {
+      "entry": 12216,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.poison_bolt"
+      ],
+      "gambits": "gambit:creature.poison_sprite.default"
+    },
+    {
+      "entry": 12217,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.corruption"
+      ],
+      "gambits": "gambit:creature.corruptor.default"
+    },
+    {
+      "entry": 12218,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.larva_goo"
+      ],
+      "gambits": "gambit:creature.vile_larva.default"
+    },
+    {
+      "entry": 12220,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.entangling_roots"
+      ],
+      "gambits": "gambit:creature.constrictor_vine.default"
+    },
+    {
+      "entry": 12219,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thorn_volley"
+      ],
+      "gambits": "gambit:creature.barbed_lasher.default"
+    },
+    {
+      "entry": 11793,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poison",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.celebrian_dryad.default"
+    },
+    {
+      "entry": 12221,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poison_cloud"
+      ],
+      "gambits": "gambit:creature.noxious_slime.default"
+    },
+    {
+      "entry": 12222,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poison_cloud"
+      ],
+      "gambits": "gambit:creature.creeping_sludge.default"
+    },
+    {
+      "entry": 11794,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.sister_of_celebrian.default"
+    },
+    {
+      "entry": 12223,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.knockdown"
+      ],
+      "gambits": "gambit:creature.cavern_lurker.default"
     }
   ]
 }

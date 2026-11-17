@@ -86,6 +86,13 @@
       "health_scale_bp": 13500,
       "damage_scale_bp": 12500,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "maraudon",
+      "map_id": 349,
+      "health_scale_bp": 13500,
+      "damage_scale_bp": 12500,
+      "armor_scale_bp": 10000
     }
   ]
 }

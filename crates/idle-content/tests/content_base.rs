@@ -1212,6 +1212,59 @@ fn zf_trash_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §13.2: Maraudon's 15 outer trash creatures (the Wicked Grotto, Foulspore
+// Cavern and the central caverns) are exported at their dump levels (42-47), elite or normal
+// as the dump ranks them; the Deeprot Stomper's War Stomp waits for 50 % health (issue #49,
+// I49.4).
+#[test]
+fn mar_outer_trash_follows_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let elite = [
+        ("putridus_satyr", [43, 44]),
+        ("putridus_trickster", [44, 45]),
+        ("putridus_shadowstalker", [42, 44]),
+        ("deeprot_stomper", [43, 44]),
+        ("deeprot_tangler", [44, 45]),
+        ("constrictor_vine", [45, 46]),
+        ("barbed_lasher", [44, 45]),
+        ("celebrian_dryad", [45, 46]),
+        ("noxious_slime", [46, 47]),
+        ("creeping_sludge", [45, 46]),
+        ("sister_of_celebrian", [46, 47]),
+        ("cavern_lurker", [45, 46]),
+    ];
+    let normal = [
+        ("poison_sprite", [42, 43]),
+        ("corruptor", [42, 43]),
+        ("vile_larva", [45, 47]),
+    ];
+    for (slugs, class) in [
+        (elite.as_slice(), Classification::Elite),
+        (normal.as_slice(), Classification::Normal),
+    ] {
+        for (slug, level) in slugs {
+            let c = creature(slug);
+            assert_eq!(c.classification, class, "{slug}");
+            assert_eq!(c.level, *level, "{slug}");
+        }
+    }
+    let stomper = creature("deeprot_stomper");
+    let list = db.by_id(&stomper.gambits).unwrap();
+    assert!(
+        list.gambits.iter().any(|g| matches!(
+            g.condition,
+            idle_content::combat::Condition::SelfHpBelowBp { bp: 5000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.war_stomp")),
+        "the Stomper does not stomp at 50 %"
+    );
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -1838,11 +1891,12 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // 8 for the Cathedral (issue #45, I45.4), 16 for Razorfen Downs' trash (issue #46,
     // I46.2) and 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash
     // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
-    // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3):
+    // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3), 15 for
+    // Maraudon's outer trash (issue #49, I49.4):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15
     );
 }
 
@@ -1950,7 +2004,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // the Armory's (issue #44, I44.3), all 8 of the Cathedral's (issue #45, I45.4), 7 of
 // Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3), 12 of
 // Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5), 9 of
-// Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3); the exporter
+// Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3), 5 of
+// Maraudon's 15 outer trash (issue #49, I49.4); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -1970,7 +2025,10 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13);
+    assert_eq!(
+        armed,
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5
+    );
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

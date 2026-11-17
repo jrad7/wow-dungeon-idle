@@ -1,0 +1,270 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.sinister_strike",
+      "name": "Sinister Strike",
+      "icon": "Spell_Shadow_RitualOfSacrifice",
+      "school": "physical",
+      "cooldown_ticks": 50,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 253
+      },
+      "notes": "Spec 14 §13.2: the Putridus Satyr's weapon blow (spell 15667); `ability:creature.bazzalan_sinister_strike`'s numbers, made shared."
+    },
+    {
+      "id": "ability:creature.gouge",
+      "name": "Gouge",
+      "icon": "Ability_Gouge",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.gouged"
+          }
+        },
+        {
+          "modify_threat": {
+            "op": {
+              "set": 0
+            }
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 256
+      },
+      "notes": "Spec 14 §13.2: the Putridus Satyr stuns its target briefly and drops its threat (spell 12540); `ability:creature.bazzalan_gouge`'s numbers, made shared."
+    },
+    {
+      "id": "ability:creature.entangling_roots",
+      "name": "Entangling Roots",
+      "icon": "Spell_Nature_StrangleVines",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.entangling_roots"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 38
+      },
+      "notes": "Spec 14 §13.2: the Deeprot Tangler's and Constrictor Vine's roots (spells 21331 and 11922, one visual): one hero held 3 s with a small nature damage-over-time. A root stops the bar here, as `aura:creature.grasping_vines` does."
+    },
+    {
+      "id": "ability:creature.poison_bolt",
+      "name": "Poison Bolt",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.poison_bolt"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 5923
+      },
+      "notes": "Spec 14 §13.2: the Poison Sprite's bolt (spell 21067): a nature hit, then nature damage every 3 s for 9 s."
+    },
+    {
+      "id": "ability:creature.corruption",
+      "name": "Corruption",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "school": "shadow",
+      "cast_ticks": 15,
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.corruption"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 381
+      },
+      "notes": "Spec 14 §13.2: the Corruptor's shadow damage-over-time (spell 21068), `aura:creature.shadow_word_pain`'s numbers. Its Noxious Catalyst (5413) is left out."
+    },
+    {
+      "id": "ability:creature.larva_goo",
+      "name": "Larva Goo",
+      "icon": "Ability_Creature_Poison_02",
+      "school": "nature",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 4000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1725
+      },
+      "notes": "Spec 14 §13.2: the Vile Larva spits goo at one hero (spell 21069, a nature hit). Vanilla's splashes every hero near and adds a damage-over-time; four Larvae to a pack make one nature hit each enough."
+    },
+    {
+      "id": "ability:creature.thorn_volley",
+      "name": "Thorn Volley",
+      "icon": "Spell_Nature_NaturesWrath",
+      "school": "nature",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 3500,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 6159
+      },
+      "notes": "Spec 14 §13.2: the Barbed Lasher's volley of thorns on every hero (spell 21749, nature). Its knockdown is left out."
+    },
+    {
+      "id": "ability:creature.knockdown",
+      "name": "Knockdown",
+      "icon": "Ability_GolemThunderClap",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.knockdown"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 522
+      },
+      "notes": "Spec 14 §13.2: the Cavern Lurker knocks one hero down (spell 11428): a hit and a 2 s stun. Shared: the Theradrim Guardian's (16790) reuses it."
+    }
+  ]
+}
