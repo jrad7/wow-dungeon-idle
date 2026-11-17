@@ -44,8 +44,9 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// seed is one with a clear among each dungeon's runs: 43 (issue #44; 76, used from issue #43, wipes
 /// its three Armory runs on Herod; 90 wipes in Razorfen Kraul; 25 wipes its Library runs). Since
 /// issue #45 seed 43 also clears the Cathedral, on the second of its three runs; of seeds 3, 4, 6, 7,
-/// 12 and 90 none gets past an earlier dungeon. Since issue #46 it wipes all three Razorfen Downs runs,
-/// the script's last, until that dungeon's tune (I46.6), and still runs to its end.
+/// 12 and 90 none gets past an earlier dungeon. Razorfen Downs, the script's last, gets eleven runs (issue
+/// #46 I46.6): seed 43 wipes the first ten (five randoms at its floor of 34 clear about a third of
+/// runs) and clears the eleventh.
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
 /// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
@@ -71,8 +72,8 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, `check`'s farming runs
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears the first
-/// nine among its runs and wipes its three Razorfen Downs runs (issue #46, as `check`; 76, from issue #43, wipes its Armory runs; 25, from issue
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears all ten
+/// among its runs, Razorfen Downs on the eleventh of its eleven (issue #46, as `check`; 76, from issue #43, wipes its Armory runs; 25, from issue
 /// #42, wipes its Library runs; 639, from issue #40, wipes in Blackfathom Deeps).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
 

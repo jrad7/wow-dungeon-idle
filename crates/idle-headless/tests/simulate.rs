@@ -586,6 +586,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-055] spec 14 §10.5, Razorfen Downs (issue #46 I46.6).
+        (
+            "target:rfd_fresh_clear",
+            "dungeon:razorfen_downs",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:rfd_run_duration",
+            "dungeon:razorfen_downs",
+            "run_ticks.p50",
+            2800,
+            4800,
+        ),
+        (
+            "target:rfd_trash_fight",
+            "dungeon:razorfen_downs",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),
