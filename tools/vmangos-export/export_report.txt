@@ -23,7 +23,7 @@ Items exported:
   creatures/zul_farrak.json: 30
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 556
+  items/ragefire_chasm.json: 565
   items/razorfen_downs.json: 24
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
@@ -78,13 +78,13 @@ Left out or not mapped:
   Creature resistance or immunity dropped: 184
   Creature spells and scripts not imported: 376
   Item carry limit dropped: 59
-  Item equip spell unmapped: 92
+  Item equip spell unmapped: 93
   Item race limit dropped: 6
   Item set dropped: 16
   Item skipped: 1586
-  Item spell not exported: 71
+  Item spell not exported: 72
   Item stack size dropped: 1
-  Item stat dropped: 156
+  Item stat dropped: 159
   Loot chance raised to 1 bp: 22
   Loot group made explicit: 29
   Loot quest row skipped: 132
@@ -1081,13 +1081,14 @@ Item carry limit dropped (59):
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
   9467 Gahz'rilla Fang: 1
-Item equip spell unmapped (92):
+Item equip spell unmapped (93):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
   10570 Manslayer: spell 15808
   10572 Freezing Shard: spell 7703
   11310 Flameseer Mantle: spell 9401
+  11624 Kentic Amice: spell 9343
   1204 The Green Tower: spell 18097
   12985 Ring of Defense: spell 7517
   13017 Hellslayer Battle Axe: spell 18198
@@ -2785,7 +2786,7 @@ Item skipped (1586):
   zul_farrak: 9955 Chieftain's Shoulders: random_property 1160
   zul_farrak: 9957 Warmonger's Chestpiece: random_property 509
   zul_farrak: 9958 Warmonger's Buckler: random_property 2064
-Item spell not exported (71):
+Item spell not exported (72):
   10761 Coldrage Dagger: spell 13439 on hit
   10772 Glutton's Cleaver: spell 18075 on hit
   11086 Jang'thraze the Protector: spell 11654 on use
@@ -2810,6 +2811,7 @@ Item spell not exported (71):
   1713 Ankh of Life: spell 14053 on use
   1726 Poison-tipped Bone Spear: spell 16401 on hit
   1727 Sword of Decay: spell 13528 on hit
+  17738 Claw of Celebras: spell 21952 on hit
   1982 Nightblade: spell 18211 on hit
   2164 Gut Ripper: spell 18107 on hit
   2205 Duskbringer: spell 18217 on hit
@@ -2859,12 +2861,13 @@ Item spell not exported (71):
   9639 The Hand of Antu'sul: spell 13532 on hit
 Item stack size dropped (1):
   9333 Tarnished Silver Necklace
-Item stat dropped (156):
+Item stat dropped (159):
   10571 Ebony Boneclub: shadow_res 5
   10572 Freezing Shard: dmg_type1 4
   10763 Icemetal Barbute: frost_res 10
   10766 Plaguerot Sprig: dmg_type1 3
   10766 Plaguerot Sprig: shadow_res 7
+  11631 Stoneshell Guard: block 31
   1169 Blackskull Shield: block 30
   1169 Blackskull Shield: shadow_res 10
   1200 Large Wooden Shield: block 1
@@ -2923,7 +2926,9 @@ Item stat dropped (156):
   1604 Chromatic Sword: frost_res 7
   1604 Chromatic Sword: nature_res 7
   1604 Chromatic Sword: shadow_res 7
+  17050 Chan's Imperial Robes: nature_res 5
   1722 Thornstone Sledgehammer: nature_res 10
+  17739 Grovekeeper's Drape: nature_res 10
   17748 Vinerot Sandals: nature_res 12
   17755 Satyrmane Sash: shadow_res 10
   1981 Icemail Jerkin: frost_res 10

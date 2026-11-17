@@ -1892,6 +1892,7 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #47, I47.4: Uldaman's trash, 152 exported items. I47.5: its bosses' 14.
     // I47.8: bracket_blue's level-46 tier, 26.
     // Issue #48, I48.2: Zul'Farrak's trash, 42 exported items. I48.3: its bosses' 17.
+    // I48.6: bracket_blue's level-47 tier, 9.
     assert_eq!(
         worn,
         636 + 29
@@ -1915,7 +1916,8 @@ fn every_wearable_item_has_a_display_id() {
             + 14
             + 26
             + 42
-            + 17,
+            + 17
+            + 9,
         "the export's items and the stand-ins"
     );
 }

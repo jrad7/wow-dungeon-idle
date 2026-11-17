@@ -2457,6 +2457,29 @@
       }
     },
     {
+      "id": "item:chans_imperial_robes",
+      "name": "Chan's Imperial Robes",
+      "icon": "INV_Chest_Cloth_04",
+      "display_id": 28990,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "sta": 20,
+        "intellect": 10,
+        "spirit": 10,
+        "armor": 75
+      },
+      "sell_price_copper": 12536,
+      "buy_price_copper": 62683,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17050
+      }
+    },
+    {
       "id": "item:chanting_blade",
       "name": "Chanting Blade",
       "icon": "INV_Weapon_ShortBlade_25",
@@ -2618,6 +2641,28 @@
       ],
       "source": {
         "vmangos_entry": 1604
+      }
+    },
+    {
+      "id": "item:claw_of_celebras",
+      "name": "Claw of Celebras",
+      "icon": "Ability_Whirlwind",
+      "display_id": 29915,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "weapon_type": "fist",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "dps_x100": 3444,
+        "speed_ms": 1800
+      },
+      "sell_price_copper": 33351,
+      "buy_price_copper": 166758,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17738
       }
     },
     {
@@ -4605,6 +4650,27 @@
       }
     },
     {
+      "id": "item:grovekeepers_drape",
+      "name": "Grovekeeper's Drape",
+      "icon": "INV_Misc_Cape_17",
+      "display_id": 29916,
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "sta": 12,
+        "armor": 37
+      },
+      "sell_price_copper": 9100,
+      "buy_price_copper": 45504,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17739
+      }
+    },
+    {
       "id": "item:guardian_armor",
       "name": "Guardian Armor",
       "icon": "INV_Chest_Leather_08",
@@ -6078,6 +6144,29 @@
       }
     },
     {
+      "id": "item:kentic_amice",
+      "name": "Kentic Amice",
+      "icon": "INV_Shoulder_25",
+      "display_id": 28788,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "sta": 5,
+        "intellect": 13,
+        "spirit": 6,
+        "armor": 56
+      },
+      "sell_price_copper": 9079,
+      "buy_price_copper": 45399,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11624
+      }
+    },
+    {
       "id": "item:khans_gloves",
       "name": "Khan's Gloves",
       "icon": "INV_Gauntlets_19",
@@ -7132,6 +7221,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 4090
+      }
+    },
+    {
+      "id": "item:mugthols_helm",
+      "name": "Mugthol's Helm",
+      "icon": "INV_Helmet_25",
+      "display_id": 28360,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "plate",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "str": 10,
+        "sta": 17,
+        "spirit": 17,
+        "armor": 445
+      },
+      "sell_price_copper": 9080,
+      "buy_price_copper": 45404,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13073
       }
     },
     {
@@ -9953,6 +10065,29 @@
       }
     },
     {
+      "id": "item:slitherscale_boots",
+      "name": "Slitherscale Boots",
+      "icon": "INV_Boots_07",
+      "display_id": 19912,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "str": 5,
+        "sta": 12,
+        "spirit": 15,
+        "armor": 104
+      },
+      "sell_price_copper": 11704,
+      "buy_price_copper": 58520,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10801
+      }
+    },
+    {
       "id": "item:sliverblade",
       "name": "Sliverblade",
       "icon": "INV_Weapon_ShortBlade_24",
@@ -10039,6 +10174,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 6549
+      }
+    },
+    {
+      "id": "item:soothsayers_headdress",
+      "name": "Soothsayer's Headdress",
+      "icon": "INV_Helmet_12",
+      "display_id": 29941,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "leather",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "sta": 7,
+        "intellect": 25,
+        "spirit": 8,
+        "armor": 122
+      },
+      "sell_price_copper": 11401,
+      "buy_price_copper": 57006,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17740
       }
     },
     {
@@ -10417,6 +10575,54 @@
       ],
       "source": {
         "vmangos_entry": 14411
+      }
+    },
+    {
+      "id": "item:stoneraven",
+      "name": "Stoneraven",
+      "icon": "INV_Spear_07",
+      "display_id": 25633,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "str": 13,
+        "agi": 13,
+        "sta": 15,
+        "spirit": 9,
+        "dps_x100": 4485,
+        "speed_ms": 3300
+      },
+      "sell_price_copper": 38719,
+      "buy_price_copper": 193598,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13059
+      }
+    },
+    {
+      "id": "item:stoneshell_guard",
+      "name": "Stoneshell Guard",
+      "icon": "INV_Shield_02",
+      "display_id": 21613,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 47,
+      "item_level": 52,
+      "raw": {
+        "str": 6,
+        "sta": 9,
+        "armor": 1903
+      },
+      "sell_price_copper": 19893,
+      "buy_price_copper": 99468,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11631
       }
     },
     {

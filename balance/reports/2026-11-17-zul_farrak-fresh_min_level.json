@@ -1,0 +1,152 @@
+{
+  "generated": "2026-11-17T21:39:21Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:e85d53ac7ede577d80e873f58fce08e7001a079d5af6b974388e04f02890b039"
+  },
+  "dungeon": "dungeon:zul_farrak",
+  "party_spec": "party_spec:fresh_min_level",
+  "party_spec_hash": "blake3:bb686de191040de9af8b307b8aa46924d5891a36c470ecab29a4ec601c4c1e12",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 3611,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 3611,
+    "wiped": 6389
+  },
+  "wipe_by_node": {
+    "pack:zf.antusul": 1766,
+    "pack:zf.basin_hunters": 3,
+    "pack:zf.basin_mixed": 21,
+    "pack:zf.blood_drinkers": 1071,
+    "pack:zf.city_scarabs": 1,
+    "pack:zf.gahzrilla": 2,
+    "pack:zf.gate_doctors": 168,
+    "pack:zf.nekrum_sezzziz": 41,
+    "pack:zf.sandcrawlers": 3,
+    "pack:zf.scarabs": 1,
+    "pack:zf.shadowcasters": 4,
+    "pack:zf.shadowhunters": 21,
+    "pack:zf.soul_eaters": 55,
+    "pack:zf.summit_guard": 30,
+    "pack:zf.ukorz": 2907,
+    "pack:zf.war_party": 20,
+    "pack:zf.zumrah": 275
+  },
+  "run_ticks": {
+    "p10": 1432,
+    "p50": 6767,
+    "p90": 7592,
+    "mean": 5411.256
+  },
+  "walk_ticks": {
+    "p10": 685,
+    "p50": 3117,
+    "p90": 3132,
+    "mean": 2376.093
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 86,
+      "p50": 172,
+      "p90": 253,
+      "mean": 169.885
+    },
+    "boss": {
+      "p10": 76,
+      "p50": 231,
+      "p90": 403,
+      "mean": 245.89
+    },
+    "max": 1799,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 3,
+      "p50": 12,
+      "p90": 13,
+      "mean": 9.069
+    },
+    "boss": {
+      "p10": 0,
+      "p50": 8,
+      "p90": 8,
+      "mean": 5.727
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 7679,
+      "healer": 634,
+      "tank": 1686
+    },
+    "by_spec": {
+      "spec:druid.balance": 839,
+      "spec:druid.feral": 316,
+      "spec:druid.restoration": 303,
+      "spec:hunter.marksmanship": 1024,
+      "spec:mage.fire": 707,
+      "spec:priest.holy": 11,
+      "spec:priest.shadow": 831,
+      "spec:rogue.combat": 1410,
+      "spec:shaman.enhancement": 936,
+      "spec:shaman.restoration": 319,
+      "spec:warlock.affliction": 494,
+      "spec:warrior.fury": 1436,
+      "spec:warrior.protection": 1369
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:druid.feral": 542,
+      "spec:druid.restoration": 3167,
+      "spec:priest.holy": 2395,
+      "spec:priest.shadow": 549,
+      "spec:shaman.restoration": 3288,
+      "spec:warlock.affliction": 55
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 2.592,
+      "healer": 0.878,
+      "tank": 0.976
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 4287,
+    "boon:blessing_of_might": 7053,
+    "boon:elixir_of_healing_power": 2475,
+    "boon:elixir_of_the_mongoose": 6670,
+    "boon:flask_of_distilled_wisdom": 5759,
+    "boon:fortune_of_sayge": 363,
+    "boon:greater_arcane_elixir": 7075,
+    "boon:greater_stoneshield": 4278,
+    "boon:light_of_elune": 5807,
+    "boon:mana_spring": 4555,
+    "boon:mark_of_the_wild": 5628,
+    "boon:rallying_cry_of_the_dragonslayer": 6525,
+    "boon:shadow_protection": 888,
+    "boon:songflower_serenade": 7146,
+    "boon:soulstone": 1,
+    "boon:spirit_of_zandalar": 2546,
+    "boon:treasure_map": 390,
+    "boon:warchiefs_blessing": 6595,
+    "boon:well_rested": 1668
+  },
+  "loot_per_run": {
+    "items_mean": 5.49,
+    "gold_copper_mean": 50496.656,
+    "by_quality": {
+      "epic": 0.01,
+      "poor": 1.433,
+      "rare": 2.577,
+      "uncommon": 1.469
+    }
+  },
+  "xp_per_run_mean": 172791.076,
+  "elapsed_wall_ms": 7644
+}

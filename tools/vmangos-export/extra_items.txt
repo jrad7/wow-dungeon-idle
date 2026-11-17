@@ -386,3 +386,16 @@
 17748 ragefire_chasm  # Vinerot Sandals: bracket_blue l46
 13066 ragefire_chasm  # Wyrmslayer Spaulders: bracket_blue l46
 18082 ragefire_chasm  # Zum'rah's Vexing Cane: bracket_blue l46
+
+# bracket_blue tier at required level 47 (issue #48, I48.6, D7): real Rares of required level 47
+# only (Zul'Farrak's own drops are required level 45-46). Trinkets, random-suffix items and PvP
+# rank items are left out. Only items some spec wears.
+10801 ragefire_chasm  # Slitherscale Boots: bracket_blue l47
+11624 ragefire_chasm  # Kentic Amice: bracket_blue l47
+11631 ragefire_chasm  # Stoneshell Guard: bracket_blue l47
+13059 ragefire_chasm  # Stoneraven: bracket_blue l47
+13073 ragefire_chasm  # Mugthol's Helm: bracket_blue l47
+17050 ragefire_chasm  # Chan's Imperial Robes: bracket_blue l47
+17738 ragefire_chasm  # Claw of Celebras: bracket_blue l47
+17739 ragefire_chasm  # Grovekeeper's Drape: bracket_blue l47
+17740 ragefire_chasm  # Soothsayer's Headdress: bracket_blue l47

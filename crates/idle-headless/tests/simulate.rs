@@ -630,6 +630,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-063] spec 14 §12.5, Zul'Farrak (issue #48 I48.6).
+        (
+            "target:zf_fresh_clear",
+            "dungeon:zul_farrak",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:zf_run_duration",
+            "dungeon:zul_farrak",
+            "run_ticks.p50",
+            5500,
+            8000,
+        ),
+        (
+            "target:zf_trash_fight",
+            "dungeon:zul_farrak",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),
