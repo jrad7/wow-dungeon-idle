@@ -23,7 +23,7 @@ Items exported:
   creatures/zul_farrak.json: 30
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 565
+  items/ragefire_chasm.json: 572
   items/razorfen_downs.json: 24
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
@@ -78,7 +78,7 @@ Left out or not mapped:
   Creature resistance or immunity dropped: 184
   Creature spells and scripts not imported: 376
   Item carry limit dropped: 59
-  Item equip spell unmapped: 93
+  Item equip spell unmapped: 95
   Item race limit dropped: 6
   Item set dropped: 16
   Item skipped: 1586
@@ -1081,7 +1081,7 @@ Item carry limit dropped (59):
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
   9467 Gahz'rilla Fang: 1
-Item equip spell unmapped (93):
+Item equip spell unmapped (95):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -1119,6 +1119,8 @@ Item equip spell unmapped (93):
   1720 Tanglewood Staff: spell 9411
   18082 Zum'rah's Vexing Cane: spell 14248
   18238 Shadowskin Gloves: spell 7597
+  18450 Robe of Combustion: spell 17867
+  18463 Ogre Pocket Knife: spell 9329
   19507 Inquisitor's Shawl: spell 9415
   19508 Branded Leather Bracers: spell 9142
   1980 Underworld Band: spell 9414

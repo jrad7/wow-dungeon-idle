@@ -930,6 +930,12 @@
         "random_gear"
       ]
     },
+    "8289": {
+      "notes": "Arcane Leggings: band 55-59, real green at the band floor (cloth legs)",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "10018": {
       "notes": "Red Mageweave Gloves: band 40-44, real green at the band floor, where no white has required level 40",
       "tags": [
@@ -944,6 +950,12 @@
     },
     "11305": {
       "notes": "Dense Shortbow: band 30-34, real green at the band floor, where no white bow has required level 30",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "13175": {
+      "notes": "Voone's Twitchbow: band 55-59, real green at the band floor (bow)",
       "tags": [
         "random_gear"
       ]
@@ -1020,6 +1032,12 @@
         "random_gear"
       ]
     },
+    "15095": {
+      "notes": "Runic Leather Pants: band 55-59, real green at the band floor (leather legs)",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "15810": {
       "notes": "Short Spear: band 20-24, vendor white",
       "tags": [
@@ -1052,6 +1070,30 @@
     },
     "15909": {
       "notes": "Left-Handed Blades: band 30-34, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "18450": {
+      "notes": "Robe of Combustion: band 55-59, real green at the band floor (cloth chest)",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "18463": {
+      "notes": "Ogre Pocket Knife: band 55-59, real green at the band floor (one-hand sword)",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "18478": {
+      "notes": "Hyena Hide Jerkin: band 55-59, real green at the band floor (leather chest)",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "18481": {
+      "notes": "Skullcracking Mace: band 55-59, real green at the band floor (two-hand mace)",
       "tags": [
         "random_gear"
       ]

@@ -264,6 +264,31 @@
       }
     },
     {
+      "id": "item:arcane_leggings",
+      "name": "Arcane Leggings",
+      "icon": "INV_Pants_13",
+      "display_id": 17252,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "sta": 17,
+        "intellect": 17,
+        "armor": 68
+      },
+      "sell_price_copper": 16688,
+      "buy_price_copper": 83441,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 8289
+      }
+    },
+    {
       "id": "item:arena_bracers",
       "name": "Arena Bracers",
       "icon": "INV_Bracer_08",
@@ -5637,6 +5662,31 @@
       }
     },
     {
+      "id": "item:hyena_hide_jerkin",
+      "name": "Hyena Hide Jerkin",
+      "icon": "INV_Chest_Leather_06",
+      "display_id": 30819,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "agi": 20,
+        "sta": 13,
+        "armor": 154
+      },
+      "sell_price_copper": 19768,
+      "buy_price_copper": 98841,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 18478
+      }
+    },
+    {
       "id": "item:icemetal_barbute",
       "name": "Icemetal Barbute",
       "icon": "INV_Helmet_13",
@@ -7602,6 +7652,32 @@
       }
     },
     {
+      "id": "item:ogre_pocket_knife",
+      "name": "Ogre Pocket Knife",
+      "icon": "INV_Sword_04",
+      "display_id": 30814,
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "sta": 7,
+        "dps_x100": 3583,
+        "speed_ms": 2400
+      },
+      "sell_price_copper": 41472,
+      "buy_price_copper": 207361,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 18463
+      }
+    },
+    {
       "id": "item:ogrons_sash",
       "name": "Ogron's Sash",
       "icon": "INV_Belt_15",
@@ -8796,6 +8872,30 @@
       }
     },
     {
+      "id": "item:robe_of_combustion",
+      "name": "Robe of Combustion",
+      "icon": "INV_Chest_Cloth_24",
+      "display_id": 30802,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "intellect": 17,
+        "armor": 77
+      },
+      "sell_price_copper": 15814,
+      "buy_price_copper": 79073,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 18450
+      }
+    },
+    {
       "id": "item:robe_of_evocation",
       "name": "Robe of Evocation",
       "icon": "INV_Chest_Cloth_24",
@@ -8982,6 +9082,31 @@
       ],
       "source": {
         "vmangos_entry": 13863
+      }
+    },
+    {
+      "id": "item:runic_leather_pants",
+      "name": "Runic Leather Pants",
+      "icon": "INV_Pants_02",
+      "display_id": 25732,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "intellect": 13,
+        "spirit": 20,
+        "armor": 135
+      },
+      "sell_price_copper": 20885,
+      "buy_price_copper": 104426,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 15095
       }
     },
     {
@@ -9993,6 +10118,33 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13081
+      }
+    },
+    {
+      "id": "item:skullcracking_mace",
+      "name": "Skullcracking Mace",
+      "icon": "INV_Mace_05",
+      "display_id": 5233,
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "str": 22,
+        "agi": 10,
+        "dps_x100": 4656,
+        "speed_ms": 3200
+      },
+      "sell_price_copper": 51451,
+      "buy_price_copper": 257259,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 18481
       }
     },
     {
@@ -11712,6 +11864,31 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 12053
+      }
+    },
+    {
+      "id": "item:voones_twitchbow",
+      "name": "Voone's Twitchbow",
+      "icon": "INV_Weapon_Bow_10",
+      "display_id": 25603,
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "dps_x100": 2781,
+        "speed_ms": 1600
+      },
+      "sell_price_copper": 30619,
+      "buy_price_copper": 153095,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 13175
       }
     },
     {

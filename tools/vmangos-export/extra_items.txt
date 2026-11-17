@@ -399,3 +399,15 @@
 17738 ragefire_chasm  # Claw of Celebras: bracket_blue l47
 17739 ragefire_chasm  # Grovekeeper's Drape: bracket_blue l47
 17740 ragefire_chasm  # Soothsayer's Headdress: bracket_blue l47
+
+# Band 55-59, for the level-55 cap (issue #49, I49.2). Real greens at the band floor: cloth
+# chest and legs, leather chest and legs, a one-hand sword, a bow and a two-hand mace;
+# items/random_gear.json holds stand-ins for the hands, the mail pieces, the shield and the
+# other weapons, as vanilla has no non-random one below Rare at required level 55.
+8289 ragefire_chasm  # Arcane Leggings: random_gear 55-59: real green at the band floor
+13175 ragefire_chasm  # Voone's Twitchbow: random_gear 55-59: real green at the band floor
+18450 ragefire_chasm  # Robe of Combustion: random_gear 55-59: real green at the band floor
+15095 ragefire_chasm  # Runic Leather Pants: random_gear 55-59: real green at the band floor
+18463 ragefire_chasm  # Ogre Pocket Knife: random_gear 55-59: real green at the band floor
+18478 ragefire_chasm  # Hyena Hide Jerkin: random_gear 55-59: real green at the band floor
+18481 ragefire_chasm  # Skullcracking Mace: random_gear 55-59: real green at the band floor
