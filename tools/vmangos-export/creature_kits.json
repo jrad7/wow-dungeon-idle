@@ -1660,6 +1660,62 @@
         "ability:creature.frost_nova"
       ],
       "gambits": "gambit:creature.freezing_spirit.default"
+    },
+    {
+      "entry": 7355,
+      "dungeon": "razorfen_downs",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.web_spray",
+        "ability:creature.curse_of_tutenkash"
+      ],
+      "gambits": "gambit:creature.tutenkash.default"
+    },
+    {
+      "entry": 7357,
+      "dungeon": "razorfen_downs",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.mordresh_fire_eye.default"
+    },
+    {
+      "entry": 8567,
+      "dungeon": "razorfen_downs",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.glutton_frenzy",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.glutton.default"
+    },
+    {
+      "entry": 7356,
+      "dungeon": "razorfen_downs",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.putrid_stench"
+      ],
+      "gambits": "gambit:creature.plaguemaw_the_rotting.default"
+    },
+    {
+      "entry": 7358,
+      "dungeon": "razorfen_downs",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.amnennar_frost_nova",
+        "ability:creature.amnennar_frostbolt"
+      ],
+      "gambits": "gambit:creature.amnennar_the_coldbringer.default"
+    },
+    {
+      "entry": 8585,
+      "dungeon": "razorfen_downs",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.frost_spectre.default"
     }
   ]
 }

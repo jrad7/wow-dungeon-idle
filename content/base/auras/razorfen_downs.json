@@ -97,6 +97,57 @@
         }
       ],
       "notes": "Spec 14 §10.2: the Necromancer's bone shell, absorbing 300 damage for 60 s (spell 11445)."
+    },
+    {
+      "id": "aura:creature.web_spray",
+      "name": "Web Spray",
+      "icon": "Ability_Ensnare",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.3: caught in Tuten'kash's web, the bar stops for 2 s."
+    },
+    {
+      "id": "aura:creature.curse_of_tutenkash",
+      "name": "Curse of Tuten'kash",
+      "icon": "Spell_Shadow_CurseOfAchimonde",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -1600
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.3: turns 16 % slower for 30 s (spell 12255)."
+    },
+    {
+      "id": "aura:creature.glutton_frenzy",
+      "name": "Frenzy",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.3: Glutton's frenzy, 30 % faster turns for the rest of the fight (spell 12795)."
     }
   ]
 }

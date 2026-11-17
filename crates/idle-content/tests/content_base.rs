@@ -1049,6 +1049,47 @@ fn rfd_trash_follows_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §10.3: Razorfen Downs' five bosses are exported as `Boss` at their dump
+// levels (Mordresh 39, Tuten'kash, Glutton and Plaguemaw 40, Amnennar 41), each with two
+// mechanics of its own, and Amnennar's Frost Spectre exists as a `Normal` add (issue #46,
+// I46.3). Glutton frenzies twice: once at 50 % and once at 15 % health.
+#[test]
+fn rfd_bosses_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level) in [
+        ("tutenkash", 40),
+        ("mordresh_fire_eye", 39),
+        ("glutton", 40),
+        ("plaguemaw_the_rotting", 40),
+        ("amnennar_the_coldbringer", 41),
+    ] {
+        let boss = creature(slug);
+        assert_eq!(boss.classification, Classification::Boss, "{slug}");
+        assert_eq!(boss.level, [level, level], "{slug}");
+        assert!(!boss.abilities.is_empty(), "{slug} has no abilities");
+        assert!(boss.loot.is_some(), "{slug} drops nothing");
+    }
+    let spectre = creature("frost_spectre");
+    assert_eq!(spectre.classification, Classification::Normal);
+    let glutton = creature("glutton");
+    let list = db.by_id(&glutton.gambits).unwrap();
+    let thresholds: Vec<i32> = list
+        .gambits
+        .iter()
+        .filter_map(|g| match g.condition {
+            idle_content::combat::Condition::SelfHpBelowBp { bp } => Some(bp),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(thresholds, [1500, 5000]);
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1534,8 +1575,9 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Blackfathom Deeps (issue #32, I32.3), 32 for Razorfen Kraul (issue #40, I40.4) and 9 for
     // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3),
     // 8 for the Cathedral (issue #45, I45.4), 16 for Razorfen Downs' trash (issue #46,
-    // I46.2): `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16);
+    // I46.2) and 6 for its bosses and the Frost Spectre (I46.3):
+    // `tools/vmangos-export/creature_kits.json`.
+    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1580,10 +1622,10 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #45, I45.2: the [45,49] band's 10 exported items and 7 stand-ins. I45.4: the
     // Scarlet Monastery Cathedral's 68 exported items. I45.7:
     // bracket_blue's level-41 tier, 22.
-    // Issue #46, I46.2: Razorfen Downs' trash, 16 exported items.
+    // Issue #46, I46.2: Razorfen Downs' trash, 16 exported items. I46.3: its bosses' 8.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68 + 22 + 16,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68 + 22 + 16 + 8,
         "the export's items and the stand-ins"
     );
 }
@@ -1611,7 +1653,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // (34 of spec 13's 53 kits, 6 of Shadowfang Keep's 26, 12 of Blackfathom Deeps' 27 and 25 of
 // Razorfen Kraul's 32 (issue #40, I40.4), 7 of the Scarlet Monastery Library's 9 (issue #43, I43.5), all 8 of
 // the Armory's (issue #44, I44.3), all 8 of the Cathedral's (issue #45, I45.4), 7 of
-// Razorfen Downs' 16 trash (issue #46, I46.2); the exporter stops on one that does not resolve). The hands are the
+// Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3); the exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {

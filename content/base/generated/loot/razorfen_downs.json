@@ -2,6 +2,23 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:amnennar_the_coldbringer",
+      "entries": [
+        {
+          "reference": "loot:ref.30210",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        340,
+        679
+      ],
+      "source": {
+        "vmangos_entry": 7358,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:boneflayer_ghoul",
       "entries": [
         {
@@ -455,6 +472,57 @@
       }
     },
     {
+      "id": "loot:glutton",
+      "entries": [
+        {
+          "reference": "loot:ref.30220",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        259,
+        873
+      ],
+      "source": {
+        "vmangos_entry": 8567,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:mordresh_fire_eye",
+      "entries": [
+        {
+          "reference": "loot:ref.30209",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        328,
+        832
+      ],
+      "source": {
+        "vmangos_entry": 7357,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:plaguemaw_the_rotting",
+      "entries": [
+        {
+          "reference": "loot:ref.30208",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        80,
+        941
+      ],
+      "source": {
+        "vmangos_entry": 7356,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30026",
       "entries": [
         {
@@ -559,6 +627,121 @@
       ],
       "source": {
         "vmangos_entry": 30028,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30207",
+      "entries": [
+        {
+          "item": "item:carapace_of_tutenkash",
+          "chance_bp": 3333,
+          "group": 1
+        },
+        {
+          "item": "item:silky_spider_cape",
+          "chance_bp": 3333,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30207,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30208",
+      "entries": [
+        {
+          "item": "item:swine_fists",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:plaguerot_sprig",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30208,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30209",
+      "entries": [
+        {
+          "item": "item:glowing_eye_of_mordresh",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mordreshs_lifeless_skull",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deathmage_sash",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30209,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30210",
+      "entries": [
+        {
+          "item": "item:coldrage_dagger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robes_of_the_lich",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:icemetal_barbute",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deathchill_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonefingers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30210,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30220",
+      "entries": [
+        {
+          "item": "item:gluttons_cleaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fleshhide_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30220,
         "vmangos_table": "reference_loot_template"
       }
     },
@@ -940,6 +1123,23 @@
       ],
       "source": {
         "vmangos_entry": 7348,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:tutenkash",
+      "entries": [
+        {
+          "reference": "loot:ref.30207",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        77,
+        383
+      ],
+      "source": {
+        "vmangos_entry": 7355,
         "vmangos_table": "creature_loot_template"
       }
     },

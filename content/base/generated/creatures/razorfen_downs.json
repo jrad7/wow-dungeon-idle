@@ -2,6 +2,42 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:amnennar_the_coldbringer",
+      "name": "Amnennar the Coldbringer",
+      "level": [
+        41,
+        41
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 9637,
+        "resource_max": 10656,
+        "attack_power": 760,
+        "spell_power": 760,
+        "armor": 1751,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.amnennar_frost_nova",
+        "ability:creature.amnennar_frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.amnennar_the_coldbringer.default",
+      "loot": "loot:amnennar_the_coldbringer",
+      "display": {
+        "display_id": 7971,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7358,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:boneflayer_ghoul",
       "name": "Boneflayer Ghoul",
       "level": [
@@ -148,6 +184,37 @@
       }
     },
     {
+      "id": "creature:frost_spectre",
+      "name": "Frost Spectre",
+      "level": [
+        41,
+        41
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 1732,
+        "resource_max": 0,
+        "attack_power": 302,
+        "spell_power": 302,
+        "armor": 2049,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.frost_spectre.default",
+      "display": {
+        "display_id": 146,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8585,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:frozen_soul",
       "name": "Frozen Soul",
       "level": [
@@ -179,6 +246,111 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 7352,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:glutton",
+      "name": "Glutton",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 11582,
+        "resource_max": 0,
+        "attack_power": 537,
+        "spell_power": 537,
+        "armor": 1914,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.glutton_frenzy",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.glutton.default",
+      "loot": "loot:glutton",
+      "display": {
+        "display_id": 7864,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 8567,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:mordresh_fire_eye",
+      "name": "Mordresh Fire Eye",
+      "level": [
+        39,
+        39
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 7904,
+        "resource_max": 9225,
+        "attack_power": 262,
+        "spell_power": 262,
+        "armor": 946,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mordresh_fire_eye.default",
+      "loot": "loot:mordresh_fire_eye",
+      "display": {
+        "display_id": 8055,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7357,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:plaguemaw_the_rotting",
+      "name": "Plaguemaw the Rotting",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 11582,
+        "resource_max": 0,
+        "attack_power": 371,
+        "spell_power": 371,
+        "armor": 1914,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.putrid_stench"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.plaguemaw_the_rotting.default",
+      "loot": "loot:plaguemaw_the_rotting",
+      "display": {
+        "display_id": 6124,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7356,
         "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
       }
     },
@@ -390,6 +562,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 7348,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:tutenkash",
+      "name": "Tuten'kash",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 11582,
+        "resource_max": 0,
+        "attack_power": 464,
+        "spell_power": 464,
+        "armor": 1914,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.web_spray",
+        "ability:creature.curse_of_tutenkash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.tutenkash.default",
+      "loot": "loot:tutenkash",
+      "display": {
+        "display_id": 7845,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7355,
         "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
       }
     },

@@ -12,7 +12,7 @@ Items exported:
   creatures/blackfathom_deeps.json: 27
   creatures/deadmines.json: 23
   creatures/ragefire_chasm.json: 11
-  creatures/razorfen_downs.json: 16
+  creatures/razorfen_downs.json: 22
   creatures/razorfen_kraul.json: 32
   creatures/scarlet_monastery_armory.json: 8
   creatures/scarlet_monastery_cathedral.json: 8
@@ -22,7 +22,7 @@ Items exported:
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
   items/ragefire_chasm.json: 525
-  items/razorfen_downs.json: 16
+  items/razorfen_downs.json: 24
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
   items/scarlet_monastery_cathedral.json: 68
@@ -32,7 +32,7 @@ Items exported:
   loot/blackfathom_deeps.json: 35
   loot/deadmines.json: 31
   loot/ragefire_chasm.json: 21
-  loot/razorfen_downs.json: 17
+  loot/razorfen_downs.json: 27
   loot/razorfen_kraul.json: 41
   loot/scarlet_monastery_armory.json: 12
   loot/scarlet_monastery_cathedral.json: 14
@@ -62,25 +62,25 @@ Creature scale by dungeon, over tuning:stat_conversion:
   razorfen_downs: health 9500 bp, damage 19000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 16
-  Classification differs from vmangos rank: 53
+  Classification differs from vmangos rank: 58
   Creature display data dropped: 56
-  Creature pickpocket or skinning table skipped: 155
-  Creature resistance or immunity dropped: 128
-  Creature spells and scripts not imported: 272
+  Creature pickpocket or skinning table skipped: 158
+  Creature resistance or immunity dropped: 135
+  Creature spells and scripts not imported: 283
   Item carry limit dropped: 45
   Item equip spell unmapped: 65
   Item race limit dropped: 4
   Item set dropped: 16
-  Item skipped: 1221
-  Item spell not exported: 39
-  Item stat dropped: 113
+  Item skipped: 1227
+  Item spell not exported: 41
+  Item stat dropped: 115
   Loot chance raised to 1 bp: 4
-  Loot group made explicit: 21
-  Loot quest row skipped: 105
+  Loot group made explicit: 22
+  Loot quest row skipped: 106
   Loot reference dropped: 1
   Loot row condition not applied: 15
-  Loot table pruned: 4
-  Spawned, no kit, not exported: 37
+  Loot table pruned: 5
+  Spawned, no kit, not exported: 34
 
 Ability with no spell (16):
   ability:common.flee: A creature's flight is movement, not a cast.
@@ -99,10 +99,11 @@ Ability with no spell (16):
   ability:paladin.holy_shield_burn: The burn of ability:paladin.holy_shield's aura, which has the visual; no row of its own.
   ability:priest.devouring_plague_heal: The healing half of ability:priest.devouring_plague, one spell in the client.
   ability:warlock.drain_life_heal: The healing half of ability:warlock.drain_life, one spell in the client.
-Classification differs from vmangos rank (53):
+Classification differs from vmangos rank (58):
   creature:agathelos_the_raging (4422): rank 1, authored boss
   creature:aggem_thorncurse (4424): rank 1, authored boss
   creature:akumai (4829): rank 1, authored boss
+  creature:amnennar_the_coldbringer (7358): rank 1, authored boss
   creature:arcanist_doan (6487): rank 1, authored boss
   creature:archmage_arugal (4275): rank 1, authored boss
   creature:baron_silverlaine (3887): rank 1, authored boss
@@ -122,6 +123,7 @@ Classification differs from vmangos rank (53):
   creature:gelihast (6243): rank 1, authored boss
   creature:ghamoo_ra (4887): rank 1, authored boss
   creature:gilnid (1763): rank 1, authored boss
+  creature:glutton (8567): rank 1, authored boss
   creature:herod (3975): rank 1, authored boss
   creature:high_inquisitor_fairbanks (4542): rank 1, authored boss
   creature:high_inquisitor_whitemane (3977): rank 1, authored boss
@@ -134,12 +136,14 @@ Classification differs from vmangos rank (53):
   creature:lord_pythas (3670): rank 1, authored boss
   creature:lord_serpentis (3673): rank 1, authored boss
   creature:lorgus_jett (12902): rank 1, authored boss
+  creature:mordresh_fire_eye (7357): rank 1, authored boss
   creature:mr_smite (646): rank 1, authored boss
   creature:mutanus (3654): rank 1, authored boss
   creature:odo_the_blindwatcher (4279): rank 1, authored boss
   creature:oggleflint (11517): rank 1, authored boss
   creature:old_serrakis (4830): rank 1, authored boss
   creature:overlord_ramtusk (4420): rank 1, authored boss
+  creature:plaguemaw_the_rotting (7356): rank 1, authored boss
   creature:razorclaw_the_butcher (3886): rank 1, authored boss
   creature:rethilgore (3914): rank 1, authored boss
   creature:rhahkzor (644): rank 1, authored boss
@@ -149,6 +153,7 @@ Classification differs from vmangos rank (53):
   creature:sneed (643): rank 1, authored boss
   creature:sneeds_shredder (642): rank 1, authored boss
   creature:taragaman (11520): rank 1, authored boss
+  creature:tutenkash (7355): rank 1, authored boss
   creature:twilight_lord_kelris (4832): rank 1, authored boss
   creature:verdan (5775): rank 1, authored boss
   creature:wolf_master_nandos (3927): rank 1, authored boss
@@ -210,13 +215,14 @@ Creature display data dropped (56):
   creature:twilight_reaver (4810): display_id3 2900
   creature:twilight_reaver (4810): display_id4 2901
   creature:twilight_shadowmage (4813): display_id2 2877
-Creature pickpocket or skinning table skipped (155):
+Creature pickpocket or skinning table skipped (158):
   creature:agamar (4511): skinning_loot_id 4511
   creature:agathelos_the_raging (4422): skinning_loot_id 4422
   creature:aggem_thorncurse (4424): pickpocket_loot_id 4424
   creature:akumai (4829): skinning_loot_id 4829
   creature:akumai_fisher (4824): skinning_loot_id 4824
   creature:akumai_snapjaw (4825): skinning_loot_id 4825
+  creature:amnennar_the_coldbringer (7358): pickpocket_loot_id 7358
   creature:arcanist_doan (6487): pickpocket_loot_id 6487
   creature:archmage_arugal (4275): pickpocket_loot_id 4275
   creature:blackfathom_myrmidon (4807): pickpocket_loot_id 4807
@@ -268,6 +274,7 @@ Creature pickpocket or skinning table skipped (155):
   creature:gelihast (6243): pickpocket_loot_id 6243
   creature:ghamoo_ra (4887): skinning_loot_id 4887
   creature:gilnid (1763): pickpocket_loot_id 1763
+  creature:glutton (8567): pickpocket_loot_id 8567
   creature:goblin_craftsman (1731): pickpocket_loot_id 1731
   creature:goblin_engineer (622): pickpocket_loot_id 622
   creature:goblin_shipbuilder (3947): pickpocket_loot_id 3947
@@ -286,6 +293,7 @@ Creature pickpocket or skinning table skipped (155):
   creature:lord_pythas (3670): pickpocket_loot_id 3670
   creature:lord_serpentis (3673): pickpocket_loot_id 3673
   creature:lorgus_jett (12902): pickpocket_loot_id 12902
+  creature:mordresh_fire_eye (7357): pickpocket_loot_id 7357
   creature:mr_smite (646): pickpocket_loot_id 646
   creature:murkshallow_snapclaw (4815): pickpocket_loot_id 4815
   creature:odo_the_blindwatcher (4279): skinning_loot_id 4279
@@ -366,12 +374,14 @@ Creature pickpocket or skinning table skipped (155):
   creature:withered_warrior (7327): pickpocket_loot_id 7327
   creature:wolf_master_nandos (3927): skinning_loot_id 3927
   creature:wolfguard_worg (5058): skinning_loot_id 5058
-Creature resistance or immunity dropped (128):
+Creature resistance or immunity dropped (135):
   creature:agathelos_the_raging (4422): mechanic_immune_mask 608910931
   creature:aggem_thorncurse (4424): mechanic_immune_mask 608907859
   creature:akumai (4829): immunity_flags 2
   creature:akumai (4829): mechanic_immune_mask 608908883
   creature:akumai (4829): shadow_res 40
+  creature:amnennar_the_coldbringer (7358): immunity_flags 4
+  creature:amnennar_the_coldbringer (7358): mechanic_immune_mask 8391696
   creature:arcanist_doan (6487): mechanic_immune_mask 617299931
   creature:archmage_arugal (4275): mechanic_immune_mask 608910931
   creature:baron_silverlaine (3887): mechanic_immune_mask 608908883
@@ -431,10 +441,12 @@ Creature resistance or immunity dropped (128):
   creature:edwin_vancleef (639): mechanic_immune_mask 608908883
   creature:fenrus_the_devourer (4274): mechanic_immune_mask 608908883
   creature:freezing_spirit (7353): mechanic_immune_mask 8405008
+  creature:frost_spectre (8585): mechanic_immune_mask 8405008
   creature:frozen_soul (7352): mechanic_immune_mask 8405008
   creature:gelihast (6243): mechanic_immune_mask 608908882
   creature:ghamoo_ra (4887): fire_res 75
   creature:gilnid (1763): mechanic_immune_mask 608908883
+  creature:glutton (8567): mechanic_immune_mask 8391760
   creature:haunted_servitor (3875): mechanic_immune_mask 8397334
   creature:herod (3975): mechanic_immune_mask 617299931
   creature:high_inquisitor_fairbanks (4542): mechanic_immune_mask 617296859
@@ -452,6 +464,7 @@ Creature resistance or immunity dropped (128):
   creature:molten_elemental (11321): mechanic_immune_mask 646014751
   creature:molten_elemental (11321): nature_res 15
   creature:molten_elemental (11321): school_immune_mask 8
+  creature:mordresh_fire_eye (7357): mechanic_immune_mask 8405008
   creature:mr_smite (646): mechanic_immune_mask 608908883
   creature:mutanus (3654): mechanic_immune_mask 8388608
   creature:mutanus (3654): school_immune_mask 32
@@ -460,6 +473,7 @@ Creature resistance or immunity dropped (128):
   creature:oggleflint (11517): mechanic_immune_mask 8388624
   creature:old_serrakis (4830): mechanic_immune_mask 608908883
   creature:overlord_ramtusk (4420): mechanic_immune_mask 608908883
+  creature:plaguemaw_the_rotting (7356): mechanic_immune_mask 8389712
   creature:razorclaw_the_butcher (3886): mechanic_immune_mask 608907858
   creature:razorfen_beast_trainer (4531): fire_res 70
   creature:razorfen_beast_trainer (4531): shadow_res 100
@@ -485,6 +499,7 @@ Creature resistance or immunity dropped (128):
   creature:taragaman (11520): mechanic_immune_mask 8388624
   creature:thorn_eater_ghoul (7348): mechanic_immune_mask 8388624
   creature:tormented_officer (3873): mechanic_immune_mask 8397334
+  creature:tutenkash (7355): mechanic_immune_mask 8389648
   creature:twilight_elementalist (4814): mechanic_immune_mask 645998406
   creature:twilight_lord_kelris (4832): mechanic_immune_mask 608908883
   creature:verdan (5775): mechanic_immune_mask 8390736
@@ -495,7 +510,7 @@ Creature resistance or immunity dropped (128):
   creature:withered_spearhide (7332): mechanic_immune_mask 8388624
   creature:withered_warrior (7327): mechanic_immune_mask 8388624
   creature:wolf_master_nandos (3927): mechanic_immune_mask 608908882
-Creature spells and scripts not imported (272):
+Creature spells and scripts not imported (283):
   creature:agamar (4511): ai_name EventAI
   creature:agathelos_the_raging (4422): ai_name EventAI
   creature:agathelos_the_raging (4422): spell_list_id 44220
@@ -504,6 +519,8 @@ Creature spells and scripts not imported (272):
   creature:akumai (4829): ai_name EventAI
   creature:akumai (4829): spell_list_id 48290
   creature:akumai_snapjaw (4825): spell_list_id 48250
+  creature:amnennar_the_coldbringer (7358): ai_name EventAI
+  creature:amnennar_the_coldbringer (7358): spell_list_id 73580
   creature:arcanist_doan (6487): script_name boss_arcanist_doan
   creature:archmage_arugal (4275): ai_name EventAI
   creature:archmage_arugal (4275): spell_list_id 42750
@@ -588,11 +605,14 @@ Creature spells and scripts not imported (272):
   creature:fenrus_the_devourer (4274): ai_name EventAI
   creature:fenrus_the_devourer (4274): spell_list_id 42740
   creature:freezing_spirit (7353): spell_list_id 73530
+  creature:frost_spectre (8585): ai_name EventAI
   creature:frozen_soul (7352): spell_list_id 73520
   creature:gelihast (6243): ai_name EventAI
   creature:ghamoo_ra (4887): spell_list_id 48870
   creature:gilnid (1763): ai_name EventAI
   creature:gilnid (1763): spell_list_id 17630
+  creature:glutton (8567): ai_name EventAI
+  creature:glutton (8567): auras 8876 12627
   creature:goblin_craftsman (1731): ai_name EventAI
   creature:goblin_craftsman (1731): spell_list_id 17310
   creature:goblin_engineer (622): ai_name EventAI
@@ -623,6 +643,8 @@ Creature spells and scripts not imported (272):
   creature:lorgus_jett (12902): spell_list_id 129020
   creature:lupine_horror (3863): spell_list_id 38630
   creature:molten_elemental (11321): ai_name EventAI
+  creature:mordresh_fire_eye (7357): ai_name EventAI
+  creature:mordresh_fire_eye (7357): spell_list_id 73570
   creature:mr_smite (646): auras 6433
   creature:mr_smite (646): script_name boss_mr_smite
   creature:murkshallow_snapclaw (4815): ai_name EventAI
@@ -635,6 +657,8 @@ Creature spells and scripts not imported (272):
   creature:overlord_ramtusk (4420): ai_name EventAI
   creature:overlord_ramtusk (4420): auras 7165
   creature:overlord_ramtusk (4420): spell_list_id 44200
+  creature:plaguemaw_the_rotting (7356): auras 12947
+  creature:plaguemaw_the_rotting (7356): spell_list_id 73560
   creature:quilguard_champion (4623): ai_name EventAI
   creature:ragefire_shaman (11319): ai_name EventAI
   creature:ragefire_shaman (11319): spell_list_id 113190
@@ -737,6 +761,8 @@ Creature spells and scripts not imported (272):
   creature:taragaman (11520): spell_list_id 115200
   creature:thorn_eater_ghoul (7348): spell_list_id 73480
   creature:tormented_officer (3873): ai_name EventAI
+  creature:tutenkash (7355): auras 8876 12254
+  creature:tutenkash (7355): spell_list_id 73550
   creature:twilight_acolyte (4809): ai_name EventAI
   creature:twilight_acolyte (4809): spell_list_id 48090
   creature:twilight_aquamancer (4811): ai_name EventAI
@@ -902,7 +928,7 @@ Item set dropped (16):
   10412 Belt of the Fang: set 162
   10413 Gloves of the Fang: set 162
   6473 Armor of the Fang: set 162
-Item skipped (1221):
+Item skipped (1227):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -1241,8 +1267,14 @@ Item skipped (1221):
   ragefire_chasm: 9788 Raider's Belt: random_property 918
   ragefire_chasm: 9789 Raider's Legguards: random_property 583
   ragefire_chasm: 9790 Raider's Shield: random_property 2004
+  razorfen_downs: 10285 Shadow Silk: inventory_type 0
+  razorfen_downs: 1074 Hard Spider Leg Tip: inventory_type 0
+  razorfen_downs: 10777 Arachnid Gloves: random_property 739
   razorfen_downs: 3369 Grave Moss: inventory_type 0
+  razorfen_downs: 4337 Thick Spider's Silk: inventory_type 0
+  razorfen_downs: 4585 Dripping Spider Mandible: inventory_type 0
   razorfen_downs: 6530 Nightcrawlers: inventory_type 0
+  razorfen_downs: 7972 Ichor of Undeath: inventory_type 0
   razorfen_downs: 8836 Arthas' Tears: inventory_type 0
   razorfen_kraul: 10289 Durable Hat: random_property 629
   razorfen_kraul: 10406 Scaled Leather Headband: random_property 650
@@ -2124,7 +2156,9 @@ Item skipped (1221):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (39):
+Item spell not exported (41):
+  10761 Coldrage Dagger: spell 13439 on hit
+  10772 Glutton's Cleaver: spell 18075 on hit
   11121 Darkwater Talwar: spell 16408 on hit
   1265 Scorpion Sting: spell 18208 on hit
   12974 The Black Knight: spell 14106 on hit
@@ -2164,10 +2198,12 @@ Item spell not exported (39):
   937 Black Duskwood Staff: spell 18138 on hit
   9404 Olaf's All Purpose Shield: spell 12438 on use
   9511 Bloodletter Scalpel: spell 13486 on hit
-Item stat dropped (113):
+Item stat dropped (115):
   10571 Ebony Boneclub: shadow_res 5
   10572 Freezing Shard: dmg_type1 4
   10763 Icemetal Barbute: frost_res 10
+  10766 Plaguerot Sprig: dmg_type1 3
+  10766 Plaguerot Sprig: shadow_res 7
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
   1204 The Green Tower: block 25
@@ -2283,7 +2319,7 @@ Loot chance raised to 1 bp (4):
   creature 3637: item 14728
   creature 3851: item 1974
   creature 4416: item 10405
-Loot group made explicit (21):
+Loot group made explicit (22):
   loot:ref.30009: group 1: 18 of 58 equal rows, at 172 bp
   loot:ref.30011: group 1: 18 of 62 equal rows, at 161 bp
   loot:ref.30013: group 1: 32 of 80 equal rows, at 125 bp
@@ -2305,7 +2341,8 @@ Loot group made explicit (21):
   loot:ref.30058: group 1: 29 of 90 equal rows, at 111 bp
   loot:ref.30126: group 1: 2 of 3 equal rows, at 3333 bp
   loot:ref.30133: group 1: 2 of 3 equal rows, at 3333 bp
-Loot quest row skipped (105):
+  loot:ref.30207: group 1: 2 of 3 equal rows, at 3333 bp
+Loot quest row skipped (106):
   creature 11322: item 14395
   creature 11322: item 14396
   creature 11324: item 14395
@@ -2410,6 +2447,7 @@ Loot quest row skipped (105):
   creature 642: item 7365
   creature 6487: item 5805
   creature 657: item 915
+  creature 7358: item 10420
   creature 8886: item 6443
 Loot reference dropped (1):
   creature 5775: loot:ref.30162 group 0
@@ -2429,12 +2467,13 @@ Loot row condition not applied (15):
   creature 7346: item 8029: 4
   creature 7347: item 8029: 4
   creature 7348: item 8029: 4
-Loot table pruned (4):
+Loot table pruned (5):
   creature 2520
   creature 5058
   creature 7343
+  creature 8585
   loot:ref.30162
-Spawned, no kit, not exported (37):
+Spawned, no kit, not exported (34):
   blackfathom_deeps: 4787 Argent Guard Thaelrid
   deadmines: 3586 Miner Johnson
   deadmines: 4075 Rat
@@ -2445,10 +2484,7 @@ Spawned, no kit, not exported (37):
   razorfen_downs: 7334 Battle Boar Horror
   razorfen_downs: 7345 Splinterbone Captain
   razorfen_downs: 7354 Ragglesnout
-  razorfen_downs: 7357 Mordresh Fire Eye
-  razorfen_downs: 7358 Amnennar the Coldbringer
   razorfen_downs: 8516 Belnistrasz
-  razorfen_downs: 8567 Glutton
   razorfen_downs: 8662 Idol Oven Fire Target
   razorfen_downs: 8696 Henry Stern
   razorfen_downs: 8767 Sah'rhee

@@ -187,6 +187,230 @@
         "spell_visual": 4201
       },
       "notes": "Spec 14 §10.2: the Thorn Eater Ghoul's heavy claw on its target (spell 12538, physical); the drain's heal to the ghoul is folded into the blow."
+    },
+    {
+      "id": "ability:creature.web_spray",
+      "name": "Web Spray",
+      "icon": "Ability_Ensnare",
+      "school": "physical",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.web_spray"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 684
+      },
+      "notes": "Spec 14 §10.3: Tuten'kash webs the whole party (spell 12252, a root and a pull); here every hero's bar stops briefly (`stunned`), the root simplified."
+    },
+    {
+      "id": "ability:creature.curse_of_tutenkash",
+      "name": "Curse of Tuten'kash",
+      "icon": "Spell_Shadow_CurseOfAchimonde",
+      "school": "shadow",
+      "cooldown_ticks": 450,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_tutenkash"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 741
+      },
+      "notes": "Spec 14 §10.3: a party curse (spell 12255, shadow: movement and casting 16 % slower), one `atb_rate` −16 % on every hero."
+    },
+    {
+      "id": "ability:creature.fire_nova",
+      "name": "Fire Nova",
+      "icon": "Spell_Fire_SealOfFire",
+      "school": "fire",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 963
+      },
+      "notes": "Spec 14 §10.3: Mordresh Fire Eye's ring of fire on the whole party (spell 12470, fire, 148-170 in vanilla), on a cooldown."
+    },
+    {
+      "id": "ability:creature.glutton_frenzy",
+      "name": "Frenzy",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.glutton_frenzy",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2657
+      },
+      "notes": "Spec 14 §10.3: Glutton's first frenzy at 50 % health (spell 12795: 30 % faster attacks), once a fight: a `self_hp_below_bp` 5000 rule and a cooldown longer than any fight. His second, at 15 %, is the shared `ability:creature.enrage`."
+    },
+    {
+      "id": "ability:creature.putrid_stench",
+      "name": "Putrid Stench",
+      "icon": "Spell_Shadow_Contagion",
+      "school": "nature",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 1725
+      },
+      "notes": "Spec 14 §10.3: Plaguemaw's stench on the whole party (spell 12946: a silence and a slow). There is no silence flag (spec 05 §4), so it is a nature hit and an interrupt, `ability:creature.silence`'s shape."
+    },
+    {
+      "id": "ability:creature.amnennar_frostbolt",
+      "name": "Frostbolt",
+      "icon": "Spell_Frost_FrostBolt02",
+      "school": "frost",
+      "cast_ticks": 30,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 40,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frostbolt_chill"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 13
+      },
+      "notes": "Spec 14 §10.3: Amnennar's Frostbolt (spell 15530, frost, 167-225, a 3 s cast and a chill), above the shared `ability:creature.frostbolt`."
+    },
+    {
+      "id": "ability:creature.amnennar_frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "school": "frost",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 25,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frost_nova"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 17
+      },
+      "notes": "Spec 14 §10.3: Amnennar's Frost Nova (spell 15531, frost, 111-129 and a freeze) on the whole party, with the shared freeze `aura:creature.frost_nova`."
     }
   ]
 }

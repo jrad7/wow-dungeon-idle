@@ -19,6 +19,28 @@
       }
     },
     {
+      "id": "item:bonefingers",
+      "name": "Bonefingers",
+      "icon": "INV_Gauntlets_09",
+      "display_id": 28688,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "sta": 9,
+        "intellect": 9,
+        "armor": 73
+      },
+      "sell_price_copper": 3367,
+      "buy_price_copper": 16837,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10765
+      }
+    },
+    {
       "id": "item:boneslasher",
       "name": "Boneslasher",
       "icon": "INV_Sword_41",
@@ -41,6 +63,51 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 10573
+      }
+    },
+    {
+      "id": "item:coldrage_dagger",
+      "name": "Coldrage Dagger",
+      "icon": "INV_Sword_34",
+      "display_id": 20572,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 39,
+      "item_level": 44,
+      "raw": {
+        "dps_x100": 2967,
+        "speed_ms": 1500
+      },
+      "sell_price_copper": 17193,
+      "buy_price_copper": 85966,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10761
+      }
+    },
+    {
+      "id": "item:deathchill_armor",
+      "name": "Deathchill Armor",
+      "icon": "INV_Chest_Plate12",
+      "display_id": 28710,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 39,
+      "item_level": 44,
+      "raw": {
+        "sta": 3,
+        "intellect": 9,
+        "spirit": 20,
+        "armor": 270
+      },
+      "sell_price_copper": 10434,
+      "buy_price_copper": 52173,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10764
       }
     },
     {
@@ -86,6 +153,49 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 10572
+      }
+    },
+    {
+      "id": "item:glowing_eye_of_mordresh",
+      "name": "Glowing Eye of Mordresh",
+      "icon": "INV_Misc_Orb_03",
+      "display_id": 19785,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 36,
+      "item_level": 41,
+      "raw": {
+        "intellect": 5,
+        "spirit": 11
+      },
+      "sell_price_copper": 5277,
+      "buy_price_copper": 21110,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10769
+      }
+    },
+    {
+      "id": "item:gluttons_cleaver",
+      "name": "Glutton's Cleaver",
+      "icon": "INV_Axe_23",
+      "display_id": 8466,
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "axe",
+      "required_level": 36,
+      "item_level": 41,
+      "raw": {
+        "dps_x100": 2300,
+        "speed_ms": 2000
+      },
+      "sell_price_copper": 12170,
+      "buy_price_copper": 60853,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10772
       }
     },
     {
@@ -153,6 +263,52 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 10570
+      }
+    },
+    {
+      "id": "item:mordreshs_lifeless_skull",
+      "name": "Mordresh's Lifeless Skull",
+      "icon": "INV_Misc_Bone_ElfSkull_01",
+      "display_id": 19786,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 36,
+      "item_level": 41,
+      "raw": {
+        "sta": 5,
+        "spirit": 11
+      },
+      "sell_price_copper": 7835,
+      "buy_price_copper": 31340,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10770
+      }
+    },
+    {
+      "id": "item:plaguerot_sprig",
+      "name": "Plaguerot Sprig",
+      "icon": "INV_Wand_03",
+      "display_id": 21027,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "dps_x100": 3719,
+        "speed_ms": 1600
+      },
+      "class_mask": [
+        "class:mage"
+      ],
+      "sell_price_copper": 9660,
+      "buy_price_copper": 48304,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10766
       }
     },
     {
@@ -243,6 +399,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13038
+      }
+    },
+    {
+      "id": "item:swine_fists",
+      "name": "Swine Fists",
+      "icon": "INV_Gauntlets_23",
+      "display_id": 28683,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "str": 8,
+        "agi": 8,
+        "armor": 68
+      },
+      "sell_price_copper": 2428,
+      "buy_price_copper": 12141,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10760
       }
     },
     {
