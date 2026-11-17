@@ -156,3 +156,9 @@ fn razorfen_kraul_leaves_no_model_behind() {
 fn scarlet_monastery_library_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:scarlet_monastery_library");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn scarlet_monastery_armory_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:scarlet_monastery_armory");
+}

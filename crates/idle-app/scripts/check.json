@@ -1,5 +1,5 @@
 {
-  "seed": 76,
+  "seed": 43,
   "answer_choices": true,
   "frame_limit": 400000,
   "steps": [
@@ -193,6 +193,33 @@
     {
       "command": {
         "StartRun": { "dungeon": "dungeon:scarlet_monastery_library", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:scarlet_monastery_armory", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:scarlet_monastery_armory", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:scarlet_monastery_armory", "guild_members": [], "modifiers": [] }
       }
     },
     { "await": "run_walk" },
