@@ -56,6 +56,15 @@ It reads only (about 6 s) and prints Markdown:
   allows one kit per entry, so plan those packs to use the existing creatures as they are (spec 14
   §3.2 "Reused creatures"), count only the new creatures as new kits, and say in the plan that the
   new scales do not move the reused ones: tuning leans on the new trash and boss auras.
+- **Bosses with no spawn row.** A summoned boss (Razorfen Downs' Tuten'kash, at the gong) or one
+  the pinned dump lacks (Plaguemaw the Rotting, patch 10) is not in `--map`'s spawn list. Take the
+  dungeon's bosses from a vanilla source, find each one's entry by name in `creature_template`, and
+  plan a kit (the exporter accepts no spawn row) and a walk stand-in: the summoning `gameobject`'s
+  point, else a floor point in the boss's room proven by another spawn (issue #46). Summoned adds
+  (Amnennar's Frost Spectres) are kits with no spawn row too. Check left-out candidates against
+  `pool_creature` (rares) and `patch_min` (later-patch content).
+- **Many kits.** Over about 15 kits, plan the trash and the bosses as two export tasks (issue #46:
+  16 trash, 6 boss and add kits), with the boss packs' opening auras in the dungeon task.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
 followed). Notable loot in the section comes from this output only, never from memory.
@@ -76,7 +85,8 @@ interior"):
   names `blackfathom_instance.wmo`, and the other, `blackfathom.wmo`, is the outside the hall
   view uses. For a tiled map the WDT's `MWMO` is empty: read the tiles' ADTs
   (`<folder>_<a>_<b>.adt`) and take the WMO their `MWMO` chunks name. RFK's six tiles: four place
-  `kl_razorfen/razorfenkraul_instance.wmo`, the interior.
+  `kl_razorfen/razorfenkraul_instance.wmo`, the interior. Read every tile: Razorfen Downs has 24
+  and only `_29_27` and `_30_27` place one (`kl_razorfen/razorfendowns_instance.wmo`).
 - **Exterior (hall view).** From the "- Exit" row's target point (x, y) on the continent, the ADT
   is `<continent>_<floor(32 - y/533.333)>_<floor(32 - x/533.333)>.adt`; its `MWMO` (and a
   neighbour's) names the outside WMO. RFK: exit (-4463.3, -1664.3) -> `kalimdor_35_40.adt` ->
@@ -114,7 +124,10 @@ interior"):
   is woken by a watch aura the first boss puts on the party (`OnEnemyDied` → `Activate` on
   `all_enemies`), not by a trigger on the inactive unit or an `on_hp_below_bp` line, which both
   fail (the doc's step 3). Plan "once at N % health" abilities as `self_hp_below_bp` gambit rules
-  with fight-long cooldowns, not a gambit-swap aura.
+  with fight-long cooldowns, not a gambit-swap aura. An add wave at a health mark (Amnennar's
+  spectres) is adds `inactive_at_start` and `optional` in the boss's pack, woken by the boss's
+  opening aura (`on_hp_below_bp` → `Activate` on `all_allies`): one wave, as `Activate` wakes every
+  waiting add. A vanilla silence is a hit plus an `interrupt` (no silence flag).
 - **Talent tier on a raise.** Source the new tier from each spec's unused talents, then the
   neighbouring tree's capstones (tier 45, issue #45); check the icons in the client.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
@@ -127,7 +140,10 @@ interior"):
   tune that makes the healer count (the Armory's `healer_matters` miss): plan both as misses the
   balance task may record, not blockers. Plan boss tuning as hidden opening auras with
   `damage_done` and health modifiers (attack power barely moves creature melee; issue #45), and
-  plan retry goldens to start each retry at the previous run's `RunFinished` tick.
+  plan retry goldens to start each retry at the previous run's `RunFinished` tick. A dungeon with a
+  long walk slows the career at its levels (Razorfen Downs, issue #46): plan that `xp_to_next` over
+  those levels may ease, and that the app scripts may need more runs of a hard dungeon rather than
+  a new seed.
 - **Modifier and prelude.** Propose one run modifier (D5's pattern) and one prelude event
   of the dungeon's own, as owner decisions with a recommendation each.
 

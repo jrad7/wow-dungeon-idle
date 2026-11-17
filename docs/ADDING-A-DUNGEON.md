@@ -9,7 +9,8 @@ plan and the first post-v1 tiled map, then Scarlet Monastery: Library (issue #43
 `../planning/issues/completed/issue-43.md`), the first dungeon on a map it shares with other
 dungeons and the first with two bosses, then the Armory (issue #44), the second dungeon on that map,
 then the Cathedral (issue #45), the third on it, the first to reuse other dungeons' creatures and
-the first with a two-unit finale and a resurrection. What each taught is folded into the steps. The design rules come from spec 14 §3
+the first with a two-unit finale and a resurrection, then Razorfen Downs (issue #46), the first
+with two bosses that have no spawn row and a boss whose add wave wakes at a health mark. What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
 section and the issue plan in the shape below.
@@ -148,7 +149,9 @@ WMO in the folder is the outside, which the hall view uses (step 6). WDT and ADT
 A **tiled** map (SFK, the Deadmines, RFK) has ADT tiles and an empty WDT `MWMO`. The interior is
 the WMO the tiles' own `MWMO` chunks name: RFK's
 `world/maps/razorfenkraulinstance/razorfenkraulinstance.wdt` has six tiles, and four of them
-(`razorfenkraulinstance_28_27.adt` and so on) place `kl_razorfen/razorfenkraul_instance.wmo`.
+(`razorfenkraulinstance_28_27.adt` and so on) place `kl_razorfen/razorfenkraul_instance.wmo`. Razorfen Downs' `RazorfenDowns.wdt` has 24 tiles, and only
+two (`RazorfenDowns_29_27.adt`, `_30_27.adt`) place a WMO, `kl_razorfen/razorfendowns_instance.wmo`:
+read every tile, most of a tiled map's tiles place nothing.
 
 **The exterior** for the hall view is placed on the continent's map. Take the exit point of the
 dungeon's own `areatrigger_teleport` (the "- Exit" row) and work out its tile: ADT
@@ -190,6 +193,14 @@ as several rows in `generated/spawns/<slug>.json`. path-author takes the one nea
 so in the section. Count the kits from the dump's spawn list, not from the section's prose (the BFD
 plan said 19 trash kits; the spawns gave 20).
 
+**A boss with no spawn row.** Vanilla summons some bosses (Razorfen Downs' Tuten'kash comes when the
+gong is rung), and the pinned dump lacks others (Plaguemaw the Rotting has no `creature` row in
+patch 10). Both still get a kit: the exporter accepts an entry with no spawn row as a summoned
+creature, and so do a boss's summoned adds (Amnennar's Frost Spectres). Read the map's `gameobject`
+rows for the summoning object (the gong, 148917) and note each such boss for the walk's stand-in
+(step 5). Also check the left-out list against `pool_creature` (a rare such as Ragglesnout sits in a
+pool) and `patch_min` (Lady Falther'ess's row starts at patch 9, later Scourge content).
+
 ### 2. Export the creatures [I31.8]
 
 1. Add a row to `tools/vmangos-export/dungeons.json`: `slug` (the folder name, `[a-z0-9_]+`),
@@ -216,9 +227,14 @@ plan said 19 trash kits; the spawns gave 20).
    wipes stayed mostly on the reused Myrmidon packs whatever its scales did, so its difficulty came
    from its own trash and the bosses' tuning auras (step 9). `tools/vmangos-export/tests/kits.rs`
    allows a kitted creature in another dungeon's packs as long as its own dungeon uses it too (I45.5).
+   **Many kits** (Razorfen Downs: 16 trash, 6 boss and add kits) split well into a trash task and a
+   boss task, each one export (I46.2, I46.3). A vanilla trait several trash share (the Withered
+   quilboar's Enrage at 30 %) is one shared `ability:creature.*`, which a later boss reuses (Glutton's
+   last frenzy).
 4. `just export` again. That writes `content/base/generated/{creatures,items,loot,spawns}/<slug>.json`
    and the report. `just export-check` must show 0 differences.
-5. Pinned counts move with the new kits and items: `tools/vmangos-export/tests/kits.rs` and, in
+5. Pinned counts move with the new kits and items: `tools/vmangos-export/tests/kits.rs` (two
+   counts, plus a third in `every_kit_creature_runs_the_gambit_list_named_for_it`) and, in
    `crates/idle-content/tests/content_base.rs`, `every_pack_creature_has_a_vmangos_entry_and_a_display_id`
    (kits), `every_wearable_item_has_a_display_id` (worn items) and `kit_creatures_hold_their_weapons`
    (armed). Add each new term with the issue's task id in the comment. Add a
@@ -249,6 +265,16 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
   cooldown longer than any fight (18000 ticks). A resurrection is an ability on `dead_ally` with
   `Resurrect { hp_bp }`. A boss's self-heal at 25 % is the `on_hp_below_bp` + `TriggerAbility`
   opening aura below.
+- **An add wave at a health mark** (Amnennar's Frost Spectres, I46.4): the adds are in the boss's
+  pack, `inactive_at_start` and `optional`, and the boss's opening aura's `on_hp_below_bp` trigger
+  runs `Activate` on `all_allies` (VanCleef's shape). `optional` means a blow that skips the mark
+  leaves them asleep and the fight still ends when the boss dies. Vanilla's two waves (66 % and
+  33 %) become one, as `Activate` wakes every waiting add. Test both ways in `<tag>.rs`: the adds
+  wake together below the mark, and a fight is won with them asleep.
+- **Boss and pack tasks split.** When the bosses' kits land a task before their packs, the opening
+  auras wait for the pack task: an aura no creature or pack uses yet warns (below).
+- There is no silence flag: a vanilla silence (Putrid Stench, the Frozen Souls) is a hit plus an
+  `interrupt`, `ability:creature.silence`'s shape.
 - A buff or effect on another unit of the pack is a gambit, not an opening aura.
 - **Totems have no units** (`Summon` stays unused in content). Flatten each totem into its effect on
   the caster's ability: RFK's Healing Ward is a heal over time on the most wounded ally, a resist
@@ -329,6 +355,11 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    side) and one through a 2-yard doorway (into the Moonshrine). A boss that spawns on a pool floor
    with no open surface above him (Old Serra'kis) gets a `bosses` stand-in on the nearest reachable
    dry floor (a ledge 20 yards away), and the spec section says he is fought from there.
+   **A boss with no spawn row** (step 1) gets a `bosses` stand-in too. Put it on what summons him
+   when there is one (Tuten'kash's node is the Gong's `gameobject` point), else on a floor point a
+   real spawn proves reachable in the room the spec names (Plaguemaw's is a Roach's spawn on the
+   lower halls' floor). Write both points into the spec section; the owner checks them in the
+   client. Razorfen Downs' climb from z 23 to 55 round the bone spiral needed no `links`.
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all).
@@ -393,7 +424,10 @@ These name dungeons by design. Add the new one to each:
   If no seed clears the new dungeon before balance (seed 43 wiped all its Cathedral runs at the
   first scales), let `tests/app/whole.rs` accept a wiped last dungeon for that task only, note it
   on the balance task, and put `assert_eq!(cleared.len(), dungeons.len())` back once the tune
-  lets the seed clear (I45.6, I45.7).
+  lets the seed clear (I45.6, I45.7). A hard dungeon may need more runs, not a new seed: Razorfen
+  Downs' level-34 randoms clear about one run in three, and seed 43 wiped ten and cleared the
+  eleventh, so the scripts give it eleven runs (I46.6). Probe how many a seed needs before
+  sweeping for another; `check.rs` and `whole.rs` count from the script.
 - `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
   failure per dungeon, capped at the panel's `FAILED_PATHS_KEPT` (8, `crates/idle-app/src/render.rs`);
   the ninth dungeon is where the cap started to show (I45.5).
@@ -454,7 +488,17 @@ These name dungeons by design. Add the new one to each:
    `healer_matters` (no-healer within 87 bp of standard); every tune that made a healer count
    (harder trash, Herod at 70 % attack power, more Herod health) slowed `career_level_25`/`_30`/`_35`
    out of band, because the career farms the new dungeon with level-20 heroes. Keep the career band
-   and record the miss in the spec section as a known miss, as I44.6 did. `fresh_dps_parity` has grown at
+   and record the miss in the spec section as a known miss, as I44.6 did (Razorfen Downs too:
+   `healer_matters` 283 bp; higher health / lower damage brought it near 2000 but pushed the fresh
+   clear rate and `tank_matters` out, I46.6).
+
+   **A long walk slows the career.** The career farms the newest dungeon it can clear, so a
+   dungeon with a long walk lowers XP per tick at its levels: Razorfen Downs' 2259-tick walk, three
+   times the Cathedral's, gave about 35 XP a tick against the Cathedral's 55, and `career_level_40`
+   slipped out of band. With the dungeon's own bands met, ease `xp_to_next` over the levels it is
+   farmed at, on a ramp that keeps the table strictly increasing (I46.6: levels 33–36 −3 to −12 %,
+   37–44 −15 %), and log it in spec 12. Goldens whose heroes never level that far move by content
+   hash only. `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -512,7 +556,8 @@ Put these in the plan's hand-off section and the final summary comment:
 
 ## Every file adding a dungeon touched
 
-From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory and the Cathedral, for a check against a plan or a branch
+From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral and
+Razorfen Downs, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -530,7 +575,8 @@ From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory
   `content/base/auras/run.json`, `content/base/modifiers.json`, `content/base/auras/modifiers.json`,
   `content/base/pack.json`, `content/base/README.md`, `crates/idle-content/tests/content_base.rs`
   (pinned counts and `<tag>_creatures_follow_spec_14`).
-- Cap raise: `content/base/tuning/progression.json`, `content/base/tuning/loot.json`,
+- Cap raise: `content/base/tuning/progression.json` (also for an `xp_to_next` change with no
+  raise, step 9), `content/base/tuning/loot.json`,
   `content/base/tuning/gear_presets.json` (also for a `bracket_blue` tier with no cap raise),
   `content/base/items/random_gear.json`,
   `content/base/items/bracket_blue.json`, `content/base/classes/*.json`,
