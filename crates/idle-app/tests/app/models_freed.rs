@@ -180,3 +180,9 @@ fn razorfen_downs_leaves_no_model_behind() {
 fn uldaman_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:uldaman");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn zul_farrak_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:zul_farrak");
+}
