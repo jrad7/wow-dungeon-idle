@@ -69,9 +69,14 @@ It reads only (about 6 s) and prints Markdown:
 - **A map of its own.** A map holding one dungeon (Uldaman's map 70) needs no `spawn_bounds`,
   however many spawns it has.
 - **Loot and scripts.** A boss whose loot is all random-property items drops coin only (the
-  exporter skips them; Uldaman's Revelosh): say so instead of listing his drops. The dump has no
-  boss scripts: confirm spell ids and health marks against a public `smart_scripts` table such as
-  AzerothCore's, and mark them as from there.
+  exporter skips them; Uldaman's Revelosh): say so instead of listing his drops. The dump holds
+  EventAI scripts (`creature_ai_events`, `creature_ai_scripts`) for the creatures that use them
+  (Zul'Farrak's Theka, Antu'sul, Zum'rah: health marks and summons); read those first. For bosses
+  scripted in C++, confirm spell ids and health marks against a public `smart_scripts` table such as
+  AzerothCore's, and mark them as from there. Follow a summon spell in `spell_template` to the
+  creature it summons (Antu'sul's Minion is the Servant of Antu'sul, not the Broodling standing
+  near him; issue #48), and read a debuff's effect before calling it damage (Scarab Plague is a
+  stat drain). `dump_facts.py`'s row parser takes `spell_template`'s exponent numbers.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
 followed). Notable loot in the section comes from this output only, never from memory.
@@ -95,6 +100,12 @@ interior"):
   `kl_razorfen/razorfenkraul_instance.wmo`, the interior. Uldaman (map 70) is one WMO like BFD:
   the WDT names `kz_uldaman_b.wmo`; `kz_uldaman_a.wmo` is the outside, on map 0. Read every tile: Razorfen Downs has 24
   and only `_29_27` and `_30_27` place one (`kl_razorfen/razorfendowns_instance.wmo`).
+- **Outdoor map.** A tiled map whose tiles place no dungeon WMO at all (Zul'Farrak's 21 desert
+  tiles: troll huts, ruins, a gate) is the first outdoor case (issue #48). `interior.wmo` is then
+  the map's main building where the walk starts (spec 13 §6): Zul'Farrak's city gate
+  `tanarisruins/tanarisruins15.wmo`, placed 30 yards from the entrance. If the exit's continent
+  tile places the same building, the hall view uses it too. Plan the walk on terrain with no
+  `links` (Zul'Farrak needed none) and expect a long walk and a large export (+709 files).
 - **Exterior (hall view).** From the "- Exit" row's target point (x, y) on the continent, the ADT
   is `<continent>_<floor(32 - y/533.333)>_<floor(32 - x/533.333)>.adt`; its `MWMO` (and a
   neighbour's) names the outside WMO. RFK: exit (-4463.3, -1664.3) -> `kalimdor_35_40.adt` ->
@@ -138,6 +149,11 @@ interior"):
   waiting add. A vanilla silence is a hit plus an `interrupt` (no silence flag). Several bosses
   fought together (Uldaman's Lost Dwarves) are one pack of `Boss` units, all active, won when all
   die; each still needs two mechanics, so plan a shared ability (`heavy_strike`) for any with one.
+  Waves of trash between two boss nodes (a vanilla stair event) are a fixed event node whose
+  default option fights them in turn, and boss groups fought back to back are one boss node of two
+  packs with no restore (spec 06 §5.1; Zul'Farrak's pyramid, issue #48). Plan a walk `ends` point
+  for the event node and say that its rolled trash adds fights the pacing band does not count.
+  A vanilla immunity that would make some comps unable to win becomes a damage reduction (Theka).
   A once-a-fight buff needs its own fight-long ability when the shared one is shorter than its
   cooldown (Grimlok's Bloodlust): a `self_hp_below_bp` rule recasts it otherwise.
 - **Talent tier on a raise.** Source the new tier from each spec's unused talents, then the
@@ -160,6 +176,9 @@ interior"):
   long walk slows the career at its levels (Razorfen Downs, issue #46): plan that `xp_to_next` over
   those levels may ease (Uldaman's longer walk needed none: check with `just career` first), and
   that the app scripts may need more runs of a hard dungeon rather than a new seed (Uldaman: five).
+  The career reaches a new dungeon right after the previous one's first clear, at the previous
+  dungeon's levels; if it wipes there often, the next career band slips (Zul'Farrak: level 35, fixed
+  by `xp_to_next` 30–34 −18 %). Plan that as a possible spec-12 change in the balance task.
   Plan the balance task to read the trash-fight band as well as the clear rate: a wide band's
   first scales (Uldaman 35–47) hit the clear rate with trash fights under the floor. A wipe golden
   that is a prefix of a retry golden ends after the wipe's `RunFinished`, as a `ticks` budget that

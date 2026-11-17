@@ -53,7 +53,8 @@ def tuples(values):
                 elif c in ",)":
                     if isinstance(field, list):
                         tok = "".join(field).strip()
-                        field = None if tok == "NULL" else (float(tok) if "." in tok else int(tok)) if tok else ""
+                        # Exponents such as -1e17 (spell_template) are floats too.
+                        field = None if tok == "NULL" else (float(tok) if any(ch in tok for ch in ".eE") else int(tok)) if tok else ""
                     row.append(field)
                     field = []
                     i += 1

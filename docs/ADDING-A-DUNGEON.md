@@ -12,7 +12,9 @@ then the Cathedral (issue #45), the third on it, the first to reuse other dungeo
 the first with a two-unit finale and a resurrection, then Razorfen Downs (issue #46), the first
 with two bosses that have no spawn row and a boss whose add wave wakes at a health mark, then
 Uldaman (issue #47), a cap raise to 50, a one-WMO map on its own, a three-unit boss pack and the
-widest band yet (35–47). What each taught is folded into the steps. The design rules come from spec 14 §3
+widest band yet (35–47), then Zul'Farrak (issue #48), the first outdoor dungeon (a walk on open
+terrain), the first fixed event node that chains fights, and a boss node of two packs back to back.
+What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
 section and the issue plan in the shape below.
@@ -170,6 +172,13 @@ the WMO the tiles' own `MWMO` chunks name: RFK's
 two (`RazorfenDowns_29_27.adt`, `_30_27.adt`) place a WMO, `kl_razorfen/razorfendowns_instance.wmo`:
 read every tile, most of a tiled map's tiles place nothing.
 
+An **outdoor** map (Zul'Farrak's `TanarisInstance`, 21 tiles of desert) may place no dungeon WMO
+at all, only small buildings. Then `interior.wmo` is the map's main building where the walk starts
+(spec 13 §6): Zul'Farrak's city gate, `kalimdor/buildings/tanarisruins/tanarisruins15.wmo`, placed
+by `TanarisInstance_30_29.adt` 30 yards from the entrance. When the continent's exit tile places the
+same building (`Kalimdor_37_44.adt` places that gate), the hall view uses it too: the gate seen from
+outside (I48.4).
+
 **The exterior** for the hall view is placed on the continent's map. Take the exit point of the
 dungeon's own `areatrigger_teleport` (the "- Exit" row) and work out its tile: ADT
 `<continent>_<a>_<b>.adt` with `a = floor(32 - y / 533.333)` and `b = floor(32 - x / 533.333)`.
@@ -218,8 +227,14 @@ rows for the summoning object (the gong, 148917) and note each such boss for the
 (step 5). Also check the left-out list against `pool_creature` (a rare such as Ragglesnout sits in a
 pool) and `patch_min` (Lady Falther'ess's row starts at patch 9, later Scourge content).
 
-**Boss scripts.** The dump holds spells and loot but no boss scripts (vmangos keeps those in C++).
-Confirm a boss's spell ids and health marks against a public `smart_scripts` table such as
+**Boss scripts.** The dump holds spells and loot, and EventAI scripts for the creatures that use
+them (`creature_ai_events` and `creature_ai_scripts`: Zul'Farrak's Theka, Antu'sul and Zum'rah,
+with their health marks), but not the bosses vmangos scripts in C++. Read the EventAI rows first.
+Follow a summon spell to the creature it summons in `spell_template`, not to the add the name
+suggests: Antu'sul's Minion summons the level-48 Servant of Antu'sul, not the level-39 Sul'lithuz
+Broodling that stands near him (I48.3). Read a debuff's effect too: Zul'Farrak's Scarab Plague
+cloud is a stat drain, not a damage cloud (I48.2). `dump_facts.py` parses `spell_template`'s
+exponent numbers (`-1e17`) since I48.7, so a throwaway reader can reuse its row parser. Confirm a boss's spell ids and health marks against a public `smart_scripts` table such as
 AzerothCore's (I47.5: Ironaya's and Archaedas'), and keep the spec section's simplification where
 its timers differ. **Loot the exporter skips.** Random-property items are left out by the usual
 rule, so a boss whose whole table is such items drops coin only (Revelosh, I47.5); check the
@@ -309,6 +324,9 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
   (the Stone Keeper's Sand Storms) is a boss opening aura that fires an ability every few seconds.
 - **Boss and pack tasks split.** When the bosses' kits land a task before their packs, the opening
   auras wait for the pack task: an aura no creature or pack uses yet warns (below).
+- **A vanilla immunity** that would leave some parties unable to win becomes a damage reduction:
+  Theka the Martyr's transform is physical immunity in vanilla and −50 % physical damage taken
+  here, so a melee-heavy party can still finish him (I48.3).
 - There is no silence flag: a vanilla silence (Putrid Stench, the Frozen Souls) is a hit plus an
   `interrupt`, `ability:creature.silence`'s shape.
 - A buff or effect on another unit of the pack is a gambit, not an opening aura.
@@ -359,6 +377,15 @@ Use `content/base/dungeons/shadowfang_keep/` as the model:
   Awakened is Bolstering's (`on_ally_died`, a stacking `damage_done` aura), damage only.
 - `content/base/pack.json`'s description and the dungeon's paragraph in `content/base/README.md`.
 
+**Fights chained by an event.** A boss pack must hold a boss-ranked creature, and a boss node's
+sequence holds 2–3 packs (spec 06 §5.1). So waves of trash between two boss nodes (Zul'Farrak's
+pyramid stairs) are a **fixed event node** in `segments`, whose default option fights the waves in
+turn, and two boss groups fought back to back with no restore (Nekrum and Sezz'ziz, then Bly's
+crew) are one boss node of two packs (`Boss(Sequence)`, `no_restore`). Two traps it found (I48.4):
+`content_base.rs`'s v1-events check must leave a dungeon's fixed event out, and
+`crates/idle-sim/tests/party_vitals.rs` skips a tick with a `BoonTaken`, because a boon taken
+after one chained fight lands on the tick the next starts (Kings raises max HP).
+
 The data-driven tests then cover the dungeon (`crates/idle-content/tests/content_base.rs`: the
 chain, prelude, chest, modifier and level-cap rules, `[DGN-002]`–`[DGN-004]`). Add a
 `crates/idle-sim/src/run/tests/<tag>.rs` with the dungeon's structural checks (boss order, the clear
@@ -397,7 +424,13 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    real spawn proves reachable in the room the spec names (Plaguemaw's is a Roach's spawn on the
    lower halls' floor). Write both points into the spec section; the owner checks them in the
    client. Razorfen Downs' climb from z 23 to 55 round the bone spiral needed no `links`, and neither
-   did Uldaman's caves and dig sites: 19 segments, 2814 ticks, the longest walk yet (I47.6).
+   did Uldaman's caves and dig sites: 19 segments, 2814 ticks (I47.6).
+   **Outdoors.** Zul'Farrak's walk on open terrain needed no `links` either: 4 tiles with 59 WMO
+   placements made a 1.5 M-node grid, the pyramid top (z 48) and the temple top (z 53) were on it,
+   and the walk came out at 19 segments, 3132 ticks, the longest yet (I48.4). `ends` names any
+   point a segment must end at, not only an exit: a fixed event node's (`pyramid_top`, at Sergeant
+   Bly's cages). A pair of bosses who walk down to the party (Nekrum and Sezz'ziz) get a `bosses`
+   stand-in where they arrive (the stairs' foot, the nearest dump spawn on the floor below).
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -407,7 +440,10 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    probe of the floor around the boss.
 5. The built walk replaces step 4's sketch, so check `encounter_pacing` again. BFD's fight
    segments came out at 2552 ticks against the sketch's 1660, and pacing went from 110–240 to
-   190–380 to keep the trash fights per run in band (the `<tag>.rs` test). The new lengths change
+   190–380 to keep the trash fights per run in band (the `<tag>.rs` test). Zul'Farrak's longer walk took
+   Uldaman's 130–250 to 10.9 fights; 150–290 brought it back. An event node that rolls trash on its
+   way (the pyramid descent) adds fights the pacing does not count: full Zul'Farrak runs fight 11–13,
+   a known miss (spec 14 §12.5). The new lengths change
    every run of the dungeon, so re-pick the clear and wipe goldens from a fresh sweep; `just
    golden-update` alone may leave a "clear" golden that now wipes.
 
@@ -435,7 +471,8 @@ just asset-export-check
 `asset-derive` reads every dungeon's `interior`, `hall_view` and `art` from content, so it needs no
 list. On a tiled map it takes every tile of the map, so a shared map brings all its dungeons'
 buildings along (the Library: all four wings, +1221 files, 802 MiB exported). That is how the
-renderer loads a map; do not trim it. It notes absent client files. An absent name the new dungeon's content wrote (`art`, a WMO,
+renderer loads a map; do not trim it. An outdoor map brings its whole city too: Zul'Farrak added
+709 files, and the export passed 1 GiB (16 881 files, 1006 MiB, I48.5). It notes absent client files. An absent name the new dungeon's content wrote (`art`, a WMO,
 an icon) is a typo to fix; older absent ones are known. An absent texture that comes from the
 dungeon's own vanilla data is not a typo: BFD added three, a creature display's skins (2890) and an
 item display's sleeve (25801). Name them in the commit. Run `just check-wenilla` after this step: the wenilla examples and
@@ -466,6 +503,8 @@ These name dungeons by design. Add the new one to each:
   Downs' level-34 randoms clear about one run in three, and seed 43 wiped ten and cleared the
   eleventh, so the scripts give it eleven runs (I46.6). Uldaman went the same way: seed 43 cleared
   its third run before balance and its fifth after, so the scripts give it five (I47.7, I47.8).
+  Zul'Farrak's three runs were enough (seed 43 cleared its first). Its `models_freed` test is the
+  longest app test (about 121 s).
   Probe how many a seed needs before sweeping for another; `check.rs` and `whole.rs` count from the
   script, but the seed notes in `whole.rs`, `script.rs` and the README name the run counts.
 - `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
@@ -509,7 +548,7 @@ These name dungeons by design. Add the new one to each:
    that the Holy Priest never cast Power Word: Shield, and `every_kit_ability_is_used_at_level_25`
    failed. Take only items some spec wears: `bracket_blue_dresses_every_spec_at_each_dungeons_max`
    (`crates/idle-sim/src/harness/tests.rs`) fails on a tier item nobody equips (RFK's level-32 tier
-   dropped 15 such Rares; Uldaman's level-46 tier dropped 65 of 91 candidates, I47.8). The new items move `every_wearable_item_has_a_display_id`'s count and
+   dropped 15 such Rares; Uldaman's level-46 tier dropped 65 of 91 candidates, I47.8; Zul'Farrak's level-47 tier kept 9 of 18, I48.6). The new items move `every_wearable_item_has_a_display_id`'s count and
    need `just asset-derive` again (their textures and icons).
 
    **The career farms the new dungeon early.** After the clear unlocks it, the career player runs
@@ -545,7 +584,11 @@ These name dungeons by design. Add the new one to each:
    37–44 −15 %), and log it in spec 12. Goldens whose heroes never level that far move by content
    hash only. A long walk does not always need that: Uldaman's 2814 ticks, the longest yet, left the
    career in band with no `xp_to_next` change (cap 50 at 101 h p50, I47.8), so run
-   `just career` before easing anything. `fresh_dps_parity` has grown at
+   `just career` before easing anything. **The wipe rate at the career's levels counts too.**
+   Zul'Farrak's walk was longer still, but what slowed the career was that the career reaches it
+   right after Uldaman's first clear (about 22 h, heroes near level 30) and wipes about 40 % of
+   those runs: `career_level_35` went to 39.1 h. `xp_to_next` 30–34 −18 % brought it to 36.4 h
+   (−8 % was not enough; I48.6). `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -607,7 +650,7 @@ Put these in the plan's hand-off section and the final summary comment:
 ## Every file adding a dungeon touched
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
-Razorfen Downs and Uldaman, for a check against a plan or a branch
+Razorfen Downs, Uldaman and Zul'Farrak, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -643,13 +686,15 @@ Razorfen Downs and Uldaman, for a check against a plan or a branch
   (seed notes), `crates/idle-app/src/tables/fx.rs` (abilities with no visual),
   `crates/idle-app/src/scene/mod.rs` and `src/render.rs` (the failed-paths cap, step 8; once).
 - Sim tests: `crates/idle-sim/src/run/tests/<tag>.rs`, `crates/idle-sim/src/run/tests.rs`,
-  `crates/idle-sim/tests/golden.rs`, `crates/idle-sim/tests/golden/<tag>_seed*.json`.
+  `crates/idle-sim/tests/golden.rs`, `crates/idle-sim/tests/golden/<tag>_seed*.json`, and
+  `crates/idle-sim/tests/party_vitals.rs` when a new content shape trips it (Zul'Farrak's chained
+  event fights, step 4).
 - Balance: `balance/targets.json`, `balance/reports/<date>-<slug>-*.json`,
   `balance/career/<date>-career-<H>h.json`, `crates/idle-headless/tests/simulate.rs`,
   `crates/idle-headless/tests/career.rs`.
 - Planning: `../planning/specs/14-dungeons.md` and, on a cap raise, specs 04, 05, 08, 12.
 - The procedure itself: `docs/ADDING-A-DUNGEON.md` and `.claude/skills/add-dungeon/SKILL.md` (the
-  last task's lessons), and any tool the procedure tripped on (BFD fixed `idle-headless levels`:
+  last task's lessons; `.claude/skills/add-dungeon/dump_facts.py` when its parser trips), and any tool the procedure tripped on (BFD fixed `idle-headless levels`:
   `crates/idle-headless/{src/levels.rs,tests/levels.rs,README.md}`, I32.2).
 
 Every golden under `crates/idle-sim/tests/golden/` and
