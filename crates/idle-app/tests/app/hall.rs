@@ -400,6 +400,10 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:razorfen_downs".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:uldaman".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
@@ -411,6 +415,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Locked: clear Scarlet Monastery: Library first",
         "Locked: clear Scarlet Monastery: Armory first",
         "Locked: clear Scarlet Monastery: Cathedral first",
+        "Locked: clear Razorfen Downs first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -427,6 +432,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Unlocked by clearing Scarlet Monastery: Armory",
         "Unlocked by clearing Scarlet Monastery: Cathedral",
         "Unlocked by clearing Razorfen Downs",
+        "Unlocked by clearing Uldaman",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -445,6 +451,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:bulwark", true),
         ("modifier:fervent", true),
         ("modifier:plagued", true),
+        ("modifier:awakened", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }

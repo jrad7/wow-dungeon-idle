@@ -174,3 +174,9 @@ fn scarlet_monastery_cathedral_leaves_no_model_behind() {
 fn razorfen_downs_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:razorfen_downs");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn uldaman_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:uldaman");
+}

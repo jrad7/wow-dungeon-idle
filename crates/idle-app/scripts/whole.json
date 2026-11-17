@@ -362,6 +362,33 @@
     { "await": "run_summary" },
     { "command": "AcknowledgeSummary" },
     { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:uldaman", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:uldaman", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:uldaman", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
     { "away": { "secs": 28800 } },
     { "await": "offline_report" },
     "dismiss_report",
