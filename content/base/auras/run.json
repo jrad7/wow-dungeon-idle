@@ -520,6 +520,22 @@
         }
       ],
       "notes": "Spec 14 §11.7: fire damage taken -10 % for the run (the Geomancers, Sculptors, Flameweavers and Galgann)."
+    },
+    {
+      "id": "aura:prelude.tranrek",
+      "name": "Sandfury Troll Charm",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.7: shadow damage taken -10 % for the run (the Shadowcasters, Blood Drinkers, Soul Eaters, Acolytes, Zum'rah, Velratha and Sezz'ziz)."
     }
   ]
 }

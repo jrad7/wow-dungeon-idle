@@ -1,0 +1,440 @@
+{
+  "name": "zf_seed1958_party43",
+  "content_hash": "blake3:417a9e678664941d860b2e3d3e8bb8dddaf2d97d5927be3300dd1df8b02dad84",
+  "seed": 1958,
+  "commands": [
+    [
+      0,
+      {
+        "CreateHero": {
+          "name": "Hero",
+          "race": "race:orc",
+          "class": "class:warrior",
+          "spec": "spec:warrior.protection",
+          "appearance": {
+            "gender": 0,
+            "skin": 0,
+            "face": 0,
+            "hair_style": 0,
+            "hair_color": 0,
+            "facial_feature": 0
+          }
+        }
+      }
+    ],
+    [
+      0,
+      {
+        "SetAutoPick": {
+          "enabled": true
+        }
+      }
+    ],
+    [
+      1,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      4832,
+      "AcknowledgeSummary"
+    ],
+    [
+      4832,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:wailing_caverns",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      17017,
+      "AcknowledgeSummary"
+    ],
+    [
+      17017,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      23318,
+      "AcknowledgeSummary"
+    ],
+    [
+      23318,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:shadowfang_keep",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      28334,
+      "AcknowledgeSummary"
+    ],
+    [
+      28334,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      34906,
+      "AcknowledgeSummary"
+    ],
+    [
+      34906,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_kraul",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      40517,
+      "AcknowledgeSummary"
+    ],
+    [
+      40517,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_library",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      41459,
+      "AcknowledgeSummary"
+    ],
+    [
+      41459,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_library",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      42499,
+      "AcknowledgeSummary"
+    ],
+    [
+      42499,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_library",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      44820,
+      "AcknowledgeSummary"
+    ],
+    [
+      44820,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_armory",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      47637,
+      "AcknowledgeSummary"
+    ],
+    [
+      47637,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      48707,
+      "AcknowledgeSummary"
+    ],
+    [
+      48707,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      49768,
+      "AcknowledgeSummary"
+    ],
+    [
+      49768,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      50657,
+      "AcknowledgeSummary"
+    ],
+    [
+      50657,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      51642,
+      "AcknowledgeSummary"
+    ],
+    [
+      51642,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      52583,
+      "AcknowledgeSummary"
+    ],
+    [
+      52583,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      53539,
+      "AcknowledgeSummary"
+    ],
+    [
+      53539,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      54584,
+      "AcknowledgeSummary"
+    ],
+    [
+      54584,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      57166,
+      "AcknowledgeSummary"
+    ],
+    [
+      57166,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      59611,
+      "AcknowledgeSummary"
+    ],
+    [
+      59611,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_downs",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      60796,
+      "AcknowledgeSummary"
+    ],
+    [
+      60796,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_downs",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      61617,
+      "AcknowledgeSummary"
+    ],
+    [
+      61617,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_downs",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      65947,
+      "AcknowledgeSummary"
+    ],
+    [
+      65947,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:razorfen_downs",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      70378,
+      "AcknowledgeSummary"
+    ],
+    [
+      70378,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:uldaman",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      73756,
+      "AcknowledgeSummary"
+    ],
+    [
+      73756,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:uldaman",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      79201,
+      "AcknowledgeSummary"
+    ],
+    [
+      79201,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:uldaman",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      85354,
+      "AcknowledgeSummary"
+    ],
+    [
+      85354,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:uldaman",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      90654,
+      "AcknowledgeSummary"
+    ],
+    [
+      90654,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:zul_farrak",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ]
+  ],
+  "ticks": 91707,
+  "expect": {
+    "event_hash": "blake3:302e8948ff58bfbc99d3f4caeebf63c2c8e68ef15c1ba58124b3100ea3dd007f",
+    "state_hash": "blake3:b7b9538c9b4f679bdac54d76231cbe6897d5c2d1c5a9149f9a0be86782a62f27",
+    "outcome": "wiped"
+  }
+}

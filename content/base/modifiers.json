@@ -135,6 +135,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §11.6: each fallen packmate makes the rest of the pack hit 10 % harder, up to 4 stacks. Unlocked by Uldaman (issue #47 D5)."
+    },
+    {
+      "id": "modifier:scorching_sun",
+      "name": "Scorching Sun",
+      "icon": "Spell_Fire_SunKey",
+      "on_party": "aura:modifier.scorching_sun",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §12.6: the desert sun parches every hero; healing taken -20 % for the run. Unlocked by Zul'Farrak (issue #48 D5)."
     }
   ]
 }

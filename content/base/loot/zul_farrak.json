@@ -1,0 +1,184 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:zf.chest_greens",
+      "entries": [
+        {
+          "item": "item:ebonhold_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gahzrilla_fang",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_robe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_sphere",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_sash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_hooves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_defender",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:protector_ankleguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:protector_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:protector_pads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:protector_waistband",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_sabatons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_chestguard",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_mask",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool (spec 14 §12.4): Gahz'rilla Fang, the one boss Uncommon, and the city's trash Uncommons (vmangos reference 30043, which the Blood Drinkers, Witch Doctors, Shadowhunters, Soul Eaters and Sandcrawlers reach) as the exporter writes them."
+    },
+    {
+      "id": "loot:chest.zul_farrak",
+      "entries": [
+        {
+          "reference": "loot:zf.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:zf.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        80000,
+        90000
+      ],
+      "notes": "Spec 14 §12.4: one guaranteed Uncommon, a 35 % second, 8–9 gold."
+    }
+  ]
+}

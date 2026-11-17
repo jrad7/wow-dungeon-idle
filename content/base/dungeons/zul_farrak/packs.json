@@ -1,0 +1,405 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:zf.shadowcasters",
+      "name": "Sandfury Shadowcasters",
+      "units": [
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_shadowcaster",
+          "row": "back"
+        },
+        {
+          "creature": "creature:sandfury_shadowcaster",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.blood_drinkers",
+      "name": "Sandfury Blood Drinkers",
+      "units": [
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.gate_doctors",
+      "name": "A Sandfury Witch Doctor and her guard",
+      "units": [
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_witch_doctor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.scarabs",
+      "name": "Scarabs",
+      "units": [
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.sandcrawlers",
+      "name": "Sul'lithuz Sandcrawlers",
+      "units": [
+        {
+          "creature": "creature:sullithuz_sandcrawler"
+        },
+        {
+          "creature": "creature:sullithuz_sandcrawler"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.basin_hunters",
+      "name": "Sandfury Shadowhunters and a Witch Doctor",
+      "units": [
+        {
+          "creature": "creature:sandfury_shadowhunter"
+        },
+        {
+          "creature": "creature:sandfury_shadowhunter"
+        },
+        {
+          "creature": "creature:sandfury_witch_doctor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.basin_mixed",
+      "name": "A Sandcrawler and its keepers",
+      "units": [
+        {
+          "creature": "creature:sullithuz_sandcrawler"
+        },
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_witch_doctor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.shadowhunters",
+      "name": "Sandfury Shadowhunters",
+      "units": [
+        {
+          "creature": "creature:sandfury_shadowhunter"
+        },
+        {
+          "creature": "creature:sandfury_shadowhunter"
+        },
+        {
+          "creature": "creature:sandfury_shadowhunter"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.war_party",
+      "name": "A Sandfury war party",
+      "units": [
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_shadowhunter"
+        },
+        {
+          "creature": "creature:sandfury_witch_doctor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.soul_eaters",
+      "name": "A Sandfury Soul Eater and Blood Drinkers",
+      "units": [
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_blood_drinker"
+        },
+        {
+          "creature": "creature:sandfury_soul_eater",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.city_scarabs",
+      "name": "Scarabs",
+      "units": [
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        },
+        {
+          "creature": "creature:scarab"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.stair_slaves",
+      "name": "Sandfury Slaves and a Drudge",
+      "units": [
+        {
+          "creature": "creature:sandfury_slave"
+        },
+        {
+          "creature": "creature:sandfury_slave"
+        },
+        {
+          "creature": "creature:sandfury_slave"
+        },
+        {
+          "creature": "creature:sandfury_drudge"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.stair_cretins",
+      "name": "Sandfury Cretins and an Acolyte",
+      "units": [
+        {
+          "creature": "creature:sandfury_cretin"
+        },
+        {
+          "creature": "creature:sandfury_cretin"
+        },
+        {
+          "creature": "creature:sandfury_acolyte",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.stair_zealots",
+      "name": "Sandfury Zealots and an Acolyte",
+      "units": [
+        {
+          "creature": "creature:sandfury_zealot"
+        },
+        {
+          "creature": "creature:sandfury_zealot"
+        },
+        {
+          "creature": "creature:sandfury_acolyte",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.summit_guard",
+      "name": "The temple's guard",
+      "units": [
+        {
+          "creature": "creature:sandfury_guardian"
+        },
+        {
+          "creature": "creature:sandfury_guardian"
+        },
+        {
+          "creature": "creature:sullithuz_abomination"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.stair_rush",
+      "name": "The Sandfury charge",
+      "units": [
+        {
+          "creature": "creature:sandfury_cretin"
+        },
+        {
+          "creature": "creature:sandfury_cretin"
+        },
+        {
+          "creature": "creature:sandfury_zealot"
+        },
+        {
+          "creature": "creature:sandfury_zealot"
+        },
+        {
+          "creature": "creature:sandfury_acolyte",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §12.1: the event's \"Charge down into them\" fight, not in `pack_table`."
+    },
+    {
+      "id": "pack:zf.theka",
+      "name": "Theka the Martyr",
+      "units": [
+        {
+          "creature": "creature:theka_the_martyr"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.antusul",
+      "name": "Antu'sul",
+      "units": [
+        {
+          "creature": "creature:antusul"
+        },
+        {
+          "creature": "creature:servant_of_antusul",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:servant_of_antusul",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.antusul.servants",
+        "aura:boss.antusul.tuning"
+      ],
+      "notes": "Spec 14 §12.3 (`[DGN-062]`), issue #48 D3: two Servants of Antu'sul (vanilla's Antu'sul's Minion 11894 summons them, not the Broodlings) wait, inactive and `optional`, until Antu'sul falls below 50 %; a fight he loses with them asleep still ends. Two, not three: rough tune (I48.4)."
+    },
+    {
+      "id": "pack:zf.zumrah",
+      "name": "Witch Doctor Zum'rah",
+      "units": [
+        {
+          "creature": "creature:witch_doctor_zumrah"
+        },
+        {
+          "creature": "creature:zulfarrak_zombie",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:zulfarrak_zombie",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:zulfarrak_dead_hero",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.zumrah.raise_dead"
+      ],
+      "notes": "Spec 14 §12.3 (`[DGN-062]`), issue #48 D3: two Zul'Farrak Zombies and a Dead Hero lie in the graveyard, inactive and `optional`, until Zum'rah falls below 75 %; a fight he loses with them asleep still ends."
+    },
+    {
+      "id": "pack:zf.velratha",
+      "name": "Hydromancer Velratha",
+      "units": [
+        {
+          "creature": "creature:hydromancer_velratha"
+        }
+      ]
+    },
+    {
+      "id": "pack:zf.gahzrilla",
+      "name": "Gahz'rilla",
+      "units": [
+        {
+          "creature": "creature:gahzrilla"
+        }
+      ],
+      "notes": "Spec 14 §12.3: summoned at the Gong of Zul'Farrak; no spawn row, so the walk ends this node at the gong (tools/path-author/dungeons.json)."
+    },
+    {
+      "id": "pack:zf.nekrum_sezzziz",
+      "name": "Nekrum Gutchewer and Shadowpriest Sezz'ziz",
+      "units": [
+        {
+          "creature": "creature:nekrum_gutchewer"
+        },
+        {
+          "creature": "creature:shadowpriest_sezzziz",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §12.1/§12.3 (`[DGN-062]`): the sixth node's first pack, Nekrum first; both active, won when both die. Fought back to back with `pack:zf.bly_crew`."
+    },
+    {
+      "id": "pack:zf.bly_crew",
+      "name": "Sergeant Bly's crew",
+      "units": [
+        {
+          "creature": "creature:sergeant_bly"
+        },
+        {
+          "creature": "creature:raven"
+        },
+        {
+          "creature": "creature:oro_eyegouge",
+          "row": "back"
+        },
+        {
+          "creature": "creature:murta_grimgut",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §12.1/§12.3 (`[DGN-062]`), the owner's D4 flow: freed at the pyramid top, Bly's crew turns on the party once Nekrum and Sezz'ziz fall; all four active, won when all four die. Weegli Blastfuse left out."
+    },
+    {
+      "id": "pack:zf.ukorz",
+      "name": "Chief Ukorz Sandscalp and Ruuzlu",
+      "units": [
+        {
+          "creature": "creature:chief_ukorz_sandscalp"
+        },
+        {
+          "creature": "creature:ruuzlu"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.ukorz.tuning"
+      ],
+      "notes": "Spec 14 §12.3 (`[DGN-062]`): Ukorz first so the walk ends the node at his spawn on the temple top; both active, won when both die."
+    }
+  ]
+}

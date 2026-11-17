@@ -88,6 +88,14 @@ const GOLDENS: &[(&str, &str)] = &[
         "uld_seed1958_party35",
         include_str!("golden/uld_seed1958_party35.json"),
     ),
+    // `uld_seed1958` to its Uldaman clear, then Zul'Farrak with no guild member:
+    // level-43 randoms, retried until a run clears (the fourth, issue #48 I48.4).
+    ("zf_seed1958", include_str!("golden/zf_seed1958.json")),
+    // The same ladder's first Zul'Farrak run, which wipes (five level-43 randoms).
+    (
+        "zf_seed1958_party43",
+        include_str!("golden/zf_seed1958_party43.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -155,7 +163,10 @@ const GOLDENS: &[(&str, &str)] = &[
 /// Uldaman (issue #47 I47.6) extends `rfd_seed1958` past its Razorfen Downs clear
 /// the same way: `uld_seed1958_party35` is its first run of level-35 randoms,
 /// which wipes, and `uld_seed1958` retries until a run clears (the fourth, at
-/// 28 % fresh clears).
+/// 28 % fresh clears). Zul'Farrak (issue #48 I48.4) extends `uld_seed1958` past
+/// its Uldaman clear the same way: `zf_seed1958_party43` is its first run of
+/// level-43 randoms, which wipes, and `zf_seed1958` retries until a run clears
+/// (the fourth, at 37 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -180,6 +191,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfd_seed1958_party34", "wiped", Some(RFD)),
     ("uld_seed1958", "cleared", Some(ULD)),
     ("uld_seed1958_party35", "wiped", Some(ULD)),
+    ("zf_seed1958", "cleared", Some(ZF)),
+    ("zf_seed1958_party43", "wiped", Some(ZF)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -196,6 +209,7 @@ const SMA: &str = "dungeon:scarlet_monastery_armory";
 const SMC: &str = "dungeon:scarlet_monastery_cathedral";
 const RFD: &str = "dungeon:razorfen_downs";
 const ULD: &str = "dungeon:uldaman";
+const ZF: &str = "dungeon:zul_farrak";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

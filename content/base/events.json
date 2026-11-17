@@ -1059,6 +1059,99 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.tranrek",
+      "name": "Tran'rek",
+      "text": "At the edge of Gadgetzan a goblin in a sun-bleached vest waves you over. \"Tran'rek. You're the ones heading for Zul'Farrak, yeah? The Sandfury throw shadow like sand in a storm, their witch doctors worst of all. Here: a troll charm, took it off one of 'em myself. Keeps the dark off you. No charge. Just bring me back some of those scarab shells.\"",
+      "options": [
+        {
+          "label": "Wear the troll charm",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.tranrek",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Thank him and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event:zf.pyramid_stairs",
+      "name": "The Pyramid Stairs",
+      "text": "Sergeant Bly and his crew stumble out of their cages, rubbing their wrists. Below, drums start. Sandfury trolls pour out of the city and up the pyramid's steps, wave after wave, with the temple's priests behind them.",
+      "options": [
+        {
+          "label": "Hold the pyramid top",
+          "risk": "medium",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:zf.stair_slaves"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:zf.stair_cretins"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:zf.stair_zealots"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Charge down into them",
+          "risk": "high",
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:zf.stair_rush"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §12.1 (`[DGN-061]`), the owner's D4 flow: a fixed event at the pyramid top, not in any event table. Holding the top fights the three waves in turn, each with the usual restore after it; charging fights one bigger pack."
     }
   ]
 }

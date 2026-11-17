@@ -1,0 +1,366 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:zul_farrak",
+      "name": "Zul'Farrak",
+      "tier": 12,
+      "level_range": [
+        43,
+        48
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/kalimdor/buildings/tanarisruins/tanarisruins15.wmo",
+        "map_id": 209
+      },
+      "zones": [
+        "sandfury_gate",
+        "antusul_basin",
+        "troll_city",
+        "temple_steps"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 150,
+        "max_steps_between_fights": 290
+      },
+      "pack_table": [
+        {
+          "pack": "pack:zf.shadowcasters",
+          "weight": 30,
+          "zones": [
+            "sandfury_gate"
+          ]
+        },
+        {
+          "pack": "pack:zf.blood_drinkers",
+          "weight": 25,
+          "zones": [
+            "sandfury_gate"
+          ]
+        },
+        {
+          "pack": "pack:zf.gate_doctors",
+          "weight": 20,
+          "zones": [
+            "sandfury_gate"
+          ]
+        },
+        {
+          "pack": "pack:zf.scarabs",
+          "weight": 25,
+          "zones": [
+            "sandfury_gate"
+          ]
+        },
+        {
+          "pack": "pack:zf.sandcrawlers",
+          "weight": 40,
+          "zones": [
+            "antusul_basin"
+          ]
+        },
+        {
+          "pack": "pack:zf.basin_hunters",
+          "weight": 35,
+          "zones": [
+            "antusul_basin"
+          ]
+        },
+        {
+          "pack": "pack:zf.basin_mixed",
+          "weight": 25,
+          "zones": [
+            "antusul_basin"
+          ]
+        },
+        {
+          "pack": "pack:zf.shadowhunters",
+          "weight": 30,
+          "zones": [
+            "troll_city"
+          ]
+        },
+        {
+          "pack": "pack:zf.war_party",
+          "weight": 30,
+          "zones": [
+            "troll_city"
+          ]
+        },
+        {
+          "pack": "pack:zf.soul_eaters",
+          "weight": 20,
+          "zones": [
+            "troll_city"
+          ]
+        },
+        {
+          "pack": "pack:zf.city_scarabs",
+          "weight": 20,
+          "zones": [
+            "troll_city"
+          ]
+        },
+        {
+          "pack": "pack:zf.stair_slaves",
+          "weight": 25,
+          "zones": [
+            "temple_steps"
+          ]
+        },
+        {
+          "pack": "pack:zf.stair_cretins",
+          "weight": 25,
+          "zones": [
+            "temple_steps"
+          ]
+        },
+        {
+          "pack": "pack:zf.stair_zealots",
+          "weight": 25,
+          "zones": [
+            "temple_steps"
+          ]
+        },
+        {
+          "pack": "pack:zf.summit_guard",
+          "weight": 25,
+          "zones": [
+            "temple_steps"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.tranrek",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "zul_farrak_gate",
+          "zone": "sandfury_gate",
+          "length_ticks": 190,
+          "encounters": false
+        },
+        {
+          "id": "lower_city",
+          "zone": "sandfury_gate",
+          "length_ticks": 467
+        },
+        {
+          "id": "scarab_terrace_passage",
+          "zone": "sandfury_gate",
+          "length_ticks": 95
+        },
+        {
+          "id": "scarab_terrace",
+          "zone": "sandfury_gate",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:zf.theka"
+          }
+        },
+        {
+          "id": "basin_path",
+          "zone": "antusul_basin",
+          "length_ticks": 171,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "antusul_basin",
+          "zone": "antusul_basin",
+          "length_ticks": 89,
+          "encounters": false,
+          "node": {
+            "boss": "pack:zf.antusul"
+          }
+        },
+        {
+          "id": "city_heart",
+          "zone": "troll_city",
+          "length_ticks": 350
+        },
+        {
+          "id": "graveyard",
+          "zone": "troll_city",
+          "length_ticks": 140,
+          "encounters": false,
+          "node": {
+            "boss": "pack:zf.zumrah"
+          }
+        },
+        {
+          "id": "pool_path",
+          "zone": "troll_city",
+          "length_ticks": 337,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "sacred_pool_passage",
+          "zone": "troll_city",
+          "length_ticks": 89
+        },
+        {
+          "id": "sacred_pool",
+          "zone": "troll_city",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:zf.velratha"
+          }
+        },
+        {
+          "id": "gong",
+          "zone": "troll_city",
+          "length_ticks": 105,
+          "encounters": false,
+          "node": {
+            "boss": "pack:zf.gahzrilla"
+          }
+        },
+        {
+          "id": "pyramid_climb",
+          "zone": "troll_city",
+          "length_ticks": 326
+        },
+        {
+          "id": "pyramid_top",
+          "zone": "temple_steps",
+          "length_ticks": 127,
+          "encounters": false,
+          "node": {
+            "event": "event:zf.pyramid_stairs"
+          }
+        },
+        {
+          "id": "pyramid_stairs",
+          "zone": "temple_steps",
+          "length_ticks": 81
+        },
+        {
+          "id": "pyramid_foot",
+          "zone": "temple_steps",
+          "length_ticks": 33,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:zf.nekrum_sezzziz",
+              "pack:zf.bly_crew"
+            ]
+          }
+        },
+        {
+          "id": "temple_climb",
+          "zone": "temple_steps",
+          "length_ticks": 219
+        },
+        {
+          "id": "temple_top",
+          "zone": "temple_steps",
+          "length_ticks": 118,
+          "encounters": false,
+          "node": {
+            "boss": "pack:zf.ukorz"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "temple_steps",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.zul_farrak",
+      "clear_xp": 2300,
+      "clear_guild_xp": 575,
+      "wipe_guild_xp": 125,
+      "clear_at_node": 17,
+      "recommended_item_level": 50,
+      "unlock_requires": [
+        "dungeon:uldaman"
+      ],
+      "unlocks_modifiers": [
+        "modifier:scorching_sun"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenZulFarrak.blp",
+      "source": {
+        "notes": "Spec 14 §12. The hall view is a first guess from just outside the exit point in Tanaris' north-west (-6795.56, -2890.72, 8.89) looking at the city gate, for the owner to frame with `just hall-view zul_farrak`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/kalimdor/buildings/tanarisruins/tanarisruins15.wmo",
+        "camera": {
+          "pos_milli": [
+            -6780000,
+            -2905000,
+            18000
+          ],
+          "look_at_milli": [
+            -6805000,
+            -2880000,
+            12000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

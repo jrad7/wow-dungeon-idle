@@ -269,6 +269,25 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   five Uncommons. Its own prelude is `event:prelude.stone_watcher`; clearing it
   unlocks Awakened (each fallen packmate makes the rest hit 10 % harder, up to
   four stacks).
+- **Zul'Farrak** (spec 14 §12, issue #48): its 30 creatures (14 trash, five of
+  them the pyramid's event-only waves, the thirteen boss units and three wave
+  kinds) are exported into `generated/*/zul_farrak.json` (I48.2, I48.3). Map 209
+  holds only this dungeon, so its exporter row has no `spawn_bounds`. It is the
+  first outdoor dungeon: map 209 is a tiled map of open desert, and
+  `interior.wmo` is the city gate the walk starts at. `dungeons/zul_farrak/`
+  (I48.4) has seven boss nodes: Theka the Martyr, Antu'sul, Witch Doctor
+  Zum'rah, Hydromancer Velratha, Gahz'rilla (at the gong; no spawn), Nekrum and
+  Sezz'ziz then Sergeant Bly's crew (one node of two packs back to back), and
+  Chief Ukorz and Ruuzlu (the clear node); between the fifth and sixth, the
+  fixed event `event:zf.pyramid_stairs` fights the stair waves (three packs
+  in turn, or one bigger charge). Four zones and 15 trash packs. Its walk is
+  path-author's: 19 segments, about 3130 ticks, no links. In
+  `auras/zul_farrak.json` Antu'sul's opening aura wakes his two Servants at
+  50 % health and Zum'rah's his two Zombies and Dead Hero at 75 % (all
+  `inactive_at_start`, `optional`). `loot/zul_farrak.json` holds the chest:
+  Gahz'rilla Fang and the city's trash Uncommons. Its own prelude is
+  `event:prelude.tranrek`; clearing it unlocks Scorching Sun (every hero's
+  healing taken −20 % for the run).
 
 ## What is real and what is authored
 

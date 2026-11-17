@@ -4,7 +4,8 @@
 //! The walk's party frames draw each member from this view, so what it says between fights must be
 //! what the next fight starts with: at the tick before every `CombatStarted`, each member's HP, maximum,
 //! resource and whether it is down equal its spawn. A tick that moves HP before its fight (an event's
-//! `Heal` or cost, `PartyHpChanged`) is left out, as the view was right for the tick before it. The
+//! `Heal` or cost, `PartyHpChanged`, or a boon taken, `BoonTaken`) is left out, as the view was right
+//! for the tick before it. The
 //! second pack of a boss sequence starts the tick after the first ends, before the rewards step has
 //! stored what the first left, so it also holds the view to an ended fight's units.
 
@@ -61,7 +62,9 @@ fn check_run(seed: u64, dungeon: &str, level: u8, modifier: Option<&str>, tally:
         let mut moved = false;
         for event in &events {
             match &event.kind {
-                EventKind::PartyHpChanged { .. } => moved = true,
+                // A boon taken on the tick its next fight starts (an event's chained `Fight`s,
+                // Zul'Farrak's pyramid waves) can raise maximum HP before that fight.
+                EventKind::PartyHpChanged { .. } | EventKind::BoonTaken { .. } => moved = true,
                 EventKind::CombatStarted { units, .. } if !moved => {
                     tally.fights += 1;
                     let party: Vec<_> = units.iter().filter(|u| u.unit.0 < 5).collect();

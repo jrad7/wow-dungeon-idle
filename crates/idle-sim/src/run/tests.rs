@@ -33,6 +33,7 @@ mod sml;
 mod stalemate;
 mod uld;
 mod v1;
+mod zf;
 
 /// The base pack and the combat test layer, as shipped: entrance events and all.
 fn full_db() -> Arc<ContentDb> {

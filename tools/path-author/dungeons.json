@@ -131,6 +131,22 @@
       "bosses": {},
       "links": [],
       "notes": "Issue #47 I47.6."
+    },
+    {
+      "dungeon": "zul_farrak",
+      "entrance": [1212.67, 842.04, 8.93346],
+      "entrance_source": "vmangos areatrigger_teleport 924, Zul'Farrak - Entrance",
+      "entrance_trigger": 924,
+      "aliases": ["zf", "zulfarrak"],
+      "ends": {
+        "pyramid_top": [1882.89, 1299.27, 48.38]
+      },
+      "bosses": {
+        "gong": [1651.0, 1172.0, 11.0],
+        "pyramid_foot": [1885.64, 1222.54, 9.16]
+      },
+      "links": [],
+      "notes": "Issue #48 I48.4. Three bosses have no spawn row. Gahz'rilla is summoned at the Gong of Zul'Farrak, so gong ends at the gong (vmangos gameobject 141832). pyramid_top, the fixed event node, ends at Sergeant Bly's cages on the pyramid top (his crew's spawns). Nekrum and Sezz'ziz come down the pyramid after the stair waves, so pyramid_foot ends at the stairs' foot south of the pyramid, at the nearest dump spawn on the city floor below the steps."
     }
   ]
 }

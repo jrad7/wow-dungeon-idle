@@ -186,6 +186,92 @@
         }
       ],
       "notes": "Spec 14 §12.3: physical damage taken +5 % a stack, up to 3, for 30 s (spell 3427)."
+    },
+    {
+      "id": "aura:boss.antusul.servants",
+      "name": "Antu'sul's Minion",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §12.3 (`[DGN-062]`), issue #48 D3: Antu'sul's Servants wake at 50 % health. `Activate` wakes every inactive ally at once, so vanilla's summons at 75 % and 25 % (Antu'sul's Minion 11894) become one wave."
+    },
+    {
+      "id": "aura:boss.zumrah.raise_dead",
+      "name": "Summon Zombies",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 7500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §12.3 (`[DGN-062]`), issue #48 D3: Zum'rah's graveyard rises at 75 % health, the two Zombies and the Dead Hero together (vanilla raises them one by one)."
+    },
+    {
+      "id": "aura:boss.antusul.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -3000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.5, issue #48 I48.4: a hidden tuning aura from the rough tune, so a level-43 fresh party can reach the later bosses."
+    },
+    {
+      "id": "aura:boss.ukorz.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -1500
+          }
+        },
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.5, issue #48 I48.4: a hidden tuning aura from the rough tune, so a level-43 fresh party can reach the later bosses."
     }
   ]
 }

@@ -84,7 +84,7 @@
       "slug": "zul_farrak",
       "map_id": 209,
       "health_scale_bp": 13500,
-      "damage_scale_bp": 15000,
+      "damage_scale_bp": 12500,
       "armor_scale_bp": 10000
     }
   ]

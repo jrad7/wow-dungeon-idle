@@ -423,6 +423,22 @@
         }
       ],
       "notes": "Spec 14 §11.6: damage done +10 % a stack, up to 4 (one per fallen packmate)."
+    },
+    {
+      "id": "aura:modifier.scorching_sun",
+      "name": "Scorching Sun",
+      "icon": "Spell_Fire_SunKey",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_taken": {
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.6: every hero's healing taken -20 % for the run."
     }
   ]
 }
