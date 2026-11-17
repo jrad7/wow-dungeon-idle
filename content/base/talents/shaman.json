@@ -416,6 +416,54 @@
         "aura": "aura:talent.shaman.eye_of_the_storm"
       },
       "notes": "Vanilla Eye of the Storm (Elemental), no pushback after a melee crit, as physical damage taken."
+    },
+    {
+      "id": "talent:shaman.restoration.lightning_mastery",
+      "spec": "spec:shaman.restoration",
+      "tier": 55,
+      "name": "Lightning Mastery",
+      "icon": "Spell_Lightning_LightningBolt01",
+      "description": "Healing spell cast time reduced by 18%.",
+      "grant": {
+        "aura": "aura:talent.shaman.lightning_mastery"
+      },
+      "notes": "Vanilla Lightning Mastery (Elemental), faster Lightning Bolt and Chain Lightning, as heal cast time."
+    },
+    {
+      "id": "talent:shaman.restoration.elemental_warding",
+      "spec": "spec:shaman.restoration",
+      "tier": 55,
+      "name": "Elemental Warding",
+      "icon": "Spell_Nature_SpiritArmor",
+      "description": "Damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.shaman.elemental_warding"
+      },
+      "notes": "Vanilla Elemental Warding (Elemental), less damage from fire, frost and nature totems, as damage taken."
+    },
+    {
+      "id": "talent:shaman.enhancement.call_of_flame",
+      "spec": "spec:shaman.enhancement",
+      "tier": 55,
+      "name": "Call of Flame",
+      "icon": "Spell_Fire_Immolation",
+      "description": "Damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.shaman.call_of_flame"
+      },
+      "notes": "Vanilla Call of Flame (Elemental), more fire totem damage, as damage done."
+    },
+    {
+      "id": "talent:shaman.enhancement.anticipation",
+      "spec": "spec:shaman.enhancement",
+      "tier": 55,
+      "name": "Anticipation",
+      "icon": "Spell_Nature_MirrorImage",
+      "description": "Physical damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.shaman.anticipation"
+      },
+      "notes": "Vanilla Anticipation (Enhancement), dodge chance, as physical damage taken."
     }
   ]
 }

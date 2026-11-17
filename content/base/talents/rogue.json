@@ -208,6 +208,30 @@
         "aura": "aura:talent.rogue.lethality"
       },
       "notes": "Vanilla Lethality (Assassination), bigger crits on the builders, as melee crit."
+    },
+    {
+      "id": "talent:rogue.combat.improved_backstab",
+      "spec": "spec:rogue.combat",
+      "tier": 55,
+      "name": "Improved Backstab",
+      "icon": "Ability_BackStab",
+      "description": "Physical damage done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.rogue.improved_backstab"
+      },
+      "notes": "Vanilla Improved Backstab (Combat), Backstab crit, as physical damage done."
+    },
+    {
+      "id": "talent:rogue.combat.deflection",
+      "spec": "spec:rogue.combat",
+      "tier": 55,
+      "name": "Deflection",
+      "icon": "Ability_Parry",
+      "description": "Physical damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.rogue.deflection"
+      },
+      "notes": "Vanilla Deflection (Combat), parry chance, as physical damage taken."
     }
   ]
 }

@@ -665,7 +665,8 @@
             "talent:druid.feral.feral_faerie_fire",
             "talent:druid.feral.feral_charge",
             "talent:druid.feral.brutal_impact",
-            "talent:druid.feral.feline_swiftness"
+            "talent:druid.feral.feline_swiftness",
+            "talent:druid.feral.improved_enrage"
           ]
         },
         {
@@ -703,7 +704,8 @@
             "talent:druid.restoration.improved_tranquility",
             "talent:druid.restoration.improved_rejuvenation",
             "talent:druid.restoration.natural_shapeshifter",
-            "talent:druid.restoration.natures_grace"
+            "talent:druid.restoration.natures_grace",
+            "talent:druid.restoration.moonfury"
           ]
         },
         {
@@ -742,7 +744,8 @@
             "talent:druid.balance.hurricane",
             "talent:druid.balance.insect_swarm",
             "talent:druid.balance.natures_reach",
-            "talent:druid.balance.natures_grasp"
+            "talent:druid.balance.natures_grasp",
+            "talent:druid.balance.improved_natures_grasp"
           ]
         }
       ],

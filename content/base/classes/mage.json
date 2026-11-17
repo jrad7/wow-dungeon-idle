@@ -661,7 +661,8 @@
             "talent:mage.fire.combustion",
             "talent:mage.fire.pyroblast",
             "talent:mage.fire.arcane_power",
-            "talent:mage.fire.flame_throwing"
+            "talent:mage.fire.flame_throwing",
+            "talent:mage.fire.improved_fire_blast"
           ]
         }
       ],

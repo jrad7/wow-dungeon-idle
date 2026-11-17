@@ -416,6 +416,54 @@
         "aura": "aura:talent.warrior.axe_specialization"
       },
       "notes": "Vanilla Axe Specialization (Arms), crit with axes, as melee crit."
+    },
+    {
+      "id": "talent:warrior.protection.improved_disarm",
+      "spec": "spec:warrior.protection",
+      "tier": 55,
+      "name": "Improved Disarm",
+      "icon": "Ability_Warrior_Disarm",
+      "description": "Damage taken reduced by 6% and threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_disarm"
+      },
+      "notes": "Vanilla Improved Disarm (Protection), a longer Disarm, as damage taken, with tank threat."
+    },
+    {
+      "id": "talent:warrior.protection.iron_will",
+      "spec": "spec:warrior.protection",
+      "tier": 55,
+      "name": "Iron Will",
+      "icon": "Spell_Magic_MageArmor",
+      "description": "Maximum health increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.warrior.iron_will"
+      },
+      "notes": "Vanilla Iron Will (Arms), stun and charm resistance, as health."
+    },
+    {
+      "id": "talent:warrior.fury.sword_specialization",
+      "spec": "spec:warrior.fury",
+      "tier": 55,
+      "name": "Sword Specialization",
+      "icon": "INV_Sword_27",
+      "description": "Physical damage done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.warrior.sword_specialization"
+      },
+      "notes": "Vanilla Sword Specialization (Arms), extra attacks with swords, as physical damage done."
+    },
+    {
+      "id": "talent:warrior.fury.polearm_specialization",
+      "spec": "spec:warrior.fury",
+      "tier": 55,
+      "name": "Polearm Specialization",
+      "icon": "INV_Weapon_Halbard_01",
+      "description": "Melee critical strike chance increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.warrior.polearm_specialization"
+      },
+      "notes": "Vanilla Polearm Specialization (Arms), crit with polearms, as melee crit."
     }
   ]
 }

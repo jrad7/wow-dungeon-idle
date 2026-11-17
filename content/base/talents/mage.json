@@ -208,6 +208,30 @@
         "aura": "aura:talent.mage.incineration"
       },
       "notes": "Vanilla Incineration (Fire), crit chance on Scorch and Fire Blast, as spell crit."
+    },
+    {
+      "id": "talent:mage.fire.improved_fire_blast",
+      "spec": "spec:mage.fire",
+      "tier": 55,
+      "name": "Improved Fire Blast",
+      "icon": "Spell_Fire_Fireball",
+      "description": "Fire damage done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.mage.improved_fire_blast"
+      },
+      "notes": "Vanilla Improved Fire Blast (Fire), a shorter Fire Blast cooldown, as fire damage done."
+    },
+    {
+      "id": "talent:mage.fire.improved_fire_ward",
+      "spec": "spec:mage.fire",
+      "tier": 55,
+      "name": "Improved Fire Ward",
+      "icon": "Spell_Fire_FireArmor",
+      "description": "Damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.mage.improved_fire_ward"
+      },
+      "notes": "Vanilla Improved Fire Ward (Fire), fire reflected by Fire Ward, as damage taken."
     }
   ]
 }

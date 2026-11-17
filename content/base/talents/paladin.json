@@ -624,6 +624,78 @@
         "aura": "aura:talent.paladin.vindication"
       },
       "notes": "Vanilla Vindication (Retribution), weakened attributes on the target, as damage done."
+    },
+    {
+      "id": "talent:paladin.protection.guardians_favor",
+      "spec": "spec:paladin.protection",
+      "tier": 55,
+      "name": "Guardian's Favor",
+      "icon": "Spell_Holy_SealOfProtection",
+      "description": "Damage taken reduced by 6% and threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.guardians_favor_prot"
+      },
+      "notes": "Vanilla Guardian's Favor (Protection), shorter Blessing of Protection and Freedom cooldowns, as damage taken, with tank threat. Holy has it at tier 40, so the aura id carries a suffix (_prot)."
+    },
+    {
+      "id": "talent:paladin.protection.vengeance",
+      "spec": "spec:paladin.protection",
+      "tier": 55,
+      "name": "Vengeance",
+      "icon": "Ability_Racial_Avatar",
+      "description": "Holy damage done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.paladin.vengeance_prot"
+      },
+      "notes": "Vanilla Vengeance (Retribution), more damage after a crit, as holy damage done. Retribution has it at tier 15, so the aura id carries a suffix (_prot)."
+    },
+    {
+      "id": "talent:paladin.holy.blessing_of_kings",
+      "spec": "spec:paladin.holy",
+      "tier": 55,
+      "name": "Blessing of Kings",
+      "icon": "Spell_Magic_MageArmor",
+      "description": "Healing done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.paladin.blessing_of_kings_holy"
+      },
+      "notes": "Vanilla Blessing of Kings (Protection, 11 points), +10% to all stats, as healing done. Protection has it at tier 40, so the aura id carries a suffix (_holy)."
+    },
+    {
+      "id": "talent:paladin.holy.redoubt",
+      "spec": "spec:paladin.holy",
+      "tier": 55,
+      "name": "Redoubt",
+      "icon": "Ability_Defend",
+      "description": "Damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.paladin.redoubt_holy"
+      },
+      "notes": "Vanilla Redoubt (Protection), block after a critical hit taken, as damage taken. Protection has it at tier 10, so the aura id carries a suffix (_holy)."
+    },
+    {
+      "id": "talent:paladin.retribution.precision",
+      "spec": "spec:paladin.retribution",
+      "tier": 55,
+      "name": "Precision",
+      "icon": "Ability_Rogue_Ambush",
+      "description": "Melee critical strike chance increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.paladin.precision_ret"
+      },
+      "notes": "Vanilla Precision (Protection), melee hit chance, as melee crit. Protection has it at tier 20, so the aura id carries a suffix (_ret)."
+    },
+    {
+      "id": "talent:paladin.retribution.improved_seal_of_righteousness",
+      "spec": "spec:paladin.retribution",
+      "tier": 55,
+      "name": "Improved Seal of Righteousness",
+      "icon": "Ability_ThunderBolt",
+      "description": "Holy damage done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_seal_of_righteousness_ret"
+      },
+      "notes": "Vanilla Improved Seal of Righteousness (Holy), a stronger seal, as holy damage done. Protection has it at tier 45, so the aura id carries a suffix (_ret)."
     }
   ]
 }

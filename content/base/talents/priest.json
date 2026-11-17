@@ -416,6 +416,54 @@
         "aura": "aura:talent.priest.improved_inner_fire"
       },
       "notes": "Vanilla Improved Inner Fire (Discipline), more armor from Inner Fire, as damage taken."
+    },
+    {
+      "id": "talent:priest.holy.holy_nova",
+      "spec": "spec:priest.holy",
+      "tier": 55,
+      "name": "Holy Nova",
+      "icon": "Spell_Holy_HolyNova",
+      "description": "Healing done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.priest.holy_nova"
+      },
+      "notes": "Vanilla Holy Nova (Holy), a burst that heals the party, as healing done."
+    },
+    {
+      "id": "talent:priest.holy.spell_warding",
+      "spec": "spec:priest.holy",
+      "tier": 55,
+      "name": "Spell Warding",
+      "icon": "Spell_Holy_SpellWarding",
+      "description": "Damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.priest.spell_warding"
+      },
+      "notes": "Vanilla Spell Warding (Holy), less spell damage taken, as damage taken."
+    },
+    {
+      "id": "talent:priest.shadow.wand_specialization",
+      "spec": "spec:priest.shadow",
+      "tier": 55,
+      "name": "Wand Specialization",
+      "icon": "INV_Wand_01",
+      "description": "Damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.priest.wand_specialization"
+      },
+      "notes": "Vanilla Wand Specialization (Discipline), more wand damage, as damage done."
+    },
+    {
+      "id": "talent:priest.shadow.improved_power_word_fortitude",
+      "spec": "spec:priest.shadow",
+      "tier": 55,
+      "name": "Improved Power Word: Fortitude",
+      "icon": "Spell_Holy_WordFortitude",
+      "description": "Maximum health increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_power_word_fortitude"
+      },
+      "notes": "Vanilla Improved Power Word: Fortitude (Discipline), a stronger Fortitude, as health."
     }
   ]
 }

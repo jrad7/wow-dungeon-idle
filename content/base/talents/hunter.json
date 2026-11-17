@@ -208,6 +208,30 @@
         "aura": "aura:talent.hunter.deterrence"
       },
       "notes": "Vanilla Deterrence (Survival), dodge and parry for a time, as damage taken."
+    },
+    {
+      "id": "talent:hunter.marksmanship.humanoid_slaying",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 55,
+      "name": "Humanoid Slaying",
+      "icon": "Spell_Holy_PrayerOfHealing",
+      "description": "Physical damage done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.hunter.humanoid_slaying"
+      },
+      "notes": "Vanilla Humanoid Slaying (Survival), more damage to humanoids, as physical damage done."
+    },
+    {
+      "id": "talent:hunter.marksmanship.improved_aspect_of_the_monkey",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 55,
+      "name": "Improved Aspect of the Monkey",
+      "icon": "Ability_Hunter_AspectOfTheMonkey",
+      "description": "Damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.hunter.improved_aspect_of_the_monkey"
+      },
+      "notes": "Vanilla Improved Aspect of the Monkey (Beast Mastery), more dodge, as damage taken."
     }
   ]
 }

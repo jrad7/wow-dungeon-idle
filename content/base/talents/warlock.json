@@ -208,6 +208,30 @@
         "aura": "aura:talent.warlock.improved_life_tap"
       },
       "notes": "Vanilla Improved Life Tap (Affliction), more mana from Life Tap, as spell cost."
+    },
+    {
+      "id": "talent:warlock.affliction.improved_drain_life",
+      "spec": "spec:warlock.affliction",
+      "tier": 55,
+      "name": "Improved Drain Life",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "description": "Shadow damage done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.warlock.improved_drain_life"
+      },
+      "notes": "Vanilla Improved Drain Life (Affliction), more Drain Life damage, as shadow damage done."
+    },
+    {
+      "id": "talent:warlock.affliction.fel_stamina",
+      "spec": "spec:warlock.affliction",
+      "tier": 55,
+      "name": "Fel Stamina",
+      "icon": "Spell_Shadow_AntiShadow",
+      "description": "Maximum health increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.warlock.fel_stamina"
+      },
+      "notes": "Vanilla Fel Stamina (Demonology), more stamina for the demon, as the warlock's health."
     }
   ]
 }

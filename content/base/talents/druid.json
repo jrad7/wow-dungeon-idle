@@ -624,6 +624,78 @@
         "aura": "aura:talent.druid.improved_entangling_roots"
       },
       "notes": "Vanilla Improved Entangling Roots (Balance), roots that hold under damage, as damage taken: enemies held off hit the caster less."
+    },
+    {
+      "id": "talent:druid.feral.improved_enrage",
+      "spec": "spec:druid.feral",
+      "tier": 55,
+      "name": "Improved Enrage",
+      "icon": "Ability_Druid_Enrage",
+      "description": "Damage taken reduced by 6% and threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_enrage"
+      },
+      "notes": "Vanilla Improved Enrage (Restoration), rage at the start of Enrage, as damage taken, with tank threat."
+    },
+    {
+      "id": "talent:druid.feral.omen_of_clarity",
+      "spec": "spec:druid.feral",
+      "tier": 55,
+      "name": "Omen of Clarity",
+      "icon": "Spell_Nature_CrystalBall",
+      "description": "Melee abilities cost 18% less.",
+      "grant": {
+        "aura": "aura:talent.druid.omen_of_clarity_feral"
+      },
+      "notes": "Vanilla Omen of Clarity (Restoration), free abilities on a proc, as cheaper melee abilities. Balance has it at tier 40, so the aura id carries a suffix (_feral)."
+    },
+    {
+      "id": "talent:druid.restoration.moonfury",
+      "spec": "spec:druid.restoration",
+      "tier": 55,
+      "name": "Moonfury",
+      "icon": "Spell_Nature_MoonGlow",
+      "description": "Healing done increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.druid.moonfury_resto"
+      },
+      "notes": "Vanilla Moonfury (Balance), 10% more Starfire, Moonfire and Wrath damage, as healing done. Balance has it at tier 15, so the aura id carries a suffix (_resto)."
+    },
+    {
+      "id": "talent:druid.restoration.improved_thorns",
+      "spec": "spec:druid.restoration",
+      "tier": 55,
+      "name": "Improved Thorns",
+      "icon": "Spell_Nature_Thorns",
+      "description": "Damage taken reduced by 6%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_thorns_resto"
+      },
+      "notes": "Vanilla Improved Thorns (Balance), stronger Thorns, as damage taken. Balance has it at tier 45, so the aura id carries a suffix (_resto)."
+    },
+    {
+      "id": "talent:druid.balance.improved_natures_grasp",
+      "spec": "spec:druid.balance",
+      "tier": 55,
+      "name": "Improved Nature's Grasp",
+      "icon": "Spell_Nature_NaturesWrath",
+      "description": "Damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_natures_grasp"
+      },
+      "notes": "Vanilla Improved Nature's Grasp (Balance), a likelier Nature's Grasp root, as damage done."
+    },
+    {
+      "id": "talent:druid.balance.natures_swiftness",
+      "spec": "spec:druid.balance",
+      "tier": 55,
+      "name": "Nature's Swiftness",
+      "icon": "Spell_Nature_RavenForm",
+      "description": "Spell cast time reduced by 18%.",
+      "grant": {
+        "aura": "aura:talent.druid.natures_swiftness_balance"
+      },
+      "notes": "Vanilla Nature's Swiftness (Restoration), one instant nature spell, as spell cast time. Restoration has it at tier 35, so the aura id carries a suffix (_balance)."
     }
   ]
 }

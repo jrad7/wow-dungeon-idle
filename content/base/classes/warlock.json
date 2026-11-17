@@ -661,7 +661,8 @@
             "talent:warlock.affliction.improved_curse_of_agony",
             "talent:warlock.affliction.demonic_sacrifice",
             "talent:warlock.affliction.ruin",
-            "talent:warlock.affliction.improved_shadow_bolt"
+            "talent:warlock.affliction.improved_shadow_bolt",
+            "talent:warlock.affliction.improved_drain_life"
           ]
         }
       ],
