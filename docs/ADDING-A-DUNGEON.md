@@ -162,8 +162,12 @@ start at x 1630). The box goes in the exporter's `spawn_bounds` (step 2); withou
 would size its nav grid round every wing (a WSL out-of-memory risk). The box's tile is
 `<folder>_<floor(32 - y/533.333)>_<floor(32 - x/533.333)>.adt` on the instance map, as for an
 exterior below; the Library's is `MonasteryInstances_32_31`, so its box is that tile,
-`[0, -533.33, 533.33, 0]`. Only one dungeon per map is allowed today: a second wing needs the
-exporter's map-id uniqueness check relaxed for rows whose boxes do not overlap.
+`[0, -533.33, 533.33, 0]`; the Armory's spawns are at x 1630–1965, so its box is its tile,
+`MonasteryInstances_32_28`, `[1600, -533.33, 2133.33, 0]`. Several dungeons may share a map when
+every row on it has a box and no two boxes overlap (boxes touching at an edge count as overlapping,
+so give a neighbour a gap); the exporter stops on a second box-less row (`map_id N is another
+dungeon's (<other>)`) or on overlapping boxes (issue #44, I44.2). Read the tile from the spawns, not
+from the entrance's target point alone, and check the box holds no spawn of a wing already in.
 
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
@@ -391,7 +395,14 @@ These name dungeons by design. Add the new one to each:
    8000 health let a fresh party with no healer clear more often than a standard one, failing
    `healer_matters`; where both cannot hold, move `xp_to_next` (step 0, item 4). In a two-boss
    dungeon the first boss can take nearly all the wipes (Loksey and his hounds: 93 %), so check
-   the wipe spread by boss in the report before tuning the last one. `fresh_dps_parity` has grown at
+   the wipe spread by boss in the report before tuning the last one. In a one-boss dungeon (the
+   Armory: Herod alone) the boss takes most wipes and `target:wipe_spread` can only be met by
+   spreading difficulty into the trash; the geared preset usually wipes under 1 % and the check
+   skips. **Healer relevance against the career.** The Armory met its fresh band but missed
+   `healer_matters` (no-healer within 87 bp of standard); every tune that made a healer count
+   (harder trash, Herod at 70 % attack power, more Herod health) slowed `career_level_25`/`_30`/`_35`
+   out of band, because the career farms the new dungeon with level-20 heroes. Keep the career band
+   and record the miss in the spec section as a known miss, as I44.6 did. `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -402,11 +413,19 @@ These name dungeons by design. Add the new one to each:
    `crates/idle-headless/tests/simulate.rs`.
 3. Goldens: one clear and one wipe, `crates/idle-sim/tests/golden/<tag>_seed<N>.json`. Record them
    with `idle-headless run --seed N --script <file> --name <tag>_seed<N>`, the run playing the ladder
-   to the new dungeon. Take the first seeds that clear and wipe, as task 5.3.2 did. If the tuning
+   to the new dungeon. Take the first seeds that clear and wipe, as task 5.3.2 did. Past the
+   Library no ladder seed clears with the ladder's level-18 hero, so the Armory's goldens send random
+   parties (no guild member) through the Library, up to three runs, then into the new dungeon
+   (`sma_seed1958`, `sma_seed106_party35`). Check each golden's **last** run is the outcome it is
+   pinned as: `sml_seed106`'s replay stopped mid-Library, so its "cleared" was the RFK run's, and it
+   became `sml_seed1958` (I44.6). If the tuning
    changed `xp_to_next`, older dungeons' ladder goldens may lose their outcome too: re-pick those the
    same way (issue #43: sfk_seed44, bfd_seed44 and rfk_seed44 became sfk_seed14, bfd_seed106 and
    rfk_seed141). Add both to
-   `GOLDENS` and `OUTCOMES` in `crates/idle-sim/tests/golden.rs`. Then `just golden-update`.
+   `GOLDENS` and `OUTCOMES` in `crates/idle-sim/tests/golden.rs`. Then `just golden-update`. The app
+   scripts' seeds (`crates/idle-app/scripts/{check,whole}.json`) must still clear the new dungeon:
+   the Armory moved them 76 → 43 (I44.5), and 43 clears it only on its third try, so re-check them
+   after any tune.
 4. `just career 36` (or as many hours as reach the cap at p90) writes
    `balance/career/<date>-career-<H>h.json`. Check `career_level_25`, `career_level_cap` and that
    the new dungeon is reached and cleared. If the pace check in `crates/idle-headless/tests/career.rs`
@@ -436,7 +455,7 @@ Put these in the plan's hand-off section and the final summary comment:
 
 ## Every file adding a dungeon touched
 
-From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul and the Library, for a check against a plan or a branch
+From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library and the Armory, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -445,7 +464,8 @@ From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul and the Library, for a c
   `content/base/generated/items/ragefire_chasm.json` (gen; new `extra_items.txt` rows such as a
   `bracket_blue` tier), `tools/vmangos-export/tests/kits.rs` (pinned counts). The Library's
   `spawn_bounds` (I43.2) was a one-time exporter change: `tools/vmangos-export/src/{inputs,spawns,creatures}.rs`,
-  `tests/creatures.rs`, `README.md`.
+  `tests/creatures.rs`, `README.md`; the Armory (I44.2) let boxed rows share a map:
+  `src/inputs.rs`, `README.md`.
 - Content: `content/base/dungeons/<slug>/{dungeon,packs,path}.json` (`path.json` gen),
   `content/base/abilities/creatures/<slug>.json`, `content/base/abilities/common.json` (a
   modifier's own ability), `content/base/auras/<slug>.json`,

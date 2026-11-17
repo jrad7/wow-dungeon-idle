@@ -46,6 +46,9 @@ It reads only (about 6 s) and prints Markdown:
   the wing's: the spawns round its bosses and its entrance's target point. Plan a `spawn_bounds`
   box for the exporter row (the doc's step 1, "A map shared by several dungeons"), a box that holds
   no other wing's spawn; the box's ADT tile is the interior tile to read below.
+  A second wing on the same map is fine: every row on the map needs a box and no two boxes may
+  overlap or touch (issue #44; the Library's `[0, -533.33, 533.33, 0]`, the Armory's
+  `[1600, -533.33, 2133.33, 0]`). No exporter task is needed for it any more.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
 followed). Notable loot in the section comes from this output only, never from memory.
@@ -105,6 +108,10 @@ interior"):
 - **Balance is a rough tune.** The owner does not want a dungeon plan blocked on balance or a
   golden seed ("just get it working", issue #43). Plan the first goldens with a rough tune of the
   scales inside the dungeon task, and never plan a test of a party that obviously cannot win.
+  Plan goldens past the Library on random parties (no ladder seed clears it with the level-18
+  hero; issue #44). A one-boss dungeon may miss `wipe_spread`, and the career can rule out a
+  tune that makes the healer count (the Armory's `healer_matters` miss): plan both as misses the
+  balance task may record, not blockers.
 - **Modifier and prelude.** Propose one run modifier (D5's pattern) and one prelude event
   of the dungeon's own, as owner decisions with a recommendation each.
 
