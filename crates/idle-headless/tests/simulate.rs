@@ -564,6 +564,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-051] spec 14 §9.5, Scarlet Monastery: Cathedral (issue #45 I45.7).
+        (
+            "target:smc_fresh_clear",
+            "dungeon:scarlet_monastery_cathedral",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:smc_run_duration",
+            "dungeon:scarlet_monastery_cathedral",
+            "run_ticks.p50",
+            1000,
+            2600,
+        ),
+        (
+            "target:smc_trash_fight",
+            "dungeon:scarlet_monastery_cathedral",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

@@ -1519,10 +1519,11 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #44, I44.3: the Scarlet Monastery Armory's 40 exported items. I44.6:
     // bracket_blue's level-39 tier, 22.
     // Issue #45, I45.2: the [45,49] band's 10 exported items and 7 stand-ins. I45.4: the
-    // Scarlet Monastery Cathedral's 68 exported items.
+    // Scarlet Monastery Cathedral's 68 exported items. I45.7:
+    // bracket_blue's level-41 tier, 22.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68 + 22,
         "the export's items and the stand-ins"
     );
 }

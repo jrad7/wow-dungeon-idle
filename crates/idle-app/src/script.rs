@@ -43,8 +43,8 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// the dungeon's level, as the hero comes to them well under 33. Each dungeon unlocks the next, so its
 /// seed is one with a clear among each dungeon's runs: 43 (issue #44; 76, used from issue #43, wipes
 /// its three Armory runs on Herod; 90 wipes in Razorfen Kraul; 25 wipes its Library runs). Since
-/// issue #45 seed 43 wipes all three Cathedral runs on its trash, the script's last runs, and still
-/// runs to its end; of seeds 3, 4, 6, 7, 12 and 90 none gets past an earlier dungeon.
+/// issue #45 seed 43 also clears the Cathedral, on the second of its three runs; of seeds 3, 4, 6, 7,
+/// 12 and 90 none gets past an earlier dungeon.
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
 /// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
@@ -70,8 +70,8 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, `check`'s farming runs
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears the first eight
-/// among its runs and wipes its three Cathedral runs (issue #45, as `check`; 76, from issue #43, wipes its Armory runs; 25, from issue
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears all nine
+/// among its runs (issue #45, as `check`; 76, from issue #43, wipes its Armory runs; 25, from issue
 /// #42, wipes its Library runs; 639, from issue #40, wipes in Blackfathom Deeps).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
 

@@ -1,6 +1,6 @@
 {
   "name": "smc_seed1958",
-  "content_hash": "blake3:0bebb23a3b067324bf063baa0037da8030af474268e13a48ed238a23c5087979",
+  "content_hash": "blake3:bd5243e0e72ce8bc0bba17e17b3aa1dc106b01b18e8636e7e45e185f3aa1e2d0",
   "seed": 1958,
   "commands": [
     [
@@ -193,11 +193,11 @@
       }
     ],
     [
-      48710,
+      48707,
       "AcknowledgeSummary"
     ],
     [
-      48710,
+      48707,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -207,11 +207,11 @@
       }
     ],
     [
-      49412,
+      49768,
       "AcknowledgeSummary"
     ],
     [
-      49412,
+      49768,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -221,11 +221,11 @@
       }
     ],
     [
-      50809,
+      50657,
       "AcknowledgeSummary"
     ],
     [
-      50809,
+      50657,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -235,11 +235,11 @@
       }
     ],
     [
-      51795,
+      51642,
       "AcknowledgeSummary"
     ],
     [
-      51795,
+      51642,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -249,11 +249,11 @@
       }
     ],
     [
-      52737,
+      52583,
       "AcknowledgeSummary"
     ],
     [
-      52737,
+      52583,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -263,11 +263,11 @@
       }
     ],
     [
-      53694,
+      53539,
       "AcknowledgeSummary"
     ],
     [
-      53694,
+      53539,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -277,11 +277,25 @@
       }
     ],
     [
-      54620,
+      54584,
       "AcknowledgeSummary"
     ],
     [
-      54620,
+      54584,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_cathedral",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      57166,
+      "AcknowledgeSummary"
+    ],
+    [
+      57166,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -291,10 +305,10 @@
       }
     ]
   ],
-  "ticks": 57325,
+  "ticks": 59611,
   "expect": {
-    "event_hash": "blake3:730a0ef4710069eff081adbb774b6e19f6f6ff6d3407602fd14d36500af82f05",
-    "state_hash": "blake3:5f7e6b736a219c77cff5fefd8c6b5d1433bf58f3a186945e9b0774635fd091ab",
+    "event_hash": "blake3:186b361253af39623f4c3ca0cc1091642dc2cc9d7010fefe0e0dc17ea1c742f2",
+    "state_hash": "blake3:2623686f926cf9c0c6bab1388646de764f1125a5520f3084cec86657f3ab403a",
     "outcome": "cleared"
   }
 }

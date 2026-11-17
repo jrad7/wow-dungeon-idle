@@ -20,7 +20,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 503
+  items/ragefire_chasm.json: 525
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
   items/scarlet_monastery_cathedral.json: 68
@@ -54,7 +54,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   razorfen_kraul: health 11000 bp, damage 28500 bp, armor 10000 bp
   scarlet_monastery_library: health 9000 bp, damage 21000 bp, armor 10000 bp
   scarlet_monastery_armory: health 10500 bp, damage 28000 bp, armor 10000 bp
-  scarlet_monastery_cathedral: health 9500 bp, damage 22000 bp, armor 10000 bp
+  scarlet_monastery_cathedral: health 9500 bp, damage 19000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 16
   Classification differs from vmangos rank: 53
@@ -62,13 +62,13 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 142
   Creature resistance or immunity dropped: 113
   Creature spells and scripts not imported: 252
-  Item carry limit dropped: 42
-  Item equip spell unmapped: 55
-  Item race limit dropped: 3
+  Item carry limit dropped: 45
+  Item equip spell unmapped: 58
+  Item race limit dropped: 4
   Item set dropped: 16
   Item skipped: 1218
-  Item spell not exported: 35
-  Item stat dropped: 103
+  Item spell not exported: 37
+  Item stat dropped: 105
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 21
   Loot quest row skipped: 105
@@ -715,7 +715,8 @@ Creature spells and scripts not imported (252):
   creature:ward_guardian (4427): spell_list_id 44270
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (42):
+Item carry limit dropped (45):
+  10634 Mindseye Circle: 1
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
@@ -731,8 +732,10 @@ Item carry limit dropped (42):
   19544 Scout's Blade: 1
   19552 Legionnaire's Sword: 1
   19556 Protector's Sword: 1
+  20092 Highlander's Chain Greaves: 1
   20101 Highlander's Lizardhide Boots: 1
   20113 Highlander's Leather Boots: 1
+  20125 Highlander's Plate Girdle: 1
   2039 Plains Ring: 1
   20429 Legionnaire's Band: 1
   20439 Protector's Band: 1
@@ -758,7 +761,7 @@ Item carry limit dropped (42):
   8225 Tainted Pierce: 1
   9378 Shovelphlange's Mining Axe: 1
   9384 Stonevault Shiv: 1
-Item equip spell unmapped (55):
+Item equip spell unmapped (58):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -769,17 +772,20 @@ Item equip spell unmapped (55):
   13041 Guardian Blade: spell 13388
   13045 Viscous Hammer: spell 15806
   13049 Deanship Claymore: spell 13390
+  13074 Golem Shard Leggings: spell 13384
   13095 Assault Band: spell 9331
   13245 Kresh's Back: spell 7517
   1465 Tigerbane: spell 19691
   1484 Witching Stave: spell 9412
   1717 Double Link Tunic: spell 18369
+  1720 Tanglewood Staff: spell 9411
   18238 Shadowskin Gloves: spell 7597
   19507 Inquisitor's Shawl: spell 9415
   19508 Branded Leather Bracers: spell 9142
   1980 Underworld Band: spell 9414
   1992 Swampchill Fetish: spell 9402
   1992 Swampchill Fetish: spell 9412
+  20092 Highlander's Chain Greaves: spell 23990
   20101 Highlander's Lizardhide Boots: spell 23990
   20101 Highlander's Lizardhide Boots: spell 9138
   20113 Highlander's Leather Boots: spell 23990
@@ -814,9 +820,10 @@ Item equip spell unmapped (55):
   9378 Shovelphlange's Mining Axe: spell 9140
   9385 Archaic Defender: spell 13390
   9405 Girdle of Golem Strength: spell 7516
-Item race limit dropped (3):
+Item race limit dropped (4):
   19556 Protector's Sword
   19808 Rockhide Strongfish
+  20092 Highlander's Chain Greaves
   23177 Lady Falther'ess' Finger
 Item set dropped (16):
   10328 Scarlet Chestpiece: set 163
@@ -2054,7 +2061,7 @@ Item skipped (1218):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (35):
+Item spell not exported (37):
   11121 Darkwater Talwar: spell 16408 on hit
   1265 Scorpion Sting: spell 18208 on hit
   12974 The Black Knight: spell 14106 on hit
@@ -2074,6 +2081,7 @@ Item spell not exported (35):
   2912 Claw of the Shadowmancer: spell 16409 on hit
   3194 Black Malice: spell 18205 on hit
   3854 Frost Tiger Blade: spell 13439 on hit
+  4090 Mug O' Hurt: spell 13496 on hit
   4262 Gem-studded Leather Belt: spell 9163 on use
   5756 Sliverblade: spell 18398 on hit
   6220 Meteor Shard: spell 13442 on hit
@@ -2090,8 +2098,10 @@ Item spell not exported (35):
   934 Stalvan's Reaper: spell 13524 on hit
   937 Black Duskwood Staff: spell 18138 on hit
   9404 Olaf's All Purpose Shield: spell 12438 on use
-Item stat dropped (103):
+  9511 Bloodletter Scalpel: spell 13486 on hit
+Item stat dropped (105):
   10571 Ebony Boneclub: shadow_res 5
+  10763 Icemetal Barbute: frost_res 10
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
   1204 The Green Tower: block 25
@@ -2103,6 +2113,7 @@ Item stat dropped (103):
   13064 Jaina's Firestarter: dmg_type1 2
   13079 Shield of Thorsen: block 14
   13081 Skullance Shield: block 19
+  13082 Mountainside Buckler: block 25
   13103 Pads of the Venom Spider: nature_res 5
   13129 Firemane Leggings: fire_res 10
   1318 Night Reaver: dmg_type2 5

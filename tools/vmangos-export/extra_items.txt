@@ -306,6 +306,33 @@
 20101 ragefire_chasm  # Highlander's Lizardhide Boots: bracket_blue l39
 20113 ragefire_chasm  # Highlander's Leather Boots: bracket_blue l39
 
+# bracket_blue tier at required level 41 (issue #45, I45.7, D10): real Rares of required level
+# 40-41 only (the Cathedral's own Rares are required level 39 and stay out). Trinkets, random-suffix
+# items and PvP rank items are left out, and the Highlander's set stands for its Defiler's twin.
+# Only items some spec wears.
+1720 ragefire_chasm  # Tanglewood Staff: bracket_blue l41
+2815 ragefire_chasm  # Curve-bladed Ripper: bracket_blue l41
+4090 ragefire_chasm  # Mug O' Hurt: bracket_blue l41
+7938 ragefire_chasm  # Truesilver Gauntlets: bracket_blue l41
+9359 ragefire_chasm  # Wirt's Third Leg: bracket_blue l41
+9430 ragefire_chasm  # Spaulders of a Lost Age: bracket_blue l41
+9432 ragefire_chasm  # Skullplate Bracers: bracket_blue l41
+9433 ragefire_chasm  # Forgotten Wraps: bracket_blue l41
+9511 ragefire_chasm  # Bloodletter Scalpel: bracket_blue l41
+9512 ragefire_chasm  # Blackmetal Cape: bracket_blue l41
+10631 ragefire_chasm  # Murkwater Gauntlets: bracket_blue l41
+10634 ragefire_chasm  # Mindseye Circle: bracket_blue l41
+10763 ragefire_chasm  # Icemetal Barbute: bracket_blue l41
+10775 ragefire_chasm  # Carapace of Tuten'kash: bracket_blue l41
+13026 ragefire_chasm  # Heaven's Light: bracket_blue l41
+13068 ragefire_chasm  # Obsidian Greaves: bracket_blue l41
+13071 ragefire_chasm  # Plated Fist of Hakoo: bracket_blue l41
+13074 ragefire_chasm  # Golem Shard Leggings: bracket_blue l41
+13082 ragefire_chasm  # Mountainside Buckler: bracket_blue l41
+13115 ragefire_chasm  # Sheepshear Mantle: bracket_blue l41
+20092 ragefire_chasm  # Highlander's Chain Greaves: bracket_blue l41
+20125 ragefire_chasm  # Highlander's Plate Girdle: bracket_blue l41
+
 # Band 45-49, for the level-45 cap (issue #45, I45.2). Nine vendor whites (cloth, leather and
 # mail chest, hands and legs) and a vendor shield at the floor; items/random_gear.json holds the
 # weapon stand-ins, as vanilla has no non-random weapon below Rare at required level 45.

@@ -87,6 +87,48 @@
         }
       ],
       "notes": "Spec 14 §9.3 (`[DGN-050]`): when an enemy of the hero (Mograine, the finale's one active enemy) dies, Whitemane (inactive) is activated. `activate`'s picks include inactive units. It fires on Mograine's death whatever blow killed him, which an `on_hp_below_bp` trigger on Mograine cannot promise (a unit at 0 HP fires no trigger)."
+    },
+    {
+      "id": "aura:boss.fairbanks.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 8000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 10000
+          }
+        }
+      ],
+      "notes": "Spec 14 §9.5 (`[DGN-051]`), issue #45 I45.7: a hidden tuning aura, so Fairbanks takes a share of the wipes while the exporter's damage scale keeps the courtyard trash in reach."
+    },
+    {
+      "id": "aura:boss.mograine.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 10000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 20000
+          }
+        }
+      ],
+      "notes": "Spec 14 §9.5 (`[DGN-051]`), issue #45 I45.7: a hidden tuning aura on Mograine (the finale pack's first unit, which opening auras go to), so the finale takes a share of the wipes."
     }
   ]
 }

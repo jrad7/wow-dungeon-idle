@@ -65,7 +65,7 @@ const GOLDENS: &[(&str, &str)] = &[
         include_str!("golden/sma_seed106_party35.json"),
     ),
     // `sma_seed1958`'s ladder, then the Scarlet Monastery Cathedral with no guild
-    // member: level-34 randoms, retried until a run clears (the eighth).
+    // member: level-34 randoms, retried until a run clears (the ninth, after I45.7's tune).
     ("smc_seed1958", include_str!("golden/smc_seed1958.json")),
     // The same ladder's first Cathedral run, which wipes (five level-34 randoms).
     (
@@ -132,7 +132,7 @@ const GOLDENS: &[(&str, &str)] = &[
 /// clears the Armory, so both Cathedral goldens extend `sma_seed1958` with
 /// Cathedral runs of level-34 randoms (no guild member): `smc_seed1958_party34`
 /// is its first run, which wipes, and `smc_seed1958` retries until a run
-/// clears (the eighth, at 27 % fresh clears).
+/// clears (the ninth since I45.7's tune, at 34 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),

@@ -196,7 +196,8 @@
         }
       ],
       "opening_auras": [
-        "aura:boss.fairbanks.last_prayer"
+        "aura:boss.fairbanks.last_prayer",
+        "aura:boss.fairbanks.tuning"
       ],
       "notes": "Spec 14 §9.3: Fairbanks alone; he heals himself once below 25 % health."
     },
@@ -214,7 +215,8 @@
         }
       ],
       "opening_auras": [
-        "aura:boss.mograine.call_whitemane"
+        "aura:boss.mograine.call_whitemane",
+        "aura:boss.mograine.tuning"
       ],
       "notes": "Spec 14 §9.3 (`[DGN-050]`), issue #45 D3: Whitemane waits inactive (not `optional`, so the fight cannot end while she is out) until Mograine dies (the party's `aura:boss.whitemane.watch` wakes her); below 50 % herself she casts Deep Sleep on the party and Scarlet Resurrection on Mograine, each once (gambit rules on fight-long cooldowns)."
     }
