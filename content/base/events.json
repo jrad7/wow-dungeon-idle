@@ -925,6 +925,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.scarlet_confessor",
+      "name": "A Doubting Confessor",
+      "text": "At the cathedral door a young confessor in a frayed red robe stops you with a shaking hand. \"The Sorcerers keep the courtyard. I have stood their watch: I know when the frost comes and where it falls. Let me walk you past them. Or, if you would rather not trust a Crusader, take a blessing from someone who still believes in the Light, and go in as you are.\"",
+      "options": [
+        {
+          "label": "Learn the Sorcerers' watch",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.scarlet_confessor",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Take his blessing",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.confessor_blessing",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

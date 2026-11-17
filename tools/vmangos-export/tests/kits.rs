@@ -95,8 +95,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8);
 }
 
-// [V1-003] every creature of a dungeon's packs has a kit in that dungeon, and only the
-// invented Event creatures have none.
+// [V1-003] every creature with a kit is in its own dungeon's packs (other dungeons may reuse
+// it, spec 14 §3.2), and only the invented Event creatures have none.
 #[test]
 fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
     let db = pack();
@@ -127,16 +127,17 @@ fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
             .collect();
         assert!(!packs.is_empty(), "{id} is in no pack");
         match dungeon_of.get(def.gambits.as_str()) {
+            // Its own dungeon uses it; another dungeon's packs may reuse it as it is
+            // (spec 14 §3.2 "Reused creatures", issue #45 D4: the Cathedral's Myrmidons,
+            // Defenders, Monks and Chaplains keep the Armory's and the Library's kits).
             Some(dungeon) => {
                 let owner = format!("dungeon:{dungeon}");
-                for pack in packs {
-                    assert!(
-                        pack_referrers
-                            .get(pack.as_str())
-                            .is_some_and(|by| by.contains(&owner)),
-                        "{id} in {pack}, which {owner} does not use"
-                    );
-                }
+                assert!(
+                    packs.iter().any(|pack| pack_referrers
+                        .get(pack.as_str())
+                        .is_some_and(|by| by.contains(&owner))),
+                    "{id} is in none of {owner}'s packs: {packs:?}"
+                );
             }
             None => {
                 without_kit.insert(id);

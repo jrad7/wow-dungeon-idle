@@ -479,7 +479,9 @@ mod tests {
 
         let paths = read_paths(Path::new("no/such/pack"), &content, &mut failures);
         assert!(paths.0.is_empty());
-        assert_eq!(failures.recent.len(), dungeons, "{:?}", failures.recent);
+        // The panel keeps the last few failures: nine dungeons (issue #45) pass its eight.
+        let kept = dungeons.min(crate::render::FAILED_PATHS_KEPT);
+        assert_eq!(failures.recent.len(), kept, "{:?}", failures.recent);
     }
 
     // Spec 10 §3.5: the banner names the boss, a sequence by its first, and every boss in the pack has one.

@@ -64,6 +64,14 @@ const GOLDENS: &[(&str, &str)] = &[
         "sma_seed106_party35",
         include_str!("golden/sma_seed106_party35.json"),
     ),
+    // `sma_seed1958`'s ladder, then the Scarlet Monastery Cathedral with no guild
+    // member: level-34 randoms, retried until a run clears (the eighth).
+    ("smc_seed1958", include_str!("golden/smc_seed1958.json")),
+    // The same ladder's first Cathedral run, which wipes (five level-34 randoms).
+    (
+        "smc_seed1958_party34",
+        include_str!("golden/smc_seed1958_party34.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -120,7 +128,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// Library's clear was `sml_seed106`, whose replay ended partway through its
 /// Library run (which wipes), so its `cleared` was the RFK run's; it is now
 /// `sml_seed1958`, `sma_seed1958` up to the Armory start, whose third Library
-/// run of randoms clears.
+/// run of randoms clears. The Cathedral (issue #45 I45.5): only ladder 1958
+/// clears the Armory, so both Cathedral goldens extend `sma_seed1958` with
+/// Cathedral runs of level-34 randoms (no guild member): `smc_seed1958_party34`
+/// is its first run, which wipes, and `smc_seed1958` retries until a run
+/// clears (the eighth, at 27 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -139,6 +151,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("sml_seed106_party33", "wiped", Some(SML)),
     ("sma_seed1958", "cleared", Some(SMA)),
     ("sma_seed106_party35", "wiped", Some(SMA)),
+    ("smc_seed1958", "cleared", Some(SMC)),
+    ("smc_seed1958_party34", "wiped", Some(SMC)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -152,6 +166,7 @@ const BFD: &str = "dungeon:blackfathom_deeps";
 const RFK: &str = "dungeon:razorfen_kraul";
 const SML: &str = "dungeon:scarlet_monastery_library";
 const SMA: &str = "dungeon:scarlet_monastery_armory";
+const SMC: &str = "dungeon:scarlet_monastery_cathedral";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

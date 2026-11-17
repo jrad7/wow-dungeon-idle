@@ -212,8 +212,23 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Fairbanks' Curse of Blood (physical damage taken up) and self-heal,
   Mograine's Crusader Strike, and Whitemane's Deep Sleep (the shared Sleep aura
   on the whole party) and Scarlet Resurrection (a dead ally back at half
-  health). The finale's trigger auras and Whitemane's resurrection gambit list
-  come with the boss pack (I45.5).
+  health).
+  `dungeons/scarlet_monastery_cathedral/` (I45.5) has two boss nodes,
+  Fairbanks' then Mograine and Whitemane's (the clear node), three zones and 12
+  trash packs. Its walk is path-author's: 11 segments, about 690 ticks, no links
+  (the courtyard steps and the dais are on the grid), one WMO over two tiles.
+  The walk is shorter than the Armory's, so `encounter_pacing` is 34–76 steps
+  for about 8.5 trash fights a run. In `auras/scarlet_monastery_cathedral.json`,
+  Fairbanks' pack opening aura heals him once below 25 %. In the finale
+  Whitemane starts inactive: Mograine's opening aura marks the party at the
+  start of the fight with `aura:boss.whitemane.watch`, whose `on_enemy_died`
+  trigger activates her when Mograine dies. An inactive unit cannot hold an aura
+  of its own, so the trigger lives on the heroes. Below 50 % her gambit list
+  casts Deep Sleep and then Scarlet Resurrection on Mograine, each once on a
+  fight-long cooldown. `loot/scarlet_monastery_cathedral.json` holds the chest:
+  Fairbanks' Uncommons and the wing's trash world drops. Its own prelude is
+  `event:prelude.scarlet_confessor`; clearing it unlocks Fervent (every enemy
+  takes 25 % less damage once below 30 % health).
 
 ## What is real and what is authored
 

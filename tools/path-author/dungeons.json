@@ -95,6 +95,17 @@
       "bosses": {},
       "links": [],
       "notes": "Issue #44 I44.4."
+    },
+    {
+      "dungeon": "scarlet_monastery_cathedral",
+      "entrance": [853.179, 1319.18, 18.6714],
+      "entrance_source": "vmangos areatrigger_teleport 610, Scarlet Monastery Cathedral - Entrance",
+      "entrance_trigger": 610,
+      "aliases": ["smc", "cathedral"],
+      "ends": {},
+      "bosses": {},
+      "links": [],
+      "notes": "Issue #45 I45.5."
     }
   ]
 }

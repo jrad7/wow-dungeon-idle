@@ -180,6 +180,26 @@
       "id": "gambit:creature.high_inquisitor_whitemane.default",
       "gambits": [
         {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.deep_sleep",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 6,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.scarlet_resurrection",
+          "target": "dead_ally"
+        },
+        {
           "priority": 20,
           "condition": {
             "ally_hp_below_bp": {

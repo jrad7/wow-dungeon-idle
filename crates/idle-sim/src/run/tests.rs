@@ -27,6 +27,7 @@ mod rfk;
 mod rolls;
 mod sfk;
 mod sma;
+mod smc;
 mod sml;
 mod stalemate;
 mod v1;

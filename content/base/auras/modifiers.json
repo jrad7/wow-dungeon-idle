@@ -286,6 +286,48 @@
         }
       ],
       "notes": "Spec 14 §8.6: every enemy takes 15 % less physical damage."
+    },
+    {
+      "id": "aura:modifier.fervent",
+      "name": "Fervent",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:modifier.fervent_zeal",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §9.6: below 30 % health, once, the enemy turns zealous."
+    },
+    {
+      "id": "aura:modifier.fervent_zeal",
+      "name": "Zeal",
+      "icon": "Spell_Holy_InnerFire",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §9.6: every school's damage taken -25 % for the rest of the fight."
     }
   ]
 }

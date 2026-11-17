@@ -441,6 +441,37 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:prelude.scarlet_confessor",
+      "name": "The Sorcerers' Watch",
+      "icon": "Spell_Frost_FrostArmor02",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "frost",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §9.7: frost damage taken -10 % for the run (the Sorcerers' Blizzard and Frostbolt)."
+    },
+    {
+      "id": "aura:prelude.confessor_blessing",
+      "name": "Confessor's Blessing",
+      "icon": "Spell_Holy_Renew",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 500
+          }
+        }
+      ],
+      "notes": "Spec 14 §9.7: the other safe option, healing done +5 % for the run."
     }
   ]
 }

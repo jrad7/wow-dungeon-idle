@@ -1,0 +1,222 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:smc.gate_guard",
+      "name": "Scarlet Myrmidons and a Defender",
+      "units": [
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.sorcerers",
+      "name": "Scarlet Defenders and a Sorcerer",
+      "units": [
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_sorcerer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.centurions",
+      "name": "Scarlet Centurions and a Wizard",
+      "units": [
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_wizard"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.courtyard_watch",
+      "name": "Scarlet Courtyard Watch",
+      "units": [
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_sorcerer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.myrmidon_line",
+      "name": "Scarlet Myrmidons",
+      "units": [
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.centurion_squad",
+      "name": "Scarlet Centurions",
+      "units": [
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_centurion"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.war_mages",
+      "name": "Scarlet War Mages",
+      "units": [
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_wizard"
+        },
+        {
+          "creature": "creature:scarlet_sorcerer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.stair_guard",
+      "name": "Scarlet Centurions and a Defender",
+      "units": [
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.champions",
+      "name": "Scarlet Champions and an Abbot",
+      "units": [
+        {
+          "creature": "creature:scarlet_champion"
+        },
+        {
+          "creature": "creature:scarlet_champion"
+        },
+        {
+          "creature": "creature:scarlet_abbot",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.monks",
+      "name": "Scarlet Monks and a Chaplain",
+      "units": [
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_chaplain",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.congregation",
+      "name": "Scarlet Congregation",
+      "units": [
+        {
+          "creature": "creature:scarlet_champion"
+        },
+        {
+          "creature": "creature:scarlet_monk"
+        },
+        {
+          "creature": "creature:scarlet_abbot",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.honour_guard",
+      "name": "Scarlet Honour Guard",
+      "units": [
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_centurion"
+        },
+        {
+          "creature": "creature:scarlet_wizard"
+        }
+      ]
+    },
+    {
+      "id": "pack:smc.fairbanks",
+      "name": "High Inquisitor Fairbanks",
+      "units": [
+        {
+          "creature": "creature:high_inquisitor_fairbanks"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.fairbanks.last_prayer"
+      ],
+      "notes": "Spec 14 §9.3: Fairbanks alone; he heals himself once below 25 % health."
+    },
+    {
+      "id": "pack:smc.mograine_whitemane",
+      "name": "Scarlet Commander Mograine and High Inquisitor Whitemane",
+      "units": [
+        {
+          "creature": "creature:scarlet_commander_mograine"
+        },
+        {
+          "creature": "creature:high_inquisitor_whitemane",
+          "row": "back",
+          "inactive_at_start": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.mograine.call_whitemane"
+      ],
+      "notes": "Spec 14 §9.3 (`[DGN-050]`), issue #45 D3: Whitemane waits inactive (not `optional`, so the fight cannot end while she is out) until Mograine dies (the party's `aura:boss.whitemane.watch` wakes her); below 50 % herself she casts Deep Sleep on the party and Scarlet Resurrection on Mograine, each once (gambit rules on fight-long cooldowns)."
+    }
+  ]
+}

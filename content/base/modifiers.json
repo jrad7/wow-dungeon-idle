@@ -108,6 +108,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §8.6: every enemy takes 15 % less physical damage, so casters matter. Unlocked by the Scarlet Monastery Armory (issue #44 D4)."
+    },
+    {
+      "id": "modifier:fervent",
+      "name": "Fervent",
+      "icon": "Spell_Holy_InnerFire",
+      "on_enemies": "aura:modifier.fervent",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §9.6: every enemy takes 25 % less damage once below 30 % health, for the rest of the fight. Unlocked by the Scarlet Monastery Cathedral (issue #45 D6)."
     }
   ]
 }

@@ -19,6 +19,74 @@
         }
       ],
       "notes": "Spec 14 §9.3: physical damage taken +20 % for 150 ticks."
+    },
+    {
+      "id": "aura:boss.fairbanks.last_prayer",
+      "name": "Heal",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.fairbanks_heal",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §9.3: Fairbanks heals himself once below 25 % health (vmangos boss_high_inquisitor_fairbanks casts Heal 12039 at 25 %)."
+    },
+    {
+      "id": "aura:boss.mograine.call_whitemane",
+      "name": "Call Whitemane",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": "on_combat_start",
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.whitemane.watch",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §9.3 (`[DGN-050]`), issue #45 D3: at the start of the finale Mograine marks the party with `aura:boss.whitemane.watch`. An inactive unit cannot hold an aura of its own (opening auras go to the pack's first unit, and side-wide `apply_aura` picks skip inactive units), so the trigger that wakes Whitemane lives on the heroes, the side that sees Mograine die."
+    },
+    {
+      "id": "aura:boss.whitemane.watch",
+      "name": "Whitemane's Watch",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": "on_enemy_died",
+          "once": true,
+          "effects": [
+            {
+              "activate": {
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §9.3 (`[DGN-050]`): when an enemy of the hero (Mograine, the finale's one active enemy) dies, Whitemane (inactive) is activated. `activate`'s picks include inactive units. It fires on Mograine's death whatever blow killed him, which an `on_hp_below_bp` trigger on Mograine cannot promise (a unit at 0 HP fires no trigger)."
     }
   ]
 }

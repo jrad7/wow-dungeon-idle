@@ -1,0 +1,274 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:scarlet_monastery_cathedral",
+      "name": "Scarlet Monastery: Cathedral",
+      "tier": 9,
+      "level_range": [
+        34,
+        42
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/ld_scarletmonestary/monestary_cathedral.wmo",
+        "map_id": 189
+      },
+      "zones": [
+        "courtyard",
+        "upper_courtyard",
+        "nave"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 34,
+        "max_steps_between_fights": 76
+      },
+      "pack_table": [
+        {
+          "pack": "pack:smc.gate_guard",
+          "weight": 35,
+          "zones": [
+            "courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.sorcerers",
+          "weight": 25,
+          "zones": [
+            "courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.centurions",
+          "weight": 25,
+          "zones": [
+            "courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.courtyard_watch",
+          "weight": 15,
+          "zones": [
+            "courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.myrmidon_line",
+          "weight": 25,
+          "zones": [
+            "upper_courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.centurion_squad",
+          "weight": 30,
+          "zones": [
+            "upper_courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.war_mages",
+          "weight": 25,
+          "zones": [
+            "upper_courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.stair_guard",
+          "weight": 20,
+          "zones": [
+            "upper_courtyard"
+          ]
+        },
+        {
+          "pack": "pack:smc.champions",
+          "weight": 30,
+          "zones": [
+            "nave"
+          ]
+        },
+        {
+          "pack": "pack:smc.monks",
+          "weight": 25,
+          "zones": [
+            "nave"
+          ]
+        },
+        {
+          "pack": "pack:smc.congregation",
+          "weight": 25,
+          "zones": [
+            "nave"
+          ]
+        },
+        {
+          "pack": "pack:smc.honour_guard",
+          "weight": 20,
+          "zones": [
+            "nave"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.scarlet_confessor",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "cathedral_gate",
+          "zone": "courtyard",
+          "length_ticks": 62,
+          "encounters": false
+        },
+        {
+          "id": "lower_courtyard",
+          "zone": "courtyard",
+          "length_ticks": 99
+        },
+        {
+          "id": "courtyard_garden",
+          "zone": "courtyard",
+          "length_ticks": 85,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "cathedral_steps",
+          "zone": "upper_courtyard",
+          "length_ticks": 51
+        },
+        {
+          "id": "upper_courtyard",
+          "zone": "upper_courtyard",
+          "length_ticks": 80
+        },
+        {
+          "id": "cathedral_door",
+          "zone": "upper_courtyard",
+          "length_ticks": 53
+        },
+        {
+          "id": "nave",
+          "zone": "nave",
+          "length_ticks": 91
+        },
+        {
+          "id": "fairbanks_approach",
+          "zone": "nave",
+          "length_ticks": 37,
+          "encounters": false,
+          "node": {
+            "boss": "pack:smc.fairbanks"
+          }
+        },
+        {
+          "id": "north_aisle",
+          "zone": "nave",
+          "length_ticks": 73
+        },
+        {
+          "id": "the_dais",
+          "zone": "nave",
+          "length_ticks": 45,
+          "encounters": false,
+          "node": {
+            "boss": "pack:smc.mograine_whitemane"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "nave",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.scarlet_monastery_cathedral",
+      "clear_xp": 2000,
+      "clear_guild_xp": 500,
+      "wipe_guild_xp": 110,
+      "clear_at_node": 9,
+      "recommended_item_level": 44,
+      "unlock_requires": [
+        "dungeon:scarlet_monastery_armory"
+      ],
+      "unlocks_modifiers": [
+        "modifier:fervent"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenMonastery.blp",
+      "source": {
+        "notes": "Spec 14 §9. The hall view is a first guess from near the exit point in Tirisfal Glades (2915.13, -823.637, 160.327) looking at the Cathedral door, for the owner to frame with `just hall-view scarlet_monastery_cathedral`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/azeroth/buildings/scarlet_monestary/scarlet_monestary.wmo",
+        "camera": {
+          "pos_milli": [
+            2935000,
+            -800000,
+            172000
+          ],
+          "look_at_milli": [
+            2915000,
+            -824000,
+            163000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

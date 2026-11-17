@@ -22,7 +22,7 @@ pub struct RunInterior(pub Option<InteriorHandle>);
 
 /// The most failed paths kept for the diagnostics panel. The count has no limit, and the panel is no
 /// place for a list that long.
-const FAILED_PATHS_KEPT: usize = 8;
+pub(crate) const FAILED_PATHS_KEPT: usize = 8;
 
 /// A renderer's event, as the rest of the app hears it.
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
