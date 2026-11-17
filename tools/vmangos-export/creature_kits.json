@@ -1350,6 +1350,84 @@
         "ability:creature.detonation"
       ],
       "gambits": "gambit:creature.arcanist_doan.default"
+    },
+    {
+      "entry": 4286,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.improved_blocking"
+      ],
+      "gambits": "gambit:creature.scarlet_soldier.default"
+    },
+    {
+      "entry": 4297,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.scarlet_conjuror.default"
+    },
+    {
+      "entry": 4289,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fire_shield",
+        "ability:creature.flamestrike",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.scarlet_evoker.default"
+    },
+    {
+      "entry": 4290,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.defensive_stance",
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.scarlet_guardsman.default"
+    },
+    {
+      "entry": 4292,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.devotion_aura",
+        "ability:creature.holy_light"
+      ],
+      "gambits": "gambit:creature.scarlet_protector.default"
+    },
+    {
+      "entry": 4295,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.scarlet_myrmidon.default"
+    },
+    {
+      "entry": 4298,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.defensive_stance",
+        "ability:creature.improved_blocking"
+      ],
+      "gambits": "gambit:creature.scarlet_defender.default"
+    },
+    {
+      "entry": 3975,
+      "dungeon": "scarlet_monastery_armory",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.whirlwind",
+        "ability:creature.rushing_charge",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.herod.default"
     }
   ]
 }

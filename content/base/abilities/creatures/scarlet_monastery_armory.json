@@ -1,0 +1,127 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.improved_blocking",
+      "name": "Improved Blocking",
+      "icon": "Ability_Defend",
+      "school": "physical",
+      "cooldown_ticks": 240,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.improved_blocking",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 44
+      },
+      "notes": "Spec 14 §8.2: the Scarlet Soldier's and Defender's raised shield, physical damage taken down for a short while. The client's spell (3639) shows Spell_Fire_FireArmor; Ability_Defend, the warrior's Shield Block, reads as a shield."
+    },
+    {
+      "id": "ability:creature.flamestrike",
+      "name": "Flamestrike",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "cast_ticks": 25,
+      "cooldown_ticks": 210,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 33
+      },
+      "notes": "Spec 14 §8.2: the Scarlet Evoker's fire on the whole party, on a cooldown (Arcane Explosion's numbers)."
+    },
+    {
+      "id": "ability:creature.whirlwind",
+      "name": "Whirlwind",
+      "icon": "Ability_Whirlwind",
+      "school": "physical",
+      "cooldown_ticks": 240,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 6664
+      },
+      "notes": "Spec 14 §8.3: Herod's signature, physical damage to the whole party on a cooldown (vmangos boss_herod: every 20-30 s)."
+    },
+    {
+      "id": "ability:creature.rushing_charge",
+      "name": "Rushing Charge",
+      "icon": "Ability_WarStomp",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 2416
+      },
+      "notes": "Spec 14 §8.3: Herod charges one hero for a heavy physical hit. In the client it is a speed buff before the charge; here the run-up is folded into the blow."
+    }
+  ]
+}

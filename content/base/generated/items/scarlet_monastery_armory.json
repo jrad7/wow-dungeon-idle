@@ -1,0 +1,896 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:archaic_defender",
+      "name": "Archaic Defender",
+      "icon": "INV_Sword_41",
+      "display_id": 20249,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 31,
+      "item_level": 36,
+      "raw": {
+        "armor": 100,
+        "dps_x100": 3129,
+        "speed_ms": 3100
+      },
+      "sell_price_copper": 12280,
+      "buy_price_copper": 61404,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9385
+      }
+    },
+    {
+      "id": "item:black_duskwood_staff",
+      "name": "Black Duskwood Staff",
+      "icon": "INV_Staff_13",
+      "display_id": 20329,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 33,
+      "item_level": 38,
+      "raw": {
+        "dps_x100": 3357,
+        "speed_ms": 2800
+      },
+      "sell_price_copper": 14577,
+      "buy_price_copper": 72885,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 937
+      }
+    },
+    {
+      "id": "item:blackforge_bracers",
+      "name": "Blackforge Bracers",
+      "icon": "INV_Bracer_07",
+      "display_id": 26073,
+      "quality": "uncommon",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "sta": 8,
+        "spirit": 3,
+        "armor": 106
+      },
+      "sell_price_copper": 4162,
+      "buy_price_copper": 20811,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6426
+      }
+    },
+    {
+      "id": "item:blackforge_cape",
+      "name": "Blackforge Cape",
+      "icon": "INV_Misc_Cape_20",
+      "display_id": 26082,
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "intellect": 8,
+        "spirit": 4,
+        "armor": 28
+      },
+      "sell_price_copper": 3825,
+      "buy_price_copper": 19127,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6424
+      }
+    },
+    {
+      "id": "item:blush_ember_ring",
+      "name": "Blush Ember Ring",
+      "icon": "INV_Jewelry_Ring_25",
+      "display_id": 28682,
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 32,
+      "item_level": 37,
+      "raw": {
+        "str": 4,
+        "agi": 5,
+        "spirit": 8
+      },
+      "sell_price_copper": 3381,
+      "buy_price_copper": 13524,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13093
+      }
+    },
+    {
+      "id": "item:deadwood_sledge",
+      "name": "Deadwood Sledge",
+      "icon": "INV_Hammer_16",
+      "display_id": 28706,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 32,
+      "item_level": 37,
+      "raw": {
+        "sta": 2,
+        "spirit": 7,
+        "dps_x100": 2500,
+        "speed_ms": 1900
+      },
+      "sell_price_copper": 10464,
+      "buy_price_copper": 52324,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13025
+      }
+    },
+    {
+      "id": "item:firemane_leggings",
+      "name": "Firemane Leggings",
+      "icon": "INV_Pants_03",
+      "display_id": 28437,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "str": 19,
+        "sta": 5,
+        "armor": 218
+      },
+      "sell_price_copper": 7621,
+      "buy_price_copper": 38107,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13129
+      }
+    },
+    {
+      "id": "item:herods_shoulder",
+      "name": "Herod's Shoulder",
+      "icon": "INV_Shoulder_01",
+      "display_id": 15809,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "mail",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "str": 6,
+        "sta": 15,
+        "armor": 196
+      },
+      "sell_price_copper": 6867,
+      "buy_price_copper": 34338,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 7718
+      }
+    },
+    {
+      "id": "item:imperial_leather_belt",
+      "name": "Imperial Leather Belt",
+      "icon": "INV_Belt_12",
+      "display_id": 16921,
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "leather",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "str": 11,
+        "sta": 4,
+        "armor": 65
+      },
+      "sell_price_copper": 3294,
+      "buy_price_copper": 16471,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4738
+      }
+    },
+    {
+      "id": "item:imperial_leather_boots",
+      "name": "Imperial Leather Boots",
+      "icon": "INV_Boots_01",
+      "display_id": 16986,
+      "quality": "uncommon",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "str": 5,
+        "agi": 11,
+        "armor": 81
+      },
+      "sell_price_copper": 5436,
+      "buy_price_copper": 27181,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6431
+      }
+    },
+    {
+      "id": "item:imperial_leather_bracers",
+      "name": "Imperial Leather Bracers",
+      "icon": "INV_Bracer_03",
+      "display_id": 17008,
+      "quality": "uncommon",
+      "slot_kind": "wrist",
+      "armor_type": "leather",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "agi": 8,
+        "sta": 4,
+        "armor": 50
+      },
+      "sell_price_copper": 3306,
+      "buy_price_copper": 16531,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4061
+      }
+    },
+    {
+      "id": "item:imperial_leather_gloves",
+      "name": "Imperial Leather Gloves",
+      "icon": "INV_Gauntlets_25",
+      "display_id": 17181,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "str": 9,
+        "agi": 9,
+        "armor": 73
+      },
+      "sell_price_copper": 3596,
+      "buy_price_copper": 17980,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4063
+      }
+    },
+    {
+      "id": "item:imperial_leather_helm",
+      "name": "Imperial Leather Helm",
+      "icon": "INV_Helmet_16",
+      "display_id": 21291,
+      "quality": "uncommon",
+      "slot_kind": "head",
+      "armor_type": "leather",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "intellect": 12,
+        "spirit": 11,
+        "armor": 95
+      },
+      "sell_price_copper": 4953,
+      "buy_price_copper": 24767,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6433
+      }
+    },
+    {
+      "id": "item:mistscape_boots",
+      "name": "Mistscape Boots",
+      "icon": "INV_Boots_09",
+      "display_id": 14679,
+      "quality": "uncommon",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "sta": 11,
+        "intellect": 2,
+        "spirit": 4,
+        "armor": 39
+      },
+      "sell_price_copper": 3959,
+      "buy_price_copper": 19799,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4047
+      }
+    },
+    {
+      "id": "item:mistscape_bracers",
+      "name": "Mistscape Bracers",
+      "icon": "INV_Bracer_09",
+      "display_id": 14680,
+      "quality": "uncommon",
+      "slot_kind": "wrist",
+      "armor_type": "cloth",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "sta": 3,
+        "intellect": 8,
+        "armor": 24
+      },
+      "sell_price_copper": 2683,
+      "buy_price_copper": 13415,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4045
+      }
+    },
+    {
+      "id": "item:mistscape_gloves",
+      "name": "Mistscape Gloves",
+      "icon": "INV_Gauntlets_23",
+      "display_id": 14684,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "agi": 4,
+        "sta": 4,
+        "intellect": 9,
+        "armor": 35
+      },
+      "sell_price_copper": 2795,
+      "buy_price_copper": 13975,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 6428
+      }
+    },
+    {
+      "id": "item:mistscape_mantle",
+      "name": "Mistscape Mantle",
+      "icon": "INV_Shoulder_02",
+      "display_id": 11638,
+      "quality": "uncommon",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "intellect": 11,
+        "spirit": 5,
+        "armor": 42
+      },
+      "sell_price_copper": 4208,
+      "buy_price_copper": 21041,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4734
+      }
+    },
+    {
+      "id": "item:mistscape_sash",
+      "name": "Mistscape Sash",
+      "icon": "INV_Belt_04",
+      "display_id": 14686,
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "sta": 4,
+        "intellect": 11,
+        "armor": 31
+      },
+      "sell_price_copper": 2616,
+      "buy_price_copper": 13081,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4736
+      }
+    },
+    {
+      "id": "item:poison_tipped_bone_spear",
+      "name": "Poison-tipped Bone Spear",
+      "icon": "INV_Spear_02",
+      "display_id": 20749,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 31,
+      "item_level": 36,
+      "raw": {
+        "dps_x100": 3130,
+        "speed_ms": 2300
+      },
+      "sell_price_copper": 12183,
+      "buy_price_copper": 60915,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1726
+      }
+    },
+    {
+      "id": "item:raging_berserkers_helm",
+      "name": "Raging Berserker's Helm",
+      "icon": "INV_Helmet_25",
+      "display_id": 15811,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "mail",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "str": 13,
+        "sta": 8,
+        "armor": 213
+      },
+      "sell_price_copper": 6863,
+      "buy_price_copper": 34315,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 7719
+      }
+    },
+    {
+      "id": "item:ravager",
+      "name": "Ravager",
+      "icon": "INV_Weapon_Halberd_05",
+      "display_id": 22221,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "dps_x100": 3729,
+        "speed_ms": 3500
+      },
+      "sell_price_copper": 18923,
+      "buy_price_copper": 94616,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 7717
+      }
+    },
+    {
+      "id": "item:ravagers_crown",
+      "name": "Ravager's Crown",
+      "icon": "INV_Helmet_19",
+      "display_id": 28175,
+      "quality": "uncommon",
+      "slot_kind": "head",
+      "armor_type": "mail",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "str": 7,
+        "sta": 15,
+        "armor": 196
+      },
+      "sell_price_copper": 6252,
+      "buy_price_copper": 31262,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14774
+      }
+    },
+    {
+      "id": "item:ravagers_mantle",
+      "name": "Ravager's Mantle",
+      "icon": "INV_Shoulder_23",
+      "display_id": 27096,
+      "quality": "uncommon",
+      "slot_kind": "shoulder",
+      "armor_type": "mail",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "str": 7,
+        "sta": 5,
+        "spirit": 3,
+        "armor": 181
+      },
+      "sell_price_copper": 6326,
+      "buy_price_copper": 31633,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14776
+      }
+    },
+    {
+      "id": "item:ravagers_sandals",
+      "name": "Ravager's Sandals",
+      "icon": "INV_Boots_Fabric_01",
+      "display_id": 27093,
+      "quality": "uncommon",
+      "slot_kind": "feet",
+      "armor_type": "mail",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "str": 4,
+        "sta": 10,
+        "spirit": 4,
+        "armor": 164
+      },
+      "sell_price_copper": 5554,
+      "buy_price_copper": 27772,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14769
+      }
+    },
+    {
+      "id": "item:ravagers_woolies",
+      "name": "Ravager's Woolies",
+      "icon": "INV_Pants_06",
+      "display_id": 27097,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "str": 9,
+        "sta": 10,
+        "spirit": 9,
+        "armor": 211
+      },
+      "sell_price_copper": 8367,
+      "buy_price_copper": 41836,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14775
+      }
+    },
+    {
+      "id": "item:scarlet_belt",
+      "name": "Scarlet Belt",
+      "icon": "INV_Belt_06",
+      "display_id": 27951,
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "mail",
+      "required_level": 32,
+      "item_level": 37,
+      "raw": {
+        "str": 8,
+        "sta": 7,
+        "armor": 123
+      },
+      "sell_price_copper": 2507,
+      "buy_price_copper": 12538,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10329
+      }
+    },
+    {
+      "id": "item:scarlet_leggings",
+      "name": "Scarlet Leggings",
+      "icon": "INV_Pants_03",
+      "display_id": 3519,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "str": 20,
+        "sta": 10,
+        "armor": 233
+      },
+      "sell_price_copper": 9587,
+      "buy_price_copper": 47938,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10330
+      }
+    },
+    {
+      "id": "item:scarlet_wristguards",
+      "name": "Scarlet Wristguards",
+      "icon": "INV_Bracer_03",
+      "display_id": 28382,
+      "quality": "uncommon",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 31,
+      "item_level": 36,
+      "raw": {
+        "sta": 8,
+        "armor": 95
+      },
+      "sell_price_copper": 2314,
+      "buy_price_copper": 11574,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10333
+      }
+    },
+    {
+      "id": "item:scorpion_sting",
+      "name": "Scorpion Sting",
+      "icon": "INV_Sword_12",
+      "display_id": 20156,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "dps_x100": 2646,
+        "speed_ms": 2400
+      },
+      "sell_price_copper": 11774,
+      "buy_price_copper": 58874,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1265
+      }
+    },
+    {
+      "id": "item:silksand_circlet",
+      "name": "Silksand Circlet",
+      "icon": "INV_Belt_11",
+      "display_id": 26093,
+      "quality": "uncommon",
+      "slot_kind": "head",
+      "armor_type": "cloth",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "sta": 6,
+        "intellect": 9,
+        "spirit": 10,
+        "armor": 45
+      },
+      "sell_price_copper": 3945,
+      "buy_price_copper": 19725,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14421
+      }
+    },
+    {
+      "id": "item:silksand_legwraps",
+      "name": "Silksand Legwraps",
+      "icon": "INV_Pants_09",
+      "display_id": 26083,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "sta": 9,
+        "spirit": 13,
+        "armor": 48
+      },
+      "sell_price_copper": 5316,
+      "buy_price_copper": 26584,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14424
+      }
+    },
+    {
+      "id": "item:skystriker_bow",
+      "name": "Skystriker Bow",
+      "icon": "INV_Weapon_Bow_11",
+      "display_id": 25602,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "dps_x100": 2071,
+        "speed_ms": 2100
+      },
+      "sell_price_copper": 8985,
+      "buy_price_copper": 44927,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13020
+      }
+    },
+    {
+      "id": "item:stalvans_reaper",
+      "name": "Stalvan's Reaper",
+      "icon": "INV_Axe_14",
+      "display_id": 19405,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "axe",
+      "required_level": 32,
+      "item_level": 37,
+      "raw": {
+        "dps_x100": 2483,
+        "speed_ms": 2900
+      },
+      "sell_price_copper": 10682,
+      "buy_price_copper": 53411,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 934
+      }
+    },
+    {
+      "id": "item:symbolic_crest",
+      "name": "Symbolic Crest",
+      "icon": "INV_Shield_15",
+      "display_id": 25134,
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "str": 4,
+        "sta": 7,
+        "spirit": 4,
+        "armor": 1257
+      },
+      "sell_price_copper": 8595,
+      "buy_price_copper": 42977,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14825
+      }
+    },
+    {
+      "id": "item:the_ziggler",
+      "name": "The Ziggler",
+      "icon": "INV_Weapon_ShortBlade_25",
+      "display_id": 20326,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "dps_x100": 2647,
+        "speed_ms": 1700
+      },
+      "sell_price_copper": 12472,
+      "buy_price_copper": 62360,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 8006
+      }
+    },
+    {
+      "id": "item:wardens_footpads",
+      "name": "Warden's Footpads",
+      "icon": "INV_Boots_08",
+      "display_id": 27982,
+      "quality": "uncommon",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "str": 3,
+        "intellect": 7,
+        "spirit": 9,
+        "armor": 79
+      },
+      "sell_price_copper": 4663,
+      "buy_price_copper": 23316,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14599
+      }
+    },
+    {
+      "id": "item:wardens_woolies",
+      "name": "Warden's Woolies",
+      "icon": "INV_Pants_06",
+      "display_id": 27984,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "sta": 12,
+        "intellect": 12,
+        "armor": 103
+      },
+      "sell_price_copper": 6868,
+      "buy_price_copper": 34340,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14605
+      }
+    },
+    {
+      "id": "item:windchaser_cinch",
+      "name": "Windchaser Cinch",
+      "icon": "INV_Belt_23",
+      "display_id": 26149,
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "intellect": 8,
+        "spirit": 9,
+        "armor": 32
+      },
+      "sell_price_copper": 2778,
+      "buy_price_copper": 13893,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14435
+      }
+    },
+    {
+      "id": "item:windchaser_cloak",
+      "name": "Windchaser Cloak",
+      "icon": "INV_Misc_Cape_13",
+      "display_id": 26175,
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "sta": 4,
+        "intellect": 6,
+        "spirit": 4,
+        "armor": 28
+      },
+      "sell_price_copper": 3686,
+      "buy_price_copper": 18432,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14430
+      }
+    },
+    {
+      "id": "item:windchaser_cuffs",
+      "name": "Windchaser Cuffs",
+      "icon": "INV_Bracer_07",
+      "display_id": 26151,
+      "quality": "uncommon",
+      "slot_kind": "wrist",
+      "armor_type": "cloth",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "agi": 2,
+        "intellect": 9,
+        "armor": 25
+      },
+      "sell_price_copper": 2644,
+      "buy_price_copper": 13220,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14429
+      }
+    }
+  ]
+}

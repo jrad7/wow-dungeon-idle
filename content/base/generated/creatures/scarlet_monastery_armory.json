@@ -1,0 +1,314 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:herod",
+      "name": "Herod",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 10973,
+        "resource_max": 0,
+        "attack_power": 723,
+        "spell_power": 723,
+        "armor": 1914,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.whirlwind",
+        "ability:creature.rushing_charge",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.herod.default",
+      "loot": "loot:herod",
+      "display": {
+        "display_id": 2041,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 15576
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3975,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_conjuror",
+      "name": "Scarlet Conjuror",
+      "level": [
+        35,
+        36
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2525,
+        "resource_max": 5526,
+        "attack_power": 133,
+        "spell_power": 133,
+        "armor": 775,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_conjuror.default",
+      "loot": "loot:scarlet_conjuror",
+      "display": {
+        "display_id": 2503,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4297,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_defender",
+      "name": "Scarlet Defender",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3767,
+        "resource_max": 0,
+        "attack_power": 328,
+        "spell_power": 328,
+        "armor": 2492,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.defensive_stance",
+        "ability:creature.improved_blocking"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_defender.default",
+      "loot": "loot:scarlet_defender",
+      "display": {
+        "display_id": 2462,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7487,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4298,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_evoker",
+      "name": "Scarlet Evoker",
+      "level": [
+        36,
+        37
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2619,
+        "resource_max": 5722,
+        "attack_power": 137,
+        "spell_power": 137,
+        "armor": 830,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_shield",
+        "ability:creature.flamestrike",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_evoker.default",
+      "loot": "loot:scarlet_evoker",
+      "display": {
+        "display_id": 2509,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5542
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4289,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_guardsman",
+      "name": "Scarlet Guardsman",
+      "level": [
+        36,
+        37
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3607,
+        "resource_max": 0,
+        "attack_power": 504,
+        "spell_power": 504,
+        "armor": 1546,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.defensive_stance",
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_guardsman.default",
+      "loot": "loot:scarlet_guardsman",
+      "display": {
+        "display_id": 2511,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7437
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4290,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_myrmidon",
+      "name": "Scarlet Myrmidon",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3767,
+        "resource_max": 0,
+        "attack_power": 386,
+        "spell_power": 386,
+        "armor": 1661,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_myrmidon.default",
+      "loot": "loot:scarlet_myrmidon",
+      "display": {
+        "display_id": 2514,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7526,
+          "off_hand": 7488
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4295,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_protector",
+      "name": "Scarlet Protector",
+      "level": [
+        36,
+        37
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2951,
+        "resource_max": 2284,
+        "attack_power": 297,
+        "spell_power": 297,
+        "armor": 1908,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.devotion_aura",
+        "ability:creature.holy_light"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_protector.default",
+      "loot": "loot:scarlet_protector",
+      "display": {
+        "display_id": 2476,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7478,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4292,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_soldier",
+      "name": "Scarlet Soldier",
+      "level": [
+        35,
+        36
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 3448,
+        "resource_max": 0,
+        "attack_power": 310,
+        "spell_power": 310,
+        "armor": 2151,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.improved_blocking"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_soldier.default",
+      "loot": "loot:scarlet_soldier",
+      "display": {
+        "display_id": 2522,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7483,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4286,
+        "notes": "dungeon scale: health 9000 bp, damage 21000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

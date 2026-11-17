@@ -1,0 +1,1269 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:herod",
+      "entries": [
+        {
+          "item": "item:double_stitched_cloak",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30134",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        336,
+        756
+      ],
+      "source": {
+        "vmangos_entry": 3975,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30027",
+      "entries": [
+        {
+          "item": "item:mistscape_bracers",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_boots",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_bracers",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_gloves",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_mantle",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_sash",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_belt",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:blackforge_cape",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:blackforge_bracers",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_gloves",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_boots",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_helm",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:silksand_circlet",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:silksand_legwraps",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_cuffs",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_cloak",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_cinch",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:wardens_footpads",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:wardens_woolies",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_sandals",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_crown",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_woolies",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_mantle",
+          "chance_bp": 112,
+          "group": 1
+        },
+        {
+          "item": "item:symbolic_crest",
+          "chance_bp": 112,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30027,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30032",
+      "entries": [
+        {
+          "item": "item:stalvans_reaper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:poison_tipped_bone_spear",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swampwalker_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_the_underwood",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:archaic_defender",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reticulated_bone_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deadwood_sledge",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blush_ember_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sutarns_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wolffear_harness",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30032,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30034",
+      "entries": [
+        {
+          "item": "item:midnight_mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:black_duskwood_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:scorpion_sting",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_ziggler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skystriker_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skullance_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pads_of_the_venom_spider",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:enchanted_kodo_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wing_of_the_whelpling",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:firemane_leggings",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30034,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30134",
+      "entries": [
+        {
+          "item": "item:ravager",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:herods_shoulder",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:raging_berserkers_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:scarlet_leggings",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30134,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarlet_conjuror",
+      "entries": [
+        {
+          "item": "item:swampchill_fetish",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mark_of_kern",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:sunblaze_coif",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:watchman_pauldrons",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:beguiler_robes",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:cobalt_crusher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:fight_club",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:dreamslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:harbinger_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:flintrock_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:windweaver_staff",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:archon_chestpiece",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:steelclaw_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:headsplitter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tainted_pierce",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_butcher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_boots",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        184,
+        488
+      ],
+      "source": {
+        "vmangos_entry": 4297,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarlet_defender",
+      "entries": [
+        {
+          "item": "item:swampchill_fetish",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mark_of_kern",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:sliverblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sunblaze_coif",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:watchman_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beguiler_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:chesterfall_musket",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:cobalt_crusher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:fight_club",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:dreamslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspiller",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:harbinger_boots",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:flintrock_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:windweaver_staff",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ruthless_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:archon_chestpiece",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:warchief_kilt",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:steelclaw_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:headsplitter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:resplendent_guardian",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tainted_pierce",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_butcher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_belt",
+          "chance_bp": 300
+        },
+        {
+          "item": "item:scarlet_boots",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        206,
+        864
+      ],
+      "source": {
+        "vmangos_entry": 4298,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarlet_evoker",
+      "entries": [
+        {
+          "item": "item:mark_of_kern",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:sliverblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sunblaze_coif",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:watchman_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beguiler_robes",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:cobalt_crusher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:fight_club",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:dreamslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspiller",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:harbinger_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:flintrock_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:windweaver_staff",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ruthless_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:archon_chestpiece",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:warchief_kilt",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:steelclaw_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:headsplitter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:resplendent_guardian",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tainted_pierce",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_butcher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_boots",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        181,
+        786
+      ],
+      "source": {
+        "vmangos_entry": 4289,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarlet_guardsman",
+      "entries": [
+        {
+          "item": "item:swampchill_fetish",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mark_of_kern",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:sliverblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sunblaze_coif",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:watchman_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beguiler_robes",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:chesterfall_musket",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:cobalt_crusher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:fight_club",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:dreamslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspiller",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:harbinger_boots",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:flintrock_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:windweaver_staff",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:archon_chestpiece",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:warchief_kilt",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:steelclaw_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:headsplitter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:resplendent_guardian",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tainted_pierce",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_butcher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_wristguards",
+          "chance_bp": 135
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        143,
+        826
+      ],
+      "source": {
+        "vmangos_entry": 4290,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarlet_myrmidon",
+      "entries": [
+        {
+          "item": "item:swampchill_fetish",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mark_of_kern",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:sliverblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sunblaze_coif",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:watchman_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beguiler_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:chesterfall_musket",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:cobalt_crusher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:fight_club",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:dreamslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspiller",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:harbinger_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:flintrock_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:windweaver_staff",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ruthless_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:archon_chestpiece",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:warchief_kilt",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:steelclaw_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:headsplitter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:resplendent_guardian",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:tainted_pierce",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_butcher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_belt",
+          "chance_bp": 200
+        },
+        {
+          "item": "item:scarlet_boots",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30013",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        142,
+        882
+      ],
+      "source": {
+        "vmangos_entry": 4295,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarlet_protector",
+      "entries": [
+        {
+          "item": "item:swampchill_fetish",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mark_of_kern",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:sliverblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sunblaze_coif",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:watchman_pauldrons",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beguiler_robes",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:chesterfall_musket",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:cobalt_crusher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:fight_club",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:dreamslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspiller",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:harbinger_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:flintrock_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:windweaver_staff",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ruthless_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:archon_chestpiece",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:warchief_kilt",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:steelclaw_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:headsplitter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:resplendent_guardian",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tainted_pierce",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_butcher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_wristguards",
+          "chance_bp": 135
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        133,
+        815
+      ],
+      "source": {
+        "vmangos_entry": 4292,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarlet_soldier",
+      "entries": [
+        {
+          "item": "item:swampchill_fetish",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mark_of_kern",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:sliverblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sunblaze_coif",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:watchman_pauldrons",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:beguiler_robes",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:chesterfall_musket",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:cobalt_crusher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:fight_club",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:dreamslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodspiller",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:harbinger_boots",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:flintrock_shoulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:windweaver_staff",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ruthless_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:archon_chestpiece",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:warchief_kilt",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:steelclaw_reaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:headsplitter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:resplendent_guardian",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tainted_pierce",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_butcher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:scarlet_boots",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        223,
+        787
+      ],
+      "source": {
+        "vmangos_entry": 4286,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

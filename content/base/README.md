@@ -165,6 +165,19 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `loot/scarlet_monastery_library.json` holds the chest and its table of the
   boss drops. Its own prelude is `event:prelude.scarlet_deserter`; clearing it
   unlocks Zealous (every enemy heals for 50 % more).
+- **Scarlet Monastery: Armory** (spec 14 §8, issue #44): its 8 creatures (Herod,
+  the one boss, and 7 trash) are exported into
+  `generated/*/scarlet_monastery_armory.json` from the kits in
+  `tools/vmangos-export/creature_kits.json` (I44.3). It is the second dungeon on
+  map 189: its exporter row's `spawn_bounds` (tile 32_28) keeps only the
+  Armory's 67 spawns, and does not overlap the Library's box. Their abilities,
+  auras and gambit lists are in
+  `{abilities/creatures,auras,gambits}/scarlet_monastery_armory.json`. Shared
+  abilities are reused where the dump names the same spell (Fireball, Fire
+  Shield, Defensive Stance, Disarm, Devotion Aura, Holy Light, Shield Bash,
+  Cleave). New: Improved Blocking (a short self cut to physical damage taken),
+  the Evoker's Flamestrike, and Herod's Whirlwind (the whole party) and Rushing
+  Charge (one hero).
 
 ## What is real and what is authored
 

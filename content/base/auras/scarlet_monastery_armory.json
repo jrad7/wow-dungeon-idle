@@ -1,0 +1,23 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.improved_blocking",
+      "name": "Improved Blocking",
+      "icon": "Ability_Defend",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 90,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §8.2: blocks folded into a short cut to physical damage taken."
+    }
+  ]
+}

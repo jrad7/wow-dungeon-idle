@@ -44,12 +44,12 @@ fn every_kit_matches_its_creature_def() {
     let kits = kits();
     // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8), 27 for
     // Blackfathom Deeps (issue #32, I32.3), 32 for Razorfen Kraul (issue #40, I40.4) and 9 for
-    // the Scarlet Monastery Library (issue #43, I43.5).
-    assert_eq!(kits.len(), 53 + 26 + 27 + 32 + 9);
+    // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3).
+    assert_eq!(kits.len(), 53 + 26 + 27 + 32 + 9 + 8);
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
         entries.len(),
-        53 + 26 + 27 + 32 + 9,
+        53 + 26 + 27 + 32 + 9 + 8,
         "an entry is listed twice"
     );
 
@@ -91,7 +91,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 53 + 26 + 27 + 32 + 9);
+    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8);
 }
 
 // [V1-003] every creature of a dungeon's packs has a kit in that dungeon, and only the
