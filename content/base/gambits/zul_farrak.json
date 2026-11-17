@@ -1,0 +1,301 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.sandfury_shadowcaster.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_word_pain",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.shadow_word_pain"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_blood_drinker.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.blood_leech",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_witch_doctor.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:creature.oracle_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 8000
+            }
+          },
+          "ability": "ability:creature.healing_ward",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarab.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.plague_cloud",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_shadowhunter.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.hex",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sullithuz_sandcrawler.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.petrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_soul_eater.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.dark_offering",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.soul_bite",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_guardian.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sullithuz_abomination.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.petrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_slave.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_drudge.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_cretin.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_word_pain",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.shadow_word_pain"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_zealot.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.sandfury_acolyte.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_weakness",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_weakness"
+            }
+          }
+        },
+        {
+          "priority": 15,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    }
+  ]
+}

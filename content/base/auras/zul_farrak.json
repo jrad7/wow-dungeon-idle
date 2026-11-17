@@ -1,0 +1,71 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.hex",
+      "name": "Hex",
+      "icon": "Spell_Shadow_ShadowPact",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "asleep"
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.2: a frog for 4 s, broken by damage (spell 11641), `aura:creature.polymorph`'s shape."
+    },
+    {
+      "id": "aura:creature.petrify",
+      "name": "Petrify",
+      "icon": "Ability_GolemThunderClap",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.2: turned to stone for 4 s, armor +30 % meanwhile (spell 11020)."
+    },
+    {
+      "id": "aura:creature.plague_cloud",
+      "name": "Plague Cloud",
+      "icon": "Spell_Shadow_PlagueCloud",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": -500
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.2: the Scarab's Plague Cloud (3256), attack and spell power -5 % for 30 s; a second Scarab's cloud refreshes it."
+    }
+  ]
+}

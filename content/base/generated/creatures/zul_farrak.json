@@ -1,0 +1,518 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:sandfury_acolyte",
+      "name": "Sandfury Acolyte",
+      "level": [
+        42,
+        44
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2310,
+        "resource_max": 1483,
+        "attack_power": 210,
+        "spell_power": 210,
+        "armor": 1919,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_acolyte.default",
+      "display": {
+        "display_id": 6411,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1600
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8876,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_blood_drinker",
+      "name": "Sandfury Blood Drinker",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 7484,
+        "resource_max": 0,
+        "attack_power": 495,
+        "spell_power": 495,
+        "armor": 2668,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.blood_leech"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_blood_drinker.default",
+      "loot": "loot:sandfury_blood_drinker",
+      "display": {
+        "display_id": 6423,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5175
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5649,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_cretin",
+      "name": "Sandfury Cretin",
+      "level": [
+        43,
+        45
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 5241,
+        "resource_max": 3801,
+        "attack_power": 361,
+        "spell_power": 361,
+        "armor": 1752,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_word_pain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_cretin.default",
+      "loot": "loot:sandfury_cretin",
+      "display": {
+        "display_id": 6682,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5527
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7789,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_drudge",
+      "name": "Sandfury Drudge",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2994,
+        "resource_max": 0,
+        "attack_power": 247,
+        "spell_power": 247,
+        "armor": 2668,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_drudge.default",
+      "loot": "loot:sandfury_drudge",
+      "display": {
+        "display_id": 6680,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7495
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7788,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_guardian",
+      "name": "Sandfury Guardian",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 7772,
+        "resource_max": 0,
+        "attack_power": 523,
+        "spell_power": 523,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_guardian.default",
+      "loot": "loot:sandfury_guardian",
+      "display": {
+        "display_id": 4305,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7268,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_shadowcaster",
+      "name": "Sandfury Shadowcaster",
+      "level": [
+        43,
+        44
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 5050,
+        "resource_max": 7360,
+        "attack_power": 329,
+        "spell_power": 329,
+        "armor": 1529,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_word_pain",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_shadowcaster.default",
+      "loot": "loot:sandfury_shadowcaster",
+      "display": {
+        "display_id": 6419,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5648,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_shadowhunter",
+      "name": "Sandfury Shadowhunter",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6217,
+        "resource_max": 3174,
+        "attack_power": 489,
+        "spell_power": 489,
+        "armor": 2190,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shoot",
+        "ability:creature.hex"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_shadowhunter.default",
+      "loot": "loot:sandfury_shadowhunter",
+      "display": {
+        "display_id": 6425,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420,
+          "ranged": 6231
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7246,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_slave",
+      "name": "Sandfury Slave",
+      "level": [
+        43,
+        44
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1804,
+        "resource_max": 0,
+        "attack_power": 189,
+        "spell_power": 189,
+        "armor": 2502,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_slave.default",
+      "loot": "loot:sandfury_slave",
+      "display": {
+        "display_id": 6678,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7493
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7787,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_soul_eater",
+      "name": "Sandfury Soul Eater",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6217,
+        "resource_max": 3174,
+        "attack_power": 489,
+        "spell_power": 489,
+        "armor": 2190,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.soul_bite",
+        "ability:creature.dark_offering"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_soul_eater.default",
+      "loot": "loot:sandfury_soul_eater",
+      "display": {
+        "display_id": 6427,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7247,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_witch_doctor",
+      "name": "Sandfury Witch Doctor",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 5986,
+        "resource_max": 3068,
+        "attack_power": 460,
+        "spell_power": 460,
+        "armor": 2147,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_ward",
+        "ability:creature.oracle_heal"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_witch_doctor.default",
+      "loot": "loot:sandfury_witch_doctor",
+      "display": {
+        "display_id": 6421,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1600
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5650,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sandfury_zealot",
+      "name": "Sandfury Zealot",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2994,
+        "resource_max": 0,
+        "attack_power": 223,
+        "spell_power": 223,
+        "armor": 2668,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sandfury_zealot.default",
+      "loot": "loot:sandfury_zealot",
+      "display": {
+        "display_id": 6423,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7490
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8877,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarab",
+      "name": "Scarab",
+      "level": [
+        44,
+        46
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 2591,
+        "resource_max": 0,
+        "attack_power": 263,
+        "spell_power": 263,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.plague_cloud"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarab.default",
+      "loot": "loot:scarab",
+      "display": {
+        "display_id": 7470,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7269,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sullithuz_abomination",
+      "name": "Sul'lithuz Abomination",
+      "level": [
+        47,
+        47
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 5373,
+        "resource_max": 0,
+        "attack_power": 580,
+        "spell_power": 580,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.petrify"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sullithuz_abomination.default",
+      "loot": "loot:sullithuz_abomination",
+      "display": {
+        "display_id": 7345,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8120,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:sullithuz_sandcrawler",
+      "name": "Sul'lithuz Sandcrawler",
+      "level": [
+        45,
+        47
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 8060,
+        "resource_max": 0,
+        "attack_power": 580,
+        "spell_power": 580,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.petrify"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sullithuz_sandcrawler.default",
+      "loot": "loot:sullithuz_sandcrawler",
+      "display": {
+        "display_id": 7345,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8095,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

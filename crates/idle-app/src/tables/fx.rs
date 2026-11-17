@@ -142,8 +142,9 @@ mod tests {
         // drain heals (issue #31, I31.8), Lorgus Jett's Lightning Shield zap (issue #32, I32.3),
         // Razorfen Kraul's Shoot, whose spell 6660 has no visual (issue #40, I40.4), and the Thorned
         // modifier's prick, a nature hit like WC's Thorns (issue #40, I40.5), and Glutton's Disease
-        // Cloud tick, fired by his opening aura (issue #46, I46.4).
-        assert_eq!(schools, 30, "{rows} with a row");
+        // Cloud tick, fired by his opening aura (issue #46, I46.4), and Zul'Farrak's two triggered
+        // drain heals, Blood Leech's and Soul Bite's (issue #48, I48.2).
+        assert_eq!(schools, 32, "{rows} with a row");
         for (_, aura) in content.table::<kind::Aura>().iter() {
             assert!(visuals.aura(aura.id.as_str()).is_some(), "{}", aura.id);
         }

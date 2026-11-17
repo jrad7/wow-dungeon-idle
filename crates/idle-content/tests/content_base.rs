@@ -1158,6 +1158,58 @@ fn uld_trash_follows_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §12.2: Zul'Farrak's 14 trash creatures, the pyramid's event-only waves
+// among them, are exported at their dump levels (42-47), elite or normal as the dump ranks
+// them (issue #48, I48.2).
+#[test]
+fn zf_trash_follows_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let elite = [
+        ("sandfury_shadowcaster", [43, 44]),
+        ("sandfury_blood_drinker", [44, 45]),
+        ("sandfury_witch_doctor", [44, 45]),
+        ("sandfury_shadowhunter", [45, 46]),
+        ("sullithuz_sandcrawler", [45, 47]),
+        ("sandfury_soul_eater", [45, 46]),
+        ("sandfury_guardian", [45, 46]),
+        ("sullithuz_abomination", [47, 47]),
+        ("sandfury_cretin", [43, 45]),
+    ];
+    let normal = [
+        ("scarab", [44, 46]),
+        ("sandfury_slave", [43, 44]),
+        ("sandfury_drudge", [44, 45]),
+        ("sandfury_zealot", [44, 45]),
+        ("sandfury_acolyte", [42, 44]),
+    ];
+    for (slugs, class) in [
+        (elite.as_slice(), Classification::Elite),
+        (normal.as_slice(), Classification::Normal),
+    ] {
+        for (slug, level) in slugs {
+            let c = creature(slug);
+            assert_eq!(c.classification, class, "{slug}");
+            assert_eq!(c.level, *level, "{slug}");
+        }
+    }
+    // The Sandfury Zealot enrages below 30 % health, once a fight (spec 14 §12.2).
+    let zealot = creature("sandfury_zealot");
+    let list = db.by_id(&zealot.gambits).unwrap();
+    assert!(
+        list.gambits.iter().any(|g| matches!(
+            g.condition,
+            idle_content::combat::Condition::SelfHpBelowBp { bp: 3000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.enrage")),
+        "the Zealot does not enrage at 30 %"
+    );
+}
+
 // [DGN-001] Spec 14 §11.3: Uldaman's nine boss units are exported as `Boss` at their dump
 // levels (Revelosh, Eric, Olaf and Ironaya 40, Baelog 41, the Ancient Stone Keeper 44,
 // Galgann and Grimlok 45, Archaedas 47), and Archaedas' statues exist: the Earthen Guardian
@@ -1704,9 +1756,13 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3),
     // 8 for the Cathedral (issue #45, I45.4), 16 for Razorfen Downs' trash (issue #46,
     // I46.2) and 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash
-    // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5):
+    // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
+    // Zul'Farrak's trash (issue #48, I48.2):
     // `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11);
+    assert_eq!(
+        checked,
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14
+    );
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1755,6 +1811,7 @@ fn every_wearable_item_has_a_display_id() {
     // summed with issue #47, I47.2: the [50,54] band's 5 exported items and 12 stand-ins (25).
     // Issue #47, I47.4: Uldaman's trash, 152 exported items. I47.5: its bosses' 14.
     // I47.8: bracket_blue's level-46 tier, 26.
+    // Issue #48, I48.2: Zul'Farrak's trash, 42 exported items.
     assert_eq!(
         worn,
         636 + 29
@@ -1776,7 +1833,8 @@ fn every_wearable_item_has_a_display_id() {
             + 25
             + 152
             + 14
-            + 26,
+            + 26
+            + 42,
         "the export's items and the stand-ins"
     );
 }
@@ -1805,7 +1863,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Razorfen Kraul's 32 (issue #40, I40.4), 7 of the Scarlet Monastery Library's 9 (issue #43, I43.5), all 8 of
 // the Armory's (issue #44, I44.3), all 8 of the Cathedral's (issue #45, I45.4), 7 of
 // Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3), 12 of
-// Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5); the exporter stops on one that does not resolve). The hands are the
+// Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5), 9 of
+// Zul'Farrak's 14 trash (issue #48, I48.2); the exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1824,7 +1883,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7);
+    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

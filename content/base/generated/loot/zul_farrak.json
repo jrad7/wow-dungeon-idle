@@ -1,0 +1,979 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:ref.30043",
+      "entries": [
+        {
+          "item": "item:hibernal_armor",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_robe",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_breastplate",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_breastplate",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_helm",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_leggings",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_pauldrons",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_defender",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_bracers",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_cloak",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_sash",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_girdle",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_bracers",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_cloak",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_cloak",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_chestguard",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_shield",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_mask",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_cloak",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_hooves",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_gloves",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_mantle",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:protector_gauntlets",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:protector_waistband",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:protector_ankleguards",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:protector_pads",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_gauntlets",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_sabatons",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_spaulders",
+          "chance_bp": 87,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_sphere",
+          "chance_bp": 87,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30043,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30044",
+      "entries": [
+        {
+          "item": "item:elven_spirit_claws",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:six_demon_bag",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cow_kings_hide",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:basilisk_bone",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blanchards_stout",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wand_of_allistarj",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wyrmslayer_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:horizon_choker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elven_chain_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:guttbuster",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30044,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30051",
+      "entries": [
+        {
+          "item": "item:warden_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:precisely_calibrated_boomstick",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kang_the_decapitator",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:edgemasters_handguards",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30051,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_blood_drinker",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 79
+        },
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        209,
+        1360
+      ],
+      "source": {
+        "vmangos_entry": 5649,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_cretin",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 248
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        107,
+        534
+      ],
+      "source": {
+        "vmangos_entry": 7789,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_drudge",
+      "entries": [],
+      "coin_copper": [
+        37,
+        183
+      ],
+      "source": {
+        "vmangos_entry": 7788,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_guardian",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "source": {
+        "vmangos_entry": 7268,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_shadowcaster",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 83
+        },
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        221,
+        1282
+      ],
+      "source": {
+        "vmangos_entry": 5648,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_shadowhunter",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 86
+        },
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        208,
+        1318
+      ],
+      "source": {
+        "vmangos_entry": 7246,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_slave",
+      "entries": [],
+      "coin_copper": [
+        34,
+        168
+      ],
+      "source": {
+        "vmangos_entry": 7787,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_soul_eater",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 92
+        },
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        225,
+        1403
+      ],
+      "source": {
+        "vmangos_entry": 7247,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_witch_doctor",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 87
+        },
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        258,
+        1346
+      ],
+      "source": {
+        "vmangos_entry": 5650,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sandfury_zealot",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        }
+      ],
+      "coin_copper": [
+        37,
+        183
+      ],
+      "source": {
+        "vmangos_entry": 8877,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:scarab",
+      "entries": [
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 7269,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sullithuz_abomination",
+      "entries": [
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8120,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:sullithuz_sandcrawler",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8095,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

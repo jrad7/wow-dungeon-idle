@@ -1,0 +1,263 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.blood_leech",
+      "name": "Blood Leech",
+      "icon": "Ability_Racial_Cannibalize",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 3000,
+            "scaling": "attack_power",
+            "crit_bonus_bp": -100000
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:creature.blood_leech_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2376
+      },
+      "notes": "Spec 14 §12.2: the Sandfury Blood Drinker drains every nearby hero and heals itself (spell 11898, shadow health leech); `ability:creature.soul_drain`'s shape on the whole party, a smaller hit per hero."
+    },
+    {
+      "id": "ability:creature.blood_leech_heal",
+      "name": "Blood Leech",
+      "icon": "Ability_Racial_Cannibalize",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 10,
+            "coef_bp": 3000,
+            "scaling": "attack_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 14 §12.2: the healing half of ability:creature.blood_leech, once per hero drained; one spell in the client."
+    },
+    {
+      "id": "ability:creature.hex",
+      "name": "Hex",
+      "icon": "Spell_Shadow_ShadowPact",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.hex"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2295
+      },
+      "notes": "Spec 14 §12.2: the Sandfury Shadowhunter turns one hero into a frog (spell 11641, nature); `ability:creature.polymorph`'s shape."
+    },
+    {
+      "id": "ability:creature.petrify",
+      "name": "Petrify",
+      "icon": "Ability_GolemThunderClap",
+      "school": "physical",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.petrify"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2111
+      },
+      "notes": "Spec 14 §12.2: the Sul'lithuz basilisks' gaze stuns one hero and hardens its skin (spell 11020: stun, armor +30 %); `ability:creature.crystalline_slumber`'s shape, 4 s here."
+    },
+    {
+      "id": "ability:creature.plague_cloud",
+      "name": "Plague Cloud",
+      "icon": "Spell_Shadow_PlagueCloud",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.plague_cloud"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 761
+      },
+      "notes": "Spec 14 §12.2: the Scarab's cloud weakens every hero (spell 3256: strength, agility and intellect down); here attack and spell power -5 %. Not a damage cloud, so not `ability:creature.poison_cloud`."
+    },
+    {
+      "id": "ability:creature.soul_bite",
+      "name": "Soul Bite",
+      "icon": "Spell_Shadow_SiphonMana",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "modify_resource": {
+            "resource": "mana",
+            "flat": -100
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:creature.soul_bite_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2109
+      },
+      "notes": "Spec 14 §12.2: the Sandfury Soul Eater drains health and mana from one hero into itself (spell 11016); `ability:creature.soul_drain`'s shape with a mana drain."
+    },
+    {
+      "id": "ability:creature.soul_bite_heal",
+      "name": "Soul Bite",
+      "icon": "Spell_Shadow_SiphonMana",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 5000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Spec 14 §12.2: the healing half of ability:creature.soul_bite; one spell in the client."
+    },
+    {
+      "id": "ability:creature.dark_offering",
+      "name": "Dark Offering",
+      "icon": "Spell_Shadow_ChillTouch",
+      "school": "shadow",
+      "cooldown_ticks": 130,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 80,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2110
+      },
+      "notes": "Spec 14 §12.2: the Sandfury Soul Eater heals an ally with dark magic (spell 7154, instant); `ability:creature.oracle_heal`'s size, instant."
+    }
+  ]
+}

@@ -20,6 +20,7 @@ Items exported:
   creatures/shadowfang_keep.json: 26
   creatures/uldaman.json: 29
   creatures/wailing_caverns.json: 19
+  creatures/zul_farrak.json: 14
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
   items/ragefire_chasm.json: 556
@@ -31,6 +32,7 @@ Items exported:
   items/shadowfang_keep.json: 79
   items/uldaman.json: 166
   items/wailing_caverns.json: 173
+  items/zul_farrak.json: 42
   loot/blackfathom_deeps.json: 35
   loot/deadmines.json: 31
   loot/ragefire_chasm.json: 21
@@ -42,6 +44,7 @@ Items exported:
   loot/shadowfang_keep.json: 34
   loot/uldaman.json: 45
   loot/wailing_caverns.json: 35
+  loot/zul_farrak.json: 16
   spawns/blackfathom_deeps.json: 211
   spawns/deadmines.json: 207
   spawns/ragefire_chasm.json: 132
@@ -53,6 +56,7 @@ Items exported:
   spawns/shadowfang_keep.json: 148
   spawns/uldaman.json: 326
   spawns/wailing_caverns.json: 319
+  spawns/zul_farrak.json: 275
 Creature scale by dungeon, over tuning:stat_conversion:
   ragefire_chasm: health 22000 bp, damage 18500 bp, armor 10000 bp
   wailing_caverns: health 22000 bp, damage 22000 bp, armor 10000 bp
@@ -65,30 +69,33 @@ Creature scale by dungeon, over tuning:stat_conversion:
   scarlet_monastery_cathedral: health 9500 bp, damage 19000 bp, armor 10000 bp
   razorfen_downs: health 11000 bp, damage 26000 bp, armor 10000 bp
   uldaman: health 13500 bp, damage 15000 bp, armor 10000 bp
+  zul_farrak: health 13500 bp, damage 15000 bp, armor 10000 bp
 Left out or not mapped:
-  Ability with no spell: 17
+  Ability with no spell: 19
   Classification differs from vmangos rank: 67
-  Creature display data dropped: 56
-  Creature pickpocket or skinning table skipped: 180
-  Creature resistance or immunity dropped: 161
-  Creature spells and scripts not imported: 328
-  Item carry limit dropped: 53
-  Item equip spell unmapped: 84
+  Creature display data dropped: 65
+  Creature pickpocket or skinning table skipped: 188
+  Creature resistance or immunity dropped: 165
+  Creature spells and scripts not imported: 349
+  Item carry limit dropped: 55
+  Item equip spell unmapped: 89
   Item race limit dropped: 6
   Item set dropped: 16
-  Item skipped: 1449
-  Item spell not exported: 61
-  Item stat dropped: 139
-  Loot chance raised to 1 bp: 18
-  Loot group made explicit: 27
-  Loot quest row skipped: 113
+  Item skipped: 1579
+  Item spell not exported: 63
+  Item stack size dropped: 1
+  Item stat dropped: 154
+  Loot chance raised to 1 bp: 22
+  Loot group made explicit: 28
+  Loot quest row skipped: 119
   Loot reference dropped: 3
-  Loot row condition not applied: 23
-  Loot table pruned: 7
-  Spawned, no kit, not exported: 46
+  Loot row condition not applied: 31
+  Loot table pruned: 8
+  Spawned, no kit, not exported: 62
 
-Ability with no spell (17):
+Ability with no spell (19):
   ability:common.flee: A creature's flight is movement, not a cast.
+  ability:creature.blood_leech_heal: The healing half of ability:creature.blood_leech, one spell in the client.
   ability:creature.butcher_drain_heal: The healing half of ability:creature.butcher_drain, one spell in the client.
   ability:creature.disease_cloud: The tick of Glutton's Disease Cloud (12627/12626), fired by his opening aura; the aura is the visual, no cast of its own.
   ability:creature.fire_shield_burn: The burn of ability:creature.fire_shield's aura, which has the visual; no row of its own.
@@ -97,6 +104,7 @@ Ability with no spell (17):
   ability:creature.mimic_gnash: Invented for the Mimic: no spell has this name, and it is a bite.
   ability:creature.oggleflint_slash: Invented for Oggleflint: no spell has this name, and it is a plain weapon blow.
   ability:creature.repair: Invented for the Goblin Craftsman: no spell has this name.
+  ability:creature.soul_bite_heal: The healing half of ability:creature.soul_bite, one spell in the client.
   ability:creature.soul_drain_heal: The healing half of ability:creature.soul_drain, one spell in the client.
   ability:creature.thorns_prick: The prick of ability:creature.thorns's aura, which has the visual; no row of its own.
   ability:creature.venom_bite: Invented for the Deviate Dreadfang: no spell has this name.
@@ -173,7 +181,7 @@ Classification differs from vmangos rank (67):
   creature:verdan (5775): rank 1, authored boss
   creature:wolf_master_nandos (3927): rank 1, authored boss
   creature:wolfguard_worg (5058): rank 0, authored elite
-Creature display data dropped (56):
+Creature display data dropped (65):
   creature:defias_blackguard (636): display_id2 2315
   creature:defias_evoker (1729): display_id2 2319
   creature:defias_miner (598): display_id2 2444
@@ -190,6 +198,15 @@ Creature display data dropped (56):
   creature:haunted_servitor (3875): display_id2 3230
   creature:mr_smite (646): equipment row 10756 0 0, probability 0
   creature:mr_smite (646): equipment row 2183 2183 0, probability 0
+  creature:sandfury_acolyte (8876): display_id2 6412
+  creature:sandfury_blood_drinker (5649): display_id2 6424
+  creature:sandfury_drudge (7788): display_id2 6681
+  creature:sandfury_shadowcaster (5648): display_id2 6420
+  creature:sandfury_shadowhunter (7246): display_id2 6426
+  creature:sandfury_slave (7787): display_id2 6679
+  creature:sandfury_soul_eater (7247): display_id2 6428
+  creature:sandfury_witch_doctor (5650): display_id2 6422
+  creature:sandfury_zealot (8877): display_id2 6424
   creature:scarlet_adept (4296): display_id2 5725
   creature:scarlet_beastmaster (4288): display_id2 2498
   creature:scarlet_centurion (4301): display_id2 2500
@@ -230,7 +247,7 @@ Creature display data dropped (56):
   creature:twilight_reaver (4810): display_id3 2900
   creature:twilight_reaver (4810): display_id4 2901
   creature:twilight_shadowmage (4813): display_id2 2877
-Creature pickpocket or skinning table skipped (180):
+Creature pickpocket or skinning table skipped (188):
   creature:agamar (4511): skinning_loot_id 4511
   creature:agathelos_the_raging (4422): skinning_loot_id 4422
   creature:aggem_thorncurse (4424): pickpocket_loot_id 4424
@@ -347,6 +364,12 @@ Creature pickpocket or skinning table skipped (180):
   creature:revelosh (6910): pickpocket_loot_id 6910
   creature:rhahkzor (644): pickpocket_loot_id 644
   creature:rotting_agamar (4512): skinning_loot_id 4512
+  creature:sandfury_blood_drinker (5649): pickpocket_loot_id 5649
+  creature:sandfury_guardian (7268): skinning_loot_id 7268
+  creature:sandfury_shadowcaster (5648): pickpocket_loot_id 5648
+  creature:sandfury_shadowhunter (7246): pickpocket_loot_id 7246
+  creature:sandfury_soul_eater (7247): pickpocket_loot_id 7247
+  creature:sandfury_witch_doctor (5650): pickpocket_loot_id 5650
   creature:scarlet_abbot (4303): pickpocket_loot_id 4303
   creature:scarlet_adept (4296): pickpocket_loot_id 4296
   creature:scarlet_beastmaster (4288): pickpocket_loot_id 4288
@@ -392,6 +415,8 @@ Creature pickpocket or skinning table skipped (180):
   creature:stonevault_mauler (7320): pickpocket_loot_id 7320
   creature:stonevault_oracle (4852): pickpocket_loot_id 4852
   creature:stonevault_rockchewer (4851): pickpocket_loot_id 4851
+  creature:sullithuz_abomination (8120): skinning_loot_id 8120
+  creature:sullithuz_sandcrawler (8095): skinning_loot_id 8095
   creature:taragaman (11520): pickpocket_loot_id 11520
   creature:thorn_eater_ghoul (7348): pickpocket_loot_id 7348
   creature:tormented_officer (3873): pickpocket_loot_id 3873
@@ -411,7 +436,7 @@ Creature pickpocket or skinning table skipped (180):
   creature:withered_warrior (7327): pickpocket_loot_id 7327
   creature:wolf_master_nandos (3927): skinning_loot_id 3927
   creature:wolfguard_worg (5058): skinning_loot_id 5058
-Creature resistance or immunity dropped (161):
+Creature resistance or immunity dropped (165):
   creature:agathelos_the_raging (4422): mechanic_immune_mask 608910931
   creature:aggem_thorncurse (4424): mechanic_immune_mask 608907859
   creature:akumai (4829): immunity_flags 2
@@ -558,6 +583,10 @@ Creature resistance or immunity dropped (161):
   creature:splinterbone_warrior (7344): mechanic_immune_mask 8602131
   creature:stone_steward (4860): immunity_flags 4
   creature:stone_steward (4860): mechanic_immune_mask 17424
+  creature:sullithuz_abomination (8120): immunity_flags 4
+  creature:sullithuz_abomination (8120): mechanic_immune_mask 1088
+  creature:sullithuz_sandcrawler (8095): immunity_flags 4
+  creature:sullithuz_sandcrawler (8095): mechanic_immune_mask 13376
   creature:taragaman (11520): mechanic_immune_mask 8388624
   creature:thorn_eater_ghoul (7348): mechanic_immune_mask 8388624
   creature:tormented_officer (3873): mechanic_immune_mask 8397334
@@ -573,7 +602,7 @@ Creature resistance or immunity dropped (161):
   creature:withered_spearhide (7332): mechanic_immune_mask 8388624
   creature:withered_warrior (7327): mechanic_immune_mask 8388624
   creature:wolf_master_nandos (3927): mechanic_immune_mask 608908882
-Creature spells and scripts not imported (328):
+Creature spells and scripts not imported (349):
   creature:agamar (4511): ai_name EventAI
   creature:agathelos_the_raging (4422): ai_name EventAI
   creature:agathelos_the_raging (4422): spell_list_id 44220
@@ -781,6 +810,25 @@ Creature spells and scripts not imported (328):
   creature:roogug (6168): ai_name EventAI
   creature:roogug (6168): spell_list_id 61680
   creature:rotting_agamar (4512): ai_name EventAI
+  creature:sandfury_acolyte (8876): ai_name EventAI
+  creature:sandfury_acolyte (8876): spell_list_id 88760
+  creature:sandfury_blood_drinker (5649): ai_name EventAI
+  creature:sandfury_blood_drinker (5649): spell_list_id 56490
+  creature:sandfury_cretin (7789): ai_name EventAI
+  creature:sandfury_cretin (7789): spell_list_id 77890
+  creature:sandfury_guardian (7268): auras 7276
+  creature:sandfury_guardian (7268): spell_list_id 72680
+  creature:sandfury_shadowcaster (5648): ai_name EventAI
+  creature:sandfury_shadowcaster (5648): spell_list_id 56480
+  creature:sandfury_shadowhunter (7246): ai_name EventAI
+  creature:sandfury_shadowhunter (7246): spell_list_id 72460
+  creature:sandfury_slave (7787): ai_name EventAI
+  creature:sandfury_soul_eater (7247): ai_name EventAI
+  creature:sandfury_soul_eater (7247): spell_list_id 72470
+  creature:sandfury_witch_doctor (5650): ai_name EventAI
+  creature:sandfury_witch_doctor (5650): spell_list_id 56500
+  creature:sandfury_zealot (8877): ai_name EventAI
+  creature:scarab (7269): ai_name EventAI
   creature:scarlet_abbot (4303): ai_name EventAI
   creature:scarlet_abbot (4303): auras 1006
   creature:scarlet_abbot (4303): spell_list_id 43030
@@ -864,6 +912,8 @@ Creature spells and scripts not imported (328):
   creature:stonevault_oracle (4852): ai_name EventAI
   creature:stonevault_oracle (4852): spell_list_id 48520
   creature:stonevault_rockchewer (4851): ai_name EventAI
+  creature:sullithuz_abomination (8120): spell_list_id 81200
+  creature:sullithuz_sandcrawler (8095): spell_list_id 80950
   creature:taragaman (11520): spell_list_id 115200
   creature:thorn_eater_ghoul (7348): spell_list_id 73480
   creature:tormented_officer (3873): ai_name EventAI
@@ -902,7 +952,7 @@ Creature spells and scripts not imported (328):
   creature:withered_warrior (7327): spell_list_id 73270
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (53):
+Item carry limit dropped (55):
   10634 Mindseye Circle: 1
   1156 Lavishly Jeweled Ring: 1
   12531 Searing Needle: 1
@@ -950,13 +1000,15 @@ Item carry limit dropped (53):
   6691 Swinetusk Shank: 1
   6692 Pronged Reaver: 1
   6693 Agamaggan's Clutch: 1
+  7734 Six Demon Bag: 1
   776 Vendetta: 1
   8225 Tainted Pierce: 1
+  9243 Shriveled Heart: 1
   9378 Shovelphlange's Mining Axe: 1
   9384 Stonevault Shiv: 1
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
-Item equip spell unmapped (84):
+Item equip spell unmapped (89):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -983,6 +1035,9 @@ Item equip spell unmapped (84):
   14107 Felcloth Pants: spell 18008
   14141 Ghostweave Vest: spell 18378
   14549 Boots of Avoidance: spell 13670
+  14551 Edgemaster's Handguards: spell 15874
+  14551 Edgemaster's Handguards: spell 7527
+  14551 Edgemaster's Handguards: spell 7578
   1465 Tigerbane: spell 19691
   1484 Witching Stave: spell 9412
   1716 Robe of the Magi: spell 15714
@@ -1007,6 +1062,7 @@ Item equip spell unmapped (84):
   23177 Lady Falther'ess' Finger: spell 7709
   23178 Mantle of Lady Falther'ess: spell 9415
   2549 Staff of the Shade: spell 9328
+  2564 Elven Spirit Claws: spell 9361
   2565 Rod of Molten Fire: spell 9400
   2721 Holy Shroud: spell 9318
   2816 Death Speaker Scepter: spell 7679
@@ -1037,6 +1093,7 @@ Item equip spell unmapped (84):
   9405 Girdle of Golem Strength: spell 7516
   9412 Galgann's Fireblaster: spell 29633
   9413 The Rockpounder: spell 7598
+  943 Warden Staff: spell 13390
   9431 Papal Fez: spell 9408
   9434 Elemental Raiment: spell 14248
   9479 Embrace of the Lycan: spell 15807
@@ -1065,7 +1122,7 @@ Item set dropped (16):
   10412 Belt of the Fang: set 162
   10413 Gloves of the Fang: set 162
   6473 Armor of the Fang: set 162
-Item skipped (1449):
+Item skipped (1579):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -2515,7 +2572,137 @@ Item skipped (1449):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (61):
+  zul_farrak: 10058 Duskwoven Sandals: random_property 803
+  zul_farrak: 10059 Duskwoven Bracers: random_property 1055
+  zul_farrak: 10061 Duskwoven Turban: random_property 635
+  zul_farrak: 10062 Duskwoven Gloves: random_property 719
+  zul_farrak: 10063 Duskwoven Amice: random_property 1139
+  zul_farrak: 10068 Righteous Boots: random_property 824
+  zul_farrak: 10072 Righteous Gloves: random_property 740
+  zul_farrak: 10075 Righteous Spaulders: random_property 1160
+  zul_farrak: 10080 Lord's Gauntlets: random_property 761
+  zul_farrak: 10081 Lord's Girdle: random_property 929
+  zul_farrak: 10082 Lord's Boots: random_property 845
+  zul_farrak: 10083 Lord's Crown: random_property 677
+  zul_farrak: 10129 Revenant Gauntlets: random_property 782
+  zul_farrak: 10130 Revenant Girdle: random_property 950
+  zul_farrak: 10131 Revenant Boots: random_property 866
+  zul_farrak: 10132 Revenant Helmet: random_property 698
+  zul_farrak: 10134 Revenant Shoulders: random_property 1202
+  zul_farrak: 10185 Swashbuckler's Cape: random_property 992
+  zul_farrak: 10191 Crusader's Armguards: random_property 1097
+  zul_farrak: 10194 Crusader's Cloak: random_property 1013
+  zul_farrak: 10208 Overlord's Legplates: random_property 614
+  zul_farrak: 10209 Overlord's Spaulders: random_property 1202
+  zul_farrak: 10239 Heavy Lamellar Vambraces: random_property 1118
+  zul_farrak: 10243 Heavy Lamellar Girdle: random_property 950
+  zul_farrak: 10305 Scroll of Protection IV: inventory_type 0
+  zul_farrak: 11387 Basilisk Heart: inventory_type 0
+  zul_farrak: 11989 Vanadium Loop: random_property 3251
+  zul_farrak: 12001 Onyx Ring: random_property 3268
+  zul_farrak: 12024 Vanadium Talisman: random_property 2066
+  zul_farrak: 12044 Arctic Pendant: random_property 3545
+  zul_farrak: 12682 Plans: Thorium Armor: inventory_type 0
+  zul_farrak: 12683 Plans: Thorium Belt: inventory_type 0
+  zul_farrak: 12684 Plans: Thorium Bracers: inventory_type 0
+  zul_farrak: 12689 Plans: Radiant Breastplate: inventory_type 0
+  zul_farrak: 12691 Plans: Wildthorn Mail: inventory_type 0
+  zul_farrak: 12692 Plans: Thorium Shield Spike: inventory_type 0
+  zul_farrak: 13486 Recipe: Transmute Undeath to Water: inventory_type 0
+  zul_farrak: 13487 Recipe: Transmute Water to Undeath: inventory_type 0
+  zul_farrak: 13488 Recipe: Transmute Life to Earth: inventory_type 0
+  zul_farrak: 14265 Bloodwoven Wraps: random_property 467
+  zul_farrak: 14267 Bloodwoven Jerkin: random_property 467
+  zul_farrak: 14274 Gaea's Leggings: random_property 551
+  zul_farrak: 14278 Opulent Mantle: random_property 1139
+  zul_farrak: 14282 Opulent Gloves: random_property 719
+  zul_farrak: 14285 Opulent Boots: random_property 803
+  zul_farrak: 14286 Opulent Belt: random_property 887
+  zul_farrak: 14289 Arachnidian Girdle: random_property 887
+  zul_farrak: 14290 Arachnidian Footpads: random_property 803
+  zul_farrak: 14291 Arachnidian Bracelets: random_property 1055
+  zul_farrak: 14294 Arachnidian Gloves: random_property 719
+  zul_farrak: 14466 Pattern: Frostweave Tunic: inventory_type 0
+  zul_farrak: 14467 Pattern: Frostweave Robe: inventory_type 0
+  zul_farrak: 14470 Pattern: Runecloth Tunic: inventory_type 0
+  zul_farrak: 14474 Pattern: Frostweave Gloves: inventory_type 0
+  zul_farrak: 14478 Pattern: Brightcloth Robe: inventory_type 0
+  zul_farrak: 14479 Pattern: Brightcloth Gloves: inventory_type 0
+  zul_farrak: 14484 Pattern: Brightcloth Cloak: inventory_type 0
+  zul_farrak: 14904 Brutish Breastplate: random_property 530
+  zul_farrak: 14912 Brutish Shield: random_property 2064
+  zul_farrak: 14920 Jade Legplates: random_property 614
+  zul_farrak: 14923 Lofty Armguards: random_property 1118
+  zul_farrak: 14948 Bloodforged Chestpiece: random_property 530
+  zul_farrak: 14952 Bloodforged Helmet: random_property 698
+  zul_farrak: 14954 Bloodforged Shield: random_property 2064
+  zul_farrak: 14957 High Chief's Sabatons: random_property 866
+  zul_farrak: 14960 High Chief's Belt: random_property 950
+  zul_farrak: 15171 Potent Boots: random_property 824
+  zul_farrak: 15174 Potent Gloves: random_property 740
+  zul_farrak: 15175 Potent Helmet: random_property 656
+  zul_farrak: 15176 Potent Pants: random_property 572
+  zul_farrak: 15182 Praetorian Wristbands: random_property 1076
+  zul_farrak: 15183 Praetorian Cloak: random_property 992
+  zul_farrak: 1520 Troll Sweat: inventory_type 0
+  zul_farrak: 15216 Rune Sword: random_property 5276
+  zul_farrak: 15245 Vorpal Dagger: random_property 5279
+  zul_farrak: 15263 Royal Mallet: random_property 5283
+  zul_farrak: 15279 Ivory Wand: random_property 5280
+  zul_farrak: 15291 Harpy Needler: random_property 5854
+  zul_farrak: 15323 Percussion Shotgun: random_property 5854
+  zul_farrak: 15381 Rageclaw Chestguard: random_property 488
+  zul_farrak: 15384 Rageclaw Helm: random_property 656
+  zul_farrak: 15387 Jadefire Bracelets: random_property 1076
+  zul_farrak: 15621 Gryphon Mail Buckler: random_property 2062
+  zul_farrak: 15622 Gryphon Mail Breastplate: random_property 509
+  zul_farrak: 15623 Gryphon Mail Crown: random_property 677
+  zul_farrak: 15627 Gryphon Mail Legguards: random_property 593
+  zul_farrak: 15637 Formidable Legguards: random_property 593
+  zul_farrak: 15639 Ironhide Bracers: random_property 1097
+  zul_farrak: 15641 Ironhide Belt: random_property 929
+  zul_farrak: 15649 Merciless Bracers: random_property 1097
+  zul_farrak: 15652 Merciless Cloak: random_property 1013
+  zul_farrak: 15731 Pattern: Runic Leather Gauntlets: inventory_type 0
+  zul_farrak: 15737 Pattern: Chimeric Boots: inventory_type 0
+  zul_farrak: 15982 Bloodwoven Rod: random_property 2062
+  zul_farrak: 16043 Schematic: Thorium Rifle: inventory_type 0
+  zul_farrak: 16215 Formula: Enchant Boots - Greater Stamina: inventory_type 0
+  zul_farrak: 16218 Formula: Enchant Bracer - Superior Spirit: inventory_type 0
+  zul_farrak: 16220 Formula: Enchant Boots - Spirit: inventory_type 0
+  zul_farrak: 16884 Sturdy Junkbox: inventory_type 0
+  zul_farrak: 4092 Prismatic Basilisk Scale: inventory_type 0
+  zul_farrak: 4638 Reinforced Steel Lockbox: inventory_type 0
+  zul_farrak: 5173 Deathweed: inventory_type 0
+  zul_farrak: 5428 An Exotic Cookbook: inventory_type 0
+  zul_farrak: 6300 Husk Fragment: inventory_type 0
+  zul_farrak: 6302 Delicate Insect Wing: inventory_type 0
+  zul_farrak: 6826 Brilliant Scale: inventory_type 0
+  zul_farrak: 7517 Gossamer Tunic: random_property 467
+  zul_farrak: 7518 Gossamer Robe: random_property 467
+  zul_farrak: 7527 Cabalist Chestpiece: random_property 488
+  zul_farrak: 7557 Gossamer Rod: random_property 2062
+  zul_farrak: 8151 Flask of Mojo: inventory_type 0
+  zul_farrak: 8623 OOX-17/TN Distress Beacon: inventory_type 0
+  zul_farrak: 8838 Sungrass: inventory_type 0
+  zul_farrak: 8839 Blindweed: inventory_type 0
+  zul_farrak: 8952 Roasted Quail: inventory_type 0
+  zul_farrak: 8953 Deep Fried Plantains: inventory_type 0
+  zul_farrak: 9242 Ancient Tablet: inventory_type 0
+  zul_farrak: 9297 Recipe: Elixir of Dream Vision: inventory_type 0
+  zul_farrak: 9332 Crusted Bandages: inventory_type 0
+  zul_farrak: 9334 Cracked Pottery: inventory_type 0
+  zul_farrak: 9335 Broken Obsidian Club: inventory_type 0
+  zul_farrak: 9336 Gold-capped Troll Tusk: inventory_type 0
+  zul_farrak: 9357 A Parrot Skeleton: inventory_type 0
+  zul_farrak: 9940 Abjurer's Hood: random_property 635
+  zul_farrak: 9942 Abjurer's Pants: random_property 551
+  zul_farrak: 9953 Chieftain's Headdress: random_property 656
+  zul_farrak: 9954 Chieftain's Leggings: random_property 572
+  zul_farrak: 9955 Chieftain's Shoulders: random_property 1160
+  zul_farrak: 9957 Warmonger's Chestpiece: random_property 509
+  zul_farrak: 9958 Warmonger's Buckler: random_property 2064
+Item spell not exported (63):
   10761 Coldrage Dagger: spell 13439 on hit
   10772 Glutton's Cleaver: spell 18075 on hit
   11121 Darkwater Talwar: spell 16408 on hit
@@ -2542,6 +2729,7 @@ Item spell not exported (61):
   2164 Gut Ripper: spell 18107 on hit
   2205 Duskbringer: spell 18217 on hit
   2256 Skeletal Club: spell 13440 on hit
+  2291 Kang the Decapitator: spell 17153 on hit
   2299 Burning War Axe: spell 18199 on hit
   2802 Blazing Emblem: spell 13744 on use
   2912 Claw of the Shadowmancer: spell 16409 on hit
@@ -2557,6 +2745,7 @@ Item spell not exported (61):
   754 Shortsword of Vengeance: spell 13519 on hit
   7717 Ravager: spell 9632 on hit
   7730 Cobalt Crusher: spell 18204 on hit
+  7734 Six Demon Bag: spell 14537 on use
   7753 Bloodspiller: spell 18200 on hit
   8006 The Ziggler: spell 13482 on hit
   8225 Tainted Pierce: spell 13530 on hit
@@ -2577,7 +2766,9 @@ Item spell not exported (61):
   9425 Pendulum of Doom: spell 10373 on hit
   9465 Digmaster 5000: spell 11791 on hit
   9511 Bloodletter Scalpel: spell 13486 on hit
-Item stat dropped (139):
+Item stack size dropped (1):
+  9333 Tarnished Silver Necklace
+Item stat dropped (154):
   10571 Ebony Boneclub: shadow_res 5
   10572 Freezing Shard: dmg_type1 4
   10763 Icemetal Barbute: frost_res 10
@@ -2592,10 +2783,22 @@ Item stat dropped (139):
   12979 Firebane Cloak: fire_res 5
   12984 Skycaller: dmg_type1 6
   12997 Redbeard Crest: block 11
+  13009 Cow King's Hide: arcane_res 10
+  13009 Cow King's Hide: fire_res 10
+  13009 Cow King's Hide: frost_res 10
+  13009 Cow King's Hide: nature_res 10
+  13009 Cow King's Hide: shadow_res 10
+  13030 Basilisk Bone: arcane_res 6
+  13030 Basilisk Bone: fire_res 6
+  13030 Basilisk Bone: frost_res 6
+  13030 Basilisk Bone: nature_res 6
+  13030 Basilisk Bone: shadow_res 6
   13046 Blanchard's Stout: fire_res 5
   13062 Thunderwood: dmg_type1 3
   13063 Starfaller: dmg_type1 6
   13064 Jaina's Firestarter: dmg_type1 2
+  13065 Wand of Allistarj: arcane_res 9
+  13065 Wand of Allistarj: dmg_type1 6
   13079 Shield of Thorsen: block 14
   13081 Skullance Shield: block 19
   13082 Mountainside Buckler: block 25
@@ -2607,6 +2810,7 @@ Item stat dropped (139):
   13245 Kresh's Back: block 9
   14439 Venomshroud Armguards: nature_res 3
   14440 Venomshroud Cape: nature_res 4
+  14441 Venomshroud Mask: nature_res 4
   14442 Venomshroud Mitts: nature_res 3
   14443 Venomshroud Mantle: nature_res 4
   14446 Venomshroud Belt: nature_res 5
@@ -2699,9 +2903,11 @@ Item stat dropped (139):
   7726 Aegis of the Scarlet Commander: block 23
   7730 Cobalt Crusher: dmg_type2 4
   7787 Resplendent Guardian: block 14
+  8134 Myrmidon's Defender: block 25
   8135 Chromite Shield: block 21
   8184 Firestarter: dmg_type1 2
   8186 Dire Wand: dmg_type1 5
+  8282 Valorous Shield: block 25
   8348 Helm of Fire: fire_res 5
   936 Midnight Mace: dmg_type2 5
   936 Midnight Mace: shadow_res 10
@@ -2717,7 +2923,7 @@ Item stat dropped (139):
   9454 Acidic Walkers: nature_res 5
   9508 Mechbuilder's Overalls: arcane_res 5
   9509 Petrolspill Leggings: fire_res -10
-Loot chance raised to 1 bp (18):
+Loot chance raised to 1 bp (22):
   creature 3636: item 14728
   creature 3637: item 14728
   creature 3851: item 1974
@@ -2729,6 +2935,10 @@ Loot chance raised to 1 bp (18):
   creature 7012: loot:ref.30036
   creature 7012: loot:ref.30073
   creature 7012: loot:ref.30075
+  creature 7269: loot:ref.30036
+  creature 7269: loot:ref.30051
+  creature 7269: loot:ref.30073
+  creature 7269: loot:ref.30075
   creature 7396: loot:ref.30036
   creature 7396: loot:ref.30073
   creature 7396: loot:ref.30075
@@ -2736,7 +2946,7 @@ Loot chance raised to 1 bp (18):
   creature 7397: loot:ref.30073
   creature 7405: loot:ref.30036
   creature 7405: loot:ref.30073
-Loot group made explicit (27):
+Loot group made explicit (28):
   loot:ref.30009: group 1: 18 of 58 equal rows, at 172 bp
   loot:ref.30011: group 1: 18 of 62 equal rows, at 161 bp
   loot:ref.30013: group 1: 32 of 80 equal rows, at 125 bp
@@ -2753,6 +2963,7 @@ Loot group made explicit (27):
   loot:ref.30033: group 1: 34 of 91 equal rows, at 109 bp
   loot:ref.30038: group 1: 25 of 57 equal rows, at 175 bp
   loot:ref.30042: group 7: 21 of 59 equal rows, at 169 bp
+  loot:ref.30043: group 1: 30 of 114 equal rows, at 87 bp
   loot:ref.30049: group 1: 35 of 110 equal rows, at 90 bp
   loot:ref.30054: group 1: 26 of 87 equal rows, at 114 bp
   loot:ref.30056: group 1: 27 of 91 equal rows, at 109 bp
@@ -2764,7 +2975,7 @@ Loot group made explicit (27):
   loot:ref.30200: group 1: 1 of 2 equal rows, at 5000 bp
   loot:ref.30201: group 1: 2 of 3 equal rows, at 3333 bp
   loot:ref.30207: group 1: 2 of 3 equal rows, at 3333 bp
-Loot quest row skipped (113):
+Loot quest row skipped (119):
   creature 11322: item 14395
   creature 11322: item 14396
   creature 11324: item 14395
@@ -2862,6 +3073,9 @@ Loot quest row skipped (113):
   creature 5053: item 2925
   creature 5053: item 6443
   creature 5056: item 6443
+  creature 5648: item 9523
+  creature 5649: item 9523
+  creature 5650: item 9523
   creature 5755: item 6443
   creature 5761: item 6443
   creature 5775: item 6443
@@ -2876,13 +3090,16 @@ Loot quest row skipped (113):
   creature 642: item 7365
   creature 6487: item 5805
   creature 657: item 915
+  creature 7246: item 9523
+  creature 7247: item 9523
+  creature 7269: item 9238
   creature 7358: item 10420
   creature 8886: item 6443
 Loot reference dropped (3):
   creature 5775: loot:ref.30162 group 0
   creature 6908: loot:ref.30187 group 0
   creature 6910: loot:ref.30189 group 0
-Loot row condition not applied (23):
+Loot row condition not applied (31):
   creature 4286: item 8029: 4
   creature 4290: item 8029: 4
   creature 4294: item 8029: 4
@@ -2899,22 +3116,31 @@ Loot row condition not applied (23):
   creature 4855: item 8029: 4
   creature 4860: item 8029: 4
   creature 4863: item 8029: 4
+  creature 5648: item 8029: 4
+  creature 5649: item 8029: 4
+  creature 5650: item 8029: 4
   creature 639: item 2874: 3
   creature 7012: item 8029: 4
+  creature 7246: item 8029: 4
+  creature 7247: item 8029: 4
+  creature 7268: item 8029: 4
+  creature 7269: item 8029: 4
   creature 7320: item 8029: 4
   creature 7321: item 8029: 4
   creature 7346: item 8029: 4
   creature 7347: item 8029: 4
   creature 7348: item 8029: 4
-Loot table pruned (7):
+  creature 8095: item 8029: 4
+Loot table pruned (8):
   creature 2520
   creature 5058
   creature 7343
   creature 8585
+  creature 8876
   loot:ref.30162
   loot:ref.30187
   loot:ref.30189
-Spawned, no kit, not exported (46):
+Spawned, no kit, not exported (62):
   blackfathom_deeps: 4787 Argent Guard Thaelrid
   deadmines: 3586 Miner Johnson
   deadmines: 4075 Rat
@@ -2961,3 +3187,19 @@ Spawned, no kit, not exported (46):
   wailing_caverns: 3835 Biletoad
   wailing_caverns: 5756 Deviate Venomwing
   wailing_caverns: 5912 Deviate Faerie Dragon
+  zul_farrak: 10080 Sandarr Dunereaver
+  zul_farrak: 10082 Zerillis
+  zul_farrak: 15578 Elder Wildmane
+  zul_farrak: 7267 Chief Ukorz Sandscalp
+  zul_farrak: 7271 Witch Doctor Zum'rah
+  zul_farrak: 7272 Theka the Martyr
+  zul_farrak: 7274 Sandfury Executioner
+  zul_farrak: 7604 Sergeant Bly
+  zul_farrak: 7605 Raven
+  zul_farrak: 7606 Oro Eyegouge
+  zul_farrak: 7607 Weegli Blastfuse
+  zul_farrak: 7608 Murta Grimgut
+  zul_farrak: 7795 Hydromancer Velratha
+  zul_farrak: 7797 Ruuzlu
+  zul_farrak: 8127 Antu'sul
+  zul_farrak: 8130 Sul'lithuz Hatchling

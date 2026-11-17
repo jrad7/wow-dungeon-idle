@@ -2002,6 +2002,136 @@
         "ability:creature.trample"
       ],
       "gambits": "gambit:creature.vault_warder.default"
+    },
+    {
+      "entry": 5648,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_word_pain",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.sandfury_shadowcaster.default"
+    },
+    {
+      "entry": 5649,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.blood_leech"
+      ],
+      "gambits": "gambit:creature.sandfury_blood_drinker.default"
+    },
+    {
+      "entry": 5650,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_ward",
+        "ability:creature.oracle_heal"
+      ],
+      "gambits": "gambit:creature.sandfury_witch_doctor.default"
+    },
+    {
+      "entry": 7269,
+      "dungeon": "zul_farrak",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.plague_cloud"
+      ],
+      "gambits": "gambit:creature.scarab.default"
+    },
+    {
+      "entry": 7246,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shoot",
+        "ability:creature.hex"
+      ],
+      "gambits": "gambit:creature.sandfury_shadowhunter.default"
+    },
+    {
+      "entry": 8095,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.petrify"
+      ],
+      "gambits": "gambit:creature.sullithuz_sandcrawler.default"
+    },
+    {
+      "entry": 7247,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.soul_bite",
+        "ability:creature.dark_offering"
+      ],
+      "gambits": "gambit:creature.sandfury_soul_eater.default"
+    },
+    {
+      "entry": 7268,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.sandfury_guardian.default"
+    },
+    {
+      "entry": 8120,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.petrify"
+      ],
+      "gambits": "gambit:creature.sullithuz_abomination.default"
+    },
+    {
+      "entry": 7787,
+      "dungeon": "zul_farrak",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.sandfury_slave.default"
+    },
+    {
+      "entry": 7788,
+      "dungeon": "zul_farrak",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.sandfury_drudge.default"
+    },
+    {
+      "entry": 7789,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_word_pain"
+      ],
+      "gambits": "gambit:creature.sandfury_cretin.default"
+    },
+    {
+      "entry": 8877,
+      "dungeon": "zul_farrak",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.sandfury_zealot.default"
+    },
+    {
+      "entry": 8876,
+      "dungeon": "zul_farrak",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.sandfury_acolyte.default"
     }
   ]
 }
