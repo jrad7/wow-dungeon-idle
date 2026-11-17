@@ -48,7 +48,14 @@ It reads only (about 6 s) and prints Markdown:
   no other wing's spawn; the box's ADT tile is the interior tile to read below.
   A second wing on the same map is fine: every row on the map needs a box and no two boxes may
   overlap or touch (issue #44; the Library's `[0, -533.33, 533.33, 0]`, the Armory's
-  `[1600, -533.33, 2133.33, 0]`). No exporter task is needed for it any more.
+  `[1600, -533.33, 2133.33, 0]`). No exporter task is needed for it any more. A box may span
+  tiles: the Cathedral's spawns straddle two, so its box is `[533.33, 1066.67, 1400, 1600]`
+  (issue #45), and x ≥ 1400 is left for the Graveyard.
+- **Creatures another dungeon already kits.** A later wing often spawns earlier wings' trash (the
+  Cathedral: the Armory's Myrmidon and Defender, the Library's Monk and Chaplain). The exporter
+  allows one kit per entry, so plan those packs to use the existing creatures as they are (spec 14
+  §3.2 "Reused creatures"), count only the new creatures as new kits, and say in the plan that the
+  new scales do not move the reused ones: tuning leans on the new trash and boss auras.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
 followed). Notable loot in the section comes from this output only, never from memory.
@@ -103,6 +110,13 @@ interior"):
   two mechanics, written in spec 05 terms (abilities, auras, triggers, `Inactive`/`Activate`
   adds). Name a vanilla mechanic that has no primitive and simplify it. Never plan a new
   primitive; that needs an ADR, and an owner decision says so.
+  A boss that enters when another dies (Whitemane after Mograine) is `inactive_at_start` and
+  is woken by a watch aura the first boss puts on the party (`OnEnemyDied` → `Activate` on
+  `all_enemies`), not by a trigger on the inactive unit or an `on_hp_below_bp` line, which both
+  fail (the doc's step 3). Plan "once at N % health" abilities as `self_hp_below_bp` gambit rules
+  with fight-long cooldowns, not a gambit-swap aura.
+- **Talent tier on a raise.** Source the new tier from each spec's unused talents, then the
+  neighbouring tree's capstones (tier 45, issue #45); check the icons in the client.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
   spawn count.
 - **Balance is a rough tune.** The owner does not want a dungeon plan blocked on balance or a
@@ -111,7 +125,9 @@ interior"):
   Plan goldens past the Library on random parties (no ladder seed clears it with the level-18
   hero; issue #44). A one-boss dungeon may miss `wipe_spread`, and the career can rule out a
   tune that makes the healer count (the Armory's `healer_matters` miss): plan both as misses the
-  balance task may record, not blockers.
+  balance task may record, not blockers. Plan boss tuning as hidden opening auras with
+  `damage_done` and health modifiers (attack power barely moves creature melee; issue #45), and
+  plan retry goldens to start each retry at the previous run's `RunFinished` tick.
 - **Modifier and prelude.** Propose one run modifier (D5's pattern) and one prelude event
   of the dungeon's own, as owner decisions with a recommendation each.
 

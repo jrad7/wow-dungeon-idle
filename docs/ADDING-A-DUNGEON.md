@@ -7,7 +7,9 @@ gives the SFK files as the model. Blackfathom Deeps (issue #32,
 `../planning/issues/completed/issue-40.md`), the first after v1 to raise the level cap inside its own
 plan and the first post-v1 tiled map, then Scarlet Monastery: Library (issue #43,
 `../planning/issues/completed/issue-43.md`), the first dungeon on a map it shares with other
-dungeons and the first with two bosses. What BFD, RFK and the Library taught is folded into the steps. The design rules come from spec 14 §3
+dungeons and the first with two bosses, then the Armory (issue #44), the second dungeon on that map,
+then the Cathedral (issue #45), the third on it, the first to reuse other dungeons' creatures and
+the first with a two-unit finale and a resurrection. What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
 section and the issue plan in the shape below.
@@ -74,7 +76,10 @@ dungeon content:
    `xp_to_next` reaches N (it holds 59 entries). Add a band to `random_gear_bands` in
    `content/base/tuning/loot.json`, fill it with real items in `tools/vmangos-export/item_tags.json`
    (rules: `content/base/README.md`, "Starter gear"), and add stand-ins in
-   `content/base/items/random_gear.json` only where vanilla has nothing. Add a `bracket_blue` tier
+   `content/base/items/random_gear.json` only where vanilla has nothing. The Cathedral's `[45,49]`
+   band (I45.2) found vendor whites for every armour slot at required level 45 (ten items) but no
+   non-random weapon below Rare, so its seven weapons are stand-ins, each borrowing the display,
+   icon and speed of a random-property Uncommon at 44–47 (which `[PROG-030]` skips). Add a `bracket_blue` tier
    in `content/base/tuning/gear_presets.json` and `content/base/items/bracket_blue.json` if a
    dungeon's max needs one. Then `just export` and `just export-check`. Tests that mean "the cap"
    read the tuning value; tests that pin a number stay as they are. Issue #31 found the cap meant in
@@ -86,7 +91,13 @@ dungeon content:
    `content/base/auras/talents.json` built from existing modifiers, with a `notes` line naming the
    vanilla talent. The 31-point talents ran out at tiers 30/35, so tier 40 (issue #43) drew on
    11-21 point talents and deep-tree improvements (Concussion Blow, Blessing of Kings, Pyroblast);
-   check each icon is in the 1.12 client (`Spell_Fire_FlameShadow` is not). Append each spec's first new talent to that spec's `default_talents` in
+   check each icon is in the 1.12 client (`Spell_Fire_FlameShadow` is not). Tier 45 (issue #45,
+   I45.3) took what each spec's own tree had left (Improved Sunder Armor, Lasting Judgement, Shadow
+   Reach, Totemic Mastery, ...) and otherwise the neighbouring tree's capstones (Mortal Strike, Power
+   Infusion, Arcane Power, Bestial Wrath), a magnitude step above the tier before; never a vanilla
+   talent the spec already has. Two talents may share a vanilla name (Holy's and Retribution's
+   Benediction): give the later aura a suffix (`aura:talent.paladin.benediction_holy`). List the
+   default first among the tier's options, as `policy:talent_pick` takes the first. Append each spec's first new talent to that spec's `default_talents` in
    `content/base/classes/<class>.json`, so random heroes get it. A talent that needs a new effect
    primitive is swapped for one that does not.
 3. `just levels N --strict` exits 0. The validator bounds `[ABIL-040]` unlock levels by `level_cap`,
@@ -168,6 +179,11 @@ every row on it has a box and no two boxes overlap (boxes touching at an edge co
 so give a neighbour a gap); the exporter stops on a second box-less row (`map_id N is another
 dungeon's (<other>)`) or on overlapping boxes (issue #44, I44.2). Read the tile from the spawns, not
 from the entrance's target point alone, and check the box holds no spawn of a wing already in.
+A box need not be one tile: the Cathedral's spawns (x 865–1202, y 1322–1463) straddle
+`MonasteryInstances_29_29` and `_29_30`, so its box is `[533.33, 1066.67, 1400, 1600]` (I45.4),
+which leaves x ≥ 1400 free for the Graveyard. Critters inside the box (its four Rabbits) are fine:
+they have no kit and only join the report's "Spawned, no kit" list. After the export, check the
+other wings' `generated/spawns/*.json` did not change.
 
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
@@ -192,6 +208,14 @@ plan said 19 trash kits; the spawns gave 20).
    `tools/vmangos-export/ability_spells.json`: its vanilla `spell` (the visual comes from it), or
    `notes` saying why there is none. Add boss drops that no
    loot table reaches to `tools/vmangos-export/extra_items.txt`.
+   **A creature another dungeon already kits** gets no second kit: the exporter allows one kit per
+   entry (`src/creatures.rs`, "lists entry N twice"). The new dungeon's packs name that creature's
+   id as it is (spec 14 §3.2 "Reused creatures"; the Cathedral uses the Armory's Myrmidon and
+   Defender and the Library's Monk and Chaplain, issue #45 D4). It keeps its own dungeon's exporter
+   scales, so the new row's scales move only the new creatures. That limits tuning: the Cathedral's
+   wipes stayed mostly on the reused Myrmidon packs whatever its scales did, so its difficulty came
+   from its own trash and the bosses' tuning auras (step 9). `tools/vmangos-export/tests/kits.rs`
+   allows a kitted creature in another dungeon's packs as long as its own dungeon uses it too (I45.5).
 4. `just export` again. That writes `content/base/generated/{creatures,items,loot,spawns}/<slug>.json`
    and the report. `just export-check` must show 0 differences.
 5. Pinned counts move with the new kits and items: `tools/vmangos-export/tests/kits.rs` and, in
@@ -212,6 +236,19 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
   `opening_auras` entry, written with the pack in step 4. Opening auras reach only the pack's first
   unit. `Activate` wakes every waiting add at once; there is no per-unit pick (Nandos and VanCleef
   both work that way).
+- **A boss that enters when another dies** (the Cathedral's Whitemane after Mograine, I45.5) cannot
+  carry the trigger herself: an inactive unit holds no aura (opening auras go to the first unit,
+  side-wide `apply_aura` picks skip inactive units). An `on_hp_below_bp` activation on the first boss
+  misses too: a blow from above the line straight to 0 fires no trigger, and 21 of 1000 runs hung
+  at `combat_max_ticks`. What works: the first boss's opening aura applies a watch aura to the
+  party at `OnCombatStart`, whose `OnEnemyDied` trigger (`once`) runs `Activate { on: all_enemies }`
+  (those picks include inactive units). Write `inactive_at_start`, not `optional`, so the fight
+  cannot end with her standing.
+- **Once a fight at some health** (Whitemane's sleep and resurrection below 50 %) needs no
+  gambit-swap aura: put `self_hp_below_bp` rules first in the boss's gambit list, each ability on a
+  cooldown longer than any fight (18000 ticks). A resurrection is an ability on `dead_ally` with
+  `Resurrect { hp_bp }`. A boss's self-heal at 25 % is the `on_hp_below_bp` + `TriggerAbility`
+  opening aura below.
 - A buff or effect on another unit of the pack is a gambit, not an opening aura.
 - **Totems have no units** (`Summon` stays unused in content). Flatten each totem into its effect on
   the caster's ability: RFK's Healing Ward is a heal over time on the most wounded ally, a resist
@@ -353,6 +390,13 @@ These name dungeons by design. Add the new one to each:
   docs (issue #42: 45, the one in 1–100, clears five and wipes its three RFK runs).
   A dungeon well above the script hero's level (the Library's floor is 33) runs with
   `"guild_members": []`: randoms clamp to the dungeon's floor, so the party arrives at its level.
+  If no seed clears the new dungeon before balance (seed 43 wiped all its Cathedral runs at the
+  first scales), let `tests/app/whole.rs` accept a wiped last dungeon for that task only, note it
+  on the balance task, and put `assert_eq!(cleared.len(), dungeons.len())` back once the tune
+  lets the seed clear (I45.6, I45.7).
+- `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
+  failure per dungeon, capped at the panel's `FAILED_PATHS_KEPT` (8, `crates/idle-app/src/render.rs`);
+  the ninth dungeon is where the cap started to show (I45.5).
 - `crates/idle-app/tests/app/hall.rs`: the lock line ("clear <previous> first") and the modifier
   table row.
 - `crates/idle-app/scripts/career.json` and the `justfile` `smoke` recipe's career grep end at the
@@ -372,6 +416,14 @@ These name dungeons by design. Add the new one to each:
    `aura:boss.<name>.tuning` opening auras in `content/base/auras/<slug>.json` for any boss that
    takes too many of the wipes. Keep going until spec 14's bands hold. `--dump-runs FILE` shows
    which comp wipes where.
+   In a tuning aura, raise creature damage with a `damage_done` modifier: an `attack_power`
+   multiplier barely moves creature melee (the Cathedral, I45.7: Fairbanks health +80 % / damage
+   done +100 %, Mograine +100 % / +200 %). A boss that starts inactive (Whitemane) holds no opening
+   aura, so it cannot carry one. Compare the bosses' exported health with the previous dungeon's
+   (Fairbanks 5.8k and Mograine 5.6k against Herod's 12.8k) before deciding the scales are the
+   problem. A boss the parties rarely reach (Fairbanks in fresh runs) moves the wipes little
+   however it is tuned. Watch for fights that reach `combat_max_ticks` (12000) in the reports: no
+   target covers them, so note any in the spec section.
 
    **Balance gear past the top tier.** If the dungeon's max less `level_jitter` is above
    `bracket_blue`'s top tier, add a tier with no cap raise: append the items to
@@ -418,14 +470,19 @@ These name dungeons by design. Add the new one to each:
    parties (no guild member) through the Library, up to three runs, then into the new dungeon
    (`sma_seed1958`, `sma_seed106_party35`). Check each golden's **last** run is the outcome it is
    pinned as: `sml_seed106`'s replay stopped mid-Library, so its "cleared" was the RFK run's, and it
-   became `sml_seed1958` (I44.6). If the tuning
+   became `sml_seed1958` (I44.6). A golden that retries the new dungeon until one run clears
+   (`smc_seed1958`) must place each retry's `StartRun` at the previous run's `RunFinished` tick,
+   read from a replay, not at fixed ticks: after a tune the runs change length, a fixed-tick
+   `StartRun` lands inside a run and is dropped, and the golden stops early with the wrong outcome.
+   Re-check its last run after `just golden-update` (I45.7 rebuilt it; the ninth attempt clears).
+   If the tuning
    changed `xp_to_next`, older dungeons' ladder goldens may lose their outcome too: re-pick those the
    same way (issue #43: sfk_seed44, bfd_seed44 and rfk_seed44 became sfk_seed14, bfd_seed106 and
    rfk_seed141). Add both to
    `GOLDENS` and `OUTCOMES` in `crates/idle-sim/tests/golden.rs`. Then `just golden-update`. The app
    scripts' seeds (`crates/idle-app/scripts/{check,whole}.json`) must still clear the new dungeon:
    the Armory moved them 76 → 43 (I44.5), and 43 clears it only on its third try, so re-check them
-   after any tune.
+   after any tune. 43 also clears the Cathedral on its second try after I45.7's tune.
 4. `just career 36` (or as many hours as reach the cap at p90) writes
    `balance/career/<date>-career-<H>h.json`. Check `career_level_25`, `career_level_cap` and that
    the new dungeon is reached and cleared. If the pace check in `crates/idle-headless/tests/career.rs`
@@ -455,7 +512,7 @@ Put these in the plan's hand-off section and the final summary comment:
 
 ## Every file adding a dungeon touched
 
-From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library and the Armory, for a check against a plan or a branch
+From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory and the Cathedral, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -486,7 +543,8 @@ From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library and the Arm
 - App: `crates/idle-app/scripts/{check,whole,varied,career}.json` (`career.json` only for a seed
   move), `crates/idle-app/tests/app/summary.rs` (its seed, when the XP curve moves), `crates/idle-app/tests/app/models_freed.rs`,
   `crates/idle-app/tests/app/hall.rs`, `crates/idle-app/README.md`, `crates/idle-app/src/script.rs`
-  (seed notes), `crates/idle-app/src/tables/fx.rs` (abilities with no visual).
+  (seed notes), `crates/idle-app/src/tables/fx.rs` (abilities with no visual),
+  `crates/idle-app/src/scene/mod.rs` and `src/render.rs` (the failed-paths cap, step 8; once).
 - Sim tests: `crates/idle-sim/src/run/tests/<tag>.rs`, `crates/idle-sim/src/run/tests.rs`,
   `crates/idle-sim/tests/golden.rs`, `crates/idle-sim/tests/golden/<tag>_seed*.json`.
 - Balance: `balance/targets.json`, `balance/reports/<date>-<slug>-*.json`,
