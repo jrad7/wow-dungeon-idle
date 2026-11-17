@@ -368,6 +368,54 @@
         "aura": "aura:talent.shaman.guardian_totems"
       },
       "notes": "Vanilla Guardian Totems (Enhancement), stronger Stoneskin Totem, as physical damage taken."
+    },
+    {
+      "id": "talent:shaman.restoration.elemental_mastery",
+      "spec": "spec:shaman.restoration",
+      "tier": 50,
+      "name": "Elemental Mastery",
+      "icon": "Spell_Nature_WispHeal",
+      "description": "Healing critical strike chance increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.shaman.elemental_mastery"
+      },
+      "notes": "Vanilla Elemental Mastery (Elemental), a sure crit now and then, as heal crit."
+    },
+    {
+      "id": "talent:shaman.restoration.improved_reincarnation",
+      "spec": "spec:shaman.restoration",
+      "tier": 50,
+      "name": "Improved Reincarnation",
+      "icon": "Spell_Nature_Reincarnation",
+      "description": "Maximum health increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.shaman.improved_reincarnation"
+      },
+      "notes": "Vanilla Improved Reincarnation (Restoration), a quicker Reincarnation, as health: the healer stays up instead."
+    },
+    {
+      "id": "talent:shaman.enhancement.elemental_fury",
+      "spec": "spec:shaman.enhancement",
+      "tier": 50,
+      "name": "Elemental Fury",
+      "icon": "Spell_Fire_Volcano",
+      "description": "Damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.shaman.elemental_fury"
+      },
+      "notes": "Vanilla Elemental Fury (Elemental), bigger crits from fire, frost and nature spells and totems, as damage done."
+    },
+    {
+      "id": "talent:shaman.enhancement.eye_of_the_storm",
+      "spec": "spec:shaman.enhancement",
+      "tier": 50,
+      "name": "Eye of the Storm",
+      "icon": "Spell_Shadow_ShadowWard",
+      "description": "Physical damage taken reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.shaman.eye_of_the_storm"
+      },
+      "notes": "Vanilla Eye of the Storm (Elemental), no pushback after a melee crit, as physical damage taken."
     }
   ]
 }

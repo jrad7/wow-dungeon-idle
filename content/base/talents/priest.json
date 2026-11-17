@@ -368,6 +368,54 @@
         "aura": "aura:talent.priest.power_infusion"
       },
       "notes": "Vanilla Power Infusion (Discipline, 31 points), a burst of spell damage, as spell power."
+    },
+    {
+      "id": "talent:priest.holy.holy_reach",
+      "spec": "spec:priest.holy",
+      "tier": 50,
+      "name": "Holy Reach",
+      "icon": "Spell_Holy_Purify",
+      "description": "Healing done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.priest.holy_reach"
+      },
+      "notes": "Vanilla Holy Reach (Holy), longer range on Smite, Holy Fire and the healing circles, as healing done."
+    },
+    {
+      "id": "talent:priest.holy.inner_focus",
+      "spec": "spec:priest.holy",
+      "tier": 50,
+      "name": "Inner Focus",
+      "icon": "Spell_Frost_WindWalkOn",
+      "description": "Healing spells cost 15% less mana.",
+      "grant": {
+        "aura": "aura:talent.priest.inner_focus"
+      },
+      "notes": "Vanilla Inner Focus (Discipline), a free spell now and then, as heal cost."
+    },
+    {
+      "id": "talent:priest.shadow.shadow_affinity",
+      "spec": "spec:priest.shadow",
+      "tier": 50,
+      "name": "Shadow Affinity",
+      "icon": "Spell_Shadow_ShadowWard",
+      "description": "Shadow damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.priest.shadow_affinity"
+      },
+      "notes": "Vanilla Shadow Affinity (Shadow), less threat from shadow spells, as shadow damage done."
+    },
+    {
+      "id": "talent:priest.shadow.improved_inner_fire",
+      "spec": "spec:priest.shadow",
+      "tier": 50,
+      "name": "Improved Inner Fire",
+      "icon": "Spell_Holy_InnerFire",
+      "description": "Damage taken reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_inner_fire"
+      },
+      "notes": "Vanilla Improved Inner Fire (Discipline), more armor from Inner Fire, as damage taken."
     }
   ]
 }

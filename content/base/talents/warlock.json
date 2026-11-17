@@ -184,6 +184,30 @@
         "aura": "aura:talent.warlock.soul_link"
       },
       "notes": "Vanilla Soul Link (Demonology, 31 points), damage shared with the demon, as damage taken."
+    },
+    {
+      "id": "talent:warlock.affliction.improved_shadow_bolt",
+      "spec": "spec:warlock.affliction",
+      "tier": 50,
+      "name": "Improved Shadow Bolt",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "description": "Shadow damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warlock.improved_shadow_bolt"
+      },
+      "notes": "Vanilla Improved Shadow Bolt (Destruction), shadow damage taken by the target after a crit, as shadow damage done."
+    },
+    {
+      "id": "talent:warlock.affliction.improved_life_tap",
+      "spec": "spec:warlock.affliction",
+      "tier": 50,
+      "name": "Improved Life Tap",
+      "icon": "Spell_Shadow_BurningSpirit",
+      "description": "Spells cost 15% less mana.",
+      "grant": {
+        "aura": "aura:talent.warlock.improved_life_tap"
+      },
+      "notes": "Vanilla Improved Life Tap (Affliction), more mana from Life Tap, as spell cost."
     }
   ]
 }

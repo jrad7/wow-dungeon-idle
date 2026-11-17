@@ -184,6 +184,30 @@
         "aura": "aura:talent.rogue.seal_fate"
       },
       "notes": "Vanilla Seal Fate (Assassination), extra combo points on crits, as melee critical strike chance."
+    },
+    {
+      "id": "talent:rogue.combat.murder",
+      "spec": "spec:rogue.combat",
+      "tier": 50,
+      "name": "Murder",
+      "icon": "Spell_Shadow_DeathScream",
+      "description": "Physical damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.rogue.murder"
+      },
+      "notes": "Vanilla Murder (Assassination), more damage to humanoids, giants, beasts and dragonkin, as physical damage done against all."
+    },
+    {
+      "id": "talent:rogue.combat.lethality",
+      "spec": "spec:rogue.combat",
+      "tier": 50,
+      "name": "Lethality",
+      "icon": "Ability_CriticalStrike",
+      "description": "Melee critical strike chance increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.rogue.lethality"
+      },
+      "notes": "Vanilla Lethality (Assassination), bigger crits on the builders, as melee crit."
     }
   ]
 }

@@ -184,6 +184,30 @@
         "aura": "aura:talent.mage.presence_of_mind"
       },
       "notes": "Vanilla Presence of Mind (Arcane), one instant cast, as spell cast time."
+    },
+    {
+      "id": "talent:mage.fire.flame_throwing",
+      "spec": "spec:mage.fire",
+      "tier": 50,
+      "name": "Flame Throwing",
+      "icon": "Spell_Fire_Flare",
+      "description": "Fire damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.mage.flame_throwing"
+      },
+      "notes": "Vanilla Flame Throwing (Fire), longer fire spell range, as fire damage done."
+    },
+    {
+      "id": "talent:mage.fire.incineration",
+      "spec": "spec:mage.fire",
+      "tier": 50,
+      "name": "Incineration",
+      "icon": "Spell_Fire_FlameShock",
+      "description": "Spell critical strike chance increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.mage.incineration"
+      },
+      "notes": "Vanilla Incineration (Fire), crit chance on Scorch and Fire Blast, as spell crit."
     }
   ]
 }

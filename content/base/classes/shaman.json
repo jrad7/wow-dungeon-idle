@@ -608,7 +608,8 @@
             "talent:shaman.restoration.healing_way",
             "talent:shaman.restoration.improved_chain_heal",
             "talent:shaman.restoration.ancestral_healing",
-            "talent:shaman.restoration.totemic_mastery"
+            "talent:shaman.restoration.totemic_mastery",
+            "talent:shaman.restoration.elemental_mastery"
           ]
         },
         {
@@ -647,7 +648,8 @@
             "talent:shaman.enhancement.stormstrike",
             "talent:shaman.enhancement.improved_weapon_totems",
             "talent:shaman.enhancement.improved_lightning_shield",
-            "talent:shaman.enhancement.call_of_thunder"
+            "talent:shaman.enhancement.call_of_thunder",
+            "talent:shaman.enhancement.elemental_fury"
           ]
         }
       ],

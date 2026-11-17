@@ -615,7 +615,8 @@
             "talent:hunter.marksmanship.improved_arcane_shot",
             "talent:hunter.marksmanship.improved_hunters_mark",
             "talent:hunter.marksmanship.aimed_shot",
-            "talent:hunter.marksmanship.bestial_wrath"
+            "talent:hunter.marksmanship.bestial_wrath",
+            "talent:hunter.marksmanship.monster_slaying"
           ]
         }
       ],

@@ -368,6 +368,54 @@
         "aura": "aura:talent.warrior.sweeping_strikes"
       },
       "notes": "Vanilla Sweeping Strikes (Arms), extra strikes on a nearby enemy, as action speed."
+    },
+    {
+      "id": "talent:warrior.protection.improved_demoralizing_shout",
+      "spec": "spec:warrior.protection",
+      "tier": 50,
+      "name": "Improved Demoralizing Shout",
+      "icon": "Ability_Warrior_WarCry",
+      "description": "Damage taken reduced by 5% and threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_demoralizing_shout"
+      },
+      "notes": "Vanilla Improved Demoralizing Shout (Fury), weaker enemy attack power, as damage taken, with tank threat."
+    },
+    {
+      "id": "talent:warrior.protection.improved_cleave",
+      "spec": "spec:warrior.protection",
+      "tier": 50,
+      "name": "Improved Cleave",
+      "icon": "Ability_Warrior_Cleave",
+      "description": "Physical damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_cleave"
+      },
+      "notes": "Vanilla Improved Cleave (Fury), more Cleave damage, as physical damage done."
+    },
+    {
+      "id": "talent:warrior.fury.two_handed_weapon_specialization",
+      "spec": "spec:warrior.fury",
+      "tier": 50,
+      "name": "Two-Handed Weapon Specialization",
+      "icon": "INV_Axe_09",
+      "description": "Physical damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.two_handed_weapon_specialization"
+      },
+      "notes": "Vanilla Two-Handed Weapon Specialization (Arms), 5% more two-handed damage, as physical damage done."
+    },
+    {
+      "id": "talent:warrior.fury.axe_specialization",
+      "spec": "spec:warrior.fury",
+      "tier": 50,
+      "name": "Axe Specialization",
+      "icon": "INV_Axe_06",
+      "description": "Melee critical strike chance increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.warrior.axe_specialization"
+      },
+      "notes": "Vanilla Axe Specialization (Arms), crit with axes, as melee crit."
     }
   ]
 }

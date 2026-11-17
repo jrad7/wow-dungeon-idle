@@ -3885,6 +3885,491 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:talent.druid.feline_swiftness",
+      "name": "Feline Swiftness",
+      "icon": "Spell_Nature_SpiritWolf",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -500
+          }
+        },
+        {
+          "threat_mod": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.natural_weapons_feral",
+      "name": "Natural Weapons",
+      "icon": "INV_Staff_01",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.natures_grace_resto",
+      "name": "Nature's Grace",
+      "icon": "Spell_Nature_NaturesBlessing",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "ability_tag": "heal",
+            "bp": -1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.moonglow_resto",
+      "name": "Moonglow",
+      "icon": "Spell_Nature_Sentinal",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cost_mod": {
+            "ability_tag": "heal",
+            "bp": -1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.natures_grasp",
+      "name": "Nature's Grasp",
+      "icon": "Spell_Nature_NaturesWrath",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.improved_entangling_roots",
+      "name": "Improved Entangling Roots",
+      "icon": "Spell_Nature_StrangleVines",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.hunter.monster_slaying",
+      "name": "Monster Slaying",
+      "icon": "INV_Misc_Head_Dragon_Black",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.hunter.deterrence",
+      "name": "Deterrence",
+      "icon": "Ability_Whirlwind",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.flame_throwing",
+      "name": "Flame Throwing",
+      "icon": "Spell_Fire_Flare",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.incineration",
+      "name": "Incineration",
+      "icon": "Spell_Fire_FlameShock",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "spell",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.deflection_prot",
+      "name": "Deflection",
+      "icon": "Ability_Parry",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -500
+          }
+        },
+        {
+          "threat_mod": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.unyielding_faith_prot",
+      "name": "Unyielding Faith",
+      "icon": "Spell_Holy_UnyieldingFaith",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.sanctity_holy",
+      "name": "Sanctity",
+      "icon": "Spell_Holy_MindVision",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.blessed_life_holy",
+      "name": "Blessed Life",
+      "icon": "Spell_Holy_Renew",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.improved_seal_of_the_crusader",
+      "name": "Improved Seal of the Crusader",
+      "icon": "Spell_Holy_HolySmite",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.vindication",
+      "name": "Vindication",
+      "icon": "Spell_Holy_Vindication",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.holy_reach",
+      "name": "Holy Reach",
+      "icon": "Spell_Holy_Purify",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.inner_focus",
+      "name": "Inner Focus",
+      "icon": "Spell_Frost_WindWalkOn",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cost_mod": {
+            "ability_tag": "heal",
+            "bp": -1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.shadow_affinity",
+      "name": "Shadow Affinity",
+      "icon": "Spell_Shadow_ShadowWard",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.improved_inner_fire",
+      "name": "Improved Inner Fire",
+      "icon": "Spell_Holy_InnerFire",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.rogue.murder",
+      "name": "Murder",
+      "icon": "Spell_Shadow_DeathScream",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.rogue.lethality",
+      "name": "Lethality",
+      "icon": "Ability_CriticalStrike",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "melee",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.elemental_mastery",
+      "name": "Elemental Mastery",
+      "icon": "Spell_Nature_WispHeal",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "heal",
+            "bp": 600
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.improved_reincarnation",
+      "name": "Improved Reincarnation",
+      "icon": "Spell_Nature_Reincarnation",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.elemental_fury",
+      "name": "Elemental Fury",
+      "icon": "Spell_Fire_Volcano",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.eye_of_the_storm",
+      "name": "Eye of the Storm",
+      "icon": "Spell_Shadow_ShadowWard",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warlock.improved_shadow_bolt",
+      "name": "Improved Shadow Bolt",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warlock.improved_life_tap",
+      "name": "Improved Life Tap",
+      "icon": "Spell_Shadow_BurningSpirit",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cost_mod": {
+            "ability_tag": "spell",
+            "bp": -1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_demoralizing_shout",
+      "name": "Improved Demoralizing Shout",
+      "icon": "Ability_Warrior_WarCry",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -500
+          }
+        },
+        {
+          "threat_mod": {
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_cleave",
+      "name": "Improved Cleave",
+      "icon": "Ability_Warrior_Cleave",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.two_handed_weapon_specialization",
+      "name": "Two-Handed Weapon Specialization",
+      "icon": "INV_Axe_09",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.axe_specialization",
+      "name": "Axe Specialization",
+      "icon": "INV_Axe_06",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "melee",
+            "bp": 600
+          }
+        }
+      ]
     }
   ]
 }

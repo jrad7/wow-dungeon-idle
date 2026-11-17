@@ -184,6 +184,30 @@
         "aura": "aura:talent.hunter.killer_instinct"
       },
       "notes": "Vanilla Killer Instinct (Survival), more critical strike chance, as ranged critical strike chance."
+    },
+    {
+      "id": "talent:hunter.marksmanship.monster_slaying",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 50,
+      "name": "Monster Slaying",
+      "icon": "INV_Misc_Head_Dragon_Black",
+      "description": "Physical damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.hunter.monster_slaying"
+      },
+      "notes": "Vanilla Monster Slaying (Survival), more damage to beasts, giants and dragonkin, as physical damage done against all."
+    },
+    {
+      "id": "talent:hunter.marksmanship.deterrence",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 50,
+      "name": "Deterrence",
+      "icon": "Ability_Whirlwind",
+      "description": "Damage taken reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.hunter.deterrence"
+      },
+      "notes": "Vanilla Deterrence (Survival), dodge and parry for a time, as damage taken."
     }
   ]
 }

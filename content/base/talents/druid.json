@@ -552,6 +552,78 @@
         "aura": "aura:talent.druid.improved_thorns"
       },
       "notes": "Vanilla Improved Thorns (Balance), stronger Thorns, as physical damage taken."
+    },
+    {
+      "id": "talent:druid.feral.feline_swiftness",
+      "spec": "spec:druid.feral",
+      "tier": 50,
+      "name": "Feline Swiftness",
+      "icon": "Spell_Nature_SpiritWolf",
+      "description": "Physical damage taken reduced by 5% and threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.feline_swiftness"
+      },
+      "notes": "Vanilla Feline Swiftness (Feral), dodge in cat form, as physical damage taken, with the tank threat every Feral tank talent carries."
+    },
+    {
+      "id": "talent:druid.feral.natural_weapons",
+      "spec": "spec:druid.feral",
+      "tier": 50,
+      "name": "Natural Weapons",
+      "icon": "INV_Staff_01",
+      "description": "Physical damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.natural_weapons_feral"
+      },
+      "notes": "Vanilla Natural Weapons (Balance), 10% physical damage, as physical damage done. Balance takes it at tier 20, so this aura is aura:talent.druid.natural_weapons_feral."
+    },
+    {
+      "id": "talent:druid.restoration.natures_grace",
+      "spec": "spec:druid.restoration",
+      "tier": 50,
+      "name": "Nature's Grace",
+      "icon": "Spell_Nature_NaturesBlessing",
+      "description": "Healing spell cast time reduced by 15%.",
+      "grant": {
+        "aura": "aura:talent.druid.natures_grace_resto"
+      },
+      "notes": "Vanilla Nature's Grace (Balance), a faster next cast after a crit, as heal cast time. Balance takes it at tier 20 as an on-crit proc, so this aura is aura:talent.druid.natures_grace_resto."
+    },
+    {
+      "id": "talent:druid.restoration.moonglow",
+      "spec": "spec:druid.restoration",
+      "tier": 50,
+      "name": "Moonglow",
+      "icon": "Spell_Nature_Sentinal",
+      "description": "Healing spells cost 15% less mana.",
+      "grant": {
+        "aura": "aura:talent.druid.moonglow_resto"
+      },
+      "notes": "Vanilla Moonglow (Balance), 9% cheaper Healing Touch, Regrowth and Rejuvenation among others, as heal cost. Balance takes it at tier 10, so this aura is aura:talent.druid.moonglow_resto."
+    },
+    {
+      "id": "talent:druid.balance.natures_grasp",
+      "spec": "spec:druid.balance",
+      "tier": 50,
+      "name": "Nature's Grasp",
+      "icon": "Spell_Nature_NaturesWrath",
+      "description": "Damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.druid.natures_grasp"
+      },
+      "notes": "Vanilla Nature's Grasp (Balance), roots on being struck, as damage done: the tree has nothing left that existing modifiers express, so this is a stronger rank of tier 45's Nature's Reach (D1)."
+    },
+    {
+      "id": "talent:druid.balance.improved_entangling_roots",
+      "spec": "spec:druid.balance",
+      "tier": 50,
+      "name": "Improved Entangling Roots",
+      "icon": "Spell_Nature_StrangleVines",
+      "description": "Damage taken reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_entangling_roots"
+      },
+      "notes": "Vanilla Improved Entangling Roots (Balance), roots that hold under damage, as damage taken: enemies held off hit the caster less."
     }
   ]
 }

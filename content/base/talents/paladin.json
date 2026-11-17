@@ -552,6 +552,78 @@
         "aura": "aura:talent.paladin.eye_for_an_eye"
       },
       "notes": "Vanilla Eye for an Eye (Retribution), crits returned as damage, as melee critical strike chance."
+    },
+    {
+      "id": "talent:paladin.protection.deflection",
+      "spec": "spec:paladin.protection",
+      "tier": 50,
+      "name": "Deflection",
+      "icon": "Ability_Parry",
+      "description": "Physical damage taken reduced by 5% and threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.deflection_prot"
+      },
+      "notes": "Vanilla Deflection (Retribution), parry chance, as physical damage taken, with tank threat. Retribution takes it at tier 30, so this aura is aura:talent.paladin.deflection_prot."
+    },
+    {
+      "id": "talent:paladin.protection.unyielding_faith",
+      "spec": "spec:paladin.protection",
+      "tier": 50,
+      "name": "Unyielding Faith",
+      "icon": "Spell_Holy_UnyieldingFaith",
+      "description": "Maximum health increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.unyielding_faith_prot"
+      },
+      "notes": "Vanilla Unyielding Faith (Holy), fear and disorient resistance, as health. Holy takes it at tier 20, so this aura is aura:talent.paladin.unyielding_faith_prot."
+    },
+    {
+      "id": "talent:paladin.holy.sanctity",
+      "spec": "spec:paladin.holy",
+      "tier": 50,
+      "name": "Sanctity",
+      "icon": "Spell_Holy_MindVision",
+      "description": "Healing done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.sanctity_holy"
+      },
+      "notes": "Vanilla Sanctity Aura (Retribution), 10% more holy damage, as healing: Holy has nothing left that existing modifiers express. Retribution takes it at tier 20, so this aura is aura:talent.paladin.sanctity_holy."
+    },
+    {
+      "id": "talent:paladin.holy.blessed_life",
+      "spec": "spec:paladin.holy",
+      "tier": 50,
+      "name": "Blessed Life",
+      "icon": "Spell_Holy_Renew",
+      "description": "Damage taken reduced by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.blessed_life_holy"
+      },
+      "notes": "Blessed Life (Protection, from a later expansion, as at Protection's tier 25), as damage taken. Protection takes it at tier 25, so this aura is aura:talent.paladin.blessed_life_holy."
+    },
+    {
+      "id": "talent:paladin.retribution.improved_seal_of_the_crusader",
+      "spec": "spec:paladin.retribution",
+      "tier": 50,
+      "name": "Improved Seal of the Crusader",
+      "icon": "Spell_Holy_HolySmite",
+      "description": "Physical damage done increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_seal_of_the_crusader"
+      },
+      "notes": "Vanilla Improved Seal of the Crusader (Retribution), more attack power from the seal, as physical damage done."
+    },
+    {
+      "id": "talent:paladin.retribution.vindication",
+      "spec": "spec:paladin.retribution",
+      "tier": 50,
+      "name": "Vindication",
+      "icon": "Spell_Holy_Vindication",
+      "description": "Damage done increased by 7%.",
+      "grant": {
+        "aura": "aura:talent.paladin.vindication"
+      },
+      "notes": "Vanilla Vindication (Retribution), weakened attributes on the target, as damage done."
     }
   ]
 }
