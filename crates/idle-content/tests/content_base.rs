@@ -1265,6 +1265,50 @@ fn mar_outer_trash_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §13.2: Earth Song Falls' 7 trash creatures are exported at their dump
+// levels (46-49), elite or normal as the dump ranks them; the Theradrim Shardling that
+// Landslide's wave reuses is among them (issue #49, I49.5).
+#[test]
+fn mar_inner_trash_follows_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let elite = [
+        ("subterranean_diemetradon", [46, 48]),
+        ("theradrim_guardian", [47, 48]),
+        ("primordial_behemoth", [48, 49]),
+        ("thessala_hydra", [46, 47]),
+    ];
+    let normal = [
+        ("deep_borer", [46, 48]),
+        ("theradrim_shardling", [46, 46]),
+        ("stolid_snapjaw", [46, 47]),
+    ];
+    for (slugs, class) in [
+        (elite.as_slice(), Classification::Elite),
+        (normal.as_slice(), Classification::Normal),
+    ] {
+        for (slug, level) in slugs {
+            let c = creature(slug);
+            assert_eq!(c.classification, class, "{slug}");
+            assert_eq!(c.level, *level, "{slug}");
+        }
+    }
+    // Shared Knockdown, authored for the Cavern Lurker (I49.4), is the Guardian's.
+    let guardian = creature("theradrim_guardian");
+    let list = db.by_id(&guardian.gambits).unwrap();
+    assert!(
+        list.gambits.iter().any(
+            |g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.knockdown")
+        ),
+        "the Guardian does not knock down"
+    );
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -1892,11 +1936,11 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // I46.2) and 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash
     // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
     // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3), 15 for
-    // Maraudon's outer trash (issue #49, I49.4):
+    // Maraudon's outer trash (issue #49, I49.4) and 7 for its inner trash (I49.5):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7
     );
 }
 
@@ -1948,7 +1992,8 @@ fn every_wearable_item_has_a_display_id() {
     // I47.8: bracket_blue's level-46 tier, 26.
     // Issue #48, I48.2: Zul'Farrak's trash, 42 exported items. I48.3: its bosses' 17.
     // I48.6: bracket_blue's level-47 tier, 9.
-    // Issue #49, I49.2: the [55,59] band's 7 exported items and 10 stand-ins.
+    // Issue #49, I49.2: the [55,59] band's 7 exported items and 10 stand-ins. I49.5:
+    // Maraudon's inner trash, 71 exported items (the outer trash's were all shared).
     assert_eq!(
         worn,
         636 + 29
@@ -1974,7 +2019,8 @@ fn every_wearable_item_has_a_display_id() {
             + 42
             + 17
             + 9
-            + 17,
+            + 17
+            + 71,
         "the export's items and the stand-ins"
     );
 }
@@ -2005,7 +2051,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3), 12 of
 // Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5), 9 of
 // Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3), 5 of
-// Maraudon's 15 outer trash (issue #49, I49.4); the exporter
+// Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]

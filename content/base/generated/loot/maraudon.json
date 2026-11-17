@@ -376,6 +376,67 @@
       }
     },
     {
+      "id": "loot:deep_borer",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11789,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:deeprot_stomper",
       "entries": [
         {
@@ -632,6 +693,75 @@
       }
     },
     {
+      "id": "loot:primordial_behemoth",
+      "entries": [
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        410,
+        1610
+      ],
+      "source": {
+        "vmangos_entry": 12206,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:putridus_satyr",
       "entries": [
         {
@@ -831,6 +961,421 @@
       }
     },
     {
+      "id": "loot:ref.24028",
+      "entries": [
+        {
+          "item": "item:eye_of_adaegus",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:uthers_strength",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dalewind_trousers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:axe_of_rinji",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonesnapper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warmonger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stoneraven",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mugthols_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:battlecaller_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serenity_belt",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 24028,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30045",
+      "entries": [
+        {
+          "item": "item:imperial_red_boots",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_gloves",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_mantle",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_circlet",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_boots",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_gloves",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_spaulders",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_wristguards",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_vambraces",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_gauntlets",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_girdle",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_greaves",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:stardust_band",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_leggings",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_footpads",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_bracelets",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_gloves",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_cord",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_wreath",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_woolies",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_bands",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_cape",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:protector_helm",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:protector_legguards",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_cape",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_bracelets",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_helmet",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_legplates",
+          "chance_bp": 102,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_vambraces",
+          "chance_bp": 102,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30045,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30046",
+      "entries": [
+        {
+          "item": "item:imperial_red_pants",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_helm",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_leggings",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_gauntlets",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_girdle",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_boots",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_helmet",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_shoulderpads",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_cloak",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_cloak",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_helmet",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_pauldrons",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_vest",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_silk_robes",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_pauldrons",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_armor",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_girdle",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:protector_breastplate",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:protector_buckler",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_gauntlets",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_belt",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_chestguard",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_shield",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_gauntlets",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_girdle",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_sabatons",
+          "chance_bp": 101,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_orb",
+          "chance_bp": 101,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30046,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30052",
+      "entries": [
+        {
+          "item": "item:bloodrazor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lei_of_lilies",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wall_of_the_dead",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stonerender_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30052,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30053",
+      "entries": [
+        {
+          "item": "item:freezing_band",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowblade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hurricane",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:taran_icebreaker",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30053,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:sister_of_celebrian",
       "entries": [
         {
@@ -884,6 +1429,283 @@
       ],
       "source": {
         "vmangos_entry": 11794,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stolid_snapjaw",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13599,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:subterranean_diemetradon",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13323,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:theradrim_guardian",
+      "entries": [
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11784,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:theradrim_shardling",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11783,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:thessala_hydra",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 12207,
         "vmangos_table": "creature_loot_template"
       }
     },

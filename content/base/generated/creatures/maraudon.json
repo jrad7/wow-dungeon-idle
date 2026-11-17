@@ -212,6 +212,38 @@
       }
     },
     {
+      "id": "creature:deep_borer",
+      "name": "Deep Borer",
+      "level": [
+        46,
+        48
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 2784,
+        "resource_max": 0,
+        "attack_power": 167,
+        "spell_power": 167,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deep_borer.default",
+      "loot": "loot:deep_borer",
+      "display": {
+        "display_id": 12333,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11789,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:deeprot_stomper",
       "name": "Deeprot Stomper",
       "level": [
@@ -346,6 +378,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 12216,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:primordial_behemoth",
+      "name": "Primordial Behemoth",
+      "level": [
+        48,
+        49
+      ],
+      "classification": "elite",
+      "kind": "giant",
+      "stats": {
+        "health": 17318,
+        "resource_max": 0,
+        "attack_power": 756,
+        "spell_power": 756,
+        "armor": 2883,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.boulder_toss",
+        "ability:creature.trample"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.primordial_behemoth.default",
+      "loot": "loot:primordial_behemoth",
+      "display": {
+        "display_id": 12309,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12206,
         "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
       }
     },
@@ -497,6 +564,177 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11794,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stolid_snapjaw",
+      "name": "Stolid Snapjaw",
+      "level": [
+        46,
+        47
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 3358,
+        "resource_max": 0,
+        "attack_power": 164,
+        "spell_power": 164,
+        "armor": 5413,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thorns"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stolid_snapjaw.default",
+      "loot": "loot:stolid_snapjaw",
+      "display": {
+        "display_id": 6368,
+        "scale_bp": 7200
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13599,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:subterranean_diemetradon",
+      "name": "Subterranean Diemetradon",
+      "level": [
+        46,
+        48
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 8351,
+        "resource_max": 0,
+        "attack_power": 546,
+        "spell_power": 546,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sonic_burst"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.subterranean_diemetradon.default",
+      "loot": "loot:subterranean_diemetradon",
+      "display": {
+        "display_id": 13209,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13323,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:theradrim_guardian",
+      "name": "Theradrim Guardian",
+      "level": [
+        47,
+        48
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 8351,
+        "resource_max": 0,
+        "attack_power": 546,
+        "spell_power": 546,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.knockdown"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.theradrim_guardian.default",
+      "loot": "loot:theradrim_guardian",
+      "display": {
+        "display_id": 11712,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11784,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:theradrim_shardling",
+      "name": "Theradrim Shardling",
+      "level": [
+        46,
+        46
+      ],
+      "classification": "normal",
+      "kind": "elemental",
+      "stats": {
+        "health": 2591,
+        "resource_max": 0,
+        "attack_power": 168,
+        "spell_power": 168,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.theradrim_shardling.default",
+      "loot": "loot:theradrim_shardling",
+      "display": {
+        "display_id": 12310,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11783,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:thessala_hydra",
+      "name": "Thessala Hydra",
+      "level": [
+        46,
+        47
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 14776,
+        "resource_max": 0,
+        "attack_power": 656,
+        "spell_power": 656,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.aqua_jet",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.thessala_hydra.default",
+      "loot": "loot:thessala_hydra",
+      "display": {
+        "display_id": 6737,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 12207,
         "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
       }
     },

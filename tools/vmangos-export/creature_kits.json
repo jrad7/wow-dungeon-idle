@@ -2436,6 +2436,69 @@
         "ability:creature.knockdown"
       ],
       "gambits": "gambit:creature.cavern_lurker.default"
+    },
+    {
+      "entry": 11789,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.deep_borer.default"
+    },
+    {
+      "entry": 13323,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sonic_burst"
+      ],
+      "gambits": "gambit:creature.subterranean_diemetradon.default"
+    },
+    {
+      "entry": 11783,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.theradrim_shardling.default"
+    },
+    {
+      "entry": 11784,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.knockdown"
+      ],
+      "gambits": "gambit:creature.theradrim_guardian.default"
+    },
+    {
+      "entry": 12206,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.boulder_toss",
+        "ability:creature.trample"
+      ],
+      "gambits": "gambit:creature.primordial_behemoth.default"
+    },
+    {
+      "entry": 12207,
+      "dungeon": "maraudon",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.aqua_jet",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.thessala_hydra.default"
+    },
+    {
+      "entry": 13599,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.thorns"
+      ],
+      "gambits": "gambit:creature.stolid_snapjaw.default"
     }
   ]
 }

@@ -265,6 +265,71 @@
         "spell_visual": 522
       },
       "notes": "Spec 14 §13.2: the Cavern Lurker knocks one hero down (spell 11428): a hit and a 2 s stun. Shared: the Theradrim Guardian's (16790) reuses it."
+    },
+    {
+      "id": "ability:creature.boulder_toss",
+      "name": "Boulder",
+      "icon": "Ability_Throw",
+      "school": "physical",
+      "cast_ticks": 15,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "ranged",
+            "flat": 20,
+            "coef_bp": 9000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 5924
+      },
+      "notes": "Spec 14 §13.2: the Primordial Behemoth hurls a boulder (spell 21071, physical). Vanilla's lands on every hero near; here it is one hero, as §13.2 says, since the Behemoth also Tramples the party."
+    },
+    {
+      "id": "ability:creature.aqua_jet",
+      "name": "Aqua Jet",
+      "icon": "Spell_Frost_ChillingBlast",
+      "school": "frost",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2086
+      },
+      "notes": "Spec 14 §13.2: the Thessala Hydra sprays water (spell 21790, frost). Vanilla's hits every hero near and knocks them back; there is no knockback here, and with two Hydras to a pack one frost hit each is enough."
     }
   ]
 }
