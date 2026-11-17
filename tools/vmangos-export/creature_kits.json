@@ -1917,7 +1917,8 @@
       "dungeon": "uldaman",
       "classification": "boss",
       "abilities": [
-        "ability:creature.rushing_charge"
+        "ability:creature.rushing_charge",
+        "ability:creature.heavy_strike"
       ],
       "gambits": "gambit:creature.eric_the_swift.default"
     },
@@ -1926,7 +1927,8 @@
       "dungeon": "uldaman",
       "classification": "boss",
       "abilities": [
-        "ability:creature.shield_slam"
+        "ability:creature.shield_slam",
+        "ability:creature.heavy_strike"
       ],
       "gambits": "gambit:creature.olaf.default"
     },

@@ -120,6 +120,17 @@
       },
       "links": [],
       "notes": "Issue #46 I46.4. Two bosses have no spawn row: Tuten'kash is summoned when the gong is rung, so the_gong ends at the Gong (vmangos gameobject 148917); Plaguemaw the Rotting has none in the patch-10 dump, so west_halls ends on the lower halls' floor west of Glutton, at a Roach's spawn."
+    },
+    {
+      "dungeon": "uldaman",
+      "entrance": [-228.859, 46.1018, -46.0186],
+      "entrance_source": "vmangos areatrigger_teleport 286, Uldaman - Entrance",
+      "entrance_trigger": 286,
+      "aliases": ["uld", "uldaman"],
+      "ends": {},
+      "bosses": {},
+      "links": [],
+      "notes": "Issue #47 I47.6."
     }
   ]
 }

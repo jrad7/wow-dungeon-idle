@@ -64,7 +64,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   scarlet_monastery_armory: health 10500 bp, damage 28000 bp, armor 10000 bp
   scarlet_monastery_cathedral: health 9500 bp, damage 19000 bp, armor 10000 bp
   razorfen_downs: health 11000 bp, damage 26000 bp, armor 10000 bp
-  uldaman: health 11000 bp, damage 26000 bp, armor 10000 bp
+  uldaman: health 9000 bp, damage 18000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 17
   Classification differs from vmangos rank: 67

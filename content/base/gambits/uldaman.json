@@ -509,6 +509,12 @@
           "target": "random_enemy"
         },
         {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 90,
           "condition": "always",
           "ability": "basic_attack",
@@ -523,6 +529,12 @@
           "priority": 10,
           "condition": "always",
           "ability": "ability:creature.shield_slam",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
           "target": "highest_threat_enemy"
         },
         {

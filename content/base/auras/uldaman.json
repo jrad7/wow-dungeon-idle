@@ -151,6 +151,95 @@
         }
       ],
       "notes": "Spec 14 §11.3: Grimlok's last stand, 30 % faster turns for the rest of the fight (spell 6742)."
+    },
+    {
+      "id": "aura:boss.ancient_stone_keeper.sand_storms",
+      "name": "Sand Storms",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_tick": {
+              "every_ticks": 30
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.sand_storms",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §11.3: the Ancient Stone Keeper's Sand Storms (10132), a nature hit on the whole party every 3 s while he lives."
+    },
+    {
+      "id": "aura:boss.archaedas.awaken",
+      "name": "Awaken Earthen Guardians",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §11.3 (`[DGN-058]`), issue #47 D4: Archaedas wakes his two Earthen Guardians and the Vault Warder at 50 % health (Awaken Earthen Guardian 10252 / Awaken Vault Walker 10258). `Activate` wakes every inactive ally at once, so vanilla's timed wakes and the warder wave become one."
+    },
+    {
+      "id": "aura:boss.ironaya.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -3000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.5, issue #47 I47.6: a hidden tuning aura from the rough tune, so a level-35 fresh party can reach the later bosses."
+    },
+    {
+      "id": "aura:boss.archaedas.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -3000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.5, issue #47 I47.6: a hidden tuning aura from the rough tune, so a level-35 fresh party can reach the later bosses."
     }
   ]
 }

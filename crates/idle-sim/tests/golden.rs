@@ -80,6 +80,14 @@ const GOLDENS: &[(&str, &str)] = &[
         "rfd_seed1958_party34",
         include_str!("golden/rfd_seed1958_party34.json"),
     ),
+    // `rfd_seed1958` to its Razorfen Downs clear, then Uldaman with no guild member:
+    // level-35 randoms, retried until a run clears (the fourth, issue #47 I47.6).
+    ("uld_seed1958", include_str!("golden/uld_seed1958.json")),
+    // The same ladder's first Uldaman run, which wipes (five level-35 randoms).
+    (
+        "uld_seed1958_party35",
+        include_str!("golden/uld_seed1958_party35.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -144,6 +152,10 @@ const GOLDENS: &[(&str, &str)] = &[
 /// (issue #46 I46.4) extends `smc_seed1958` past its Cathedral clear the same way:
 /// `rfd_seed1958_party34` is its first run of level-34 randoms, which wipes, and
 /// `rfd_seed1958` retries until a run clears (the fourth, at 33 % fresh clears).
+/// Uldaman (issue #47 I47.6) extends `rfd_seed1958` past its Razorfen Downs clear
+/// the same way: `uld_seed1958_party35` is its first run of level-35 randoms,
+/// which wipes, and `uld_seed1958` retries until a run clears (the fourth, at
+/// 28 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -166,6 +178,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("smc_seed1958_party34", "wiped", Some(SMC)),
     ("rfd_seed1958", "cleared", Some(RFD)),
     ("rfd_seed1958_party34", "wiped", Some(RFD)),
+    ("uld_seed1958", "cleared", Some(ULD)),
+    ("uld_seed1958_party35", "wiped", Some(ULD)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -181,6 +195,7 @@ const SML: &str = "dungeon:scarlet_monastery_library";
 const SMA: &str = "dungeon:scarlet_monastery_armory";
 const SMC: &str = "dungeon:scarlet_monastery_cathedral";
 const RFD: &str = "dungeon:razorfen_downs";
+const ULD: &str = "dungeon:uldaman";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

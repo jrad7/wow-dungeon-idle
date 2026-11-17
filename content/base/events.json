@@ -1019,6 +1019,46 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.stone_watcher",
+      "name": "The Stone Watcher",
+      "text": "Inside the vault's door a titan figure of carved stone turns its head with a grinding sound. \"I am the Stone Watcher of Norgannon, keeper of this vault's record. The Shadowforge dig with fire where they have no right to be, and deeper in, Archaedas wakes to any step. I can share the vault's wards with you against their flame, if you would carry them.\"",
+      "options": [
+        {
+          "label": "Take the vault's wards",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.stone_watcher",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Thank it and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }

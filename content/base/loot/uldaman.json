@@ -1,0 +1,54 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:uld.chest_greens",
+      "entries": [
+        {
+          "item": "item:emberscale_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:galganns_firehammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:oilskin_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rockshard_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_running_boots",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: the bosses' Uncommons (Worn Running Boots, Rockshard Pauldrons, Galgann's Firehammer, Emberscale Cape, Oilskin Leggings) as the exporter writes them (spec 14 §11.4; Revelosh's set is random-property and not exported)."
+    },
+    {
+      "id": "loot:chest.uldaman",
+      "entries": [
+        {
+          "reference": "loot:uld.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:uld.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        70000,
+        80000
+      ],
+      "notes": "Spec 14 §11.4: one guaranteed Uncommon, a 35 % second, 7–8 gold."
+    }
+  ]
+}

@@ -400,6 +400,37 @@
         "spell_visual": 6682
       },
       "notes": "Spec 14 §11.3: Grimlok's bloodlust once below 30 % health (EventAI, spell 6742: 30 % faster attacks), for the rest of the fight: a `self_hp_below_bp` 3000 rule and a cooldown longer than any fight. The shared `ability:creature.bloodlust` lasts 15 s on a 45 s cooldown, which would recast it under the rule, so Grimlok has his own (Glutton's frenzy's shape)."
+    },
+    {
+      "id": "ability:creature.sand_storms",
+      "name": "Sand Storms",
+      "icon": "Spell_Nature_Cyclone",
+      "school": "nature",
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 800,
+            "scaling": "attack_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "spell_visual": 1805
+      },
+      "notes": "Spec 14 §11.3: the Ancient Stone Keeper's Sand Storms (10132, visual 1805) as a nature hit on the whole party every 3 s, fired by `aura:boss.ancient_stone_keeper.sand_storms`, never cast; Glutton's Disease Cloud shape."
     }
   ]
 }

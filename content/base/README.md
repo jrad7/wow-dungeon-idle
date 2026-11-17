@@ -253,6 +253,22 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   bosses' three Uncommons. Its own prelude is `event:prelude.belnistrasz`;
   clearing it unlocks Plagued (a fifth of enemy hits give a stacking nature
   disease).
+- **Uldaman** (spec 14 §11, issue #47): its 29 creatures (18 trash, the nine
+  boss units and Archaedas' two statue kinds) are exported into
+  `generated/*/uldaman.json` (I47.4, I47.5). Map 70 holds only this dungeon, so
+  its exporter row has no `spawn_bounds`. `dungeons/uldaman/` (I47.6) has seven
+  boss nodes: Revelosh, the Lost Dwarves (Baelog, Eric and Olaf as one pack of
+  three), Ironaya, the Ancient Stone Keeper, Galgann Firehammer, Grimlok and
+  Archaedas (the clear node); four zones and 17 trash packs, the Chamber of
+  Khaz'mul sharing the Hall of the Crafters' table. Its walk is path-author's:
+  19 segments, about 2810 ticks, the longest yet, no links. In
+  `auras/uldaman.json` the Stone Keeper's opening aura fires
+  `ability:creature.sand_storms` on the party every 3 s, and Archaedas' wakes
+  his two Earthen Guardians and the Vault Warder (`inactive_at_start`,
+  `optional`) at 50 % health. `loot/uldaman.json` holds the chest: the bosses'
+  five Uncommons. Its own prelude is `event:prelude.stone_watcher`; clearing it
+  unlocks Awakened (each fallen packmate makes the rest hit 10 % harder, up to
+  four stacks).
 
 ## What is real and what is authored
 

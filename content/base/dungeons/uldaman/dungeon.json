@@ -1,0 +1,370 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:uldaman",
+      "name": "Uldaman",
+      "tier": 11,
+      "level_range": [
+        35,
+        47
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kz_uldaman/kz_uldaman_b.wmo",
+        "map_id": 70
+      },
+      "zones": [
+        "stonevault_caves",
+        "excavation",
+        "hall_of_the_crafters",
+        "shadowforge_dig"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 130,
+        "max_steps_between_fights": 250
+      },
+      "pack_table": [
+        {
+          "pack": "pack:uld.rockchewers",
+          "weight": 30,
+          "zones": [
+            "stonevault_caves"
+          ]
+        },
+        {
+          "pack": "pack:uld.oracle_guard",
+          "weight": 30,
+          "zones": [
+            "stonevault_caves"
+          ]
+        },
+        {
+          "pack": "pack:uld.lurkers",
+          "weight": 25,
+          "zones": [
+            "stonevault_caves"
+          ]
+        },
+        {
+          "pack": "pack:uld.ambush",
+          "weight": 15,
+          "zones": [
+            "stonevault_caves"
+          ]
+        },
+        {
+          "pack": "pack:uld.scorpids",
+          "weight": 35,
+          "zones": [
+            "excavation"
+          ]
+        },
+        {
+          "pack": "pack:uld.relic_hunters",
+          "weight": 25,
+          "zones": [
+            "excavation"
+          ]
+        },
+        {
+          "pack": "pack:uld.shrike_bats",
+          "weight": 20,
+          "zones": [
+            "excavation"
+          ]
+        },
+        {
+          "pack": "pack:uld.basilisks",
+          "weight": 20,
+          "zones": [
+            "excavation"
+          ]
+        },
+        {
+          "pack": "pack:uld.rocksmashers",
+          "weight": 25,
+          "zones": [
+            "hall_of_the_crafters"
+          ]
+        },
+        {
+          "pack": "pack:uld.stonebreakers",
+          "weight": 25,
+          "zones": [
+            "hall_of_the_crafters"
+          ]
+        },
+        {
+          "pack": "pack:uld.sculptors",
+          "weight": 20,
+          "zones": [
+            "hall_of_the_crafters"
+          ]
+        },
+        {
+          "pack": "pack:uld.stewards",
+          "weight": 15,
+          "zones": [
+            "hall_of_the_crafters"
+          ]
+        },
+        {
+          "pack": "pack:uld.deadly_scorpids",
+          "weight": 15,
+          "zones": [
+            "hall_of_the_crafters"
+          ]
+        },
+        {
+          "pack": "pack:uld.brawlers",
+          "weight": 30,
+          "zones": [
+            "shadowforge_dig"
+          ]
+        },
+        {
+          "pack": "pack:uld.geomancers",
+          "weight": 25,
+          "zones": [
+            "shadowforge_dig"
+          ]
+        },
+        {
+          "pack": "pack:uld.maulers",
+          "weight": 25,
+          "zones": [
+            "shadowforge_dig"
+          ]
+        },
+        {
+          "pack": "pack:uld.flameweavers",
+          "weight": 20,
+          "zones": [
+            "shadowforge_dig"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.stone_watcher",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "vault_entrance",
+          "zone": "stonevault_caves",
+          "length_ticks": 76,
+          "encounters": false
+        },
+        {
+          "id": "stonevault_caves",
+          "zone": "stonevault_caves",
+          "length_ticks": 116
+        },
+        {
+          "id": "cave_tunnels",
+          "zone": "stonevault_caves",
+          "length_ticks": 92,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "revelosh_cave",
+          "zone": "stonevault_caves",
+          "length_ticks": 39,
+          "encounters": false,
+          "node": {
+            "boss": "pack:uld.revelosh"
+          }
+        },
+        {
+          "id": "west_caves",
+          "zone": "stonevault_caves",
+          "length_ticks": 137
+        },
+        {
+          "id": "baelogs_chest",
+          "zone": "stonevault_caves",
+          "length_ticks": 77,
+          "encounters": false,
+          "node": {
+            "boss": "pack:uld.lost_dwarves"
+          }
+        },
+        {
+          "id": "excavation",
+          "zone": "excavation",
+          "length_ticks": 290
+        },
+        {
+          "id": "seal_of_khazmul",
+          "zone": "excavation",
+          "length_ticks": 121,
+          "encounters": false,
+          "node": {
+            "boss": "pack:uld.ironaya"
+          }
+        },
+        {
+          "id": "upper_excavation",
+          "zone": "excavation",
+          "length_ticks": 181
+        },
+        {
+          "id": "hall_of_the_crafters",
+          "zone": "hall_of_the_crafters",
+          "length_ticks": 236
+        },
+        {
+          "id": "crafters_dais",
+          "zone": "hall_of_the_crafters",
+          "length_ticks": 80,
+          "encounters": false,
+          "node": {
+            "boss": "pack:uld.ancient_stone_keeper"
+          }
+        },
+        {
+          "id": "shadowforge_dig",
+          "zone": "shadowforge_dig",
+          "length_ticks": 220
+        },
+        {
+          "id": "galganns_camp",
+          "zone": "shadowforge_dig",
+          "length_ticks": 91,
+          "encounters": false,
+          "node": {
+            "boss": "pack:uld.galgann"
+          }
+        },
+        {
+          "id": "north_dig_passage",
+          "zone": "shadowforge_dig",
+          "length_ticks": 115
+        },
+        {
+          "id": "north_dig",
+          "zone": "shadowforge_dig",
+          "length_ticks": 149,
+          "encounters": false,
+          "node": {
+            "boss": "pack:uld.grimlok"
+          }
+        },
+        {
+          "id": "chamber_approach",
+          "zone": "hall_of_the_crafters",
+          "length_ticks": 544
+        },
+        {
+          "id": "chamber_of_khazmul_passage",
+          "zone": "hall_of_the_crafters",
+          "length_ticks": 150
+        },
+        {
+          "id": "chamber_of_khazmul",
+          "zone": "hall_of_the_crafters",
+          "length_ticks": 85,
+          "encounters": false,
+          "node": {
+            "boss": "pack:uld.archaedas"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "hall_of_the_crafters",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.uldaman",
+      "clear_xp": 2200,
+      "clear_guild_xp": 550,
+      "wipe_guild_xp": 120,
+      "clear_at_node": 17,
+      "recommended_item_level": 49,
+      "unlock_requires": [
+        "dungeon:razorfen_downs"
+      ],
+      "unlocks_modifiers": [
+        "modifier:awakened"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenUldaman.blp",
+      "source": {
+        "notes": "Spec 14 §11. The hall view is a first guess from just outside the exit point at the Badlands' north edge (-6066.25, -2954.56, 209.772) looking at the vault's door, for the owner to frame with `just hall-view uldaman`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/kz_uldaman/kz_uldaman_a.wmo",
+        "camera": {
+          "pos_milli": [
+            -6045000,
+            -2975000,
+            220000
+          ],
+          "look_at_milli": [
+            -6070000,
+            -2950000,
+            212000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

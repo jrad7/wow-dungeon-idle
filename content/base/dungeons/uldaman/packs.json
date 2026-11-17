@@ -1,0 +1,376 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:uld.rockchewers",
+      "name": "Stonevault Rockchewers",
+      "units": [
+        {
+          "creature": "creature:stonevault_rockchewer"
+        },
+        {
+          "creature": "creature:stonevault_rockchewer"
+        },
+        {
+          "creature": "creature:stonevault_rockchewer"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.oracle_guard",
+      "name": "A Stonevault Oracle and her guard",
+      "units": [
+        {
+          "creature": "creature:stonevault_rockchewer"
+        },
+        {
+          "creature": "creature:stonevault_rockchewer"
+        },
+        {
+          "creature": "creature:stonevault_oracle",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.lurkers",
+      "name": "Cave Lurkers and an Oracle",
+      "units": [
+        {
+          "creature": "creature:stonevault_cave_lurker"
+        },
+        {
+          "creature": "creature:stonevault_cave_lurker"
+        },
+        {
+          "creature": "creature:stonevault_oracle",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.ambush",
+      "name": "Stonevault Ambushers and a Cave Lurker",
+      "units": [
+        {
+          "creature": "creature:stonevault_ambusher"
+        },
+        {
+          "creature": "creature:stonevault_ambusher"
+        },
+        {
+          "creature": "creature:stonevault_cave_lurker"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.scorpids",
+      "name": "Cleft Scorpids",
+      "units": [
+        {
+          "creature": "creature:cleft_scorpid"
+        },
+        {
+          "creature": "creature:cleft_scorpid"
+        },
+        {
+          "creature": "creature:cleft_scorpid"
+        },
+        {
+          "creature": "creature:cleft_scorpid"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.relic_hunters",
+      "name": "Shadowforge Relic Hunters and a Shrike Bat",
+      "units": [
+        {
+          "creature": "creature:shrike_bat"
+        },
+        {
+          "creature": "creature:shadowforge_relic_hunter",
+          "row": "back"
+        },
+        {
+          "creature": "creature:shadowforge_relic_hunter",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.shrike_bats",
+      "name": "Shrike Bats",
+      "units": [
+        {
+          "creature": "creature:shrike_bat"
+        },
+        {
+          "creature": "creature:shrike_bat"
+        },
+        {
+          "creature": "creature:shrike_bat"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.basilisks",
+      "name": "Jadespine Basilisks and Cleft Scorpids",
+      "units": [
+        {
+          "creature": "creature:jadespine_basilisk"
+        },
+        {
+          "creature": "creature:jadespine_basilisk"
+        },
+        {
+          "creature": "creature:cleft_scorpid"
+        },
+        {
+          "creature": "creature:cleft_scorpid"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.rocksmashers",
+      "name": "Earthen Rocksmashers",
+      "units": [
+        {
+          "creature": "creature:earthen_rocksmasher"
+        },
+        {
+          "creature": "creature:earthen_rocksmasher"
+        },
+        {
+          "creature": "creature:earthen_rocksmasher"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.stonebreakers",
+      "name": "Earthen Stonebreakers and a Stonecarver",
+      "units": [
+        {
+          "creature": "creature:earthen_stonebreaker"
+        },
+        {
+          "creature": "creature:earthen_stonebreaker"
+        },
+        {
+          "creature": "creature:earthen_stonecarver",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.sculptors",
+      "name": "An Earthen Sculptor and Rocksmashers",
+      "units": [
+        {
+          "creature": "creature:earthen_rocksmasher"
+        },
+        {
+          "creature": "creature:earthen_rocksmasher"
+        },
+        {
+          "creature": "creature:earthen_sculptor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.stewards",
+      "name": "Stone Stewards and a Stonebreaker",
+      "units": [
+        {
+          "creature": "creature:earthen_stonebreaker"
+        },
+        {
+          "creature": "creature:stone_steward"
+        },
+        {
+          "creature": "creature:stone_steward"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.deadly_scorpids",
+      "name": "Deadly Cleft Scorpids",
+      "units": [
+        {
+          "creature": "creature:deadly_cleft_scorpid"
+        },
+        {
+          "creature": "creature:deadly_cleft_scorpid"
+        },
+        {
+          "creature": "creature:deadly_cleft_scorpid"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.brawlers",
+      "name": "Stonevault Brawlers",
+      "units": [
+        {
+          "creature": "creature:stonevault_brawler"
+        },
+        {
+          "creature": "creature:stonevault_brawler"
+        },
+        {
+          "creature": "creature:stonevault_brawler"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.geomancers",
+      "name": "A Stonevault Geomancer and Brawlers",
+      "units": [
+        {
+          "creature": "creature:stonevault_brawler"
+        },
+        {
+          "creature": "creature:stonevault_brawler"
+        },
+        {
+          "creature": "creature:stonevault_geomancer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.maulers",
+      "name": "Stonevault Maulers and a Geomancer",
+      "units": [
+        {
+          "creature": "creature:stonevault_mauler"
+        },
+        {
+          "creature": "creature:stonevault_mauler"
+        },
+        {
+          "creature": "creature:stonevault_geomancer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.flameweavers",
+      "name": "A Stonevault Flameweaver and Maulers",
+      "units": [
+        {
+          "creature": "creature:stonevault_mauler"
+        },
+        {
+          "creature": "creature:stonevault_mauler"
+        },
+        {
+          "creature": "creature:stonevault_flameweaver",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:uld.revelosh",
+      "name": "Revelosh",
+      "units": [
+        {
+          "creature": "creature:revelosh"
+        }
+      ],
+      "notes": "Spec 14 §11.3: Revelosh alone in the Stonevault caves; Chain Lightning and Lightning Bolt from his kit."
+    },
+    {
+      "id": "pack:uld.lost_dwarves",
+      "name": "The Lost Dwarves",
+      "units": [
+        {
+          "creature": "creature:baelog"
+        },
+        {
+          "creature": "creature:eric_the_swift"
+        },
+        {
+          "creature": "creature:olaf"
+        }
+      ],
+      "notes": "Spec 14 §11.3: Baelog, Eric \"The Swift\" and Olaf as one pack of three, Baelog first so the walk ends the node at his spawn; all active, and the fight is won when all three die."
+    },
+    {
+      "id": "pack:uld.ironaya",
+      "name": "Ironaya",
+      "units": [
+        {
+          "creature": "creature:ironaya"
+        }
+      ],
+      "notes": "Spec 14 §11.3: Ironaya alone behind the Seal of Khaz'Mul; War Stomp once below 50 % is a gambit rule.",
+      "opening_auras": [
+        "aura:boss.ironaya.tuning"
+      ]
+    },
+    {
+      "id": "pack:uld.ancient_stone_keeper",
+      "name": "Ancient Stone Keeper",
+      "units": [
+        {
+          "creature": "creature:ancient_stone_keeper"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.ancient_stone_keeper.sand_storms"
+      ],
+      "notes": "Spec 14 §11.3: the Ancient Stone Keeper alone in the Hall of the Crafters; his Sand Storms hit the whole party every 3 s while he lives."
+    },
+    {
+      "id": "pack:uld.galgann",
+      "name": "Galgann Firehammer",
+      "units": [
+        {
+          "creature": "creature:galgann_firehammer"
+        }
+      ],
+      "notes": "Spec 14 §11.3: Galgann alone in the Shadowforge dig."
+    },
+    {
+      "id": "pack:uld.grimlok",
+      "name": "Grimlok",
+      "units": [
+        {
+          "creature": "creature:grimlok"
+        }
+      ],
+      "notes": "Spec 14 §11.3: Grimlok alone at the dig's north end; his Bloodlust below 30 % is a gambit rule."
+    },
+    {
+      "id": "pack:uld.archaedas",
+      "name": "Archaedas",
+      "units": [
+        {
+          "creature": "creature:archaedas"
+        },
+        {
+          "creature": "creature:earthen_guardian",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:earthen_guardian",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:vault_warder",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.archaedas.awaken",
+        "aura:boss.archaedas.tuning"
+      ],
+      "notes": "Spec 14 §11.3 (`[DGN-058]`), issue #47 D4: two Earthen Guardians and a Vault Warder stand as stone, inactive and `optional`, until Archaedas falls below 50 % health; a fight he loses with them asleep still ends."
+    }
+  ]
+}

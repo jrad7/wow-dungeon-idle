@@ -126,6 +126,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §10.6: a fifth of enemy hits give the hero a stacking nature disease. Unlocked by Razorfen Downs (issue #46 D4)."
+    },
+    {
+      "id": "modifier:awakened",
+      "name": "Awakened",
+      "icon": "Spell_Nature_EarthBindTotem",
+      "on_enemies": "aura:modifier.awakened",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §11.6: each fallen packmate makes the rest of the pack hit 10 % harder, up to 4 stacks. Unlocked by Uldaman (issue #47 D5)."
     }
   ]
 }

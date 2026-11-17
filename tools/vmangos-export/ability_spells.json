@@ -122,6 +122,7 @@
     "ability:creature.repair": { "notes": "Invented for the Goblin Craftsman: no spell has this name." },
     "ability:creature.rhahkzor_slam": { "spell": 6304 },
     "ability:creature.rushing_charge": { "spell": 8260 },
+    "ability:creature.sand_storms": { "spell": 10132 },
     "ability:creature.scarlet_resurrection": { "spell": 9232 },
     "ability:creature.screams_of_the_past": { "spell": 7074 },
     "ability:creature.shadow_bolt": { "spell": 20791 },

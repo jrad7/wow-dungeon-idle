@@ -384,6 +384,45 @@
         "dot"
       ],
       "notes": "Spec 14 §10.6: a nature hit every 3 s for 30 s, stacking to 5."
+    },
+    {
+      "id": "aura:modifier.awakened",
+      "name": "Awakened",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": "on_ally_died",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:modifier.awakened_wrath",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §11.6: when a packmate dies, the enemy stirs (lasts the whole fight)."
+    },
+    {
+      "id": "aura:modifier.awakened_wrath",
+      "name": "Stirring Stone",
+      "icon": "Spell_Nature_EarthBindTotem",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "max_stacks": 4,
+      "stack_rule": "add_stack",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.6: damage done +10 % a stack, up to 4 (one per fallen packmate)."
     }
   ]
 }

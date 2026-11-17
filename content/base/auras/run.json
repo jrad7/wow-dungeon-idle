@@ -504,6 +504,22 @@
         }
       ],
       "notes": "Spec 14 §10.7: the other safe option, physical damage taken -5 % for the run."
+    },
+    {
+      "id": "aura:prelude.stone_watcher",
+      "name": "Wards of Norgannon",
+      "icon": "Spell_Fire_FireArmor",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.7: fire damage taken -10 % for the run (the Geomancers, Sculptors, Flameweavers and Galgann)."
     }
   ]
 }
