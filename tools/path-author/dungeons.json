@@ -106,6 +106,20 @@
       "bosses": {},
       "links": [],
       "notes": "Issue #45 I45.5."
+    },
+    {
+      "dungeon": "razorfen_downs",
+      "entrance": [2593.68, 1111.23, 50.9518],
+      "entrance_source": "vmangos areatrigger_teleport 442, Razorfen Downs - Entrance",
+      "entrance_trigger": 442,
+      "aliases": ["rfd", "downs"],
+      "ends": {},
+      "bosses": {
+        "the_gong": [2552.0, 857.0, 51.0],
+        "west_halls": [2338.3, 1000.86, 26.16]
+      },
+      "links": [],
+      "notes": "Issue #46 I46.4. Two bosses have no spawn row: Tuten'kash is summoned when the gong is rung, so the_gong ends at the Gong (vmangos gameobject 148917); Plaguemaw the Rotting has none in the patch-10 dump, so west_halls ends on the lower halls' floor west of Glutton, at a Roach's spawn."
     }
   ]
 }

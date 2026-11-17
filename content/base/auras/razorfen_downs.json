@@ -148,6 +148,125 @@
         }
       ],
       "notes": "Spec 14 §10.3: Glutton's frenzy, 30 % faster turns for the rest of the fight (spell 12795)."
+    },
+    {
+      "id": "aura:boss.tutenkash.virulent_poison",
+      "name": "Virulent Poison",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_hit": {
+              "school": "physical"
+            }
+          },
+          "chance_bp": 2500,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:creature.poison",
+                "on": "target"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §10.3: Tuten'kash's Virulent Poison Proc (12254), a quarter of his melee hits poison the hero (the shared `aura:creature.poison`)."
+    },
+    {
+      "id": "aura:boss.glutton.disease_cloud",
+      "name": "Disease Cloud",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_tick": {
+              "every_ticks": 30
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.disease_cloud",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §10.3: Glutton's Disease Cloud (12627), a nature hit on the whole party every 3 s (12626)."
+    },
+    {
+      "id": "aura:boss.plaguemaw.withered_touch",
+      "name": "Withered Touch",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_hit": {
+              "school": "physical"
+            }
+          },
+          "chance_bp": 3000,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:creature.withered_touch",
+                "on": "target"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §10.3: Plaguemaw's Withered Touch (12947), 30 % of his melee hits wither the hero."
+    },
+    {
+      "id": "aura:creature.withered_touch",
+      "name": "Withered Touch",
+      "icon": "Spell_Shadow_CallofBone",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "max_stacks": 5,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -500
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.3: Withered Touch (11442), the hero's damage done -5 % a stack, up to 5, for 30 s."
+    },
+    {
+      "id": "aura:boss.amnennar.frost_spectres",
+      "name": "Summon Frost Spectres",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §10.3 (`[DGN-054]`), issue #46 D3: the two Frost Spectres wake at 50 % health. `Activate` wakes every inactive ally at once, so vanilla's waves at 66 % and 33 % become one."
     }
   ]
 }

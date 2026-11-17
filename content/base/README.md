@@ -229,6 +229,26 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Fairbanks' Uncommons and the wing's trash world drops. Its own prelude is
   `event:prelude.scarlet_confessor`; clearing it unlocks Fervent (every enemy
   takes 25 % less damage once below 30 % health).
+- **Razorfen Downs** (spec 14 §10, issue #46): its 22 creatures (16 trash, the
+  five bosses and the Frost Spectre) are exported into
+  `generated/*/razorfen_downs.json` from the kits in
+  `tools/vmangos-export/creature_kits.json` (I46.2, I46.3). Map 129 holds only
+  this dungeon, so its exporter row has no `spawn_bounds`. Abilities, auras and
+  gambit lists are in `{abilities/creatures,auras,gambits}/razorfen_downs.json`.
+  `dungeons/razorfen_downs/` (I46.4) has five boss nodes: Tuten'kash at the
+  gong and Plaguemaw on the lower halls' floor, both on `bosses` stand-in
+  points because neither has a spawn row, then Mordresh, Glutton and Amnennar
+  (the clear node); four zones and 16 trash packs. Its walk is path-author's:
+  17 segments, about 2260 ticks, no links (the bone spiral is on the grid), so
+  `encounter_pacing` is 130–250 steps for about 8.6 trash fights a run. In
+  `auras/razorfen_downs.json` the boss packs' opening auras give Tuten'kash his
+  poison proc, Glutton his Disease Cloud (an `on_tick` trigger firing
+  `ability:creature.disease_cloud` on the party), Plaguemaw his stacking
+  Withered Touch, and Amnennar the trigger that wakes his two `optional` Frost
+  Spectres at 50 % health. `loot/razorfen_downs.json` holds the chest: the
+  bosses' three Uncommons. Its own prelude is `event:prelude.belnistrasz`;
+  clearing it unlocks Plagued (a fifth of enemy hits give a stacking nature
+  disease).
 
 ## What is real and what is authored
 

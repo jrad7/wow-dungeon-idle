@@ -328,6 +328,62 @@
         }
       ],
       "notes": "Spec 14 §9.6: every school's damage taken -25 % for the rest of the fight."
+    },
+    {
+      "id": "aura:modifier.plagued",
+      "name": "Plagued",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_hit": {}
+          },
+          "chance_bp": 2000,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:modifier.plague",
+                "on": "target"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §10.6: 20 % of the enemy's hits apply the plague to the hero hit."
+    },
+    {
+      "id": "aura:modifier.plague",
+      "name": "Plague",
+      "icon": "Spell_Shadow_CallofBone",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "max_stacks": 5,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "scales_with_stacks": true,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "flat": 4,
+              "coef_bp": 500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §10.6: a nature hit every 3 s for 30 s, stacking to 5."
     }
   ]
 }

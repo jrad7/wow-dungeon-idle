@@ -472,6 +472,38 @@
         }
       ],
       "notes": "Spec 14 §9.7: the other safe option, healing done +5 % for the run."
+    },
+    {
+      "id": "aura:prelude.belnistrasz",
+      "name": "Belnistrasz's Ward",
+      "icon": "Spell_Frost_FrostArmor02",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "frost",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.7: frost damage taken -10 % for the run (Amnennar, the Frostweavers and the Freezing Spirits)."
+    },
+    {
+      "id": "aura:prelude.warren_back_run",
+      "name": "The Back Run",
+      "icon": "Spell_Nature_Sentinal",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -500
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.7: the other safe option, physical damage taken -5 % for the run."
     }
   ]
 }

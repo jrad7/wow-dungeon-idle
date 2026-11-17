@@ -1,0 +1,330 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:rfd.warband",
+      "name": "Withered Warriors and a Spearhide",
+      "units": [
+        {
+          "creature": "creature:withered_warrior"
+        },
+        {
+          "creature": "creature:withered_warrior"
+        },
+        {
+          "creature": "creature:withered_spearhide",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.boar_riders",
+      "name": "A Spearhide and Battle Boars",
+      "units": [
+        {
+          "creature": "creature:withered_spearhide",
+          "row": "back"
+        },
+        {
+          "creature": "creature:withered_battle_boar"
+        },
+        {
+          "creature": "creature:withered_battle_boar"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.geomancer_guard",
+      "name": "A Geomancer and his guard",
+      "units": [
+        {
+          "creature": "creature:withered_warrior"
+        },
+        {
+          "creature": "creature:withered_spearhide",
+          "row": "back"
+        },
+        {
+          "creature": "creature:deaths_head_geomancer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.geomancers",
+      "name": "Death's Head Geomancers and a Battle Boar",
+      "units": [
+        {
+          "creature": "creature:withered_battle_boar"
+        },
+        {
+          "creature": "creature:deaths_head_geomancer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:deaths_head_geomancer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.quilguards",
+      "name": "Withered Quilguards",
+      "units": [
+        {
+          "creature": "creature:withered_quilguard"
+        },
+        {
+          "creature": "creature:withered_quilguard"
+        },
+        {
+          "creature": "creature:withered_quilguard"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.reavers",
+      "name": "Withered Reavers and a Quilguard",
+      "units": [
+        {
+          "creature": "creature:withered_reaver"
+        },
+        {
+          "creature": "creature:withered_reaver"
+        },
+        {
+          "creature": "creature:withered_quilguard"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.necromancer_circle",
+      "name": "A Necromancer and Quilguards",
+      "units": [
+        {
+          "creature": "creature:withered_quilguard"
+        },
+        {
+          "creature": "creature:withered_quilguard"
+        },
+        {
+          "creature": "creature:deaths_head_necromancer",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.bone_pile",
+      "name": "Splinterbone Skeletons",
+      "units": [
+        {
+          "creature": "creature:splinterbone_skeleton"
+        },
+        {
+          "creature": "creature:splinterbone_skeleton"
+        },
+        {
+          "creature": "creature:splinterbone_skeleton"
+        },
+        {
+          "creature": "creature:splinterbone_skeleton"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.splinterbone_line",
+      "name": "Splinterbone Warriors",
+      "units": [
+        {
+          "creature": "creature:splinterbone_warrior"
+        },
+        {
+          "creature": "creature:splinterbone_warrior"
+        },
+        {
+          "creature": "creature:splinterbone_warrior"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.ghouls",
+      "name": "Thorn Eater Ghouls and a Splinterbone Warrior",
+      "units": [
+        {
+          "creature": "creature:thorn_eater_ghoul"
+        },
+        {
+          "creature": "creature:thorn_eater_ghoul"
+        },
+        {
+          "creature": "creature:splinterbone_warrior"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.frozen_souls",
+      "name": "Frozen Souls and a Frostweaver",
+      "units": [
+        {
+          "creature": "creature:frozen_soul"
+        },
+        {
+          "creature": "creature:frozen_soul"
+        },
+        {
+          "creature": "creature:skeletal_frostweaver",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.frostweavers",
+      "name": "A Frostweaver and Splinterbone Warriors",
+      "units": [
+        {
+          "creature": "creature:splinterbone_warrior"
+        },
+        {
+          "creature": "creature:splinterbone_warrior"
+        },
+        {
+          "creature": "creature:skeletal_frostweaver",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.centurions",
+      "name": "Splinterbone Centurions",
+      "units": [
+        {
+          "creature": "creature:splinterbone_centurion"
+        },
+        {
+          "creature": "creature:splinterbone_centurion"
+        },
+        {
+          "creature": "creature:splinterbone_centurion"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.boneflayers",
+      "name": "Boneflayer Ghouls and a Centurion",
+      "units": [
+        {
+          "creature": "creature:boneflayer_ghoul"
+        },
+        {
+          "creature": "creature:boneflayer_ghoul"
+        },
+        {
+          "creature": "creature:splinterbone_centurion"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.summoners",
+      "name": "A Skeletal Summoner and Centurions",
+      "units": [
+        {
+          "creature": "creature:splinterbone_centurion"
+        },
+        {
+          "creature": "creature:splinterbone_centurion"
+        },
+        {
+          "creature": "creature:skeletal_summoner",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.freezing_spirits",
+      "name": "Freezing Spirits and a Boneflayer Ghoul",
+      "units": [
+        {
+          "creature": "creature:boneflayer_ghoul"
+        },
+        {
+          "creature": "creature:freezing_spirit"
+        },
+        {
+          "creature": "creature:freezing_spirit"
+        }
+      ]
+    },
+    {
+      "id": "pack:rfd.tutenkash",
+      "name": "Tuten'kash",
+      "units": [
+        {
+          "creature": "creature:tutenkash"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.tutenkash.virulent_poison"
+      ],
+      "notes": "Spec 14 §10.3: Tuten'kash alone at the gong (issue #46 D2: vanilla's summoned waves are left out); a quarter of his hits poison."
+    },
+    {
+      "id": "pack:rfd.mordresh",
+      "name": "Mordresh Fire Eye",
+      "units": [
+        {
+          "creature": "creature:mordresh_fire_eye"
+        }
+      ],
+      "notes": "Spec 14 §10.3: Mordresh alone on the bone pile; Fire Nova and Fireball from his kit."
+    },
+    {
+      "id": "pack:rfd.glutton",
+      "name": "Glutton",
+      "units": [
+        {
+          "creature": "creature:glutton"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.glutton.disease_cloud"
+      ],
+      "notes": "Spec 14 §10.3: Glutton alone; Disease Cloud hits the party every 3 s, and he frenzies at 50 % and 15 % health (his gambits)."
+    },
+    {
+      "id": "pack:rfd.plaguemaw",
+      "name": "Plaguemaw the Rotting",
+      "units": [
+        {
+          "creature": "creature:plaguemaw_the_rotting"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.plaguemaw.withered_touch"
+      ],
+      "notes": "Spec 14 §10.3: Plaguemaw alone at his stand-in point; his hits wither the hero, Putrid Stench from his kit."
+    },
+    {
+      "id": "pack:rfd.amnennar",
+      "name": "Amnennar the Coldbringer",
+      "units": [
+        {
+          "creature": "creature:amnennar_the_coldbringer"
+        },
+        {
+          "creature": "creature:frost_spectre",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:frost_spectre",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.amnennar.frost_spectres"
+      ],
+      "notes": "Spec 14 §10.3 (`[DGN-054]`), issue #46 D3: the two Frost Spectres wait inactive and `optional` until Amnennar falls below 50 % health; a fight he loses with them asleep still ends."
+    }
+  ]
+}

@@ -972,6 +972,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.belnistrasz",
+      "name": "Belnistrasz",
+      "text": "At the barrow's mouth a quilboar with an old dragon's eyes steps out of the brambles. \"I am Belnistrasz, and I am not what I seem. Below, Amnennar and his Scourge raise their cold from an idol of bone. I can lay a ward on you against their frost, or show you the warrens' back run, where the Withered keep fewer spears.\"",
+      "options": [
+        {
+          "label": "Take the dragon's ward",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.belnistrasz",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Take the back run",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.warren_back_run",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

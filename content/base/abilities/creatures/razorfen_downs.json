@@ -411,6 +411,34 @@
         "spell_visual": 17
       },
       "notes": "Spec 14 §10.3: Amnennar's Frost Nova (spell 15531, frost, 111-129 and a freeze) on the whole party, with the shared freeze `aura:creature.frost_nova`."
+    },
+    {
+      "id": "ability:creature.disease_cloud",
+      "name": "Disease Cloud",
+      "icon": "Spell_Nature_AbolishMagic",
+      "school": "nature",
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 1500,
+            "scaling": "attack_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "notes": "Spec 14 §10.3: Glutton's Disease Cloud tick (12626), fired by `aura:boss.glutton.disease_cloud`, never cast."
     }
   ]
 }

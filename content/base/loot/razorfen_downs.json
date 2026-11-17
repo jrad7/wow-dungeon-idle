@@ -1,0 +1,44 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:rfd.chest_greens",
+      "entries": [
+        {
+          "item": "item:bonefingers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gluttons_cleaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swine_fists",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: the bosses' Uncommons (Glutton's Cleaver, Swine Fists, Bonefingers) as the exporter writes them (spec 14 §10.4)."
+    },
+    {
+      "id": "loot:chest.razorfen_downs",
+      "entries": [
+        {
+          "reference": "loot:rfd.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:rfd.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        60000,
+        70000
+      ],
+      "notes": "Spec 14 §10.4: one guaranteed Uncommon, a 35 % second, 6–7 gold."
+    }
+  ]
+}

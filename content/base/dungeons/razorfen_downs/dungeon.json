@@ -1,0 +1,345 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:razorfen_downs",
+      "name": "Razorfen Downs",
+      "tier": 10,
+      "level_range": [
+        34,
+        41
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kl_razorfen/razorfendowns_instance.wmo",
+        "map_id": 129
+      },
+      "zones": [
+        "entrance_warrens",
+        "quilboar_tunnels",
+        "lower_halls",
+        "bone_spiral"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 130,
+        "max_steps_between_fights": 250
+      },
+      "pack_table": [
+        {
+          "pack": "pack:rfd.warband",
+          "weight": 35,
+          "zones": [
+            "entrance_warrens"
+          ]
+        },
+        {
+          "pack": "pack:rfd.boar_riders",
+          "weight": 25,
+          "zones": [
+            "entrance_warrens"
+          ]
+        },
+        {
+          "pack": "pack:rfd.geomancer_guard",
+          "weight": 25,
+          "zones": [
+            "entrance_warrens"
+          ]
+        },
+        {
+          "pack": "pack:rfd.geomancers",
+          "weight": 15,
+          "zones": [
+            "entrance_warrens"
+          ]
+        },
+        {
+          "pack": "pack:rfd.quilguards",
+          "weight": 30,
+          "zones": [
+            "quilboar_tunnels"
+          ]
+        },
+        {
+          "pack": "pack:rfd.reavers",
+          "weight": 25,
+          "zones": [
+            "quilboar_tunnels"
+          ]
+        },
+        {
+          "pack": "pack:rfd.necromancer_circle",
+          "weight": 25,
+          "zones": [
+            "quilboar_tunnels"
+          ]
+        },
+        {
+          "pack": "pack:rfd.bone_pile",
+          "weight": 20,
+          "zones": [
+            "quilboar_tunnels"
+          ]
+        },
+        {
+          "pack": "pack:rfd.splinterbone_line",
+          "weight": 30,
+          "zones": [
+            "lower_halls"
+          ]
+        },
+        {
+          "pack": "pack:rfd.ghouls",
+          "weight": 25,
+          "zones": [
+            "lower_halls"
+          ]
+        },
+        {
+          "pack": "pack:rfd.frozen_souls",
+          "weight": 25,
+          "zones": [
+            "lower_halls"
+          ]
+        },
+        {
+          "pack": "pack:rfd.frostweavers",
+          "weight": 20,
+          "zones": [
+            "lower_halls"
+          ]
+        },
+        {
+          "pack": "pack:rfd.centurions",
+          "weight": 30,
+          "zones": [
+            "bone_spiral"
+          ]
+        },
+        {
+          "pack": "pack:rfd.boneflayers",
+          "weight": 30,
+          "zones": [
+            "bone_spiral"
+          ]
+        },
+        {
+          "pack": "pack:rfd.summoners",
+          "weight": 20,
+          "zones": [
+            "bone_spiral"
+          ]
+        },
+        {
+          "pack": "pack:rfd.freezing_spirits",
+          "weight": 20,
+          "zones": [
+            "bone_spiral"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.belnistrasz",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "barrow_entrance",
+          "zone": "entrance_warrens",
+          "length_ticks": 80,
+          "encounters": false
+        },
+        {
+          "id": "entrance_warrens",
+          "zone": "entrance_warrens",
+          "length_ticks": 96
+        },
+        {
+          "id": "warren_burrows",
+          "zone": "entrance_warrens",
+          "length_ticks": 73,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "tunnel_mouth",
+          "zone": "quilboar_tunnels",
+          "length_ticks": 63
+        },
+        {
+          "id": "quilboar_tunnels",
+          "zone": "quilboar_tunnels",
+          "length_ticks": 89
+        },
+        {
+          "id": "the_gong",
+          "zone": "quilboar_tunnels",
+          "length_ticks": 35,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfd.tutenkash"
+          }
+        },
+        {
+          "id": "south_tunnels",
+          "zone": "quilboar_tunnels",
+          "length_ticks": 228
+        },
+        {
+          "id": "the_bone_pile",
+          "zone": "quilboar_tunnels",
+          "length_ticks": 114,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfd.mordresh"
+          }
+        },
+        {
+          "id": "descent",
+          "zone": "lower_halls",
+          "length_ticks": 175
+        },
+        {
+          "id": "lower_halls",
+          "zone": "lower_halls",
+          "length_ticks": 253
+        },
+        {
+          "id": "gluttons_hall",
+          "zone": "lower_halls",
+          "length_ticks": 109,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfd.glutton"
+          }
+        },
+        {
+          "id": "west_halls_passage",
+          "zone": "lower_halls",
+          "length_ticks": 89
+        },
+        {
+          "id": "west_halls",
+          "zone": "lower_halls",
+          "length_ticks": 108,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfd.plaguemaw"
+          }
+        },
+        {
+          "id": "bone_spiral",
+          "zone": "bone_spiral",
+          "length_ticks": 533
+        },
+        {
+          "id": "spiral_top_passage",
+          "zone": "bone_spiral",
+          "length_ticks": 112
+        },
+        {
+          "id": "spiral_top",
+          "zone": "bone_spiral",
+          "length_ticks": 87,
+          "encounters": false,
+          "node": {
+            "boss": "pack:rfd.amnennar"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "bone_spiral",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.razorfen_downs",
+      "clear_xp": 2100,
+      "clear_guild_xp": 525,
+      "wipe_guild_xp": 115,
+      "clear_at_node": 15,
+      "recommended_item_level": 43,
+      "unlock_requires": [
+        "dungeon:scarlet_monastery_cathedral"
+      ],
+      "unlocks_modifiers": [
+        "modifier:plagued"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenRazorfenDowns.blp",
+      "source": {
+        "notes": "Spec 14 §10. The hall view is a first guess from just outside the exit point at the Barrens' southern edge (-4659.64, -2524.24, 81.374) looking at the barrow's gate, for the owner to frame with `just hall-view razorfen_downs`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_razorfen/razorfendowns.wmo",
+        "camera": {
+          "pos_milli": [
+            -4680000,
+            -2505000,
+            92000
+          ],
+          "look_at_milli": [
+            -4655000,
+            -2530000,
+            84000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

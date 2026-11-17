@@ -59,9 +59,9 @@ Creature scale by dungeon, over tuning:stat_conversion:
   scarlet_monastery_library: health 9000 bp, damage 21000 bp, armor 10000 bp
   scarlet_monastery_armory: health 10500 bp, damage 28000 bp, armor 10000 bp
   scarlet_monastery_cathedral: health 9500 bp, damage 19000 bp, armor 10000 bp
-  razorfen_downs: health 9500 bp, damage 19000 bp, armor 10000 bp
+  razorfen_downs: health 11000 bp, damage 26000 bp, armor 10000 bp
 Left out or not mapped:
-  Ability with no spell: 16
+  Ability with no spell: 17
   Classification differs from vmangos rank: 58
   Creature display data dropped: 56
   Creature pickpocket or skinning table skipped: 158
@@ -82,9 +82,10 @@ Left out or not mapped:
   Loot table pruned: 5
   Spawned, no kit, not exported: 34
 
-Ability with no spell (16):
+Ability with no spell (17):
   ability:common.flee: A creature's flight is movement, not a cast.
   ability:creature.butcher_drain_heal: The healing half of ability:creature.butcher_drain, one spell in the client.
+  ability:creature.disease_cloud: The tick of Glutton's Disease Cloud (12627/12626), fired by his opening aura; the aura is the visual, no cast of its own.
   ability:creature.fire_shield_burn: The burn of ability:creature.fire_shield's aura, which has the visual; no row of its own.
   ability:creature.heavy_strike: Invented: no spell has this name, and it is a plain weapon blow.
   ability:creature.lightning_shield_zap: The damage half of ability:creature.lightning_shield, a proc in the client with no visual of its own.
