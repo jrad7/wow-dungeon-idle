@@ -2,6 +2,396 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:antusul",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 200
+        },
+        {
+          "item": "item:spellshock_leggings",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30215",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        631,
+        1111
+      ],
+      "source": {
+        "vmangos_entry": 8127,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:chief_ukorz_sandscalp",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 200
+        },
+        {
+          "item": "item:spellshock_leggings",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30202",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        399,
+        1620
+      ],
+      "source": {
+        "vmangos_entry": 7267,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:gahzrilla",
+      "entries": [
+        {
+          "item": "item:threshadon_fang",
+          "chance_bp": 700
+        },
+        {
+          "item": "item:gahzrilla_fang",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gahzrilla_scale_armor",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        99,
+        494
+      ],
+      "source": {
+        "vmangos_entry": 7273,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:hydromancer_velratha",
+      "entries": [
+        {
+          "item": "item:gutwrencher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 70
+        },
+        {
+          "item": "item:the_minotaur",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:flaming_incinerator",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blackmetal_cape",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        254,
+        982
+      ],
+      "source": {
+        "vmangos_entry": 7795,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:murta_grimgut",
+      "entries": [
+        {
+          "item": "item:gutwrencher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_minotaur",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:bloodletter_scalpel",
+          "chance_bp": 18
+        },
+        {
+          "item": "item:blackmetal_cape",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        243,
+        1084
+      ],
+      "source": {
+        "vmangos_entry": 7608,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:nekrum_gutchewer",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 64
+        },
+        {
+          "item": "item:eyegouger",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:witch_doctors_cane",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodletter_scalpel",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        107,
+        534
+      ],
+      "source": {
+        "vmangos_entry": 7796,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:oro_eyegouge",
+      "entries": [
+        {
+          "item": "item:gutwrencher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witch_doctors_cane",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        263,
+        1265
+      ],
+      "source": {
+        "vmangos_entry": 7606,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:raven",
+      "entries": [
+        {
+          "item": "item:the_minotaur",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:witch_doctors_cane",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:blackmetal_cape",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        344,
+        454
+      ],
+      "source": {
+        "vmangos_entry": 7605,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30043",
       "entries": [
         {
@@ -246,6 +636,181 @@
       "source": {
         "vmangos_entry": 30051,
         "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30202",
+      "entries": [
+        {
+          "item": "item:big_bad_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_chiefs_enforcer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ripsaw",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:embrace_of_the_lycan",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jangthraze_the_protector",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30202,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30203",
+      "entries": [
+        {
+          "item": "item:zumrahs_vexing_cane",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jumanza_grips",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30203,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30204",
+      "entries": [
+        {
+          "item": "item:bad_mojo_mask",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jinxed_hoodoo_skin",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jinxed_hoodoo_kilt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:diabolic_skiver",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30204,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30215",
+      "entries": [
+        {
+          "item": "item:sangthraze_the_deflector",
+          "chance_bp": 2500,
+          "group": 1
+        },
+        {
+          "item": "item:the_hand_of_antusul",
+          "chance_bp": 2500,
+          "group": 1
+        },
+        {
+          "item": "item:lifeblood_amulet",
+          "chance_bp": 2500,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30215,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ruuzlu",
+      "entries": [
+        {
+          "item": "item:gutwrencher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:brainlash",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 98
+        },
+        {
+          "item": "item:the_minotaur",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:bloodletter_scalpel",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:blackmetal_cape",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        483,
+        636
+      ],
+      "source": {
+        "vmangos_entry": 7797,
+        "vmangos_table": "creature_loot_template"
       }
     },
     {
@@ -862,6 +1427,96 @@
       }
     },
     {
+      "id": "loot:sergeant_bly",
+      "entries": [
+        {
+          "item": "item:gutwrencher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witch_doctors_cane",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        400,
+        1100
+      ],
+      "source": {
+        "vmangos_entry": 7604,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:servant_of_antusul",
+      "entries": [],
+      "coin_copper": [
+        96,
+        480
+      ]
+    },
+    {
+      "id": "loot:shadowpriest_sezzziz",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.30204",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        103,
+        1320
+      ],
+      "source": {
+        "vmangos_entry": 7275,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:sullithuz_abomination",
       "entries": [
         {
@@ -972,6 +1627,250 @@
       ],
       "source": {
         "vmangos_entry": 8095,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:theka_the_martyr",
+      "entries": [
+        {
+          "item": "item:troll_protector",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:gutwrencher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 56
+        },
+        {
+          "item": "item:eyegouger",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_minotaur",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:witch_doctors_cane",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:flaming_incinerator",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bloodletter_scalpel",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blackmetal_cape",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        482,
+        634
+      ],
+      "source": {
+        "vmangos_entry": 7272,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:witch_doctor_zumrah",
+      "entries": [
+        {
+          "item": "item:heavy_flint_axe",
+          "chance_bp": 23
+        },
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.30203",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        367,
+        1510
+      ],
+      "source": {
+        "vmangos_entry": 7271,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:zulfarrak_dead_hero",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 61
+        },
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 44
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        244,
+        1362
+      ],
+      "source": {
+        "vmangos_entry": 7276,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:zulfarrak_zombie",
+      "entries": [
+        {
+          "item": "item:shriveled_heart",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tarnished_silver_necklace",
+          "chance_bp": 106
+        },
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        183,
+        1286
+      ],
+      "source": {
+        "vmangos_entry": 7286,
         "vmangos_table": "creature_loot_template"
       }
     }

@@ -1210,6 +1210,84 @@ fn zf_trash_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
+// them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
+// 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
+// summons); the once-a-fight rules hold (issue #48, I48.3).
+#[test]
+fn zf_bosses_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::{AbilityId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level) in [
+        ("theka_the_martyr", [45, 46]),
+        ("antusul", [48, 48]),
+        ("witch_doctor_zumrah", [46, 46]),
+        ("hydromancer_velratha", [46, 46]),
+        ("gahzrilla", [46, 46]),
+        ("nekrum_gutchewer", [45, 46]),
+        ("shadowpriest_sezzziz", [47, 47]),
+        ("sergeant_bly", [45, 45]),
+        ("raven", [44, 44]),
+        ("oro_eyegouge", [44, 44]),
+        ("murta_grimgut", [44, 44]),
+        ("chief_ukorz_sandscalp", [48, 48]),
+        ("ruuzlu", [46, 46]),
+    ] {
+        let boss = creature(slug);
+        assert_eq!(boss.classification, Classification::Boss, "{slug}");
+        assert_eq!(boss.level, level, "{slug}");
+        assert!(!boss.abilities.is_empty(), "{slug} has no abilities");
+    }
+    for (slug, class) in [
+        ("zulfarrak_zombie", Classification::Elite),
+        ("zulfarrak_dead_hero", Classification::Normal),
+        ("servant_of_antusul", Classification::Elite),
+    ] {
+        assert_eq!(creature(slug).classification, class, "{slug}");
+    }
+    for (slug, bp, ability) in [
+        ("theka_the_martyr", 3000, "ability:creature.theka_transform"),
+        ("antusul", 3000, "ability:creature.antusul_healing_wave"),
+        (
+            "hydromancer_velratha",
+            5000,
+            "ability:creature.velratha_healing_wave",
+        ),
+        ("chief_ukorz_sandscalp", 6000, "ability:creature.enrage"),
+        (
+            "chief_ukorz_sandscalp",
+            3000,
+            "ability:creature.ukorz_frenzy",
+        ),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(|g| matches!(
+                g.condition,
+                Condition::SelfHpBelowBp { bp: b } if b == bp
+            ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not use {ability} below {bp} bp"
+        );
+        let id = AbilityId::new(ability).unwrap();
+        assert!(
+            db.by_id(&id).unwrap().cooldown_ticks >= 18000,
+            "{ability} is not once a fight"
+        );
+    }
+    // Ruuzlu executes a hero below 20 % (vanilla EventAI 779703).
+    let list = db.by_id(&creature("ruuzlu").gambits).unwrap();
+    assert!(list.gambits.iter().any(|g| matches!(
+        g.condition,
+        Condition::EnemyHpBelowBp { bp: 2000, .. }
+    ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.ruuzlu_execute")));
+}
+
 // [DGN-001] Spec 14 §11.3: Uldaman's nine boss units are exported as `Boss` at their dump
 // levels (Revelosh, Eric, Olaf and Ironaya 40, Baelog 41, the Ancient Stone Keeper 44,
 // Galgann and Grimlok 45, Archaedas 47), and Archaedas' statues exist: the Earthen Guardian
@@ -1757,11 +1835,11 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // 8 for the Cathedral (issue #45, I45.4), 16 for Razorfen Downs' trash (issue #46,
     // I46.2) and 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash
     // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
-    // Zul'Farrak's trash (issue #48, I48.2):
+    // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16
     );
 }
 
@@ -1811,7 +1889,7 @@ fn every_wearable_item_has_a_display_id() {
     // summed with issue #47, I47.2: the [50,54] band's 5 exported items and 12 stand-ins (25).
     // Issue #47, I47.4: Uldaman's trash, 152 exported items. I47.5: its bosses' 14.
     // I47.8: bracket_blue's level-46 tier, 26.
-    // Issue #48, I48.2: Zul'Farrak's trash, 42 exported items.
+    // Issue #48, I48.2: Zul'Farrak's trash, 42 exported items. I48.3: its bosses' 17.
     assert_eq!(
         worn,
         636 + 29
@@ -1834,7 +1912,8 @@ fn every_wearable_item_has_a_display_id() {
             + 152
             + 14
             + 26
-            + 42,
+            + 42
+            + 17,
         "the export's items and the stand-ins"
     );
 }
@@ -1864,7 +1943,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // the Armory's (issue #44, I44.3), all 8 of the Cathedral's (issue #45, I45.4), 7 of
 // Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3), 12 of
 // Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5), 9 of
-// Zul'Farrak's 14 trash (issue #48, I48.2); the exporter stops on one that does not resolve). The hands are the
+// Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3); the exporter
+// stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1883,7 +1963,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9);
+    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

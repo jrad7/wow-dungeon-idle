@@ -2,6 +2,357 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:antusul",
+      "name": "Antu'sul",
+      "level": [
+        48,
+        48
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 17820,
+        "resource_max": 13560,
+        "attack_power": 845,
+        "spell_power": 845,
+        "armor": 2276,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.earth_shock",
+        "ability:creature.fire_nova",
+        "ability:creature.antusul_healing_wave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.antusul.default",
+      "loot": "loot:antusul",
+      "display": {
+        "display_id": 7353,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 18583
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 8127,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:chief_ukorz_sandscalp",
+      "name": "Chief Ukorz Sandscalp",
+      "level": [
+        48,
+        48
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 19486,
+        "resource_max": 0,
+        "attack_power": 697,
+        "spell_power": 697,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ukorz_frenzy",
+        "ability:creature.enrage",
+        "ability:creature.wide_slash",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.chief_ukorz_sandscalp.default",
+      "loot": "loot:chief_ukorz_sandscalp",
+      "display": {
+        "display_id": 6439,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21514
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7267,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gahzrilla",
+      "name": "Gahz'rilla",
+      "level": [
+        46,
+        46
+      ],
+      "classification": "boss",
+      "kind": "not_specified",
+      "stats": {
+        "health": 25907,
+        "resource_max": 0,
+        "attack_power": 657,
+        "spell_power": 657,
+        "armor": 2451,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.freeze_solid",
+        "ability:creature.gahzrilla_slam"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gahzrilla.default",
+      "loot": "loot:gahzrilla",
+      "display": {
+        "display_id": 7271,
+        "scale_bp": 30000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7273,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hydromancer_velratha",
+      "name": "Hydromancer Velratha",
+      "level": [
+        46,
+        46
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 5439,
+        "resource_max": 7846,
+        "attack_power": 382,
+        "spell_power": 382,
+        "armor": 1376,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.velratha_healing_wave",
+        "ability:creature.shadow_bolt_volley"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hydromancer_velratha.default",
+      "loot": "loot:hydromancer_velratha",
+      "display": {
+        "display_id": 6685,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2840
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7795,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:murta_grimgut",
+      "name": "Murta Grimgut",
+      "level": [
+        44,
+        44
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6738,
+        "resource_max": 1483,
+        "attack_power": 210,
+        "spell_power": 210,
+        "armor": 2020,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.oracle_heal",
+        "ability:creature.renew",
+        "ability:creature.holy_smite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.murta_grimgut.default",
+      "loot": "loot:murta_grimgut",
+      "display": {
+        "display_id": 6438,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5224
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7608,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:nekrum_gutchewer",
+      "name": "Nekrum Gutchewer",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 7772,
+        "resource_max": 0,
+        "attack_power": 558,
+        "spell_power": 558,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fevered_plague",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.nekrum_gutchewer.default",
+      "loot": "loot:nekrum_gutchewer",
+      "display": {
+        "display_id": 6690,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5527
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7796,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:oro_eyegouge",
+      "name": "Oro Eyegouge",
+      "level": [
+        44,
+        44
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 5892,
+        "resource_max": 3680,
+        "attack_power": 165,
+        "spell_power": 165,
+        "armor": 1274,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_weakness",
+        "ability:creature.immolate",
+        "ability:creature.rain_of_fire",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.oro_eyegouge.default",
+      "loot": "loot:oro_eyegouge",
+      "display": {
+        "display_id": 6432,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7606,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:raven",
+      "name": "Raven",
+      "level": [
+        44,
+        44
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 8420,
+        "resource_max": 0,
+        "attack_power": 448,
+        "spell_power": 448,
+        "armor": 0,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.backstab",
+        "ability:creature.bazzalan_gouge"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.raven.default",
+      "loot": "loot:raven",
+      "display": {
+        "display_id": 6435,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6443,
+          "off_hand": 6443
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7605,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ruuzlu",
+      "name": "Ruuzlu",
+      "level": [
+        46,
+        46
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12953,
+        "resource_max": 0,
+        "attack_power": 730,
+        "spell_power": 730,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ruuzlu_execute",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ruuzlu.default",
+      "loot": "loot:ruuzlu",
+      "display": {
+        "display_id": 6687,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5128
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7797,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:sandfury_acolyte",
       "name": "Sandfury Acolyte",
       "level": [
@@ -447,6 +798,120 @@
       }
     },
     {
+      "id": "creature:sergeant_bly",
+      "name": "Sergeant Bly",
+      "level": [
+        45,
+        45
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 24948,
+        "resource_max": 0,
+        "attack_power": 247,
+        "spell_power": 247,
+        "armor": 2668,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.sergeant_bly.default",
+      "loot": "loot:sergeant_bly",
+      "display": {
+        "display_id": 6433,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7486,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7604,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:servant_of_antusul",
+      "name": "Servant of Antu'sul",
+      "level": [
+        48,
+        48
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 8351,
+        "resource_max": 0,
+        "attack_power": 634,
+        "spell_power": 634,
+        "armor": 2545,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.petrify"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.servant_of_antusul.default",
+      "loot": "loot:servant_of_antusul",
+      "display": {
+        "display_id": 601,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8156,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowpriest_sezzziz",
+      "name": "Shadowpriest Sezz'ziz",
+      "level": [
+        47,
+        47
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10746,
+        "resource_max": 3280,
+        "attack_power": 520,
+        "spell_power": 520,
+        "armor": 2234,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.psychic_scream",
+        "ability:creature.oracle_heal",
+        "ability:creature.renew",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowpriest_sezzziz.default",
+      "loot": "loot:shadowpriest_sezzziz",
+      "display": {
+        "display_id": 6441,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7275,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:sullithuz_abomination",
       "name": "Sul'lithuz Abomination",
       "level": [
@@ -511,6 +976,152 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8095,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:theka_the_martyr",
+      "name": "Theka the Martyr",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 12953,
+        "resource_max": 0,
+        "attack_power": 558,
+        "spell_power": 558,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fevered_plague",
+        "ability:creature.theka_transform"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.theka_the_martyr.default",
+      "loot": "loot:theka_the_martyr",
+      "display": {
+        "display_id": 6696,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7272,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:witch_doctor_zumrah",
+      "name": "Witch Doctor Zum'rah",
+      "level": [
+        46,
+        46
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 14506,
+        "resource_max": 6348,
+        "attack_power": 489,
+        "spell_power": 489,
+        "armor": 2190,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.witch_doctor_zumrah.default",
+      "loot": "loot:witch_doctor_zumrah",
+      "display": {
+        "display_id": 6434,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2840
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7271,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:zulfarrak_dead_hero",
+      "name": "Zul'Farrak Dead Hero",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 2591,
+        "resource_max": 0,
+        "attack_power": 242,
+        "spell_power": 242,
+        "armor": 4085,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.infected_wound"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.zulfarrak_dead_hero.default",
+      "loot": "loot:zulfarrak_dead_hero",
+      "display": {
+        "display_id": 6436,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6799
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7276,
+        "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:zulfarrak_zombie",
+      "name": "Zul'Farrak Zombie",
+      "level": [
+        43,
+        44
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 7217,
+        "resource_max": 0,
+        "attack_power": 453,
+        "spell_power": 453,
+        "armor": 2502,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.zulfarrak_zombie.default",
+      "loot": "loot:zulfarrak_zombie",
+      "display": {
+        "display_id": 6417,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7286,
         "notes": "dungeon scale: health 13500 bp, damage 15000 bp, armor 10000 bp"
       }
     }

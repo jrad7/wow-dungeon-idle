@@ -258,6 +258,416 @@
         "spell_visual": 2110
       },
       "notes": "Spec 14 §12.2: the Sandfury Soul Eater heals an ally with dark magic (spell 7154, instant); `ability:creature.oracle_heal`'s size, instant."
+    },
+    {
+      "id": "ability:creature.fevered_plague",
+      "name": "Fevered Plague",
+      "icon": "Spell_Nature_NullifyDisease",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 160,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.fevered_plague"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1004
+      },
+      "notes": "Spec 14 §12.3: Theka's and Nekrum's disease (spell 8600: a nature hit, then nature damage every 5 s); a hit plus a dot."
+    },
+    {
+      "id": "ability:creature.theka_transform",
+      "name": "Theka Transform",
+      "icon": "Spell_Shadow_AntiShadow",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.theka_transform",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2146
+      },
+      "notes": "Spec 14 §12.3: Theka turns into a scarab once below 30 % (spell 11089: a transform and physical immunity, confirmed against vmangos EventAI 727202); here physical damage taken -50 % for the rest of the fight, so a melee party can still finish him."
+    },
+    {
+      "id": "ability:creature.antusul_healing_wave",
+      "name": "Healing Wave of Antu'sul",
+      "icon": "Spell_Holy_Heal02",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 18000,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 300,
+            "coef_bp": 20000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 §12.3: Antu'sul's big self heal once below 30 % (spell 11895, about 2400 health in vanilla)."
+    },
+    {
+      "id": "ability:creature.shadow_bolt_volley",
+      "name": "Shadow Bolt Volley",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2318
+      },
+      "notes": "Spec 14 §12.3: Zum'rah's and Velratha's party shadow hit (spell 15245, every 10-18 s)."
+    },
+    {
+      "id": "ability:creature.velratha_healing_wave",
+      "name": "Healing Wave",
+      "icon": "Spell_Nature_MagicImmunity",
+      "school": "nature",
+      "cast_ticks": 25,
+      "cooldown_ticks": 18000,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 120,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 58
+      },
+      "notes": "Spec 14 §12.3: Velratha's self heal once below 50 % (spell 12491); ability:creature.healing_wave larger and once a fight."
+    },
+    {
+      "id": "ability:creature.freeze_solid",
+      "name": "Freeze Solid",
+      "icon": "Spell_Frost_Glacier",
+      "school": "frost",
+      "cast_ticks": 15,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.freeze_solid"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2336
+      },
+      "notes": "Spec 14 §12.3: Gahz'rilla freezes one hero solid (spell 11836: stunned, frost damage every 3 s)."
+    },
+    {
+      "id": "ability:creature.gahzrilla_slam",
+      "name": "Gahz'rilla Slam",
+      "icon": "Ability_Devour",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 7000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 2377
+      },
+      "notes": "Spec 14 §12.3: Gahz'rilla's party slam (spell 11902: weapon damage around him and a knock back); the knock back is left out."
+    },
+    {
+      "id": "ability:creature.psychic_scream",
+      "name": "Psychic Scream",
+      "icon": "Spell_Shadow_PsychicScream",
+      "school": "shadow",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrify"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 247
+      },
+      "notes": "Spec 14 §12.3: Sezz'ziz fears every hero near him (spell 13704); ability:creature.terrify's aura on the whole party."
+    },
+    {
+      "id": "ability:creature.rain_of_fire",
+      "name": "Rain of Fire",
+      "icon": "Spell_Shadow_RainOfFire",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 329
+      },
+      "notes": "Spec 14 §12.3: Oro Eyegouge's party fire hit (spell 11990, a burning area); one hit on a cooldown."
+    },
+    {
+      "id": "ability:creature.wide_slash",
+      "name": "Wide Slash",
+      "icon": "Ability_Warrior_Cleave",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 3
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 11000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 219
+      },
+      "notes": "Spec 14 §12.3: Chief Ukorz's sweep across the front (spell 11837, a cone of weapon damage); up to three heroes."
+    },
+    {
+      "id": "ability:creature.ukorz_frenzy",
+      "name": "Frenzy",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.ukorz_frenzy",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 870
+      },
+      "notes": "Spec 14 §12.3: Chief Ukorz's second Frenzy once below 30 % (spell 8269 again, vmangos EventAI 726707); its own ability since a fight-long cooldown cannot fire twice (the first is ability:creature.enrage at 60 %)."
+    },
+    {
+      "id": "ability:creature.ruuzlu_execute",
+      "name": "Execute",
+      "icon": "Ability_BackStab",
+      "school": "physical",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 25000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 250
+      },
+      "notes": "Spec 14 §12.3: Ruuzlu executes a hero below 20 % (spell 7160, vmangos EventAI 779703, every 30 s)."
+    },
+    {
+      "id": "ability:creature.infected_wound",
+      "name": "Infected Wound",
+      "icon": "Spell_Nature_NullifyPoison",
+      "school": "nature",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.infected_wound"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 789
+      },
+      "notes": "Spec 14 §12.3: the Dead Hero's festering wound (spell 3427): vanilla's raises the physical damage the hero takes, stacking, not a dot; here +5 % a stack, up to 3."
     }
   ]
 }

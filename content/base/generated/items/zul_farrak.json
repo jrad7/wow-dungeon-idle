@@ -2,6 +2,27 @@
   "kind": "item",
   "items": [
     {
+      "id": "item:bad_mojo_mask",
+      "name": "Bad Mojo Mask",
+      "icon": "INV_Banner_01",
+      "display_id": 18689,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "cloth",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "intellect": 24,
+        "armor": 57
+      },
+      "sell_price_copper": 7858,
+      "buy_price_copper": 39292,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9470
+      }
+    },
+    {
       "id": "item:basilisk_bone",
       "name": "Basilisk Bone",
       "icon": "INV_Misc_Bone_10",
@@ -16,6 +37,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13030
+      }
+    },
+    {
+      "id": "item:big_bad_pauldrons",
+      "name": "Big Bad Pauldrons",
+      "icon": "INV_Shoulder_01",
+      "display_id": 18389,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "plate",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "str": 12,
+        "sta": 12,
+        "spirit": 8,
+        "armor": 396
+      },
+      "sell_price_copper": 8593,
+      "buy_price_copper": 42968,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9476
       }
     },
     {
@@ -37,6 +81,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13009
+      }
+    },
+    {
+      "id": "item:diabolic_skiver",
+      "name": "Diabolic Skiver",
+      "icon": "INV_Spear_01",
+      "display_id": 22209,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "dps_x100": 4276,
+        "speed_ms": 2900
+      },
+      "sell_price_copper": 33346,
+      "buy_price_copper": 166732,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9475
       }
     },
     {
@@ -125,6 +191,118 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 2564
+      }
+    },
+    {
+      "id": "item:eyegouger",
+      "name": "Eyegouger",
+      "icon": "INV_Spear_05",
+      "display_id": 22235,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 43,
+      "item_level": 48,
+      "raw": {
+        "str": 10,
+        "agi": 23,
+        "dps_x100": 4183,
+        "speed_ms": 3000
+      },
+      "sell_price_copper": 31725,
+      "buy_price_copper": 158625,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9480
+      }
+    },
+    {
+      "id": "item:flaming_incinerator",
+      "name": "Flaming Incinerator",
+      "icon": "INV_Torch_Lit",
+      "display_id": 20786,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "dps_x100": 4722,
+        "speed_ms": 1800
+      },
+      "sell_price_copper": 19139,
+      "buy_price_copper": 95695,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9483
+      }
+    },
+    {
+      "id": "item:gahzrilla_fang",
+      "name": "Gahz'rilla Fang",
+      "icon": "INV_Misc_MonsterFang_01",
+      "display_id": 20311,
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "dps_x100": 2806,
+        "speed_ms": 1800
+      },
+      "sell_price_copper": 18681,
+      "buy_price_copper": 93409,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9467
+      }
+    },
+    {
+      "id": "item:gahzrilla_scale_armor",
+      "name": "Gahz'rilla Scale Armor",
+      "icon": "INV_Chest_Chain_06",
+      "display_id": 18382,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 43,
+      "item_level": 48,
+      "raw": {
+        "sta": 10,
+        "spirit": 23,
+        "armor": 290
+      },
+      "sell_price_copper": 14634,
+      "buy_price_copper": 73171,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9469
+      }
+    },
+    {
+      "id": "item:gutwrencher",
+      "name": "Gutwrencher",
+      "icon": "INV_Sword_31",
+      "display_id": 20376,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "dps_x100": 3156,
+        "speed_ms": 1600
+      },
+      "sell_price_copper": 22738,
+      "buy_price_copper": 113690,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 5616
       }
     },
     {
@@ -300,6 +478,73 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 8253
+      }
+    },
+    {
+      "id": "item:jangthraze_the_protector",
+      "name": "Jang'thraze the Protector",
+      "icon": "INV_Sword_43",
+      "display_id": 20031,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "dps_x100": 3342,
+        "speed_ms": 1900
+      },
+      "sell_price_copper": 27403,
+      "buy_price_copper": 137016,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11086
+      }
+    },
+    {
+      "id": "item:jinxed_hoodoo_kilt",
+      "name": "Jinxed Hoodoo Kilt",
+      "icon": "INV_Pants_05",
+      "display_id": 18387,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "intellect": 10,
+        "spirit": 24,
+        "armor": 126
+      },
+      "sell_price_copper": 13290,
+      "buy_price_copper": 66450,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9474
+      }
+    },
+    {
+      "id": "item:jinxed_hoodoo_skin",
+      "name": "Jinxed Hoodoo Skin",
+      "icon": "INV_Chest_Leather_05",
+      "display_id": 18386,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "str": 8,
+        "sta": 10,
+        "spirit": 20,
+        "armor": 144
+      },
+      "sell_price_copper": 13241,
+      "buy_price_copper": 66207,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9473
       }
     },
     {
@@ -617,6 +862,50 @@
       }
     },
     {
+      "id": "item:ripsaw",
+      "name": "Ripsaw",
+      "icon": "INV_Axe_07",
+      "display_id": 25598,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "axe",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "dps_x100": 3333,
+        "speed_ms": 2700
+      },
+      "sell_price_copper": 28853,
+      "buy_price_copper": 144265,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9478
+      }
+    },
+    {
+      "id": "item:sangthraze_the_deflector",
+      "name": "Sang'thraze the Deflector",
+      "icon": "INV_Sword_45",
+      "display_id": 20032,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "dps_x100": 2912,
+        "speed_ms": 1700
+      },
+      "sell_price_copper": 26383,
+      "buy_price_copper": 131917,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9379
+      }
+    },
+    {
       "id": "item:serpentskin_bracers",
       "name": "Serpentskin Bracers",
       "icon": "INV_Bracer_03",
@@ -809,6 +1098,75 @@
       }
     },
     {
+      "id": "item:the_chiefs_enforcer",
+      "name": "The Chief's Enforcer",
+      "icon": "INV_Staff_Goldfeathered_01",
+      "display_id": 21514,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "dps_x100": 4353,
+        "speed_ms": 3400
+      },
+      "sell_price_copper": 35936,
+      "buy_price_copper": 179682,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9477
+      }
+    },
+    {
+      "id": "item:the_hand_of_antusul",
+      "name": "The Hand of Antu'sul",
+      "icon": "INV_Mace_11",
+      "display_id": 18572,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 43,
+      "item_level": 48,
+      "raw": {
+        "dps_x100": 3222,
+        "speed_ms": 2700
+      },
+      "sell_price_copper": 24111,
+      "buy_price_copper": 120556,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9639
+      }
+    },
+    {
+      "id": "item:the_minotaur",
+      "name": "The Minotaur",
+      "icon": "INV_Axe_03",
+      "display_id": 19309,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "str": 8,
+        "sta": 24,
+        "spirit": 5,
+        "dps_x100": 4266,
+        "speed_ms": 3200
+      },
+      "sell_price_copper": 34067,
+      "buy_price_copper": 170335,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9481
+      }
+    },
+    {
       "id": "item:valorous_chestguard",
       "name": "Valorous Chestguard",
       "icon": "INV_Chest_Cloth_05",
@@ -918,6 +1276,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 943
+      }
+    },
+    {
+      "id": "item:witch_doctors_cane",
+      "name": "Witch Doctor's Cane",
+      "icon": "INV_Staff_31",
+      "display_id": 20269,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "spirit": 9,
+        "dps_x100": 4109,
+        "speed_ms": 2300
+      },
+      "sell_price_copper": 29585,
+      "buy_price_copper": 147925,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9482
       }
     }
   ]

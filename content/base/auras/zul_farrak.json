@@ -66,6 +66,126 @@
         }
       ],
       "notes": "Spec 14 §12.2: the Scarab's Plague Cloud (3256), attack and spell power -5 % for 30 s; a second Scarab's cloud refreshes it."
+    },
+    {
+      "id": "aura:creature.fevered_plague",
+      "name": "Fevered Plague",
+      "icon": "Spell_Nature_NullifyDisease",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 50,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "flat": 10,
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §12.3: nature damage every 5 s for 30 s (spell 8600)."
+    },
+    {
+      "id": "aura:creature.theka_transform",
+      "name": "Theka Transform",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.3: Theka's scarab shape, physical damage taken -50 % for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.freeze_solid",
+      "name": "Freeze Solid",
+      "icon": "Spell_Frost_Glacier",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "periodic": {
+        "every_ticks": 20,
+        "effects": [
+          {
+            "damage": {
+              "school": "frost",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "notes": "Spec 14 §12.3: frozen solid for 4 s with frost damage every 2 s (spell 11836: 10 s, every 3 s, shortened as other stuns are)."
+    },
+    {
+      "id": "aura:creature.ukorz_frenzy",
+      "name": "Frenzy",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 3000
+          }
+        },
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.3: Chief Ukorz's second Frenzy, damage done +30 % and attacks 30 % faster for the rest of the fight (spell 8269: +50 % damage, +60 % attack speed)."
+    },
+    {
+      "id": "aura:creature.infected_wound",
+      "name": "Infected Wound",
+      "icon": "Spell_Nature_NullifyPoison",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": 500
+          }
+        }
+      ],
+      "notes": "Spec 14 §12.3: physical damage taken +5 % a stack, up to 3, for 30 s (spell 3427)."
     }
   ]
 }

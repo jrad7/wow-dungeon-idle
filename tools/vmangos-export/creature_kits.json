@@ -2132,6 +2132,170 @@
         "ability:creature.shadow_bolt"
       ],
       "gambits": "gambit:creature.sandfury_acolyte.default"
+    },
+    {
+      "entry": 7272,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fevered_plague",
+        "ability:creature.theka_transform"
+      ],
+      "gambits": "gambit:creature.theka_the_martyr.default"
+    },
+    {
+      "entry": 8127,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.earth_shock",
+        "ability:creature.fire_nova",
+        "ability:creature.antusul_healing_wave"
+      ],
+      "gambits": "gambit:creature.antusul.default"
+    },
+    {
+      "entry": 7271,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.witch_doctor_zumrah.default"
+    },
+    {
+      "entry": 7795,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.velratha_healing_wave",
+        "ability:creature.shadow_bolt_volley"
+      ],
+      "gambits": "gambit:creature.hydromancer_velratha.default"
+    },
+    {
+      "entry": 7273,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.freeze_solid",
+        "ability:creature.gahzrilla_slam"
+      ],
+      "gambits": "gambit:creature.gahzrilla.default"
+    },
+    {
+      "entry": 7796,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fevered_plague",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.nekrum_gutchewer.default"
+    },
+    {
+      "entry": 7275,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.psychic_scream",
+        "ability:creature.oracle_heal",
+        "ability:creature.renew",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.shadowpriest_sezzziz.default"
+    },
+    {
+      "entry": 7604,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.sergeant_bly.default"
+    },
+    {
+      "entry": 7605,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.backstab",
+        "ability:creature.bazzalan_gouge"
+      ],
+      "gambits": "gambit:creature.raven.default"
+    },
+    {
+      "entry": 7606,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_weakness",
+        "ability:creature.immolate",
+        "ability:creature.rain_of_fire",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.oro_eyegouge.default"
+    },
+    {
+      "entry": 7608,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.oracle_heal",
+        "ability:creature.renew",
+        "ability:creature.holy_smite"
+      ],
+      "gambits": "gambit:creature.murta_grimgut.default"
+    },
+    {
+      "entry": 7267,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.ukorz_frenzy",
+        "ability:creature.enrage",
+        "ability:creature.wide_slash",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.chief_ukorz_sandscalp.default"
+    },
+    {
+      "entry": 7797,
+      "dungeon": "zul_farrak",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.ruuzlu_execute",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.ruuzlu.default"
+    },
+    {
+      "entry": 7286,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.zulfarrak_zombie.default"
+    },
+    {
+      "entry": 7276,
+      "dungeon": "zul_farrak",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.infected_wound"
+      ],
+      "gambits": "gambit:creature.zulfarrak_dead_hero.default"
+    },
+    {
+      "entry": 8156,
+      "dungeon": "zul_farrak",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.petrify"
+      ],
+      "gambits": "gambit:creature.servant_of_antusul.default"
     }
   ]
 }
