@@ -1,0 +1,285 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:scarlet_monastery_armory",
+      "name": "Scarlet Monastery: Armory",
+      "tier": 8,
+      "level_range": [
+        35,
+        40
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/ld_scarletmonestary/monestary_war.wmo",
+        "map_id": 189
+      },
+      "zones": [
+        "training_grounds",
+        "footmans_armory",
+        "crusaders_armory",
+        "hall_of_champions"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 40,
+        "max_steps_between_fights": 90
+      },
+      "pack_table": [
+        {
+          "pack": "pack:sma.soldiers",
+          "weight": 45,
+          "zones": [
+            "training_grounds"
+          ]
+        },
+        {
+          "pack": "pack:sma.drill",
+          "weight": 30,
+          "zones": [
+            "training_grounds"
+          ]
+        },
+        {
+          "pack": "pack:sma.drill_master",
+          "weight": 25,
+          "zones": [
+            "training_grounds"
+          ]
+        },
+        {
+          "pack": "pack:sma.protectors",
+          "weight": 40,
+          "zones": [
+            "footmans_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.guard_post",
+          "weight": 30,
+          "zones": [
+            "footmans_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.footmen",
+          "weight": 15,
+          "zones": [
+            "footmans_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.evoker_watch",
+          "weight": 15,
+          "zones": [
+            "footmans_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.myrmidons",
+          "weight": 35,
+          "zones": [
+            "crusaders_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.defenders",
+          "weight": 35,
+          "zones": [
+            "crusaders_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.shieldwall",
+          "weight": 15,
+          "zones": [
+            "crusaders_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.war_council",
+          "weight": 15,
+          "zones": [
+            "crusaders_armory"
+          ]
+        },
+        {
+          "pack": "pack:sma.champions_guard",
+          "weight": 40,
+          "zones": [
+            "hall_of_champions"
+          ]
+        },
+        {
+          "pack": "pack:sma.honour_guard",
+          "weight": 30,
+          "zones": [
+            "hall_of_champions"
+          ]
+        },
+        {
+          "pack": "pack:sma.myrmidon_line",
+          "weight": 30,
+          "zones": [
+            "hall_of_champions"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.scarlet_quartermaster",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "armory_gate",
+          "zone": "training_grounds",
+          "length_ticks": 66,
+          "encounters": false
+        },
+        {
+          "id": "training_grounds",
+          "zone": "training_grounds",
+          "length_ticks": 99
+        },
+        {
+          "id": "drill_yard",
+          "zone": "training_grounds",
+          "length_ticks": 78,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "stair_to_the_armoury",
+          "zone": "footmans_armory",
+          "length_ticks": 53
+        },
+        {
+          "id": "footmans_armory",
+          "zone": "footmans_armory",
+          "length_ticks": 98
+        },
+        {
+          "id": "stair_up",
+          "zone": "crusaders_armory",
+          "length_ticks": 52
+        },
+        {
+          "id": "crusaders_armory",
+          "zone": "crusaders_armory",
+          "length_ticks": 104
+        },
+        {
+          "id": "crusaders_far_hall",
+          "zone": "crusaders_armory",
+          "length_ticks": 89
+        },
+        {
+          "id": "hall_of_champions",
+          "zone": "hall_of_champions",
+          "length_ticks": 68
+        },
+        {
+          "id": "herod_approach",
+          "zone": "hall_of_champions",
+          "length_ticks": 37,
+          "encounters": false,
+          "node": {
+            "boss": "pack:sma.herod"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "hall_of_champions",
+          "length_ticks": 12,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.scarlet_monastery_armory",
+      "clear_xp": 1800,
+      "clear_guild_xp": 450,
+      "wipe_guild_xp": 100,
+      "clear_at_node": 9,
+      "recommended_item_level": 42,
+      "unlock_requires": [
+        "dungeon:scarlet_monastery_library"
+      ],
+      "unlocks_modifiers": [
+        "modifier:bulwark"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenMonastery.blp",
+      "source": {
+        "notes": "Spec 14 §8. The hall view is a first guess from near the exit point in Tirisfal Glades (2885.96, -835.802, 160.327) looking at the Armory door, for the owner to frame with `just hall-view scarlet_monastery_armory`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/azeroth/buildings/scarlet_monestary/scarlet_monestary.wmo",
+        "camera": {
+          "pos_milli": [
+            2905000,
+            -865000,
+            172000
+          ],
+          "look_at_milli": [
+            2886000,
+            -836000,
+            163000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

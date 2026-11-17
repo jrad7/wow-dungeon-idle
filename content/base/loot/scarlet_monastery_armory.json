@@ -1,0 +1,149 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:sma.chest_greens",
+      "entries": [
+        {
+          "item": "item:mistscape_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_sash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackforge_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackforge_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silksand_circlet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silksand_legwraps",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_cuffs",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_cinch",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wardens_footpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wardens_woolies",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_sandals",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_crown",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_woolies",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ravagers_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:symbolic_crest",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool: Herod's reference drops are all Rare, so the chest's Uncommons are the wing's trash world drops (reference 30027, required level 37–38) as the exporter writes them (spec 14 §8.4)."
+    },
+    {
+      "id": "loot:chest.scarlet_monastery_armory",
+      "entries": [
+        {
+          "reference": "loot:sma.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:sma.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        50000,
+        60000
+      ],
+      "notes": "Spec 14 §8.4: one guaranteed Uncommon, a 35 % second, 5–6 gold."
+    }
+  ]
+}

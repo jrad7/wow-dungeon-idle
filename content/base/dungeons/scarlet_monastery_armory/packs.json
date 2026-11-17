@@ -1,0 +1,240 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:sma.soldiers",
+      "name": "Scarlet Soldiers",
+      "units": [
+        {
+          "creature": "creature:scarlet_soldier"
+        },
+        {
+          "creature": "creature:scarlet_soldier"
+        },
+        {
+          "creature": "creature:scarlet_soldier"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.drill",
+      "name": "Scarlet Soldiers and a Conjuror",
+      "units": [
+        {
+          "creature": "creature:scarlet_soldier"
+        },
+        {
+          "creature": "creature:scarlet_soldier"
+        },
+        {
+          "creature": "creature:scarlet_conjuror",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.drill_master",
+      "name": "Scarlet Soldiers and an Evoker",
+      "units": [
+        {
+          "creature": "creature:scarlet_soldier"
+        },
+        {
+          "creature": "creature:scarlet_soldier"
+        },
+        {
+          "creature": "creature:scarlet_evoker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.protectors",
+      "name": "Scarlet Protectors and a Guardsman",
+      "units": [
+        {
+          "creature": "creature:scarlet_guardsman"
+        },
+        {
+          "creature": "creature:scarlet_protector",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_protector",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.guard_post",
+      "name": "Scarlet Guardsmen and a Protector",
+      "units": [
+        {
+          "creature": "creature:scarlet_guardsman"
+        },
+        {
+          "creature": "creature:scarlet_guardsman"
+        },
+        {
+          "creature": "creature:scarlet_protector",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.footmen",
+      "name": "A Guardsman, a Soldier and a Protector",
+      "units": [
+        {
+          "creature": "creature:scarlet_guardsman"
+        },
+        {
+          "creature": "creature:scarlet_soldier"
+        },
+        {
+          "creature": "creature:scarlet_protector",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.evoker_watch",
+      "name": "An Evoker and two Protectors",
+      "units": [
+        {
+          "creature": "creature:scarlet_evoker",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_protector",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarlet_protector",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.myrmidons",
+      "name": "Scarlet Myrmidons and a Defender",
+      "units": [
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.defenders",
+      "name": "Scarlet Defenders and a Myrmidon",
+      "units": [
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.shieldwall",
+      "name": "Scarlet Defenders and a Protector",
+      "units": [
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_protector",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.war_council",
+      "name": "A Myrmidon, a Defender and an Evoker",
+      "units": [
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_evoker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.champions_guard",
+      "name": "Herod's Defenders and a Myrmidon",
+      "units": [
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.honour_guard",
+      "name": "A Guardsman, a Defender and an Evoker",
+      "units": [
+        {
+          "creature": "creature:scarlet_guardsman"
+        },
+        {
+          "creature": "creature:scarlet_defender"
+        },
+        {
+          "creature": "creature:scarlet_evoker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.myrmidon_line",
+      "name": "Scarlet Myrmidons",
+      "units": [
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        },
+        {
+          "creature": "creature:scarlet_myrmidon"
+        }
+      ]
+    },
+    {
+      "id": "pack:sma.herod",
+      "name": "Herod",
+      "units": [
+        {
+          "creature": "creature:herod"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.herod.enrage_trigger"
+      ],
+      "notes": "Spec 14 §8.3 (`[DGN-046]`): alone; below 30 % health his opening aura applies Enrage, once."
+    }
+  ]
+}

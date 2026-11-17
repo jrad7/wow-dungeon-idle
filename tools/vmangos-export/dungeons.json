@@ -54,8 +54,8 @@
       "slug": "scarlet_monastery_armory",
       "map_id": 189,
       "spawn_bounds": [1600, -533.33, 2133.33, 0],
-      "health_scale_bp": 9000,
-      "damage_scale_bp": 21000,
+      "health_scale_bp": 10500,
+      "damage_scale_bp": 28000,
       "armor_scale_bp": 10000
     }
   ]

@@ -18,6 +18,52 @@
         }
       ],
       "notes": "Spec 14 §8.2: blocks folded into a short cut to physical damage taken."
+    },
+    {
+      "id": "aura:boss.herod.enrage_trigger",
+      "name": "Enrage",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.herod.enrage",
+                "on": "caster"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §8.3 (`[DGN-046]`): Herod enrages below 30 % health, once (vmangos' boss_herod does it at 50 %; issue #44 D3 keeps 30 %)."
+    },
+    {
+      "id": "aura:boss.herod.enrage",
+      "name": "Enrage",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 2500
+          }
+        },
+        {
+          "atb_rate": {
+            "bp": 2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §8.3: spell 8269, damage and attack speed up to the end of the fight."
     }
   ]
 }

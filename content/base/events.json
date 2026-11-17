@@ -878,6 +878,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.scarlet_quartermaster",
+      "name": "A Scarlet Quartermaster",
+      "text": "A heavy-set man in a stained Crusade tabard leans on a cart of dented shields behind the monastery stables. \"Nobody counts the spares. A few coins and you can carry Crusade steel into the Armory, and nobody in there will look twice until it's too late. Or don't, and take the back stair like the rest of the thieves.\"",
+      "options": [
+        {
+          "label": "Take the shields",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.scarlet_quartermaster",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Take the back stair",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.armory_back_stair",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

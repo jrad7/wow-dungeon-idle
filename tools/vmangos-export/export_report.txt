@@ -49,7 +49,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   blackfathom_deeps: health 14000 bp, damage 27000 bp, armor 10000 bp
   razorfen_kraul: health 11000 bp, damage 28500 bp, armor 10000 bp
   scarlet_monastery_library: health 9000 bp, damage 21000 bp, armor 10000 bp
-  scarlet_monastery_armory: health 9000 bp, damage 21000 bp, armor 10000 bp
+  scarlet_monastery_armory: health 10500 bp, damage 28000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 16
   Classification differs from vmangos rank: 50

@@ -178,6 +178,17 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Cleave). New: Improved Blocking (a short self cut to physical damage taken),
   the Evoker's Flamestrike, and Herod's Whirlwind (the whole party) and Rushing
   Charge (one hero).
+  `dungeons/scarlet_monastery_armory/` (I44.4) has Herod as the one boss and the
+  clear node, four zones and 14 trash packs. Its walk is path-author's: 11
+  segments, 756 ticks, no links (the stairs down to the Footman's Armory, up
+  again and down to Herod are on the grid), one WMO over two tiles. As the
+  Library's, `encounter_pacing` is 40–90 steps for about 9–10 trash fights a
+  run. Herod's pack opening aura `aura:boss.herod.enrage_trigger` in
+  `auras/scarlet_monastery_armory.json` enrages him below 30 %, once.
+  `loot/scarlet_monastery_armory.json` holds the chest and its pool: Herod's
+  drops are all Rare, so the chest's Uncommons are the wing's trash world
+  drops. Its own prelude is `event:prelude.scarlet_quartermaster`; clearing it
+  unlocks Bulwark (every enemy takes 15 % less physical damage).
 
 ## What is real and what is authored
 

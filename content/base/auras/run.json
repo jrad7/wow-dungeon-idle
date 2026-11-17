@@ -412,6 +412,35 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:prelude.scarlet_quartermaster",
+      "name": "Spare Shields",
+      "icon": "INV_Shield_06",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:prelude.armory_back_stair",
+      "name": "By the Back Stair",
+      "icon": "Ability_Rogue_Sprint",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "encounter_rate_mod": {
+            "bp": -1500
+          }
+        }
+      ]
     }
   ]
 }

@@ -84,6 +84,17 @@
       "bosses": {},
       "links": [],
       "notes": "Issue #43 I43.6. No links, no named ends: every segment is reachable on the grid. The exporter's spawn box keeps the scene to tile 32_31 and its one WMO, the Library, not the other three wings on map 189."
+    },
+    {
+      "dungeon": "scarlet_monastery_armory",
+      "entrance": [1608.1, -318.919, 18.6714],
+      "entrance_source": "vmangos areatrigger_teleport 612, Scarlet Monastery Armory - Entrance",
+      "entrance_trigger": 612,
+      "aliases": ["sma", "armory"],
+      "ends": {},
+      "bosses": {},
+      "links": [],
+      "notes": "Issue #44 I44.4."
     }
   ]
 }

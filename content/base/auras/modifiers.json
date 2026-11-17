@@ -269,6 +269,23 @@
         }
       ],
       "notes": "Spec 14 §7.6: every enemy's healing done +50 %."
+    },
+    {
+      "id": "aura:modifier.bulwark",
+      "name": "Bulwark",
+      "icon": "Ability_Defend",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -1500
+          }
+        }
+      ],
+      "notes": "Spec 14 §8.6: every enemy takes 15 % less physical damage."
     }
   ]
 }

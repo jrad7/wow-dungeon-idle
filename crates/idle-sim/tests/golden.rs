@@ -55,6 +55,15 @@ const GOLDENS: &[(&str, &str)] = &[
         "sml_seed106_party33",
         include_str!("golden/sml_seed106_party33.json"),
     ),
+    // The six dungeons cleared, then the Library and the Scarlet Monastery Armory
+    // with no guild member (spec 14 `[DGN-005]`): randoms at each dungeon's floor,
+    // the Library retried until it clears (up to three runs), then one Armory run.
+    ("sma_seed1958", include_str!("golden/sma_seed1958.json")),
+    // The same on the seed-106 ladder, the Armory run wiping (five level-35 randoms).
+    (
+        "sma_seed106_party35",
+        include_str!("golden/sma_seed106_party35.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -103,6 +112,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// Issue #43 I43.8 cut `xp_to_next` for levels 16-24 by 30 %, and the seed-44
 /// ladder no longer clears SFK, so SFK's clear is now `sfk_seed14`, BFD's clear
 /// `bfd_seed106` and RFK's wipe `rfk_seed141` (the first ladder seeds that do).
+/// The Armory (issue #44 I44.4): no ladder seed of 1-2000 clears the Library
+/// with the ladder's level-18 hero, so its goldens send randoms (no guild
+/// member) into the Library until it clears, up to three runs, then into the
+/// Armory: of the RFK-clearing ladders 106, 900 and 1958, `sma_seed1958` clears
+/// the Armory and `sma_seed106_party35` wipes on Herod.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -119,6 +133,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfk_seed141", "wiped", Some(RFK)),
     ("sml_seed106", "cleared", Some(SML)),
     ("sml_seed106_party33", "wiped", Some(SML)),
+    ("sma_seed1958", "cleared", Some(SMA)),
+    ("sma_seed106_party35", "wiped", Some(SMA)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -131,6 +147,7 @@ const SFK: &str = "dungeon:shadowfang_keep";
 const BFD: &str = "dungeon:blackfathom_deeps";
 const RFK: &str = "dungeon:razorfen_kraul";
 const SML: &str = "dungeon:scarlet_monastery_library";
+const SMA: &str = "dungeon:scarlet_monastery_armory";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

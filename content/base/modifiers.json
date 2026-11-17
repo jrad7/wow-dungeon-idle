@@ -99,6 +99,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §7.6: every enemy heals for 50 % more, so the Scarlet healers come first. Unlocked by the Scarlet Monastery Library (issue #43 D4)."
+    },
+    {
+      "id": "modifier:bulwark",
+      "name": "Bulwark",
+      "icon": "Ability_Defend",
+      "on_enemies": "aura:modifier.bulwark",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §8.6: every enemy takes 15 % less physical damage, so casters matter. Unlocked by the Scarlet Monastery Armory (issue #44 D4)."
     }
   ]
 }
