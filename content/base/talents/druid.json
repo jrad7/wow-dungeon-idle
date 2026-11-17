@@ -480,6 +480,78 @@
         "aura": "aura:talent.druid.omen_of_clarity"
       },
       "notes": "Vanilla Omen of Clarity (Restoration), free spells on a proc, as cheaper spells."
+    },
+    {
+      "id": "talent:druid.feral.brutal_impact",
+      "spec": "spec:druid.feral",
+      "tier": 45,
+      "name": "Brutal Impact",
+      "icon": "Ability_Druid_Bash",
+      "description": "Physical damage taken reduced by 4%. Threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.druid.brutal_impact"
+      },
+      "notes": "Vanilla Brutal Impact (Feral), longer Bash stuns, as physical damage taken and threat."
+    },
+    {
+      "id": "talent:druid.feral.feral_aggression",
+      "spec": "spec:druid.feral",
+      "tier": 45,
+      "name": "Feral Aggression",
+      "icon": "Ability_Druid_DemoralizingRoar",
+      "description": "Physical damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.feral_aggression"
+      },
+      "notes": "Vanilla Feral Aggression (Feral), stronger Ferocious Bite, as physical damage."
+    },
+    {
+      "id": "talent:druid.restoration.natural_shapeshifter",
+      "spec": "spec:druid.restoration",
+      "tier": 45,
+      "name": "Natural Shapeshifter",
+      "icon": "Spell_Nature_WispSplode",
+      "description": "Heal mana cost reduced by 12%.",
+      "grant": {
+        "aura": "aura:talent.druid.natural_shapeshifter"
+      },
+      "notes": "Vanilla Natural Shapeshifter (Restoration), cheaper shapeshifts, as heal cost."
+    },
+    {
+      "id": "talent:druid.restoration.subtlety",
+      "spec": "spec:druid.restoration",
+      "tier": 45,
+      "name": "Subtlety",
+      "icon": "Ability_EyeOfTheOwl",
+      "description": "Damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.druid.subtlety"
+      },
+      "notes": "Vanilla Subtlety (Restoration), less threat from healing, as damage taken."
+    },
+    {
+      "id": "talent:druid.balance.natures_reach",
+      "spec": "spec:druid.balance",
+      "tier": 45,
+      "name": "Nature's Reach",
+      "icon": "Spell_Nature_NatureTouchGrow",
+      "description": "Damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.druid.natures_reach"
+      },
+      "notes": "Vanilla Nature's Reach (Balance), longer Balance spell range, as damage done."
+    },
+    {
+      "id": "talent:druid.balance.improved_thorns",
+      "spec": "spec:druid.balance",
+      "tier": 45,
+      "name": "Improved Thorns",
+      "icon": "Spell_Nature_Thorns",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_thorns"
+      },
+      "notes": "Vanilla Improved Thorns (Balance), stronger Thorns, as physical damage taken."
     }
   ]
 }

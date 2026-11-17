@@ -549,7 +549,8 @@
             "talent:mage.fire.fire_mastery",
             "talent:mage.fire.blast_wave",
             "talent:mage.fire.combustion",
-            "talent:mage.fire.pyroblast"
+            "talent:mage.fire.pyroblast",
+            "talent:mage.fire.arcane_power"
           ]
         }
       ],

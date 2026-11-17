@@ -553,7 +553,8 @@
             "talent:druid.feral.survival_of_the_fittest",
             "talent:druid.feral.leader_of_the_pack",
             "talent:druid.feral.feral_faerie_fire",
-            "talent:druid.feral.feral_charge"
+            "talent:druid.feral.feral_charge",
+            "talent:druid.feral.brutal_impact"
           ]
         },
         {
@@ -589,7 +590,8 @@
             "talent:druid.restoration.improved_regrowth",
             "talent:druid.restoration.swiftmend",
             "talent:druid.restoration.improved_tranquility",
-            "talent:druid.restoration.improved_rejuvenation"
+            "talent:druid.restoration.improved_rejuvenation",
+            "talent:druid.restoration.natural_shapeshifter"
           ]
         },
         {
@@ -626,7 +628,8 @@
             "talent:druid.balance.balance_of_power",
             "talent:druid.balance.moonkin_form",
             "talent:druid.balance.hurricane",
-            "talent:druid.balance.insect_swarm"
+            "talent:druid.balance.insect_swarm",
+            "talent:druid.balance.natures_reach"
           ]
         }
       ],

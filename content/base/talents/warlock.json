@@ -160,6 +160,30 @@
         "aura": "aura:talent.warlock.devastation"
       },
       "notes": "Vanilla Devastation (Destruction), more destruction critical strike chance, as spell critical strike chance."
+    },
+    {
+      "id": "talent:warlock.affliction.ruin",
+      "spec": "spec:warlock.affliction",
+      "tier": 45,
+      "name": "Ruin",
+      "icon": "Spell_Shadow_ShadowWordPain",
+      "description": "Damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.warlock.ruin"
+      },
+      "notes": "Vanilla Ruin (Destruction), larger spell critical strikes, as damage done."
+    },
+    {
+      "id": "talent:warlock.affliction.soul_link",
+      "spec": "spec:warlock.affliction",
+      "tier": 45,
+      "name": "Soul Link",
+      "icon": "Spell_Shadow_GatherShadows",
+      "description": "Damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.warlock.soul_link"
+      },
+      "notes": "Vanilla Soul Link (Demonology, 31 points), damage shared with the demon, as damage taken."
     }
   ]
 }

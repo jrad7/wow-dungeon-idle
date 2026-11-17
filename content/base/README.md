@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 40, talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40) and 40 (issue #43), XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 45, talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43) and 45 (issue #45), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -16,11 +16,12 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Druid (Feral, Restoration, Balance), Priest (Holy, Shadow), Mage (Fire),
   Rogue (Combat), Hunter (Marksmanship), Warlock (Affliction). Each spec has
   its kit, a default gambit list that uses every kit ability, and 2 talents
-  per tier (talent auras in `auras/talents.json`; tiers 30 and 35 carry a `notes`
+  per tier (talent auras in `auras/talents.json`; tiers 30 to 45 carry a `notes`
   line naming the vanilla talent each stands for). Base stats for levels
   1–25 are placeholder linear curves (first balance pass is task 1.10.4),
   26–30 extended by `just levels 30 --write` (issue #31), 31–35 by
-  `just levels 35 --write` (issue #40).
+  `just levels 35 --write` (issue #40), 36–40 by `just levels 40 --write` (issue #43),
+  41–45 by `just levels 45 --write` (issue #45).
   Where a kit differs from the spec 05 tables (an unlock level moved for
   `[ABIL-040]`, a part not expressible yet), the ability or aura says so in
   its `notes`. Holy Priest's Dispel Magic (task 1.1.15) dispels the tank and

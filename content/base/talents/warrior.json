@@ -320,6 +320,54 @@
         "aura": "aura:talent.warrior.impale"
       },
       "notes": "Vanilla Impale (Arms), harder critical strikes, as more melee critical strike chance."
+    },
+    {
+      "id": "talent:warrior.protection.improved_sunder_armor",
+      "spec": "spec:warrior.protection",
+      "tier": 45,
+      "name": "Improved Sunder Armor",
+      "icon": "Ability_Warrior_Sunder",
+      "description": "Damage taken reduced by 4%. Threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_sunder_armor"
+      },
+      "notes": "Vanilla Improved Sunder Armor (Protection), cheaper Sunder Armor, as damage taken and threat."
+    },
+    {
+      "id": "talent:warrior.protection.improved_thunder_clap",
+      "spec": "spec:warrior.protection",
+      "tier": 45,
+      "name": "Improved Thunder Clap",
+      "icon": "Ability_ThunderClap",
+      "description": "Physical damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_thunder_clap"
+      },
+      "notes": "Vanilla Improved Thunder Clap (Arms), cheaper and stronger Thunder Clap, as physical damage."
+    },
+    {
+      "id": "talent:warrior.fury.mortal_strike",
+      "spec": "spec:warrior.fury",
+      "tier": 45,
+      "name": "Mortal Strike",
+      "icon": "Ability_Warrior_SavageBlow",
+      "description": "Physical damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warrior.mortal_strike"
+      },
+      "notes": "Vanilla Mortal Strike (Arms, 31 points), a heavy strike, as physical damage."
+    },
+    {
+      "id": "talent:warrior.fury.sweeping_strikes",
+      "spec": "spec:warrior.fury",
+      "tier": 45,
+      "name": "Sweeping Strikes",
+      "icon": "Ability_Rogue_SliceDice",
+      "description": "Action speed increased by 9%.",
+      "grant": {
+        "aura": "aura:talent.warrior.sweeping_strikes"
+      },
+      "notes": "Vanilla Sweeping Strikes (Arms), extra strikes on a nearby enemy, as action speed."
     }
   ]
 }

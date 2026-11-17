@@ -480,6 +480,78 @@
         "aura": "aura:talent.paladin.improved_judgement"
       },
       "notes": "Vanilla Improved Judgement (Retribution), a shorter Judgement cooldown, as shorter cooldowns."
+    },
+    {
+      "id": "talent:paladin.protection.improved_hammer_of_justice",
+      "spec": "spec:paladin.protection",
+      "tier": 45,
+      "name": "Improved Hammer of Justice",
+      "icon": "Spell_Holy_SealOfMight",
+      "description": "Damage taken reduced by 4%. Threat generated increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_hammer_of_justice"
+      },
+      "notes": "Vanilla Improved Hammer of Justice (Protection), a shorter stun cooldown, as damage taken and threat."
+    },
+    {
+      "id": "talent:paladin.protection.improved_seal_of_righteousness",
+      "spec": "spec:paladin.protection",
+      "tier": 45,
+      "name": "Improved Seal of Righteousness",
+      "icon": "Ability_ThunderBolt",
+      "description": "Holy damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_seal_of_righteousness"
+      },
+      "notes": "Vanilla Improved Seal of Righteousness (Holy), a stronger seal, as holy damage."
+    },
+    {
+      "id": "talent:paladin.holy.lasting_judgement",
+      "spec": "spec:paladin.holy",
+      "tier": 45,
+      "name": "Lasting Judgement",
+      "icon": "Spell_Holy_HealingAura",
+      "description": "Healing done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.lasting_judgement"
+      },
+      "notes": "Vanilla Lasting Judgement (Holy), a longer Judgement of Light, as healing done."
+    },
+    {
+      "id": "talent:paladin.holy.benediction",
+      "spec": "spec:paladin.holy",
+      "tier": 45,
+      "name": "Benediction",
+      "icon": "Spell_Frost_WindWalkOn",
+      "description": "Heal mana cost reduced by 12%.",
+      "grant": {
+        "aura": "aura:talent.paladin.benediction_holy"
+      },
+      "notes": "Vanilla Benediction (Retribution), cheaper seals and judgements, as heal cost (Retribution's tier-10 Benediction is all costs)."
+    },
+    {
+      "id": "talent:paladin.retribution.consecration",
+      "spec": "spec:paladin.retribution",
+      "tier": 45,
+      "name": "Consecration",
+      "icon": "Spell_Holy_InnerFire",
+      "description": "Holy damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.consecration"
+      },
+      "notes": "Vanilla Consecration (Holy), holy ground that burns enemies, as holy damage."
+    },
+    {
+      "id": "talent:paladin.retribution.eye_for_an_eye",
+      "spec": "spec:paladin.retribution",
+      "tier": 45,
+      "name": "Eye for an Eye",
+      "icon": "Spell_Holy_EyeforanEye",
+      "description": "Melee critical strike chance increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.paladin.eye_for_an_eye"
+      },
+      "notes": "Vanilla Eye for an Eye (Retribution), crits returned as damage, as melee critical strike chance."
     }
   ]
 }

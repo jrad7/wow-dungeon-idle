@@ -160,6 +160,30 @@
         "aura": "aura:talent.rogue.improved_slice_and_dice"
       },
       "notes": "Vanilla Improved Slice and Dice (Assassination), a longer attack-speed buff, as action speed."
+    },
+    {
+      "id": "talent:rogue.combat.mace_specialization",
+      "spec": "spec:rogue.combat",
+      "tier": 45,
+      "name": "Mace Specialization",
+      "icon": "INV_Mace_01",
+      "description": "Physical damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.rogue.mace_specialization"
+      },
+      "notes": "Vanilla Mace Specialization (Combat), maces stun and hit harder, as physical damage."
+    },
+    {
+      "id": "talent:rogue.combat.seal_fate",
+      "spec": "spec:rogue.combat",
+      "tier": 45,
+      "name": "Seal Fate",
+      "icon": "Spell_Shadow_ChillTouch",
+      "description": "Melee critical strike chance increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.rogue.seal_fate"
+      },
+      "notes": "Vanilla Seal Fate (Assassination), extra combo points on crits, as melee critical strike chance."
     }
   ]
 }

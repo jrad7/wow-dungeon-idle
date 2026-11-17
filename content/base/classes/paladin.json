@@ -555,7 +555,8 @@
             "talent:paladin.protection.blessed_life",
             "talent:paladin.protection.improved_devotion_aura",
             "talent:paladin.protection.blessing_of_sanctuary",
-            "talent:paladin.protection.blessing_of_kings"
+            "talent:paladin.protection.blessing_of_kings",
+            "talent:paladin.protection.improved_hammer_of_justice"
           ]
         },
         {
@@ -591,7 +592,8 @@
             "talent:paladin.holy.holy_guidance",
             "talent:paladin.holy.divine_favor",
             "talent:paladin.holy.holy_shock",
-            "talent:paladin.holy.improved_concentration_aura"
+            "talent:paladin.holy.improved_concentration_aura",
+            "talent:paladin.holy.lasting_judgement"
           ]
         },
         {
@@ -629,7 +631,8 @@
             "talent:paladin.retribution.crusaders_zeal",
             "talent:paladin.retribution.seal_of_command",
             "talent:paladin.retribution.repentance",
-            "talent:paladin.retribution.improved_blessing_of_might"
+            "talent:paladin.retribution.improved_blessing_of_might",
+            "talent:paladin.retribution.consecration"
           ]
         }
       ],

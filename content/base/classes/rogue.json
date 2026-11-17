@@ -509,7 +509,8 @@
             "talent:rogue.combat.surprise_attacks",
             "talent:rogue.combat.adrenaline_rush",
             "talent:rogue.combat.sword_specialization",
-            "talent:rogue.combat.aggression"
+            "talent:rogue.combat.aggression",
+            "talent:rogue.combat.mace_specialization"
           ]
         }
       ],

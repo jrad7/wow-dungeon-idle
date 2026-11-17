@@ -320,6 +320,54 @@
         "aura": "aura:talent.priest.mental_strength"
       },
       "notes": "Vanilla Mental Strength (Discipline), more maximum mana, as more maximum resource."
+    },
+    {
+      "id": "talent:priest.holy.improved_power_word_shield",
+      "spec": "spec:priest.holy",
+      "tier": 45,
+      "name": "Improved Power Word: Shield",
+      "icon": "Spell_Holy_PowerWordShield",
+      "description": "Healing done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_power_word_shield"
+      },
+      "notes": "Vanilla Improved Power Word: Shield (Discipline), stronger shields, as healing done."
+    },
+    {
+      "id": "talent:priest.holy.improved_healing",
+      "spec": "spec:priest.holy",
+      "tier": 45,
+      "name": "Improved Healing",
+      "icon": "Spell_Holy_Heal02",
+      "description": "Heal mana cost reduced by 12%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_healing"
+      },
+      "notes": "Vanilla Improved Healing (Holy), cheaper Lesser Heal, Heal and Greater Heal, as heal cost."
+    },
+    {
+      "id": "talent:priest.shadow.shadow_reach",
+      "spec": "spec:priest.shadow",
+      "tier": 45,
+      "name": "Shadow Reach",
+      "icon": "Spell_Shadow_ChillTouch",
+      "description": "Shadow damage done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.priest.shadow_reach"
+      },
+      "notes": "Vanilla Shadow Reach (Shadow), longer shadow spell range, as shadow damage."
+    },
+    {
+      "id": "talent:priest.shadow.power_infusion",
+      "spec": "spec:priest.shadow",
+      "tier": 45,
+      "name": "Power Infusion",
+      "icon": "Spell_Holy_PowerInfusion",
+      "description": "Spell power increased by 10%.",
+      "grant": {
+        "aura": "aura:talent.priest.power_infusion"
+      },
+      "notes": "Vanilla Power Infusion (Discipline, 31 points), a burst of spell damage, as spell power."
     }
   ]
 }

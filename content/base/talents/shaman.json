@@ -320,6 +320,54 @@
         "aura": "aura:talent.shaman.shield_specialization"
       },
       "notes": "Vanilla Shield Specialization (Enhancement), more block, as less physical damage taken."
+    },
+    {
+      "id": "talent:shaman.restoration.totemic_mastery",
+      "spec": "spec:shaman.restoration",
+      "tier": 45,
+      "name": "Totemic Mastery",
+      "icon": "Spell_Nature_NullWard",
+      "description": "Healing done increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.shaman.totemic_mastery"
+      },
+      "notes": "Vanilla Totemic Mastery (Restoration), totems reach farther, as healing done."
+    },
+    {
+      "id": "talent:shaman.restoration.elemental_focus",
+      "spec": "spec:shaman.restoration",
+      "tier": 45,
+      "name": "Elemental Focus",
+      "icon": "Spell_Shadow_ManaBurn",
+      "description": "Mana cost reduced by 12%.",
+      "grant": {
+        "aura": "aura:talent.shaman.elemental_focus"
+      },
+      "notes": "Vanilla Elemental Focus (Elemental), a free spell after a crit, as mana cost."
+    },
+    {
+      "id": "talent:shaman.enhancement.call_of_thunder",
+      "spec": "spec:shaman.enhancement",
+      "tier": 45,
+      "name": "Call of Thunder",
+      "icon": "Spell_Nature_CallStorm",
+      "description": "Critical strike chance increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.shaman.call_of_thunder"
+      },
+      "notes": "Vanilla Call of Thunder (Elemental), lightning critical strike chance, as critical strike chance."
+    },
+    {
+      "id": "talent:shaman.enhancement.guardian_totems",
+      "spec": "spec:shaman.enhancement",
+      "tier": 45,
+      "name": "Guardian Totems",
+      "icon": "Spell_Nature_StoneSkinTotem",
+      "description": "Physical damage taken reduced by 4%.",
+      "grant": {
+        "aura": "aura:talent.shaman.guardian_totems"
+      },
+      "notes": "Vanilla Guardian Totems (Enhancement), stronger Stoneskin Totem, as physical damage taken."
     }
   ]
 }

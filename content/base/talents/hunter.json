@@ -160,6 +160,30 @@
         "aura": "aura:talent.hunter.lightning_reflexes"
       },
       "notes": "Vanilla Lightning Reflexes (Survival), more agility, as more ranged critical strike chance."
+    },
+    {
+      "id": "talent:hunter.marksmanship.bestial_wrath",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 45,
+      "name": "Bestial Wrath",
+      "icon": "Ability_Druid_FerociousBite",
+      "description": "Damage done increased by 6%.",
+      "grant": {
+        "aura": "aura:talent.hunter.bestial_wrath"
+      },
+      "notes": "Vanilla Bestial Wrath (Beast Mastery, 31 points), a pet's frenzy, as damage done."
+    },
+    {
+      "id": "talent:hunter.marksmanship.killer_instinct",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 45,
+      "name": "Killer Instinct",
+      "icon": "Spell_Holy_BlessingOfStamina",
+      "description": "Ranged critical strike chance increased by 5%.",
+      "grant": {
+        "aura": "aura:talent.hunter.killer_instinct"
+      },
+      "notes": "Vanilla Killer Instinct (Survival), more critical strike chance, as ranged critical strike chance."
     }
   ]
 }
