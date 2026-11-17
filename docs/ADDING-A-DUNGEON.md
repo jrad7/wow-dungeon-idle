@@ -10,7 +10,9 @@ plan and the first post-v1 tiled map, then Scarlet Monastery: Library (issue #43
 dungeons and the first with two bosses, then the Armory (issue #44), the second dungeon on that map,
 then the Cathedral (issue #45), the third on it, the first to reuse other dungeons' creatures and
 the first with a two-unit finale and a resurrection, then Razorfen Downs (issue #46), the first
-with two bosses that have no spawn row and a boss whose add wave wakes at a health mark. What each taught is folded into the steps. The design rules come from spec 14 §3
+with two bosses that have no spawn row and a boss whose add wave wakes at a health mark, then
+Uldaman (issue #47), a cap raise to 50, a one-WMO map on its own, a three-unit boss pack and the
+widest band yet (35–47). What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
 section and the issue plan in the shape below.
@@ -80,7 +82,10 @@ dungeon content:
    `content/base/items/random_gear.json` only where vanilla has nothing. The Cathedral's `[45,49]`
    band (I45.2) found vendor whites for every armour slot at required level 45 (ten items) but no
    non-random weapon below Rare, so its seven weapons are stand-ins, each borrowing the display,
-   icon and speed of a random-property Uncommon at 44–47 (which `[PROG-030]` skips). Add a `bracket_blue` tier
+   icon and speed of a random-property Uncommon at 44–47 (which `[PROG-030]` skips). At 50 vanilla
+   has even less: Uldaman's `[50,54]` band (I47.2) found five real items (three cloth greens,
+   Bloodlust Gauntlets, Last Year's Mutton) and needed twelve stand-ins for the leather, mail,
+   shield and weapon slots; no band has plate. Add a `bracket_blue` tier
    in `content/base/tuning/gear_presets.json` and `content/base/items/bracket_blue.json` if a
    dungeon's max needs one. Then `just export` and `just export-check`. Tests that mean "the cap"
    read the tuning value; tests that pin a number stay as they are. Issue #31 found the cap meant in
@@ -96,7 +101,13 @@ dungeon content:
    I45.3) took what each spec's own tree had left (Improved Sunder Armor, Lasting Judgement, Shadow
    Reach, Totemic Mastery, ...) and otherwise the neighbouring tree's capstones (Mortal Strike, Power
    Infusion, Arcane Power, Bestial Wrath), a magnitude step above the tier before; never a vanilla
-   talent the spec already has. Two talents may share a vanilla name (Holy's and Retribution's
+   talent the spec already has. Tier 50 (issue #47, I47.3) found own-tree picks for about a third of
+   its 32 talents (Flame Throwing, Vindication, Improved Life Tap, ...) and took the rest from the
+   neighbouring trees (Monster Slaying, Lethality, Elemental Fury, Inner Focus); where even those
+   ran out, a stronger rank of a lower tier's effect is fine if its `notes` say so (Balance's
+   Nature's Grasp over tier 45's Nature's Reach). Its magnitudes, a step above tier 45's: 10 %
+   school damage or healing, 7 % all-school, 6 % crit, 5 % reduction, 15 % cost or cast time.
+   Two talents may share a vanilla name (Holy's and Retribution's
    Benediction): give the later aura a suffix (`aura:talent.paladin.benediction_holy`). List the
    default first among the tier's options, as `policy:talent_pick` takes the first. Append each spec's first new talent to that spec's `default_talents` in
    `content/base/classes/<class>.json`, so random heroes get it. A talent that needs a new effect
@@ -114,7 +125,10 @@ dungeon content:
    vanilla has no vendor white at the band's required level, use stand-ins (RFK's `[35,39]` band:
    12 real greens and 4 stand-ins).
 4. **Pace** [I31.11, step 9 below]. `balance/targets.json` keeps `career_level_25` (the owner's
-   8–12 h) and bands `career_level_cap` for the new cap. If the pace misses, retune only the new
+   8–12 h) and bands `career_level_cap` for the new cap. The old cap's band becomes a fixed row
+   (`career_level_45` at 58–80 h when the cap went to 50, I47.2), checked in
+   `crates/idle-headless/tests/career.rs`, and `just career` needs enough hours for the new cap at
+   p90 (120 h for 50). If the pace misses, retune only the new
    levels' `xp_to_next` entries first. That was not enough for the Library (issue #43): the career
    farms the new dungeon from about level 19 (step 9), and its scales could not hold both
    `career_level_25` and `healer_matters`, so levels 16–24 moved too (×0.7, logged in spec 08). An
@@ -145,6 +159,9 @@ its `MWMO` chunk. Read it; don't guess from the folder. `world/wmo/dungeon/kl_bl
 `blackfathom_instance.wmo` is in `world/maps/blackfathom/blackfathom.wdt`'s `MWMO`. The other root
 WMO in the folder is the outside, which the hall view uses (step 6). WDT and ADT chunks are a
 4-byte reversed tag and a little-endian `u32` size, so a few lines of Python read `MWMO`.
+Uldaman's map 70 is the same shape: its WDT names `kz_uldaman/kz_uldaman_b.wmo`, and the folder's
+other root, `kz_uldaman_a.wmo`, is the outside, placed on map 0 (Eastern Kingdoms) near the exit.
+A map that holds one dungeon needs no `spawn_bounds`, however many spawns it has (326 for Uldaman).
 
 A **tiled** map (SFK, the Deadmines, RFK) has ADT tiles and an empty WDT `MWMO`. The interior is
 the WMO the tiles' own `MWMO` chunks name: RFK's
@@ -201,6 +218,13 @@ rows for the summoning object (the gong, 148917) and note each such boss for the
 (step 5). Also check the left-out list against `pool_creature` (a rare such as Ragglesnout sits in a
 pool) and `patch_min` (Lady Falther'ess's row starts at patch 9, later Scourge content).
 
+**Boss scripts.** The dump holds spells and loot but no boss scripts (vmangos keeps those in C++).
+Confirm a boss's spell ids and health marks against a public `smart_scripts` table such as
+AzerothCore's (I47.5: Ironaya's and Archaedas'), and keep the spec section's simplification where
+its timers differ. **Loot the exporter skips.** Random-property items are left out by the usual
+rule, so a boss whose whole table is such items drops coin only (Revelosh, I47.5); check the
+`--loot` output for it before the section promises his drops.
+
 ### 2. Export the creatures [I31.8]
 
 1. Add a row to `tools/vmangos-export/dungeons.json`: `slug` (the folder name, `[a-z0-9_]+`),
@@ -230,7 +254,9 @@ pool) and `patch_min` (Lady Falther'ess's row starts at patch 9, later Scourge c
    **Many kits** (Razorfen Downs: 16 trash, 6 boss and add kits) split well into a trash task and a
    boss task, each one export (I46.2, I46.3). A vanilla trait several trash share (the Withered
    quilboar's Enrage at 30 %) is one shared `ability:creature.*`, which a later boss reuses (Glutton's
-   last frenzy).
+   last frenzy). Uldaman split the same way (18 trash, then 9 boss and 2 statue kits). Give trash
+   the rank the dump gives it (`normal` for its scorpids, ambushers and Earthen); don't promote
+   them to `elite`.
 4. `just export` again. That writes `content/base/generated/{creatures,items,loot,spawns}/<slug>.json`
    and the report. `just export-check` must show 0 differences.
 5. Pinned counts move with the new kits and items: `tools/vmangos-export/tests/kits.rs` (two
@@ -269,8 +295,18 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
   pack, `inactive_at_start` and `optional`, and the boss's opening aura's `on_hp_below_bp` trigger
   runs `Activate` on `all_allies` (VanCleef's shape). `optional` means a blow that skips the mark
   leaves them asleep and the fight still ends when the boss dies. Vanilla's two waves (66 % and
-  33 %) become one, as `Activate` wakes every waiting add. Test both ways in `<tag>.rs`: the adds
+  33 %) become one, as `Activate` wakes every waiting add. Archaedas' statues (two Earthen
+  Guardians and a Vault Warder, I47.6) are the same shape with mixed ranks in one wave. Test both ways in `<tag>.rs`: the adds
   wake together below the mark, and a fight is won with them asleep.
+- **A boss pack of several bosses** (Uldaman's Lost Dwarves: Baelog, Eric and Olaf, I47.6) is one
+  pack whose units are all `Boss`-ranked and active from the start; the node is won only when all
+  three die, which `<tag>.rs` tests. Each unit still needs two mechanics (spec 13 §7.3, checked
+  once the pack exists): Eric and Olaf had one each and gained the shared `heavy_strike`.
+- **A once-a-fight buff whose shared ability is short.** The `self_hp_below_bp` rule recasts an
+  ability whenever its cooldown ends while the boss stays below the mark. The shared Bloodlust lasts
+  15 s on a 45 s cooldown, so Grimlok's own is a fight-long aura on a fight-long cooldown (I47.5).
+  A party-wide stun (War Stomp, Ground Tremor) is a party `stunned` aura, and a periodic party hit
+  (the Stone Keeper's Sand Storms) is a boss opening aura that fires an ability every few seconds.
 - **Boss and pack tasks split.** When the bosses' kits land a task before their packs, the opening
   auras wait for the pack task: an aura no creature or pack uses yet warns (below).
 - There is no silence flag: a vanilla silence (Putrid Stench, the Frozen Souls) is a hit plus an
@@ -319,7 +355,8 @@ Use `content/base/dungeons/shadowfang_keep/` as the model:
   second, some gold) and its reference table.
 - The prelude event in `content/base/events.json` and its run aura in `content/base/auras/run.json`.
 - The run modifier in `content/base/modifiers.json` with its aura in
-  `content/base/auras/modifiers.json`.
+  `content/base/auras/modifiers.json`. Start from an existing modifier's shape: Uldaman's
+  Awakened is Bolstering's (`on_ally_died`, a stacking `damage_done` aura), damage only.
 - `content/base/pack.json`'s description and the dungeon's paragraph in `content/base/README.md`.
 
 The data-driven tests then cover the dungeon (`crates/idle-content/tests/content_base.rs`: the
@@ -359,10 +396,11 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    when there is one (Tuten'kash's node is the Gong's `gameobject` point), else on a floor point a
    real spawn proves reachable in the room the spec names (Plaguemaw's is a Roach's spawn on the
    lower halls' floor). Write both points into the spec section; the owner checks them in the
-   client. Razorfen Downs' climb from z 23 to 55 round the bone spiral needed no `links`.
+   client. Razorfen Downs' climb from z 23 to 55 round the bone spiral needed no `links`, and neither
+   did Uldaman's caves and dig sites: 19 segments, 2814 ticks, the longest walk yet (I47.6).
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
-   Aggem and Agathelos: 17 segments in all).
+   Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
    **The exit leg.** With no exit named, the tool walks a short leg on from the final boss. If the
    arena is too small for one (RFK's Charlga on her terrace: no reachable node on the ring with a
    clear line), name the exit in `ends` (`"exit": [x, y, z]`), a point found with a throwaway
@@ -426,8 +464,10 @@ These name dungeons by design. Add the new one to each:
   on the balance task, and put `assert_eq!(cleared.len(), dungeons.len())` back once the tune
   lets the seed clear (I45.6, I45.7). A hard dungeon may need more runs, not a new seed: Razorfen
   Downs' level-34 randoms clear about one run in three, and seed 43 wiped ten and cleared the
-  eleventh, so the scripts give it eleven runs (I46.6). Probe how many a seed needs before
-  sweeping for another; `check.rs` and `whole.rs` count from the script.
+  eleventh, so the scripts give it eleven runs (I46.6). Uldaman went the same way: seed 43 cleared
+  its third run before balance and its fifth after, so the scripts give it five (I47.7, I47.8).
+  Probe how many a seed needs before sweeping for another; `check.rs` and `whole.rs` count from the
+  script, but the seed notes in `whole.rs`, `script.rs` and the README name the run counts.
 - `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
   failure per dungeon, capped at the panel's `FAILED_PATHS_KEPT` (8, `crates/idle-app/src/render.rs`);
   the ninth dungeon is where the cap started to show (I45.5).
@@ -469,13 +509,18 @@ These name dungeons by design. Add the new one to each:
    that the Holy Priest never cast Power Word: Shield, and `every_kit_ability_is_used_at_level_25`
    failed. Take only items some spec wears: `bracket_blue_dresses_every_spec_at_each_dungeons_max`
    (`crates/idle-sim/src/harness/tests.rs`) fails on a tier item nobody equips (RFK's level-32 tier
-   dropped 15 such Rares). The new items move `every_wearable_item_has_a_display_id`'s count and
+   dropped 15 such Rares; Uldaman's level-46 tier dropped 65 of 91 candidates, I47.8). The new items move `every_wearable_item_has_a_display_id`'s count and
    need `just asset-derive` again (their textures and icons).
 
    **The career farms the new dungeon early.** After the clear unlocks it, the career player runs
    it from hero level ~18, so its scales set `career_level_25` too. RFK's health 13000 / damage 27000
    met the fresh band but put level 25 at 12.18 h; lower health and more damage (11000 / 28500)
    kept the fresh band and brought it to 11.35 h. Run `just career` while tuning, not after.
+
+   **Check the trash band, not only the clear rate.** A wide band (Uldaman's 35–47) is easy to
+   hit on fresh clears with low health and high damage: I47.6's 9000 / 18000 gave 26.9 % fresh
+   clears but a trash p50 of 96 ticks, under the 120 floor. More health and less damage
+   (13500 / 15000, I47.8) held 33.4 % with trash at 128. Read `_trash_fight` while tuning.
 
    **Bounds the scales cannot cross.** Lower health helps the career, but the Library below about
    8000 health let a fresh party with no healer clear more often than a standard one, failing
@@ -498,7 +543,9 @@ These name dungeons by design. Add the new one to each:
    slipped out of band. With the dungeon's own bands met, ease `xp_to_next` over the levels it is
    farmed at, on a ramp that keeps the table strictly increasing (I46.6: levels 33–36 −3 to −12 %,
    37–44 −15 %), and log it in spec 12. Goldens whose heroes never level that far move by content
-   hash only. `fresh_dps_parity` has grown at
+   hash only. A long walk does not always need that: Uldaman's 2814 ticks, the longest yet, left the
+   career in band with no `xp_to_next` change (cap 50 at 101 h p50, I47.8), so run
+   `just career` before easing anything. `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -519,6 +566,9 @@ These name dungeons by design. Add the new one to each:
    read from a replay, not at fixed ticks: after a tune the runs change length, a fixed-tick
    `StartRun` lands inside a run and is dropped, and the golden stops early with the wrong outcome.
    Re-check its last run after `just golden-update` (I45.7 rebuilt it; the ninth attempt clears).
+   A golden's `ticks` budget that ends inside a run records that run as "cleared": end a wipe
+   golden that is a prefix of a retry golden after the wipe's `RunFinished` (`uld_seed1958_party35`,
+   I47.8).
    If the tuning
    changed `xp_to_next`, older dungeons' ladder goldens may lose their outcome too: re-pick those the
    same way (issue #43: sfk_seed44, bfd_seed44 and rfk_seed44 became sfk_seed14, bfd_seed106 and
@@ -556,8 +606,8 @@ Put these in the plan's hand-off section and the final summary comment:
 
 ## Every file adding a dungeon touched
 
-From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral and
-Razorfen Downs, for a check against a plan or a branch
+From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
+Razorfen Downs and Uldaman, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -588,7 +638,8 @@ Razorfen Downs, for a check against a plan or a branch
 - Assets: `tools/asset-manifest/files.txt`, `tools/asset-manifest/preload.txt` (gen).
 - App: `crates/idle-app/scripts/{check,whole,varied,career}.json` (`career.json` only for a seed
   move), `crates/idle-app/tests/app/summary.rs` (its seed, when the XP curve moves), `crates/idle-app/tests/app/models_freed.rs`,
-  `crates/idle-app/tests/app/hall.rs`, `crates/idle-app/README.md`, `crates/idle-app/src/script.rs`
+  `crates/idle-app/tests/app/hall.rs`, `crates/idle-app/tests/app/whole.rs` (seed notes, or the
+  wiped-last-dungeon allowance, step 8), `crates/idle-app/README.md`, `crates/idle-app/src/script.rs`
   (seed notes), `crates/idle-app/src/tables/fx.rs` (abilities with no visual),
   `crates/idle-app/src/scene/mod.rs` and `src/render.rs` (the failed-paths cap, step 8; once).
 - Sim tests: `crates/idle-sim/src/run/tests/<tag>.rs`, `crates/idle-sim/src/run/tests.rs`,

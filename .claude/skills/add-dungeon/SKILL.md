@@ -65,6 +65,13 @@ It reads only (about 6 s) and prints Markdown:
   `pool_creature` (rares) and `patch_min` (later-patch content).
 - **Many kits.** Over about 15 kits, plan the trash and the bosses as two export tasks (issue #46:
   16 trash, 6 boss and add kits), with the boss packs' opening auras in the dungeon task.
+  Uldaman's 18 trash and 11 boss and statue kits split the same way (issue #47).
+- **A map of its own.** A map holding one dungeon (Uldaman's map 70) needs no `spawn_bounds`,
+  however many spawns it has.
+- **Loot and scripts.** A boss whose loot is all random-property items drops coin only (the
+  exporter skips them; Uldaman's Revelosh): say so instead of listing his drops. The dump has no
+  boss scripts: confirm spell ids and health marks against a public `smart_scripts` table such as
+  AzerothCore's, and mark them as from there.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
 followed). Notable loot in the section comes from this output only, never from memory.
@@ -85,7 +92,8 @@ interior"):
   names `blackfathom_instance.wmo`, and the other, `blackfathom.wmo`, is the outside the hall
   view uses. For a tiled map the WDT's `MWMO` is empty: read the tiles' ADTs
   (`<folder>_<a>_<b>.adt`) and take the WMO their `MWMO` chunks name. RFK's six tiles: four place
-  `kl_razorfen/razorfenkraul_instance.wmo`, the interior. Read every tile: Razorfen Downs has 24
+  `kl_razorfen/razorfenkraul_instance.wmo`, the interior. Uldaman (map 70) is one WMO like BFD:
+  the WDT names `kz_uldaman_b.wmo`; `kz_uldaman_a.wmo` is the outside, on map 0. Read every tile: Razorfen Downs has 24
   and only `_29_27` and `_30_27` place one (`kl_razorfen/razorfendowns_instance.wmo`).
 - **Exterior (hall view).** From the "- Exit" row's target point (x, y) on the continent, the ADT
   is `<continent>_<floor(32 - y/533.333)>_<floor(32 - x/533.333)>.adt`; its `MWMO` (and a
@@ -127,9 +135,17 @@ interior"):
   with fight-long cooldowns, not a gambit-swap aura. An add wave at a health mark (Amnennar's
   spectres) is adds `inactive_at_start` and `optional` in the boss's pack, woken by the boss's
   opening aura (`on_hp_below_bp` → `Activate` on `all_allies`): one wave, as `Activate` wakes every
-  waiting add. A vanilla silence is a hit plus an `interrupt` (no silence flag).
+  waiting add. A vanilla silence is a hit plus an `interrupt` (no silence flag). Several bosses
+  fought together (Uldaman's Lost Dwarves) are one pack of `Boss` units, all active, won when all
+  die; each still needs two mechanics, so plan a shared ability (`heavy_strike`) for any with one.
+  A once-a-fight buff needs its own fight-long ability when the shared one is shorter than its
+  cooldown (Grimlok's Bloodlust): a `self_hp_below_bp` rule recasts it otherwise.
 - **Talent tier on a raise.** Source the new tier from each spec's unused talents, then the
-  neighbouring tree's capstones (tier 45, issue #45); check the icons in the client.
+  neighbouring tree's capstones (tier 45, issue #45); check the icons in the client. By tier 50
+  (issue #47) some specs have neither left: plan a stronger rank of a lower tier's effect, noted
+  per talent, as an option in the cap decision. A gear band at 50 has few real items (five; twelve
+  stand-ins): plan stand-ins for the missing slots. A raise turns the old cap's career band into
+  a fixed `career_level_<old cap>` row.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
   spawn count.
 - **Balance is a rough tune.** The owner does not want a dungeon plan blocked on balance or a
@@ -142,8 +158,12 @@ interior"):
   `damage_done` and health modifiers (attack power barely moves creature melee; issue #45), and
   plan retry goldens to start each retry at the previous run's `RunFinished` tick. A dungeon with a
   long walk slows the career at its levels (Razorfen Downs, issue #46): plan that `xp_to_next` over
-  those levels may ease, and that the app scripts may need more runs of a hard dungeon rather than
-  a new seed.
+  those levels may ease (Uldaman's longer walk needed none: check with `just career` first), and
+  that the app scripts may need more runs of a hard dungeon rather than a new seed (Uldaman: five).
+  Plan the balance task to read the trash-fight band as well as the clear rate: a wide band's
+  first scales (Uldaman 35–47) hit the clear rate with trash fights under the floor. A wipe golden
+  that is a prefix of a retry golden ends after the wipe's `RunFinished`, as a `ticks` budget that
+  ends mid-run records "cleared".
 - **Modifier and prelude.** Propose one run modifier (D5's pattern) and one prelude event
   of the dungeon's own, as owner decisions with a recommendation each.
 
