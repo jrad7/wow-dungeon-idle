@@ -192,6 +192,214 @@
         "spell_visual": 135
       },
       "notes": "Spec 14 §11.2: the Shadowforge Relic Hunter heals itself once below 50 % health (spell 6064, EventAI): `ability:creature.abbot_heal`'s numbers on a cooldown longer than any fight, behind a `self_hp_below_bp` 5000 rule."
+    },
+    {
+      "id": "ability:creature.chain_lightning",
+      "name": "Chain Lightning",
+      "icon": "Spell_Nature_ChainLightning",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 36
+      },
+      "notes": "Spec 14 §11.3: Revelosh's lightning leaping through the whole party (spell 16006, nature, 185-215 on three targets in vanilla), smaller than his single bolt, on a cooldown."
+    },
+    {
+      "id": "ability:creature.shield_slam",
+      "name": "Shield Slam",
+      "icon": "Ability_Warrior_ShieldBash",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 14000,
+            "scaling": "attack_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 1103
+      },
+      "notes": "Spec 14 §11.3: Olaf's shield in the face (spell 8242: a hit and a brief stun), a heavy physical hit and an interrupt."
+    },
+    {
+      "id": "ability:creature.knock_away",
+      "name": "Knock Away",
+      "icon": "INV_Gauntlets_05",
+      "school": "physical",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 2069
+      },
+      "notes": "Spec 14 §11.3: Ironaya's backhand (spell 10101, a hit that knocks the target away); there is no position to lose, so it is a heavy hit on her target."
+    },
+    {
+      "id": "ability:creature.war_stomp",
+      "name": "War Stomp",
+      "icon": "Ability_BullRush",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.war_stomp"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2355
+      },
+      "notes": "Spec 14 §11.3: Ironaya stamps once below 50 % health (spell 11876), every hero stunned 3 s: a `self_hp_below_bp` 5000 rule and a cooldown longer than any fight."
+    },
+    {
+      "id": "ability:creature.amplify_flames",
+      "name": "Amplify Flames",
+      "icon": "Spell_Fire_Fireball",
+      "school": "fire",
+      "cast_ticks": 10,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.amplify_flames"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1505
+      },
+      "notes": "Spec 14 §11.3: Galgann marks one hero for his fire (spell 9482: fire damage taken raised by 100 for 30 s), here +20 % fire damage taken for 20 s."
+    },
+    {
+      "id": "ability:creature.shrink",
+      "name": "Shrink",
+      "icon": "Spell_Shadow_AntiShadow",
+      "school": "physical",
+      "cast_ticks": 20,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.shrink"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 279
+      },
+      "notes": "Spec 14 §11.3: Grimlok shrinks a hero (spell 11892: Strength and Stamina lowered, size halved), here one hero's damage done -15 % for 30 s."
+    },
+    {
+      "id": "ability:creature.grimlok_bloodlust",
+      "name": "Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "school": "nature",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.grimlok_bloodlust",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 6682
+      },
+      "notes": "Spec 14 §11.3: Grimlok's bloodlust once below 30 % health (EventAI, spell 6742: 30 % faster attacks), for the rest of the fight: a `self_hp_below_bp` 3000 rule and a cooldown longer than any fight. The shared `ability:creature.bloodlust` lasts 15 s on a 45 s cooldown, which would recast it under the rule, so Grimlok has his own (Glutton's frenzy's shape)."
     }
   ]
 }

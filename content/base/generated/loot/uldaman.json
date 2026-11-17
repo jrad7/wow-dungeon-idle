@@ -2,6 +2,57 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:ancient_stone_keeper",
+      "entries": [
+        {
+          "reference": "loot:ref.30200",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        249,
+        904
+      ],
+      "source": {
+        "vmangos_entry": 7206,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:archaedas",
+      "entries": [
+        {
+          "reference": "loot:ref.30117",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1352,
+        1770
+      ],
+      "source": {
+        "vmangos_entry": 2748,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:baelog",
+      "entries": [
+        {
+          "reference": "loot:ref.30185",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        271,
+        1116
+      ],
+      "source": {
+        "vmangos_entry": 6906,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:cleft_scorpid",
       "entries": [
         {
@@ -108,6 +159,35 @@
       ],
       "source": {
         "vmangos_entry": 7405,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:earthen_guardian",
+      "entries": [
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        }
+      ],
+      "coin_copper": [
+        34,
+        101
+      ],
+      "source": {
+        "vmangos_entry": 7076,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -412,6 +492,74 @@
       }
     },
     {
+      "id": "loot:eric_the_swift",
+      "entries": [
+        {
+          "reference": "loot:ref.30186",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        231,
+        676
+      ],
+      "source": {
+        "vmangos_entry": 6907,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:galgann_firehammer",
+      "entries": [
+        {
+          "reference": "loot:ref.30205",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        415,
+        1324
+      ],
+      "source": {
+        "vmangos_entry": 7291,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:grimlok",
+      "entries": [
+        {
+          "reference": "loot:ref.30155",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        388,
+        1378
+      ],
+      "source": {
+        "vmangos_entry": 4854,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ironaya",
+      "entries": [
+        {
+          "reference": "loot:ref.30201",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        379,
+        922
+      ],
+      "source": {
+        "vmangos_entry": 7228,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:jadespine_basilisk",
       "entries": [
         {
@@ -489,6 +637,23 @@
       ],
       "source": {
         "vmangos_entry": 4863,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:olaf",
+      "entries": [
+        {
+          "reference": "loot:ref.30188",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        295,
+        919
+      ],
+      "source": {
+        "vmangos_entry": 6908,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1327,6 +1492,180 @@
       "source": {
         "vmangos_entry": 30075,
         "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30117",
+      "entries": [
+        {
+          "item": "item:the_rockpounder",
+          "chance_bp": 3333,
+          "group": 1
+        },
+        {
+          "item": "item:stoneslayer",
+          "chance_bp": 3333,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30117,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30155",
+      "entries": [
+        {
+          "item": "item:oilskin_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grimloks_tribal_vestments",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grimloks_charge",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30155,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30185",
+      "entries": [
+        {
+          "item": "item:baelogs_shortbow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:nordic_longshank",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30185,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30186",
+      "entries": [
+        {
+          "item": "item:horned_viking_helmet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:worn_running_boots",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30186,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30188",
+      "entries": [
+        {
+          "item": "item:battered_viking_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:olafs_all_purpose_shield",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30188,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30200",
+      "entries": [
+        {
+          "item": "item:rockshard_pauldrons",
+          "chance_bp": 5000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30200,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30201",
+      "entries": [
+        {
+          "item": "item:stoneweaver_leggings",
+          "chance_bp": 3333,
+          "group": 1
+        },
+        {
+          "item": "item:ironshod_bludgeon",
+          "chance_bp": 3333,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30201,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30205",
+      "entries": [
+        {
+          "item": "item:galganns_fireblaster",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:galganns_firehammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:flameseer_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:emberscale_cape",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30205,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:revelosh",
+      "entries": [],
+      "coin_copper": [
+        227,
+        696
+      ],
+      "source": {
+        "vmangos_entry": 6910,
+        "vmangos_table": "creature_loot_template"
       }
     },
     {
@@ -2513,6 +2852,27 @@
       ],
       "source": {
         "vmangos_entry": 4851,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:vault_warder",
+      "entries": [
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        392,
+        517
+      ],
+      "source": {
+        "vmangos_entry": 10120,
         "vmangos_table": "creature_loot_template"
       }
     }

@@ -1891,6 +1891,115 @@
         "ability:creature.flame_buffet"
       ],
       "gambits": "gambit:creature.earthen_stonecarver.default"
+    },
+    {
+      "entry": 6910,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.chain_lightning",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.revelosh.default"
+    },
+    {
+      "entry": 6906,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.baelog.default"
+    },
+    {
+      "entry": 6907,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.rushing_charge"
+      ],
+      "gambits": "gambit:creature.eric_the_swift.default"
+    },
+    {
+      "entry": 6908,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shield_slam"
+      ],
+      "gambits": "gambit:creature.olaf.default"
+    },
+    {
+      "entry": 7228,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.knock_away",
+        "ability:creature.arcing_smash"
+      ],
+      "gambits": "gambit:creature.ironaya.default"
+    },
+    {
+      "entry": 7206,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.trample"
+      ],
+      "gambits": "gambit:creature.ancient_stone_keeper.default"
+    },
+    {
+      "entry": 7291,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.amplify_flames",
+        "ability:creature.fire_nova",
+        "ability:creature.flame_shock"
+      ],
+      "gambits": "gambit:creature.galgann_firehammer.default"
+    },
+    {
+      "entry": 4854,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.grimlok_bloodlust",
+        "ability:creature.shrink",
+        "ability:creature.chained_bolt",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.grimlok.default"
+    },
+    {
+      "entry": 2748,
+      "dungeon": "uldaman",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.ground_tremor",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.archaedas.default"
+    },
+    {
+      "entry": 7076,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.whirlwind"
+      ],
+      "gambits": "gambit:creature.earthen_guardian.default"
+    },
+    {
+      "entry": 10120,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.trample"
+      ],
+      "gambits": "gambit:creature.vault_warder.default"
     }
   ]
 }

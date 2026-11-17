@@ -82,6 +82,75 @@
         }
       ],
       "notes": "Spec 14 §11.2: knocked off balance by the tremor, the bar stops for 2 s (spell 6524)."
+    },
+    {
+      "id": "aura:creature.war_stomp",
+      "name": "War Stomp",
+      "icon": "Ability_BullRush",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.3: Ironaya's stomp, the bar stops for 3 s (spell 11876)."
+    },
+    {
+      "id": "aura:creature.amplify_flames",
+      "name": "Amplify Flames",
+      "icon": "Spell_Fire_Fireball",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.3: fire damage taken +20 % for 20 s (spell 9482)."
+    },
+    {
+      "id": "aura:creature.shrink",
+      "name": "Shrink",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1500
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.3: shrunk, damage done -15 % for 30 s (spell 11892)."
+    },
+    {
+      "id": "aura:creature.grimlok_bloodlust",
+      "name": "Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.3: Grimlok's last stand, 30 % faster turns for the rest of the fight (spell 6742)."
     }
   ]
 }

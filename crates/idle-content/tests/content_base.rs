@@ -1158,6 +1158,65 @@ fn uld_trash_follows_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §11.3: Uldaman's nine boss units are exported as `Boss` at their dump
+// levels (Revelosh, Eric, Olaf and Ironaya 40, Baelog 41, the Ancient Stone Keeper 44,
+// Galgann and Grimlok 45, Archaedas 47), and Archaedas' statues exist: the Earthen Guardian
+// `Normal`, the Vault Warder `Elite` (issue #47, I47.5). Ironaya stomps below 50 % and
+// Grimlok bloodlusts below 30 %, each once a fight.
+#[test]
+fn uld_bosses_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level) in [
+        ("revelosh", 40),
+        ("baelog", 41),
+        ("eric_the_swift", 40),
+        ("olaf", 40),
+        ("ironaya", 40),
+        ("ancient_stone_keeper", 44),
+        ("galgann_firehammer", 45),
+        ("grimlok", 45),
+        ("archaedas", 47),
+    ] {
+        let boss = creature(slug);
+        assert_eq!(boss.classification, Classification::Boss, "{slug}");
+        assert_eq!(boss.level, [level, level], "{slug}");
+        assert!(!boss.abilities.is_empty(), "{slug} has no abilities");
+        assert!(boss.loot.is_some(), "{slug} has no loot table");
+    }
+    assert_eq!(
+        creature("earthen_guardian").classification,
+        Classification::Normal
+    );
+    assert_eq!(
+        creature("vault_warder").classification,
+        Classification::Elite
+    );
+    for (slug, bp, ability) in [
+        ("ironaya", 5000, "ability:creature.war_stomp"),
+        ("grimlok", 3000, "ability:creature.grimlok_bloodlust"),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(|g| matches!(
+                g.condition,
+                idle_content::combat::Condition::SelfHpBelowBp { bp: b } if b == bp
+            ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not use {ability} below {bp} bp"
+        );
+        let id = idle_content::id::AbilityId::new(ability).unwrap();
+        assert!(
+            db.by_id(&id).unwrap().cooldown_ticks >= 18000,
+            "{ability} is not once a fight"
+        );
+    }
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1645,9 +1704,9 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3),
     // 8 for the Cathedral (issue #45, I45.4), 16 for Razorfen Downs' trash (issue #46,
     // I46.2) and 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash
-    // (issue #47, I47.4):
+    // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5):
     // `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18);
+    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1694,7 +1753,7 @@ fn every_wearable_item_has_a_display_id() {
     // bracket_blue's level-41 tier, 22.
     // Issue #46, I46.2: Razorfen Downs' trash, 16 exported items. I46.3: its bosses' 8,
     // summed with issue #47, I47.2: the [50,54] band's 5 exported items and 12 stand-ins (25).
-    // Issue #47, I47.4: Uldaman's trash, 152 exported items.
+    // Issue #47, I47.4: Uldaman's trash, 152 exported items. I47.5: its bosses' 14.
     assert_eq!(
         worn,
         636 + 29
@@ -1714,7 +1773,8 @@ fn every_wearable_item_has_a_display_id() {
             + 22
             + 16
             + 25
-            + 152,
+            + 152
+            + 14,
         "the export's items and the stand-ins"
     );
 }
@@ -1743,7 +1803,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Razorfen Kraul's 32 (issue #40, I40.4), 7 of the Scarlet Monastery Library's 9 (issue #43, I43.5), all 8 of
 // the Armory's (issue #44, I44.3), all 8 of the Cathedral's (issue #45, I45.4), 7 of
 // Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3), 12 of
-// Uldaman's 18 trash (issue #47, I47.4); the exporter stops on one that does not resolve). The hands are the
+// Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5); the exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1762,7 +1822,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12);
+    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

@@ -2,6 +2,117 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:ancient_stone_keeper",
+      "name": "Ancient Stone Keeper",
+      "level": [
+        44,
+        44
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 9801,
+        "resource_max": 0,
+        "attack_power": 981,
+        "spell_power": 981,
+        "armor": 5004,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trample"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ancient_stone_keeper.default",
+      "loot": "loot:ancient_stone_keeper",
+      "display": {
+        "display_id": 10798,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7206,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:archaedas",
+      "name": "Archaedas",
+      "level": [
+        47,
+        47
+      ],
+      "classification": "boss",
+      "kind": "giant",
+      "stats": {
+        "health": 32835,
+        "resource_max": 0,
+        "attack_power": 1049,
+        "spell_power": 1049,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ground_tremor",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.archaedas.default",
+      "loot": "loot:archaedas",
+      "display": {
+        "display_id": 5988,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2466
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 2748,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:baelog",
+      "name": "Baelog",
+      "level": [
+        41,
+        41
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 5231,
+        "resource_max": 0,
+        "attack_power": 799,
+        "spell_power": 799,
+        "armor": 2049,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.baelog.default",
+      "loot": "loot:baelog",
+      "display": {
+        "display_id": 5710,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7526,
+          "ranged": 6233
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 6906,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:cleft_scorpid",
       "name": "Cleft Scorpid",
       "level": [
@@ -66,6 +177,43 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 7405,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:earthen_guardian",
+      "name": "Earthen Guardian",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 508,
+        "resource_max": 0,
+        "attack_power": 418,
+        "spell_power": 418,
+        "armor": 3468,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.whirlwind"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.earthen_guardian.default",
+      "loot": "loot:earthen_guardian",
+      "display": {
+        "display_id": 6026,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3879
+        }
+      },
+      "xp_mult_bp": 5000,
+      "source": {
+        "vmangos_entry": 7076,
         "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
       }
     },
@@ -222,6 +370,160 @@
       }
     },
     {
+      "id": "creature:eric_the_swift",
+      "name": "Eric \"The Swift\"",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 5029,
+        "resource_max": 0,
+        "attack_power": 127,
+        "spell_power": 127,
+        "armor": 1914,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rushing_charge"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eric_the_swift.default",
+      "loot": "loot:eric_the_swift",
+      "display": {
+        "display_id": 5708,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 6907,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:galgann_firehammer",
+      "name": "Galgann Firehammer",
+      "level": [
+        45,
+        45
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 14632,
+        "resource_max": 1534,
+        "attack_power": 973,
+        "spell_power": 973,
+        "armor": 2147,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.amplify_flames",
+        "ability:creature.fire_nova",
+        "ability:creature.flame_shock"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.galgann_firehammer.default",
+      "loot": "loot:galgann_firehammer",
+      "display": {
+        "display_id": 6059,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6454
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7291,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:grimlok",
+      "name": "Grimlok",
+      "level": [
+        45,
+        45
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8129,
+        "resource_max": 3068,
+        "attack_power": 798,
+        "spell_power": 798,
+        "armor": 2147,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.grimlok_bloodlust",
+        "ability:creature.shrink",
+        "ability:creature.chained_bolt",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.grimlok.default",
+      "loot": "loot:grimlok",
+      "display": {
+        "display_id": 11165,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2840
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4854,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ironaya",
+      "name": "Ironaya",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "giant",
+      "stats": {
+        "health": 16764,
+        "resource_max": 0,
+        "attack_power": 1139,
+        "spell_power": 1139,
+        "armor": 1818,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.knock_away",
+        "ability:creature.arcing_smash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ironaya.default",
+      "loot": "loot:ironaya",
+      "display": {
+        "display_id": 6089,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7440
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 7228,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:jadespine_basilisk",
       "name": "Jadespine Basilisk",
       "level": [
@@ -252,6 +554,79 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 4863,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:olaf",
+      "name": "Olaf",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 5867,
+        "resource_max": 0,
+        "attack_power": 64,
+        "spell_power": 64,
+        "armor": 1914,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_slam"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.olaf.default",
+      "loot": "loot:olaf",
+      "display": {
+        "display_id": 5709,
+        "scale_bp": 10000,
+        "held": {
+          "off_hand": 24695
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 6908,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:revelosh",
+      "name": "Revelosh",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 4046,
+        "resource_max": 2566,
+        "attack_power": 473,
+        "spell_power": 473,
+        "armor": 1483,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chain_lightning",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.revelosh.default",
+      "loot": "loot:revelosh",
+      "display": {
+        "display_id": 5945,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 6910,
         "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
       }
     },
@@ -665,6 +1040,40 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 4851,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:vault_warder",
+      "name": "Vault Warder",
+      "level": [
+        45,
+        45
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 8131,
+        "resource_max": 0,
+        "attack_power": 961,
+        "spell_power": 961,
+        "armor": 12273,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trample"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.vault_warder.default",
+      "loot": "loot:vault_warder",
+      "display": {
+        "display_id": 5989,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10120,
         "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
       }
     }

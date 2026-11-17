@@ -19,6 +19,28 @@
       }
     },
     {
+      "id": "item:baelogs_shortbow",
+      "name": "Baelog's Shortbow",
+      "icon": "INV_Weapon_Bow_11",
+      "display_id": 20553,
+      "quality": "common",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 36,
+      "item_level": 41,
+      "raw": {
+        "dps_x100": 1652,
+        "speed_ms": 2300
+      },
+      "sell_price_copper": 1624,
+      "buy_price_copper": 8121,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9400
+      }
+    },
+    {
       "id": "item:balanced_long_bow",
       "name": "Balanced Long Bow",
       "icon": "INV_Weapon_Bow_02",
@@ -55,6 +77,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 7553
+      }
+    },
+    {
+      "id": "item:battered_viking_shield",
+      "name": "Battered Viking Shield",
+      "icon": "INV_Shield_07",
+      "display_id": 18824,
+      "quality": "common",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "sta": 8,
+        "spirit": 4,
+        "armor": 907
+      },
+      "sell_price_copper": 1331,
+      "buy_price_copper": 6655,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9403
       }
     },
     {
@@ -657,6 +701,28 @@
       }
     },
     {
+      "id": "item:emberscale_cape",
+      "name": "Emberscale Cape",
+      "icon": "INV_Misc_Cape_08",
+      "display_id": 28731,
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 41,
+      "item_level": 46,
+      "raw": {
+        "sta": 10,
+        "spirit": 3,
+        "armor": 30
+      },
+      "sell_price_copper": 5110,
+      "buy_price_copper": 25553,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11311
+      }
+    },
+    {
       "id": "item:energy_cloak",
       "name": "Energy Cloak",
       "icon": "INV_Misc_Cape_18",
@@ -768,6 +834,27 @@
       }
     },
     {
+      "id": "item:flameseer_mantle",
+      "name": "Flameseer Mantle",
+      "icon": "INV_Shoulder_05",
+      "display_id": 5116,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "spirit": 10,
+        "armor": 51
+      },
+      "sell_price_copper": 6598,
+      "buy_price_copper": 32990,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11310
+      }
+    },
+    {
       "id": "item:flurry_axe",
       "name": "Flurry Axe",
       "icon": "INV_Axe_17",
@@ -812,6 +899,50 @@
       }
     },
     {
+      "id": "item:galganns_fireblaster",
+      "name": "Galgann's Fireblaster",
+      "icon": "INV_Weapon_Rifle_07",
+      "display_id": 18298,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "gun",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "dps_x100": 2462,
+        "speed_ms": 2600
+      },
+      "sell_price_copper": 16681,
+      "buy_price_copper": 83405,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9412
+      }
+    },
+    {
+      "id": "item:galganns_firehammer",
+      "name": "Galgann's Firehammer",
+      "icon": "INV_Hammer_17",
+      "display_id": 18312,
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 41,
+      "item_level": 46,
+      "raw": {
+        "dps_x100": 2750,
+        "speed_ms": 2200
+      },
+      "sell_price_copper": 18076,
+      "buy_price_copper": 90384,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9419
+      }
+    },
+    {
       "id": "item:giantslayer_bracers",
       "name": "Giantslayer Bracers",
       "icon": "INV_Bracer_17",
@@ -832,6 +963,54 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13076
+      }
+    },
+    {
+      "id": "item:grimloks_charge",
+      "name": "Grimlok's Charge",
+      "icon": "INV_Spear_08",
+      "display_id": 22233,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "str": 10,
+        "agi": 15,
+        "sta": 15,
+        "dps_x100": 4093,
+        "speed_ms": 2700
+      },
+      "sell_price_copper": 28218,
+      "buy_price_copper": 141092,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9416
+      }
+    },
+    {
+      "id": "item:grimloks_tribal_vestments",
+      "name": "Grimlok's Tribal Vestments",
+      "icon": "INV_Shirt_05",
+      "display_id": 18347,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "sta": 10,
+        "intellect": 5,
+        "spirit": 20,
+        "armor": 68
+      },
+      "sell_price_copper": 8997,
+      "buy_price_copper": 44986,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9415
       }
     },
     {
@@ -1253,6 +1432,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13128
+      }
+    },
+    {
+      "id": "item:horned_viking_helmet",
+      "name": "Horned Viking Helmet",
+      "icon": "INV_Helmet_25",
+      "display_id": 21301,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "plate",
+      "required_level": 40,
+      "item_level": 42,
+      "raw": {
+        "agi": 10,
+        "sta": 15,
+        "armor": 303
+      },
+      "sell_price_copper": 1372,
+      "buy_price_copper": 6863,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9394
       }
     },
     {
@@ -1747,6 +1948,28 @@
       }
     },
     {
+      "id": "item:oilskin_leggings",
+      "name": "Oilskin Leggings",
+      "icon": "INV_Pants_06",
+      "display_id": 18434,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 41,
+      "item_level": 46,
+      "raw": {
+        "agi": 13,
+        "spirit": 12,
+        "armor": 108
+      },
+      "sell_price_copper": 8645,
+      "buy_price_copper": 43227,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9414
+      }
+    },
+    {
       "id": "item:overlinked_chain_armor",
       "name": "Overlinked Chain Armor",
       "icon": "INV_Chest_Chain_13",
@@ -2124,6 +2347,29 @@
       }
     },
     {
+      "id": "item:rockshard_pauldrons",
+      "name": "Rockshard Pauldrons",
+      "icon": "INV_Shoulder_02",
+      "display_id": 6480,
+      "quality": "uncommon",
+      "slot_kind": "shoulder",
+      "armor_type": "mail",
+      "required_level": 40,
+      "item_level": 45,
+      "raw": {
+        "str": 2,
+        "intellect": 9,
+        "spirit": 9,
+        "armor": 186
+      },
+      "sell_price_copper": 7156,
+      "buy_price_copper": 35780,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9411
+      }
+    },
+    {
       "id": "item:scorpashi_breastplate",
       "name": "Scorpashi Breastplate",
       "icon": "INV_Chest_Leather_07",
@@ -2459,6 +2705,28 @@
       }
     },
     {
+      "id": "item:stoneslayer",
+      "name": "Stoneslayer",
+      "icon": "INV_Sword_47",
+      "display_id": 20193,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "dps_x100": 4269,
+        "speed_ms": 3900
+      },
+      "sell_price_copper": 32851,
+      "buy_price_copper": 164258,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9418
+      }
+    },
+    {
       "id": "item:sunscale_belt",
       "name": "Sunscale Belt",
       "icon": "INV_Belt_19",
@@ -2523,6 +2791,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 9423
+      }
+    },
+    {
+      "id": "item:the_rockpounder",
+      "name": "The Rockpounder",
+      "icon": "INV_Hammer_12",
+      "display_id": 19620,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "str": 5,
+        "dps_x100": 4270,
+        "speed_ms": 3700
+      },
+      "sell_price_copper": 32248,
+      "buy_price_copper": 161244,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9413
       }
     },
     {
@@ -3308,6 +3599,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13051
+      }
+    },
+    {
+      "id": "item:worn_running_boots",
+      "name": "Worn Running Boots",
+      "icon": "INV_Boots_02",
+      "display_id": 18361,
+      "quality": "uncommon",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "agi": 11,
+        "sta": 3,
+        "armor": 76
+      },
+      "sell_price_copper": 1244,
+      "buy_price_copper": 6221,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9398
       }
     }
   ]
