@@ -948,6 +948,24 @@
         "random_gear"
       ]
     },
+    "13863": {
+      "notes": "Runecloth Gloves: band 50-54, real green at the band floor (cloth hands)",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14107": {
+      "notes": "Felcloth Pants: band 50-54, real green at the band floor (cloth legs)",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "14141": {
+      "notes": "Ghostweave Vest: band 50-54, real green at the band floor (cloth chest)",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "14411": {
       "notes": "Stonecloth Gloves: band 30-34, real green at the band floor, where no white has required level 30",
       "tags": [
@@ -996,6 +1014,12 @@
         "random_gear"
       ]
     },
+    "14802": {
+      "notes": "Bloodlust Gauntlets: band 50-54, real green at the band floor (mail hands)",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "15810": {
       "notes": "Short Spear: band 20-24, vendor white",
       "tags": [
@@ -1028,6 +1052,12 @@
     },
     "15909": {
       "notes": "Left-Handed Blades: band 30-34, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "19293": {
+      "notes": "Last Year's Mutton: band 50-54, vendor white at the band floor (one-hand mace)",
       "tags": [
         "random_gear"
       ]

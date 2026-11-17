@@ -58,16 +58,19 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `items/random_gear.json` holds only the stand-ins for floors vanilla leaves
   empty, each with its reason in `source.notes`. The `[30,34]` band came with
   the level-30 cap (issue #31) and `[35,39]` with the level-35 cap (issue
-  #40), `[40,44]` with the level-40 cap (issue #43) and `[45,49]` with the
-  level-45 cap (issue #45): each holds only items at its floor, required level
-  30, 35, 40 and 45 (the `[30,34]` whites at 31-32 could join now that heroes
+  #40), `[40,44]` with the level-40 cap (issue #43), `[45,49]` with the
+  level-45 cap (issue #45) and `[50,54]` with the level-50 cap (issue #47):
+  each holds only items at its floor, required level 30, 35, 40, 45 and 50 (the `[30,34]` whites at 31-32 could join now that heroes
   pass 30). `[35,39]` is greens and stand-ins, as no vendor white has required
   level 35; `[40,44]` is three vendor whites (two-hand mace, staff, wand), nine
   greens and five stand-ins (leather chest and hands, mail chest, bow, shield);
   `[45,49]` is ten vendor whites (cloth, leather and mail chest, hands and legs,
   and a shield) and seven weapon stand-ins (two-hand mace, sword and staff,
   one-hand sword and mace, wand, bow), as vanilla has no non-random weapon
-  below Rare at 45. No band holds plate.
+  below Rare at 45; `[50,54]` is three cloth greens (chest, hands, legs), a
+  mail green (hands), a vendor white one-hand mace and twelve stand-ins
+  (leather chest, hands and legs, mail chest and legs, a shield, and every
+  weapon kind but the mace). No band holds plate.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
   below, 23 or below, 25 or below (added for the level-30 cap, issue #31),

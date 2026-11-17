@@ -346,3 +346,13 @@
 2428 ragefire_chasm  # Brigandine Gloves: random_gear 45-49: vendor white at the band floor
 2425 ragefire_chasm  # Brigandine Leggings: random_gear 45-49: vendor white at the band floor
 2451 ragefire_chasm  # Crested Heater Shield: random_gear 45-49: vendor white at the band floor
+
+# Band 50-54, for the level-50 cap (issue #47, I47.2). Real items at the band floor: three
+# cloth greens, a mail green and a vendor white one-hand mace; items/random_gear.json holds
+# stand-ins for the leather and mail pieces, the shield and the other weapons, as vanilla has
+# no non-random one below Rare at required level 50.
+14141 ragefire_chasm  # Ghostweave Vest: random_gear 50-54: real green at the band floor
+14107 ragefire_chasm  # Felcloth Pants: random_gear 50-54: real green at the band floor
+13863 ragefire_chasm  # Runecloth Gloves: random_gear 50-54: real green at the band floor
+14802 ragefire_chasm  # Bloodlust Gauntlets: random_gear 50-54: real green at the band floor
+19293 ragefire_chasm  # Last Year's Mutton: random_gear 50-54: vendor white at the band floor

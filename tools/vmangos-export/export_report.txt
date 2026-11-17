@@ -21,7 +21,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 525
+  items/ragefire_chasm.json: 530
   items/razorfen_downs.json: 24
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
@@ -68,8 +68,8 @@ Left out or not mapped:
   Creature resistance or immunity dropped: 135
   Creature spells and scripts not imported: 283
   Item carry limit dropped: 45
-  Item equip spell unmapped: 65
-  Item race limit dropped: 4
+  Item equip spell unmapped: 68
+  Item race limit dropped: 5
   Item set dropped: 16
   Item skipped: 1227
   Item spell not exported: 41
@@ -841,7 +841,7 @@ Item carry limit dropped (45):
   8225 Tainted Pierce: 1
   9378 Shovelphlange's Mining Axe: 1
   9384 Stonevault Shiv: 1
-Item equip spell unmapped (65):
+Item equip spell unmapped (68):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -860,6 +860,9 @@ Item equip spell unmapped (65):
   13095 Assault Band: spell 9331
   13138 The Silencer: spell 9142
   13245 Kresh's Back: spell 7517
+  13863 Runecloth Gloves: spell 9417
+  14107 Felcloth Pants: spell 18008
+  14141 Ghostweave Vest: spell 18378
   1465 Tigerbane: spell 19691
   1484 Witching Stave: spell 9412
   1716 Robe of the Magi: spell 15714
@@ -907,7 +910,8 @@ Item equip spell unmapped (65):
   9385 Archaic Defender: spell 13390
   9405 Girdle of Golem Strength: spell 7516
   9434 Elemental Raiment: spell 14248
-Item race limit dropped (4):
+Item race limit dropped (5):
+  19293 Last Year's Mutton
   19556 Protector's Sword
   19808 Rockhide Strongfish
   20092 Highlander's Chain Greaves

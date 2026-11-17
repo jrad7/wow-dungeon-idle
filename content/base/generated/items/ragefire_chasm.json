@@ -898,6 +898,32 @@
       }
     },
     {
+      "id": "item:bloodlust_gauntlets",
+      "name": "Bloodlust Gauntlets",
+      "icon": "INV_Gauntlets_19",
+      "display_id": 27196,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "str": 7,
+        "agi": 7,
+        "sta": 12,
+        "armor": 186
+      },
+      "sell_price_copper": 9749,
+      "buy_price_copper": 48747,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 14802
+      }
+    },
+    {
       "id": "item:bloodspattered_cloak",
       "name": "Bloodspattered Cloak",
       "icon": "INV_Misc_Cape_22",
@@ -3608,6 +3634,30 @@
       }
     },
     {
+      "id": "item:felcloth_pants",
+      "name": "Felcloth Pants",
+      "icon": "INV_Pants_06",
+      "display_id": 13679,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "intellect": 12,
+        "armor": 62
+      },
+      "sell_price_copper": 13140,
+      "buy_price_copper": 65704,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 14107
+      }
+    },
+    {
       "id": "item:fire_wand",
       "name": "Fire Wand",
       "icon": "INV_Staff_02",
@@ -3909,6 +3959,30 @@
       ],
       "source": {
         "vmangos_entry": 5742
+      }
+    },
+    {
+      "id": "item:ghostweave_vest",
+      "name": "Ghostweave Vest",
+      "icon": "INV_Shirt_08",
+      "display_id": 25571,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "intellect": 9,
+        "armor": 71
+      },
+      "sell_price_copper": 12859,
+      "buy_price_copper": 64296,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 14141
       }
     },
     {
@@ -6110,6 +6184,31 @@
       ],
       "source": {
         "vmangos_entry": 1200
+      }
+    },
+    {
+      "id": "item:last_years_mutton",
+      "name": "Last Year's Mutton",
+      "icon": "INV_Misc_Food_18",
+      "display_id": 7462,
+      "quality": "common",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "dps_x100": 3150,
+        "speed_ms": 2000
+      },
+      "sell_price_copper": 19376,
+      "buy_price_copper": 96881,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 19293
       }
     },
     {
@@ -8406,6 +8505,31 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 5753
+      }
+    },
+    {
+      "id": "item:runecloth_gloves",
+      "name": "Runecloth Gloves",
+      "icon": "INV_Gauntlets_25",
+      "display_id": 25231,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "intellect": 9,
+        "spirit": 9,
+        "armor": 45
+      },
+      "sell_price_copper": 6617,
+      "buy_price_copper": 33085,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 13863
       }
     },
     {

@@ -214,8 +214,8 @@ fn base_pack_covers_policies_dungeon_and_races() {
     );
     assert_eq!(db.table::<kind::Race>().len(), 8);
     // Issue #31 (D1) raised the cap from 25 to 30, issue #40 (D1) to 35, issue #43 (D1) to 40,
-    // issue #45 (D1) to 45.
-    assert_eq!(db.tuning().progression.level_cap, 45);
+    // issue #45 (D1) to 45, issue #47 (D1) to 50.
+    assert_eq!(db.tuning().progression.level_cap, 50);
 }
 
 // [ABIL-024] [V1-004] An aura that triggers an enemy-side ability aims it at
@@ -1521,14 +1521,15 @@ fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
         }
         stand_ins += 1;
         let reason = source.and_then(|s| s.notes.as_deref());
-        // D3's stand-ins, and the level-30, level-35, level-40 and level-45 bands' (issues #31,
-        // #40, #43, #45), each say why.
+        // D3's stand-ins, and the level-30, level-35, level-40, level-45 and level-50 bands'
+        // (issues #31, #40, #43, #45, #47), each say why.
         let prefixes = [
             "Stand-in (D3, task 2.3.6): ",
             "Stand-in (issue #31, I31.6): ",
             "Stand-in (issue #40, I40.2): ",
             "Stand-in (issue #43, I43.3): ",
             "Stand-in (issue #45, I45.2): ",
+            "Stand-in (issue #47, I47.2): ",
         ];
         if !reason.is_some_and(|n| prefixes.iter().any(|p| n.starts_with(p))) {
             wrong.push(i.id.as_str());
@@ -1622,10 +1623,11 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #45, I45.2: the [45,49] band's 10 exported items and 7 stand-ins. I45.4: the
     // Scarlet Monastery Cathedral's 68 exported items. I45.7:
     // bracket_blue's level-41 tier, 22.
-    // Issue #46, I46.2: Razorfen Downs' trash, 16 exported items. I46.3: its bosses' 8.
+    // Issue #46, I46.2: Razorfen Downs' trash, 16 exported items. I46.3: its bosses' 8,
+    // summed with issue #47, I47.2: the [50,54] band's 5 exported items and 12 stand-ins (25).
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68 + 22 + 16 + 8,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68 + 22 + 16 + 25,
         "the export's items and the stand-ins"
     );
 }
