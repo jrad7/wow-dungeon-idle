@@ -57,6 +57,14 @@
       "health_scale_bp": 10500,
       "damage_scale_bp": 28000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "scarlet_monastery_cathedral",
+      "map_id": 189,
+      "spawn_bounds": [533.33, 1066.67, 1400, 1600],
+      "health_scale_bp": 10500,
+      "damage_scale_bp": 28000,
+      "armor_scale_bp": 10000
     }
   ]
 }

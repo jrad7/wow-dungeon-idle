@@ -926,6 +926,71 @@ fn sma_creatures_follow_spec_14() {
     assert!(whirls, "Herod's Whirlwind does not hit the whole party");
 }
 
+// [DGN-001] Spec 14 §9.2/§9.3: the Scarlet Monastery Cathedral's three bosses are exported
+// as `Boss` (Fairbanks at 40, Mograine and Whitemane at 42), its five new trash creatures
+// as `Elite` in the 37–40 band (the Myrmidon, Defender, Monk and Chaplain keep their own
+// wings' kits, §9.2 "Reused creatures"), and Whitemane carries the finale's two spells:
+// Deep Sleep on the whole party and Scarlet Resurrection on a dead ally.
+#[test]
+fn smc_creatures_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap()
+    };
+    for (slug, level) in [
+        ("high_inquisitor_fairbanks", 40),
+        ("scarlet_commander_mograine", 42),
+        ("high_inquisitor_whitemane", 42),
+    ] {
+        let boss = creature(slug);
+        assert_eq!(boss.classification, Classification::Boss, "{slug}");
+        assert_eq!(boss.level, [level, level], "{slug}");
+        assert!(boss.abilities.len() >= 2, "{slug} has too few abilities");
+    }
+    let trash = [
+        "scarlet_centurion",
+        "scarlet_wizard",
+        "scarlet_sorcerer",
+        "scarlet_champion",
+        "scarlet_abbot",
+    ];
+    for slug in trash {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert!(
+            (37..=40).contains(&c.level[0]) && (37..=40).contains(&c.level[1]),
+            "{slug}: {:?}",
+            c.level
+        );
+    }
+    let whitemane = creature("high_inquisitor_whitemane");
+    let ability = |name: &str| {
+        whitemane
+            .abilities
+            .iter()
+            .map(|a| db.by_id(a).unwrap())
+            .find(|a| a.name == name)
+            .unwrap_or_else(|| panic!("Whitemane has no {name}"))
+    };
+    let sleep = ability("Deep Sleep");
+    assert!(matches!(
+        sleep.targeting,
+        Targeting::Side {
+            side: Side::Enemies,
+            max: 0
+        }
+    ));
+    let raise = ability("Scarlet Resurrection");
+    assert_eq!(raise.targeting, Targeting::DeadAlly);
+    assert!(matches!(
+        raise.effects.as_slice(),
+        [Effect::Resurrect { hp_bp: 5000, .. }]
+    ));
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1409,9 +1474,9 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     assert_eq!(wrong, Vec::<&str>::new());
     // Spec 13's 53 kits, spec 14's 26 for Shadowfang Keep (issue #31, I31.8), 27 for
     // Blackfathom Deeps (issue #32, I32.3), 32 for Razorfen Kraul (issue #40, I40.4) and 9 for
-    // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3):
-    // `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8);
+    // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3),
+    // 8 for the Cathedral (issue #45, I45.4): `tools/vmangos-export/creature_kits.json`.
+    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1453,10 +1518,11 @@ fn every_wearable_item_has_a_display_id() {
     // Scarlet Monastery Library's 94 exported items. I43.8: bracket_blue's level-36 tier, 26.
     // Issue #44, I44.3: the Scarlet Monastery Armory's 40 exported items. I44.6:
     // bracket_blue's level-39 tier, 22.
-    // Issue #45, I45.2: the [45,49] band's 10 exported items and 7 stand-ins.
+    // Issue #45, I45.2: the [45,49] band's 10 exported items and 7 stand-ins. I45.4: the
+    // Scarlet Monastery Cathedral's 68 exported items.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17,
+        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68,
         "the export's items and the stand-ins"
     );
 }
@@ -1483,7 +1549,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // [V1-003] Spec 09 §6: `creature_equip_template` reaches every creature that has a row
 // (34 of spec 13's 53 kits, 6 of Shadowfang Keep's 26, 12 of Blackfathom Deeps' 27 and 25 of
 // Razorfen Kraul's 32 (issue #40, I40.4), 7 of the Scarlet Monastery Library's 9 (issue #43, I43.5), all 8 of
-// the Armory's (issue #44, I44.3); the
+// the Armory's (issue #44, I44.3), all 8 of the Cathedral's (issue #45, I45.4); the
 // exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -1503,7 +1569,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8);
+    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

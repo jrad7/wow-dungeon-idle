@@ -1,0 +1,223 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.scarlet_centurion.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.battle_shout",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.battle_shout"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_wizard.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.fire_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.fire_shield",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_sorcerer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.slow",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.slow"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.blizzard",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_champion.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.holy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_abbot.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.abbot_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.high_inquisitor_fairbanks.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_blood",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_blood"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.power_word_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "self"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.terrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarlet_commander_mograine.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.crusader_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.hammer_of_justice",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.high_inquisitor_whitemane.default",
+      "gambits": [
+        {
+          "priority": 20,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.whitemane_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 30,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.dominate_mind",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 50,
+          "condition": "always",
+          "ability": "ability:creature.holy_smite",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    }
+  ]
+}

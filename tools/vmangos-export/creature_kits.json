@@ -1428,6 +1428,89 @@
         "ability:creature.cleave"
       ],
       "gambits": "gambit:creature.herod.default"
+    },
+    {
+      "entry": 4301,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.battle_shout"
+      ],
+      "gambits": "gambit:creature.scarlet_centurion.default"
+    },
+    {
+      "entry": 4300,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fire_shield"
+      ],
+      "gambits": "gambit:creature.scarlet_wizard.default"
+    },
+    {
+      "entry": 4294,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.slow",
+        "ability:creature.frostbolt",
+        "ability:creature.blizzard"
+      ],
+      "gambits": "gambit:creature.scarlet_sorcerer.default"
+    },
+    {
+      "entry": 4302,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.holy_strike"
+      ],
+      "gambits": "gambit:creature.scarlet_champion.default"
+    },
+    {
+      "entry": 4303,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.abbot_heal"
+      ],
+      "gambits": "gambit:creature.scarlet_abbot.default"
+    },
+    {
+      "entry": 4542,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.terrify",
+        "ability:creature.power_word_shield",
+        "ability:creature.fairbanks_heal"
+      ],
+      "gambits": "gambit:creature.high_inquisitor_fairbanks.default"
+    },
+    {
+      "entry": 3976,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.crusader_strike",
+        "ability:creature.hammer_of_justice"
+      ],
+      "gambits": "gambit:creature.scarlet_commander_mograine.default"
+    },
+    {
+      "entry": 3977,
+      "dungeon": "scarlet_monastery_cathedral",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.holy_smite",
+        "ability:creature.whitemane_heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.dominate_mind",
+        "ability:creature.deep_sleep",
+        "ability:creature.scarlet_resurrection"
+      ],
+      "gambits": "gambit:creature.high_inquisitor_whitemane.default"
     }
   ]
 }

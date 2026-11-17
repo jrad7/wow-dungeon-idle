@@ -195,6 +195,25 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   drops are all Rare, so the chest's Uncommons are the wing's trash world
   drops. Its own prelude is `event:prelude.scarlet_quartermaster`; clearing it
   unlocks Bulwark (every enemy takes 15 % less physical damage).
+- **Scarlet Monastery: Cathedral** (spec 14 §9, issue #45): its 8 new creatures
+  (Fairbanks, Mograine and Whitemane, the bosses, and 5 trash) are exported into
+  `generated/*/scarlet_monastery_cathedral.json` from the kits in
+  `tools/vmangos-export/creature_kits.json` (I45.4). It is the third dungeon on
+  map 189: its exporter row's `spawn_bounds` (tiles 29_29 and 29_30) keeps only
+  the Cathedral's 100 spawns. The Myrmidon and Defender (the Armory's) and the
+  Monk and Chaplain (the Library's) are spawned here too but keep their own
+  wings' kits and scales (one kit per vmangos entry, spec 14 §3.2 "Reused
+  creatures"). Abilities, auras and gambit lists are in
+  `{abilities/creatures,auras,gambits}/scarlet_monastery_cathedral.json`.
+  Shared abilities are reused where the dump names the same spell (Battle
+  Shout, Fire Shield, Slow, Frostbolt, Terrify, Power Word: Shield, Hammer of
+  Justice, Holy Smite, Dominate Mind). New: the Sorcerer's Blizzard (the whole
+  party), the Champion's Holy Strike, the Abbot's and Whitemane's heals,
+  Fairbanks' Curse of Blood (physical damage taken up) and self-heal,
+  Mograine's Crusader Strike, and Whitemane's Deep Sleep (the shared Sleep aura
+  on the whole party) and Scarlet Resurrection (a dead ally back at half
+  health). The finale's trigger auras and Whitemane's resurrection gambit list
+  come with the boss pack (I45.5).
 
 ## What is real and what is authored
 

@@ -1,0 +1,24 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.curse_of_blood",
+      "name": "Curse of Blood",
+      "icon": "Spell_Shadow_LifeDrain",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §9.3: physical damage taken +20 % for 150 ticks."
+    }
+  ]
+}

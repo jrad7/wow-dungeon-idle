@@ -1,0 +1,272 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.blizzard",
+      "name": "Blizzard",
+      "icon": "Spell_Frost_IceStorm",
+      "school": "frost",
+      "cast_ticks": 25,
+      "cooldown_ticks": 240,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 259
+      },
+      "notes": "Spec 14 §9.2: the Scarlet Sorcerer's frost on the whole party, on a cooldown (Flamestrike's numbers; the channel folded into one hit)."
+    },
+    {
+      "id": "ability:creature.holy_strike",
+      "name": "Holy Strike",
+      "icon": "Ability_ThunderBolt",
+      "school": "holy",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "melee",
+            "coef_bp": 13000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 39
+      },
+      "notes": "Spec 14 §9.2: the Scarlet Champion's heavy blow on its target; holy, as spell_template gives 17143 (school 1)."
+    },
+    {
+      "id": "ability:creature.abbot_heal",
+      "name": "Heal",
+      "icon": "Spell_Holy_Heal02",
+      "school": "holy",
+      "cast_ticks": 30,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 100,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 §9.2: the Scarlet Abbot heals the lowest-health ally, with a cast time (spell 6064)."
+    },
+    {
+      "id": "ability:creature.curse_of_blood",
+      "name": "Curse of Blood",
+      "icon": "Spell_Shadow_LifeDrain",
+      "school": "shadow",
+      "cast_ticks": 15,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_blood"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 876
+      },
+      "notes": "Spec 14 §9.3: Fairbanks' signature, one hero takes more physical damage (spell 8282, vmangos boss_high_inquisitor_fairbanks every 10 s)."
+    },
+    {
+      "id": "ability:creature.fairbanks_heal",
+      "name": "Heal",
+      "icon": "Spell_Holy_Heal",
+      "school": "holy",
+      "cast_ticks": 20,
+      "cooldown_ticks": 300,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "heal": {
+            "flat": 900
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 §9.3: Fairbanks heals himself once below 25 % health (vmangos: Heal 12039 on himself), a flat amount; his pack's opening aura triggers it (I45.5)."
+    },
+    {
+      "id": "ability:creature.crusader_strike",
+      "name": "Crusader Strike",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 14000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 39
+      },
+      "notes": "Spec 14 §9.3: Mograine's heavy physical hit on a cooldown (spell 14518)."
+    },
+    {
+      "id": "ability:creature.whitemane_heal",
+      "name": "Heal",
+      "icon": "Spell_Holy_Heal",
+      "school": "holy",
+      "cast_ticks": 30,
+      "cooldown_ticks": 240,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 150,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 §9.3: Whitemane's greater heal on the lowest-health ally (spell 12039)."
+    },
+    {
+      "id": "ability:creature.deep_sleep",
+      "name": "Deep Sleep",
+      "icon": "Spell_Nature_Sleep",
+      "school": "nature",
+      "cooldown_ticks": 18000,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.sleep"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 87
+      },
+      "notes": "Spec 14 §9.3: Whitemane puts the whole party to sleep at half health, once (spell 9256, confirmed in the dump); the shared Sleep aura, 60 ticks, woken by damage [ABIL-060]. Cast by her 50 % trigger (I45.5), not her gambits."
+    },
+    {
+      "id": "ability:creature.scarlet_resurrection",
+      "name": "Scarlet Resurrection",
+      "icon": "Spell_Holy_Resurrection",
+      "school": "holy",
+      "cast_ticks": 20,
+      "cooldown_ticks": 18000,
+      "targeting": "dead_ally",
+      "effects": [
+        {
+          "resurrect": {
+            "hp_bp": 5000,
+            "resource_bp": 0
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1443
+      },
+      "notes": "Spec 14 §9.3: Whitemane raises Mograine at half health (spell 9232, confirmed in the dump); the long cooldown makes it once a fight."
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:high_inquisitor_fairbanks",
+      "name": "High Inquisitor Fairbanks",
+      "level": [
+        40,
+        40
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 6437,
+        "resource_max": 2566,
+        "attack_power": 738,
+        "spell_power": 738,
+        "armor": 1561,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.terrify",
+        "ability:creature.power_word_shield",
+        "ability:creature.fairbanks_heal"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.high_inquisitor_fairbanks.default",
+      "loot": "loot:high_inquisitor_fairbanks",
+      "display": {
+        "display_id": 2605,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7438
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 4542,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:high_inquisitor_whitemane",
+      "name": "High Inquisitor Whitemane",
+      "level": [
+        42,
+        42
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 5548,
+        "resource_max": 6905,
+        "attack_power": 609,
+        "spell_power": 609,
+        "armor": 1604,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.holy_smite",
+        "ability:creature.whitemane_heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.dominate_mind",
+        "ability:creature.deep_sleep",
+        "ability:creature.scarlet_resurrection"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.high_inquisitor_whitemane.default",
+      "loot": "loot:high_inquisitor_whitemane",
+      "display": {
+        "display_id": 2043,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 15990
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3977,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_abbot",
+      "name": "Scarlet Abbot",
+      "level": [
+        39,
+        40
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3862,
+        "resource_max": 2566,
+        "attack_power": 509,
+        "spell_power": 509,
+        "armor": 1483,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.abbot_heal"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_abbot.default",
+      "loot": "loot:scarlet_abbot",
+      "display": {
+        "display_id": 2492,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5224
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4303,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_centurion",
+      "name": "Scarlet Centurion",
+      "level": [
+        38,
+        39
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4596,
+        "resource_max": 0,
+        "attack_power": 730,
+        "spell_power": 730,
+        "armor": 1785,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.battle_shout"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_centurion.default",
+      "loot": "loot:scarlet_centurion",
+      "display": {
+        "display_id": 2499,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7490
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4301,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_champion",
+      "name": "Scarlet Champion",
+      "level": [
+        39,
+        40
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3862,
+        "resource_max": 2566,
+        "attack_power": 509,
+        "spell_power": 509,
+        "armor": 1483,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.holy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_champion.default",
+      "loot": "loot:scarlet_champion",
+      "display": {
+        "display_id": 2460,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2839
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4302,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_commander_mograine",
+      "name": "Scarlet Commander Mograine",
+      "level": [
+        42,
+        42
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6242,
+        "resource_max": 2762,
+        "attack_power": 734,
+        "spell_power": 734,
+        "armor": 1604,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.crusader_strike",
+        "ability:creature.hammer_of_justice"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_commander_mograine.default",
+      "loot": "loot:scarlet_commander_mograine",
+      "display": {
+        "display_id": 2042,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 15786
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 3976,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_sorcerer",
+      "name": "Scarlet Sorcerer",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3163,
+        "resource_max": 5950,
+        "attack_power": 188,
+        "spell_power": 188,
+        "armor": 887,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.slow",
+        "ability:creature.frostbolt",
+        "ability:creature.blizzard"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_sorcerer.default",
+      "loot": "loot:scarlet_sorcerer",
+      "display": {
+        "display_id": 2524,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4294,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarlet_wizard",
+      "name": "Scarlet Wizard",
+      "level": [
+        38,
+        39
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3822,
+        "resource_max": 6150,
+        "attack_power": 367,
+        "spell_power": 367,
+        "armor": 946,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_shield"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarlet_wizard.default",
+      "loot": "loot:scarlet_wizard",
+      "display": {
+        "display_id": 2525,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4300,
+        "notes": "dungeon scale: health 10500 bp, damage 28000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}
