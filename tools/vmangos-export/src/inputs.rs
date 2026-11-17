@@ -238,6 +238,12 @@ impl SpawnBounds {
     fn holds(&self, x: i64, y: i64) -> bool {
         (self.x0..=self.x1).contains(&x) && (self.y0..=self.y1).contains(&y)
     }
+
+    /// True when the two boxes share any point. The edges are inclusive, so boxes that
+    /// only touch overlap: a spawn on the shared edge would stand in both (spec 09 §6).
+    fn overlaps(&self, other: &Self) -> bool {
+        self.x0 <= other.x1 && other.x0 <= self.x1 && self.y0 <= other.y1 && other.y0 <= self.y1
+    }
 }
 
 /// One row of `dungeons.json` (spec 09 §6, ADR-0045): a dungeon the export covers, its
@@ -286,8 +292,10 @@ impl DungeonDef {
 
 /// `dungeons.json` ([CONTENT-031]): the dungeons the export covers, in the order it
 /// places shared loot (the first dungeon to reach a table keeps it). Adding a dungeon is
-/// one row here. A repeated slug or map id, a map id below 1, or a scale of 0 is an
-/// error: a 0 would export a creature with no health, or no damage or armor.
+/// one row here. A repeated slug, a map id below 1, or a scale of 0 is an error: a 0
+/// would export a creature with no health, or no damage or armor. Rows may share a map
+/// only when every row on it has `spawn_bounds` and no two of those boxes overlap, so
+/// each spawn belongs to at most one dungeon (spec 09 §6, issue #44 D2).
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Dungeons {
@@ -298,16 +306,29 @@ impl Dungeons {
     pub fn checked(self) -> Result<Self> {
         ensure!(!self.dungeons.is_empty(), "no dungeons");
         let mut slugs = BTreeSet::new();
-        let mut maps = BTreeSet::new();
-        for dungeon in &self.dungeons {
+        for (index, dungeon) in self.dungeons.iter().enumerate() {
             let slug = &dungeon.slug;
             ensure!(slugs.insert(slug), "dungeon {slug} is listed twice");
             ensure!(dungeon.map_id > 0, "{slug}: map_id {}", dungeon.map_id);
-            ensure!(
-                maps.insert(dungeon.map_id),
-                "{slug}: map_id {} is another dungeon's",
-                dungeon.map_id
-            );
+            for other in &self.dungeons[..index] {
+                if other.map_id != dungeon.map_id {
+                    continue;
+                }
+                let (Some(mine), Some(theirs)) = (dungeon.spawn_bounds, other.spawn_bounds) else {
+                    bail!(
+                        "{slug}: map_id {} is another dungeon's ({}); dungeons share a map \
+                         only when every one of them has spawn_bounds",
+                        dungeon.map_id,
+                        other.slug
+                    );
+                };
+                ensure!(
+                    !mine.overlaps(&theirs),
+                    "{slug}: spawn_bounds overlaps {}'s on map_id {}",
+                    other.slug,
+                    dungeon.map_id
+                );
+            }
             let scale = dungeon.scale();
             for (name, value) in [
                 ("health_scale_bp", scale.health_scale_bp),
@@ -685,5 +706,56 @@ mod tests {
             "{error}"
         );
         assert!(dungeons(&twice.replace("36", "0")).is_err(), "map_id 0");
+    }
+
+    // [CONTENT-031] issue #44 D2, spec 09 §6: two dungeons may share a map only when both
+    // have spawn_bounds and the boxes are disjoint; boxes touching at an edge overlap.
+    #[test]
+    fn dungeons_share_a_map_only_with_disjoint_boxes() {
+        let pair = |library: &str, armory: &str| {
+            let field = |corners: &str| {
+                if corners.is_empty() {
+                    String::new()
+                } else {
+                    format!(r#", "spawn_bounds": {corners}"#)
+                }
+            };
+            dungeons(&format!(
+                r#"{{ "dungeons": [
+                    {{ "slug": "scarlet_monastery_library", "map_id": 189{} }},
+                    {{ "slug": "scarlet_monastery_armory", "map_id": 189{} }} ] }}"#,
+                field(library),
+                field(armory)
+            ))
+        };
+        let library = "[0, -533.33, 533.33, 0]";
+        let armory = "[1600, -533.33, 2133.33, 0]";
+        let file = pair(library, armory).unwrap();
+        assert_eq!(file.iter().filter(|d| d.map_id == 189).count(), 2);
+
+        let error = format!("{:#}", pair(library, "[500, -100, 900, 0]").unwrap_err());
+        assert!(
+            error.contains(
+                "scarlet_monastery_armory: spawn_bounds overlaps \
+                 scarlet_monastery_library's on map_id 189"
+            ),
+            "{error}"
+        );
+        let error = format!("{:#}", pair(library, "[533.33, -10, 600, -5]").unwrap_err());
+        assert!(error.contains("overlaps"), "touching at an edge: {error}");
+        assert!(
+            pair(library, "[533.330001, -10, 600, -5]").is_ok(),
+            "a micro-yard apart"
+        );
+        for (first, second) in [(library, ""), ("", armory), ("", "")] {
+            let error = format!("{:#}", pair(first, second).unwrap_err());
+            assert!(
+                error.contains(
+                    "scarlet_monastery_armory: map_id 189 is another dungeon's \
+                     (scarlet_monastery_library)"
+                ),
+                "{error}"
+            );
+        }
     }
 }
