@@ -49,7 +49,7 @@ const GOLDENS: &[(&str, &str)] = &[
     ("rfk_seed106", include_str!("golden/rfk_seed106.json")),
     ("rfk_seed141", include_str!("golden/rfk_seed141.json")),
     // The six dungeons cleared, then the Scarlet Monastery Library (spec 14 `[DGN-005]`).
-    ("sml_seed106", include_str!("golden/sml_seed106.json")),
+    ("sml_seed1958", include_str!("golden/sml_seed1958.json")),
     // The same ladder, the Library run with no guild member: five level-33 randoms.
     (
         "sml_seed106_party33",
@@ -116,7 +116,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// with the ladder's level-18 hero, so its goldens send randoms (no guild
 /// member) into the Library until it clears, up to three runs, then into the
 /// Armory: of the RFK-clearing ladders 106, 900 and 1958, `sma_seed1958` clears
-/// the Armory and `sma_seed106_party35` wipes on Herod.
+/// the Armory and `sma_seed106_party35` wipes on Herod. Issue #44 I44.6: the
+/// Library's clear was `sml_seed106`, whose replay ended partway through its
+/// Library run (which wipes), so its `cleared` was the RFK run's; it is now
+/// `sml_seed1958`, `sma_seed1958` up to the Armory start, whose third Library
+/// run of randoms clears.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -131,7 +135,7 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("bfd_seed49", "wiped", Some(BFD)),
     ("rfk_seed106", "cleared", Some(RFK)),
     ("rfk_seed141", "wiped", Some(RFK)),
-    ("sml_seed106", "cleared", Some(SML)),
+    ("sml_seed1958", "cleared", Some(SML)),
     ("sml_seed106_party33", "wiped", Some(SML)),
     ("sma_seed1958", "cleared", Some(SMA)),
     ("sma_seed106_party35", "wiped", Some(SMA)),

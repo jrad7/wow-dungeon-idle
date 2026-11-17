@@ -19,7 +19,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 471
+  items/ragefire_chasm.json: 493
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
   items/scarlet_monastery_library.json: 94
@@ -57,13 +57,13 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 134
   Creature resistance or immunity dropped: 110
   Creature spells and scripts not imported: 236
-  Item carry limit dropped: 32
-  Item equip spell unmapped: 38
-  Item race limit dropped: 2
+  Item carry limit dropped: 39
+  Item equip spell unmapped: 43
+  Item race limit dropped: 3
   Item set dropped: 15
   Item skipped: 1112
-  Item spell not exported: 32
-  Item stat dropped: 97
+  Item spell not exported: 33
+  Item stat dropped: 99
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 20
   Loot quest row skipped: 98
@@ -677,14 +677,21 @@ Creature spells and scripts not imported (236):
   creature:ward_guardian (4427): spell_list_id 44270
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (32):
+Item carry limit dropped (39):
   1156 Lavishly Jeweled Ring: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
   13093 Blush Ember Ring: 1
   13094 The Queen's Jewel: 1
+  13095 Assault Band: 1
   13097 Thunderbrow Ring: 1
   1491 Ring of Precision: 1
+  19540 Sentinel's Medallion: 1
+  19544 Scout's Blade: 1
+  19552 Legionnaire's Sword: 1
+  19556 Protector's Sword: 1
+  20101 Highlander's Lizardhide Boots: 1
+  20113 Highlander's Leather Boots: 1
   2039 Plains Ring: 1
   20429 Legionnaire's Band: 1
   20439 Protector's Band: 1
@@ -710,7 +717,7 @@ Item carry limit dropped (32):
   8225 Tainted Pierce: 1
   9378 Shovelphlange's Mining Axe: 1
   9384 Stonevault Shiv: 1
-Item equip spell unmapped (38):
+Item equip spell unmapped (43):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -720,6 +727,7 @@ Item equip spell unmapped (38):
   13041 Guardian Blade: spell 13388
   13045 Viscous Hammer: spell 15806
   13049 Deanship Claymore: spell 13390
+  13095 Assault Band: spell 9331
   13245 Kresh's Back: spell 7517
   1465 Tigerbane: spell 19691
   1484 Witching Stave: spell 9412
@@ -727,6 +735,10 @@ Item equip spell unmapped (38):
   18238 Shadowskin Gloves: spell 7597
   1992 Swampchill Fetish: spell 9402
   1992 Swampchill Fetish: spell 9412
+  20101 Highlander's Lizardhide Boots: spell 23990
+  20101 Highlander's Lizardhide Boots: spell 9138
+  20113 Highlander's Leather Boots: spell 23990
+  20113 Highlander's Leather Boots: spell 9138
   2262 Mark of Kern: spell 9331
   2271 Staff of the Blessed Seer: spell 9314
   2277 Necromancer Leggings: spell 7709
@@ -749,7 +761,8 @@ Item equip spell unmapped (38):
   9378 Shovelphlange's Mining Axe: spell 9140
   9385 Archaic Defender: spell 13390
   9405 Girdle of Golem Strength: spell 7516
-Item race limit dropped (2):
+Item race limit dropped (3):
+  19556 Protector's Sword
   19808 Rockhide Strongfish
   23177 Lady Falther'ess' Finger
 Item set dropped (15):
@@ -1881,7 +1894,7 @@ Item skipped (1112):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (32):
+Item spell not exported (33):
   11121 Darkwater Talwar: spell 16408 on hit
   1265 Scorpion Sting: spell 18208 on hit
   12974 The Black Knight: spell 14106 on hit
@@ -1914,7 +1927,8 @@ Item spell not exported (32):
   8225 Tainted Pierce: spell 13530 on hit
   934 Stalvan's Reaper: spell 13524 on hit
   937 Black Duskwood Staff: spell 18138 on hit
-Item stat dropped (97):
+  9404 Olaf's All Purpose Shield: spell 12438 on use
+Item stat dropped (99):
   10571 Ebony Boneclub: shadow_res 5
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
@@ -1923,6 +1937,7 @@ Item stat dropped (97):
   12997 Redbeard Crest: block 11
   13062 Thunderwood: dmg_type1 3
   13063 Starfaller: dmg_type1 6
+  13064 Jaina's Firestarter: dmg_type1 2
   13079 Shield of Thorsen: block 14
   13081 Skullance Shield: block 19
   13103 Pads of the Venom Spider: nature_res 5
@@ -2009,6 +2024,7 @@ Item stat dropped (97):
   936 Midnight Mace: dmg_type2 5
   936 Midnight Mace: shadow_res 10
   9381 Earthen Rod: dmg_type1 3
+  9404 Olaf's All Purpose Shield: block 22
   9454 Acidic Walkers: nature_res 5
   9508 Mechbuilder's Overalls: arcane_res 5
   9509 Petrolspill Leggings: fire_res -10

@@ -279,3 +279,29 @@
 9426 ragefire_chasm  # Monolithic Bow: bracket_blue l36
 23178 ragefire_chasm  # Mantle of Lady Falther'ess: bracket_blue l36
 23177 ragefire_chasm  # Lady Falther'ess' Finger: bracket_blue l36
+
+# bracket_blue tier at required level 39 (issue #44, I44.6, D7): real Rares of required level
+# 37-39 only. Herod's Shoulder, Raging Berserker's Helm and the Scarlet Leggings are
+# exported with the Armory; the Cathedral's drops wait for that wing. Only items some spec wears.
+1714 ragefire_chasm  # Necklace of Calisea: bracket_blue l39
+1718 ragefire_chasm  # Basilisk Hide Pants: bracket_blue l39
+9401 ragefire_chasm  # Nordic Longshank: bracket_blue l39
+9404 ragefire_chasm  # Olaf's All Purpose Shield: bracket_blue l39
+9408 ragefire_chasm  # Ironshod Bludgeon: bracket_blue l39
+9427 ragefire_chasm  # Stonevault Bonebreaker: bracket_blue l39
+9429 ragefire_chasm  # Miner's Hat of the Deep: bracket_blue l39
+10762 ragefire_chasm  # Robes of the Lich: bracket_blue l39
+10768 ragefire_chasm  # Boar Champion's Belt: bracket_blue l39
+10774 ragefire_chasm  # Fleshhide Shoulders: bracket_blue l39
+13058 ragefire_chasm  # Khoo's Point: bracket_blue l39
+13064 ragefire_chasm  # Jaina's Firestarter: bracket_blue l39
+13095 ragefire_chasm  # Assault Band: bracket_blue l39
+13117 ragefire_chasm  # Ogron's Sash: bracket_blue l39
+13132 ragefire_chasm  # Skeletal Shoulders: bracket_blue l39
+19540 ragefire_chasm  # Sentinel's Medallion: bracket_blue l39
+19544 ragefire_chasm  # Scout's Blade: bracket_blue l39
+19552 ragefire_chasm  # Legionnaire's Sword: bracket_blue l39
+19556 ragefire_chasm  # Protector's Sword: bracket_blue l39
+19560 ragefire_chasm  # Outrider's Bow: bracket_blue l39
+20101 ragefire_chasm  # Highlander's Lizardhide Boots: bracket_blue l39
+20113 ragefire_chasm  # Highlander's Leather Boots: bracket_blue l39

@@ -1,0 +1,134 @@
+{
+  "generated": "2026-11-17T01:08:44Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:58d27ddb2c35cc8f55f26736955bd3852e8a5e3344587b6751e5bf31dc173b69"
+  },
+  "dungeon": "dungeon:scarlet_monastery_armory",
+  "party_spec": "party_spec:fresh_no_tank",
+  "party_spec_hash": "blake3:69a63fe6a4b15151093929ac9079e188a161712ec188749d389f0588036ca86d",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 1763,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 1763,
+    "wiped": 8237
+  },
+  "wipe_by_node": {
+    "pack:sma.champions_guard": 252,
+    "pack:sma.defenders": 1258,
+    "pack:sma.drill": 2,
+    "pack:sma.drill_master": 4,
+    "pack:sma.evoker_watch": 1,
+    "pack:sma.footmen": 38,
+    "pack:sma.guard_post": 58,
+    "pack:sma.herod": 5501,
+    "pack:sma.honour_guard": 1,
+    "pack:sma.myrmidon_line": 340,
+    "pack:sma.myrmidons": 564,
+    "pack:sma.protectors": 50,
+    "pack:sma.shieldwall": 79,
+    "pack:sma.soldiers": 78,
+    "pack:sma.war_council": 11
+  },
+  "run_ticks": {
+    "p10": 1938,
+    "p50": 2714,
+    "p90": 2984,
+    "mean": 2601.177
+  },
+  "walk_ticks": {
+    "p10": 493,
+    "p50": 744,
+    "p90": 756,
+    "mean": 687.176
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 158,
+      "p50": 191,
+      "p90": 236,
+      "mean": 193.948
+    },
+    "boss": {
+      "p10": 111,
+      "p50": 145,
+      "p90": 175,
+      "mean": 141.725
+    },
+    "max": 4181,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 7,
+      "p50": 9,
+      "p90": 10,
+      "mean": 9.049
+    },
+    "boss": {
+      "p10": 0,
+      "p50": 1,
+      "p90": 1,
+      "mean": 0.726
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 9971,
+      "healer": 28
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 2189,
+      "spec:mage.fire": 1363,
+      "spec:priest.holy": 28,
+      "spec:rogue.combat": 3162,
+      "spec:warrior.fury": 3254
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.holy": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 11.728,
+      "healer": 1.431,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 4411,
+    "boon:blessing_of_might": 2393,
+    "boon:elixir_of_healing_power": 97,
+    "boon:elixir_of_the_mongoose": 1800,
+    "boon:flask_of_distilled_wisdom": 437,
+    "boon:fortune_of_sayge": 12,
+    "boon:greater_arcane_elixir": 2424,
+    "boon:greater_stoneshield": 4326,
+    "boon:light_of_elune": 399,
+    "boon:mana_spring": 213,
+    "boon:mark_of_the_wild": 4801,
+    "boon:rallying_cry_of_the_dragonslayer": 1749,
+    "boon:shadow_protection": 3250,
+    "boon:songflower_serenade": 2476,
+    "boon:spirit_of_zandalar": 3758,
+    "boon:treasure_map": 9,
+    "boon:warchiefs_blessing": 1776,
+    "boon:well_rested": 87
+  },
+  "loot_per_run": {
+    "items_mean": 3.934,
+    "gold_copper_mean": 23397.003,
+    "by_quality": {
+      "poor": 2.643,
+      "rare": 0.303,
+      "uncommon": 0.988
+    }
+  },
+  "xp_per_run_mean": 63887.952,
+  "elapsed_wall_ms": 3244
+}

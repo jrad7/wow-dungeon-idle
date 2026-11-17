@@ -542,6 +542,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-047] spec 14 §8.5, Scarlet Monastery: Armory (issue #44 I44.6).
+        (
+            "target:sma_fresh_clear",
+            "dungeon:scarlet_monastery_armory",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:sma_run_duration",
+            "dungeon:scarlet_monastery_armory",
+            "run_ticks.p50",
+            2000,
+            3800,
+        ),
+        (
+            "target:sma_trash_fight",
+            "dungeon:scarlet_monastery_armory",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

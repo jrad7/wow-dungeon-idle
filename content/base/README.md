@@ -65,8 +65,9 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   mail chest, bow, shield). No band holds plate.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
-  below, 23 or below, 25 or below (added for the level-30 cap, issue #31) and
-  26-27 (for Blackfathom Deeps, issue #32), Rare where vanilla has one and Uncommon where it does not; an
+  below, 23 or below, 25 or below (added for the level-30 cap, issue #31),
+  26-27 (for Blackfathom Deeps, issue #32), 31-32 (Razorfen Kraul, issue #40), 33-36 (the
+  Library, issue #43) and 37-39 (the Armory, issue #44), Rare where vanilla has one and Uncommon where it does not; an
   item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.

@@ -160,11 +160,36 @@
             "item:speedsteel_rapier",
             "item:monolithic_bow",
             "item:mantle_of_lady_faltheress",
-            "item:lady_faltheress_finger"
+            "item:lady_faltheress_finger",
+            "item:necklace_of_calisea",
+            "item:basilisk_hide_pants",
+            "item:nordic_longshank",
+            "item:olafs_all_purpose_shield",
+            "item:ironshod_bludgeon",
+            "item:stonevault_bonebreaker",
+            "item:miners_hat_of_the_deep",
+            "item:robes_of_the_lich",
+            "item:boar_champions_belt",
+            "item:fleshhide_shoulders",
+            "item:khoos_point",
+            "item:jainas_firestarter",
+            "item:assault_band",
+            "item:ogrons_sash",
+            "item:skeletal_shoulders",
+            "item:sentinels_medallion",
+            "item:scouts_blade",
+            "item:legionnaires_sword",
+            "item:protectors_sword",
+            "item:outriders_bow",
+            "item:highlanders_lizardhide_boots",
+            "item:highlanders_leather_boots",
+            "item:herods_shoulder",
+            "item:raging_berserkers_helm",
+            "item:scarlet_leggings"
           ]
         }
       },
-      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26) and 27 (Blackfathom Deeps' max 28 less level_jitter; issue #32, D6: 19 exported items plus 5 of BFD's own drops; only items of required level 26-27 join, so the lower tiers dress RFC to SFK as before) and 32 (Razorfen Kraul's max 33 less level_jitter; issue #40, D8: 16 exported items plus Charlga's Agamaggan's Clutch and Heart of Agamaggan; only items of required level 31-32 join, and only those some spec wears) and 36 (Scarlet Monastery: Library's max 37 less level_jitter; issue #43, D8: 26 exported items plus 4 of the Library's own drops, Doan's Illusionary Rod among them; only items of required level 33-36 join, and only those some spec wears), worn by the auto-equip rule for the geared_bracket_max and composition presets."
+      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26) and 27 (Blackfathom Deeps' max 28 less level_jitter; issue #32, D6: 19 exported items plus 5 of BFD's own drops; only items of required level 26-27 join, so the lower tiers dress RFC to SFK as before) and 32 (Razorfen Kraul's max 33 less level_jitter; issue #40, D8: 16 exported items plus Charlga's Agamaggan's Clutch and Heart of Agamaggan; only items of required level 31-32 join, and only those some spec wears) and 36 (Scarlet Monastery: Library's max 37 less level_jitter; issue #43, D8: 26 exported items plus 4 of the Library's own drops, Doan's Illusionary Rod among them; only items of required level 33-36 join, and only those some spec wears) and 39 (Scarlet Monastery: Armory's max 40 less level_jitter; issue #44, D7: 22 exported Rares of required level 37-39 plus Herod's Shoulder, Raging Berserker's Helm and the Armory's Scarlet Leggings; only items some spec wears), worn by the auto-equip rule for the geared_bracket_max and composition presets."
     }
   ]
 }

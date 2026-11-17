@@ -1,7 +1,7 @@
 {
-  "name": "sml_seed106",
-  "content_hash": "blake3:0367b42d8d69124c2576eb14d669c40200379895180150d4c425f48375f22b59",
-  "seed": 106,
+  "name": "sml_seed1958",
+  "content_hash": "blake3:58d27ddb2c35cc8f55f26736955bd3852e8a5e3344587b6751e5bf31dc173b69",
+  "seed": 1958,
   "commands": [
     [
       0,
@@ -43,11 +43,11 @@
       }
     ],
     [
-      5007,
+      4832,
       "AcknowledgeSummary"
     ],
     [
-      5007,
+      4832,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17720,
+      17017,
       "AcknowledgeSummary"
     ],
     [
-      17720,
+      17017,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      23674,
+      23318,
       "AcknowledgeSummary"
     ],
     [
-      23674,
+      23318,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      29033,
+      28334,
       "AcknowledgeSummary"
     ],
     [
-      29033,
+      28334,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      35762,
+      34906,
       "AcknowledgeSummary"
     ],
     [
-      35762,
+      34906,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -123,26 +123,52 @@
       }
     ],
     [
-      41157,
+      40517,
       "AcknowledgeSummary"
     ],
     [
-      41157,
+      40517,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
-          "guild_members": [
-            1
-          ],
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      41459,
+      "AcknowledgeSummary"
+    ],
+    [
+      41459,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_library",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      42499,
+      "AcknowledgeSummary"
+    ],
+    [
+      42499,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:scarlet_monastery_library",
+          "guild_members": [],
           "modifiers": []
         }
       }
     ]
   ],
-  "ticks": 41932,
+  "ticks": 44820,
   "expect": {
-    "event_hash": "blake3:7e21519e279d4ce9c82ff66de6cc198c95348e7182768f41dd7a28e236d148dd",
-    "state_hash": "blake3:3334945531f4b1879708b1bddffa2bceb8377ee24c2046e9d7c95888588429cf",
+    "event_hash": "blake3:f385c1c6eb3445e8cbb2a6930a292d6b210ea96c8f4126930b678d8bccaa9a12",
+    "state_hash": "blake3:0964a5a60ed4ead2248faa37960a9a48d9c344fa36aa111ec1572dc742c3dc71",
     "outcome": "cleared"
   }
 }
