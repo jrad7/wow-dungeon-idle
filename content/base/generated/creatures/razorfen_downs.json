@@ -1,0 +1,584 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:boneflayer_ghoul",
+      "name": "Boneflayer Ghoul",
+      "level": [
+        38,
+        39
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 4158,
+        "resource_max": 0,
+        "attack_power": 342,
+        "spell_power": 342,
+        "armor": 1785,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.boneflayer_ghoul.default",
+      "loot": "loot:boneflayer_ghoul",
+      "display": {
+        "display_id": 1065,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7347,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deaths_head_geomancer",
+      "name": "Death's Head Geomancer",
+      "level": [
+        35,
+        36
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 2665,
+        "resource_max": 2763,
+        "attack_power": 205,
+        "spell_power": 205,
+        "armor": 775,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.slow",
+        "ability:creature.flame_spike",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deaths_head_geomancer.default",
+      "loot": "loot:deaths_head_geomancer",
+      "display": {
+        "display_id": 6100,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7335,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deaths_head_necromancer",
+      "name": "Death's Head Necromancer",
+      "level": [
+        36,
+        37
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3115,
+        "resource_max": 1142,
+        "attack_power": 269,
+        "spell_power": 269,
+        "armor": 1272,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.cripple",
+        "ability:creature.bone_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deaths_head_necromancer.default",
+      "loot": "loot:deaths_head_necromancer",
+      "display": {
+        "display_id": 11381,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7337,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:freezing_spirit",
+      "name": "Freezing Spirit",
+      "level": [
+        39,
+        40
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 3494,
+        "resource_max": 1283,
+        "attack_power": 345,
+        "spell_power": 345,
+        "armor": 1561,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.freezing_spirit.default",
+      "loot": "loot:freezing_spirit",
+      "display": {
+        "display_id": 146,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7353,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:frozen_soul",
+      "name": "Frozen Soul",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 3235,
+        "resource_max": 1189,
+        "attack_power": 292,
+        "spell_power": 292,
+        "armor": 1363,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.silence"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.frozen_soul.default",
+      "loot": "loot:frozen_soul",
+      "display": {
+        "display_id": 146,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7352,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:skeletal_frostweaver",
+      "name": "Skeletal Frostweaver",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 2861,
+        "resource_max": 2975,
+        "attack_power": 229,
+        "spell_power": 229,
+        "armor": 887,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skeletal_frostweaver.default",
+      "loot": "loot:skeletal_frostweaver",
+      "display": {
+        "display_id": 9783,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7341,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:skeletal_summoner",
+      "name": "Skeletal Summoner",
+      "level": [
+        39,
+        40
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 3069,
+        "resource_max": 3191,
+        "attack_power": 271,
+        "spell_power": 271,
+        "armor": 1006,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_weakness",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skeletal_summoner.default",
+      "loot": "loot:skeletal_summoner",
+      "display": {
+        "display_id": 1245,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7342,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:splinterbone_centurion",
+      "name": "Splinterbone Centurion",
+      "level": [
+        38,
+        39
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 1594,
+        "resource_max": 0,
+        "attack_power": 243,
+        "spell_power": 243,
+        "armor": 1785,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thunderclap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.splinterbone_centurion.default",
+      "loot": "loot:splinterbone_centurion",
+      "display": {
+        "display_id": 7848,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7439
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7346,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:splinterbone_skeleton",
+      "name": "Splinterbone Skeleton",
+      "level": [
+        35,
+        35
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 290,
+        "resource_max": 0,
+        "attack_power": 161,
+        "spell_power": 161,
+        "armor": 1328,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.splinterbone_skeleton.default",
+      "display": {
+        "display_id": 7550,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7343,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:splinterbone_warrior",
+      "name": "Splinterbone Warrior",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 1524,
+        "resource_max": 0,
+        "attack_power": 262,
+        "spell_power": 262,
+        "armor": 2492,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.splinterbone_warrior.default",
+      "loot": "loot:splinterbone_warrior",
+      "display": {
+        "display_id": 5231,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7487,
+          "off_hand": 1757
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7344,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:thorn_eater_ghoul",
+      "name": "Thorn Eater Ghoul",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3976,
+        "resource_max": 0,
+        "attack_power": 314,
+        "spell_power": 314,
+        "armor": 1495,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ravenous_claw"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.thorn_eater_ghoul.default",
+      "loot": "loot:thorn_eater_ghoul",
+      "display": {
+        "display_id": 1065,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7348,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:withered_battle_boar",
+      "name": "Withered Battle Boar",
+      "level": [
+        34,
+        34
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 1215,
+        "resource_max": 0,
+        "attack_power": 157,
+        "spell_power": 157,
+        "armor": 1296,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.withered_battle_boar.default",
+      "loot": "loot:withered_battle_boar",
+      "display": {
+        "display_id": 6121,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7333,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:withered_quilguard",
+      "name": "Withered Quilguard",
+      "level": [
+        35,
+        36
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3639,
+        "resource_max": 0,
+        "attack_power": 280,
+        "spell_power": 280,
+        "armor": 2151,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.withered_quilguard.default",
+      "loot": "loot:withered_quilguard",
+      "display": {
+        "display_id": 11383,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7485,
+          "off_hand": 1757
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7329,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:withered_reaver",
+      "name": "Withered Reaver",
+      "level": [
+        35,
+        36
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3639,
+        "resource_max": 0,
+        "attack_power": 330,
+        "spell_power": 330,
+        "armor": 1434,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cleave",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.withered_reaver.default",
+      "loot": "loot:withered_reaver",
+      "display": {
+        "display_id": 11384,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7426
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7328,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:withered_spearhide",
+      "name": "Withered Spearhide",
+      "level": [
+        34,
+        35
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3477,
+        "resource_max": 0,
+        "attack_power": 274,
+        "spell_power": 274,
+        "armor": 1328,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.diseased_shot",
+        "ability:creature.shoot",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.withered_spearhide.default",
+      "loot": "loot:withered_spearhide",
+      "display": {
+        "display_id": 11385,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 12857,
+          "ranged": 10671
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7332,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:withered_warrior",
+      "name": "Withered Warrior",
+      "level": [
+        34,
+        35
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 3477,
+        "resource_max": 0,
+        "attack_power": 274,
+        "spell_power": 274,
+        "armor": 1992,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rushing_charge",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.withered_warrior.default",
+      "loot": "loot:withered_warrior",
+      "display": {
+        "display_id": 11386,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7428,
+          "off_hand": 1706
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7327,
+        "notes": "dungeon scale: health 9500 bp, damage 19000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.enrage",
+      "name": "Enrage",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:generic.enraged_30",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 870
+      },
+      "notes": "Spec 14 §10.2: the Withered quilboar enrage below 30 % health (spell 8599, EventAI), once a fight: a `self_hp_below_bp` 3000 gambit rule with a cooldown longer than any fight, applying the shared `aura:generic.enraged_30`."
+    },
+    {
+      "id": "ability:creature.diseased_shot",
+      "name": "Diseased Shot",
+      "icon": "Spell_Shadow_CallofBone",
+      "school": "nature",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "ranged",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.diseased_shot"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 2246
+      },
+      "notes": "Spec 14 §10.2: the Withered Spearhide's shot: nature damage and a disease over time (spell 11397, nature; its Strength and Agility loss is folded into the damage over time)."
+    },
+    {
+      "id": "ability:creature.flame_spike",
+      "name": "Flame Spike",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 40,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.flame_spike"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 33
+      },
+      "notes": "Spec 14 §10.2: the Death's Head Geomancer's pillar of flame on the whole party, then fire over time (spell 8814, fire, 30 s category cooldown)."
+    },
+    {
+      "id": "ability:creature.cripple",
+      "name": "Cripple",
+      "icon": "Spell_Shadow_Cripple",
+      "school": "shadow",
+      "cast_ticks": 15,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.cripple"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 351
+      },
+      "notes": "Spec 14 §10.2: the Death's Head Necromancer slows one hero's attacks and weakens their blows (spell 11443, shadow; its movement slow means nothing here)."
+    },
+    {
+      "id": "ability:creature.bone_armor",
+      "name": "Bone Armor",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "school": "shadow",
+      "cooldown_ticks": 600,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.bone_armor",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2737
+      },
+      "notes": "Spec 14 §10.2: the Death's Head Necromancer's absorb on itself as the fight opens (spell 11445, absorbs 278-323 for 60 s), `ability:creature.power_word_shield`'s shape."
+    },
+    {
+      "id": "ability:creature.ravenous_claw",
+      "name": "Ravenous Claw",
+      "icon": "Ability_GhoulFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 14000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 4201
+      },
+      "notes": "Spec 14 §10.2: the Thorn Eater Ghoul's heavy claw on its target (spell 12538, physical); the drain's heal to the ghoul is folded into the blow."
+    }
+  ]
+}

@@ -1511,6 +1511,155 @@
         "ability:creature.scarlet_resurrection"
       ],
       "gambits": "gambit:creature.high_inquisitor_whitemane.default"
+    },
+    {
+      "entry": 7327,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.rushing_charge",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.withered_warrior.default"
+    },
+    {
+      "entry": 7332,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.diseased_shot",
+        "ability:creature.shoot",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.withered_spearhide.default"
+    },
+    {
+      "entry": 7333,
+      "dungeon": "razorfen_downs",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.withered_battle_boar.default"
+    },
+    {
+      "entry": 7335,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.slow",
+        "ability:creature.flame_spike",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.deaths_head_geomancer.default"
+    },
+    {
+      "entry": 7329,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.withered_quilguard.default"
+    },
+    {
+      "entry": 7328,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cleave",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.withered_reaver.default"
+    },
+    {
+      "entry": 7337,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.cripple",
+        "ability:creature.bone_armor"
+      ],
+      "gambits": "gambit:creature.deaths_head_necromancer.default"
+    },
+    {
+      "entry": 7343,
+      "dungeon": "razorfen_downs",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.splinterbone_skeleton.default"
+    },
+    {
+      "entry": 7348,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.ravenous_claw"
+      ],
+      "gambits": "gambit:creature.thorn_eater_ghoul.default"
+    },
+    {
+      "entry": 7344,
+      "dungeon": "razorfen_downs",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.splinterbone_warrior.default"
+    },
+    {
+      "entry": 7352,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.silence"
+      ],
+      "gambits": "gambit:creature.frozen_soul.default"
+    },
+    {
+      "entry": 7341,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.skeletal_frostweaver.default"
+    },
+    {
+      "entry": 7346,
+      "dungeon": "razorfen_downs",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.thunderclap"
+      ],
+      "gambits": "gambit:creature.splinterbone_centurion.default"
+    },
+    {
+      "entry": 7347,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.boneflayer_ghoul.default"
+    },
+    {
+      "entry": 7342,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.curse_of_weakness",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.skeletal_summoner.default"
+    },
+    {
+      "entry": 7353,
+      "dungeon": "razorfen_downs",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_nova"
+      ],
+      "gambits": "gambit:creature.freezing_spirit.default"
     }
   ]
 }

@@ -1,0 +1,1352 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:boneflayer_ghoul",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:corpseshroud",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:deaths_head_vestment",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        220,
+        812
+      ],
+      "source": {
+        "vmangos_entry": 7347,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deaths_head_geomancer",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        128,
+        762
+      ],
+      "source": {
+        "vmangos_entry": 7335,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deaths_head_necromancer",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:corpseshroud",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:deaths_head_vestment",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30015",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        184,
+        820
+      ],
+      "source": {
+        "vmangos_entry": 7337,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:freezing_spirit",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:corpseshroud",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deaths_head_vestment",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        225,
+        995
+      ],
+      "source": {
+        "vmangos_entry": 7353,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:frozen_soul",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:corpseshroud",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:deaths_head_vestment",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        213,
+        283
+      ],
+      "source": {
+        "vmangos_entry": 7352,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30026",
+      "entries": [
+        {
+          "item": "item:robe_of_the_magi",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elemental_raiment",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hellslayer_battle_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:speedsteel_rapier",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:swiftwind",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sword_of_the_magistrate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grim_reaper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gazlowes_charm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crushridge_bindings",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30026,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30028",
+      "entries": [
+        {
+          "item": "item:necklace_of_calisea",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:basilisk_hide_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thornstone_sledgehammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blazing_emblem",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:umbral_crystal",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jainas_firestarter",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ogrons_sash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skeletal_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_silencer",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30028,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:skeletal_frostweaver",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:corpseshroud",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        196,
+        823
+      ],
+      "source": {
+        "vmangos_entry": 7341,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:skeletal_summoner",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:corpseshroud",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deaths_head_vestment",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        153,
+        892
+      ],
+      "source": {
+        "vmangos_entry": 7342,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:splinterbone_centurion",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 250
+        }
+      ],
+      "coin_copper": [
+        58,
+        316
+      ],
+      "source": {
+        "vmangos_entry": 7346,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:splinterbone_warrior",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        63,
+        257
+      ],
+      "source": {
+        "vmangos_entry": 7344,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:thorn_eater_ghoul",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:corpseshroud",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:deaths_head_vestment",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        238,
+        835
+      ],
+      "source": {
+        "vmangos_entry": 7348,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:withered_battle_boar",
+      "entries": [
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 7333,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:withered_quilguard",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        129,
+        779
+      ],
+      "source": {
+        "vmangos_entry": 7329,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:withered_reaver",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:manslayer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:freezing_shard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:quillward_harness",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        196,
+        761
+      ],
+      "source": {
+        "vmangos_entry": 7328,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:withered_spearhide",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:quillshooter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        148,
+        711
+      ],
+      "source": {
+        "vmangos_entry": 7332,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:withered_warrior",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:ebony_boneclub",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:boneslasher",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:thoughtcast_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:briar_tredders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stormgale_fists",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30054",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 3
+        }
+      ],
+      "coin_copper": [
+        105,
+        733
+      ],
+      "source": {
+        "vmangos_entry": 7327,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

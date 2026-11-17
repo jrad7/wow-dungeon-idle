@@ -1,0 +1,102 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.diseased_shot",
+      "name": "Diseased Shot",
+      "icon": "Spell_Shadow_CallofBone",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §10.2: the Withered Spearhide's disease, a nature hit every 3 s for 15 s."
+    },
+    {
+      "id": "aura:creature.flame_spike",
+      "name": "Flame Spike",
+      "icon": "Spell_Fire_SelfDestruct",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 90,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "flat": 15,
+              "coef_bp": 1000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §10.2: Flame Spike's burn, fire every 3 s for 9 s."
+    },
+    {
+      "id": "aura:creature.cripple",
+      "name": "Cripple",
+      "icon": "Spell_Shadow_Cripple",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.2: slower turns and weaker blows for 15 s (vanilla doubles the time between attacks and halves Strength; softened for a whole turn bar)."
+    },
+    {
+      "id": "aura:creature.bone_armor",
+      "name": "Bone Armor",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "absorb": {
+            "amount": 300
+          }
+        }
+      ],
+      "notes": "Spec 14 §10.2: the Necromancer's bone shell, absorbing 300 damage for 60 s (spell 11445)."
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:blazing_emblem",
+      "name": "Blazing Emblem",
+      "icon": "INV_Jewelry_Talisman_01",
+      "display_id": 6484,
+      "quality": "rare",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 38,
+      "item_level": 43,
+      "sell_price_copper": 1625,
+      "buy_price_copper": 6500,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 2802
+      }
+    },
+    {
+      "id": "item:boneslasher",
+      "name": "Boneslasher",
+      "icon": "INV_Sword_41",
+      "display_id": 20149,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 32,
+      "item_level": 37,
+      "raw": {
+        "str": 16,
+        "agi": 5,
+        "sta": 7,
+        "dps_x100": 3259,
+        "speed_ms": 2700
+      },
+      "sell_price_copper": 13754,
+      "buy_price_copper": 68773,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10573
+      }
+    },
+    {
+      "id": "item:elemental_raiment",
+      "name": "Elemental Raiment",
+      "icon": "INV_Chest_Leather_03",
+      "display_id": 18338,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 36,
+      "item_level": 41,
+      "raw": {
+        "armor": 59
+      },
+      "sell_price_copper": 5648,
+      "buy_price_copper": 28240,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 9434
+      }
+    },
+    {
+      "id": "item:freezing_shard",
+      "name": "Freezing Shard",
+      "icon": "INV_Wand_01",
+      "display_id": 28747,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "dps_x100": 3577,
+        "speed_ms": 1300
+      },
+      "class_mask": [
+        "class:mage"
+      ],
+      "sell_price_copper": 9592,
+      "buy_price_copper": 47960,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10572
+      }
+    },
+    {
+      "id": "item:grim_reaper",
+      "name": "Grim Reaper",
+      "icon": "INV_Spear_02",
+      "display_id": 28764,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "dps_x100": 3565,
+        "speed_ms": 3100
+      },
+      "sell_price_copper": 15805,
+      "buy_price_copper": 79026,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13054
+      }
+    },
+    {
+      "id": "item:hellslayer_battle_axe",
+      "name": "Hellslayer Battle Axe",
+      "icon": "INV_Axe_24",
+      "display_id": 25599,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "dps_x100": 3552,
+        "speed_ms": 2900
+      },
+      "sell_price_copper": 17209,
+      "buy_price_copper": 86048,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13017
+      }
+    },
+    {
+      "id": "item:manslayer",
+      "name": "Manslayer",
+      "icon": "INV_Axe_04",
+      "display_id": 28796,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "sta": 8,
+        "dps_x100": 3453,
+        "speed_ms": 3200
+      },
+      "sell_price_copper": 15875,
+      "buy_price_copper": 79375,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10570
+      }
+    },
+    {
+      "id": "item:quillward_harness",
+      "name": "Quillward Harness",
+      "icon": "INV_Chest_Leather_08",
+      "display_id": 28808,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 34,
+      "item_level": 39,
+      "raw": {
+        "str": 8,
+        "agi": 19,
+        "armor": 120
+      },
+      "sell_price_copper": 6191,
+      "buy_price_copper": 30956,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10583
+      }
+    },
+    {
+      "id": "item:robe_of_the_magi",
+      "name": "Robe of the Magi",
+      "icon": "INV_Chest_Cloth_17",
+      "display_id": 16667,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "intellect": 6,
+        "spirit": 5,
+        "armor": 58
+      },
+      "sell_price_copper": 5067,
+      "buy_price_copper": 25335,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1716
+      }
+    },
+    {
+      "id": "item:stormgale_fists",
+      "name": "Stormgale Fists",
+      "icon": "INV_Gauntlets_11",
+      "display_id": 28685,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 31,
+      "item_level": 36,
+      "raw": {
+        "str": 10,
+        "sta": 3,
+        "spirit": 7,
+        "armor": 149
+      },
+      "sell_price_copper": 2905,
+      "buy_price_copper": 14528,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10584
+      }
+    },
+    {
+      "id": "item:swiftwind",
+      "name": "Swiftwind",
+      "icon": "INV_Weapon_Crossbow_04",
+      "display_id": 25607,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "crossbow",
+      "required_level": 35,
+      "item_level": 40,
+      "raw": {
+        "agi": 7,
+        "dps_x100": 2125,
+        "speed_ms": 2000
+      },
+      "sell_price_copper": 9630,
+      "buy_price_copper": 48150,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13038
+      }
+    },
+    {
+      "id": "item:sword_of_the_magistrate",
+      "name": "Sword of the Magistrate",
+      "icon": "INV_Sword_41",
+      "display_id": 28678,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 36,
+      "item_level": 41,
+      "raw": {
+        "str": 8,
+        "sta": 15,
+        "spirit": 10,
+        "dps_x100": 3652,
+        "speed_ms": 3300
+      },
+      "sell_price_copper": 17596,
+      "buy_price_copper": 87983,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13042
+      }
+    },
+    {
+      "id": "item:the_silencer",
+      "name": "The Silencer",
+      "icon": "INV_Weapon_Rifle_08",
+      "display_id": 28634,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "gun",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "dps_x100": 2232,
+        "speed_ms": 2800
+      },
+      "sell_price_copper": 11532,
+      "buy_price_copper": 57661,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13138
+      }
+    },
+    {
+      "id": "item:thornstone_sledgehammer",
+      "name": "Thornstone Sledgehammer",
+      "icon": "INV_Hammer_04",
+      "display_id": 15467,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 37,
+      "item_level": 42,
+      "raw": {
+        "str": 20,
+        "dps_x100": 3719,
+        "speed_ms": 3200
+      },
+      "sell_price_copper": 19407,
+      "buy_price_copper": 97038,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1722
+      }
+    },
+    {
+      "id": "item:thoughtcast_boots",
+      "name": "Thoughtcast Boots",
+      "icon": "INV_Boots_01",
+      "display_id": 19993,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 33,
+      "item_level": 38,
+      "raw": {
+        "sta": 3,
+        "intellect": 6,
+        "spirit": 13,
+        "armor": 38
+      },
+      "sell_price_copper": 3377,
+      "buy_price_copper": 16885,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10578
+      }
+    },
+    {
+      "id": "item:umbral_crystal",
+      "name": "Umbral Crystal",
+      "icon": "INV_Misc_Orb_04",
+      "display_id": 24122,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 38,
+      "item_level": 43,
+      "raw": {
+        "sta": 5
+      },
+      "sell_price_copper": 5613,
+      "buy_price_copper": 22453,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13029
+      }
+    }
+  ]
+}

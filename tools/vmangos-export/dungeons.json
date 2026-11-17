@@ -65,6 +65,13 @@
       "health_scale_bp": 9500,
       "damage_scale_bp": 19000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "razorfen_downs",
+      "map_id": 129,
+      "health_scale_bp": 9500,
+      "damage_scale_bp": 19000,
+      "armor_scale_bp": 10000
     }
   ]
 }
