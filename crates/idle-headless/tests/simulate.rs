@@ -608,6 +608,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-059] spec 14 §11.5, Uldaman (issue #47 I47.8).
+        (
+            "target:uld_fresh_clear",
+            "dungeon:uldaman",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:uld_run_duration",
+            "dungeon:uldaman",
+            "run_ticks.p50",
+            4000,
+            6500,
+        ),
+        (
+            "target:uld_trash_fight",
+            "dungeon:uldaman",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

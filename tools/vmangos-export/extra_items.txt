@@ -356,3 +356,33 @@
 13863 ragefire_chasm  # Runecloth Gloves: random_gear 50-54: real green at the band floor
 14802 ragefire_chasm  # Bloodlust Gauntlets: random_gear 50-54: real green at the band floor
 19293 ragefire_chasm  # Last Year's Mutton: random_gear 50-54: vendor white at the band floor
+
+# bracket_blue tier at required level 46 (issue #47, I47.8, D9): real Rares of required level
+# 42-46 (Uldaman's own Grimlok's Charge and four other Rares already in the pack join too). Trinkets,
+# random-suffix items and PvP rank items are left out. Only items some spec wears.
+18710 ragefire_chasm  # Arena Bracers: bracket_blue l46
+18712 ragefire_chasm  # Arena Vambraces: bracket_blue l46
+10798 ragefire_chasm  # Atal'alarion's Tusk Ring: bracket_blue l46
+13046 ragefire_chasm  # Blanchard's Stout: bracket_blue l46
+6440 ragefire_chasm  # Brainlash: bracket_blue l46
+17055 ragefire_chasm  # Changuk Smasher: bracket_blue l46
+9479 ragefire_chasm  # Embrace of the Lycan: bracket_blue l46
+12542 ragefire_chasm  # Funeral Pyre Vestment: bracket_blue l46
+17742 ragefire_chasm  # Fungus Shroud Armor: bracket_blue l46
+13139 ragefire_chasm  # Guttbuster: bracket_blue l46
+10799 ragefire_chasm  # Headspike: bracket_blue l46
+8348 ragefire_chasm  # Helm of Fire: bracket_blue l46
+13085 ragefire_chasm  # Horizon Choker: bracket_blue l46
+18083 ragefire_chasm  # Jumanza Grips: bracket_blue l46
+9641 ragefire_chasm  # Lifeblood Amulet: bracket_blue l46
+17755 ragefire_chasm  # Satyrmane Sash: bracket_blue l46
+12531 ragefire_chasm  # Searing Needle: bracket_blue l46
+10633 ragefire_chasm  # Silvershell Leggings: bracket_blue l46
+10630 ragefire_chasm  # Soulcatcher Halo: bracket_blue l46
+9484 ragefire_chasm  # Spellshock Leggings: bracket_blue l46
+2040 ragefire_chasm  # Troll Protector: bracket_blue l46
+7939 ragefire_chasm  # Truesilver Breastplate: bracket_blue l46
+11603 ragefire_chasm  # Vilerend Slicer: bracket_blue l46
+17748 ragefire_chasm  # Vinerot Sandals: bracket_blue l46
+13066 ragefire_chasm  # Wyrmslayer Spaulders: bracket_blue l46
+18082 ragefire_chasm  # Zum'rah's Vexing Cane: bracket_blue l46

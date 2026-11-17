@@ -76,8 +76,8 @@
     {
       "slug": "uldaman",
       "map_id": 70,
-      "health_scale_bp": 9000,
-      "damage_scale_bp": 18000,
+      "health_scale_bp": 13500,
+      "damage_scale_bp": 15000,
       "armor_scale_bp": 10000
     }
   ]

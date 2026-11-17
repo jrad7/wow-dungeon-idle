@@ -72,6 +72,7 @@ fn the_whole_game_clears_every_dungeon_saves_imports_and_comes_back() {
     cleared.sort_unstable();
     cleared.dedup();
     // Issue #46 I46.6: Razorfen Downs, the script's last dungeon, gets eleven runs; seed 43 clears
-    // the eleventh. Issue #47 I47.7: Uldaman follows with three runs; seed 43 clears the third.
+    // the eleventh. Issue #47 I47.7: Uldaman follows with three runs,
+    // five since I47.8's tune; seed 43 clears the fifth.
     assert_eq!(cleared.len(), dungeons.len(), "{cleared:?} of {dungeons:?}");
 }

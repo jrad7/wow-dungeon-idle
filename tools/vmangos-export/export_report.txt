@@ -22,7 +22,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 530
+  items/ragefire_chasm.json: 556
   items/razorfen_downs.json: 24
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
@@ -64,7 +64,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   scarlet_monastery_armory: health 10500 bp, damage 28000 bp, armor 10000 bp
   scarlet_monastery_cathedral: health 9500 bp, damage 19000 bp, armor 10000 bp
   razorfen_downs: health 11000 bp, damage 26000 bp, armor 10000 bp
-  uldaman: health 9000 bp, damage 18000 bp, armor 10000 bp
+  uldaman: health 13500 bp, damage 15000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 17
   Classification differs from vmangos rank: 67
@@ -72,13 +72,13 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 180
   Creature resistance or immunity dropped: 161
   Creature spells and scripts not imported: 328
-  Item carry limit dropped: 49
-  Item equip spell unmapped: 79
-  Item race limit dropped: 5
+  Item carry limit dropped: 53
+  Item equip spell unmapped: 84
+  Item race limit dropped: 6
   Item set dropped: 16
   Item skipped: 1449
-  Item spell not exported: 58
-  Item stat dropped: 133
+  Item spell not exported: 61
+  Item stat dropped: 139
   Loot chance raised to 1 bp: 18
   Loot group made explicit: 27
   Loot quest row skipped: 113
@@ -902,9 +902,10 @@ Creature spells and scripts not imported (328):
   creature:withered_warrior (7327): spell_list_id 73270
   creature:wolf_master_nandos (3927): ai_name EventAI
   creature:wolfguard_worg (5058): ai_name EventAI
-Item carry limit dropped (49):
+Item carry limit dropped (53):
   10634 Mindseye Circle: 1
   1156 Lavishly Jeweled Ring: 1
+  12531 Searing Needle: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
   13093 Blush Ember Ring: 1
@@ -913,6 +914,8 @@ Item carry limit dropped (49):
   13097 Thunderbrow Ring: 1
   1447 Ring of Saviors: 1
   1491 Ring of Precision: 1
+  18082 Zum'rah's Vexing Cane: 1
+  18083 Jumanza Grips: 1
   19507 Inquisitor's Shawl: 1
   19508 Branded Leather Bracers: 1
   19509 Dusty Mail Boots: 1
@@ -942,6 +945,7 @@ Item carry limit dropped (49):
   6220 Meteor Shard: 1
   6321 Silverlaine's Family Seal: 1
   6332 Black Pearl Ring: 1
+  6440 Brainlash: 1
   6463 Deep Fathom Ring: 1
   6691 Swinetusk Shank: 1
   6692 Pronged Reaver: 1
@@ -952,7 +956,7 @@ Item carry limit dropped (49):
   9384 Stonevault Shiv: 1
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
-Item equip spell unmapped (79):
+Item equip spell unmapped (84):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -984,6 +988,7 @@ Item equip spell unmapped (79):
   1716 Robe of the Magi: spell 15714
   1717 Double Link Tunic: spell 18369
   1720 Tanglewood Staff: spell 9411
+  18082 Zum'rah's Vexing Cane: spell 14248
   18238 Shadowskin Gloves: spell 7597
   19507 Inquisitor's Shawl: spell 9415
   19508 Branded Leather Bracers: spell 9142
@@ -995,6 +1000,7 @@ Item equip spell unmapped (79):
   20101 Highlander's Lizardhide Boots: spell 9138
   20113 Highlander's Leather Boots: spell 23990
   20113 Highlander's Leather Boots: spell 9138
+  2040 Troll Protector: spell 13675
   2262 Mark of Kern: spell 9331
   2271 Staff of the Blessed Seer: spell 9314
   2277 Necromancer Leggings: spell 7709
@@ -1018,6 +1024,7 @@ Item equip spell unmapped (79):
   7756 Dog Training Gloves: spell 14565
   7757 Windweaver Staff: spell 13599
   7787 Resplendent Guardian: spell 13674
+  7939 Truesilver Breastplate: spell 9778
   867 Gloves of Holy Might: spell 18074
   867 Gloves of Holy Might: spell 7597
   867 Gloves of Holy Might: spell 9331
@@ -1032,12 +1039,15 @@ Item equip spell unmapped (79):
   9413 The Rockpounder: spell 7598
   9431 Papal Fez: spell 9408
   9434 Elemental Raiment: spell 14248
-Item race limit dropped (5):
+  9479 Embrace of the Lycan: spell 15807
+  9484 Spellshock Leggings: spell 14047
+Item race limit dropped (6):
   19293 Last Year's Mutton
   19556 Protector's Sword
   19808 Rockhide Strongfish
   20092 Highlander's Chain Greaves
   23177 Lady Falther'ess' Finger
+  9484 Spellshock Leggings
 Item set dropped (16):
   10328 Scarlet Chestpiece: set 163
   10329 Scarlet Belt: set 163
@@ -2505,10 +2515,12 @@ Item skipped (1449):
   wailing_caverns: 9815 Fortified Leggings: random_property 585
   wailing_caverns: 9816 Fortified Shield: random_property 2016
   wailing_caverns: 9818 Fortified Chain: random_property 501
-Item spell not exported (58):
+Item spell not exported (61):
   10761 Coldrage Dagger: spell 13439 on hit
   10772 Glutton's Cleaver: spell 18075 on hit
   11121 Darkwater Talwar: spell 16408 on hit
+  11603 Vilerend Slicer: spell 16405 on hit
+  12531 Searing Needle: spell 16454 on hit
   1265 Scorpion Sting: spell 18208 on hit
   12974 The Black Knight: spell 14106 on hit
   12992 Searing Blade: spell 16413 on hit
@@ -2548,6 +2560,7 @@ Item spell not exported (58):
   7753 Bloodspiller: spell 18200 on hit
   8006 The Ziggler: spell 13482 on hit
   8225 Tainted Pierce: spell 13530 on hit
+  8348 Helm of Fire: spell 10578 on use
   869 Dazzling Longsword: spell 13752 on hit
   870 Fiery War Axe: spell 18796 on hit
   871 Flurry Axe: spell 18797 on hit
@@ -2564,7 +2577,7 @@ Item spell not exported (58):
   9425 Pendulum of Doom: spell 10373 on hit
   9465 Digmaster 5000: spell 11791 on hit
   9511 Bloodletter Scalpel: spell 13486 on hit
-Item stat dropped (133):
+Item stat dropped (139):
   10571 Ebony Boneclub: shadow_res 5
   10572 Freezing Shard: dmg_type1 4
   10763 Icemetal Barbute: frost_res 10
@@ -2575,9 +2588,11 @@ Item stat dropped (133):
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
   1204 The Green Tower: block 25
+  12542 Funeral Pyre Vestment: fire_res 10
   12979 Firebane Cloak: fire_res 5
   12984 Skycaller: dmg_type1 6
   12997 Redbeard Crest: block 11
+  13046 Blanchard's Stout: fire_res 5
   13062 Thunderwood: dmg_type1 3
   13063 Starfaller: dmg_type1 6
   13064 Jaina's Firestarter: dmg_type1 2
@@ -2614,9 +2629,12 @@ Item stat dropped (133):
   1604 Chromatic Sword: nature_res 7
   1604 Chromatic Sword: shadow_res 7
   1722 Thornstone Sledgehammer: nature_res 10
+  17748 Vinerot Sandals: nature_res 12
+  17755 Satyrmane Sash: shadow_res 10
   1981 Icemail Jerkin: frost_res 10
   1992 Swampchill Fetish: frost_res 5
   1992 Swampchill Fetish: shadow_res 5
+  2040 Troll Protector: block 27
   2214 Wooden Buckler: block 3
   2215 Wooden Shield: block 2
   2216 Simple Buckler: block 3
@@ -2684,6 +2702,7 @@ Item stat dropped (133):
   8135 Chromite Shield: block 21
   8184 Firestarter: dmg_type1 2
   8186 Dire Wand: dmg_type1 5
+  8348 Helm of Fire: fire_res 5
   936 Midnight Mace: dmg_type2 5
   936 Midnight Mace: shadow_res 10
   9381 Earthen Rod: dmg_type1 3

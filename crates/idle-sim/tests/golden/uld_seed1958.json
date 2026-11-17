@@ -1,6 +1,6 @@
 {
   "name": "uld_seed1958",
-  "content_hash": "blake3:132ad2e32b5fe73d77302e12df0ec1ae91077860b3183ec2b7b3ca993b9cd3f8",
+  "content_hash": "blake3:a34d73de0af1881c269f6bd4c47549be2042891f134a85511550d8c9188bc93a",
   "seed": 1958,
   "commands": [
     [
@@ -375,11 +375,11 @@
       }
     ],
     [
-      73363,
+      73756,
       "AcknowledgeSummary"
     ],
     [
-      73363,
+      73756,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -389,11 +389,11 @@
       }
     ],
     [
-      77495,
+      79201,
       "AcknowledgeSummary"
     ],
     [
-      77495,
+      79201,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -403,11 +403,11 @@
       }
     ],
     [
-      82475,
+      85354,
       "AcknowledgeSummary"
     ],
     [
-      82475,
+      85354,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -417,10 +417,10 @@
       }
     ]
   ],
-  "ticks": 87214,
+  "ticks": 90654,
   "expect": {
-    "event_hash": "blake3:d6046008ee2ec6cc80d2ce953cc1a36513fc0bc9756b784ac3a377953869e2be",
-    "state_hash": "blake3:1cd36566d4600c6622a4024a39b044db5b5f2542238879c6ea3e806466df8181",
+    "event_hash": "blake3:7166efb72dac996824eda348ed1a179b2e99e4c8ea268b9d893ad68ab971a144",
+    "state_hash": "blake3:186cbcbc20fb55bdf7f84dbc3be3ebd8af1fc3241613faf122752084c6a48145",
     "outcome": "cleared"
   }
 }

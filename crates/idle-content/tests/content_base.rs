@@ -1754,6 +1754,7 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #46, I46.2: Razorfen Downs' trash, 16 exported items. I46.3: its bosses' 8,
     // summed with issue #47, I47.2: the [50,54] band's 5 exported items and 12 stand-ins (25).
     // Issue #47, I47.4: Uldaman's trash, 152 exported items. I47.5: its bosses' 14.
+    // I47.8: bracket_blue's level-46 tier, 26.
     assert_eq!(
         worn,
         636 + 29
@@ -1774,7 +1775,8 @@ fn every_wearable_item_has_a_display_id() {
             + 16
             + 25
             + 152
-            + 14,
+            + 14
+            + 26,
         "the export's items and the stand-ins"
     );
 }

@@ -379,6 +379,24 @@
     { "await": "run_summary" },
     { "command": "AcknowledgeSummary" },
     { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:uldaman", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:uldaman", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
     { "expect_dispatched": ["RunStarted", "WalkProgress", "CombatStarted", "AbilityUsed", "AuraApplied", "Damage", "Heal", "UnitDied", "CombatEnded", "RunFinished"] },
     "exit"
   ]

@@ -46,8 +46,8 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// issue #45 seed 43 also clears the Cathedral, on the second of its three runs; of seeds 3, 4, 6, 7,
 /// 12 and 90 none gets past an earlier dungeon. Razorfen Downs, the script's last, gets eleven runs (issue
 /// #46 I46.6): seed 43 wipes the first ten (five randoms at its floor of 34 clear about a third of
-/// runs) and clears the eleventh. Uldaman follows with three runs (issue #47, five randoms at its
-/// floor of 35): seed 43 wipes the first two and clears the third.
+/// runs) and clears the eleventh. Uldaman follows with five runs (issue #47, five randoms at its
+/// floor of 35; three until I47.8's tune): seed 43 wipes the first four and clears the fifth.
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
 /// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
@@ -74,7 +74,7 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
 /// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears all eleven
-/// among its runs, Razorfen Downs on the eleventh of its eleven and Uldaman on the third of its three
+/// among its runs, Razorfen Downs on the eleventh of its eleven and Uldaman on the fifth of its five
 /// (issue #47, as `check`; it cleared all ten from issue #46; 76, from issue #43, wipes its Armory runs; 25, from issue
 /// #42, wipes its Library runs; 639, from issue #40, wipes in Blackfathom Deeps).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");
