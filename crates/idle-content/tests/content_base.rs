@@ -1090,6 +1090,74 @@ fn rfd_bosses_follow_spec_14() {
     assert_eq!(thresholds, [1500, 5000]);
 }
 
+// [DGN-001] Spec 14 §11.2: Uldaman's 18 trash creatures are exported at their dump
+// levels (35-45), elite or normal as the dump ranks them (issue #47, I47.4).
+#[test]
+fn uld_trash_follows_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let elite = [
+        ("stonevault_rockchewer", [36, 37]),
+        ("stonevault_oracle", [37, 38]),
+        ("stonevault_cave_lurker", [38, 39]),
+        ("shrike_bat", [38, 39]),
+        ("jadespine_basilisk", [39, 40]),
+        ("shadowforge_relic_hunter", [39, 40]),
+        ("stonevault_brawler", [43, 44]),
+        ("stonevault_geomancer", [43, 44]),
+        ("stone_steward", [44, 44]),
+        ("stonevault_mauler", [44, 45]),
+        ("stonevault_flameweaver", [44, 45]),
+    ];
+    let normal = [
+        ("cleft_scorpid", [35, 36]),
+        ("stonevault_ambusher", [35, 35]),
+        ("earthen_rocksmasher", [42, 43]),
+        ("earthen_sculptor", [42, 43]),
+        ("deadly_cleft_scorpid", [42, 43]),
+        ("earthen_stonebreaker", [44, 45]),
+        ("earthen_stonecarver", [44, 45]),
+    ];
+    for (slugs, class) in [
+        (elite.as_slice(), Classification::Elite),
+        (normal.as_slice(), Classification::Normal),
+    ] {
+        for (slug, level) in slugs {
+            let c = creature(slug);
+            assert_eq!(c.classification, class, "{slug}");
+            assert_eq!(c.level, *level, "{slug}");
+        }
+    }
+    // The Stonevault fighters enrage below 50 % health, once a fight (spec 14 §11.2).
+    for slug in [
+        "stonevault_ambusher",
+        "stonevault_rockchewer",
+        "stonevault_brawler",
+        "stonevault_mauler",
+    ] {
+        let c = creature(slug);
+        assert!(
+            c.abilities
+                .iter()
+                .any(|a| a.as_str() == "ability:creature.enrage"),
+            "{slug} has no enrage"
+        );
+        let list = db.by_id(&c.gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(|g| matches!(
+                g.condition,
+                idle_content::combat::Condition::SelfHpBelowBp { bp: 5000 }
+            ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.enrage")),
+            "{slug} does not enrage at 50 %"
+        );
+    }
+}
+
 // [DGN-002] Spec 14 §3.4 (generalises spec 13 §7.3's RFC → WC → DM): the
 // `unlock_requires` graph of every dungeon in content is one chain rooted at
 // RFC, each dungeon's tier one more than the tier of the one it requires.
@@ -1576,9 +1644,10 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Blackfathom Deeps (issue #32, I32.3), 32 for Razorfen Kraul (issue #40, I40.4) and 9 for
     // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3),
     // 8 for the Cathedral (issue #45, I45.4), 16 for Razorfen Downs' trash (issue #46,
-    // I46.2) and 6 for its bosses and the Frost Spectre (I46.3):
+    // I46.2) and 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash
+    // (issue #47, I47.4):
     // `tools/vmangos-export/creature_kits.json`.
-    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6);
+    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18);
 }
 
 // [V1-003] Spec 09 §6: everything that can be worn says what it looks like: the export's
@@ -1625,9 +1694,27 @@ fn every_wearable_item_has_a_display_id() {
     // bracket_blue's level-41 tier, 22.
     // Issue #46, I46.2: Razorfen Downs' trash, 16 exported items. I46.3: its bosses' 8,
     // summed with issue #47, I47.2: the [50,54] band's 5 exported items and 12 stand-ins (25).
+    // Issue #47, I47.4: Uldaman's trash, 152 exported items.
     assert_eq!(
         worn,
-        636 + 29 + 79 + 55 + 19 + 17 + 107 + 16 + 17 + 94 + 26 + 40 + 22 + 17 + 68 + 22 + 16 + 25,
+        636 + 29
+            + 79
+            + 55
+            + 19
+            + 17
+            + 107
+            + 16
+            + 17
+            + 94
+            + 26
+            + 40
+            + 22
+            + 17
+            + 68
+            + 22
+            + 16
+            + 25
+            + 152,
         "the export's items and the stand-ins"
     );
 }
@@ -1655,7 +1742,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // (34 of spec 13's 53 kits, 6 of Shadowfang Keep's 26, 12 of Blackfathom Deeps' 27 and 25 of
 // Razorfen Kraul's 32 (issue #40, I40.4), 7 of the Scarlet Monastery Library's 9 (issue #43, I43.5), all 8 of
 // the Armory's (issue #44, I44.3), all 8 of the Cathedral's (issue #45, I45.4), 7 of
-// Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3); the exporter stops on one that does not resolve). The hands are the
+// Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3), 12 of
+// Uldaman's 18 trash (issue #47, I47.4); the exporter stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
 fn kit_creatures_hold_their_weapons() {
@@ -1674,7 +1762,7 @@ fn kit_creatures_hold_their_weapons() {
         .iter()
         .filter(|(_, c)| !c.display.held.is_empty())
         .count();
-    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7);
+    assert_eq!(armed, 34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12);
     // Scimitar and falchion: two weapons.
     assert_eq!(
         held("creature:edwin_vancleef"),

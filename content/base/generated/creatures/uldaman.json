@@ -1,0 +1,672 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:cleft_scorpid",
+      "name": "Cleft Scorpid",
+      "level": [
+        35,
+        36
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 1054,
+        "resource_max": 0,
+        "attack_power": 226,
+        "spell_power": 226,
+        "armor": 1434,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.cleft_scorpid.default",
+      "loot": "loot:cleft_scorpid",
+      "display": {
+        "display_id": 5985,
+        "scale_bp": 8700
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7078,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deadly_cleft_scorpid",
+      "name": "Deadly Cleft Scorpid",
+      "level": [
+        42,
+        43
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 1416,
+        "resource_max": 0,
+        "attack_power": 302,
+        "spell_power": 302,
+        "armor": 2343,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deadly_cleft_scorpid.default",
+      "loot": "loot:deadly_cleft_scorpid",
+      "display": {
+        "display_id": 5985,
+        "scale_bp": 9000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7405,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:earthen_rocksmasher",
+      "name": "Earthen Rocksmasher",
+      "level": [
+        42,
+        43
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2265,
+        "resource_max": 0,
+        "attack_power": 347,
+        "spell_power": 347,
+        "armor": 2343,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.earthen_rocksmasher.default",
+      "loot": "loot:earthen_rocksmasher",
+      "display": {
+        "display_id": 6010,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3502
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7011,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:earthen_sculptor",
+      "name": "Earthen Sculptor",
+      "level": [
+        42,
+        43
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 1585,
+        "resource_max": 3575,
+        "attack_power": 253,
+        "spell_power": 253,
+        "armor": 1205,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_shield",
+        "ability:creature.flame_buffet"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.earthen_sculptor.default",
+      "loot": "loot:earthen_sculptor",
+      "display": {
+        "display_id": 6009,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7493
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7012,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:earthen_stonebreaker",
+      "name": "Earthen Stonebreaker",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 2439,
+        "resource_max": 0,
+        "attack_power": 432,
+        "spell_power": 432,
+        "armor": 2668,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.earthen_stonebreaker.default",
+      "loot": "loot:earthen_stonebreaker",
+      "display": {
+        "display_id": 6010,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3502
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7396,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:earthen_stonecarver",
+      "name": "Earthen Stonecarver",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 1708,
+        "resource_max": 3801,
+        "attack_power": 375,
+        "spell_power": 375,
+        "armor": 1348,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_shield",
+        "ability:creature.flame_buffet"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.earthen_stonecarver.default",
+      "loot": "loot:earthen_stonecarver",
+      "display": {
+        "display_id": 6009,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5010
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7397,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:jadespine_basilisk",
+      "name": "Jadespine Basilisk",
+      "level": [
+        39,
+        40
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 5029,
+        "resource_max": 0,
+        "attack_power": 508,
+        "spell_power": 508,
+        "armor": 1723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.crystalline_slumber"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.jadespine_basilisk.default",
+      "loot": "loot:jadespine_basilisk",
+      "display": {
+        "display_id": 4486,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4863,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowforge_relic_hunter",
+      "name": "Shadowforge Relic Hunter",
+      "level": [
+        39,
+        40
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 4046,
+        "resource_max": 1283,
+        "attack_power": 473,
+        "spell_power": 473,
+        "armor": 1561,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.silence",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.relic_hunter_heal"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowforge_relic_hunter.default",
+      "loot": "loot:shadowforge_relic_hunter",
+      "display": {
+        "display_id": 6054,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7493
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4847,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shrike_bat",
+      "name": "Shrike Bat",
+      "level": [
+        38,
+        39
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 4815,
+        "resource_max": 0,
+        "attack_power": 468,
+        "spell_power": 468,
+        "armor": 1696,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sonic_burst"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shrike_bat.default",
+      "loot": "loot:shrike_bat",
+      "display": {
+        "display_id": 1954,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4861,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stone_steward",
+      "name": "Stone Steward",
+      "level": [
+        44,
+        44
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 5881,
+        "resource_max": 0,
+        "attack_power": 981,
+        "spell_power": 981,
+        "armor": 5004,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ground_tremor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stone_steward.default",
+      "loot": "loot:stone_steward",
+      "display": {
+        "display_id": 2234,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4860,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_ambusher",
+      "name": "Stonevault Ambusher",
+      "level": [
+        35,
+        35
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1342,
+        "resource_max": 0,
+        "attack_power": 220,
+        "spell_power": 220,
+        "armor": 398,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ambusher_backstab",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_ambusher.default",
+      "loot": "loot:stonevault_ambusher",
+      "display": {
+        "display_id": 763,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6443
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7175,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_brawler",
+      "name": "Stonevault Brawler",
+      "level": [
+        43,
+        44
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 5881,
+        "resource_max": 0,
+        "attack_power": 785,
+        "spell_power": 785,
+        "armor": 751,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_brawler.default",
+      "loot": "loot:stonevault_brawler",
+      "display": {
+        "display_id": 11166,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4855,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_cave_lurker",
+      "name": "Stonevault Cave Lurker",
+      "level": [
+        38,
+        39
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4815,
+        "resource_max": 0,
+        "attack_power": 468,
+        "spell_power": 468,
+        "armor": 1785,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.backstab",
+        "ability:creature.deadly_poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_cave_lurker.default",
+      "loot": "loot:stonevault_cave_lurker",
+      "display": {
+        "display_id": 722,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4850,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_flameweaver",
+      "name": "Stonevault Flameweaver",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 4270,
+        "resource_max": 3801,
+        "attack_power": 625,
+        "spell_power": 625,
+        "armor": 1348,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.fire_shield"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_flameweaver.default",
+      "loot": "loot:stonevault_flameweaver",
+      "display": {
+        "display_id": 160,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1600
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7321,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_geomancer",
+      "name": "Stonevault Geomancer",
+      "level": [
+        43,
+        44
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 4706,
+        "resource_max": 1483,
+        "attack_power": 730,
+        "spell_power": 730,
+        "armor": 2020,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.flame_buffet",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_geomancer.default",
+      "loot": "loot:stonevault_geomancer",
+      "display": {
+        "display_id": 1194,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1600
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4853,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_mauler",
+      "name": "Stonevault Mauler",
+      "level": [
+        44,
+        45
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 6098,
+        "resource_max": 0,
+        "attack_power": 858,
+        "spell_power": 858,
+        "armor": 800,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_mauler.default",
+      "loot": "loot:stonevault_mauler",
+      "display": {
+        "display_id": 11166,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7429
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 7320,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_oracle",
+      "name": "Stonevault Oracle",
+      "level": [
+        37,
+        38
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3746,
+        "resource_max": 1189,
+        "attack_power": 400,
+        "spell_power": 400,
+        "armor": 1363,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.lightning_shield",
+        "ability:creature.healing_ward",
+        "ability:creature.lava_spout"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_oracle.default",
+      "loot": "loot:stonevault_oracle",
+      "display": {
+        "display_id": 160,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7442
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4852,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stonevault_rockchewer",
+      "name": "Stonevault Rockchewer",
+      "level": [
+        36,
+        37
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4409,
+        "resource_max": 0,
+        "attack_power": 431,
+        "spell_power": 431,
+        "armor": 1546,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stonevault_rockchewer.default",
+      "loot": "loot:stonevault_rockchewer",
+      "display": {
+        "display_id": 721,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6799
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 4851,
+        "notes": "dungeon scale: health 11000 bp, damage 26000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

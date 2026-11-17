@@ -46,12 +46,12 @@ fn every_kit_matches_its_creature_def() {
     // Blackfathom Deeps (issue #32, I32.3), 32 for Razorfen Kraul (issue #40, I40.4) and 9 for
     // the Scarlet Monastery Library (issue #43, I43.5), 8 for the Armory (issue #44, I44.3), 8 for
     // the Cathedral (issue #45, I45.4), 16 for Razorfen Downs' trash (issue #46, I46.2) and
-    // 6 for its bosses and the Frost Spectre (I46.3).
-    assert_eq!(kits.len(), 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6);
+    // 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash (issue #47, I47.4).
+    assert_eq!(kits.len(), 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18);
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
         entries.len(),
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6,
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18,
         "an entry is listed twice"
     );
 
@@ -94,7 +94,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
         }
     }
     // + 16 for Razorfen Downs' trash (issue #46, I46.2), + 6 for its bosses (I46.3).
-    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6);
+    // + 18 for Uldaman's trash (issue #47, I47.4).
+    assert_eq!(checked, 53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18);
 }
 
 // [V1-003] every creature with a kit is in its own dungeon's packs (other dungeons may reuse

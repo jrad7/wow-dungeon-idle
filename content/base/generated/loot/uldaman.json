@@ -1,0 +1,2520 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:cleft_scorpid",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30056",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 7078,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deadly_cleft_scorpid",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 7405,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:earthen_rocksmasher",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30026",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        75,
+        304
+      ],
+      "source": {
+        "vmangos_entry": 7011,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:earthen_sculptor",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:shadowforge_bushmaster",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:pendulum_of_doom",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:miners_hat_of_the_deep",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:papal_fez",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        65,
+        1087
+      ],
+      "source": {
+        "vmangos_entry": 7012,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:earthen_stonebreaker",
+      "entries": [
+        {
+          "item": "item:obsidian_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        83,
+        422
+      ],
+      "source": {
+        "vmangos_entry": 7396,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:earthen_stonecarver",
+      "entries": [
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        71,
+        197
+      ],
+      "source": {
+        "vmangos_entry": 7397,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:jadespine_basilisk",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4863,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30030",
+      "entries": [
+        {
+          "item": "item:ankh_of_life",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:polished_jazeraint_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:curve_bladed_ripper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heavens_light",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:witchfury",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:khoos_point",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:plated_fist_of_hakoo",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:assault_band",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:furens_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sheepshear_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:enormous_ogre_belt",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30030,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30048",
+      "entries": [
+        {
+          "item": "item:crochet_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:protective_pavise",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blocking_targe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_chain_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sharp_shortsword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:whetted_claymore",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heavy_flint_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:splintering_battle_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blunting_mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crushing_maul",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fine_pointed_dagger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heavy_war_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:balanced_long_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sentinel_musket",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crochet_hat",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:thick_leather_hat",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:overlinked_coif",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:recurve_long_bow",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30048,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30049",
+      "entries": [
+        {
+          "item": "item:band_of_the_unicorn",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_mantle",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_pants",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_cowl",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_headpiece",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_leggings",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_spaulders",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_bracers",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_gauntlets",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_girdle",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_greaves",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_helm",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_legguards",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_pauldrons",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_wraps",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_robes",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_boots",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_mitts",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_mantle",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_belt",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:scorpashi_breastplate",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:scorpashi_skullcap",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_cord",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_bindings",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:keepers_cloak",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:khans_chestpiece",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:khans_buckler",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:khans_helmet",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:protector_armguards",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:protector_cape",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:tyrants_chestpiece",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:tyrants_shield",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_belt",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:sunscale_wristguards",
+          "chance_bp": 90,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_orb",
+          "chance_bp": 90,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30049,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30050",
+      "entries": [
+        {
+          "item": "item:executioners_cleaver",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serpent_slicer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skull_splitting_crossbow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blade_of_the_titans",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonechewer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:giantslayer_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skibis_pendant",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackflame_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:winged_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:belt_of_the_gladiator",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30050,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30072",
+      "entries": [
+        {
+          "item": "item:blackforge_buckler",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:blackforge_breastplate",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:blackforge_leggings",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:blackforge_pauldrons",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_robe",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_leather_breastplate",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_armor",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:mistscape_stave",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_boots",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_bracers",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_cloak",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_gloves",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:hibernal_sash",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_belt",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_boots",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_bracers",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:heraldic_gloves",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:myrmidons_cape",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:chromite_shield",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:chromite_chestplate",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:chromite_legplates",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_wristguards",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_gauntlets",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_girdle",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:valorous_greaves",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_woolies",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:windchaser_coronet",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_armguards",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:venomshroud_cape",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:scorpashi_slippers",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:scorpashi_gloves",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:scorpashi_leggings",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:scorpashi_shoulder_pads",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:khans_belt",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:khans_greaves",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:khans_legguards",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:khans_mantle",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:tyrants_legplates",
+          "chance_bp": 88,
+          "group": 1
+        },
+        {
+          "item": "item:tyrants_helm",
+          "chance_bp": 88,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30072,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30073",
+      "entries": [
+        {
+          "item": "item:icemail_jerkin",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:nightblade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gut_ripper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:boots_of_avoidance",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30073,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30074",
+      "entries": [
+        {
+          "item": "item:shortsword_of_vengeance",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tanglewood_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mug_o_hurt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:widowmaker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:forgotten_wraps",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:needle_threader",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:golem_shard_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mountainside_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cassandras_grace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:high_bergg_helm",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30074,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30075",
+      "entries": [
+        {
+          "item": "item:flurry_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robes_of_insight",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackskull_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_saviors",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30075,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:shadowforge_relic_hunter",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        225,
+        298
+      ],
+      "source": {
+        "vmangos_entry": 4847,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shrike_bat",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        }
+      ],
+      "source": {
+        "vmangos_entry": 4861,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stone_steward",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowforge_bushmaster",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_jackhammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendulum_of_doom",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:miners_hat_of_the_deep",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spaulders_of_a_lost_age",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:papal_fez",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:digmaster_5000",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        211,
+        993
+      ],
+      "source": {
+        "vmangos_entry": 4860,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_ambusher",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30057",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30059",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        50,
+        228
+      ],
+      "source": {
+        "vmangos_entry": 7175,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_brawler",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowforge_bushmaster",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_jackhammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendulum_of_doom",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:miners_hat_of_the_deep",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spaulders_of_a_lost_age",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:papal_fez",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:digmaster_5000",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30035",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        247,
+        1195
+      ],
+      "source": {
+        "vmangos_entry": 4855,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_cave_lurker",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        }
+      ],
+      "coin_copper": [
+        249,
+        867
+      ],
+      "source": {
+        "vmangos_entry": 4850,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_flameweaver",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowforge_bushmaster",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:the_jackhammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendulum_of_doom",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:miners_hat_of_the_deep",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:papal_fez",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:digmaster_5000",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        246,
+        687
+      ],
+      "source": {
+        "vmangos_entry": 7321,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_geomancer",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:shadowforge_bushmaster",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendulum_of_doom",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:miners_hat_of_the_deep",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:spaulders_of_a_lost_age",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:papal_fez",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        257,
+        911
+      ],
+      "source": {
+        "vmangos_entry": 4853,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_mauler",
+      "entries": [
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowforge_bushmaster",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:the_jackhammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:pendulum_of_doom",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_bonebreaker",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:miners_hat_of_the_deep",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spaulders_of_a_lost_age",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:papal_fez",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:skullplate_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:digmaster_5000",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30036",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        220,
+        1056
+      ],
+      "source": {
+        "vmangos_entry": 7320,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_oracle",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ginn_su_sword",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:monolithic_bow",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        133,
+        887
+      ],
+      "source": {
+        "vmangos_entry": 4852,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:stonevault_rockchewer",
+      "entries": [
+        {
+          "item": "item:pendant_of_myzrael",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:earthen_rod",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:obsidian_cleaver",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stonevault_shiv",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:excavators_brand",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:the_shoveler",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:annealed_blade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:beacon_of_hope",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:legguards_of_the_vault",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:energy_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spirewind_fetter",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:adventurers_pith_helmet",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30025",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30034",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30039",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30040",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30058",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        216,
+        831
+      ],
+      "source": {
+        "vmangos_entry": 4851,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

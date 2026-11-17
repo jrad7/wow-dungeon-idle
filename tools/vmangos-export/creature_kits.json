@@ -1716,6 +1716,181 @@
       "classification": "normal",
       "abilities": [],
       "gambits": "gambit:creature.frost_spectre.default"
+    },
+    {
+      "entry": 7078,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.cleft_scorpid.default"
+    },
+    {
+      "entry": 7175,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.ambusher_backstab",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.stonevault_ambusher.default"
+    },
+    {
+      "entry": 4851,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.stonevault_rockchewer.default"
+    },
+    {
+      "entry": 4852,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.lightning_shield",
+        "ability:creature.healing_ward",
+        "ability:creature.lava_spout"
+      ],
+      "gambits": "gambit:creature.stonevault_oracle.default"
+    },
+    {
+      "entry": 4850,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.backstab",
+        "ability:creature.deadly_poison"
+      ],
+      "gambits": "gambit:creature.stonevault_cave_lurker.default"
+    },
+    {
+      "entry": 4861,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sonic_burst"
+      ],
+      "gambits": "gambit:creature.shrike_bat.default"
+    },
+    {
+      "entry": 4863,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.crystalline_slumber"
+      ],
+      "gambits": "gambit:creature.jadespine_basilisk.default"
+    },
+    {
+      "entry": 4847,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.silence",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.relic_hunter_heal"
+      ],
+      "gambits": "gambit:creature.shadowforge_relic_hunter.default"
+    },
+    {
+      "entry": 7011,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.earthen_rocksmasher.default"
+    },
+    {
+      "entry": 7012,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.fire_shield",
+        "ability:creature.flame_buffet"
+      ],
+      "gambits": "gambit:creature.earthen_sculptor.default"
+    },
+    {
+      "entry": 7405,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.deadly_cleft_scorpid.default"
+    },
+    {
+      "entry": 4855,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.stonevault_brawler.default"
+    },
+    {
+      "entry": 4853,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.flame_buffet",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.stonevault_geomancer.default"
+    },
+    {
+      "entry": 4860,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.ground_tremor"
+      ],
+      "gambits": "gambit:creature.stone_steward.default"
+    },
+    {
+      "entry": 7320,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.stonevault_mauler.default"
+    },
+    {
+      "entry": 7321,
+      "dungeon": "uldaman",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.fire_shield"
+      ],
+      "gambits": "gambit:creature.stonevault_flameweaver.default"
+    },
+    {
+      "entry": 7396,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.earthen_stonebreaker.default"
+    },
+    {
+      "entry": 7397,
+      "dungeon": "uldaman",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.fire_shield",
+        "ability:creature.flame_buffet"
+      ],
+      "gambits": "gambit:creature.earthen_stonecarver.default"
     }
   ]
 }

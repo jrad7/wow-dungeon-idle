@@ -1,0 +1,197 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.deadly_poison",
+      "name": "Deadly Poison",
+      "icon": "Spell_Nature_NullifyPoison",
+      "school": "nature",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "melee",
+            "flat": 12
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.deadly_poison"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "dot"
+      ],
+      "visual": {
+        "spell_visual": 19
+      },
+      "notes": "Spec 14 §11.2: the Stonevault Cave Lurker's poisoned blades (proc 10022, which applies Deadly Poison 3583, nature over time), `ability:creature.poison`'s shape with a heavier poison."
+    },
+    {
+      "id": "ability:creature.sonic_burst",
+      "name": "Sonic Burst",
+      "icon": "Spell_Shadow_Teleport",
+      "school": "physical",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 875
+      },
+      "notes": "Spec 14 §11.2: the Shrike Bat's shriek on the whole party (spell 8281: weapon damage and a silence). There is no silence flag, so it is a physical hit and an interrupt, `ability:creature.silence`'s shape."
+    },
+    {
+      "id": "ability:creature.crystalline_slumber",
+      "name": "Crystalline Slumber",
+      "icon": "Spell_Nature_Sleep",
+      "school": "physical",
+      "cast_ticks": 20,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.crystalline_slumber"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1144
+      },
+      "notes": "Spec 14 §11.2: the Jadespine Basilisk's gaze turns one hero to crystal (spell 3636, a stun); here 4 s of `stunned`, not vanilla's 15 s."
+    },
+    {
+      "id": "ability:creature.flame_buffet",
+      "name": "Flame Buffet",
+      "icon": "Spell_Fire_Fireball",
+      "school": "fire",
+      "cast_ticks": 15,
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.flame_buffet"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1946
+      },
+      "notes": "Spec 14 §11.2: the Earthen Sculptor's, Stonecarver's and Stonevault Geomancer's fire blast (spell 10452, fire), leaving a debuff that makes the hero take more fire damage, stacking to 5."
+    },
+    {
+      "id": "ability:creature.ground_tremor",
+      "name": "Ground Tremor",
+      "icon": "Spell_Nature_Earthquake",
+      "school": "physical",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.ground_tremor"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 858
+      },
+      "notes": "Spec 14 §11.2: the Stone Steward stamps and every hero is stunned briefly (spell 6524, a stun in an area round the caster); Archaedas uses it too (§11.3)."
+    },
+    {
+      "id": "ability:creature.relic_hunter_heal",
+      "name": "Heal",
+      "icon": "Spell_Holy_Heal02",
+      "school": "holy",
+      "cast_ticks": 30,
+      "cooldown_ticks": 18000,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 100,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 §11.2: the Shadowforge Relic Hunter heals itself once below 50 % health (spell 6064, EventAI): `ability:creature.abbot_heal`'s numbers on a cooldown longer than any fight, behind a `self_hp_below_bp` 5000 rule."
+    }
+  ]
+}

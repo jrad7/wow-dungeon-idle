@@ -1,0 +1,87 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.deadly_poison",
+      "name": "Deadly Poison",
+      "icon": "Spell_Nature_NullifyPoison",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 2000,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §11.2: the Cave Lurker's Deadly Poison (3583), a nature hit every 3 s for 12 s."
+    },
+    {
+      "id": "aura:creature.crystalline_slumber",
+      "name": "Crystalline Slumber",
+      "icon": "Spell_Nature_Sleep",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.2: turned to crystal, the bar stops for 4 s (spell 3636)."
+    },
+    {
+      "id": "aura:creature.flame_buffet",
+      "name": "Flame Buffet",
+      "icon": "Spell_Fire_Fireball",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "max_stacks": 5,
+      "stack_rule": "add_stack_refresh",
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": 500
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.2: Flame Buffet (10452), fire damage taken +5 % a stack, up to 5, for 20 s."
+    },
+    {
+      "id": "aura:creature.ground_tremor",
+      "name": "Ground Tremor",
+      "icon": "Spell_Nature_Earthquake",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §11.2: knocked off balance by the tremor, the bar stops for 2 s (spell 6524)."
+    }
+  ]
+}
