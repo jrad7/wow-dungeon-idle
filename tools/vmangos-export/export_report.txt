@@ -19,7 +19,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   items/blackfathom_deeps.json: 55
   items/deadmines.json: 78
-  items/ragefire_chasm.json: 493
+  items/ragefire_chasm.json: 503
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
   items/scarlet_monastery_library.json: 94
@@ -63,7 +63,7 @@ Left out or not mapped:
   Item set dropped: 15
   Item skipped: 1112
   Item spell not exported: 33
-  Item stat dropped: 99
+  Item stat dropped: 100
   Loot chance raised to 1 bp: 4
   Loot group made explicit: 20
   Loot quest row skipped: 98
@@ -1928,7 +1928,7 @@ Item spell not exported (33):
   934 Stalvan's Reaper: spell 13524 on hit
   937 Black Duskwood Staff: spell 18138 on hit
   9404 Olaf's All Purpose Shield: spell 12438 on use
-Item stat dropped (99):
+Item stat dropped (100):
   10571 Ebony Boneclub: shadow_res 5
   1200 Large Wooden Shield: block 1
   1202 Wall Shield: block 5
@@ -1974,6 +1974,7 @@ Item stat dropped (99):
   23177 Lady Falther'ess' Finger: dmg_type1 5
   2445 Large Metal Shield: block 7
   2446 Kite Shield: block 9
+  2451 Crested Heater Shield: block 23
   2565 Rod of Molten Fire: fire_res 6
   3194 Black Malice: dmg_type2 5
   3649 Tribal Buckler: block 3

@@ -1179,6 +1179,75 @@
       }
     },
     {
+      "id": "item:brigandine_gloves",
+      "name": "Brigandine Gloves",
+      "icon": "INV_Gauntlets_04",
+      "display_id": 6856,
+      "quality": "common",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 162
+      },
+      "sell_price_copper": 4044,
+      "buy_price_copper": 20222,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2428
+      }
+    },
+    {
+      "id": "item:brigandine_leggings",
+      "name": "Brigandine Leggings",
+      "icon": "INV_Pants_03",
+      "display_id": 2976,
+      "quality": "common",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 227
+      },
+      "sell_price_copper": 8615,
+      "buy_price_copper": 43077,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2425
+      }
+    },
+    {
+      "id": "item:brigandine_vest",
+      "name": "Brigandine Vest",
+      "icon": "INV_Chest_Plate13",
+      "display_id": 8642,
+      "quality": "common",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 259
+      },
+      "sell_price_copper": 8554,
+      "buy_price_copper": 42770,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2423
+      }
+    },
+    {
       "id": "item:bristlebark_cape",
       "name": "Bristlebark Cape",
       "icon": "INV_Misc_Cape_09",
@@ -2535,6 +2604,29 @@
       }
     },
     {
+      "id": "item:crested_heater_shield",
+      "name": "Crested Heater Shield",
+      "icon": "INV_Shield_06",
+      "display_id": 18772,
+      "quality": "common",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 1457
+      },
+      "sell_price_copper": 8725,
+      "buy_price_copper": 43629,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2451
+      }
+    },
+    {
       "id": "item:crested_scepter",
       "name": "Crested Scepter",
       "icon": "INV_Mace_08",
@@ -3211,6 +3303,75 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 6396
+      }
+    },
+    {
+      "id": "item:embroidered_armor",
+      "name": "Embroidered Armor",
+      "icon": "INV_Shirt_17",
+      "display_id": 16769,
+      "quality": "common",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 62
+      },
+      "sell_price_copper": 5536,
+      "buy_price_copper": 27683,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2435
+      }
+    },
+    {
+      "id": "item:embroidered_gloves",
+      "name": "Embroidered Gloves",
+      "icon": "INV_Gauntlets_18",
+      "display_id": 16771,
+      "quality": "common",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 39
+      },
+      "sell_price_copper": 2819,
+      "buy_price_copper": 14099,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2440
+      }
+    },
+    {
+      "id": "item:embroidered_pants",
+      "name": "Embroidered Pants",
+      "icon": "INV_Pants_08",
+      "display_id": 16770,
+      "quality": "common",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 54
+      },
+      "sell_price_copper": 5578,
+      "buy_price_copper": 27890,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2437
       }
     },
     {
@@ -7479,6 +7640,75 @@
       ],
       "source": {
         "vmangos_entry": 3026
+      }
+    },
+    {
+      "id": "item:reinforced_leather_gloves",
+      "name": "Reinforced Leather Gloves",
+      "icon": "INV_Gauntlets_05",
+      "display_id": 2686,
+      "quality": "common",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 79
+      },
+      "sell_price_copper": 3459,
+      "buy_price_copper": 17298,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2475
+      }
+    },
+    {
+      "id": "item:reinforced_leather_pants",
+      "name": "Reinforced Leather Pants",
+      "icon": "INV_Pants_09",
+      "display_id": 14495,
+      "quality": "common",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 110
+      },
+      "sell_price_copper": 6842,
+      "buy_price_copper": 34211,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2472
+      }
+    },
+    {
+      "id": "item:reinforced_leather_vest",
+      "name": "Reinforced Leather Vest",
+      "icon": "INV_Chest_Cloth_05",
+      "display_id": 14496,
+      "quality": "common",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "armor": 126
+      },
+      "sell_price_copper": 6790,
+      "buy_price_copper": 33952,
+      "max_stack": 1,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "vmangos_entry": 2470
       }
     },
     {

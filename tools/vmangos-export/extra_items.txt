@@ -305,3 +305,17 @@
 19560 ragefire_chasm  # Outrider's Bow: bracket_blue l39
 20101 ragefire_chasm  # Highlander's Lizardhide Boots: bracket_blue l39
 20113 ragefire_chasm  # Highlander's Leather Boots: bracket_blue l39
+
+# Band 45-49, for the level-45 cap (issue #45, I45.2). Nine vendor whites (cloth, leather and
+# mail chest, hands and legs) and a vendor shield at the floor; items/random_gear.json holds the
+# weapon stand-ins, as vanilla has no non-random weapon below Rare at required level 45.
+2435 ragefire_chasm  # Embroidered Armor: random_gear 45-49: vendor white at the band floor
+2440 ragefire_chasm  # Embroidered Gloves: random_gear 45-49: vendor white at the band floor
+2437 ragefire_chasm  # Embroidered Pants: random_gear 45-49: vendor white at the band floor
+2470 ragefire_chasm  # Reinforced Leather Vest: random_gear 45-49: vendor white at the band floor
+2475 ragefire_chasm  # Reinforced Leather Gloves: random_gear 45-49: vendor white at the band floor
+2472 ragefire_chasm  # Reinforced Leather Pants: random_gear 45-49: vendor white at the band floor
+2423 ragefire_chasm  # Brigandine Vest: random_gear 45-49: vendor white at the band floor
+2428 ragefire_chasm  # Brigandine Gloves: random_gear 45-49: vendor white at the band floor
+2425 ragefire_chasm  # Brigandine Leggings: random_gear 45-49: vendor white at the band floor
+2451 ragefire_chasm  # Crested Heater Shield: random_gear 45-49: vendor white at the band floor

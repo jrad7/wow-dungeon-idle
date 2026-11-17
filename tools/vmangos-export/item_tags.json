@@ -474,6 +474,42 @@
         "random_gear"
       ]
     },
+    "2423": {
+      "notes": "Brigandine Vest: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2425": {
+      "notes": "Brigandine Leggings: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2428": {
+      "notes": "Brigandine Gloves: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2435": {
+      "notes": "Embroidered Armor: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2437": {
+      "notes": "Embroidered Pants: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2440": {
+      "notes": "Embroidered Gloves: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
     "2445": {
       "notes": "Large Metal Shield: band 15-19, vendor white",
       "tags": [
@@ -482,6 +518,30 @@
     },
     "2446": {
       "notes": "Kite Shield: band 20-24, vendor white",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2451": {
+      "notes": "Crested Heater Shield: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2470": {
+      "notes": "Reinforced Leather Vest: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2472": {
+      "notes": "Reinforced Leather Pants: band 45-49, vendor white at the band floor",
+      "tags": [
+        "random_gear"
+      ]
+    },
+    "2475": {
+      "notes": "Reinforced Leather Gloves: band 45-49, vendor white at the band floor",
       "tags": [
         "random_gear"
       ]
