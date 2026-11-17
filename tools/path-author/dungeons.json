@@ -126,7 +126,7 @@
       "entrance": [-228.859, 46.1018, -46.0186],
       "entrance_source": "vmangos areatrigger_teleport 286, Uldaman - Entrance",
       "entrance_trigger": 286,
-      "aliases": ["uld", "uldaman"],
+      "aliases": ["uld"],
       "ends": {},
       "bosses": {},
       "links": [],
