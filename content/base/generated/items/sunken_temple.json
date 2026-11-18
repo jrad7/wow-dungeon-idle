@@ -46,6 +46,28 @@
       }
     },
     {
+      "id": "item:bloodfire_talons",
+      "name": "Bloodfire Talons",
+      "icon": "INV_Gauntlets_19",
+      "display_id": 28680,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "intellect": 5,
+        "spirit": 9,
+        "armor": 96
+      },
+      "sell_price_copper": 8520,
+      "buy_price_copper": 42601,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12464
+      }
+    },
+    {
       "id": "item:bludgeon_of_the_grinning_dog",
       "name": "Bludgeon of the Grinning Dog",
       "icon": "INV_Staff_28",
@@ -112,6 +134,31 @@
       }
     },
     {
+      "id": "item:crest_of_supremacy",
+      "name": "Crest of Supremacy",
+      "icon": "INV_Shield_04",
+      "display_id": 19840,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "str": 6,
+        "agi": 6,
+        "sta": 7,
+        "intellect": 7,
+        "spirit": 7,
+        "armor": 1930
+      },
+      "sell_price_copper": 24645,
+      "buy_price_copper": 123225,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10835
+      }
+    },
+    {
       "id": "item:crested_buckler",
       "name": "Crested Buckler",
       "icon": "INV_Shield_10",
@@ -129,6 +176,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 3990
+      }
+    },
+    {
+      "id": "item:dawnspire_cord",
+      "name": "Dawnspire Cord",
+      "icon": "INV_Belt_11",
+      "display_id": 28190,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "intellect": 19,
+        "spirit": 8,
+        "armor": 43
+      },
+      "sell_price_copper": 6865,
+      "buy_price_copper": 34327,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12466
       }
     },
     {
@@ -174,6 +243,72 @@
       }
     },
     {
+      "id": "item:dragons_call",
+      "name": "Dragon's Call",
+      "icon": "INV_Sword_38",
+      "display_id": 20571,
+      "quality": "epic",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "dps_x100": 4140,
+        "speed_ms": 2500
+      },
+      "sell_price_copper": 56921,
+      "buy_price_copper": 284608,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10847
+      }
+    },
+    {
+      "id": "item:dragons_eye",
+      "name": "Dragon's Eye",
+      "icon": "INV_Jewelry_Amulet_04",
+      "display_id": 6494,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "sta": 6,
+        "spirit": 15
+      },
+      "sell_price_copper": 10680,
+      "buy_price_copper": 42720,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10829
+      }
+    },
+    {
+      "id": "item:drakefang_butcher",
+      "name": "Drakefang Butcher",
+      "icon": "INV_Sword_19",
+      "display_id": 20198,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "str": 15,
+        "dps_x100": 4593,
+        "speed_ms": 2700
+      },
+      "sell_price_copper": 42446,
+      "buy_price_copper": 212231,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12463
+      }
+    },
+    {
       "id": "item:eater_of_the_dead",
       "name": "Eater of the Dead",
       "icon": "INV_Axe_12",
@@ -196,6 +331,29 @@
       }
     },
     {
+      "id": "item:embrace_of_the_wind_serpent",
+      "name": "Embrace of the Wind Serpent",
+      "icon": "INV_Chest_Cloth_42",
+      "display_id": 28272,
+      "quality": "epic",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "sta": 9,
+        "intellect": 17,
+        "spirit": 30,
+        "armor": 86
+      },
+      "sell_price_copper": 20274,
+      "buy_price_copper": 101370,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12462
+      }
+    },
+    {
       "id": "item:eye_of_flame",
       "name": "Eye of Flame",
       "icon": "INV_Helmet_44",
@@ -215,6 +373,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 3075
+      }
+    },
+    {
+      "id": "item:featherskin_cape",
+      "name": "Featherskin Cape",
+      "icon": "INV_Misc_Cape_05",
+      "display_id": 22995,
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "sta": 4,
+        "intellect": 4,
+        "spirit": 15,
+        "armor": 39
+      },
+      "sell_price_copper": 10595,
+      "buy_price_copper": 52977,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10843
       }
     },
     {
@@ -329,6 +510,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 810
+      }
+    },
+    {
+      "id": "item:horns_of_eranikus",
+      "name": "Horns of Eranikus",
+      "icon": "INV_Helmet_25",
+      "display_id": 19838,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "mail",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "intellect": 27,
+        "spirit": 11,
+        "armor": 271
+      },
+      "sell_price_copper": 8597,
+      "buy_price_copper": 42986,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10833
       }
     },
     {
@@ -694,6 +897,30 @@
       }
     },
     {
+      "id": "item:might_of_hakkar",
+      "name": "Might of Hakkar",
+      "icon": "INV_Mace_11",
+      "display_id": 19869,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "sta": 11,
+        "spirit": 5,
+        "dps_x100": 3583,
+        "speed_ms": 2400
+      },
+      "sell_price_copper": 34665,
+      "buy_price_copper": 173325,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10838
+      }
+    },
+    {
       "id": "item:mistwalker_boots",
       "name": "Mistwalker Boots",
       "icon": "INV_Boots_05",
@@ -760,6 +987,28 @@
       }
     },
     {
+      "id": "item:rod_of_corrosion",
+      "name": "Rod of Corrosion",
+      "icon": "INV_Wand_04",
+      "display_id": 20788,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "dps_x100": 5500,
+        "speed_ms": 1300
+      },
+      "sell_price_copper": 28989,
+      "buy_price_copper": 144946,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10836
+      }
+    },
+    {
       "id": "item:slimescale_bracers",
       "name": "Slimescale Bracers",
       "icon": "INV_Jewelry_Ring_03",
@@ -780,6 +1029,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 10632
+      }
+    },
+    {
+      "id": "item:smoldering_claw",
+      "name": "Smoldering Claw",
+      "icon": "INV_Weapon_Halberd_04",
+      "display_id": 5290,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "dps_x100": 4655,
+        "speed_ms": 2900
+      },
+      "sell_price_copper": 45980,
+      "buy_price_copper": 229901,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12243
       }
     },
     {
@@ -985,6 +1256,30 @@
       }
     },
     {
+      "id": "item:spire_of_hakkar",
+      "name": "Spire of Hakkar",
+      "icon": "INV_Staff_32",
+      "display_id": 20258,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "sta": 16,
+        "spirit": 16,
+        "dps_x100": 4647,
+        "speed_ms": 3400
+      },
+      "sell_price_copper": 44314,
+      "buy_price_copper": 221570,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10844
+      }
+    },
+    {
       "id": "item:stealthblade",
       "name": "Stealthblade",
       "icon": "INV_Sword_41",
@@ -1093,6 +1388,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13817
+      }
+    },
+    {
+      "id": "item:tooth_of_eranikus",
+      "name": "Tooth of Eranikus",
+      "icon": "INV_Axe_07",
+      "display_id": 19841,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "axe",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "str": 6,
+        "dps_x100": 3708,
+        "speed_ms": 2400
+      },
+      "sell_price_copper": 38801,
+      "buy_price_copper": 194005,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10837
       }
     },
     {
@@ -1295,6 +1613,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 10806
+      }
+    },
+    {
+      "id": "item:warriors_embrace",
+      "name": "Warrior's Embrace",
+      "icon": "INV_Chest_Plate08",
+      "display_id": 19893,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "plate",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "agi": 4,
+        "sta": 11,
+        "armor": 567
+      },
+      "sell_price_copper": 14233,
+      "buy_price_copper": 71166,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10845
       }
     },
     {

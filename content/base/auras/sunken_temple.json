@@ -86,6 +86,104 @@
         }
       ],
       "notes": "Spec 14 §14.3: rooted by the totem (spell 8377); a root stops the bar here, as `aura:creature.grasping_vines` does."
+    },
+    {
+      "id": "aura:creature.acid_breath",
+      "name": "Acid Breath",
+      "icon": "Spell_Nature_Acid_01",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": false,
+      "periodic": {
+        "every_ticks": 50,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1000,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §14.3: spell 12884's acid, a tick every 5 s for 15 s."
+    },
+    {
+      "id": "aura:creature.lash",
+      "name": "Lash",
+      "icon": "Ability_CriticalStrike",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.3: spell 6607's 2 s stun."
+    },
+    {
+      "id": "aura:creature.cause_insanity",
+      "name": "Cause Insanity",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.3: the insane hero (12888) fights its allies; here it takes no turn for 4 s, `aura:creature.dominate_mind`'s shape."
+    },
+    {
+      "id": "aura:creature.curse_of_tongues",
+      "name": "Curse of Tongues",
+      "icon": "Spell_Shadow_CurseOfTounges",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "bp": 5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.3: spell 12889 slows casting by 50 % for 15 s; here every cast takes 50 % longer (a drain on the hero's speed that, as in vanilla, leaves instant blows alone)."
+    },
+    {
+      "id": "aura:creature.deep_slumber",
+      "name": "Deep Slumber",
+      "icon": "Spell_Shadow_Cripple",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.3: spell 12890's sleep lasts 15 s and no hit breaks it; here 6 s of no turns (`stunned`, not `asleep`, so the party's damage-taking does not end it)."
     }
   ]
 }

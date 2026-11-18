@@ -586,6 +586,32 @@
       }
     },
     {
+      "id": "loot:avatar_of_hakkar",
+      "entries": [
+        {
+          "item": "item:embrace_of_the_wind_serpent",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.30219",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30219",
+          "chance_bp": 10000,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        124,
+        620
+      ],
+      "source": {
+        "vmangos_entry": 8443,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:deep_lurker",
       "entries": [
         {
@@ -651,6 +677,23 @@
       }
     },
     {
+      "id": "loot:dreamscythe",
+      "entries": [
+        {
+          "reference": "loot:ref.30161",
+          "chance_bp": 4000
+        }
+      ],
+      "coin_copper": [
+        129,
+        1765
+      ],
+      "source": {
+        "vmangos_entry": 5721,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:gasher",
       "entries": [],
       "coin_copper": [
@@ -659,6 +702,95 @@
       ],
       "source": {
         "vmangos_entry": 5713,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:hakkari_bloodkeeper",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:silvershell_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        107,
+        534
+      ],
+      "source": {
+        "vmangos_entry": 8438,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -833,6 +965,23 @@
       }
     },
     {
+      "id": "loot:hazzas",
+      "entries": [
+        {
+          "reference": "loot:ref.30161",
+          "chance_bp": 4000
+        }
+      ],
+      "coin_copper": [
+        597,
+        1475
+      ],
+      "source": {
+        "vmangos_entry": 5722,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:hukku",
       "entries": [],
       "coin_copper": [
@@ -882,6 +1031,23 @@
       ],
       "source": {
         "vmangos_entry": 5717,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:morphaz",
+      "entries": [
+        {
+          "reference": "loot:ref.30161",
+          "chance_bp": 4000
+        }
+      ],
+      "coin_copper": [
+        595,
+        782
+      ],
+      "source": {
+        "vmangos_entry": 5719,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1169,6 +1335,91 @@
       ],
       "source": {
         "vmangos_entry": 5277,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:nightmare_suppressor",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:silvershell_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        382,
+        1219
+      ],
+      "source": {
+        "vmangos_entry": 8497,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1746,6 +1997,40 @@
       }
     },
     {
+      "id": "loot:ref.30157",
+      "entries": [
+        {
+          "item": "item:dragons_eye",
+          "chance_bp": 1666,
+          "group": 1
+        },
+        {
+          "item": "item:horns_of_eranikus",
+          "chance_bp": 1666,
+          "group": 1
+        },
+        {
+          "item": "item:crest_of_supremacy",
+          "chance_bp": 1666,
+          "group": 1
+        },
+        {
+          "item": "item:rod_of_corrosion",
+          "chance_bp": 1666,
+          "group": 1
+        },
+        {
+          "item": "item:tooth_of_eranikus",
+          "chance_bp": 1666,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30157,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30158",
       "entries": [
         {
@@ -1790,6 +2075,84 @@
       ],
       "source": {
         "vmangos_entry": 30159,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30161",
+      "entries": [
+        {
+          "item": "item:firebreather",
+          "chance_bp": 1250,
+          "group": 1
+        },
+        {
+          "item": "item:smoldering_claw",
+          "chance_bp": 1250,
+          "group": 1
+        },
+        {
+          "item": "item:drakefang_butcher",
+          "chance_bp": 1250,
+          "group": 1
+        },
+        {
+          "item": "item:bloodfire_talons",
+          "chance_bp": 1250,
+          "group": 1
+        },
+        {
+          "item": "item:nightfall_drape",
+          "chance_bp": 1250,
+          "group": 1
+        },
+        {
+          "item": "item:dawnspire_cord",
+          "chance_bp": 1250,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30161,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30219",
+      "entries": [
+        {
+          "item": "item:might_of_hakkar",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windscale_sarong",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:featherskin_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:spire_of_hakkar",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warriors_embrace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodshot_greaves",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30219,
         "vmangos_table": "reference_loot_template"
       }
     },
@@ -1894,6 +2257,32 @@
       ],
       "source": {
         "vmangos_entry": 5228,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:shade_of_eranikus",
+      "entries": [
+        {
+          "item": "item:dragons_call",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30157",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30157",
+          "chance_bp": 10000,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        672,
+        2430
+      ],
+      "source": {
+        "vmangos_entry": 5709,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -2048,6 +2437,23 @@
       ],
       "source": {
         "vmangos_entry": 5267,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:weaver",
+      "entries": [
+        {
+          "reference": "loot:ref.30161",
+          "chance_bp": 4000
+        }
+      ],
+      "coin_copper": [
+        124,
+        1968
+      ],
+      "source": {
+        "vmangos_entry": 5720,
         "vmangos_table": "creature_loot_template"
       }
     },

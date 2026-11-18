@@ -240,6 +240,165 @@
         "spell_visual": 38
       },
       "notes": "Spec 14 §14.3: Jammal'an's Earthgrab Totem (spell 8376) flattened, as RFK's Healing Ward: the totem's Earthgrab (8377) roots the party, so every hero's bar stops for 1.5 s."
+    },
+    {
+      "id": "ability:creature.acid_breath",
+      "name": "Acid Breath",
+      "icon": "Spell_Nature_Acid_01",
+      "school": "nature",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 3000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.acid_breath"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2619
+      },
+      "notes": "Spec 14 §14.3: the green dragons' breath (spell 12884, 10 nature and 2 more every 5 s on a cone): a party nature hit with `ability:creature.wing_flap`'s scale plus a short acid damage-over-time. Shared: Dreamscythe, Weaver, Morphaz, Hazzas and (AzerothCore's) the Shade of Eranikus."
+    },
+    {
+      "id": "ability:creature.lash",
+      "name": "Lash",
+      "icon": "Ability_CriticalStrike",
+      "school": "physical",
+      "cooldown_ticks": 130,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.lash"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 808
+      },
+      "notes": "Spec 14 §14.3: the Avatar of Hakkar's lash (spell 6607, a 2 s stun with a chance to disarm): a weapon blow and a brief stun, the disarm left out. Shared."
+    },
+    {
+      "id": "ability:creature.cause_insanity",
+      "name": "Cause Insanity",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "school": "shadow",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.cause_insanity"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 137
+      },
+      "notes": "Spec 14 §14.3: the Avatar drives a hero mad (spell 12888) so it fights its own party; `dominate_mind`'s shape: the hero's bar stops while it lasts."
+    },
+    {
+      "id": "ability:creature.curse_of_tongues",
+      "name": "Curse of Tongues",
+      "icon": "Spell_Shadow_CurseOfTounges",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_tongues"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 339
+      },
+      "notes": "Spec 14 §14.3: AzerothCore's Avatar of Hakkar casts it (spell 12889; vmangos' spell list does not): one hero's casts take 50 % longer for 15 s. Shared."
+    },
+    {
+      "id": "ability:creature.deep_slumber",
+      "name": "Deep Slumber",
+      "icon": "Spell_Shadow_Cripple",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.deep_slumber"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 87
+      },
+      "notes": "Spec 14 §14.3: the Shade of Eranikus lulls a random hero into a sleep it cannot be woken from (spell 12890: no action, invulnerable). Not `aura:creature.sleep`, which any hit breaks: his own Acid Breath would wake the hero at once."
     }
   ]
 }

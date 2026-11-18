@@ -2862,6 +2862,95 @@
         "ability:creature.ground_tremor"
       ],
       "gambits": "gambit:creature.atalalarion.default"
+    },
+    {
+      "entry": 5709,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.deep_slumber",
+        "ability:creature.war_stomp",
+        "ability:creature.acid_breath",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.shade_of_eranikus.default"
+    },
+    {
+      "entry": 5719,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "gambits": "gambit:creature.morphaz.default"
+    },
+    {
+      "entry": 5720,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "gambits": "gambit:creature.weaver.default"
+    },
+    {
+      "entry": 5721,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "gambits": "gambit:creature.dreamscythe.default"
+    },
+    {
+      "entry": 5722,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "gambits": "gambit:creature.hazzas.default"
+    },
+    {
+      "entry": 8437,
+      "dungeon": "sunken_temple",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.hakkari_minion.default"
+    },
+    {
+      "entry": 8438,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.corruption",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.hakkari_bloodkeeper.default"
+    },
+    {
+      "entry": 8443,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_tongues",
+        "ability:creature.cause_insanity",
+        "ability:creature.lash"
+      ],
+      "gambits": "gambit:creature.avatar_of_hakkar.default"
+    },
+    {
+      "entry": 8497,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.corruption"
+      ],
+      "gambits": "gambit:creature.nightmare_suppressor.default"
     }
   ]
 }

@@ -1482,10 +1482,11 @@ fn st_inner_trash_follows_spec_14() {
     );
 }
 
-// [DGN-001] Spec 14 §14.3: the Temple of Atal'Hakkar's first nine boss units (Atal'alarion,
-// the six defenders, Jammal'an and Ogom) are `boss` at their dump levels, Jammal'an the top at
-// 54, each with two mechanics and the kit §14.3 names; Jammal'an heals the most wounded ally
-// (issue #52, I52.4; I52.5 adds the rest).
+// [DGN-001] Spec 14 §14.3: the Temple of Atal'Hakkar's fifteen boss units (Atal'alarion, the
+// six defenders, Jammal'an and Ogom, issue #52 I52.4; the four green dragons, the Avatar of
+// Hakkar and the Shade of Eranikus, I52.5) are `boss` at their dump levels, Eranikus the top at
+// 55, each with two mechanics and the kit §14.3 names; Jammal'an heals the most wounded ally;
+// the flames event's three creatures exist at their ranks.
 #[test]
 fn st_bosses_follow_spec_14() {
     use idle_content::combat::TargetSelector;
@@ -1496,7 +1497,7 @@ fn st_bosses_follow_spec_14() {
         db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
             .unwrap_or_else(|| panic!("no creature:{slug}"))
     };
-    let bosses: [(&str, u8, &[&str]); 9] = [
+    let bosses: [(&str, u8, &[&str]); 15] = [
         ("atalalarion", 50, &["ground_tremor", "sweeping_slam"]),
         (
             "hukku",
@@ -1526,6 +1527,20 @@ fn st_bosses_follow_spec_14() {
             "ogom_the_wretched",
             53,
             &["curse_of_weakness", "shadow_word_pain", "shadow_bolt"],
+        ),
+        ("dreamscythe", 53, &["acid_breath", "wing_flap"]),
+        ("weaver", 51, &["acid_breath", "wing_flap"]),
+        ("morphaz", 52, &["acid_breath", "wing_flap"]),
+        ("hazzas", 53, &["acid_breath", "wing_flap"]),
+        (
+            "avatar_of_hakkar",
+            50,
+            &["curse_of_tongues", "cause_insanity", "lash"],
+        ),
+        (
+            "shade_of_eranikus",
+            55,
+            &["deep_slumber", "war_stomp", "acid_breath", "thrash"],
         ),
     ];
     for (slug, level, abilities) in bosses {
@@ -1558,6 +1573,16 @@ fn st_bosses_follow_spec_14() {
         ) && matches!(g.target, TargetSelector::LowestHpAlly)),
         "Jammal'an heals the most wounded ally"
     );
+    // The flames event's three creatures (I52.5): no spawn row, kitted for I52.6's packs.
+    for (slug, class, level) in [
+        ("hakkari_bloodkeeper", Classification::Elite, [49, 50]),
+        ("nightmare_suppressor", Classification::Elite, [49, 50]),
+        ("hakkari_minion", Classification::Normal, [45, 46]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
 }
 
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
@@ -2189,11 +2214,12 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3), 15 for
     // Maraudon's outer trash (issue #49, I49.4), 7 for its inner trash (I49.5) and 10 for its
     // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52,
-    // I52.2), 9 for its inner trash (I52.3) and 9 for its first bosses (I52.4):
+    // I52.2), 9 for its inner trash (I52.3), 9 for its first bosses (I52.4) and 9 for its
+    // other bosses and the flames event's creatures (I52.5):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9 + 9
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9 + 9 + 9
     );
 }
 
@@ -2249,7 +2275,8 @@ fn every_wearable_item_has_a_display_id() {
     // Maraudon's inner trash, 71 exported items (the outer trash's were all shared). I49.6:
     // its bosses' 26. I49.9: bracket_blue's level-50 tier, 31.
     // Issue #52, I52.2: the Temple of Atal'Hakkar's ring trash, 8 exported items. I52.3: its
-    // inner trash's 50. I52.4: its first bosses' 5.
+    // inner trash's 50. I52.4: its first bosses' 5. I52.5: its other bosses' and the flames
+    // event creatures' 15.
     assert_eq!(
         worn,
         636 + 29
@@ -2281,7 +2308,8 @@ fn every_wearable_item_has_a_display_id() {
             + 31
             + 8
             + 50
-            + 5,
+            + 5
+            + 15,
         "the export's items and the stand-ins"
     );
 }

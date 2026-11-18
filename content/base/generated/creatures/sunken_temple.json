@@ -261,6 +261,43 @@
       }
     },
     {
+      "id": "creature:avatar_of_hakkar",
+      "name": "Avatar of Hakkar",
+      "level": [
+        50,
+        50
+      ],
+      "classification": "boss",
+      "kind": "not_specified",
+      "resource": "mana",
+      "stats": {
+        "health": 14353,
+        "resource_max": 1807,
+        "attack_power": 1257,
+        "spell_power": 1257,
+        "armor": 2361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_tongues",
+        "ability:creature.cause_insanity",
+        "ability:creature.lash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.avatar_of_hakkar.default",
+      "loot": "loot:avatar_of_hakkar",
+      "display": {
+        "display_id": 8053,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 8443,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:deep_lurker",
       "name": "Deep Lurker",
       "level": [
@@ -291,6 +328,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8384,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:dreamscythe",
+      "name": "Dreamscythe",
+      "level": [
+        53,
+        53
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 16558,
+        "resource_max": 0,
+        "attack_power": 588,
+        "spell_power": 588,
+        "armor": 3096,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.dreamscythe.default",
+      "loot": "loot:dreamscythe",
+      "display": {
+        "display_id": 7553,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5721,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -334,6 +406,42 @@
       }
     },
     {
+      "id": "creature:hakkari_bloodkeeper",
+      "name": "Hakkari Bloodkeeper",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "resource": "mana",
+      "stats": {
+        "health": 8373,
+        "resource_max": 1807,
+        "attack_power": 453,
+        "spell_power": 453,
+        "armor": 2479,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.corruption",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hakkari_bloodkeeper.default",
+      "loot": "loot:hakkari_bloodkeeper",
+      "display": {
+        "display_id": 7829,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8438,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:hakkari_frostwing",
       "name": "Hakkari Frostwing",
       "level": [
@@ -370,6 +478,37 @@
       }
     },
     {
+      "id": "creature:hakkari_minion",
+      "name": "Hakkari Minion",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "normal",
+      "kind": "not_specified",
+      "stats": {
+        "health": 2591,
+        "resource_max": 0,
+        "attack_power": 207,
+        "spell_power": 207,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hakkari_minion.default",
+      "display": {
+        "display_id": 4768,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8437,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:hakkari_sapper",
       "name": "Hakkari Sapper",
       "level": [
@@ -402,6 +541,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8336,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hazzas",
+      "name": "Hazzas",
+      "level": [
+        53,
+        53
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 16558,
+        "resource_max": 0,
+        "attack_power": 570,
+        "spell_power": 570,
+        "armor": 2941,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hazzas.default",
+      "loot": "loot:hazzas",
+      "display": {
+        "display_id": 9584,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5722,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -567,6 +741,41 @@
       }
     },
     {
+      "id": "creature:morphaz",
+      "name": "Morphaz",
+      "level": [
+        52,
+        52
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 16004,
+        "resource_max": 0,
+        "attack_power": 593,
+        "spell_power": 593,
+        "armor": 3043,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.morphaz.default",
+      "loot": "loot:morphaz",
+      "display": {
+        "display_id": 7975,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5719,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:mummified_atalai",
       "name": "Mummified Atal'ai",
       "level": [
@@ -669,6 +878,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 5277,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:nightmare_suppressor",
+      "name": "Nightmare Suppressor",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "resource": "mana",
+      "stats": {
+        "health": 9569,
+        "resource_max": 1807,
+        "attack_power": 453,
+        "spell_power": 453,
+        "armor": 2361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.corruption"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.nightmare_suppressor.default",
+      "loot": "loot:nightmare_suppressor",
+      "display": {
+        "display_id": 7974,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8497,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -856,6 +1100,43 @@
       }
     },
     {
+      "id": "creature:shade_of_eranikus",
+      "name": "Shade of Eranikus",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 45876,
+        "resource_max": 0,
+        "attack_power": 1083,
+        "spell_power": 1083,
+        "armor": 3041,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.deep_slumber",
+        "ability:creature.war_stomp",
+        "ability:creature.acid_breath",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shade_of_eranikus.default",
+      "loot": "loot:shade_of_eranikus",
+      "display": {
+        "display_id": 7806,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5709,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:slime_maggot",
       "name": "Slime Maggot",
       "level": [
@@ -922,6 +1203,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 5267,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:weaver",
+      "name": "Weaver",
+      "level": [
+        51,
+        51
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 15471,
+        "resource_max": 0,
+        "attack_power": 331,
+        "spell_power": 331,
+        "armor": 2988,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.acid_breath",
+        "ability:creature.wing_flap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.weaver.default",
+      "loot": "loot:weaver",
+      "display": {
+        "display_id": 6375,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5720,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
