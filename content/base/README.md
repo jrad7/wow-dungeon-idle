@@ -315,6 +315,23 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   the chest: every Uncommon the caverns drop. Its own prelude is
   `event:prelude.cavindra`; clearing it unlocks Overgrowth (every enemy heals
   a quarter of its attack power every 2 s).
+- **The Temple of Atal'Hakkar** (spec 14 §14, issue #52): the Sunken Temple.
+  Its 36 creatures (18 trash, fifteen boss units and three event adds) are
+  exported into `generated/*/sunken_temple.json` (I52.2–I52.5). Map 109 holds
+  only this dungeon, so its exporter row has no `spawn_bounds`.
+  `dungeons/sunken_temple/` (I52.6) walks the scripted order through twelve
+  boss nodes: Atal'alarion (the pit), the six Atal'ai defenders one node each
+  round the balconies (Hukku, Loro, Gasher, Zolo, Zul'Lor, Mijan), Jammal'an
+  and Ogom (the Lair of the Chosen), Dreamscythe and Weaver (the middle level),
+  the Avatar of Hakkar, Morphaz and Hazzas, and the Shade of Eranikus (the
+  clear node). Before the Avatar, the fixed event `event:st.eternal_flames`
+  fights the flames' two waves in turn (or one bigger rush). Four zones and 17
+  trash packs. In `auras/sunken_temple.json` Eranikus' opening aura wakes his
+  three Nightmare Whelps at 50 % health (`inactive_at_start`, `optional`).
+  `loot/sunken_temple.json` holds the chest: Ogom's three Uncommon weapons,
+  the only Uncommons the temple exports. Its own prelude is
+  `event:prelude.itharius`; clearing it unlocks Nightmare (a tenth of enemy
+  hits stun the hero hit for 2 s).
 
 ## What is real and what is authored
 

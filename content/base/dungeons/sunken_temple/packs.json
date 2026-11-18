@@ -1,0 +1,505 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:st.warriors",
+      "name": "Atal'ai Warriors",
+      "units": [
+        {
+          "creature": "creature:atalai_warrior"
+        },
+        {
+          "creature": "creature:atalai_warrior"
+        },
+        {
+          "creature": "creature:atalai_witch_doctor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.witch_doctors",
+      "name": "Atal'ai Witch Doctors and Slaves",
+      "units": [
+        {
+          "creature": "creature:atalai_slave"
+        },
+        {
+          "creature": "creature:atalai_slave"
+        },
+        {
+          "creature": "creature:atalai_witch_doctor",
+          "row": "back"
+        },
+        {
+          "creature": "creature:atalai_witch_doctor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.slaves",
+      "name": "Atal'ai Slaves",
+      "units": [
+        {
+          "creature": "creature:atalai_slave"
+        },
+        {
+          "creature": "creature:atalai_slave"
+        },
+        {
+          "creature": "creature:atalai_slave"
+        },
+        {
+          "creature": "creature:atalai_slave"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.corpse_eaters",
+      "name": "Atal'ai Corpse Eaters",
+      "units": [
+        {
+          "creature": "creature:atalai_corpse_eater"
+        },
+        {
+          "creature": "creature:atalai_corpse_eater"
+        },
+        {
+          "creature": "creature:unliving_atalai"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.unliving",
+      "name": "Unliving Atal'ai",
+      "units": [
+        {
+          "creature": "creature:unliving_atalai"
+        },
+        {
+          "creature": "creature:unliving_atalai"
+        },
+        {
+          "creature": "creature:atalai_witch_doctor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.maggots",
+      "name": "Slime Maggots",
+      "units": [
+        {
+          "creature": "creature:slime_maggot"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.murk_worms",
+      "name": "Murk Worms",
+      "units": [
+        {
+          "creature": "creature:murk_worm"
+        },
+        {
+          "creature": "creature:murk_worm"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.lurkers",
+      "name": "Deep Lurkers",
+      "units": [
+        {
+          "creature": "creature:deep_lurker"
+        },
+        {
+          "creature": "creature:deep_lurker"
+        },
+        {
+          "creature": "creature:murk_worm"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.oozes",
+      "name": "Saturated Oozes",
+      "units": [
+        {
+          "creature": "creature:saturated_ooze"
+        },
+        {
+          "creature": "creature:saturated_ooze"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        },
+        {
+          "creature": "creature:slime_maggot"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.deathwalkers",
+      "name": "Atal'ai Deathwalkers",
+      "units": [
+        {
+          "creature": "creature:atalai_deathwalker",
+          "row": "back"
+        },
+        {
+          "creature": "creature:atalai_deathwalker",
+          "row": "back"
+        },
+        {
+          "creature": "creature:atalai_deathwalker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.mummies",
+      "name": "Mummified Atal'ai",
+      "units": [
+        {
+          "creature": "creature:mummified_atalai"
+        },
+        {
+          "creature": "creature:mummified_atalai"
+        },
+        {
+          "creature": "creature:atalai_deathwalker",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.high_priest",
+      "name": "Atal'ai High Priest",
+      "units": [
+        {
+          "creature": "creature:atalai_deathwalker"
+        },
+        {
+          "creature": "creature:atalai_deathwalker"
+        },
+        {
+          "creature": "creature:atalai_high_priest",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.whelps",
+      "name": "Nightmare Whelps",
+      "units": [
+        {
+          "creature": "creature:nightmare_whelp"
+        },
+        {
+          "creature": "creature:nightmare_whelp"
+        },
+        {
+          "creature": "creature:nightmare_whelp"
+        },
+        {
+          "creature": "creature:nightmare_whelp"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.scalebanes",
+      "name": "Nightmare Scalebanes",
+      "units": [
+        {
+          "creature": "creature:nightmare_scalebane"
+        },
+        {
+          "creature": "creature:nightmare_scalebane"
+        },
+        {
+          "creature": "creature:nightmare_whelp"
+        },
+        {
+          "creature": "creature:nightmare_whelp"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.wyrmkin",
+      "name": "Nightmare Wyrmkin",
+      "units": [
+        {
+          "creature": "creature:nightmare_wyrmkin",
+          "row": "back"
+        },
+        {
+          "creature": "creature:nightmare_wyrmkin",
+          "row": "back"
+        },
+        {
+          "creature": "creature:nightmare_wanderer"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.wanderers",
+      "name": "Nightmare Wanderers",
+      "units": [
+        {
+          "creature": "creature:nightmare_wanderer"
+        },
+        {
+          "creature": "creature:nightmare_wanderer"
+        },
+        {
+          "creature": "creature:nightmare_scalebane"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.frostwings",
+      "name": "Hakkari Frostwings",
+      "units": [
+        {
+          "creature": "creature:hakkari_frostwing"
+        },
+        {
+          "creature": "creature:hakkari_frostwing"
+        },
+        {
+          "creature": "creature:hakkari_sapper"
+        }
+      ]
+    },
+    {
+      "id": "pack:st.flame_bloodkeepers",
+      "name": "Hakkari Bloodkeepers and Minions",
+      "units": [
+        {
+          "creature": "creature:hakkari_minion"
+        },
+        {
+          "creature": "creature:hakkari_minion"
+        },
+        {
+          "creature": "creature:hakkari_bloodkeeper",
+          "row": "back"
+        },
+        {
+          "creature": "creature:hakkari_bloodkeeper",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`), issue #52 D4: the Eternal Flames' first wave when the party holds the flames; not in `pack_table`."
+    },
+    {
+      "id": "pack:st.flame_suppressors",
+      "name": "Nightmare Suppressors",
+      "units": [
+        {
+          "creature": "creature:nightmare_suppressor"
+        },
+        {
+          "creature": "creature:nightmare_suppressor"
+        },
+        {
+          "creature": "creature:hakkari_bloodkeeper",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`): the Eternal Flames' second wave; not in `pack_table`."
+    },
+    {
+      "id": "pack:st.flame_rush",
+      "name": "The rush on the circles",
+      "units": [
+        {
+          "creature": "creature:hakkari_minion"
+        },
+        {
+          "creature": "creature:nightmare_suppressor"
+        },
+        {
+          "creature": "creature:nightmare_suppressor"
+        },
+        {
+          "creature": "creature:hakkari_bloodkeeper",
+          "row": "back"
+        },
+        {
+          "creature": "creature:hakkari_bloodkeeper",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §14.3: the event's \"Rush the circles\" fight, one larger pack; not in `pack_table`."
+    },
+    {
+      "id": "pack:st.atalalarion",
+      "name": "Atal'alarion",
+      "units": [
+        {
+          "creature": "creature:atalalarion"
+        }
+      ],
+      "notes": "Spec 14 §14.3: alone in the pit; the statue puzzle is the approach's text."
+    },
+    {
+      "id": "pack:st.hukku",
+      "name": "Hukku",
+      "units": [
+        {
+          "creature": "creature:hukku"
+        }
+      ],
+      "notes": "Spec 14 §14.3, issue #52 D3 (b): one of the six Atal'ai defenders, alone on the first south balcony, his own boss node."
+    },
+    {
+      "id": "pack:st.loro",
+      "name": "Loro",
+      "units": [
+        {
+          "creature": "creature:loro"
+        }
+      ],
+      "notes": "Spec 14 §14.3, issue #52 D3 (b): one of the six Atal'ai defenders, alone on the second south balcony, his own boss node."
+    },
+    {
+      "id": "pack:st.gasher",
+      "name": "Gasher",
+      "units": [
+        {
+          "creature": "creature:gasher"
+        }
+      ],
+      "notes": "Spec 14 §14.3, issue #52 D3 (b): one of the six Atal'ai defenders, alone on the third south balcony, his own boss node."
+    },
+    {
+      "id": "pack:st.zolo",
+      "name": "Zolo",
+      "units": [
+        {
+          "creature": "creature:zolo"
+        }
+      ],
+      "notes": "Spec 14 §14.3, issue #52 D3 (b): one of the six Atal'ai defenders, alone on the first north balcony, his own boss node."
+    },
+    {
+      "id": "pack:st.zullor",
+      "name": "Zul'Lor",
+      "units": [
+        {
+          "creature": "creature:zullor"
+        }
+      ],
+      "notes": "Spec 14 §14.3, issue #52 D3 (b): one of the six Atal'ai defenders, alone on the second north balcony, his own boss node."
+    },
+    {
+      "id": "pack:st.mijan",
+      "name": "Mijan",
+      "units": [
+        {
+          "creature": "creature:mijan"
+        }
+      ],
+      "notes": "Spec 14 §14.3, issue #52 D3 (b): one of the six Atal'ai defenders, alone on the third north balcony, his own boss node."
+    },
+    {
+      "id": "pack:st.jammalan_ogom",
+      "name": "Jammal'an the Prophet and Ogom the Wretched",
+      "units": [
+        {
+          "creature": "creature:jammalan_the_prophet"
+        },
+        {
+          "creature": "creature:ogom_the_wretched",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`): one pack of two `Boss` units in the Lair of the Chosen, won when both die."
+    },
+    {
+      "id": "pack:st.dreamscythe_weaver",
+      "name": "Dreamscythe and Weaver",
+      "units": [
+        {
+          "creature": "creature:dreamscythe"
+        },
+        {
+          "creature": "creature:weaver"
+        }
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`): one pack of two on the middle level, fought where they walk in after Jammal'an falls; won when both die."
+    },
+    {
+      "id": "pack:st.avatar",
+      "name": "Avatar of Hakkar",
+      "units": [
+        {
+          "creature": "creature:avatar_of_hakkar"
+        }
+      ],
+      "notes": "Spec 14 §14.3: alone at the Sanctum's altar after the Eternal Flames (no spawn row; a walk stand-in)."
+    },
+    {
+      "id": "pack:st.morphaz_hazzas",
+      "name": "Morphaz and Hazzas",
+      "units": [
+        {
+          "creature": "creature:morphaz"
+        },
+        {
+          "creature": "creature:hazzas"
+        }
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`): one pack of two in the west lair, won when both die."
+    },
+    {
+      "id": "pack:st.eranikus",
+      "name": "Shade of Eranikus",
+      "units": [
+        {
+          "creature": "creature:shade_of_eranikus"
+        },
+        {
+          "creature": "creature:nightmare_whelp",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:nightmare_whelp",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:nightmare_whelp",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.eranikus.whelps"
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`), issue #52 D5: three Nightmare Whelps wait, inactive and `optional`, until the Shade falls below 50 % (vanilla's \"Come, my children!\"); a fight he loses with them asleep still ends."
+    }
+  ]
+}

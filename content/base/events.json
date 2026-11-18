@@ -1154,6 +1154,54 @@
       "notes": "Spec 14 §12.1 (`[DGN-061]`), the owner's D4 flow: a fixed event at the pyramid top, not in any event table. Holding the top fights the three waves in turn, each with the usual restore after it; charging fights one bigger pack."
     },
     {
+      "id": "event:st.eternal_flames",
+      "name": "The Eternal Flames",
+      "text": "The Sanctum of the Fallen God is lit by four green flames round the altar. The doors grind shut behind you. Hakkari Bloodkeepers come out of the summoning circles carrying blood to put the flames out, and behind them the Nightmare Suppressors start to chant: if the last flame dies, the Avatar of Hakkar walks.",
+      "options": [
+        {
+          "label": "Hold the flames",
+          "risk": "medium",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:st.flame_bloodkeepers"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:st.flame_suppressors"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Rush the circles",
+          "risk": "high",
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:st.flame_rush"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`), issue #52 D4: a fixed event at the Eternal Flames, not in any event table. Holding the flames fights the two waves in turn, each with the usual restore after it; rushing fights one bigger pack. Vanilla's fail condition (a Suppressor reaching the Shade of Hakkar) is left out."
+    },
+    {
       "id": "event:prelude.cavindra",
       "name": "Cavindra",
       "text": "At the mouth of Maraudon a night elf druid kneels by a thread of poisoned water. \"I am Cavindra. You mean to go down into Maraudon, then. The corruption there is in the stone and the water and the very roots, and it bites. Hold still.\" She presses a sprig of green leaves to each of your brows. \"It will not last forever, but it will last long enough. Find what poisons Theradras' daughter, and end it.\"",
@@ -1192,6 +1240,47 @@
           ]
         }
       ]
+    },
+    {
+      "id": "event:prelude.itharius",
+      "name": "Lord Itharius",
+      "text": "On an island in the Swamp of Sorrows a great green dragon lifts his head from the reeds. \"I am Itharius. Eranikus, consort of Ysera, sleeps in that drowned temple, and the Nightmare has him. His children guard him in their dreams.\" He breathes over you, and the air smells of rain. \"That will turn some of their venom. Bring me the essence of what he has become.\"",
+      "options": [
+        {
+          "label": "Accept his ward",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.itharius",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Bow and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §14.7, issue #52 D7: the temple's own prelude, Cavindra's shape."
     }
   ]
 }

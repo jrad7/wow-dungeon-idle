@@ -184,6 +184,28 @@
         }
       ],
       "notes": "Spec 14 §14.3: spell 12890's sleep lasts 15 s and no hit breaks it; here 6 s of no turns (`stunned`, not `asleep`, so the party's damage-taking does not end it)."
+    },
+    {
+      "id": "aura:boss.eranikus.whelps",
+      "name": "Come, my children!",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §14.3 (`[DGN-070]`), issue #52 D5: the Shade of Eranikus' three Nightmare Whelps wake together at 50 % health. `Activate` wakes every inactive ally at once."
     }
   ]
 }

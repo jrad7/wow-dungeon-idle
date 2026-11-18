@@ -1,0 +1,44 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:st.chest_greens",
+      "entries": [
+        {
+          "item": "item:blade_of_the_wretched",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:eater_of_the_dead",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fist_of_the_damned",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool (spec 14 §14.4): every Uncommon the exporter writes into generated/items/sunken_temple.json, which is Ogom's three weapons (the Atal'ai set is random-property and not exported, and no trash Uncommon is)."
+    },
+    {
+      "id": "loot:chest.sunken_temple",
+      "entries": [
+        {
+          "reference": "loot:st.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:st.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        90000,
+        100000
+      ],
+      "notes": "Spec 14 §14.4: one guaranteed Uncommon, a 35 % second, 9–10 gold."
+    }
+  ]
+}

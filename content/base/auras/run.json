@@ -552,6 +552,22 @@
         }
       ],
       "notes": "Spec 14 §13.7: nature damage taken -10 % for the run (the Sprites, Corruptors, Larvae, Lashers, Slimes, Noxxion, Celebras and the Princess's Dust Field)."
+    },
+    {
+      "id": "aura:prelude.itharius",
+      "name": "Itharius' Ward",
+      "icon": "Spell_Nature_ProtectionformNature",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "nature",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.7: nature damage taken -10 % for the run (the Witch Doctors' lightning, the Murk Worms' and Oozes' poison, the Wyrmkin, the dragons' Acid Breath and Wing Flap)."
     }
   ]
 }

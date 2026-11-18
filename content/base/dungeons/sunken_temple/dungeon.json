@@ -1,0 +1,432 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:sunken_temple",
+      "name": "The Temple of Atal'Hakkar",
+      "tier": 14,
+      "level_range": [
+        45,
+        55
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/sunkentemple/az_sunkentemple_instance.wmo",
+        "map_id": 109
+      },
+      "zones": [
+        "lower_ring",
+        "upper_ring",
+        "lair_of_the_chosen",
+        "nightmare_halls"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 300,
+        "max_steps_between_fights": 560
+      },
+      "pack_table": [
+        {
+          "pack": "pack:st.warriors",
+          "weight": 20,
+          "zones": [
+            "upper_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.witch_doctors",
+          "weight": 30,
+          "zones": [
+            "upper_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.slaves",
+          "weight": 25,
+          "zones": [
+            "upper_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.corpse_eaters",
+          "weight": 15,
+          "zones": [
+            "upper_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.unliving",
+          "weight": 10,
+          "zones": [
+            "upper_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.maggots",
+          "weight": 30,
+          "zones": [
+            "lower_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.murk_worms",
+          "weight": 25,
+          "zones": [
+            "lower_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.lurkers",
+          "weight": 25,
+          "zones": [
+            "lower_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.oozes",
+          "weight": 20,
+          "zones": [
+            "lower_ring"
+          ]
+        },
+        {
+          "pack": "pack:st.deathwalkers",
+          "weight": 40,
+          "zones": [
+            "lair_of_the_chosen"
+          ]
+        },
+        {
+          "pack": "pack:st.mummies",
+          "weight": 30,
+          "zones": [
+            "lair_of_the_chosen"
+          ]
+        },
+        {
+          "pack": "pack:st.high_priest",
+          "weight": 30,
+          "zones": [
+            "lair_of_the_chosen"
+          ]
+        },
+        {
+          "pack": "pack:st.whelps",
+          "weight": 25,
+          "zones": [
+            "nightmare_halls"
+          ]
+        },
+        {
+          "pack": "pack:st.scalebanes",
+          "weight": 25,
+          "zones": [
+            "nightmare_halls"
+          ]
+        },
+        {
+          "pack": "pack:st.wyrmkin",
+          "weight": 20,
+          "zones": [
+            "nightmare_halls"
+          ]
+        },
+        {
+          "pack": "pack:st.wanderers",
+          "weight": 15,
+          "zones": [
+            "nightmare_halls"
+          ]
+        },
+        {
+          "pack": "pack:st.frostwings",
+          "weight": 15,
+          "zones": [
+            "nightmare_halls"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.itharius",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "east_landing",
+          "zone": "lower_ring",
+          "length_ticks": 89,
+          "encounters": false
+        },
+        {
+          "id": "lower_ring",
+          "zone": "lower_ring",
+          "length_ticks": 373
+        },
+        {
+          "id": "atalalarion_pit",
+          "zone": "lower_ring",
+          "length_ticks": 74,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.atalalarion"
+          }
+        },
+        {
+          "id": "balcony_stairs",
+          "zone": "upper_ring",
+          "length_ticks": 782
+        },
+        {
+          "id": "hukku_balcony",
+          "zone": "upper_ring",
+          "length_ticks": 122,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.hukku"
+          }
+        },
+        {
+          "id": "loro_balcony_passage",
+          "zone": "upper_ring",
+          "length_ticks": 303
+        },
+        {
+          "id": "loro_balcony",
+          "zone": "upper_ring",
+          "length_ticks": 87,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.loro"
+          }
+        },
+        {
+          "id": "gasher_balcony_passage",
+          "zone": "upper_ring",
+          "length_ticks": 237
+        },
+        {
+          "id": "gasher_balcony",
+          "zone": "upper_ring",
+          "length_ticks": 87,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.gasher"
+          }
+        },
+        {
+          "id": "west_balconies",
+          "zone": "upper_ring",
+          "length_ticks": 338
+        },
+        {
+          "id": "zolo_balcony",
+          "zone": "upper_ring",
+          "length_ticks": 96,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.zolo"
+          }
+        },
+        {
+          "id": "zullor_balcony_passage",
+          "zone": "upper_ring",
+          "length_ticks": 306
+        },
+        {
+          "id": "zullor_balcony",
+          "zone": "upper_ring",
+          "length_ticks": 84,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.zullor"
+          }
+        },
+        {
+          "id": "mijan_balcony_passage",
+          "zone": "upper_ring",
+          "length_ticks": 237
+        },
+        {
+          "id": "mijan_balcony",
+          "zone": "upper_ring",
+          "length_ticks": 89,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.mijan"
+          }
+        },
+        {
+          "id": "chosen_descent",
+          "zone": "lair_of_the_chosen",
+          "length_ticks": 1121
+        },
+        {
+          "id": "lair_of_the_chosen_passage",
+          "zone": "lair_of_the_chosen",
+          "length_ticks": 83
+        },
+        {
+          "id": "lair_of_the_chosen",
+          "zone": "lair_of_the_chosen",
+          "length_ticks": 95,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.jammalan_ogom"
+          }
+        },
+        {
+          "id": "nightmare_halls",
+          "zone": "nightmare_halls",
+          "length_ticks": 367
+        },
+        {
+          "id": "dragon_walk",
+          "zone": "nightmare_halls",
+          "length_ticks": 60,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.dreamscythe_weaver"
+          }
+        },
+        {
+          "id": "sanctum_approach",
+          "zone": "nightmare_halls",
+          "length_ticks": 219
+        },
+        {
+          "id": "eternal_flames",
+          "zone": "nightmare_halls",
+          "length_ticks": 50,
+          "encounters": false,
+          "node": {
+            "event": "event:st.eternal_flames"
+          }
+        },
+        {
+          "id": "avatar_altar",
+          "zone": "nightmare_halls",
+          "length_ticks": 14,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.avatar"
+          }
+        },
+        {
+          "id": "west_lair_passage",
+          "zone": "nightmare_halls",
+          "length_ticks": 386
+        },
+        {
+          "id": "west_lair",
+          "zone": "nightmare_halls",
+          "length_ticks": 85,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.morphaz_hazzas"
+          }
+        },
+        {
+          "id": "eranikus_lair",
+          "zone": "nightmare_halls",
+          "length_ticks": 135,
+          "encounters": false,
+          "node": {
+            "boss": "pack:st.eranikus"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "nightmare_halls",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.sunken_temple",
+      "boss_loot_floor": "loot:st.chest_greens",
+      "clear_xp": 2500,
+      "clear_guild_xp": 625,
+      "wipe_guild_xp": 135,
+      "clear_at_node": 25,
+      "recommended_item_level": 58,
+      "unlock_requires": [
+        "dungeon:maraudon"
+      ],
+      "unlocks_modifiers": [
+        "modifier:nightmare"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenSunkenTemple.blp",
+      "source": {
+        "notes": "Spec 14 §14. The temple walked in the scripted order (issue #52 D2 (a)), the six Atal'ai defenders one boss node each in ring order (D3 (b)), the Eternal Flames a fixed event node before the Avatar (D4). Entered by areatrigger 446 (Sunken Temple - Entrance). The hall view is a first guess from just outside exit 448 in the Swamp of Sorrows (-10176.6, -3995.35, -112.185) looking at the temple, for the owner to frame with `just hall-view sunken_temple`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/sunkentemple/az_sunkentemple.wmo",
+        "camera": {
+          "pos_milli": [
+            -10160000,
+            -3980000,
+            -100000
+          ],
+          "look_at_milli": [
+            -10230000,
+            -3980000,
+            -115000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

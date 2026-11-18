@@ -461,6 +461,47 @@
         ]
       },
       "notes": "Spec 14 §13.6, issue #49 D5: a heal of a quarter of the enemy's attack power every 2 s. No effect heals by a share of health, so the heal scales with attack power instead, which tracks health across the ladder (exported health is 20-27x attack power): about 1 % of its health every 2 s. Lasts the whole fight."
+    },
+    {
+      "id": "aura:modifier.nightmare",
+      "name": "Nightmare",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_hit": {}
+          },
+          "chance_bp": 1000,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:modifier.nightmare_sleep",
+                "on": "target"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §14.6: 10 % of the enemy's hits put the hero hit to sleep (Plagued's shape)."
+    },
+    {
+      "id": "aura:modifier.nightmare_sleep",
+      "name": "Nightmare",
+      "icon": "Spell_Nature_Sleep",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.6: 2 s of no turns (`stunned`; `asleep` would end on the next hit)."
     }
   ]
 }

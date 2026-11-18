@@ -153,6 +153,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §13.6: every enemy heals itself over time in combat, so slow kills cost more. Unlocked by Maraudon (issue #49 D5)."
+    },
+    {
+      "id": "modifier:nightmare",
+      "name": "Nightmare",
+      "icon": "Spell_Nature_Sleep",
+      "on_enemies": "aura:modifier.nightmare",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §14.6: a tenth of enemy hits put the hero hit to sleep for 2 s. Unlocked by the Temple of Atal'Hakkar (issue #52 D6)."
     }
   ]
 }
