@@ -77,8 +77,10 @@ It reads only (about 6 s) and prints Markdown:
   entrance in an owner decision: the one whose walk crosses every wing end to end, with the bosses
   ordered along it. The other entrance is left out, never a second start; the hall view uses the
   chosen entrance's exit.
-- **Loot and scripts.** A boss whose loot is all random-property items drops coin only (the
-  exporter skips them; Uldaman's Revelosh): say so instead of listing his drops. The dump holds
+- **Loot and scripts.** A boss whose loot is all random-property items has no gear of his own (the
+  exporter skips them; Uldaman's Revelosh): say so instead of listing his drops. He still gives
+  one item from the dungeon's `boss_loot_floor` (`[PROG-062]`), which the dungeon task must name
+  (the chest's one-pick pool). The dump holds
   EventAI scripts (`creature_ai_events`, `creature_ai_scripts`) for the creatures that use them
   (Zul'Farrak's Theka, Antu'sul, Zum'rah: health marks and summons); read those first. For bosses
   scripted in C++, confirm spell ids and health marks against a public `smart_scripts` table such as

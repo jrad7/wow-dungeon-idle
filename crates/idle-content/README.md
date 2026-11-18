@@ -22,7 +22,8 @@ errors; partial loads are never returned.
 - `*Def` types, by owning spec: `classes` (`ClassDef` with inline `SpecDef`s
   and base-stat rows), `combat` (`GambitListDef`, `Gambit`, `Condition`,
   `TargetSelector`), `abilities` (`AbilityDef`, `Effect`, `AuraDef`,
-  `Modifier`, `Trigger`), `run` (`DungeonDef`, `PackDef`, `CreatureDef`,
+  `Modifier`, `Trigger`), `run` (`DungeonDef`, whose optional `boss_loot_floor` the validator holds to one
+  equal-chance group of Uncommon+ equipment, `[PROG-062]`; `PackDef`, `CreatureDef`,
   `BoonDef`, `EventDef`, `ModifierDef` with its `ModifierEnemies` filter), `guild` (`RaceDef`, `TraitDef`,
   `NamesDef`), `progression` (`ItemDef`, `LootTableDef`, `TalentDef`,
   `Slot`…), `policy` (`PolicyDef`;

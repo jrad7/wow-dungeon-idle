@@ -1,0 +1,132 @@
+{
+  "generated": "2026-11-18T03:24:25Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:e98f15b50cbe48a7eedb29aacee144e21b4e379d89277df3e27f533d3c77379e"
+  },
+  "dungeon": "dungeon:uldaman",
+  "party_spec": "party_spec:fresh_standard_comp",
+  "party_spec_hash": "blake3:4f477348694f832bb770e2c665b50eeaac9773f1a7d55db29dd60c5050182398",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 6834,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 6834,
+    "wiped": 3166
+  },
+  "wipe_by_node": {
+    "pack:uld.ancient_stone_keeper": 20,
+    "pack:uld.archaedas": 2588,
+    "pack:uld.brawlers": 315,
+    "pack:uld.flameweavers": 32,
+    "pack:uld.galgann": 8,
+    "pack:uld.geomancers": 15,
+    "pack:uld.ironaya": 1,
+    "pack:uld.maulers": 34,
+    "pack:uld.stewards": 152,
+    "pack:uld.stonebreakers": 1
+  },
+  "run_ticks": {
+    "p10": 5379,
+    "p50": 5745,
+    "p90": 6131,
+    "mean": 5656.45
+  },
+  "walk_ticks": {
+    "p10": 2799,
+    "p50": 2814,
+    "p90": 2814,
+    "mean": 2742.368
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 73,
+      "p50": 123,
+      "p90": 225,
+      "mean": 149.173
+    },
+    "boss": {
+      "p10": 99,
+      "p50": 176,
+      "p90": 435,
+      "mean": 214.165
+    },
+    "max": 2195,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 9,
+      "p50": 9,
+      "p90": 10,
+      "mean": 9.103
+    },
+    "boss": {
+      "p10": 7,
+      "p50": 7,
+      "p90": 7,
+      "mean": 6.834
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 8099,
+      "healer": 53,
+      "tank": 1846
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 2549,
+      "spec:mage.fire": 2153,
+      "spec:priest.holy": 53,
+      "spec:rogue.combat": 3396,
+      "spec:warrior.protection": 1846
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.holy": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 2.0,
+      "healer": 0.388,
+      "tank": 0.359
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 5092,
+    "boon:blessing_of_might": 9191,
+    "boon:elixir_of_healing_power": 2734,
+    "boon:elixir_of_the_mongoose": 8585,
+    "boon:flask_of_distilled_wisdom": 7290,
+    "boon:fortune_of_sayge": 348,
+    "boon:greater_arcane_elixir": 9301,
+    "boon:greater_stoneshield": 5068,
+    "boon:light_of_elune": 7348,
+    "boon:mana_spring": 5445,
+    "boon:mark_of_the_wild": 6976,
+    "boon:rallying_cry_of_the_dragonslayer": 8594,
+    "boon:shadow_protection": 757,
+    "boon:songflower_serenade": 9246,
+    "boon:spirit_of_zandalar": 2729,
+    "boon:treasure_map": 342,
+    "boon:warchiefs_blessing": 8520,
+    "boon:well_rested": 1689
+  },
+  "loot_per_run": {
+    "items_mean": 11.907,
+    "gold_copper_mean": 65970.759,
+    "by_quality": {
+      "common": 0.998,
+      "epic": 0.005,
+      "poor": 1.075,
+      "rare": 3.784,
+      "uncommon": 6.045
+    }
+  },
+  "xp_per_run_mean": 158475.03,
+  "elapsed_wall_ms": 18013
+}

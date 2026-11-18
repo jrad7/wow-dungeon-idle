@@ -265,8 +265,10 @@ cloud is a stat drain, not a damage cloud (I48.2). `dump_facts.py` parses `spell
 exponent numbers (`-1e17`) since I48.7, so a throwaway reader can reuse its row parser. Confirm a boss's spell ids and health marks against a public `smart_scripts` table such as
 AzerothCore's (I47.5: Ironaya's and Archaedas'), and keep the spec section's simplification where
 its timers differ. **Loot the exporter skips.** Random-property items are left out by the usual
-rule, so a boss whose whole table is such items drops coin only (Revelosh, I47.5); check the
-`--loot` output for it before the section promises his drops.
+rule, so a boss whose whole table is such items drops no gear of his own (Revelosh, I47.5); check
+the `--loot` output for it before the section promises his drops. Such a boss still gives one item:
+the boss loot floor (`[PROG-062]`, issue #50) rolls the dungeon's `boss_loot_floor` table for every
+`Boss` kill whose own table gave no Uncommon+ equipment, so name it in step 4.
 
 ### 2. Export the creatures [I31.8]
 
@@ -394,7 +396,10 @@ Use `content/base/dungeons/shadowfang_keep/` as the model:
 - `content/base/dungeons/<slug>/dungeon.json`: `tier`, `level_range`, `unlock_requires`, both
   factions, zones, `pack_table`, `event_table` (the six shared events), `prelude_events` (the five
   shared plus the dungeon's own), segments with `encounters: false` approaches of 60–120 ticks,
-  `encounter_pacing`, `clear_at_node`, `clear_loot`, `clear_xp`/`clear_guild_xp`/`wipe_guild_xp`
+  `encounter_pacing`, `clear_at_node`, `clear_loot`, `boss_loot_floor` (the one-pick pool the chest
+  draws its guaranteed item from, `loot:<prefix>.chest_greens` or `.boss_drops`: one group of
+  equal-chance Uncommon+ equipment, `[PROG-062]`; the validator and
+  `every_dungeon_names_a_boss_loot_floor` refuse a dungeon without it), `clear_xp`/`clear_guild_xp`/`wipe_guild_xp`
   (rising with the tier), `unlocks_modifiers`, `path`, `art`, `interior` and a first `hall_view`
   (step 6). `art` is `Interface/Glues/LoadingScreens/LoadScreen<Name>.blp`, but check the real
   name before writing it with `mpqx` (step 1, "Reading the client"; the manifest lists only the

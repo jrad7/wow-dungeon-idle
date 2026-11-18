@@ -84,6 +84,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Library, issue #43), 37-39 (the Armory, issue #44) 40-41 (the Cathedral, issue #45) 42-46 (Uldaman, issue #47) 47 (Zul'Farrak, issue #48) and 48-50 (Maraudon, issue #49), Rare where vanilla has one and Uncommon where it does not; an
   item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
+- **Boss loot floor** (issue #50, spec 08 `[PROG-062]`): every `dungeon.json`
+  names a `boss_loot_floor`, the one-pick pool its clear chest draws from
+  (`loot:<prefix>.boss_drops` or `.chest_greens`). A boss kill whose own table
+  gave no Uncommon+ equipment rolls it once, so every boss gives an item.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.
 - **Ragefire Chasm:** `dungeons/ragefire_chasm/` (13 segments, 4 bosses, 8
   trash packs), creature kits in `abilities/creatures/`. Creatures, items and
