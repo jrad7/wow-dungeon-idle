@@ -1,6 +1,6 @@
 {
   "name": "mar_seed1958_party42",
-  "content_hash": "blake3:2f59b364869f1bcbfaa35b7ea757de8d09f8394fc0c860dd73699fa8e7040084",
+  "content_hash": "blake3:3f2ab3bbd656e0406659c213940eae53f512b2c95719962b8f0054e6b81e361a",
   "seed": 1958,
   "commands": [
     [
@@ -485,26 +485,12 @@
           "modifiers": []
         }
       }
-    ],
-    [
-      123679,
-      "AcknowledgeSummary"
-    ],
-    [
-      123679,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:maraudon",
-          "guild_members": [],
-          "modifiers": []
-        }
-      }
     ]
   ],
-  "ticks": 131728,
+  "ticks": 124162,
   "expect": {
-    "event_hash": "blake3:003dd9f0d49d2ec941fb0df6c155e234ae86676183060dac5ba84649952c3018",
-    "state_hash": "blake3:44cea06a8744111b3ff5b1e1e0128c975c10fac09f34f0cd6a28a3b0dbd8b3af",
+    "event_hash": "blake3:940fe493f677cdb09f36e1cfe0d0a35d13655334628eb9337e9c4617bb7c0772",
+    "state_hash": "blake3:42b88b041e2453a37f889425279c57bd537b0007ab2954617574777fc88560da",
     "outcome": "wiped"
   }
 }

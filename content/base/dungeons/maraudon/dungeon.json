@@ -24,8 +24,8 @@
         "earth_song_falls"
       ],
       "encounter_pacing": {
-        "min_steps_between_fights": 400,
-        "max_steps_between_fights": 740
+        "min_steps_between_fights": 300,
+        "max_steps_between_fights": 560
       },
       "pack_table": [
         {

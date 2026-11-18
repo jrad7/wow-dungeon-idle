@@ -126,9 +126,11 @@ fn mar_first_clear_unlocks_overgrowth() {
     );
 }
 
-// [RUN-003] [RUN-023] Spec 14 §13.5: 8–10 trash fights per run (mean) from
+// [RUN-003] [RUN-023] Spec 14 §13.5: trash fights per run (mean) from
 // Maraudon's `encounter_pacing` over its long walk, over 2000 seeded walks,
-// every fight won on the spot.
+// every fight won on the spot. The spec's 8–10 is a recorded miss: I49.9's
+// denser pacing (300–560, for the career's XP) gives about 11.5, so this pins
+// the band as built.
 #[test]
 fn mar_trash_fights_per_run_within_band() {
     let runs = 2000u32;
@@ -141,7 +143,7 @@ fn mar_trash_fights_per_run_within_band() {
     let mean_x100 = total * 100 / runs;
     println!("{MAR} trash fights: mean {mean_x100}/100");
     assert!(
-        (800..=1000).contains(&mean_x100),
+        (1050..=1250).contains(&mean_x100),
         "mean {mean_x100}/100 trash fights per run"
     );
 }

@@ -2051,7 +2051,7 @@ fn every_wearable_item_has_a_display_id() {
     // I48.6: bracket_blue's level-47 tier, 9.
     // Issue #49, I49.2: the [55,59] band's 7 exported items and 10 stand-ins. I49.5:
     // Maraudon's inner trash, 71 exported items (the outer trash's were all shared). I49.6:
-    // its bosses' 26.
+    // its bosses' 26. I49.9: bracket_blue's level-50 tier, 31.
     assert_eq!(
         worn,
         636 + 29
@@ -2079,7 +2079,8 @@ fn every_wearable_item_has_a_display_id() {
             + 9
             + 17
             + 71
-            + 26,
+            + 26
+            + 31,
         "the export's items and the stand-ins"
     );
 }

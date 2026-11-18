@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 50 (issue #47), talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43), 45 (issue #45) and 50 (issue #47), XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 55 (issue #49), talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43), 45 (issue #45), 50 (issue #47) and 55 (issue #49), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -81,7 +81,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
   below, 23 or below, 25 or below (added for the level-30 cap, issue #31),
   26-27 (for Blackfathom Deeps, issue #32), 31-32 (Razorfen Kraul, issue #40), 33-36 (the
-  Library, issue #43), 37-39 (the Armory, issue #44) 40-41 (the Cathedral, issue #45) 42-46 (Uldaman, issue #47) and 47 (Zul'Farrak, issue #48), Rare where vanilla has one and Uncommon where it does not; an
+  Library, issue #43), 37-39 (the Armory, issue #44) 40-41 (the Cathedral, issue #45) 42-46 (Uldaman, issue #47) 47 (Zul'Farrak, issue #48) and 48-50 (Maraudon, issue #49), Rare where vanilla has one and Uncommon where it does not; an
   item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - `policy_defaults.json` covers all seven `ChoiceKind`s.

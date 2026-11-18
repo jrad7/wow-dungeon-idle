@@ -411,3 +411,38 @@
 18463 ragefire_chasm  # Ogre Pocket Knife: random_gear 55-59: real green at the band floor
 18478 ragefire_chasm  # Hyena Hide Jerkin: random_gear 55-59: real green at the band floor
 18481 ragefire_chasm  # Skullcracking Mace: random_gear 55-59: real green at the band floor
+
+# bracket_blue tier at required level 50 (issue #49, I49.9, D9): real Rares of required level 48-50
+# (Maraudon's own drops at 48-49 already in the pack join too). Trinkets, random-suffix items, PvP
+# and battleground reward lines and event rewards are left out. Only items some spec wears.
+11784 ragefire_chasm  # Arbiter's Blade: bracket_blue l50
+11625 ragefire_chasm  # Enthralled Sphere: bracket_blue l50
+10797 ragefire_chasm  # Firebreather: bracket_blue l50
+11627 ragefire_chasm  # Fleetfoot Greaves: bracket_blue l50
+11629 ragefire_chasm  # Houndmaster's Rifle: bracket_blue l50
+12465 ragefire_chasm  # Nightfall Drape: bracket_blue l50
+11749 ragefire_chasm  # Searingscale Leggings: bracket_blue l50
+1203 ragefire_chasm  # Aegis of Stormwind: bracket_blue l50
+12546 ragefire_chasm  # Aristocratic Cuffs: bracket_blue l50
+10846 ragefire_chasm  # Bloodshot Greaves: bracket_blue l50
+11824 ragefire_chasm  # Cyclopean Band: bracket_blue l50
+12535 ragefire_chasm  # Doomforged Straightedge: bracket_blue l50
+15067 ragefire_chasm  # Ironfeather Shoulders: bracket_blue l50
+11634 ragefire_chasm  # Silkweb Gloves: bracket_blue l50
+11633 ragefire_chasm  # Spiderfang Carapace: bracket_blue l50
+1721 ragefire_chasm  # Viking Warhammer: bracket_blue l50
+10842 ragefire_chasm  # Windscale Sarong: bracket_blue l50
+11678 ragefire_chasm  # Carapace of Anub'shiah: bracket_blue l50
+11839 ragefire_chasm  # Chief Architect's Monocle: bracket_blue l50
+18697 ragefire_chasm  # Coldstone Slippers: bracket_blue l50
+11686 ragefire_chasm  # Girdle of Beastial Fury: bracket_blue l50
+11677 ragefire_chasm  # Graverot Cape: bracket_blue l50
+11702 ragefire_chasm  # Grizzle's Skinner: bracket_blue l50
+13022 ragefire_chasm  # Gryphonwing Long Bow: bracket_blue l50
+6660 ragefire_chasm  # Julie's Dagger: bracket_blue l50
+10807 ragefire_chasm  # Kilt of the Atal'ai Prophet: bracket_blue l50
+12793 ragefire_chasm  # Mixologist's Tunic: bracket_blue l50
+11679 ragefire_chasm  # Rubicund Armguards: bracket_blue l50
+11675 ragefire_chasm  # Shadefiend Boots: bracket_blue l50
+11703 ragefire_chasm  # Stonewall Girdle: bracket_blue l50
+15064 ragefire_chasm  # Warbear Harness: bracket_blue l50

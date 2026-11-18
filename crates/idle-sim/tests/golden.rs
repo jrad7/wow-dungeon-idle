@@ -97,9 +97,9 @@ const GOLDENS: &[(&str, &str)] = &[
         include_str!("golden/zf_seed1958_party43.json"),
     ),
     // `zf_seed1958` to its Zul'Farrak clear, then Maraudon with no guild member:
-    // level-42 randoms, whose first run clears (issue #49 I49.7).
+    // level-42 randoms, retried until a run clears (the fourth; issue #49 I49.7, I49.9).
     ("mar_seed1958", include_str!("golden/mar_seed1958.json")),
-    // The same ladder's second Maraudon run, which wipes on Landslide.
+    // The same ladder's first Maraudon run, which wipes on Theradras.
     (
         "mar_seed1958_party42",
         include_str!("golden/mar_seed1958_party42.json"),
@@ -177,8 +177,9 @@ const GOLDENS: &[(&str, &str)] = &[
 /// (the fourth, at 37 % fresh clears). Maraudon (issue #49 I49.7) extends
 /// `zf_seed1958` past its Zul'Farrak clear with runs of level-42 randoms, each
 /// started at the previous run's `RunFinished` (a tick later when an invite
-/// choice is still open on it): the first clears, which is `mar_seed1958`, and
-/// `mar_seed1958_party42` goes on to the second, which wipes on Landslide.
+/// choice is still open on it). Since I49.9's tune `mar_seed1958_party42` is the
+/// first, which wipes on Theradras, and `mar_seed1958` retries until a run
+/// clears (the fourth, after wipes on Rotgrip and Noxxion, at 35 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),

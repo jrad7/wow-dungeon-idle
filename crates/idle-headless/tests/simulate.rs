@@ -652,6 +652,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-067] spec 14 §13.5, Maraudon (issue #49 I49.9).
+        (
+            "target:mar_fresh_clear",
+            "dungeon:maraudon",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:mar_run_duration",
+            "dungeon:maraudon",
+            "run_ticks.p50",
+            8000,
+            11000,
+        ),
+        (
+            "target:mar_trash_fight",
+            "dungeon:maraudon",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

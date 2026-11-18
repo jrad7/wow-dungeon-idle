@@ -247,11 +247,49 @@
             "item:slitherscale_boots",
             "item:soothsayers_headdress",
             "item:stoneraven",
-            "item:stoneshell_guard"
+            "item:stoneshell_guard",
+            "item:albino_crocscale_boots",
+            "item:arbiters_blade",
+            "item:axe_of_rinji",
+            "item:bonesnapper",
+            "item:enthralled_sphere",
+            "item:firebreather",
+            "item:fleetfoot_greaves",
+            "item:houndmasters_rifle",
+            "item:nightfall_drape",
+            "item:rotgrip_mantle",
+            "item:searingscale_leggings",
+            "item:serenity_belt",
+            "item:aegis_of_stormwind",
+            "item:aristocratic_cuffs",
+            "item:bloodshot_greaves",
+            "item:charstone_dirk",
+            "item:cyclopean_band",
+            "item:doomforged_straightedge",
+            "item:elemental_rockridge_leggings",
+            "item:ironfeather_shoulders",
+            "item:silkweb_gloves",
+            "item:spiderfang_carapace",
+            "item:viking_warhammer",
+            "item:windscale_sarong",
+            "item:carapace_of_anubshiah",
+            "item:chief_architects_monocle",
+            "item:coldstone_slippers",
+            "item:girdle_of_beastial_fury",
+            "item:graverot_cape",
+            "item:grizzles_skinner",
+            "item:gryphonwing_long_bow",
+            "item:julies_dagger",
+            "item:kilt_of_the_atalai_prophet",
+            "item:mixologists_tunic",
+            "item:rubicund_armguards",
+            "item:shadefiend_boots",
+            "item:stonewall_girdle",
+            "item:warbear_harness"
           ]
         }
       },
-      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26) and 27 (Blackfathom Deeps' max 28 less level_jitter; issue #32, D6: 19 exported items plus 5 of BFD's own drops; only items of required level 26-27 join, so the lower tiers dress RFC to SFK as before) and 32 (Razorfen Kraul's max 33 less level_jitter; issue #40, D8: 16 exported items plus Charlga's Agamaggan's Clutch and Heart of Agamaggan; only items of required level 31-32 join, and only those some spec wears) and 36 (Scarlet Monastery: Library's max 37 less level_jitter; issue #43, D8: 26 exported items plus 4 of the Library's own drops, Doan's Illusionary Rod among them; only items of required level 33-36 join, and only those some spec wears) and 39 (Scarlet Monastery: Armory's max 40 less level_jitter; issue #44, D7: 22 exported Rares of required level 37-39 plus Herod's Shoulder, Raging Berserker's Helm and the Armory's Scarlet Leggings; only items some spec wears) and 41 (Scarlet Monastery: Cathedral's max 42 less level_jitter; issue #45, D10: exported Rares of required level 40-41 only, none of the Cathedral's own drops (required level 39); only items some spec wears) and 46 (Uldaman's max 47 less level_jitter; issue #47, D9: 26 exported Rares of required level 42-46 plus 5 already in the pack, Uldaman's own Grimlok's Charge among them; trinkets, random-suffix and PvP rank items left out; only items some spec wears) and 47 (Zul'Farrak's max 48 less level_jitter; issue #48, D7: 9 exported Rares of required level 47 only, none of Zul'Farrak's own drops (required level 45-46); trinkets, random-suffix and PvP rank items left out; only items some spec wears), worn by the auto-equip rule for the geared_bracket_max and composition presets."
+      "notes": "Spec 12 [TEST-043]: the gear sets balance presets name. `starter` is generation's own starter kit. `bracket_blue` is the starter kit plus placeholder Rare items (two rings of each stat, so both finger slots fill) (items/bracket_blue.json) at required level 17 (RFC's max 18 less level_jitter) and 23 (DM's max 24 less level_jitter) and 25 (WC's max 25; added with the level-30 cap, issue #31, and also worn by Shadowfang Keep's heroes at 25-26) and 27 (Blackfathom Deeps' max 28 less level_jitter; issue #32, D6: 19 exported items plus 5 of BFD's own drops; only items of required level 26-27 join, so the lower tiers dress RFC to SFK as before) and 32 (Razorfen Kraul's max 33 less level_jitter; issue #40, D8: 16 exported items plus Charlga's Agamaggan's Clutch and Heart of Agamaggan; only items of required level 31-32 join, and only those some spec wears) and 36 (Scarlet Monastery: Library's max 37 less level_jitter; issue #43, D8: 26 exported items plus 4 of the Library's own drops, Doan's Illusionary Rod among them; only items of required level 33-36 join, and only those some spec wears) and 39 (Scarlet Monastery: Armory's max 40 less level_jitter; issue #44, D7: 22 exported Rares of required level 37-39 plus Herod's Shoulder, Raging Berserker's Helm and the Armory's Scarlet Leggings; only items some spec wears) and 41 (Scarlet Monastery: Cathedral's max 42 less level_jitter; issue #45, D10: exported Rares of required level 40-41 only, none of the Cathedral's own drops (required level 39); only items some spec wears) and 46 (Uldaman's max 47 less level_jitter; issue #47, D9: 26 exported Rares of required level 42-46 plus 5 already in the pack, Uldaman's own Grimlok's Charge among them; trinkets, random-suffix and PvP rank items left out; only items some spec wears) and 47 (Zul'Farrak's max 48 less level_jitter; issue #48, D7: 9 exported Rares of required level 47 only, none of Zul'Farrak's own drops (required level 45-46); trinkets, random-suffix and PvP rank items left out; only items some spec wears) and 50 (Maraudon's max 51 less level_jitter; issue #49, D9: 31 exported Rares of required level 48-50 plus 7 of Maraudon's own drops, Rotgrip Mantle and Elemental Rockridge Leggings among them; trinkets, random-suffix, PvP and battleground reward and event items left out; only items some spec wears), worn by the auto-equip rule for the geared_bracket_max and composition presets."
     }
   ]
 }

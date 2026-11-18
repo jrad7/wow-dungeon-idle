@@ -279,12 +279,12 @@
         {
           "stat_mult": {
             "stat": "health",
-            "bp": -2500
+            "bp": -1000
           }
         },
         {
           "damage_done": {
-            "bp": -2500
+            "bp": -1000
           }
         }
       ],
@@ -300,12 +300,12 @@
         {
           "stat_mult": {
             "stat": "health",
-            "bp": -1500
+            "bp": -1000
           }
         },
         {
           "damage_done": {
-            "bp": -1000
+            "bp": 1500
           }
         }
       ],

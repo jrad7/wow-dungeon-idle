@@ -1,0 +1,156 @@
+{
+  "generated": "2026-11-18T01:20:33Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:3f2ab3bbd656e0406659c213940eae53f512b2c95719962b8f0054e6b81e361a"
+  },
+  "dungeon": "dungeon:maraudon",
+  "party_spec": "party_spec:fresh_min_level",
+  "party_spec_hash": "blake3:bb686de191040de9af8b307b8aa46924d5891a36c470ecab29a4ec601c4c1e12",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 3543,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 3543,
+    "wiped": 6457
+  },
+  "wipe_by_node": {
+    "pack:mar.behemoth": 4,
+    "pack:mar.celebras": 5,
+    "pack:mar.deeprot": 155,
+    "pack:mar.diemetradons": 3,
+    "pack:mar.gizlock": 15,
+    "pack:mar.hydras": 481,
+    "pack:mar.landslide": 291,
+    "pack:mar.lashers": 202,
+    "pack:mar.lurkers": 57,
+    "pack:mar.noxxion": 869,
+    "pack:mar.razorlash": 7,
+    "pack:mar.rotgrip": 58,
+    "pack:mar.satyrs": 976,
+    "pack:mar.sisters": 23,
+    "pack:mar.slimes": 8,
+    "pack:mar.sludge": 40,
+    "pack:mar.theradras": 1973,
+    "pack:mar.tricksters": 1026,
+    "pack:mar.vines": 198,
+    "pack:mar.vyletongue": 66
+  },
+  "run_ticks": {
+    "p10": 1061,
+    "p50": 9561,
+    "p90": 10722,
+    "mean": 7280.55
+  },
+  "walk_ticks": {
+    "p10": 610,
+    "p50": 6151,
+    "p90": 6166,
+    "mean": 4357.391
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 90,
+      "p50": 194,
+      "p90": 314,
+      "mean": 197.98
+    },
+    "boss": {
+      "p10": 152,
+      "p50": 227,
+      "p90": 331,
+      "mean": 236.798
+    },
+    "max": 5599,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 1,
+      "p50": 11,
+      "p90": 12,
+      "mean": 8.263
+    },
+    "boss": {
+      "p10": 0,
+      "p50": 8,
+      "p90": 8,
+      "mean": 5.094
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 7905,
+      "healer": 484,
+      "tank": 1610
+    },
+    "by_spec": {
+      "spec:druid.balance": 870,
+      "spec:druid.feral": 254,
+      "spec:druid.restoration": 223,
+      "spec:hunter.marksmanship": 1127,
+      "spec:mage.fire": 678,
+      "spec:priest.holy": 8,
+      "spec:priest.shadow": 874,
+      "spec:rogue.combat": 1480,
+      "spec:shaman.enhancement": 900,
+      "spec:shaman.restoration": 252,
+      "spec:warlock.affliction": 461,
+      "spec:warrior.fury": 1510,
+      "spec:warrior.protection": 1355
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:druid.feral": 422,
+      "spec:druid.restoration": 3157,
+      "spec:priest.holy": 2436,
+      "spec:priest.shadow": 464,
+      "spec:shaman.restoration": 3456,
+      "spec:warlock.affliction": 61
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 3.267,
+      "healer": 0.948,
+      "tank": 1.211
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 4322,
+    "boon:blessing_of_might": 6672,
+    "boon:elixir_of_healing_power": 2830,
+    "boon:elixir_of_the_mongoose": 6335,
+    "boon:flask_of_distilled_wisdom": 5610,
+    "boon:fortune_of_sayge": 503,
+    "boon:greater_arcane_elixir": 6679,
+    "boon:greater_stoneshield": 4403,
+    "boon:lesser_invisibility": 1,
+    "boon:light_of_elune": 5699,
+    "boon:mana_spring": 4651,
+    "boon:mark_of_the_wild": 5465,
+    "boon:rallying_cry_of_the_dragonslayer": 6217,
+    "boon:shadow_protection": 996,
+    "boon:songflower_serenade": 6723,
+    "boon:soulstone": 2,
+    "boon:spirit_of_zandalar": 2857,
+    "boon:treasure_map": 531,
+    "boon:warchiefs_blessing": 6209,
+    "boon:well_rested": 1853
+  },
+  "loot_per_run": {
+    "items_mean": 10.025,
+    "gold_copper_mean": 40266.631,
+    "by_quality": {
+      "epic": 0.012,
+      "poor": 0.545,
+      "rare": 8.349,
+      "uncommon": 1.119
+    }
+  },
+  "xp_per_run_mean": 135116.742,
+  "elapsed_wall_ms": 9175
+}
