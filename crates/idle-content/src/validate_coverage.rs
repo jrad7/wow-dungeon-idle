@@ -1018,6 +1018,15 @@ const CASES: &[Case] = &[
             "dungeon:rfc: hall_view.camera: `pos_milli` and `look_at_milli` are less than a yard apart",
         ],
     },
+    // [PROG-062] spec 08 §4.6; each shape rule is in loader.rs
+    // `boss_loot_floor_must_be_one_equal_chance_group_of_uncommon_equipment`.
+    Case {
+        name: "boss loot floor that is not a one-pick pool",
+        edit: |f| set(f, DUNGEON, 0, &["boss_loot_floor"], json!("loot:trogg")),
+        want: &[
+            "dungeon:rfc: boss_loot_floor: `loot:trogg` has `coin_copper`; a floor gives one item and no coin (spec 08 §4.6, `[PROG-062]`)",
+        ],
+    },
     Case {
         name: "inverted level range",
         edit: |f| set(f, DUNGEON, 0, &["level_range"], json!([3, 1])),

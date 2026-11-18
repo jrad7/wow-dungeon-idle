@@ -226,6 +226,7 @@
         }
       ],
       "clear_loot": "loot:chest.ragefire_chasm",
+      "boss_loot_floor": "loot:rfc.boss_drops",
       "clear_xp": 400,
       "clear_guild_xp": 100,
       "wipe_guild_xp": 25,

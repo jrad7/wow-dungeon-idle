@@ -1366,6 +1366,15 @@ impl V<'_> {
                     format!("segment {n} has no boss node (spec 13 §7.3)"),
                 );
             }
+            if let Some(floor) = &dg.boss_loot_floor
+                && let Some(problem) = boss_loot_floor_problem(t, floor)
+            {
+                self.err(
+                    id,
+                    f("boss_loot_floor"),
+                    format!("`{floor}` {problem} (spec 08 §4.6, `[PROG-062]`)"),
+                );
+            }
         }
         self.dungeon_unlocks();
     }
@@ -2402,4 +2411,50 @@ fn school_name(school: Option<School>) -> String {
         Some(s) => format!("`{}`", format!("{s:?}").to_lowercase()),
         None => "`any` school".to_owned(),
     }
+}
+
+/// Spec 08 §4.6 (`[PROG-062]`): a boss loot floor is item entries only, all in one
+/// group N > 0 with `chance_bp == 0`, each Uncommon-or-better equipment, and no
+/// coin, so one roll always gives exactly one such item. `None` when it is.
+/// An unresolved id is the reference check's error, not this one.
+fn boss_loot_floor_problem(t: &Tables, floor: &crate::id::LootId) -> Option<String> {
+    let table = t.by_id(floor)?;
+    if table.entries.is_empty() {
+        return Some("has no entries".to_string());
+    }
+    if table.coin_copper.is_some() {
+        return Some("has `coin_copper`; a floor gives one item and no coin".to_string());
+    }
+    let group = table.entries[0].group;
+    for (i, e) in table.entries.iter().enumerate() {
+        let Some(item) = &e.item else {
+            return Some(format!(
+                "entries[{i}] is a reference; a floor has item entries only"
+            ));
+        };
+        if e.group == 0 {
+            return Some(format!(
+                "entries[{i}] `{item}` is in group 0; a floor is one group N > 0"
+            ));
+        }
+        if e.group != group {
+            return Some(format!(
+                "entries[{i}] `{item}` is in group {}, entries[0] in group {group}; a floor is one group",
+                e.group
+            ));
+        }
+        if e.chance_bp != 0 {
+            return Some(format!(
+                "entries[{i}] `{item}` has an explicit chance_bp; a floor's entries are equal-chance (chance_bp 0)"
+            ));
+        }
+        if let Some(def) = t.by_id(item)
+            && !def.is_uncommon_plus_equipment()
+        {
+            return Some(format!(
+                "entries[{i}] `{item}` is not Uncommon-or-better equipment"
+            ));
+        }
+    }
+    None
 }

@@ -45,6 +45,17 @@
             "null"
           ]
         },
+        "boss_loot_floor": {
+          "description": "The boss loot floor (spec 08 §3.7 `[PROG-062]`): a boss kill whose own table\ngave no Uncommon-or-better equipment rolls this table once. One group of\nequal-chance Uncommon+ equipment (spec 08 §4.6), normally the clear chest's\none-pick pool. `None`: no floor.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LootId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "clear_at_node": {
           "description": "Segment index whose node counts as the clear; default: last boss.",
           "type": [

@@ -2418,3 +2418,37 @@ fn item_enums_are_closed() {
         | ArmorType::Shield => (),
     };
 }
+
+// [PROG-062] Spec 14 §3 (issue #50): every shipped dungeon names a `boss_loot_floor`, and it is
+// the one-pick pool its clear chest references (the validator checks the pool's shape).
+#[test]
+fn every_dungeon_names_a_boss_loot_floor() {
+    let db = base();
+    for (_, d) in db.table::<kind::Dungeon>().iter() {
+        let id = d.id.as_str();
+        let floor = d
+            .boss_loot_floor
+            .as_ref()
+            .unwrap_or_else(|| panic!("{id}: no boss_loot_floor"));
+        let chest = db.by_id(&d.clear_loot).expect("chest resolves");
+        let pools: BTreeSet<&str> = chest
+            .entries
+            .iter()
+            .filter_map(|e| e.reference.as_ref().map(|r| r.as_str()))
+            .collect();
+        assert_eq!(
+            pools,
+            BTreeSet::from([floor.as_str()]),
+            "{id}: the floor is the chest's pool"
+        );
+        let table = db.by_id(floor).expect("floor resolves");
+        assert!(
+            table.entries.iter().all(|e| e
+                .item
+                .as_ref()
+                .and_then(|i| db.by_id(i))
+                .is_some_and(|i| i.is_uncommon_plus_equipment())),
+            "{id}: {floor} holds only Uncommon+ equipment"
+        );
+    }
+}

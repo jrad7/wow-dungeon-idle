@@ -258,6 +258,7 @@
         }
       ],
       "clear_loot": "loot:chest.scarlet_monastery_library",
+      "boss_loot_floor": "loot:sml.boss_drops",
       "clear_xp": 1600,
       "clear_guild_xp": 400,
       "wipe_guild_xp": 90,

@@ -179,6 +179,12 @@ pub struct DungeonDef {
     pub segments: Vec<Segment>,
     /// The clear chest, rolled only on a Cleared run (ADR-0004).
     pub clear_loot: LootId,
+    /// The boss loot floor (spec 08 §3.7 `[PROG-062]`): a boss kill whose own table
+    /// gave no Uncommon-or-better equipment rolls this table once. One group of
+    /// equal-chance Uncommon+ equipment (spec 08 §4.6), normally the clear chest's
+    /// one-pick pool. `None`: no floor.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boss_loot_floor: Option<LootId>,
     /// Flat per-hero XP from the clear chest (spec 08 §3.1).
     #[serde(default)]
     pub clear_xp: u32,

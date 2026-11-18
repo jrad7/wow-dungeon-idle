@@ -307,6 +307,7 @@
         }
       ],
       "clear_loot": "loot:chest.razorfen_downs",
+      "boss_loot_floor": "loot:rfd.chest_greens",
       "clear_xp": 2100,
       "clear_guild_xp": 525,
       "wipe_guild_xp": 115,

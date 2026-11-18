@@ -328,6 +328,7 @@
         }
       ],
       "clear_loot": "loot:chest.zul_farrak",
+      "boss_loot_floor": "loot:zf.chest_greens",
       "clear_xp": 2300,
       "clear_guild_xp": 575,
       "wipe_guild_xp": 125,

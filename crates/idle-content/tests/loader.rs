@@ -1080,3 +1080,108 @@ fn a_hall_view_loads_and_a_bad_one_is_refused() {
         "{errs:?}"
     );
 }
+
+// [PROG-062] Spec 08 §4.6 (issue #50): a dungeon's `boss_loot_floor` is one group N > 0 of
+// equal-chance (`chance_bp` 0) Uncommon-or-better equipment item entries with no coin, so one
+// roll always gives exactly one such item. Each way to break that is refused; a valid pool loads.
+#[test]
+fn boss_loot_floor_must_be_one_equal_chance_group_of_uncommon_equipment() {
+    let item = |id: &str, quality: &str| {
+        serde_json::json!({
+            "id": id, "name": id, "icon": "INV_Sword_04", "quality": quality,
+            "slot_kind": "one_hand", "armor_type": "none", "weapon_type": "sword",
+            "required_level": 1, "item_level": 3,
+        })
+    };
+    let entry =
+        |item: &str, group: u8| serde_json::json!({ "item": item, "chance_bp": 0, "group": group });
+    let good = serde_json::json!([entry("item:floor_a", 1), entry("item:floor_b", 1)]);
+    let pack = |entries: serde_json::Value, coin: bool| {
+        let mut files = read_pack("valid");
+        with_edit(&mut files, "generated/items/rfc.json", |v| {
+            let items = v["items"].as_array_mut().unwrap();
+            items.push(item("item:floor_a", "uncommon"));
+            items.push(item("item:floor_b", "rare"));
+            items.push(item("item:floor_common", "common"));
+            let mut potion = item("item:floor_potion", "uncommon");
+            potion["on_use_aura"] = serde_json::json!("aura:event.blessing");
+            items.push(potion);
+        });
+        with_edit(&mut files, "generated/loot/rfc.json", |v| {
+            let mut floor = serde_json::json!({ "id": "loot:rfc.floor", "entries": entries });
+            if coin {
+                floor["coin_copper"] = serde_json::json!([1, 2]);
+            }
+            v["items"].as_array_mut().unwrap().push(floor);
+        });
+        with_edit(&mut files, "dungeons/rfc/dungeon.json", |v| {
+            v["items"][0]["boss_loot_floor"] = serde_json::json!("loot:rfc.floor");
+        });
+        files
+    };
+
+    let db = match load_files(&pack(good.clone(), false)) {
+        Ok(db) => db,
+        Err(errors) => panic!("{}", lines(&errors).join("\n")),
+    };
+    let rfc = db
+        .by_id(&idle_content::id::DungeonId::new("dungeon:rfc").unwrap())
+        .unwrap();
+    assert_eq!(
+        rfc.boss_loot_floor.as_ref().map(|l| l.as_str()),
+        Some("loot:rfc.floor")
+    );
+
+    let reference = serde_json::json!([entry("item:floor_a", 1), { "reference": "loot:trogg", "chance_bp": 10000, "group": 0 }]);
+    let explicit = serde_json::json!([entry("item:floor_a", 1), { "item": "item:floor_b", "chance_bp": 5000, "group": 1 }]);
+    let cases = [
+        (
+            "group 0",
+            serde_json::json!([{ "item": "item:floor_a", "chance_bp": 5000 }]),
+            false,
+            "entries[0] `item:floor_a` is in group 0; a floor is one group N > 0",
+        ),
+        (
+            "reference",
+            reference,
+            false,
+            "entries[1] is a reference; a floor has item entries only",
+        ),
+        (
+            "explicit chance",
+            explicit,
+            false,
+            "entries[1] `item:floor_b` has an explicit chance_bp",
+        ),
+        (
+            "consumable",
+            serde_json::json!([entry("item:floor_a", 1), entry("item:floor_potion", 1)]),
+            false,
+            "entries[1] `item:floor_potion` is not Uncommon-or-better equipment",
+        ),
+        (
+            "common",
+            serde_json::json!([entry("item:floor_common", 1), entry("item:floor_a", 1)]),
+            false,
+            "entries[0] `item:floor_common` is not Uncommon-or-better equipment",
+        ),
+        (
+            "two groups",
+            serde_json::json!([entry("item:floor_a", 1), entry("item:floor_b", 2)]),
+            false,
+            "entries[1] `item:floor_b` is in group 2, entries[0] in group 1; a floor is one group",
+        ),
+        ("coin", good, true, "has `coin_copper`"),
+        ("empty", serde_json::json!([]), false, "has no entries"),
+    ];
+    for (name, entries, coin, want) in cases {
+        let errs = errors_of(load_files(&pack(entries, coin)));
+        let floor_errs: Vec<_> = errs
+            .iter()
+            .filter(|e| e.contains("dungeon:rfc: boss_loot_floor: `loot:rfc.floor`"))
+            .collect();
+        assert_eq!(floor_errs.len(), 1, "{name}: {errs:?}");
+        assert!(floor_errs[0].contains(want), "{name}: {want}\n{errs:?}");
+        assert!(floor_errs[0].contains("[PROG-062]"), "{name}: {errs:?}");
+    }
+}

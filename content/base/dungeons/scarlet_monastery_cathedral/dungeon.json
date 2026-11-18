@@ -236,6 +236,7 @@
         }
       ],
       "clear_loot": "loot:chest.scarlet_monastery_cathedral",
+      "boss_loot_floor": "loot:smc.chest_greens",
       "clear_xp": 2000,
       "clear_guild_xp": 500,
       "wipe_guild_xp": 110,

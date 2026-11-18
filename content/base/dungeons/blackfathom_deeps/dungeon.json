@@ -307,6 +307,7 @@
         }
       ],
       "clear_loot": "loot:chest.blackfathom_deeps",
+      "boss_loot_floor": "loot:bfd.boss_drops",
       "clear_xp": 1200,
       "clear_guild_xp": 300,
       "wipe_guild_xp": 70,

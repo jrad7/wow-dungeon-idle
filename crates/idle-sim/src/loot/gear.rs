@@ -65,7 +65,7 @@ pub(crate) fn check_equip(
     level: u8,
     slot: Slot,
 ) -> Result<(), EquipRefusal> {
-    if item.on_use_aura.is_some() {
+    if !item.is_equipment() {
         return Err(EquipRefusal::NotEquipment);
     }
     if !fits(item.slot_kind, slot, class) {

@@ -192,6 +192,21 @@ pub struct ItemDef {
     pub notes: Option<String>,
 }
 
+impl ItemDef {
+    /// Whether the item is equipment: anything but a consumable (an item with an
+    /// `on_use_aura`, spec 08 §4.3). The sim's equip rules and the boss loot floor
+    /// (`[PROG-062]`) share this notion.
+    pub fn is_equipment(&self) -> bool {
+        self.on_use_aura.is_none()
+    }
+
+    /// Equipment of quality Uncommon or better: what counts as a boss's loot for
+    /// the boss loot floor (spec 08 §3.7 `[PROG-062]`).
+    pub fn is_uncommon_plus_equipment(&self) -> bool {
+        self.is_equipment() && self.quality >= Quality::Uncommon
+    }
+}
+
 fn count_one_one() -> [u16; 2] {
     [1, 1]
 }

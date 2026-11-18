@@ -358,6 +358,7 @@
         }
       ],
       "clear_loot": "loot:chest.maraudon",
+      "boss_loot_floor": "loot:mar.chest_greens",
       "clear_xp": 2400,
       "clear_guild_xp": 600,
       "wipe_guild_xp": 130,

@@ -306,6 +306,7 @@
         }
       ],
       "clear_loot": "loot:chest.shadowfang_keep",
+      "boss_loot_floor": "loot:sfk.boss_drops",
       "clear_xp": 1000,
       "clear_guild_xp": 250,
       "wipe_guild_xp": 60,

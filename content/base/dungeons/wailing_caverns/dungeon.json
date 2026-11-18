@@ -316,6 +316,7 @@
         }
       ],
       "clear_loot": "loot:chest.wailing_caverns",
+      "boss_loot_floor": "loot:wc.boss_drops",
       "clear_xp": 600,
       "clear_guild_xp": 150,
       "wipe_guild_xp": 35,

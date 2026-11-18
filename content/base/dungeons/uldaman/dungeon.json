@@ -332,6 +332,7 @@
         }
       ],
       "clear_loot": "loot:chest.uldaman",
+      "boss_loot_floor": "loot:uld.chest_greens",
       "clear_xp": 2200,
       "clear_guild_xp": 550,
       "wipe_guild_xp": 120,

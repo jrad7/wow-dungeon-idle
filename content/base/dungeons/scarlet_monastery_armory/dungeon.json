@@ -247,6 +247,7 @@
         }
       ],
       "clear_loot": "loot:chest.scarlet_monastery_armory",
+      "boss_loot_floor": "loot:sma.chest_greens",
       "clear_xp": 1800,
       "clear_guild_xp": 450,
       "wipe_guild_xp": 100,

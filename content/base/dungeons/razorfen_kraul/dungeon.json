@@ -311,6 +311,7 @@
         }
       ],
       "clear_loot": "loot:chest.razorfen_kraul",
+      "boss_loot_floor": "loot:rfk.boss_drops",
       "clear_xp": 1400,
       "clear_guild_xp": 350,
       "wipe_guild_xp": 80,

@@ -335,6 +335,7 @@ impl HasRefs for DungeonDef {
             }
         }
         r.id(at(base, "clear_loot"), &self.clear_loot);
+        r.opt(at(base, "boss_loot_floor"), &self.boss_loot_floor);
         r.ids(base, "unlock_requires", &self.unlock_requires);
         r.ids(base, "unlocks_modifiers", &self.unlocks_modifiers);
     }
