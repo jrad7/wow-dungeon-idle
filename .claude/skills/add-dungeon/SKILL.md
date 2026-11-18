@@ -66,8 +66,17 @@ It reads only (about 6 s) and prints Markdown:
 - **Many kits.** Over about 15 kits, plan the trash and the bosses as two export tasks (issue #46:
   16 trash, 6 boss and add kits), with the boss packs' opening auras in the dungeon task.
   Uldaman's 18 trash and 11 boss and statue kits split the same way (issue #47).
+  Maraudon's 32 kits split in three (issue #49): outer wings' trash, inner falls' trash, then
+  bosses and wave adds. Split trash by area. A boss whose melee school has no entry in
+  `tools/vmangos-export/basic_attacks.json` (Noxxion: nature) needs a new shared basic attack there.
 - **A map of its own.** A map holding one dungeon (Uldaman's map 70) needs no `spawn_bounds`,
   however many spawns it has.
+- **Vanilla wings in one run.** A map whose wings vanilla splits by entrance (Maraudon's purple,
+  orange and inner wings, two `areatrigger_teleport` entrances and two exits) can be one dungeon
+  when the issue asks for one run (issue #49). List every entrance and exit, and put the choice of
+  entrance in an owner decision: the one whose walk crosses every wing end to end, with the bosses
+  ordered along it. The other entrance is left out, never a second start; the hall view uses the
+  chosen entrance's exit.
 - **Loot and scripts.** A boss whose loot is all random-property items drops coin only (the
   exporter skips them; Uldaman's Revelosh): say so instead of listing his drops. The dump holds
   EventAI scripts (`creature_ai_events`, `creature_ai_scripts`) for the creatures that use them
@@ -90,7 +99,10 @@ interior"):
   itself with wenilla's `mpqx` (a debug build:
   `~/wow-dungeon-idle/wenilla/target/debug/mpqx /mnt/h/WOW-IDLE/Data <virtual path> <out>`; it
   names the archive it read from and exits 2 on a delete-marked path). The map's folder is its
-  `Map.dbc` directory name (RFK's map 47 is `RazorfenKraulInstance`).
+  `Map.dbc` directory name (RFK's map 47 is `RazorfenKraulInstance`). It can be spelled unlike
+  the dungeon: Maraudon's is `Mauradon`, while its WMO folder is `kl_maraudon/` and its loading
+  screen `LoadScreenMaraudon.blp`. Read each path from the client, and name the slug and aliases
+  after the dungeon, never the folder's spelling.
 - **Interior WMO.** Read `world/maps/<folder>/<folder>.wdt` (chunks: 4-byte reversed tag,
   little-endian `u32` size). For a one-WMO map (no ADT tiles), the interior is the WMO
   named in the WDT's `MWMO` chunk. BFD's map folder is `blackfathom/`; its WMO folder `world/wmo/dungeon/kl_blackfathom/` holds two root WMOs; the WDT
@@ -118,6 +130,10 @@ interior"):
 - **Water and several spawn points.** Note a boss that spawns under water (BFD's Old Serra'kis:
   the walk needs a `bosses` stand-in on dry floor) and a boss with several spawn rows (BFD's
   Lorgus Jett: three; path-author takes the nearest), so the plan's walk task names them.
+  A cavern dungeon with big drops and lakes may need many: Maraudon's walk took six `links` (seams
+  between wings, a swim, the waterfall drop and two more drops) and four stand-ins (a boss on a
+  one-node island, one on a ledge, one under the lake, one on an unreachable island; issue #49).
+  Plan the walk task to find them with a probe, and to write each stand-in into the section.
 - **Totems.** Vanilla casters that drop totems (RFK's Totemics, Sages, Seers) have no totem
   units here (`Summon` stays unused): plan each totem as its effect on the caster's ability (a heal
   over time, a party aura, a direct hit) and say so in the section.
@@ -159,8 +175,11 @@ interior"):
 - **Talent tier on a raise.** Source the new tier from each spec's unused talents, then the
   neighbouring tree's capstones (tier 45, issue #45); check the icons in the client. By tier 50
   (issue #47) some specs have neither left: plan a stronger rank of a lower tier's effect, noted
-  per talent, as an option in the cap decision. A gear band at 50 has few real items (five; twelve
-  stand-ins): plan stand-ins for the missing slots. A raise turns the old cap's career band into
+  per talent, as an option in the cap decision. Tier 55 (issue #49) still found all 32 without
+  that fallback, from passed-over utility and defensive talents recast as damage taken, health or
+  threat, and the class's other trees; plan spec suffixes for same-name auras (ten at 55). A gear
+  band at 50 has few real items (five; twelve stand-ins), and at 55 seven real and ten stand-ins:
+  plan stand-ins for the missing slots. A raise turns the old cap's career band into
   a fixed `career_level_<old cap>` row.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
   spawn count.
@@ -179,6 +198,10 @@ interior"):
   The career reaches a new dungeon right after the previous one's first clear, at the previous
   dungeon's levels; if it wipes there often, the next career band slips (Zul'Farrak: level 35, fixed
   by `xp_to_next` 30–34 −18 %). Plan that as a possible spec-12 change in the balance task.
+  A walk far longer than the last one's moves the whole stretch it is farmed at: Maraudon's 6166
+  ticks paid half Zul'Farrak's XP per tick, and `xp_to_next` 26–54 came down (×0.58–0.70, issue
+  #49). Plan the balance task to run `just career` before the dungeon tune, and to expect a trash
+  count above 8–10 on a walk that long (Maraudon 11.4, a recorded miss).
   Plan the balance task to read the trash-fight band as well as the clear rate: a wide band's
   first scales (Uldaman 35–47) hit the clear rate with trash fights under the floor. A wipe golden
   that is a prefix of a retry golden ends after the wipe's `RunFinished`, as a `ticks` budget that

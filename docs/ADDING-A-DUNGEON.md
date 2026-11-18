@@ -13,7 +13,9 @@ the first with a two-unit finale and a resurrection, then Razorfen Downs (issue 
 with two bosses that have no spawn row and a boss whose add wave wakes at a health mark, then
 Uldaman (issue #47), a cap raise to 50, a one-WMO map on its own, a three-unit boss pack and the
 widest band yet (35–47), then Zul'Farrak (issue #48), the first outdoor dungeon (a walk on open
-terrain), the first fixed event node that chains fights, and a boss node of two packs back to back.
+terrain), the first fixed event node that chains fights, and a boss node of two packs back to back,
+then Maraudon (issue #49), a cap raise to 55, vanilla's three wings folded into one run, the most
+kits (22 trash, 10 boss and add) and boss nodes (eight), three add waves and the longest walk yet.
 What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
@@ -87,7 +89,9 @@ dungeon content:
    icon and speed of a random-property Uncommon at 44–47 (which `[PROG-030]` skips). At 50 vanilla
    has even less: Uldaman's `[50,54]` band (I47.2) found five real items (three cloth greens,
    Bloodlust Gauntlets, Last Year's Mutton) and needed twelve stand-ins for the leather, mail,
-   shield and weapon slots; no band has plate. Add a `bracket_blue` tier
+   shield and weapon slots; no band has plate. Maraudon's `[55,59]` (I49.2) found seven real greens
+   and needed ten stand-ins (every class's hands, mail chest and legs, the shield and the weapons),
+   named "Warden's ..." so they read as one set. Add a `bracket_blue` tier
    in `content/base/tuning/gear_presets.json` and `content/base/items/bracket_blue.json` if a
    dungeon's max needs one. Then `just export` and `just export-check`. Tests that mean "the cap"
    read the tuning value; tests that pin a number stay as they are. Issue #31 found the cap meant in
@@ -109,6 +113,14 @@ dungeon content:
    ran out, a stronger rank of a lower tier's effect is fine if its `notes` say so (Balance's
    Nature's Grasp over tier 45's Nature's Reach). Its magnitudes, a step above tier 45's: 10 %
    school damage or healing, 7 % all-school, 6 % crit, 5 % reduction, 15 % cost or cast time.
+   Tier 55 (issue #49, I49.3) found all 32 without the stronger-rank fallback by taking the
+   utility and defensive talents earlier tiers passed over (Improved Disarm, Deflection, Spell
+   Warding, Elemental Warding, Improved Fire Ward, Fel Stamina, Iron Will) and recasting them as
+   damage taken, maximum health or threat, plus the leftovers of the class's other trees (Omen of
+   Clarity for Feral, Moonfury for Restoration, Precision for Retribution). Its magnitudes: 12 %
+   school damage, healing or health, 8 % all-school, 7 % crit, 6 % reduction, 18 % cost or cast
+   time, 10 % tank threat. Borrowing within one class makes same-name clashes common: ten tier-55
+   auras needed a spec suffix (`_prot`, `_holy`, `_ret`, `_feral`, `_resto`, `_balance`).
    Two talents may share a vanilla name (Holy's and Retribution's
    Benediction): give the later aura a suffix (`aura:talent.paladin.benediction_holy`). List the
    default first among the tier's options, as `policy:talent_pick` takes the first. Append each spec's first new talent to that spec's `default_talents` in
@@ -164,6 +176,22 @@ WMO in the folder is the outside, which the hall view uses (step 6). WDT and ADT
 Uldaman's map 70 is the same shape: its WDT names `kz_uldaman/kz_uldaman_b.wmo`, and the folder's
 other root, `kz_uldaman_a.wmo`, is the outside, placed on map 0 (Eastern Kingdoms) near the exit.
 A map that holds one dungeon needs no `spawn_bounds`, however many spawns it has (326 for Uldaman).
+
+**A client folder spelled unlike the dungeon.** `Map.dbc` names map 349's folder `Mauradon`
+(vanilla's spelling), but the WMO folder is `kl_maraudon/` and the loading screen
+`LoadScreenMaraudon.blp`. Read every client path from the client; don't derive one from another.
+The slug, the path-author entry and the aliases follow the dungeon's name (`maraudon`, aliases
+`mara`, `mar`), never the folder's misspelling (issue #49).
+
+**Vanilla wings in one run.** Maraudon is three vanilla wings (purple, orange, the inner Earth Song
+Falls) on one map with two entrances and two exits, played here as one dungeon (the owner's
+issue #49), unlike Scarlet Monastery's wings, which are four dungeons on a shared map. The whole
+map is the dungeon, so there is no `spawn_bounds`. Pick one entrance as the start (the other is
+left out, never a second start) and order the bosses so the walk crosses every wing end to end:
+Maraudon enters by the purple entrance (3134), takes Vyletongue, crosses into the orange wing for
+Noxxion and Razorlash, comes back west to Celebras and drops into the falls for the inner four.
+The hall view's exterior is the chosen entrance's exit. Expect the most kits, the longest walk
+(step 5) and a slower career (step 9).
 
 A **tiled** map (SFK, the Deadmines, RFK) has ADT tiles and an empty WDT `MWMO`. The interior is
 the WMO the tiles' own `MWMO` chunks name: RFK's
@@ -271,7 +299,14 @@ rule, so a boss whose whole table is such items drops coin only (Revelosh, I47.5
    quilboar's Enrage at 30 %) is one shared `ability:creature.*`, which a later boss reuses (Glutton's
    last frenzy). Uldaman split the same way (18 trash, then 9 boss and 2 statue kits). Give trash
    the rank the dump gives it (`normal` for its scorpids, ambushers and Earthen); don't promote
-   them to `elite`.
+   them to `elite`. Maraudon (32 kits) split in three: the outer wings' trash (15 kits), the inner
+   falls' trash (7), then the 8 bosses and 2 wave adds (I49.4–I49.6). Split the trash by where it
+   stands, so each export lands a whole area. The first task whose loot reaches a new item writes
+   `generated/items/<slug>.json`, which may not be the first export task (I49.5's, not I49.4's).
+   **A creature melee school with no basic attack.** The exporter maps a creature's melee school
+   to a basic attack in `tools/vmangos-export/basic_attacks.json`. Noxxion hits in nature (school
+   3), the first kit creature to, so that file gained `"3"` → `ability:creature.nature_melee`, a new
+   shared ability (I49.6).
 4. `just export` again. That writes `content/base/generated/{creatures,items,loot,spawns}/<slug>.json`
    and the report. `just export-check` must show 0 differences.
 5. Pinned counts move with the new kits and items: `tools/vmangos-export/tests/kits.rs` (two
@@ -431,6 +466,16 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    point a segment must end at, not only an exit: a fixed event node's (`pyramid_top`, at Sergeant
    Bly's cages). A pair of bosses who walk down to the party (Nekrum and Sezz'ziz) get a `bosses`
    stand-in where they arrive (the stairs' foot, the nearest dump spawn on the floor below).
+   **A cavern of many pieces.** Maraudon's nav grid broke the caverns into many unjoined pieces,
+   and its walk needed six `links` and four `bosses` stand-ins (I49.7; the entry's `notes` in
+   `tools/path-author/dungeons.json` say what each is): a 15-yard seam between wings that vanilla
+   crosses by a one-way drop, a 1-yard seam, a 38-yard swim, the 27-yard waterfall drop into the
+   falls, a 42-yard drop and a 36-yard climb to the lake's surface. A one-way drop is still a link
+   in the walk's direction. A boss on a one-node island (Celebras), on a ledge reached only by long
+   drops (Landslide), under a lake (Rotgrip, z −200) or on an island no floor reaches (Theradras)
+   is fought from the nearest reachable floor or water surface; write each in the spec section as
+   "no clear arena" for the owner's look in the client. The walk came to 22 segments, about 6160
+   ticks, twice Zul'Farrak's.
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -443,7 +488,9 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    190–380 to keep the trash fights per run in band (the `<tag>.rs` test). Zul'Farrak's longer walk took
    Uldaman's 130–250 to 10.9 fights; 150–290 brought it back. An event node that rolls trash on its
    way (the pyramid descent) adds fights the pacing does not count: full Zul'Farrak runs fight 11–13,
-   a known miss (spec 14 §12.5). The new lengths change
+   a known miss (spec 14 §12.5). Maraudon's 22 segments fought about 11.4 trash packs a run at
+   pacing 300–560 (I49.9), and `mar.rs` pins the band as built (10.5–12.5), with the miss recorded
+   in spec 14 §13.5. The new lengths change
    every run of the dungeon, so re-pick the clear and wipe goldens from a fresh sweep; `just
    golden-update` alone may leave a "clear" golden that now wipes.
 
@@ -504,7 +551,10 @@ These name dungeons by design. Add the new one to each:
   eleventh, so the scripts give it eleven runs (I46.6). Uldaman went the same way: seed 43 cleared
   its third run before balance and its fifth after, so the scripts give it five (I47.7, I47.8).
   Zul'Farrak's three runs were enough (seed 43 cleared its first). Its `models_freed` test is the
-  longest app test (about 121 s).
+  longest app test (about 121 s). Maraudon's three were enough too (seed 43 wipes the first, at the
+  Thessala Hydras, and clears the second, I49.8). `whole`'s 8 h offline step farms the newest
+  dungeon, so it wiped every one of its 151 Maraudon runs before balance; that is the tune's to
+  read, not a script fault (Zul'Farrak's I48.5 did the same).
   Probe how many a seed needs before sweeping for another; `check.rs` and `whole.rs` count from the
   script, but the seed notes in `whole.rs`, `script.rs` and the README name the run counts.
 - `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
@@ -588,7 +638,16 @@ These name dungeons by design. Add the new one to each:
    Zul'Farrak's walk was longer still, but what slowed the career was that the career reaches it
    right after Uldaman's first clear (about 22 h, heroes near level 30) and wipes about 40 % of
    those runs: `career_level_35` went to 39.1 h. `xp_to_next` 30–34 −18 % brought it to 36.4 h
-   (−8 % was not enough; I48.6). `fresh_dps_parity` has grown at
+   (−8 % was not enough; I48.6). **The longest walk with a cap raise** (Maraudon, I49.9) did both:
+   the career reaches it from Zul'Farrak's first clear (26.7 h, heroes near level 29), and its
+   6166-tick walk pays about half Zul'Farrak's XP per tick, so every row from `career_level_35` on
+   slipped (35 at 44 h, 50 at 134 h, 5 % of seeds at the cap). Tuning Maraudon barely moved it, so
+   `xp_to_next` came down across the whole stretch it is farmed: 30–34 ×0.70, 35–44 ×0.60, 45–54
+   ×0.58, and 26–29 on a straight ramp from level 25 to the new 30 so the table still rises (the
+   validator stops on a step down). That put the cap at 115.6 h p50 (99.5 % of seeds). When the new
+   dungeon's walk is far longer than the last, run `just career` before the dungeon tune, and
+   expect `xp_to_next` to move from the previous dungeon's levels to the cap, not only the new
+   levels. `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -612,6 +671,10 @@ These name dungeons by design. Add the new one to each:
    A golden's `ticks` budget that ends inside a run records that run as "cleared": end a wipe
    golden that is a prefix of a retry golden after the wipe's `RunFinished` (`uld_seed1958_party35`,
    I47.8).
+   A tune moves which retry clears: Maraudon's goldens were picked in I49.7 (first run clears,
+   second wipes) and re-picked after I49.9's tune from the same Zul'Farrak start
+   (`mar_seed1958_party42` the first run, a wipe; `mar_seed1958` the fourth, the first clear), each
+   retry at the previous `RunFinished`.
    If the tuning
    changed `xp_to_next`, older dungeons' ladder goldens may lose their outcome too: re-pick those the
    same way (issue #43: sfk_seed44, bfd_seed44 and rfk_seed44 became sfk_seed14, bfd_seed106 and
@@ -650,11 +713,12 @@ Put these in the plan's hand-off section and the final summary comment:
 ## Every file adding a dungeon touched
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
-Razorfen Downs, Uldaman and Zul'Farrak, for a check against a plan or a branch
+Razorfen Downs, Uldaman, Zul'Farrak and Maraudon, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
-  `extra_items.txt`, `item_tags.json` (cap raise), `export_report.txt` (gen),
+  `extra_items.txt`, `item_tags.json` (cap raise), `basic_attacks.json` (a new melee school,
+  step 2), `export_report.txt` (gen),
   `content/base/generated/{creatures,items,loot,spawns}/<slug>.json` (gen),
   `content/base/generated/items/ragefire_chasm.json` (gen; new `extra_items.txt` rows such as a
   `bracket_blue` tier), `tools/vmangos-export/tests/kits.rs` (pinned counts). The Library's
