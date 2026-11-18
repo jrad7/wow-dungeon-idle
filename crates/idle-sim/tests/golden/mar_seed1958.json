@@ -1,6 +1,6 @@
 {
   "name": "mar_seed1958",
-  "content_hash": "blake3:80e62c2ca83a25ea02b55b21d9fdfb1a39f451bd67521ca5d2cb12af2d50f1c2",
+  "content_hash": "blake3:ddde1a85b6fb437d199a87249824b1224327c97271f09cdaf789a66f5f38ca24",
   "seed": 1958,
   "commands": [
     [
@@ -531,7 +531,7 @@
   ],
   "ticks": 147783,
   "expect": {
-    "event_hash": "blake3:858ac784523b6f92da0d2cf1b7f9154652a221762599747ee05cc90afce65c66",
+    "event_hash": "blake3:3e8ac66f510fc1c59a70f93c0bcf7e05e4447dbb9e0aa389ebf4c66dd8fb2bab",
     "state_hash": "blake3:afecc4215b2bb9912799efcf2674975be330224dc62404ccf0722eed4de781af",
     "outcome": "cleared"
   }

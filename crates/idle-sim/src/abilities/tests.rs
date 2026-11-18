@@ -765,12 +765,20 @@ fn state_effects() {
         &[0],
     )
     .unwrap();
+    // [PRES-040] the raise's resource change is announced (issue #52 I52.6).
     assert_eq!(
         w.drain(),
-        [EventKind::UnitResurrected {
-            unit: UnitId(0),
-            hp: 500
-        }]
+        [
+            EventKind::UnitResurrected {
+                unit: UnitId(0),
+                hp: 500
+            },
+            EventKind::ResourceChanged {
+                unit: UnitId(0),
+                delta: -750,
+                now: 250
+            }
+        ]
     );
     assert_eq!((w.u(0).state, w.u(0).resource), (UnitState::Ready, 250));
     w.um(0).state = UnitState::Dead;

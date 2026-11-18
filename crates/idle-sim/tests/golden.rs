@@ -104,6 +104,14 @@ const GOLDENS: &[(&str, &str)] = &[
         "mar_seed1958_party42",
         include_str!("golden/mar_seed1958_party42.json"),
     ),
+    // `mar_seed1958` to its Maraudon clear, then the Temple of Atal'Hakkar with no guild
+    // member: level-45 randoms, retried until a run clears (the second; issue #52 I52.6).
+    ("st_seed1958", include_str!("golden/st_seed1958.json")),
+    // The same ladder's first temple run, which wipes on a pack of Unliving Atal'ai.
+    (
+        "st_seed1958_party45",
+        include_str!("golden/st_seed1958_party45.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -183,7 +191,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// Issue #50 I50.2's boss loot floor (`[PROG-062]`) moved every run's length, so each
 /// ladder's `StartRun` was moved to the previous run's `RunFinished` burst; every
 /// golden kept its outcome but WC's wipe `wc_seed5`, which now clears: it is
-/// `wc_seed2`, the first ladder seed that wipes in WC.
+/// `wc_seed2`, the first ladder seed that wipes in WC. The Temple of Atal'Hakkar (issue #52
+/// I52.6) extends `mar_seed1958` past its Maraudon clear the same way:
+/// `st_seed1958_party45` is its first run of level-45 randoms, which wipes on a pack of
+/// Unliving Atal'ai and ends after that run's `RunFinished`, and `st_seed1958` retries
+/// until a run clears (the second, at 36 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -212,6 +224,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("zf_seed1958_party43", "wiped", Some(ZF)),
     ("mar_seed1958", "cleared", Some(MAR)),
     ("mar_seed1958_party42", "wiped", Some(MAR)),
+    ("st_seed1958", "cleared", Some(ST)),
+    ("st_seed1958_party45", "wiped", Some(ST)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -230,6 +244,7 @@ const RFD: &str = "dungeon:razorfen_downs";
 const ULD: &str = "dungeon:uldaman";
 const ZF: &str = "dungeon:zul_farrak";
 const MAR: &str = "dungeon:maraudon";
+const ST: &str = "dungeon:sunken_temple";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

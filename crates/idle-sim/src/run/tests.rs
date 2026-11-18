@@ -32,6 +32,7 @@ mod sfk;
 mod sma;
 mod smc;
 mod sml;
+mod st;
 mod stalemate;
 mod uld;
 mod v1;

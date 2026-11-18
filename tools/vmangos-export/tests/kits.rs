@@ -123,6 +123,7 @@ fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
     let kits = kits();
     let referrers = db.referrers::<kind::Creature>();
     let pack_referrers = db.referrers::<kind::Pack>();
+    let event_referrers = db.referrers::<kind::Event>();
     let dungeon_of: BTreeMap<&str, &DungeonSlug> = kits
         .iter()
         .map(|kit| (kit.gambits.as_str(), &kit.dungeon))
@@ -152,10 +153,19 @@ fn every_dungeon_creature_has_a_kit_and_only_events_have_none() {
             // Defenders, Monks and Chaplains keep the Armory's and the Library's kits).
             Some(dungeon) => {
                 let owner = format!("dungeon:{dungeon}");
+                // A pack fought only in a dungeon's fixed event node is the dungeon's
+                // through that event (the temple's flames waves, spec 14 §14.3).
+                let owned = |by: &String| {
+                    *by == owner
+                        || (by.starts_with("event:")
+                            && event_referrers
+                                .get(by.as_str())
+                                .is_some_and(|d| d.contains(&owner)))
+                };
                 assert!(
                     packs.iter().any(|pack| pack_referrers
                         .get(pack.as_str())
-                        .is_some_and(|by| by.contains(&owner))),
+                        .is_some_and(|by| by.iter().any(owned))),
                     "{id} is in none of {owner}'s packs: {packs:?}"
                 );
             }

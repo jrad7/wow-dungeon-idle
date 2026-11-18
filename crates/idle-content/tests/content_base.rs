@@ -366,15 +366,19 @@ fn base_pack_has_the_v1_boon_set() {
 // in Ragefire Chasm's event table, each with an option that needs nothing
 // and costs nothing (so the choice always resolves); Suspicious Chest's
 // "Open it" carries §4.4's `greedy` tag. A dungeon's own fixed node event
-// (Zul'Farrak's `event:zf.pyramid_stairs`, spec 14 §12.1) is not one of
-// them, nor is a prelude.
+// (Zul'Farrak's `event:zf.pyramid_stairs`, spec 14 §12.1, and the temple's
+// `event:st.eternal_flames`, §14.3) is not one of them, nor is a prelude.
 #[test]
 fn base_pack_has_the_v1_events() {
     let db = base();
     let events: BTreeSet<&str> = db
         .table::<kind::Event>()
         .ids()
-        .filter(|id| !id.starts_with("event:prelude.") && !id.starts_with("event:zf."))
+        .filter(|id| {
+            !id.starts_with("event:prelude.")
+                && !id.starts_with("event:zf.")
+                && !id.starts_with("event:st.")
+        })
         .collect();
     let want: BTreeSet<&str> = [
         "event:goblin_vendor",

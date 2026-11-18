@@ -630,14 +630,29 @@ fn resurrect(ctx: &mut EffectCtx<'_>, t: UnitId, hp_bp: i32, resource_bp: i32) -
     let moved = auras::thaw_raised(content, u, now);
     let part = |max: u32, bp: i32| to_u32(i64::from(max) * i64::from(bp) / formulas::BP);
     u.hp = part(u.hp_max(), hp_bp).clamp(1, u.hp_max().max(1));
+    let before = u.resource;
     u.resource = part(u.stats.resource_max, resource_bp);
     u.state = UnitState::Ready;
     u.atb = 0;
-    let hp = u.hp;
+    let (hp, now_res) = (u.hp, u.resource);
     ctx.events
         .emit(ctx.now, EventKind::UnitResurrected { unit: t, hp });
     for kind in moved {
         ctx.events.emit(ctx.now, kind);
+    }
+    // The pool a raise sets is announced like any other change of it, after
+    // the raise's own events, so a view folded from the log agrees
+    // (`[PRES-040]`; issue #52 I52.6 found a raised Mograine's mana going to 0
+    // with no event).
+    if now_res != before {
+        ctx.events.emit(
+            ctx.now,
+            EventKind::ResourceChanged {
+                unit: t,
+                delta: i32::try_from(i64::from(now_res) - i64::from(before)).unwrap_or(0),
+                now: now_res,
+            },
+        );
     }
     true
 }
