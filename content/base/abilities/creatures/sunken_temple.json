@@ -1,0 +1,30 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.corpse_eat",
+      "name": "Atal'ai Corpse Eat",
+      "icon": "Ability_Druid_Disembowel",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.corpse_eat",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2497
+      },
+      "notes": "Spec 14 §14.2: the Atal'ai Corpse Eater feeds on a corpse below 30 % health (spell 12134), once a fight: a `self_hp_below_bp` 3000 gambit rule with a cooldown longer than any fight. Shared, for any later corpse eater."
+    }
+  ]
+}

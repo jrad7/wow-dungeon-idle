@@ -1,0 +1,200 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.atalai_warrior.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rend",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rend"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.atalai_witch_doctor.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.healing_wave",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.hex",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.chain_lightning",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.lightning_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.atalai_slave.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.atalai_corpse_eater.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.corpse_eat",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.unliving_atalai.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.slime_maggot.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.murk_worm.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.poison",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.poison"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.deep_lurker.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.saturated_ooze.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.poison",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.poison"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    }
+  ]
+}

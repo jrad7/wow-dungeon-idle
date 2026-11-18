@@ -1365,6 +1365,55 @@ fn mar_bosses_follow_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §14.2: the Temple of Atal'Hakkar's 9 ring trash creatures (the upper
+// ring and balconies, the lower ring and pit) are exported at their dump levels (45-50), elite
+// or normal as the dump ranks them; the Corpse Eater feeds and the Unliving enrage at 30 %
+// health (issue #52, I52.2).
+#[test]
+fn st_ring_trash_follows_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let elite = [
+        ("atalai_warrior", [48, 49]),
+        ("atalai_witch_doctor", [49, 50]),
+        ("atalai_corpse_eater", [49, 50]),
+        ("unliving_atalai", [48, 49]),
+        ("murk_worm", [47, 48]),
+        ("deep_lurker", [47, 49]),
+        ("saturated_ooze", [47, 48]),
+    ];
+    let normal = [("atalai_slave", [46, 47]), ("slime_maggot", [45, 46])];
+    for (slugs, class) in [
+        (elite.as_slice(), Classification::Elite),
+        (normal.as_slice(), Classification::Normal),
+    ] {
+        for (slug, level) in slugs {
+            let c = creature(slug);
+            assert_eq!(c.classification, class, "{slug}");
+            assert_eq!(c.level, *level, "{slug}");
+        }
+    }
+    for (slug, ability) in [
+        ("atalai_corpse_eater", "ability:creature.corpse_eat"),
+        ("unliving_atalai", "ability:creature.enrage"),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(|g| matches!(
+                g.condition,
+                Condition::SelfHpBelowBp { bp: 3000 }
+            ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not use {ability} at 30 %"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -1993,11 +2042,11 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
     // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3), 15 for
     // Maraudon's outer trash (issue #49, I49.4), 7 for its inner trash (I49.5) and 10 for its
-    // bosses and adds (I49.6):
+    // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52, I52.2):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9
     );
 }
 
@@ -2052,6 +2101,7 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #49, I49.2: the [55,59] band's 7 exported items and 10 stand-ins. I49.5:
     // Maraudon's inner trash, 71 exported items (the outer trash's were all shared). I49.6:
     // its bosses' 26. I49.9: bracket_blue's level-50 tier, 31.
+    // Issue #52, I52.2: the Temple of Atal'Hakkar's ring trash, 8 exported items.
     assert_eq!(
         worn,
         636 + 29
@@ -2080,7 +2130,8 @@ fn every_wearable_item_has_a_display_id() {
             + 17
             + 71
             + 26
-            + 31,
+            + 31
+            + 8,
         "the export's items and the stand-ins"
     );
 }
@@ -2112,7 +2163,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5), 9 of
 // Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3), 5 of
 // Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5), 3 of its 10 boss and add kits
-// (I49.6); the exporter
+// (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2134,7 +2185,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

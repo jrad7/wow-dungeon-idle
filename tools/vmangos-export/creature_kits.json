@@ -2598,6 +2598,88 @@
       "classification": "normal",
       "abilities": [],
       "gambits": "gambit:creature.corrupt_force_of_nature.default"
+    },
+    {
+      "entry": 5226,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.murk_worm.default"
+    },
+    {
+      "entry": 5228,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.saturated_ooze.default"
+    },
+    {
+      "entry": 5256,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.rend"
+      ],
+      "gambits": "gambit:creature.atalai_warrior.default"
+    },
+    {
+      "entry": 5259,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.hex",
+        "ability:creature.chain_lightning",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.atalai_witch_doctor.default"
+    },
+    {
+      "entry": 5267,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.unliving_atalai.default"
+    },
+    {
+      "entry": 5270,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.corpse_eat"
+      ],
+      "gambits": "gambit:creature.atalai_corpse_eater.default"
+    },
+    {
+      "entry": 8311,
+      "dungeon": "sunken_temple",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.slime_maggot.default"
+    },
+    {
+      "entry": 8318,
+      "dungeon": "sunken_temple",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.atalai_slave.default"
+    },
+    {
+      "entry": 8384,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.trample"
+      ],
+      "gambits": "gambit:creature.deep_lurker.default"
     }
   ]
 }

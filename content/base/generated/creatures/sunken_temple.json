@@ -1,0 +1,322 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:atalai_corpse_eater",
+      "name": "Atal'ai Corpse Eater",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 8971,
+        "resource_max": 0,
+        "attack_power": 511,
+        "spell_power": 511,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.corpse_eat"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.atalai_corpse_eater.default",
+      "loot": "loot:atalai_corpse_eater",
+      "display": {
+        "display_id": 4778,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7427
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5270,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:atalai_slave",
+      "name": "Atal'ai Slave",
+      "level": [
+        46,
+        47
+      ],
+      "classification": "normal",
+      "kind": "demon",
+      "stats": {
+        "health": 3358,
+        "resource_max": 0,
+        "attack_power": 205,
+        "spell_power": 205,
+        "armor": 2776,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.atalai_slave.default",
+      "loot": "loot:atalai_slave",
+      "display": {
+        "display_id": 7554,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8318,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:atalai_warrior",
+      "name": "Atal'ai Warrior",
+      "level": [
+        48,
+        49
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 8659,
+        "resource_max": 0,
+        "attack_power": 460,
+        "spell_power": 460,
+        "armor": 2883,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.atalai_warrior.default",
+      "loot": "loot:atalai_warrior",
+      "display": {
+        "display_id": 7709,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5256,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:atalai_witch_doctor",
+      "name": "Atal'ai Witch Doctor",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 7177,
+        "resource_max": 1807,
+        "attack_power": 453,
+        "spell_power": 453,
+        "armor": 2361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.hex",
+        "ability:creature.chain_lightning",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.atalai_witch_doctor.default",
+      "loot": "loot:atalai_witch_doctor",
+      "display": {
+        "display_id": 6670,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5259,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deep_lurker",
+      "name": "Deep Lurker",
+      "level": [
+        47,
+        49
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 8659,
+        "resource_max": 0,
+        "attack_power": 460,
+        "spell_power": 460,
+        "armor": 2883,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trample"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deep_lurker.default",
+      "loot": "loot:deep_lurker",
+      "display": {
+        "display_id": 631,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8384,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:murk_worm",
+      "name": "Murk Worm",
+      "level": [
+        47,
+        48
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 8351,
+        "resource_max": 0,
+        "attack_power": 434,
+        "spell_power": 434,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.murk_worm.default",
+      "loot": "loot:murk_worm",
+      "display": {
+        "display_id": 7549,
+        "scale_bp": 12000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5226,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:saturated_ooze",
+      "name": "Saturated Ooze",
+      "level": [
+        47,
+        48
+      ],
+      "classification": "elite",
+      "kind": "not_specified",
+      "stats": {
+        "health": 8351,
+        "resource_max": 0,
+        "attack_power": 434,
+        "spell_power": 434,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.saturated_ooze.default",
+      "loot": "loot:saturated_ooze",
+      "display": {
+        "display_id": 682,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5228,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:slime_maggot",
+      "name": "Slime Maggot",
+      "level": [
+        45,
+        46
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 1943,
+        "resource_max": 0,
+        "attack_power": 193,
+        "spell_power": 193,
+        "armor": 2723,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.slime_maggot.default",
+      "loot": "loot:slime_maggot",
+      "display": {
+        "display_id": 7571,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8311,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:unliving_atalai",
+      "name": "Unliving Atal'ai",
+      "level": [
+        48,
+        49
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 8659,
+        "resource_max": 0,
+        "attack_power": 515,
+        "spell_power": 515,
+        "armor": 4325,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.unliving_atalai.default",
+      "loot": "loot:unliving_atalai",
+      "display": {
+        "display_id": 4771,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7476
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5267,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

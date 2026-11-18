@@ -93,6 +93,13 @@
       "health_scale_bp": 13500,
       "damage_scale_bp": 11000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "sunken_temple",
+      "map_id": 109,
+      "health_scale_bp": 13500,
+      "damage_scale_bp": 11000,
+      "armor_scale_bp": 10000
     }
   ]
 }

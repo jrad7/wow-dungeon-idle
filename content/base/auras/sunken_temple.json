@@ -1,0 +1,37 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.corpse_eat",
+      "name": "Atal'ai Corpse Eat",
+      "icon": "Ability_Druid_Disembowel",
+      "kind": "buff",
+      "school": "physical",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": false,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "periodic": {
+        "every_ticks": 40,
+        "effects": [
+          {
+            "heal": {
+              "flat": 1000,
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ],
+      "notes": "Spec 14 §14.2: spell 12134 holds the eater still for 12 s while Consume Corpse (12139) heals it 750 every 4 s; here 1000 every 4 s (the exporter's 13500 bp health scale), three heals, and the eater cannot act meanwhile."
+    }
+  ]
+}

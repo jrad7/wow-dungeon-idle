@@ -39,6 +39,7 @@
     "ability:creature.chains_of_ice": { "spell": 113 },
     "ability:creature.cleave": { "spell": 5532 },
     "ability:creature.cookies_cooking": { "spell": 5174 },
+    "ability:creature.corpse_eat": { "spell": 12134 },
     "ability:creature.corruption": { "spell": 21068 },
     "ability:creature.cripple": { "spell": 11443 },
     "ability:creature.crusader_strike": { "spell": 14518 },

@@ -1,0 +1,183 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:bludgeon_of_the_grinning_dog",
+      "name": "Bludgeon of the Grinning Dog",
+      "icon": "INV_Staff_28",
+      "display_id": 20259,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "dps_x100": 4118,
+        "speed_ms": 3400
+      },
+      "sell_price_copper": 26974,
+      "buy_price_copper": 134870,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10627
+      }
+    },
+    {
+      "id": "item:deathblow",
+      "name": "Deathblow",
+      "icon": "INV_Sword_31",
+      "display_id": 20189,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 43,
+      "item_level": 48,
+      "raw": {
+        "dps_x100": 4196,
+        "speed_ms": 2800
+      },
+      "sell_price_copper": 29245,
+      "buy_price_copper": 146225,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10628
+      }
+    },
+    {
+      "id": "item:mistwalker_boots",
+      "name": "Mistwalker Boots",
+      "icon": "INV_Boots_05",
+      "display_id": 19950,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "intellect": 8,
+        "spirit": 18,
+        "armor": 49
+      },
+      "sell_price_copper": 8066,
+      "buy_price_copper": 40330,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10629
+      }
+    },
+    {
+      "id": "item:ragehammer",
+      "name": "Ragehammer",
+      "icon": "INV_Hammer_06",
+      "display_id": 19617,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "dps_x100": 4338,
+        "speed_ms": 3700
+      },
+      "sell_price_copper": 36732,
+      "buy_price_copper": 183661,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10626
+      }
+    },
+    {
+      "id": "item:slimescale_bracers",
+      "name": "Slimescale Bracers",
+      "icon": "INV_Jewelry_Ring_03",
+      "display_id": 28711,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "sta": 4,
+        "intellect": 4,
+        "spirit": 13,
+        "armor": 129
+      },
+      "sell_price_copper": 7624,
+      "buy_price_copper": 38124,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10632
+      }
+    },
+    {
+      "id": "item:stealthblade",
+      "name": "Stealthblade",
+      "icon": "INV_Sword_41",
+      "display_id": 20315,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 44,
+      "item_level": 49,
+      "raw": {
+        "dps_x100": 3286,
+        "speed_ms": 1400
+      },
+      "sell_price_copper": 27366,
+      "buy_price_copper": 136831,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10625
+      }
+    },
+    {
+      "id": "item:stinging_bow",
+      "name": "Stinging Bow",
+      "icon": "INV_Weapon_Bow_08",
+      "display_id": 25604,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 42,
+      "item_level": 47,
+      "raw": {
+        "str": 3,
+        "dps_x100": 2452,
+        "speed_ms": 2100
+      },
+      "sell_price_copper": 17249,
+      "buy_price_copper": 86246,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10624
+      }
+    },
+    {
+      "id": "item:winters_bite",
+      "name": "Winter's Bite",
+      "icon": "INV_Axe_07",
+      "display_id": 18391,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "axe",
+      "required_level": 43,
+      "item_level": 48,
+      "raw": {
+        "dps_x100": 3214,
+        "speed_ms": 2100
+      },
+      "sell_price_copper": 24748,
+      "buy_price_copper": 123740,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10623
+      }
+    }
+  ]
+}
