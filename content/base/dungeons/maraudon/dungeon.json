@@ -1,0 +1,396 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:maraudon",
+      "name": "Maraudon",
+      "tier": 13,
+      "level_range": [
+        42,
+        51
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kl_maraudon/kl_maraudon_instance01.wmo",
+        "map_id": 349
+      },
+      "zones": [
+        "wicked_grotto",
+        "foulspore_cavern",
+        "central_caverns",
+        "earth_song_falls"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 400,
+        "max_steps_between_fights": 740
+      },
+      "pack_table": [
+        {
+          "pack": "pack:mar.satyrs",
+          "weight": 30,
+          "zones": [
+            "wicked_grotto"
+          ]
+        },
+        {
+          "pack": "pack:mar.tricksters",
+          "weight": 25,
+          "zones": [
+            "wicked_grotto"
+          ]
+        },
+        {
+          "pack": "pack:mar.deeprot",
+          "weight": 20,
+          "zones": [
+            "wicked_grotto"
+          ]
+        },
+        {
+          "pack": "pack:mar.corruptors",
+          "weight": 25,
+          "zones": [
+            "wicked_grotto",
+            "foulspore_cavern"
+          ]
+        },
+        {
+          "pack": "pack:mar.larvae",
+          "weight": 25,
+          "zones": [
+            "foulspore_cavern"
+          ]
+        },
+        {
+          "pack": "pack:mar.vines",
+          "weight": 30,
+          "zones": [
+            "foulspore_cavern"
+          ]
+        },
+        {
+          "pack": "pack:mar.lashers",
+          "weight": 20,
+          "zones": [
+            "foulspore_cavern"
+          ]
+        },
+        {
+          "pack": "pack:mar.slimes",
+          "weight": 30,
+          "zones": [
+            "central_caverns"
+          ]
+        },
+        {
+          "pack": "pack:mar.sludge",
+          "weight": 25,
+          "zones": [
+            "central_caverns"
+          ]
+        },
+        {
+          "pack": "pack:mar.sisters",
+          "weight": 25,
+          "zones": [
+            "central_caverns"
+          ]
+        },
+        {
+          "pack": "pack:mar.lurkers",
+          "weight": 20,
+          "zones": [
+            "central_caverns"
+          ]
+        },
+        {
+          "pack": "pack:mar.borers",
+          "weight": 25,
+          "zones": [
+            "earth_song_falls"
+          ]
+        },
+        {
+          "pack": "pack:mar.diemetradons",
+          "weight": 20,
+          "zones": [
+            "earth_song_falls"
+          ]
+        },
+        {
+          "pack": "pack:mar.guardians",
+          "weight": 15,
+          "zones": [
+            "earth_song_falls"
+          ]
+        },
+        {
+          "pack": "pack:mar.behemoth",
+          "weight": 15,
+          "zones": [
+            "earth_song_falls"
+          ]
+        },
+        {
+          "pack": "pack:mar.hydras",
+          "weight": 15,
+          "zones": [
+            "earth_song_falls"
+          ]
+        },
+        {
+          "pack": "pack:mar.snapjaws",
+          "weight": 10,
+          "zones": [
+            "earth_song_falls"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.cavindra",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "purple_entrance",
+          "zone": "wicked_grotto",
+          "length_ticks": 274,
+          "encounters": false
+        },
+        {
+          "id": "wicked_grotto",
+          "zone": "wicked_grotto",
+          "length_ticks": 718
+        },
+        {
+          "id": "vyletongue_hall_passage",
+          "zone": "wicked_grotto",
+          "length_ticks": 160
+        },
+        {
+          "id": "vyletongue_hall",
+          "zone": "wicked_grotto",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.vyletongue"
+          }
+        },
+        {
+          "id": "grotto_crossing",
+          "zone": "foulspore_cavern",
+          "length_ticks": 932,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "foulspore_pits_passage",
+          "zone": "foulspore_cavern",
+          "length_ticks": 343
+        },
+        {
+          "id": "foulspore_pits",
+          "zone": "foulspore_cavern",
+          "length_ticks": 87,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.noxxion"
+          }
+        },
+        {
+          "id": "foulspore_north",
+          "zone": "foulspore_cavern",
+          "length_ticks": 320
+        },
+        {
+          "id": "razorlash_vines_passage",
+          "zone": "foulspore_cavern",
+          "length_ticks": 70
+        },
+        {
+          "id": "razorlash_vines",
+          "zone": "foulspore_cavern",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.razorlash"
+          }
+        },
+        {
+          "id": "central_caverns",
+          "zone": "central_caverns",
+          "length_ticks": 676,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "celebras_grove_passage",
+          "zone": "central_caverns",
+          "length_ticks": 261
+        },
+        {
+          "id": "celebras_grove",
+          "zone": "central_caverns",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.celebras"
+          }
+        },
+        {
+          "id": "falls_descent",
+          "zone": "earth_song_falls",
+          "length_ticks": 693
+        },
+        {
+          "id": "landslide_ledge_passage",
+          "zone": "earth_song_falls",
+          "length_ticks": 249
+        },
+        {
+          "id": "landslide_ledge",
+          "zone": "earth_song_falls",
+          "length_ticks": 84,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.landslide"
+          }
+        },
+        {
+          "id": "falls_west",
+          "zone": "earth_song_falls",
+          "length_ticks": 288,
+          "node": {
+            "event": null
+          }
+        },
+        {
+          "id": "gizlock_camp",
+          "zone": "earth_song_falls",
+          "length_ticks": 124,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.gizlock"
+          }
+        },
+        {
+          "id": "lake_shore",
+          "zone": "earth_song_falls",
+          "length_ticks": 443
+        },
+        {
+          "id": "rotgrip_lake",
+          "zone": "earth_song_falls",
+          "length_ticks": 9,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.rotgrip"
+          }
+        },
+        {
+          "id": "theradras_falls",
+          "zone": "earth_song_falls",
+          "length_ticks": 150,
+          "encounters": false,
+          "node": {
+            "boss": "pack:mar.theradras"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "earth_song_falls",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.maraudon",
+      "clear_xp": 2400,
+      "clear_guild_xp": 600,
+      "wipe_guild_xp": 130,
+      "clear_at_node": 20,
+      "recommended_item_level": 53,
+      "unlock_requires": [
+        "dungeon:zul_farrak"
+      ],
+      "unlocks_modifiers": [
+        "modifier:overgrowth"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenMaraudon.blp",
+      "source": {
+        "notes": "Spec 14 §13. One dungeon for vanilla's three wings (issue #49), entered by the purple entrance (3134). The hall view is a first guess from just outside the purple exit point in Desolace (-1182.8, 2877.43, 85.91) looking at the cave mouth, for the owner to frame with `just hall-view maraudon`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_maraudon/kl_maraudon.wmo",
+        "camera": {
+          "pos_milli": [
+            -1165000,
+            2895000,
+            95000
+          ],
+          "look_at_milli": [
+            -1195000,
+            2865000,
+            88000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

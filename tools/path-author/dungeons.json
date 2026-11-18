@@ -147,6 +147,29 @@
       },
       "links": [],
       "notes": "Issue #48 I48.4. Three bosses have no spawn row. Gahz'rilla is summoned at the Gong of Zul'Farrak, so gong ends at the gong (vmangos gameobject 141832). pyramid_top, the fixed event node, ends at Sergeant Bly's cages on the pyramid top (his crew's spawns). Nekrum and Sezz'ziz come down the pyramid after the stair waves, so pyramid_foot ends at the stairs' foot south of the pyramid, at the nearest dump spawn on the city floor below the steps."
+    },
+    {
+      "dungeon": "maraudon",
+      "entrance": [755.078, -617.696, -32.9222],
+      "entrance_source": "vmangos areatrigger_teleport 3134, Maraudon - Purple Entrance",
+      "entrance_trigger": 3134,
+      "aliases": ["mara", "mar"],
+      "ends": {},
+      "bosses": {
+        "celebras_grove": [733.56, 67.55, -87.0],
+        "landslide_ledge": [265.56, -104.95, -129.6],
+        "rotgrip_lake": [36.06, -36.45, -131.4],
+        "theradras_falls": [28.06, 83.05, -131.4]
+      },
+      "links": [
+        [[777.56, -229.45, -64.4], [788.06, -239.95, -66.0]],
+        [[657.56, 107.55, -86.8], [656.56, 107.55, -86.8]],
+        [[577.06, 33.55, -96.3], [568.56, -3.45, -96.3]],
+        [[428.56, -50.45, -104.8], [425.56, -49.95, -131.6]],
+        [[208.56, -110.45, -129.5], [168.56, -172.45, -171.8]],
+        [[108.06, -155.45, -167.0], [45.56, -36.45, -131.4]]
+      ],
+      "notes": "Issue #49 I49.7, found with a one-off reachability probe. The nav grid breaks Maraudon into many pieces, so six links: (1) the 15-yard seam from the purple wing into the orange (Foulspore Cavern), whose floor the purple side only reaches by a one-way drop; (2) a 1-yard seam west of Celebras into the Snapjaws' pool; (3) a 38-yard swim across that pool; (4) the 27-yard waterfall drop into Earth Song Falls; (5) a 42-yard drop from the falls floor down to Gizlock's level; (6) a 36-yard climb from there across to the lake's surface. Four stand-ins: Celebras spawns on a one-node island, so his node ends on the floor 9 yards east; Landslide's ledge (z -60) joins the falls only by 46-yard drops, so he is fought from the falls floor below it; Rotgrip spawns under the lake (z -200) and Princess Theradras on an island no floor reaches, so both are fought on the lake's surface nearest them (z -131.4), with no clear arena."
     }
   ]
 }

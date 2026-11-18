@@ -293,6 +293,24 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Gahz'rilla Fang and the city's trash Uncommons. Its own prelude is
   `event:prelude.tranrek`; clearing it unlocks Scorching Sun (every hero's
   healing taken −20 % for the run).
+- **Maraudon** (spec 14 §13, issue #49): one dungeon for vanilla's three
+  wings. Its 32 creatures (22 trash, eight bosses and two wave kinds) are
+  exported into `generated/*/maraudon.json` (I49.4–I49.6). Map 349 (client
+  folder `Mauradon`) holds only this dungeon, so its exporter row has no
+  `spawn_bounds`. `dungeons/maraudon/` (I49.7) enters by the purple entrance
+  and has eight boss nodes: Lord Vyletongue (the Wicked Grotto), Noxxion and
+  Razorlash (Foulspore Cavern), Celebras the Cursed (the central caverns),
+  then Landslide, Tinkerer Gizlock, Rotgrip and Princess Theradras (Earth Song
+  Falls; the clear node). Four zones and 17 trash packs. Its walk is
+  path-author's: 22 segments, about 6160 ticks, the longest yet, with six
+  links and four boss stand-ins where the nav grid breaks up (the seam into
+  the orange wing, the way down into the falls, the lake; spec 14 §13.1). In
+  `auras/maraudon.json` Noxxion's, Celebras' and Landslide's opening auras
+  each wake three adds at 50 % health (`inactive_at_start`, `optional`), and
+  Theradras' Dust Field hits the party every 3 s. `loot/maraudon.json` holds
+  the chest: every Uncommon the caverns drop. Its own prelude is
+  `event:prelude.cavindra`; clearing it unlocks Overgrowth (every enemy heals
+  a quarter of its attack power every 2 s).
 
 ## What is real and what is authored
 

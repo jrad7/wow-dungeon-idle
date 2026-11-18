@@ -677,6 +677,37 @@
         "anim": "attack_1h"
       },
       "notes": "Spec 09 [CONTENT-034]: the generic attack for `damage_school` 3 (nature), `ability:creature.melee`'s numbers in nature, first needed by Noxxion and Noxxion's Spawn (spec 14 §13.3). `basic_attacks.json` maps school 3 to it."
+    },
+    {
+      "id": "ability:creature.dust_field",
+      "name": "Dust Field",
+      "icon": "Spell_Nature_Cyclone",
+      "school": "nature",
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 800,
+            "scaling": "attack_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "spell_visual": 6259
+      },
+      "notes": "Spec 14 §13.3: Princess Theradras' Dust Field (21909 ticking 21868, visual 6259) as a nature hit on the whole party every 3 s, fired by `aura:boss.theradras.dust_field`, never cast; Sand Storms' numbers."
     }
   ]
 }

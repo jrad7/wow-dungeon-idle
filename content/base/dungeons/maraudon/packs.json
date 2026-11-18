@@ -1,0 +1,411 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:mar.satyrs",
+      "name": "Putridus Satyrs",
+      "units": [
+        {
+          "creature": "creature:putridus_satyr"
+        },
+        {
+          "creature": "creature:putridus_satyr"
+        },
+        {
+          "creature": "creature:putridus_trickster"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.tricksters",
+      "name": "Putridus Tricksters",
+      "units": [
+        {
+          "creature": "creature:putridus_trickster"
+        },
+        {
+          "creature": "creature:putridus_trickster"
+        },
+        {
+          "creature": "creature:putridus_shadowstalker"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.deeprot",
+      "name": "Deeprot Stomper and Tanglers",
+      "units": [
+        {
+          "creature": "creature:deeprot_stomper"
+        },
+        {
+          "creature": "creature:deeprot_tangler"
+        },
+        {
+          "creature": "creature:deeprot_tangler"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.corruptors",
+      "name": "Poison Sprites and Corruptors",
+      "units": [
+        {
+          "creature": "creature:poison_sprite",
+          "row": "back"
+        },
+        {
+          "creature": "creature:poison_sprite",
+          "row": "back"
+        },
+        {
+          "creature": "creature:corruptor",
+          "row": "back"
+        },
+        {
+          "creature": "creature:corruptor",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.larvae",
+      "name": "Vile Larvae",
+      "units": [
+        {
+          "creature": "creature:vile_larva"
+        },
+        {
+          "creature": "creature:vile_larva"
+        },
+        {
+          "creature": "creature:vile_larva"
+        },
+        {
+          "creature": "creature:vile_larva"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.vines",
+      "name": "Constrictor Vines",
+      "units": [
+        {
+          "creature": "creature:constrictor_vine"
+        },
+        {
+          "creature": "creature:constrictor_vine"
+        },
+        {
+          "creature": "creature:barbed_lasher"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.lashers",
+      "name": "Barbed Lashers",
+      "units": [
+        {
+          "creature": "creature:barbed_lasher"
+        },
+        {
+          "creature": "creature:barbed_lasher"
+        },
+        {
+          "creature": "creature:celebrian_dryad",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.slimes",
+      "name": "Noxious Slimes",
+      "units": [
+        {
+          "creature": "creature:noxious_slime"
+        },
+        {
+          "creature": "creature:noxious_slime"
+        },
+        {
+          "creature": "creature:noxious_slime"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.sludge",
+      "name": "Creeping Sludges",
+      "units": [
+        {
+          "creature": "creature:creeping_sludge"
+        },
+        {
+          "creature": "creature:creeping_sludge"
+        },
+        {
+          "creature": "creature:noxious_slime"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.sisters",
+      "name": "Sisters of Celebrian",
+      "units": [
+        {
+          "creature": "creature:sister_of_celebrian"
+        },
+        {
+          "creature": "creature:sister_of_celebrian"
+        },
+        {
+          "creature": "creature:celebrian_dryad",
+          "row": "back"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.lurkers",
+      "name": "Cavern Lurkers",
+      "units": [
+        {
+          "creature": "creature:cavern_lurker"
+        },
+        {
+          "creature": "creature:cavern_lurker"
+        },
+        {
+          "creature": "creature:sister_of_celebrian"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.borers",
+      "name": "Deep Borers",
+      "units": [
+        {
+          "creature": "creature:deep_borer"
+        },
+        {
+          "creature": "creature:deep_borer"
+        },
+        {
+          "creature": "creature:deep_borer"
+        },
+        {
+          "creature": "creature:deep_borer"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.diemetradons",
+      "name": "Subterranean Diemetradons",
+      "units": [
+        {
+          "creature": "creature:subterranean_diemetradon"
+        },
+        {
+          "creature": "creature:subterranean_diemetradon"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.guardians",
+      "name": "Theradrim Guardian and Shardlings",
+      "units": [
+        {
+          "creature": "creature:theradrim_guardian"
+        },
+        {
+          "creature": "creature:theradrim_shardling"
+        },
+        {
+          "creature": "creature:theradrim_shardling"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.behemoth",
+      "name": "Primordial Behemoth",
+      "units": [
+        {
+          "creature": "creature:primordial_behemoth"
+        },
+        {
+          "creature": "creature:deep_borer"
+        },
+        {
+          "creature": "creature:deep_borer"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.hydras",
+      "name": "Thessala Hydras",
+      "units": [
+        {
+          "creature": "creature:thessala_hydra"
+        },
+        {
+          "creature": "creature:thessala_hydra"
+        },
+        {
+          "creature": "creature:stolid_snapjaw"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.snapjaws",
+      "name": "Stolid Snapjaws",
+      "units": [
+        {
+          "creature": "creature:stolid_snapjaw"
+        },
+        {
+          "creature": "creature:stolid_snapjaw"
+        },
+        {
+          "creature": "creature:stolid_snapjaw"
+        }
+      ]
+    },
+    {
+      "id": "pack:mar.vyletongue",
+      "name": "Lord Vyletongue",
+      "units": [
+        {
+          "creature": "creature:lord_vyletongue"
+        }
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-065]`): the first boss, alone, at the Wicked Grotto's north end."
+    },
+    {
+      "id": "pack:mar.noxxion",
+      "name": "Noxxion",
+      "units": [
+        {
+          "creature": "creature:noxxion"
+        },
+        {
+          "creature": "creature:noxxions_spawn",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:noxxions_spawn",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:noxxions_spawn",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.noxxion.spawn",
+        "aura:boss.noxxion.tuning"
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-066]`), issue #49 D4: three Noxxion's Spawn wait, inactive and `optional`, until Noxxion falls below 50 %; a fight he loses with them asleep still ends. vmangos' boss_noxxion summons five and turns him invisible meanwhile; here it is one wave of three."
+    },
+    {
+      "id": "pack:mar.razorlash",
+      "name": "Razorlash",
+      "units": [
+        {
+          "creature": "creature:razorlash"
+        }
+      ],
+      "notes": "Spec 14 §13.3: alone, at Foulspore Cavern's north end."
+    },
+    {
+      "id": "pack:mar.celebras",
+      "name": "Celebras the Cursed",
+      "units": [
+        {
+          "creature": "creature:celebras_the_cursed"
+        },
+        {
+          "creature": "creature:corrupt_force_of_nature",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:corrupt_force_of_nature",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:corrupt_force_of_nature",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.celebras.forces"
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-066]`), issue #49 D4: three Corrupt Forces of Nature wait, inactive and `optional`, until Celebras falls below 50 %."
+    },
+    {
+      "id": "pack:mar.landslide",
+      "name": "Landslide",
+      "units": [
+        {
+          "creature": "creature:landslide"
+        },
+        {
+          "creature": "creature:theradrim_shardling",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:theradrim_shardling",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:theradrim_shardling",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.landslide.shardlings"
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-066]`), issue #49 D4: three Theradrim Shardlings wait, inactive and `optional`, until Landslide falls below 50 % (his Summon Shardlings, 21808)."
+    },
+    {
+      "id": "pack:mar.gizlock",
+      "name": "Tinkerer Gizlock",
+      "units": [
+        {
+          "creature": "creature:tinkerer_gizlock"
+        }
+      ],
+      "notes": "Spec 14 §13.3: alone, at his camp in Earth Song Falls."
+    },
+    {
+      "id": "pack:mar.rotgrip",
+      "name": "Rotgrip",
+      "units": [
+        {
+          "creature": "creature:rotgrip"
+        }
+      ],
+      "notes": "Spec 14 §13.3: alone, by the lake."
+    },
+    {
+      "id": "pack:mar.theradras",
+      "name": "Princess Theradras",
+      "units": [
+        {
+          "creature": "creature:princess_theradras"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.theradras.dust_field",
+        "aura:boss.theradras.tuning"
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-065]`): the last boss and the clear node; her Dust Field hits the whole party while she lives."
+    }
+  ]
+}

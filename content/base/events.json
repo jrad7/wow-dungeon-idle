@@ -1152,6 +1152,46 @@
         }
       ],
       "notes": "Spec 14 §12.1 (`[DGN-061]`), the owner's D4 flow: a fixed event at the pyramid top, not in any event table. Holding the top fights the three waves in turn, each with the usual restore after it; charging fights one bigger pack."
+    },
+    {
+      "id": "event:prelude.cavindra",
+      "name": "Cavindra",
+      "text": "At the mouth of Maraudon a night elf druid kneels by a thread of poisoned water. \"I am Cavindra. You mean to go down into Maraudon, then. The corruption there is in the stone and the water and the very roots, and it bites. Hold still.\" She presses a sprig of green leaves to each of your brows. \"It will not last forever, but it will last long enough. Find what poisons Theradras' daughter, and end it.\"",
+      "options": [
+        {
+          "label": "Accept her ward",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.cavindra",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Thank her and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -177,6 +177,139 @@
         "dot"
       ],
       "notes": "Spec 14 §13.3: Puncture's bleed (15976: every 2 s for 10 s), `aura:creature.rend`'s per-tick numbers."
+    },
+    {
+      "id": "aura:boss.noxxion.spawn",
+      "name": "Summon Spawn of Noxxion",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-066]`), issue #49 D4: Noxxion's three Spawn wake together at 50 % health. `Activate` wakes every inactive ally at once."
+    },
+    {
+      "id": "aura:boss.celebras.forces",
+      "name": "Corrupt Forces of Nature",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-066]`), issue #49 D4: Celebras' three Corrupt Forces of Nature (21968) wake together at 50 % health."
+    },
+    {
+      "id": "aura:boss.landslide.shardlings",
+      "name": "Summon Shardlings",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §13.3 (`[DGN-066]`), issue #49 D4: Landslide's three Theradrim Shardlings (21808) wake together at 50 % health."
+    },
+    {
+      "id": "aura:boss.theradras.dust_field",
+      "name": "Dust Field",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_tick": {
+              "every_ticks": 30
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.dust_field",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §13.3: Princess Theradras' Dust Field (21909, ticking 21868), a nature hit on the whole party every 3 s while she lives; the Ancient Stone Keeper's Sand Storms shape. vmangos ticks it every 1 s; 3 s is the rough tune's."
+    },
+    {
+      "id": "aura:boss.noxxion.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -2500
+          }
+        },
+        {
+          "damage_done": {
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §13.5, issue #49 I49.7: a hidden tuning aura from the rough tune, so a level-42 fresh party can reach the later bosses."
+    },
+    {
+      "id": "aura:boss.theradras.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -1500
+          }
+        },
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §13.5, issue #49 I49.7: a hidden tuning aura from the rough tune, so a level-42 fresh party can reach the later bosses."
     }
   ]
 }

@@ -144,6 +144,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §12.6: the desert sun parches every hero; healing taken -20 % for the run. Unlocked by Zul'Farrak (issue #48 D5)."
+    },
+    {
+      "id": "modifier:overgrowth",
+      "name": "Overgrowth",
+      "icon": "Spell_Nature_Rejuvenation",
+      "on_enemies": "aura:modifier.overgrowth",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §13.6: every enemy heals itself over time in combat, so slow kills cost more. Unlocked by Maraudon (issue #49 D5)."
     }
   ]
 }

@@ -536,6 +536,22 @@
         }
       ],
       "notes": "Spec 14 §12.7: shadow damage taken -10 % for the run (the Shadowcasters, Blood Drinkers, Soul Eaters, Acolytes, Zum'rah, Velratha and Sezz'ziz)."
+    },
+    {
+      "id": "aura:prelude.cavindra",
+      "name": "Cavindra's Ward",
+      "icon": "Spell_Nature_ResistNature",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "nature",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §13.7: nature damage taken -10 % for the run (the Sprites, Corruptors, Larvae, Lashers, Slimes, Noxxion, Celebras and the Princess's Dust Field)."
     }
   ]
 }

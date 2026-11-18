@@ -439,6 +439,28 @@
         }
       ],
       "notes": "Spec 14 §12.6: every hero's healing taken -20 % for the run."
+    },
+    {
+      "id": "aura:modifier.overgrowth",
+      "name": "Overgrowth",
+      "icon": "Spell_Nature_Rejuvenation",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "periodic": {
+        "every_ticks": 20,
+        "effects": [
+          {
+            "heal": {
+              "coef_bp": 2500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "notes": "Spec 14 §13.6, issue #49 D5: a heal of a quarter of the enemy's attack power every 2 s. No effect heals by a share of health, so the heal scales with attack power instead, which tracks health across the ladder (exported health is 20-27x attack power): about 1 % of its health every 2 s. Lasts the whole fight."
     }
   ]
 }

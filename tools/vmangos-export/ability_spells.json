@@ -59,6 +59,7 @@
     "ability:creature.distracting_pain": { "spell": 3603 },
     "ability:creature.diving_sweep": { "spell": 7145 },
     "ability:creature.dominate_mind": { "spell": 7645 },
+    "ability:creature.dust_field": { "spell": 21868 },
     "ability:creature.druids_slumber": { "spell": 8040 },
     "ability:creature.earth_shock": { "spell": 13728 },
     "ability:creature.earthborer_acid": { "spell": 18070 },

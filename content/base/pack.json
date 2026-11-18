@@ -3,5 +3,5 @@
   "version": 4,
   "name": "WoW Dungeon Idle base content",
   "min_sim_version": 1,
-  "description": "Shipped content pack (spec 09). The nine v1 classes and their sixteen specs, the three v1 dungeons (Ragefire Chasm, Wailing Caverns, Deadmines), Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul and the Scarlet Monastery Library, Armory and Cathedral, Razorfen Downs, Uldaman and Zul'Farrak (spec 14), with creatures, items and loot exported from vmangos."
+  "description": "Shipped content pack (spec 09). The nine v1 classes and their sixteen specs, the three v1 dungeons (Ragefire Chasm, Wailing Caverns, Deadmines), Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul and the Scarlet Monastery Library, Armory and Cathedral, Razorfen Downs, Uldaman, Zul'Farrak and Maraudon (spec 14), with creatures, items and loot exported from vmangos."
 }
