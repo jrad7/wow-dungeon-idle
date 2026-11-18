@@ -1,0 +1,18 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:noxxions_spawn",
+      "entries": [],
+      "coin_copper": [
+        46,
+        230
+      ],
+      "source": {
+        "vmangos_entry": 13456,
+        "vmangos_table": "creature_loot_template"
+      },
+      "notes": "Issue #51: vmangos gives each Noxxion's Spawn Noxxion's own Rares (Heart of Noxxion 80 %, Noxious Shooter 17.86 %, Noxxion's Shackles 80 %), so a fight with three Spawn paid ~6 items. The Spawn keep only the dump's coin; the three Rares come only from loot:noxxion's one pick (loot:ref.30376)."
+    }
+  ]
+}

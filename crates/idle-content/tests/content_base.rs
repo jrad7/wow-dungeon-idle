@@ -2452,3 +2452,68 @@ fn every_dungeon_names_a_boss_loot_floor() {
         );
     }
 }
+
+/// Every item a loot table reaches, directly or through `reference` entries.
+/// With `picks_only`, only items in a group N > 0 entry (at any depth).
+fn reached_items(
+    db: &ContentDb,
+    loot: &idle_content::id::LootId,
+    picks_only: bool,
+    out: &mut BTreeSet<String>,
+) {
+    let table = db.by_id(loot).unwrap();
+    for e in &table.entries {
+        if let Some(item) = &e.item
+            && (!picks_only || e.group > 0)
+        {
+            out.insert(item.as_str().to_owned());
+        }
+        if let Some(r) = &e.reference {
+            reached_items(db, r, picks_only, out);
+        }
+    }
+}
+
+// [DGN-066] [CONTENT-002] Issue #51: a boss's wave adds must not reach the
+// boss's one-pick items. vmangos gives each Noxxion's Spawn Noxxion's own
+// Rares, so a fight paid ~6 items until `overrides/loot/maraudon.json`
+// replaced the Spawn's table with coin only.
+#[test]
+fn wave_adds_never_carry_their_boss_picks() {
+    use idle_content::run::Classification;
+    let db = base();
+    let mut adds_checked = 0;
+    for (_, pack) in db.table::<kind::Pack>().iter() {
+        let mut picks = BTreeSet::new();
+        for u in &pack.units {
+            let c = db.by_id(&u.creature).unwrap();
+            if c.classification == Classification::Boss
+                && let Some(loot) = &c.loot
+            {
+                reached_items(&db, loot, true, &mut picks);
+            }
+        }
+        if picks.is_empty() {
+            continue;
+        }
+        for u in pack.units.iter().filter(|u| u.inactive_at_start) {
+            let c = db.by_id(&u.creature).unwrap();
+            if c.classification == Classification::Boss {
+                continue;
+            }
+            adds_checked += 1;
+            let mut reached = BTreeSet::new();
+            if let Some(loot) = &c.loot {
+                reached_items(&db, loot, false, &mut reached);
+            }
+            let shared: Vec<&String> = reached.intersection(&picks).collect();
+            assert!(
+                shared.is_empty(),
+                "{}: wave add {} carries its boss's picks {shared:?}",
+                pack.id,
+                c.id
+            );
+        }
+    }
+    assert!(adds_checked > 0, "no wave adds found");
+}

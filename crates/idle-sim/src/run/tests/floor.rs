@@ -42,11 +42,22 @@ fn won(
     pack: &str,
     kind: super::super::encounter::Kind,
 ) -> Vec<Event> {
+    won_in(db, seed, (ZF, 45), pack, kind)
+}
+
+/// [`won`] in any dungeon, at the given party level.
+fn won_in(
+    db: Arc<ContentDb>,
+    seed: u64,
+    (dungeon, level): (&str, u8),
+    pack: &str,
+    kind: super::super::encounter::Kind,
+) -> Vec<Event> {
     let mut game = Game::new(db.clone(), seed);
-    start_dungeon(&mut game, 45, ZF);
+    start_dungeon(&mut game, level, dungeon);
     game.state.settings.auto_pick = false;
     if matches!(kind, super::super::encounter::Kind::Boss) {
-        let index = super::v1::boss_segment(&db, ZF, pack);
+        let index = super::v1::boss_segment(&db, dungeon, pack);
         game.state.run.as_mut().unwrap().segment_index = u16::try_from(index).unwrap();
     }
     let key = db.key(&PackId::new(pack).unwrap()).unwrap();
@@ -207,4 +218,35 @@ fn floor_item_is_held_for_the_loot_roll() {
         }
     }
     assert!(held > 0, "no floor item was ever held for a roll");
+}
+
+// [PROG-053] [DGN-066] Issue #51: Noxxion's three Spawn (his 50 % wave) drop
+// no items, only coin (`overrides/loot/maraudon.json`); the fight's one item
+// is Noxxion's own pick of his three Rares.
+#[test]
+fn mar_noxxion_spawn_drop_coin_only() {
+    use super::super::encounter::Kind;
+    let db = full_db();
+    for seed in 0..20 {
+        let events = won_in(
+            db.clone(),
+            seed,
+            ("dungeon:maraudon", 48),
+            "pack:mar.noxxion",
+            Kind::Boss,
+        );
+        let spawn = items_of(&events, "creature:noxxions_spawn");
+        assert_eq!(spawn, Vec::<String>::new(), "seed {seed}");
+        let noxxion = items_of(&events, "creature:noxxion");
+        assert_eq!(noxxion.len(), 1, "seed {seed}: {noxxion:?}");
+        // Noxxion's table has no coin: the fight's coin is the Spawn's.
+        let gold: u64 = events
+            .iter()
+            .filter_map(|e| match e.kind {
+                EventKind::GoldGained { amount } => Some(amount),
+                _ => None,
+            })
+            .sum();
+        assert!(gold > 0, "seed {seed}: the Spawn paid no coin");
+    }
 }
