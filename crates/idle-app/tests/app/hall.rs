@@ -412,6 +412,10 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:maraudon".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:sunken_temple".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
@@ -426,6 +430,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Locked: clear Razorfen Downs first",
         "Locked: clear Uldaman first",
         "Locked: clear Zul'Farrak first",
+        "Locked: clear Maraudon first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -445,6 +450,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Unlocked by clearing Uldaman",
         "Unlocked by clearing Zul'Farrak",
         "Unlocked by clearing Maraudon",
+        "Unlocked by clearing The Temple of Atal'Hakkar",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -466,6 +472,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:awakened", true),
         ("modifier:scorching_sun", true),
         ("modifier:overgrowth", true),
+        ("modifier:nightmare", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }

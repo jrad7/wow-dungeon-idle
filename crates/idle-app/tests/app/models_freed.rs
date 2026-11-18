@@ -192,3 +192,9 @@ fn zul_farrak_leaves_no_model_behind() {
 fn maraudon_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:maraudon");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn sunken_temple_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:sunken_temple");
+}
