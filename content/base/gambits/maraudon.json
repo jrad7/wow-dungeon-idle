@@ -446,6 +446,250 @@
           "target": "highest_threat_enemy"
         }
       ]
+    },
+    {
+      "id": "gambit:creature.lord_vyletongue.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.smoke_bomb",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.multi_shot",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.noxxion.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.toxic_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.uppercut",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.razorlash.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.puncture",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.puncture"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.celebras_the_cursed.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.entangling_roots",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.wrath",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.landslide.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.tinkerer_gizlock.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.goblin_dragon_gun",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.terrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.bomb",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.rotgrip.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fatal_bite",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.puncture",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.puncture"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.princess_theradras.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.repulsive_gaze",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.boulder",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.noxxions_spawn.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.corrupt_force_of_nature.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
     }
   ]
 }

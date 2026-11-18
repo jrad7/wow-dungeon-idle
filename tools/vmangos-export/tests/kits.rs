@@ -49,15 +49,15 @@ fn every_kit_matches_its_creature_def() {
     // 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash (issue #47, I47.4),
     // 11 for its bosses and statues (I47.5), 14 for Zul'Farrak's trash (issue #48, I48.2),
     // 16 for its bosses and adds (I48.3), 15 for Maraudon's outer trash (issue #49, I49.4),
-    // 7 for its inner trash (I49.5).
+    // 7 for its inner trash (I49.5), 10 for its bosses and adds (I49.6).
     assert_eq!(
         kits.len(),
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
         entries.len(),
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7,
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10,
         "an entry is listed twice"
     );
 
@@ -102,10 +102,11 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // + 16 for Razorfen Downs' trash (issue #46, I46.2), + 6 for its bosses (I46.3).
     // + 18 for Uldaman's trash (issue #47, I47.4), + 11 for its bosses and statues (I47.5).
     // + 14 for Zul'Farrak's trash (issue #48, I48.2), + 16 for its bosses and adds (I48.3).
-    // + 15 for Maraudon's outer trash (issue #49, I49.4), + 7 for its inner trash (I49.5).
+    // + 15 for Maraudon's outer trash (issue #49, I49.4), + 7 for its inner trash (I49.5),
+    // + 10 for its bosses and adds (I49.6).
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10
     );
 }
 

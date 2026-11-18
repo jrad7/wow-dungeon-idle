@@ -135,6 +135,28 @@
       }
     },
     {
+      "id": "item:albino_crocscale_boots",
+      "name": "Albino Crocscale Boots",
+      "icon": "INV_Boots_05",
+      "display_id": 30172,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "agi": 20,
+        "sta": 5,
+        "armor": 105
+      },
+      "sell_price_copper": 12458,
+      "buy_price_copper": 62291,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17728
+      }
+    },
+    {
       "id": "item:arcane_cloak",
       "name": "Arcane Cloak",
       "icon": "INV_Misc_Cape_16",
@@ -201,6 +223,48 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13126
+      }
+    },
+    {
+      "id": "item:blackstone_ring",
+      "name": "Blackstone Ring",
+      "icon": "INV_Jewelry_Ring_17",
+      "display_id": 23629,
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "sta": 6
+      },
+      "sell_price_copper": 14641,
+      "buy_price_copper": 58565,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17713
+      }
+    },
+    {
+      "id": "item:blade_of_eternal_darkness",
+      "name": "Blade of Eternal Darkness",
+      "icon": "INV_Sword_09",
+      "display_id": 29957,
+      "quality": "epic",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "dps_x100": 3433,
+        "speed_ms": 1500
+      },
+      "sell_price_copper": 46796,
+      "buy_price_copper": 233983,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17780
       }
     },
     {
@@ -313,6 +377,114 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13027
+      }
+    },
+    {
+      "id": "item:bracers_of_the_stone_princess",
+      "name": "Bracers of the Stone Princess",
+      "icon": "INV_Bracer_14",
+      "display_id": 29890,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "sta": 6,
+        "intellect": 5,
+        "armor": 141
+      },
+      "sell_price_copper": 10225,
+      "buy_price_copper": 51128,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17714
+      }
+    },
+    {
+      "id": "item:brusslehide_leggings",
+      "name": "Brusslehide Leggings",
+      "icon": "INV_Pants_05",
+      "display_id": 29930,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 46,
+      "item_level": 51,
+      "raw": {
+        "sta": 11,
+        "intellect": 15,
+        "armor": 118
+      },
+      "sell_price_copper": 12787,
+      "buy_price_copper": 63936,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17751
+      }
+    },
+    {
+      "id": "item:charstone_dirk",
+      "name": "Charstone Dirk",
+      "icon": "INV_Weapon_ShortBlade_14",
+      "display_id": 29872,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "intellect": 11,
+        "dps_x100": 3594,
+        "speed_ms": 1600
+      },
+      "sell_price_copper": 35483,
+      "buy_price_copper": 177417,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17710
+      }
+    },
+    {
+      "id": "item:chloromesh_girdle",
+      "name": "Chloromesh Girdle",
+      "icon": "INV_Belt_25",
+      "display_id": 29929,
+      "quality": "uncommon",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 46,
+      "item_level": 51,
+      "raw": {
+        "armor": 37
+      },
+      "sell_price_copper": 4769,
+      "buy_price_copper": 23848,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17750
+      }
+    },
+    {
+      "id": "item:cloud_stone",
+      "name": "Cloud Stone",
+      "icon": "INV_Misc_Orb_01",
+      "display_id": 29914,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "intellect": 10,
+        "spirit": 10
+      },
+      "sell_price_copper": 10163,
+      "buy_price_copper": 40655,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17737
       }
     },
     {
@@ -471,6 +643,28 @@
       }
     },
     {
+      "id": "item:elemental_rockridge_leggings",
+      "name": "Elemental Rockridge Leggings",
+      "icon": "INV_Pants_04",
+      "display_id": 29880,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "plate",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "str": 20,
+        "sta": 18,
+        "armor": 496
+      },
+      "sell_price_copper": 14244,
+      "buy_price_copper": 71223,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17711
+      }
+    },
+    {
       "id": "item:eye_of_adaegus",
       "name": "Eye of Adaegus",
       "icon": "INV_Jewelry_Ring_05",
@@ -493,6 +687,51 @@
       }
     },
     {
+      "id": "item:eye_of_theradras",
+      "name": "Eye of Theradras",
+      "icon": "INV_Crown_01",
+      "display_id": 29894,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "cloth",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "sta": 13,
+        "intellect": 20,
+        "spirit": 11,
+        "armor": 63
+      },
+      "sell_price_copper": 10225,
+      "buy_price_copper": 51128,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17715
+      }
+    },
+    {
+      "id": "item:fist_of_stone",
+      "name": "Fist of Stone",
+      "icon": "INV_Hammer_17",
+      "display_id": 29910,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "dps_x100": 3528,
+        "speed_ms": 1800
+      },
+      "sell_price_copper": 32156,
+      "buy_price_copper": 160783,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17943
+      }
+    },
+    {
       "id": "item:freezing_band",
       "name": "Freezing Band",
       "icon": "INV_Jewelry_Ring_07",
@@ -507,6 +746,109 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 942
+      }
+    },
+    {
+      "id": "item:gatorbite_axe",
+      "name": "Gatorbite Axe",
+      "icon": "INV_Axe_04",
+      "display_id": 29907,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "axe_2h",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "dps_x100": 4578,
+        "speed_ms": 3200
+      },
+      "sell_price_copper": 42951,
+      "buy_price_copper": 214759,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17730
+      }
+    },
+    {
+      "id": "item:gemshard_heart",
+      "name": "Gemshard Heart",
+      "icon": "INV_Stone_01",
+      "display_id": 29842,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "sta": 10,
+        "intellect": 10,
+        "spirit": 6
+      },
+      "sell_price_copper": 11631,
+      "buy_price_copper": 46525,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17707
+      }
+    },
+    {
+      "id": "item:gizlocks_hypertech_buckler",
+      "name": "Gizlock's Hypertech Buckler",
+      "icon": "INV_Shield_10",
+      "display_id": 29896,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "sta": 5,
+        "intellect": 10,
+        "armor": 1835
+      },
+      "sell_price_copper": 22630,
+      "buy_price_copper": 113150,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17718
+      }
+    },
+    {
+      "id": "item:heart_of_noxxion",
+      "name": "Heart of Noxxion",
+      "icon": "INV_Misc_Gem_Pearl_06",
+      "display_id": 29922,
+      "quality": "rare",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 46,
+      "item_level": 51,
+      "sell_price_copper": 9031,
+      "buy_price_copper": 36125,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17744
+      }
+    },
+    {
+      "id": "item:helm_of_the_mountain",
+      "name": "Helm of the Mountain",
+      "icon": "INV_Helmet_20",
+      "display_id": 29911,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "plate",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "armor": 683
+      },
+      "sell_price_copper": 10457,
+      "buy_price_copper": 52285,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17734
       }
     },
     {
@@ -756,6 +1098,50 @@
       }
     },
     {
+      "id": "item:infernal_trickster_leggings",
+      "name": "Infernal Trickster Leggings",
+      "icon": "INV_Pants_Wolf",
+      "display_id": 29934,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "agi": 20,
+        "intellect": 9,
+        "armor": 263
+      },
+      "sell_price_copper": 17394,
+      "buy_price_copper": 86971,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17754
+      }
+    },
+    {
+      "id": "item:inventors_focal_sword",
+      "name": "Inventor's Focal Sword",
+      "icon": "INV_Sword_14",
+      "display_id": 29897,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "dps_x100": 3523,
+        "speed_ms": 2200
+      },
+      "sell_price_copper": 32106,
+      "buy_price_copper": 160531,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17719
+      }
+    },
+    {
       "id": "item:keepers_armor",
       "name": "Keeper's Armor",
       "icon": "INV_Chest_Leather_02",
@@ -846,6 +1232,94 @@
       }
     },
     {
+      "id": "item:megashot_rifle",
+      "name": "Megashot Rifle",
+      "icon": "INV_Weapon_Rifle_05",
+      "display_id": 4427,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "gun",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "dps_x100": 2735,
+        "speed_ms": 1700
+      },
+      "sell_price_copper": 26425,
+      "buy_price_copper": 132129,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17717
+      }
+    },
+    {
+      "id": "item:noxious_shooter",
+      "name": "Noxious Shooter",
+      "icon": "INV_Wand_04",
+      "display_id": 29924,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 46,
+      "item_level": 51,
+      "raw": {
+        "sta": 7,
+        "dps_x100": 5000,
+        "speed_ms": 1600
+      },
+      "sell_price_copper": 22519,
+      "buy_price_copper": 112599,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17745
+      }
+    },
+    {
+      "id": "item:noxxions_shackles",
+      "name": "Noxxion's Shackles",
+      "icon": "INV_Bracer_06",
+      "display_id": 29925,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "plate",
+      "required_level": 46,
+      "item_level": 51,
+      "raw": {
+        "sta": 5,
+        "armor": 235
+      },
+      "sell_price_copper": 5723,
+      "buy_price_copper": 28618,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17746
+      }
+    },
+    {
+      "id": "item:phytoskin_spaulders",
+      "name": "Phytoskin Spaulders",
+      "icon": "INV_Shoulder_06",
+      "display_id": 29928,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 46,
+      "item_level": 51,
+      "raw": {
+        "agi": 16,
+        "sta": 10,
+        "armor": 111
+      },
+      "sell_price_copper": 11425,
+      "buy_price_copper": 57126,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17749
+      }
+    },
+    {
       "id": "item:pridelord_bands",
       "name": "Pridelord Bands",
       "icon": "INV_Bracer_03",
@@ -912,6 +1386,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 14674
+      }
+    },
+    {
+      "id": "item:princess_theradras_scepter",
+      "name": "Princess Theradras' Scepter",
+      "icon": "INV_Hammer_10",
+      "display_id": 29939,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "dps_x100": 4647,
+        "speed_ms": 3400
+      },
+      "sell_price_copper": 44863,
+      "buy_price_copper": 224317,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17766
       }
     },
     {
@@ -1002,6 +1498,72 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 14796
+      }
+    },
+    {
+      "id": "item:rockgrip_gauntlets",
+      "name": "Rockgrip Gauntlets",
+      "icon": "INV_Gauntlets_28",
+      "display_id": 29912,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "sta": 10,
+        "intellect": 10,
+        "armor": 198
+      },
+      "sell_price_copper": 9646,
+      "buy_price_copper": 48234,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17736
+      }
+    },
+    {
+      "id": "item:rotgrip_mantle",
+      "name": "Rotgrip Mantle",
+      "icon": "INV_Shoulder_05",
+      "display_id": 29908,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 48,
+      "item_level": 53,
+      "raw": {
+        "intellect": 17,
+        "spirit": 11,
+        "armor": 57
+      },
+      "sell_price_copper": 10383,
+      "buy_price_copper": 51916,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17732
+      }
+    },
+    {
+      "id": "item:satyrs_lash",
+      "name": "Satyr's Lash",
+      "icon": "INV_Weapon_ShortBlade_09",
+      "display_id": 29931,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 45,
+      "item_level": 50,
+      "raw": {
+        "dps_x100": 3324,
+        "speed_ms": 1700
+      },
+      "sell_price_copper": 28785,
+      "buy_price_copper": 143928,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 17752
       }
     },
     {

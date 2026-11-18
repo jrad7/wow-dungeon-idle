@@ -2499,6 +2499,105 @@
         "ability:creature.thorns"
       ],
       "gambits": "gambit:creature.stolid_snapjaw.default"
+    },
+    {
+      "entry": 12236,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.smoke_bomb",
+        "ability:creature.multi_shot",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.lord_vyletongue.default"
+    },
+    {
+      "entry": 13282,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.toxic_volley",
+        "ability:creature.uppercut"
+      ],
+      "gambits": "gambit:creature.noxxion.default"
+    },
+    {
+      "entry": 12258,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.puncture",
+        "ability:creature.cleave",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.razorlash.default"
+    },
+    {
+      "entry": 12225,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.entangling_roots",
+        "ability:creature.wrath"
+      ],
+      "gambits": "gambit:creature.celebras_the_cursed.default"
+    },
+    {
+      "entry": 12203,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.knock_away"
+      ],
+      "gambits": "gambit:creature.landslide.default"
+    },
+    {
+      "entry": 13601,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.goblin_dragon_gun",
+        "ability:creature.terrify",
+        "ability:creature.bomb",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.tinkerer_gizlock.default"
+    },
+    {
+      "entry": 13596,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fatal_bite",
+        "ability:creature.puncture"
+      ],
+      "gambits": "gambit:creature.rotgrip.default"
+    },
+    {
+      "entry": 12201,
+      "dungeon": "maraudon",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.repulsive_gaze",
+        "ability:creature.boulder",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.princess_theradras.default"
+    },
+    {
+      "entry": 13456,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.noxxions_spawn.default"
+    },
+    {
+      "entry": 13743,
+      "dungeon": "maraudon",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.corrupt_force_of_nature.default"
     }
   ]
 }

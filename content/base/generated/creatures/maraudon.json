@@ -70,6 +70,45 @@
       }
     },
     {
+      "id": "creature:celebras_the_cursed",
+      "name": "Celebras the Cursed",
+      "level": [
+        49,
+        49
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 18468,
+        "resource_max": 7000,
+        "attack_power": 771,
+        "spell_power": 771,
+        "armor": 2204,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.entangling_roots",
+        "ability:creature.wrath"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.celebras_the_cursed.default",
+      "loot": "loot:celebras_the_cursed",
+      "display": {
+        "display_id": 12350,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 24014
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 12225,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:celebrian_dryad",
       "name": "Celebrian Dryad",
       "level": [
@@ -140,6 +179,37 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 12220,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:corrupt_force_of_nature",
+      "name": "Corrupt Force of Nature",
+      "level": [
+        44,
+        44
+      ],
+      "classification": "normal",
+      "kind": "elemental",
+      "stats": {
+        "health": 2406,
+        "resource_max": 0,
+        "attack_power": 157,
+        "spell_power": 157,
+        "armor": 2502,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.corrupt_force_of_nature.default",
+      "display": {
+        "display_id": 9593,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13743,
         "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
       }
     },
@@ -314,6 +384,82 @@
       }
     },
     {
+      "id": "creature:landslide",
+      "name": "Landslide",
+      "level": [
+        50,
+        50
+      ],
+      "classification": "boss",
+      "kind": "giant",
+      "stats": {
+        "health": 20932,
+        "resource_max": 0,
+        "attack_power": 923,
+        "spell_power": 923,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.knock_away"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.landslide.default",
+      "loot": "loot:landslide",
+      "display": {
+        "display_id": 12293,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 12203,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lord_vyletongue",
+      "name": "Lord Vyletongue",
+      "level": [
+        47,
+        47
+      ],
+      "classification": "boss",
+      "kind": "demon",
+      "stats": {
+        "health": 20149,
+        "resource_max": 0,
+        "attack_power": 673,
+        "spell_power": 673,
+        "armor": 2498,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.smoke_bomb",
+        "ability:creature.multi_shot",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_vyletongue.default",
+      "loot": "loot:lord_vyletongue",
+      "display": {
+        "display_id": 12334,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19555,
+          "off_hand": 19555,
+          "ranged": 24931
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 12236,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:noxious_slime",
       "name": "Noxious Slime",
       "level": [
@@ -344,6 +490,73 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 12221,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:noxxion",
+      "name": "Noxxion",
+      "level": [
+        48,
+        48
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 19486,
+        "resource_max": 0,
+        "attack_power": 616,
+        "spell_power": 616,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.toxic_volley",
+        "ability:creature.uppercut"
+      ],
+      "basic_attack": "ability:creature.nature_melee",
+      "gambits": "gambit:creature.noxxion.default",
+      "loot": "loot:noxxion",
+      "display": {
+        "display_id": 11172,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 13282,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:noxxions_spawn",
+      "name": "Noxxion's Spawn",
+      "level": [
+        46,
+        46
+      ],
+      "classification": "normal",
+      "kind": "elemental",
+      "stats": {
+        "health": 1036,
+        "resource_max": 0,
+        "attack_power": 177,
+        "spell_power": 177,
+        "armor": 2587,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.nature_melee",
+      "gambits": "gambit:creature.noxxions_spawn.default",
+      "loot": "loot:noxxions_spawn",
+      "display": {
+        "display_id": 5492,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13456,
         "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
       }
     },
@@ -413,6 +626,42 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 12206,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:princess_theradras",
+      "name": "Princess Theradras",
+      "level": [
+        51,
+        51
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 30942,
+        "resource_max": 0,
+        "attack_power": 941,
+        "spell_power": 941,
+        "armor": 5677,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.repulsive_gaze",
+        "ability:creature.boulder",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.princess_theradras.default",
+      "loot": "loot:princess_theradras",
+      "display": {
+        "display_id": 12292,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 12201,
         "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
       }
     },
@@ -525,6 +774,77 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11791,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:razorlash",
+      "name": "Razorlash",
+      "level": [
+        48,
+        48
+      ],
+      "classification": "boss",
+      "kind": "not_specified",
+      "stats": {
+        "health": 18094,
+        "resource_max": 0,
+        "attack_power": 528,
+        "spell_power": 528,
+        "armor": 2828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.puncture",
+        "ability:creature.cleave",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.razorlash.default",
+      "loot": "loot:razorlash",
+      "display": {
+        "display_id": 12389,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 12258,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rotgrip",
+      "name": "Rotgrip",
+      "level": [
+        50,
+        50
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 20932,
+        "resource_max": 0,
+        "attack_power": 1255,
+        "spell_power": 1255,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fatal_bite",
+        "ability:creature.puncture"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rotgrip.default",
+      "loot": "loot:rotgrip",
+      "display": {
+        "display_id": 13589,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 13596,
         "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
       }
     },
@@ -735,6 +1055,48 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 12207,
+        "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:tinkerer_gizlock",
+      "name": "Tinkerer Gizlock",
+      "level": [
+        50,
+        50
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 23922,
+        "resource_max": 0,
+        "attack_power": 830,
+        "spell_power": 830,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.goblin_dragon_gun",
+        "ability:creature.terrify",
+        "ability:creature.bomb",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.tinkerer_gizlock.default",
+      "loot": "loot:tinkerer_gizlock",
+      "display": {
+        "display_id": 7125,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19835,
+          "off_hand": 21540,
+          "ranged": 20726
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 13601,
         "notes": "dungeon scale: health 13500 bp, damage 12500 bp, armor 10000 bp"
       }
     },

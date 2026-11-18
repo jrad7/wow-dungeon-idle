@@ -106,6 +106,77 @@
         }
       ],
       "notes": "Spec 14 §13.2: knocked down for 2 s (spells 11428, 16790)."
+    },
+    {
+      "id": "aura:creature.smoke_bomb",
+      "name": "Smoke Bomb",
+      "icon": "Ability_Hibernation",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §13.3: Lord Vyletongue's Smoke Bomb (7964), stunned for 2 s."
+    },
+    {
+      "id": "aura:creature.toxic_volley",
+      "name": "Toxic Volley",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 90,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "flat": 5,
+              "coef_bp": 1000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §13.3: Toxic Volley's poison (21687's second effect), nature damage every 3 s for 9 s."
+    },
+    {
+      "id": "aura:creature.puncture",
+      "name": "Puncture",
+      "icon": "Ability_Gouge",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "periodic": {
+        "every_ticks": 20,
+        "effects": [
+          {
+            "damage": {
+              "school": "physical",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §13.3: Puncture's bleed (15976: every 2 s for 10 s), `aura:creature.rend`'s per-tick numbers."
     }
   ]
 }

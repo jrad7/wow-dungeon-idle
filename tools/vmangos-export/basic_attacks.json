@@ -1,5 +1,6 @@
 {
   "by_damage_school": {
-    "0": "ability:creature.melee"
+    "0": "ability:creature.melee",
+    "3": "ability:creature.nature_melee"
   }
 }

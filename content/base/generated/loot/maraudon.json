@@ -120,6 +120,23 @@
       }
     },
     {
+      "id": "loot:celebras_the_cursed",
+      "entries": [
+        {
+          "reference": "loot:ref.30361",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        675,
+        887
+      ],
+      "source": {
+        "vmangos_entry": 12225,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:celebrian_dryad",
       "entries": [
         {
@@ -571,6 +588,40 @@
       }
     },
     {
+      "id": "loot:landslide",
+      "entries": [
+        {
+          "reference": "loot:ref.30360",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        582,
+        1360
+      ],
+      "source": {
+        "vmangos_entry": 12203,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lord_vyletongue",
+      "entries": [
+        {
+          "reference": "loot:ref.30362",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        714,
+        938
+      ],
+      "source": {
+        "vmangos_entry": 12236,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:noxious_slime",
       "entries": [
         {
@@ -624,6 +675,44 @@
       ],
       "source": {
         "vmangos_entry": 12221,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:noxxion",
+      "entries": [
+        {
+          "reference": "loot:ref.30376",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13282,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:noxxions_spawn",
+      "entries": [
+        {
+          "item": "item:heart_of_noxxion",
+          "chance_bp": 8000
+        },
+        {
+          "item": "item:noxious_shooter",
+          "chance_bp": 1786
+        },
+        {
+          "item": "item:noxxions_shackles",
+          "chance_bp": 8000
+        }
+      ],
+      "coin_copper": [
+        46,
+        230
+      ],
+      "source": {
+        "vmangos_entry": 13456,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -758,6 +847,31 @@
       ],
       "source": {
         "vmangos_entry": 12206,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:princess_theradras",
+      "entries": [
+        {
+          "item": "item:blade_of_eternal_darkness",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30358",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30359",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1061,
+        2040
+      ],
+      "source": {
+        "vmangos_entry": 12201,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -957,6 +1071,27 @@
       ],
       "source": {
         "vmangos_entry": 11791,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:razorlash",
+      "entries": [
+        {
+          "item": "item:venomshroud_belt",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:keepers_hooves",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30364",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 12258,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1376,6 +1511,254 @@
       }
     },
     {
+      "id": "loot:ref.30358",
+      "entries": [
+        {
+          "item": "item:gemshard_heart",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:charstone_dirk",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elemental_rockridge_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackstone_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bracers_of_the_stone_princess",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:eye_of_theradras",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:princess_theradras_scepter",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30358,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30359",
+      "entries": [
+        {
+          "reference": "loot:ref.30358",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30359,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30360",
+      "entries": [
+        {
+          "item": "item:helm_of_the_mountain",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rockgrip_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cloud_stone",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fist_of_stone",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30360,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30361",
+      "entries": [
+        {
+          "item": "item:claw_of_celebras",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grovekeepers_drape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:soothsayers_headdress",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30361,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30362",
+      "entries": [
+        {
+          "item": "item:satyrs_lash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:infernal_trickster_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:satyrmane_sash",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30362,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30364",
+      "entries": [
+        {
+          "item": "item:vinerot_sandals",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:phytoskin_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:chloromesh_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brusslehide_leggings",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30364,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30376",
+      "entries": [
+        {
+          "item": "item:heart_of_noxxion",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:noxious_shooter",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:noxxions_shackles",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30376,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30377",
+      "entries": [
+        {
+          "item": "item:albino_crocscale_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gatorbite_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rotgrip_mantle",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30377,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30378",
+      "entries": [
+        {
+          "item": "item:megashot_rifle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gizlocks_hypertech_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:inventors_focal_sword",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30378,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:rotgrip",
+      "entries": [
+        {
+          "reference": "loot:ref.30377",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13596,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:sister_of_celebrian",
       "entries": [
         {
@@ -1706,6 +2089,23 @@
       ],
       "source": {
         "vmangos_entry": 12207,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:tinkerer_gizlock",
+      "entries": [
+        {
+          "reference": "loot:ref.30378",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        847,
+        1111
+      ],
+      "source": {
+        "vmangos_entry": 13601,
         "vmangos_table": "creature_loot_template"
       }
     },

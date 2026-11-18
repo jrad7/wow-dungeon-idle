@@ -1309,6 +1309,62 @@ fn mar_inner_trash_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §13.3: Maraudon's eight boss units are exported as `Boss` at their dump
+// levels (Vyletongue 47, Noxxion and Razorlash 48, Celebras 49, Landslide, Gizlock and Rotgrip
+// 50, Princess Theradras 51), each with its own abilities; the two wave creatures that are not
+// trash (Noxxion's Spawn, the Corrupt Force of Nature) exist, and Noxxion and his Spawn hit in
+// nature, their dump `damage_school` (issue #49, I49.6).
+#[test]
+fn mar_bosses_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level, ability) in [
+        ("lord_vyletongue", 47, "ability:creature.smoke_bomb"),
+        ("noxxion", 48, "ability:creature.toxic_volley"),
+        ("razorlash", 48, "ability:creature.puncture"),
+        ("celebras_the_cursed", 49, "ability:creature.wrath"),
+        ("landslide", 50, "ability:creature.knock_away"),
+        ("tinkerer_gizlock", 50, "ability:creature.goblin_dragon_gun"),
+        ("rotgrip", 50, "ability:creature.fatal_bite"),
+        ("princess_theradras", 51, "ability:creature.boulder"),
+    ] {
+        let boss = creature(slug);
+        assert_eq!(boss.classification, Classification::Boss, "{slug}");
+        assert_eq!(boss.level, [level, level], "{slug}");
+        let list = db.by_id(&boss.gambits).unwrap();
+        assert!(
+            list.gambits
+                .iter()
+                .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not use {ability}"
+        );
+        assert!(
+            matches!(
+                &list.gambits.last().unwrap().ability,
+                AbilityRef::BasicAttack
+            ),
+            "{slug}'s basic attack is not last"
+        );
+    }
+    for (slug, level) in [("noxxions_spawn", 46), ("corrupt_force_of_nature", 44)] {
+        let add = creature(slug);
+        assert_eq!(add.classification, Classification::Normal, "{slug}");
+        assert_eq!(add.level, [level, level], "{slug}");
+    }
+    for slug in ["noxxion", "noxxions_spawn"] {
+        assert_eq!(
+            creature(slug).basic_attack.as_str(),
+            "ability:creature.nature_melee",
+            "{slug}"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -1936,11 +1992,12 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // I46.2) and 6 for its bosses and the Frost Spectre (I46.3), 18 for Uldaman's trash
     // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
     // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3), 15 for
-    // Maraudon's outer trash (issue #49, I49.4) and 7 for its inner trash (I49.5):
+    // Maraudon's outer trash (issue #49, I49.4), 7 for its inner trash (I49.5) and 10 for its
+    // bosses and adds (I49.6):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10
     );
 }
 
@@ -1993,7 +2050,8 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #48, I48.2: Zul'Farrak's trash, 42 exported items. I48.3: its bosses' 17.
     // I48.6: bracket_blue's level-47 tier, 9.
     // Issue #49, I49.2: the [55,59] band's 7 exported items and 10 stand-ins. I49.5:
-    // Maraudon's inner trash, 71 exported items (the outer trash's were all shared).
+    // Maraudon's inner trash, 71 exported items (the outer trash's were all shared). I49.6:
+    // its bosses' 26.
     assert_eq!(
         worn,
         636 + 29
@@ -2020,7 +2078,8 @@ fn every_wearable_item_has_a_display_id() {
             + 17
             + 9
             + 17
-            + 71,
+            + 71
+            + 26,
         "the export's items and the stand-ins"
     );
 }
@@ -2051,7 +2110,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Razorfen Downs' 16 trash (issue #46, I46.2), none of its 6 boss kits (I46.3), 12 of
 // Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5), 9 of
 // Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3), 5 of
-// Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5); the exporter
+// Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5), 3 of its 10 boss and add kits
+// (I49.6); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2073,7 +2133,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

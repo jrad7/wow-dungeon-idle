@@ -330,6 +330,353 @@
         "spell_visual": 2086
       },
       "notes": "Spec 14 §13.2: the Thessala Hydra sprays water (spell 21790, frost). Vanilla's hits every hero near and knocks them back; there is no knockback here, and with two Hydras to a pack one frost hit each is enough."
+    },
+    {
+      "id": "ability:creature.multi_shot",
+      "name": "Multi-Shot",
+      "icon": "Ability_UpgradeMoonGlaive",
+      "school": "arcane",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "ranged",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 567
+      },
+      "notes": "Spec 14 §13.3: Lord Vyletongue's Multi-Shot (21390, arcane, every 7-10 s in his spell list) as an arcane hit on the whole party on a 10 s cooldown."
+    },
+    {
+      "id": "ability:creature.smoke_bomb",
+      "name": "Smoke Bomb",
+      "icon": "Ability_Hibernation",
+      "school": "physical",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.smoke_bomb"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 804
+      },
+      "notes": "Spec 14 §13.3: Lord Vyletongue's Smoke Bomb (7964, a stun, every 14-18 s in his spell list): every hero `stunned` for 2 s, on a 25 s cooldown so the party is not locked down."
+    },
+    {
+      "id": "ability:creature.toxic_volley",
+      "name": "Toxic Volley",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.toxic_volley"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 4202
+      },
+      "notes": "Spec 14 §13.3: Noxxion's Toxic Volley (21687, boss_noxxion: every 9 s): a nature hit on the whole party plus a short poison (`aura:creature.toxic_volley`), on a 12 s cooldown."
+    },
+    {
+      "id": "ability:creature.puncture",
+      "name": "Puncture",
+      "icon": "Ability_Gouge",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.puncture"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 372
+      },
+      "notes": "Spec 14 §13.3: Puncture (15976, a bleed, every 12-16 s for Razorlash, 7-9 s for Rotgrip): a physical bleed on one hero. Shared by Razorlash and Rotgrip."
+    },
+    {
+      "id": "ability:creature.wrath",
+      "name": "Wrath",
+      "icon": "Spell_Nature_Lightning",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 173
+      },
+      "notes": "Spec 14 §13.3: Celebras' Wrath (21807, 2 s cast, celebras_the_cursed: every 8 s at a random target) as a nature bolt."
+    },
+    {
+      "id": "ability:creature.goblin_dragon_gun",
+      "name": "Goblin Dragon Gun",
+      "icon": "Spell_Fire_Incinerate",
+      "school": "fire",
+      "cooldown_ticks": 160,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2857
+      },
+      "notes": "Spec 14 §13.3: Tinkerer Gizlock's Goblin Dragon Gun (21833, a channelled fire cone ticking 21910, every 16-20 s) as one fire hit on the whole party on a 16 s cooldown."
+    },
+    {
+      "id": "ability:creature.bomb",
+      "name": "Bomb",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 148
+      },
+      "notes": "Spec 14 §13.3: Tinkerer Gizlock's Bomb (9143, at a random target every 7-8 s) as a fire hit on one hero."
+    },
+    {
+      "id": "ability:creature.fatal_bite",
+      "name": "Fatal Bite",
+      "icon": "Ability_BackStab",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 16000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 250
+      },
+      "notes": "Spec 14 §13.3: Rotgrip's Fatal Bite (16495, EventAI every 11-15 s) as a heavy physical hit, `ability:creature.heavy_strike`'s numbers. The spell is a health leech in vanilla; the heal is left out."
+    },
+    {
+      "id": "ability:creature.boulder",
+      "name": "Boulder",
+      "icon": "Ability_Throw",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "ranged",
+            "flat": 30,
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1506
+      },
+      "notes": "Spec 14 §13.3: Princess Theradras' Boulder (21832, at a random target every 10-30 s): a heavy physical hit on one hero; the knockback left out. Not `ability:creature.boulder_toss` (the Behemoth's lighter 21071)."
+    },
+    {
+      "id": "ability:creature.repulsive_gaze",
+      "name": "Repulsive Gaze",
+      "icon": "Ability_GolemThunderClap",
+      "school": "physical",
+      "cooldown_ticks": 350,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrify"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 247
+      },
+      "notes": "Spec 14 §13.3: Princess Theradras' Repulsive Gaze (21869, every 35-45 s at her target). The spell is a fear (aura 7), not the stun the spec sketched, so it applies the shared `aura:creature.terrify` (4 s feared), on a 35 s cooldown."
+    },
+    {
+      "id": "ability:creature.nature_melee",
+      "name": "Attack",
+      "icon": "INV_Sword_04",
+      "school": "nature",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      },
+      "notes": "Spec 09 [CONTENT-034]: the generic attack for `damage_school` 3 (nature), `ability:creature.melee`'s numbers in nature, first needed by Noxxion and Noxxion's Spawn (spec 14 §13.3). `basic_attacks.json` maps school 3 to it."
     }
   ]
 }
