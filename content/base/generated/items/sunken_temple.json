@@ -24,6 +24,28 @@
       }
     },
     {
+      "id": "item:blade_of_the_wretched",
+      "name": "Blade of the Wretched",
+      "icon": "INV_Sword_38",
+      "display_id": 20035,
+      "quality": "uncommon",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "dps_x100": 3214,
+        "speed_ms": 2100
+      },
+      "sell_price_copper": 29441,
+      "buy_price_copper": 147207,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10803
+      }
+    },
+    {
       "id": "item:bludgeon_of_the_grinning_dog",
       "name": "Bludgeon of the Grinning Dog",
       "icon": "INV_Staff_28",
@@ -152,6 +174,28 @@
       }
     },
     {
+      "id": "item:eater_of_the_dead",
+      "name": "Eater of the Dead",
+      "icon": "INV_Axe_12",
+      "display_id": 19127,
+      "quality": "uncommon",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "axe",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "dps_x100": 3205,
+        "speed_ms": 2200
+      },
+      "sell_price_copper": 29661,
+      "buy_price_copper": 148309,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10805
+      }
+    },
+    {
       "id": "item:eye_of_flame",
       "name": "Eye of Flame",
       "icon": "INV_Helmet_44",
@@ -193,6 +237,51 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13816
+      }
+    },
+    {
+      "id": "item:fist_of_the_damned",
+      "name": "Fist of the Damned",
+      "icon": "INV_Hammer_11",
+      "display_id": 19892,
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 49,
+      "item_level": 54,
+      "raw": {
+        "dps_x100": 3211,
+        "speed_ms": 1900
+      },
+      "sell_price_copper": 29551,
+      "buy_price_copper": 147758,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10804
+      }
+    },
+    {
+      "id": "item:gloves_of_the_atalai_prophet",
+      "name": "Gloves of the Atal'ai Prophet",
+      "icon": "INV_Gauntlets_17",
+      "display_id": 19813,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "str": 5,
+        "sta": 6,
+        "spirit": 20,
+        "armor": 49
+      },
+      "sell_price_copper": 7629,
+      "buy_price_copper": 38146,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10808
       }
     },
     {
@@ -1184,6 +1273,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 3951
+      }
+    },
+    {
+      "id": "item:vestments_of_the_atalai_prophet",
+      "name": "Vestments of the Atal'ai Prophet",
+      "icon": "INV_Chest_Cloth_38",
+      "display_id": 19810,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "intellect": 11,
+        "spirit": 27,
+        "armor": 78
+      },
+      "sell_price_copper": 15146,
+      "buy_price_copper": 75731,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 10806
       }
     },
     {

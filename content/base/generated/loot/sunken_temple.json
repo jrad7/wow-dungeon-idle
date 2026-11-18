@@ -569,6 +569,23 @@
       }
     },
     {
+      "id": "loot:atalalarion",
+      "entries": [
+        {
+          "reference": "loot:ref.30221",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        497,
+        1757
+      ],
+      "source": {
+        "vmangos_entry": 8580,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:deep_lurker",
       "entries": [
         {
@@ -630,6 +647,18 @@
       ],
       "source": {
         "vmangos_entry": 8384,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:gasher",
+      "entries": [],
+      "coin_copper": [
+        377,
+        1058
+      ],
+      "source": {
+        "vmangos_entry": 5713,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -800,6 +829,59 @@
       ],
       "source": {
         "vmangos_entry": 8336,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:hukku",
+      "entries": [],
+      "coin_copper": [
+        442,
+        1959
+      ],
+      "source": {
+        "vmangos_entry": 5715,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:jammalan_the_prophet",
+      "entries": [
+        {
+          "reference": "loot:ref.30158",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        514,
+        1598
+      ],
+      "source": {
+        "vmangos_entry": 5710,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:loro",
+      "entries": [],
+      "coin_copper": [
+        377,
+        1771
+      ],
+      "source": {
+        "vmangos_entry": 5714,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:mijan",
+      "entries": [],
+      "coin_copper": [
+        553,
+        1628
+      ],
+      "source": {
+        "vmangos_entry": 5717,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1350,6 +1432,23 @@
       }
     },
     {
+      "id": "loot:ogom_the_wretched",
+      "entries": [
+        {
+          "reference": "loot:ref.30159",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        342,
+        1745
+      ],
+      "source": {
+        "vmangos_entry": 5711,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.24024",
       "entries": [
         {
@@ -1647,6 +1746,73 @@
       }
     },
     {
+      "id": "loot:ref.30158",
+      "entries": [
+        {
+          "item": "item:vestments_of_the_atalai_prophet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kilt_of_the_atalai_prophet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gloves_of_the_atalai_prophet",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30158,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30159",
+      "entries": [
+        {
+          "item": "item:blade_of_the_wretched",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fist_of_the_damned",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:eater_of_the_dead",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30159,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30221",
+      "entries": [
+        {
+          "item": "item:atalalarions_tusk_ring",
+          "chance_bp": 3333,
+          "group": 1
+        },
+        {
+          "item": "item:headspike",
+          "chance_bp": 3333,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30221,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:saturated_ooze",
       "entries": [
         {
@@ -1882,6 +2048,30 @@
       ],
       "source": {
         "vmangos_entry": 5267,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:zolo",
+      "entries": [],
+      "coin_copper": [
+        475,
+        1994
+      ],
+      "source": {
+        "vmangos_entry": 5712,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:zullor",
+      "entries": [],
+      "coin_copper": [
+        387,
+        1262
+      ],
+      "source": {
+        "vmangos_entry": 5716,
         "vmangos_table": "creature_loot_template"
       }
     }

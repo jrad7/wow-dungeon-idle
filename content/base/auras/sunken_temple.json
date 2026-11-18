@@ -32,6 +32,60 @@
         "hot"
       ],
       "notes": "Spec 14 §14.2: spell 12134 holds the eater still for 12 s while Consume Corpse (12139) heals it 750 every 4 s; here 1000 every 4 s (the exporter's 13500 bp health scale), three heals, and the eater cannot act meanwhile."
+    },
+    {
+      "id": "aura:creature.frailty",
+      "name": "Frailty",
+      "icon": "Spell_Shadow_AnimateDead",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.3: spell 12530 lowers every stat; here 10 % less damage done, the warlock's Curse of Weakness numbers."
+    },
+    {
+      "id": "aura:creature.hex_of_jammalan",
+      "name": "Hex of Jammal'an",
+      "icon": "Spell_Totem_WardOfDraining",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.3: the hex and the charm it ends in (12479, 12483): the hero takes no turn for 4 s, `aura:creature.dominate_mind`'s shape."
+    },
+    {
+      "id": "aura:creature.earthgrab",
+      "name": "Earthgrab",
+      "icon": "Spell_Nature_NatureTouchDecay",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 15,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §14.3: rooted by the totem (spell 8377); a root stops the bar here, as `aura:creature.grasping_vines` does."
     }
   ]
 }

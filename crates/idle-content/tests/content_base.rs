@@ -1482,6 +1482,84 @@ fn st_inner_trash_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §14.3: the Temple of Atal'Hakkar's first nine boss units (Atal'alarion,
+// the six defenders, Jammal'an and Ogom) are `boss` at their dump levels, Jammal'an the top at
+// 54, each with two mechanics and the kit §14.3 names; Jammal'an heals the most wounded ally
+// (issue #52, I52.4; I52.5 adds the rest).
+#[test]
+fn st_bosses_follow_spec_14() {
+    use idle_content::combat::TargetSelector;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let bosses: [(&str, u8, &[&str]); 9] = [
+        ("atalalarion", 50, &["ground_tremor", "sweeping_slam"]),
+        (
+            "hukku",
+            52,
+            &["curse_of_blood", "shadow_bolt_volley", "shadow_bolt"],
+        ),
+        ("loro", 51, &["improved_blocking", "shield_slam"]),
+        ("gasher", 51, &["heavy_strike", "strike"]),
+        ("zolo", 51, &["chain_lightning", "lightning_bolt"]),
+        ("zullor", 52, &["frailty", "cleave"]),
+        (
+            "mijan",
+            52,
+            &["thorns", "healing_wave", "healing_ward", "renew"],
+        ),
+        (
+            "jammalan_the_prophet",
+            54,
+            &[
+                "healing_wave",
+                "hex_of_jammalan",
+                "earthgrab",
+                "flamestrike",
+            ],
+        ),
+        (
+            "ogom_the_wretched",
+            53,
+            &["curse_of_weakness", "shadow_word_pain", "shadow_bolt"],
+        ),
+    ];
+    for (slug, level, abilities) in bosses {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+        let list = &db.by_id(&c.gambits).unwrap().gambits;
+        let used: Vec<&str> = list
+            .iter()
+            .filter_map(|g| match &g.ability {
+                AbilityRef::Ability(a) => a.as_str().strip_prefix("ability:creature."),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(used, abilities, "{slug}'s gambits");
+        assert!(used.len() >= 2, "{slug} has two mechanics (spec 13 §7.3)");
+        assert!(
+            matches!(
+                list.last().map(|g| &g.ability),
+                Some(AbilityRef::BasicAttack)
+            ),
+            "{slug}'s basic attack is last"
+        );
+    }
+    let jammalan = db.by_id(&creature("jammalan_the_prophet").gambits).unwrap();
+    assert!(
+        jammalan.gambits.iter().any(|g| matches!(
+            &g.ability,
+            AbilityRef::Ability(a) if a.as_str() == "ability:creature.healing_wave"
+        ) && matches!(g.target, TargetSelector::LowestHpAlly)),
+        "Jammal'an heals the most wounded ally"
+    );
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -2110,11 +2188,12 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
     // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3), 15 for
     // Maraudon's outer trash (issue #49, I49.4), 7 for its inner trash (I49.5) and 10 for its
-    // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52, I52.2)
-    // and 9 for its inner trash (I52.3): `tools/vmangos-export/creature_kits.json`.
+    // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52,
+    // I52.2), 9 for its inner trash (I52.3) and 9 for its first bosses (I52.4):
+    // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9 + 9
     );
 }
 
@@ -2170,7 +2249,7 @@ fn every_wearable_item_has_a_display_id() {
     // Maraudon's inner trash, 71 exported items (the outer trash's were all shared). I49.6:
     // its bosses' 26. I49.9: bracket_blue's level-50 tier, 31.
     // Issue #52, I52.2: the Temple of Atal'Hakkar's ring trash, 8 exported items. I52.3: its
-    // inner trash's 50.
+    // inner trash's 50. I52.4: its first bosses' 5.
     assert_eq!(
         worn,
         636 + 29
@@ -2201,7 +2280,8 @@ fn every_wearable_item_has_a_display_id() {
             + 26
             + 31
             + 8
-            + 50,
+            + 50
+            + 5,
         "the export's items and the stand-ins"
     );
 }
@@ -2234,7 +2314,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3), 5 of
 // Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5), 3 of its 10 boss and add kits
 // (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2), 5 of its 9 inner
-// trash (I52.3); the exporter
+// trash (I52.3), 8 of its first 9 bosses (I52.4); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2256,7 +2336,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

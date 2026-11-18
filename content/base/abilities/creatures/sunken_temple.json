@@ -124,6 +124,122 @@
         "spell_visual": 2516
       },
       "notes": "Spec 14 §14.2: the Hakkari Sapper's wings buffet every hero (spell 12882, nature school); vanilla's knockback is left out, so it is a party nature hit with `ability:creature.thorn_volley`'s numbers. Shared: the temple's green dragons reuse it (I52.5)."
+    },
+    {
+      "id": "ability:creature.sweeping_slam",
+      "name": "Sweeping Slam",
+      "icon": "Ability_Devour",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 18000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 2717
+      },
+      "notes": "Spec 14 §14.3: Atal'alarion's slam (spell 12887, weapon damage plus a knockback): a heavy physical hit on his target, the knockback left out. Shared, for any later slammer."
+    },
+    {
+      "id": "ability:creature.frailty",
+      "name": "Frailty",
+      "icon": "Spell_Shadow_AnimateDead",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frailty"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 183
+      },
+      "notes": "Spec 14 §14.3: Zul'Lor's drain (spell 12530, -12 to every stat, stacking): one hero deals 10 % less damage for 30 s. Not `curse_of_weakness`, which lowers attack power only and so leaves casters untouched. Shared."
+    },
+    {
+      "id": "ability:creature.hex_of_jammalan",
+      "name": "Hex of Jammal'an",
+      "icon": "Spell_Totem_WardOfDraining",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.hex_of_jammalan"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2598
+      },
+      "notes": "Spec 14 §14.3: Jammal'an hexes a hero (spell 12479) and the hex ends in a charm (12483, AzerothCore's SmartAI); `dominate_mind`'s shape: the hero's bar stops while it lasts."
+    },
+    {
+      "id": "ability:creature.earthgrab",
+      "name": "Earthgrab",
+      "icon": "Spell_Nature_NatureTouchDecay",
+      "school": "nature",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.earthgrab"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 38
+      },
+      "notes": "Spec 14 §14.3: Jammal'an's Earthgrab Totem (spell 8376) flattened, as RFK's Healing Ward: the totem's Earthgrab (8377) roots the party, so every hero's bar stops for 1.5 s."
     }
   ]
 }

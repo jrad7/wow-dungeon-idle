@@ -2766,6 +2766,102 @@
         "ability:creature.wing_flap"
       ],
       "gambits": "gambit:creature.hakkari_sapper.default"
+    },
+    {
+      "entry": 5710,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.hex_of_jammalan",
+        "ability:creature.earthgrab",
+        "ability:creature.flamestrike"
+      ],
+      "gambits": "gambit:creature.jammalan_the_prophet.default"
+    },
+    {
+      "entry": 5711,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.curse_of_weakness"
+      ],
+      "gambits": "gambit:creature.ogom_the_wretched.default"
+    },
+    {
+      "entry": 5712,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.chain_lightning",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.zolo.default"
+    },
+    {
+      "entry": 5713,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.gasher.default"
+    },
+    {
+      "entry": 5714,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shield_slam",
+        "ability:creature.improved_blocking"
+      ],
+      "gambits": "gambit:creature.loro.default"
+    },
+    {
+      "entry": 5715,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.curse_of_blood"
+      ],
+      "gambits": "gambit:creature.hukku.default"
+    },
+    {
+      "entry": 5716,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.frailty",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.zullor.default"
+    },
+    {
+      "entry": 5717,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.healing_ward",
+        "ability:creature.renew",
+        "ability:creature.thorns"
+      ],
+      "gambits": "gambit:creature.mijan.default"
+    },
+    {
+      "entry": 8580,
+      "dungeon": "sunken_temple",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.sweeping_slam",
+        "ability:creature.ground_tremor"
+      ],
+      "gambits": "gambit:creature.atalalarion.default"
     }
   ]
 }

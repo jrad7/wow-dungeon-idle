@@ -226,6 +226,41 @@
       }
     },
     {
+      "id": "creature:atalalarion",
+      "name": "Atal'alarion",
+      "level": [
+        50,
+        50
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 22427,
+        "resource_max": 0,
+        "attack_power": 974,
+        "spell_power": 974,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sweeping_slam",
+        "ability:creature.ground_tremor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.atalalarion.default",
+      "loot": "loot:atalalarion",
+      "display": {
+        "display_id": 7873,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 8580,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:deep_lurker",
       "name": "Deep Lurker",
       "level": [
@@ -256,6 +291,45 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8384,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gasher",
+      "name": "Gasher",
+      "level": [
+        51,
+        51
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 9283,
+        "resource_max": 0,
+        "attack_power": 1159,
+        "spell_power": 1159,
+        "armor": 2988,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gasher.default",
+      "loot": "loot:gasher",
+      "display": {
+        "display_id": 6698,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7427,
+          "off_hand": 7508
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5713,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -328,6 +402,167 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8336,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hukku",
+      "name": "Hukku",
+      "level": [
+        52,
+        52
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 11205,
+        "resource_max": 6975,
+        "attack_power": 401,
+        "spell_power": 401,
+        "armor": 1465,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.curse_of_blood"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hukku.default",
+      "loot": "loot:hukku",
+      "display": {
+        "display_id": 6702,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21094
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5715,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:jammalan_the_prophet",
+      "name": "Jammal'an the Prophet",
+      "level": [
+        54,
+        54
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 13676,
+        "resource_max": 2041,
+        "attack_power": 559,
+        "spell_power": 559,
+        "armor": 2407,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.hex_of_jammalan",
+        "ability:creature.earthgrab",
+        "ability:creature.flamestrike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.jammalan_the_prophet.default",
+      "loot": "loot:jammalan_the_prophet",
+      "display": {
+        "display_id": 6708,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1926
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5710,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:loro",
+      "name": "Loro",
+      "level": [
+        51,
+        51
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 9283,
+        "resource_max": 0,
+        "attack_power": 654,
+        "spell_power": 654,
+        "armor": 4333,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_slam",
+        "ability:creature.improved_blocking"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.loro.default",
+      "loot": "loot:loro",
+      "display": {
+        "display_id": 6700,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5714,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:mijan",
+      "name": "Mijan",
+      "level": [
+        52,
+        52
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 15366,
+        "resource_max": 4808,
+        "attack_power": 505,
+        "spell_power": 505,
+        "armor": 2327,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.healing_ward",
+        "ability:creature.renew",
+        "ability:creature.thorns"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mijan.default",
+      "loot": "loot:mijan",
+      "display": {
+        "display_id": 6707,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5542
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5717,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -547,6 +782,46 @@
       }
     },
     {
+      "id": "creature:ogom_the_wretched",
+      "name": "Ogom the Wretched",
+      "level": [
+        53,
+        53
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 7946,
+        "resource_max": 3964,
+        "attack_power": 546,
+        "spell_power": 546,
+        "armor": 2366,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.curse_of_weakness"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ogom_the_wretched.default",
+      "loot": "loot:ogom_the_wretched",
+      "display": {
+        "display_id": 6709,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 20036
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5711,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:saturated_ooze",
       "name": "Saturated Ooze",
       "level": [
@@ -647,6 +922,83 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 5267,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:zolo",
+      "name": "Zolo",
+      "level": [
+        51,
+        51
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 12380,
+        "resource_max": 2796,
+        "attack_power": 308,
+        "spell_power": 308,
+        "armor": 2405,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chain_lightning",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.zolo.default",
+      "loot": "loot:zolo",
+      "display": {
+        "display_id": 6699,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7479
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5712,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:zullor",
+      "name": "Zul'Lor",
+      "level": [
+        52,
+        52
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 24006,
+        "resource_max": 0,
+        "attack_power": 237,
+        "spell_power": 237,
+        "armor": 2891,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frailty",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.zullor.default",
+      "loot": "loot:zullor",
+      "display": {
+        "display_id": 6701,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3797
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 5716,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     }
