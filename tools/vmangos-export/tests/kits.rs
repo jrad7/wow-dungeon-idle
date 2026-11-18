@@ -50,15 +50,15 @@ fn every_kit_matches_its_creature_def() {
     // 11 for its bosses and statues (I47.5), 14 for Zul'Farrak's trash (issue #48, I48.2),
     // 16 for its bosses and adds (I48.3), 15 for Maraudon's outer trash (issue #49, I49.4),
     // 7 for its inner trash (I49.5), 10 for its bosses and adds (I49.6), 9 for the Temple of
-    // Atal'Hakkar's ring trash (issue #52, I52.2).
+    // Atal'Hakkar's ring trash (issue #52, I52.2), 9 for its inner trash (I52.3).
     assert_eq!(
         kits.len(),
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
         entries.len(),
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9,
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9,
         "an entry is listed twice"
     );
 
@@ -105,10 +105,11 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // + 14 for Zul'Farrak's trash (issue #48, I48.2), + 16 for its bosses and adds (I48.3).
     // + 15 for Maraudon's outer trash (issue #49, I49.4), + 7 for its inner trash (I49.5),
     // + 10 for its bosses and adds (I49.6).
-    // + 9 for the Temple of Atal'Hakkar's ring trash (issue #52, I52.2).
+    // + 9 for the Temple of Atal'Hakkar's ring trash (issue #52, I52.2), + 9 for its inner
+    // trash (I52.3).
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9
     );
 }
 

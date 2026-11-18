@@ -1414,6 +1414,74 @@ fn st_ring_trash_follows_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §14.2: the Temple of Atal'Hakkar's 9 inner trash creatures (the Lair of
+// the Chosen, the middle level, the Sanctum) are exported at their dump levels (46-51), elite
+// but the Nightmare Whelp, each with the kit §14.2 names; the High Priest heals the most
+// wounded ally (issue #52, I52.3).
+#[test]
+fn st_inner_trash_follows_spec_14() {
+    use idle_content::combat::TargetSelector;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let kits: [(&str, [u8; 2], &[&str]); 9] = [
+        (
+            "atalai_deathwalker",
+            [50, 51],
+            &["shadow_word_pain", "terrify"],
+        ),
+        ("mummified_atalai", [46, 47], &["fevered_plague"]),
+        (
+            "atalai_high_priest",
+            [50, 51],
+            &["whitemane_heal", "renew", "shadow_bolt"],
+        ),
+        ("nightmare_whelp", [49, 50], &[]),
+        ("nightmare_scalebane", [50, 51], &["improved_blocking"]),
+        ("nightmare_wyrmkin", [50, 51], &["sleep", "acid_spit"]),
+        ("nightmare_wanderer", [49, 50], &["pierce_armor", "strike"]),
+        (
+            "hakkari_frostwing",
+            [49, 50],
+            &["frost_nova", "frostbolt_volley"],
+        ),
+        ("hakkari_sapper", [49, 50], &["mana_burn", "wing_flap"]),
+    ];
+    for (slug, level, abilities) in kits {
+        let c = creature(slug);
+        let class = if slug == "nightmare_whelp" {
+            Classification::Normal
+        } else {
+            Classification::Elite
+        };
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+        let used: Vec<&str> = db
+            .by_id(&c.gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .filter_map(|g| match &g.ability {
+                AbilityRef::Ability(a) => a.as_str().strip_prefix("ability:creature."),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(used, abilities, "{slug}'s gambits");
+    }
+    let priest = db.by_id(&creature("atalai_high_priest").gambits).unwrap();
+    assert!(
+        priest.gambits.iter().any(|g| matches!(
+            &g.ability,
+            AbilityRef::Ability(a) if a.as_str() == "ability:creature.whitemane_heal"
+        ) && matches!(g.target, TargetSelector::LowestHpAlly)),
+        "the High Priest heals the most wounded ally"
+    );
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -2042,11 +2110,11 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (issue #47, I47.4) and 11 for its bosses and Archaedas' statues (I47.5), 14 for
     // Zul'Farrak's trash (issue #48, I48.2) and 16 for its bosses and adds (I48.3), 15 for
     // Maraudon's outer trash (issue #49, I49.4), 7 for its inner trash (I49.5) and 10 for its
-    // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52, I52.2):
-    // `tools/vmangos-export/creature_kits.json`.
+    // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52, I52.2)
+    // and 9 for its inner trash (I52.3): `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9
+        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9
     );
 }
 
@@ -2101,7 +2169,8 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #49, I49.2: the [55,59] band's 7 exported items and 10 stand-ins. I49.5:
     // Maraudon's inner trash, 71 exported items (the outer trash's were all shared). I49.6:
     // its bosses' 26. I49.9: bracket_blue's level-50 tier, 31.
-    // Issue #52, I52.2: the Temple of Atal'Hakkar's ring trash, 8 exported items.
+    // Issue #52, I52.2: the Temple of Atal'Hakkar's ring trash, 8 exported items. I52.3: its
+    // inner trash's 50.
     assert_eq!(
         worn,
         636 + 29
@@ -2131,7 +2200,8 @@ fn every_wearable_item_has_a_display_id() {
             + 71
             + 26
             + 31
-            + 8,
+            + 8
+            + 50,
         "the export's items and the stand-ins"
     );
 }
@@ -2163,7 +2233,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Uldaman's 18 trash (issue #47, I47.4), 7 of its 11 boss and statue kits (I47.5), 9 of
 // Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3), 5 of
 // Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5), 3 of its 10 boss and add kits
-// (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2); the exporter
+// (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2), 5 of its 9 inner
+// trash (I52.3); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2185,7 +2256,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

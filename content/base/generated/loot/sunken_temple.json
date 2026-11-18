@@ -104,6 +104,196 @@
       }
     },
     {
+      "id": "loot:atalai_deathwalker",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:silvershell_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        320,
+        1760
+      ],
+      "source": {
+        "vmangos_entry": 5271,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:atalai_high_priest",
+      "entries": [
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:silvershell_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        320,
+        1843
+      ],
+      "source": {
+        "vmangos_entry": 5273,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:atalai_slave",
       "entries": [
         {
@@ -444,6 +634,277 @@
       }
     },
     {
+      "id": "loot:hakkari_frostwing",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:silvershell_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 5291,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:hakkari_sapper",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 36
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8336,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:mummified_atalai",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.30027",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30030",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30073",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        326,
+        1450
+      ],
+      "source": {
+        "vmangos_entry": 5263,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:murk_worm",
       "entries": [
         {
@@ -530,6 +991,630 @@
       "source": {
         "vmangos_entry": 5226,
         "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:nightmare_scalebane",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 8
+        },
+        {
+          "item": "item:silvershell_leggings",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        375,
+        1824
+      ],
+      "source": {
+        "vmangos_entry": 5277,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:nightmare_wanderer",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:silvershell_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 7
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        289,
+        1196
+      ],
+      "source": {
+        "vmangos_entry": 5283,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:nightmare_whelp",
+      "entries": [
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        113,
+        604
+      ],
+      "source": {
+        "vmangos_entry": 8319,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:nightmare_wyrmkin",
+      "entries": [
+        {
+          "item": "item:winters_bite",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stinging_bow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stealthblade",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:ragehammer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bludgeon_of_the_grinning_dog",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:deathblow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mistwalker_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:soulcatcher_halo",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:murkwater_gauntlets",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:slimescale_bracers",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:mindseye_circle",
+          "chance_bp": 7
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        320,
+        1809
+      ],
+      "source": {
+        "vmangos_entry": 5280,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.24024",
+      "entries": [
+        {
+          "item": "item:twill_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_vest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deflecting_tower",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crested_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_chestpiece",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_shoulderpads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:laminated_scale_circlet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:smooth_leather_helmet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twill_cover",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:light_plate_helmet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fine_longsword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tapered_greatsword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jagged_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:balanced_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:clout_mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bulky_maul",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:spiked_dagger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stout_war_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:primed_musket",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 24024,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30103",
+      "entries": [
+        {
+          "item": "item:hammer_of_the_northern_wind",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:glowing_brightwood_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:eye_of_flame",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stockade_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30103,
+        "vmangos_table": "reference_loot_template"
       }
     },
     {

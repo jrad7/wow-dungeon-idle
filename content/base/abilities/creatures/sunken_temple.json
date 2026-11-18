@@ -25,6 +25,105 @@
         "spell_visual": 2497
       },
       "notes": "Spec 14 §14.2: the Atal'ai Corpse Eater feeds on a corpse below 30 % health (spell 12134), once a fight: a `self_hp_below_bp` 3000 gambit rule with a cooldown longer than any fight. Shared, for any later corpse eater."
+    },
+    {
+      "id": "ability:creature.acid_spit",
+      "name": "Acid Spit",
+      "icon": "Spell_Nature_Acid_01",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 854
+      },
+      "notes": "Spec 14 §14.2: the Nightmare Wyrmkin spits acid at one hero (spell 9591, nature, 64-86 in vanilla). Not `ability:creature.acid_splash`, which hits the whole party. Shared, for any later acid spitter."
+    },
+    {
+      "id": "ability:creature.frostbolt_volley",
+      "name": "Frostbolt Volley",
+      "icon": "Spell_Frost_FrostBolt02",
+      "school": "frost",
+      "cast_ticks": 20,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 13
+      },
+      "notes": "Spec 14 §14.2: the Hakkari Frostwing's volley of frostbolts on every hero (spell 8398, frost, 226 and a slow in vanilla); `ability:creature.shadow_bolt_volley`'s numbers in frost, the slow left out. Shared."
+    },
+    {
+      "id": "ability:creature.wing_flap",
+      "name": "Wing Flap",
+      "icon": "Spell_Nature_EarthBind",
+      "school": "nature",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 3500,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2516
+      },
+      "notes": "Spec 14 §14.2: the Hakkari Sapper's wings buffet every hero (spell 12882, nature school); vanilla's knockback is left out, so it is a party nature hit with `ability:creature.thorn_volley`'s numbers. Shared: the temple's green dragons reuse it (I52.5)."
     }
   ]
 }

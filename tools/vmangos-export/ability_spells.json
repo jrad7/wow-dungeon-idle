@@ -2,6 +2,7 @@
   "by_ability": {
     "ability:common.flee": { "notes": "A creature's flight is movement, not a cast." },
     "ability:creature.abbot_heal": { "spell": 6064 },
+    "ability:creature.acid_spit": { "spell": 9591 },
     "ability:creature.acid_splash": { "spell": 6306 },
     "ability:creature.ambusher_backstab": { "spell": 7159 },
     "ability:creature.amnennar_frost_nova": { "spell": 15531 },
@@ -86,6 +87,7 @@
     "ability:creature.frost_nova": { "spell": 122 },
     "ability:creature.frost_shock": { "spell": 12548 },
     "ability:creature.frostbolt": { "spell": 9672 },
+    "ability:creature.frostbolt_volley": { "spell": 8398 },
     "ability:creature.gahzrilla_slam": { "spell": 11902 },
     "ability:creature.glutton_frenzy": { "spell": 12795 },
     "ability:creature.goblin_dragon_gun": { "spell": 21833 },
@@ -213,6 +215,7 @@
     "ability:creature.whitemane_heal": { "spell": 12039 },
     "ability:creature.wide_slash": { "spell": 11837 },
     "ability:creature.wild_rage": { "spell": 7072 },
+    "ability:creature.wing_flap": { "spell": 12882 },
     "ability:creature.wrath": { "spell": 21807 },
     "ability:druid.bear_form": { "spell": 5487 },
     "ability:druid.claw": { "spell": 1082 },

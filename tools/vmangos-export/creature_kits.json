@@ -2680,6 +2680,92 @@
         "ability:creature.trample"
       ],
       "gambits": "gambit:creature.deep_lurker.default"
+    },
+    {
+      "entry": 5263,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fevered_plague"
+      ],
+      "gambits": "gambit:creature.mummified_atalai.default"
+    },
+    {
+      "entry": 5271,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_word_pain",
+        "ability:creature.terrify"
+      ],
+      "gambits": "gambit:creature.atalai_deathwalker.default"
+    },
+    {
+      "entry": 5273,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.whitemane_heal",
+        "ability:creature.renew",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.atalai_high_priest.default"
+    },
+    {
+      "entry": 5277,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.improved_blocking"
+      ],
+      "gambits": "gambit:creature.nightmare_scalebane.default"
+    },
+    {
+      "entry": 5280,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sleep",
+        "ability:creature.acid_spit"
+      ],
+      "gambits": "gambit:creature.nightmare_wyrmkin.default"
+    },
+    {
+      "entry": 5283,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.pierce_armor"
+      ],
+      "gambits": "gambit:creature.nightmare_wanderer.default"
+    },
+    {
+      "entry": 5291,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt_volley"
+      ],
+      "gambits": "gambit:creature.hakkari_frostwing.default"
+    },
+    {
+      "entry": 8319,
+      "dungeon": "sunken_temple",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.nightmare_whelp.default"
+    },
+    {
+      "entry": 8336,
+      "dungeon": "sunken_temple",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.wing_flap"
+      ],
+      "gambits": "gambit:creature.hakkari_sapper.default"
     }
   ]
 }

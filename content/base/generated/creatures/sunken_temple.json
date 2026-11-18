@@ -39,6 +39,85 @@
       }
     },
     {
+      "id": "creature:atalai_deathwalker",
+      "name": "Atal'ai Deathwalker",
+      "level": [
+        50,
+        51
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 7428,
+        "resource_max": 1864,
+        "attack_power": 477,
+        "spell_power": 477,
+        "armor": 2405,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_word_pain",
+        "ability:creature.terrify"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.atalai_deathwalker.default",
+      "loot": "loot:atalai_deathwalker",
+      "display": {
+        "display_id": 4773,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3797
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5271,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:atalai_high_priest",
+      "name": "Atal'ai High Priest",
+      "level": [
+        50,
+        51
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 7428,
+        "resource_max": 1864,
+        "attack_power": 477,
+        "spell_power": 477,
+        "armor": 2405,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.whitemane_heal",
+        "ability:creature.renew",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.atalai_high_priest.default",
+      "loot": "loot:atalai_high_priest",
+      "display": {
+        "display_id": 6675,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1926
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5273,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:atalai_slave",
       "name": "Atal'ai Slave",
       "level": [
@@ -181,6 +260,112 @@
       }
     },
     {
+      "id": "creature:hakkari_frostwing",
+      "name": "Hakkari Frostwing",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "resource": "mana",
+      "stats": {
+        "health": 7177,
+        "resource_max": 1807,
+        "attack_power": 453,
+        "spell_power": 453,
+        "armor": 2361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt_volley"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hakkari_frostwing.default",
+      "loot": "loot:hakkari_frostwing",
+      "display": {
+        "display_id": 7569,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5291,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hakkari_sapper",
+      "name": "Hakkari Sapper",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "resource": "mana",
+      "stats": {
+        "health": 7177,
+        "resource_max": 1807,
+        "attack_power": 453,
+        "spell_power": 453,
+        "armor": 2361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.wing_flap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hakkari_sapper.default",
+      "loot": "loot:hakkari_sapper",
+      "display": {
+        "display_id": 1336,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8336,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:mummified_atalai",
+      "name": "Mummified Atal'ai",
+      "level": [
+        46,
+        47
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 8060,
+        "resource_max": 0,
+        "attack_power": 410,
+        "spell_power": 410,
+        "armor": 4164,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fevered_plague"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mummified_atalai.default",
+      "loot": "loot:mummified_atalai",
+      "display": {
+        "display_id": 4769,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5263,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:murk_worm",
       "name": "Murk Worm",
       "level": [
@@ -211,6 +396,153 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 5226,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:nightmare_scalebane",
+      "name": "Nightmare Scalebane",
+      "level": [
+        50,
+        51
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 9283,
+        "resource_max": 0,
+        "attack_power": 513,
+        "spell_power": 513,
+        "armor": 4333,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.improved_blocking"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.nightmare_scalebane.default",
+      "loot": "loot:nightmare_scalebane",
+      "display": {
+        "display_id": 7903,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7487,
+          "off_hand": 1755
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5277,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:nightmare_wanderer",
+      "name": "Nightmare Wanderer",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 8971,
+        "resource_max": 0,
+        "attack_power": 511,
+        "spell_power": 511,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.pierce_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.nightmare_wanderer.default",
+      "loot": "loot:nightmare_wanderer",
+      "display": {
+        "display_id": 181,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 12857
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5283,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:nightmare_whelp",
+      "name": "Nightmare Whelp",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "normal",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 3738,
+        "resource_max": 0,
+        "attack_power": 235,
+        "spell_power": 235,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.nightmare_whelp.default",
+      "loot": "loot:nightmare_whelp",
+      "display": {
+        "display_id": 621,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8319,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:nightmare_wyrmkin",
+      "name": "Nightmare Wyrmkin",
+      "level": [
+        50,
+        51
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "resource": "mana",
+      "stats": {
+        "health": 7428,
+        "resource_max": 1864,
+        "attack_power": 477,
+        "spell_power": 477,
+        "armor": 2405,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sleep",
+        "ability:creature.acid_spit"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.nightmare_wyrmkin.default",
+      "loot": "loot:nightmare_wyrmkin",
+      "display": {
+        "display_id": 7863,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 11289
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 5280,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
