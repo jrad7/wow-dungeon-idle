@@ -264,7 +264,24 @@ Broodling that stands near him (I48.3). Read a debuff's effect too: Zul'Farrak's
 cloud is a stat drain, not a damage cloud (I48.2). `dump_facts.py` parses `spell_template`'s
 exponent numbers (`-1e17`) since I48.7, so a throwaway reader can reuse its row parser. Confirm a boss's spell ids and health marks against a public `smart_scripts` table such as
 AzerothCore's (I47.5: Ironaya's and Archaedas'), and keep the spec section's simplification where
-its timers differ. **Loot the exporter skips.** Random-property items are left out by the usual
+its timers differ.
+
+**Scripted gates.** A dungeon whose bosses open one another's way keeps that order in its instance
+script, not in the dump: read vmangos' `instance_<name>.cpp`, cmangos' `<name>{.h,.cpp}` and
+AzerothCore's `instance_<name>.cpp` plus its SmartAI rows, and agree the three. The Temple of
+Atal'Hakkar's six balcony defenders each set instance data on death (EventAI "Set Instance Data 5 =
+DONE", vmangos `TYPE_PROTECTORS`), which drops the forcefield round Jammal'an and Ogom; Jammal'an's
+death (`TYPE_JAMMALAN`) brings Dreamscythe and Weaver down and makes Eranikus attackable; Atal'alarion
+and the Avatar gate nothing (issue #52). The gates become the walk's boss order, and an encounter that
+gates nothing goes where the walk passes it. A boss the script keeps hidden until a gate opens is not
+fought at his spawn row: Dreamscythe and Weaver walk in from about (−455, 132) when Jammal'an dies, so
+their node's stand-in is that point (step 5). Current wiki pages describe a dungeon as later patches
+left it (the temple's describe 4.0.3: no basement, no gate), so check any page against the scripts
+and the dump, never the other way. A throwaway read of the `creature` rows' positions must count each
+row's `id2`..`id5` entries as `dump_facts.py`'s spawn table does, or creatures that share rows go
+missing from it (the temple's triage tripped on that).
+
+**Loot the exporter skips.** Random-property items are left out by the usual
 rule, so a boss whose whole table is such items drops no gear of his own (Revelosh, I47.5); check
 the `--loot` output for it before the section promises his drops. Such a boss still gives one item:
 the boss loot floor (`[PROG-062]`, issue #50) rolls the dungeon's `boss_loot_floor` table for every
@@ -306,7 +323,13 @@ Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<s
    the rank the dump gives it (`normal` for its scorpids, ambushers and Earthen); don't promote
    them to `elite`. Maraudon (32 kits) split in three: the outer wings' trash (15 kits), the inner
    falls' trash (7), then the 8 bosses and 2 wave adds (I49.4–I49.6). Split the trash by where it
-   stands, so each export lands a whole area. The first task whose loot reaches a new item writes
+   stands, so each export lands a whole area. The Temple of Atal'Hakkar (36 kits: 18 trash, 15
+   bosses, 3 event adds) split in four of nine kits each, a size that fits one session: the rings'
+   trash, the inner trash, the first nine bosses, then the last six bosses with the event's adds
+   (I52.2–I52.5). A creature fought only in a fixed event node's waves (the Bloodkeeper, the
+   Suppressor) has no pack of its own; `tests/kits.rs` counts it as its dungeon's through the event
+   (I52.6). A kit has no `notes` field, so a mechanic taken from AzerothCore rather than the dump
+   (Zul'Lor's Cleave) is noted in the boss's gambit list's `notes`. The first task whose loot reaches a new item writes
    `generated/items/<slug>.json`, which may not be the first export task (I49.5's, not I49.4's).
    **A creature melee school with no basic attack.** The exporter maps a creature's melee school
    to a basic attack in `tools/vmangos-export/basic_attacks.json`. Noxxion hits in nature (school
@@ -367,6 +390,8 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
 - **A vanilla immunity** that would leave some parties unable to win becomes a damage reduction:
   Theka the Martyr's transform is physical immunity in vanilla and −50 % physical damage taken
   here, so a melee-heavy party can still finish him (I48.3).
+- A boss's sleep that his own party-wide hits would break at once (Eranikus' Deep Slumber against
+  his Acid Breath) is a `stunned` aura, not the shared `sleep`'s `asleep` (I52.5).
 - There is no silence flag: a vanilla silence (Putrid Stench, the Frozen Souls) is a hit plus an
   `interrupt`, `ability:creature.silence`'s shape.
 - A buff or effect on another unit of the pack is a gambit, not an opening aura.
@@ -429,6 +454,23 @@ crew) are one boss node of two packs (`Boss(Sequence)`, `no_restore`). Two traps
 `crates/idle-sim/tests/party_vitals.rs` skips a tick with a `BoonTaken`, because a boon taken
 after one chained fight lands on the tick the next starts (Kings raises max HP).
 
+**A vanilla event that summons its boss** (the Temple of Atal'Hakkar's Eternal Flames: Bloodkeepers
+and Suppressors in waves, then the Avatar of Hakkar, who has no spawn row) is a fixed event node
+whose default option fights the waves in turn, followed by the boss's own node, the boss alone in
+his pack (`event:st.eternal_flames`, issue #52). The event node gets a walk `ends` point and the
+boss a `bosses` stand-in at the summon point (step 5). Leave out a fail condition the sim cannot
+express (a Suppressor reaching the Shade) and say so in the spec section. `content_base.rs`'s
+v1-events check must leave the new event out, as Zul'Farrak's.
+
+**A vanilla gate of several bosses** fought one at a time (the temple's six balcony defenders) can
+be one boss node of up to three packs with no restore (Zul'Farrak's shape) or one boss node per
+boss. The owner chose one node each for the defenders (issue #52 D3 (b)): each alone in his pack,
+the party restoring between them as between any boss nodes, in the ring order the walk passes
+them. That made twelve boss nodes and one event node, the most yet; the run grew to about 9750
+ticks at p50, and Maraudon's pacing still held the trash fights in band. Bosses vanilla fights
+together (Jammal'an and Ogom, Dreamscythe and Weaver, Morphaz and Hazzas) are packs of two `Boss`
+units, the Lost Dwarves' shape.
+
 The data-driven tests then cover the dungeon (`crates/idle-content/tests/content_base.rs`: the
 chain, prelude, chest, modifier and level-cap rules, `[DGN-002]`–`[DGN-004]`). Add a
 `crates/idle-sim/src/run/tests/<tag>.rs` with the dungeon's structural checks (boss order, the clear
@@ -484,6 +526,13 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    is fought from the nearest reachable floor or water surface; write each in the spec section as
    "no clear arena" for the owner's look in the client. The walk came to 22 segments, about 6160
    ticks, twice Zul'Farrak's.
+   **Many levels, joined by stairs.** The Temple of Atal'Hakkar's six levels (z −54 to −190: the
+   balconies, the entrance landing, the lower ring, the pit, the middle level) needed no `links`:
+   its WMO's stairs and ramps were all on the nav grid. It needed two `bosses` stand-ins, for
+   bosses no spawn row places: Dreamscythe and Weaver's walk-in point after Jammal'an's gate
+   (`dragon_walk`, step 1 "Scripted gates") and the Avatar's summon point (`avatar_altar`), plus an
+   `ends` point for the flames event node; 27 segments, 5934 ticks (I52.6). Try the walk with no
+   links first.
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -496,7 +545,9 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    190–380 to keep the trash fights per run in band (the `<tag>.rs` test). Zul'Farrak's longer walk took
    Uldaman's 130–250 to 10.9 fights; 150–290 brought it back. An event node that rolls trash on its
    way (the pyramid descent) adds fights the pacing does not count: full Zul'Farrak runs fight 11–13,
-   a known miss (spec 14 §12.5). Maraudon's 22 segments fought about 11.4 trash packs a run at
+   a known miss (spec 14 §12.5). The Temple's flames event fights its two waves on top of the
+   walk's 8.98 trash fights, so its simulate report reads 11 a run while `st.rs` pins the walk's
+   count in band (I52.8): read which number a band is about. Maraudon's 22 segments fought about 11.4 trash packs a run at
    pacing 300–560 (I49.9), and `mar.rs` pins the band as built (10.5–12.5), with the miss recorded
    in spec 14 §13.5. The new lengths change
    every run of the dungeon, so re-pick the clear and wipe goldens from a fresh sweep; `just
@@ -562,7 +613,10 @@ These name dungeons by design. Add the new one to each:
   longest app test (about 121 s). Maraudon's three were enough too (seed 43 wipes the first, at the
   Thessala Hydras, and clears the second, I49.8). `whole`'s 8 h offline step farms the newest
   dungeon, so it wiped every one of its 151 Maraudon runs before balance; that is the tune's to
-  read, not a script fault (Zul'Farrak's I48.5 did the same).
+  read, not a script fault (Zul'Farrak's I48.5 did the same). The Temple of Atal'Hakkar's three
+  were enough as well: seed 43 clears it on the first (51 runs in all, I52.7). Adding a dungeon
+  changes how the earlier runs draw, so read the whole script's outcomes again, not only the new
+  dungeon's (Maraudon's went from wipe, clear to clear, wipe, clear).
   Probe how many a seed needs before sweeping for another; `check.rs` and `whole.rs` count from the
   script, but the seed notes in `whole.rs`, `script.rs` and the README name the run counts.
 - `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
@@ -655,7 +709,16 @@ These name dungeons by design. Add the new one to each:
    validator stops on a step down). That put the cap at 115.6 h p50 (99.5 % of seeds). When the new
    dungeon's walk is far longer than the last, run `just career` before the dungeon tune, and
    expect `xp_to_next` to move from the previous dungeon's levels to the cap, not only the new
-   levels. `fresh_dps_parity` has grown at
+   levels. **A dungeon can make the career too fast, too.** The Temple of Atal'Hakkar (I52.8)
+   is reached from Maraudon's first clear (about 40 h, heroes near level 39), and its level 45–55
+   elites pay far more XP per tick than Maraudon's long walk, so level 45 came at 55.7 h (band
+   58–80) and the cap at 85 h (band 110–150). Its own bands held, so `xp_to_next` went up instead:
+   40–44 ×1.6, 45–49 ×1.7, 50–54 ×1.79, which put the cap at 115 h. The fix is the same table in
+   the other direction; keep it strictly rising into the levels above. A new `bracket_blue` tier
+   (step 9's "Balance gear") also re-dresses the previous dungeon's geared parties when their
+   level reaches the new tier's lowest items (Maraudon's level-51 heroes wore the temple tier's
+   51s): re-run that dungeon's geared reports. The temple's tier kept 58 of 222 candidates, none
+   of the temple's own drops. `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -721,7 +784,7 @@ Put these in the plan's hand-off section and the final summary comment:
 ## Every file adding a dungeon touched
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
-Razorfen Downs, Uldaman, Zul'Farrak and Maraudon, for a check against a plan or a branch
+Razorfen Downs, Uldaman, Zul'Farrak, Maraudon and the Temple of Atal'Hakkar, for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -760,7 +823,10 @@ Razorfen Downs, Uldaman, Zul'Farrak and Maraudon, for a check against a plan or 
 - Sim tests: `crates/idle-sim/src/run/tests/<tag>.rs`, `crates/idle-sim/src/run/tests.rs`,
   `crates/idle-sim/tests/golden.rs`, `crates/idle-sim/tests/golden/<tag>_seed*.json`, and
   `crates/idle-sim/tests/party_vitals.rs` when a new content shape trips it (Zul'Farrak's chained
-  event fights, step 4).
+  event fights, step 4). A sim fix a new dungeon exposes belongs in its task, with its own test
+  and a spec change-log line: the temple's content moved `combat_view`'s property test onto a
+  Cathedral run, where a mid-fight resurrect changed mana with no event, fixed in
+  `crates/idle-sim/src/abilities/{effects,tests}.rs` (I52.6).
 - Balance: `balance/targets.json`, `balance/reports/<date>-<slug>-*.json`,
   `balance/career/<date>-career-<H>h.json`, `crates/idle-headless/tests/simulate.rs`,
   `crates/idle-headless/tests/career.rs`.

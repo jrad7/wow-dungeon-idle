@@ -67,7 +67,9 @@ It reads only (about 6 s) and prints Markdown:
   16 trash, 6 boss and add kits), with the boss packs' opening auras in the dungeon task.
   Uldaman's 18 trash and 11 boss and statue kits split the same way (issue #47).
   Maraudon's 32 kits split in three (issue #49): outer wings' trash, inner falls' trash, then
-  bosses and wave adds. Split trash by area. A boss whose melee school has no entry in
+  bosses and wave adds. Split trash by area. The Temple of Atal'Hakkar's 36 split in four of
+  nine kits each (issue #52: ring trash, inner trash, the first nine bosses, the last six with the
+  event's adds); about nine kits is one session's export task. A boss whose melee school has no entry in
   `tools/vmangos-export/basic_attacks.json` (Noxxion: nature) needs a new shared basic attack there.
 - **A map of its own.** A map holding one dungeon (Uldaman's map 70) needs no `spawn_bounds`,
   however many spawns it has.
@@ -90,7 +92,17 @@ It reads only (about 6 s) and prints Markdown:
   AzerothCore's, and mark them as from there. Follow a summon spell in `spell_template` to the
   creature it summons (Antu'sul's Minion is the Servant of Antu'sul, not the Broodling standing
   near him; issue #48), and read a debuff's effect before calling it damage (Scarab Plague is a
-  stat drain). `dump_facts.py`'s row parser takes `spell_template`'s exponent numbers.
+  stat drain). `dump_facts.py`'s row parser takes `spell_template`'s exponent numbers. A throwaway
+  read of the `creature` rows' positions must count `id2`..`id5` as `dump_facts.py` does, or
+  creatures that share a row go missing (issue #52's triage tripped on that).
+- **Scripted gates.** Where bosses open one another's way, the order is in the instance scripts:
+  read vmangos' and AzerothCore's `instance_<name>.cpp`, cmangos' `<name>{.h,.cpp}` and the EventAI
+  "Set Instance Data" rows, and agree them. The Temple of Atal'Hakkar: the six balcony defenders
+  drop the forcefield round Jammal'an and Ogom; Jammal'an's death brings Dreamscythe and Weaver
+  down and frees Eranikus; Atal'alarion and the Avatar gate nothing (issue #52). The gates set the
+  boss order. A boss hidden until a gate opens is fought where he walks in, not at his spawn row:
+  plan a `bosses` stand-in there. Current wiki pages describe later patches (the temple's: 4.0.3,
+  no basement), so trust the scripts and the dump over them.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
 followed). Notable loot in the section comes from this output only, never from memory.
@@ -174,6 +186,12 @@ interior"):
   default option fights them in turn, and boss groups fought back to back are one boss node of two
   packs with no restore (spec 06 §5.1; Zul'Farrak's pyramid, issue #48). Plan a walk `ends` point
   for the event node and say that its rolled trash adds fights the pacing band does not count.
+  A vanilla event that summons its boss (the temple's Eternal Flames, then the Avatar of Hakkar,
+  no spawn row) is a fixed event node fighting the waves, then the boss's own node, with a
+  `bosses` stand-in at the summon point. A gate of several bosses fought one at a time (the six
+  defenders) is either a boss node of up to three packs with no restore or one node per boss; put
+  it to the owner as a decision with the run length each gives (issue #52 D3: the owner chose one
+  node each, twelve boss nodes in all).
   A vanilla immunity that would make some comps unable to win becomes a damage reduction (Theka).
   A once-a-fight buff needs its own fight-long ability when the shared one is shorter than its
   cooldown (Grimlok's Bloodlust): a `self_hp_below_bp` rule recasts it otherwise.
@@ -207,6 +225,11 @@ interior"):
   ticks paid half Zul'Farrak's XP per tick, and `xp_to_next` 26–54 came down (×0.58–0.70, issue
   #49). Plan the balance task to run `just career` before the dungeon tune, and to expect a trash
   count above 8–10 on a walk that long (Maraudon 11.4, a recorded miss).
+  The reverse happens too: a dungeon whose top-level elites pay far more XP per tick than the
+  last one's walk makes the career too fast (the temple put the cap at 85 h, band 110–150), and
+  `xp_to_next` goes up over the levels it is farmed at (issue #52: 40–54 ×1.6–1.79). Plan the
+  balance task to tune it either way, and to re-run the previous dungeon's geared reports when a
+  new `bracket_blue` tier reaches its levels.
   Plan the balance task to read the trash-fight band as well as the clear rate: a wide band's
   first scales (Uldaman 35–47) hit the clear rate with trash fights under the floor. A wipe golden
   that is a prefix of a retry golden ends after the wipe's `RunFinished`, as a `ticks` budget that
