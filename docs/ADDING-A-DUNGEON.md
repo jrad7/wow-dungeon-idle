@@ -268,7 +268,10 @@ its timers differ. **Loot the exporter skips.** Random-property items are left o
 rule, so a boss whose whole table is such items drops no gear of his own (Revelosh, I47.5); check
 the `--loot` output for it before the section promises his drops. Such a boss still gives one item:
 the boss loot floor (`[PROG-062]`, issue #50) rolls the dungeon's `boss_loot_floor` table for every
-`Boss` kill whose own table gave no Uncommon+ equipment, so name it in step 4.
+`Boss` kill whose own table gave no Uncommon+ equipment, so name it in step 4. **Wave adds' loot.** Check each wave add's exported table: it must not reach its boss's
+one-pick items (`wave_adds_never_carry_their_boss_picks`). vmangos gives Noxxion's Spawn his three
+Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<slug>.json`, with
+`notes` saying why, so `generated/` stays the dump's (issue #51).
 
 ### 2. Export the creatures [I31.8]
 

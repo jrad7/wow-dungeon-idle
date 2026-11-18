@@ -329,7 +329,9 @@ unmapped.
   (`item_tags.json`) and extra items (`extra_items.txt`) in `tools/vmangos-export/` are hand-authored and merged at export time
   (ADR-0045). A creature's stats are tuned per dungeon there, never in `generated/`. A creature def must match its kit:
   `tools/vmangos-export/tests/kits.rs`. Only a whole-definition replacement goes in
-  `overrides/`.
+  `overrides/`, for a dump row that is wrong for the game, with a `notes` field saying
+  why. The first is `overrides/loot/maraudon.json`: it replaces `loot:noxxions_spawn`,
+  which vmangos gives Noxxion's own Rares, with the dump's coin only (issue #51).
 - **Authored on purpose:** creature abilities, packs and paths, the `loot:chest.*` tables,
   and the invented event creatures in `events/`, which have no vmangos entry. Every other
   creature has one, and a display id (`[V1-003]`).
