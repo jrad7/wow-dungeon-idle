@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-18T01:21:44Z",
+  "generated": "2026-11-18T08:32:28Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:3f2ab3bbd656e0406659c213940eae53f512b2c95719962b8f0054e6b81e361a"
+    "hash": "blake3:7fc44a71460a118ed664c134262e1572125024511bd3bfd197f381203e883845"
   },
   "dungeon": "dungeon:maraudon",
   "party_spec": "party_spec:standard_comp",
@@ -18,10 +18,10 @@
   },
   "wipe_by_node": {},
   "run_ticks": {
-    "p10": 8079,
-    "p50": 8288,
-    "p90": 8508,
-    "mean": 8291.045
+    "p10": 8065,
+    "p50": 8273,
+    "p90": 8493,
+    "mean": 8276.661
   },
   "walk_ticks": {
     "p10": 6166,
@@ -34,15 +34,15 @@
       "p10": 42,
       "p50": 103,
       "p90": 152,
-      "mean": 96.488
+      "mean": 95.975
     },
     "boss": {
-      "p10": 94,
+      "p10": 93,
       "p50": 117,
-      "p90": 134,
-      "mean": 114.028
+      "p90": 133,
+      "mean": 113.629
     },
-    "max": 223,
+    "max": 222,
     "at_cap": 0
   },
   "fights_per_run": {
@@ -61,16 +61,16 @@
   },
   "damage_share_bp": {
     "by_role": {
-      "dps": 8487,
+      "dps": 8455,
       "healer": 166,
-      "tank": 1346
+      "tank": 1377
     },
     "by_spec": {
-      "spec:hunter.marksmanship": 2195,
-      "spec:mage.fire": 3345,
+      "spec:hunter.marksmanship": 2192,
+      "spec:mage.fire": 3343,
       "spec:priest.holy": 166,
-      "spec:rogue.combat": 2946,
-      "spec:warrior.protection": 1346
+      "spec:rogue.combat": 2918,
+      "spec:warrior.protection": 1377
     }
   },
   "healing_share_bp": {
@@ -80,7 +80,7 @@
   },
   "deaths_per_run": {
     "by_role": {
-      "dps": 0.01,
+      "dps": 0.008,
       "healer": 0.0,
       "tank": 0.0
     }
@@ -108,15 +108,15 @@
     "boon:well_rested": 3395
   },
   "loot_per_run": {
-    "items_mean": 16.951,
-    "gold_copper_mean": 102194.834,
+    "items_mean": 11.613,
+    "gold_copper_mean": 102163.013,
     "by_quality": {
-      "epic": 0.023,
-      "poor": 0.743,
-      "rare": 13.858,
-      "uncommon": 2.328
+      "epic": 0.022,
+      "poor": 0.739,
+      "rare": 8.526,
+      "uncommon": 2.325
     }
   },
   "xp_per_run_mean": 205964.956,
-  "elapsed_wall_ms": 10014
+  "elapsed_wall_ms": 7956
 }

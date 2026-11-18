@@ -446,3 +446,65 @@
 11675 ragefire_chasm  # Shadefiend Boots: bracket_blue l50
 11703 ragefire_chasm  # Stonewall Girdle: bracket_blue l50
 15064 ragefire_chasm  # Warbear Harness: bracket_blue l50
+
+# bracket_blue tier at required level 54 (issue #52, I52.8, D9): real Rares of required level 51-54
+# (the temple's own five at 51 were tried; no spec wears them). Trinkets, relics, random-suffix items
+# and PvP rank items are left out. Only items some spec wears: 58 of 222 candidates.
+11816 ragefire_chasm  # Angerforge's Battle Axe: bracket_blue l54
+12777 ragefire_chasm  # Blazing Rapier: bracket_blue l54
+13248 ragefire_chasm  # Burstshot Harquebus: bracket_blue l54
+13013 ragefire_chasm  # Elder Wizard's Mantle: bracket_blue l54
+11745 ragefire_chasm  # Fists of Phalanx: bracket_blue l54
+22212 ragefire_chasm  # Golem Fitted Pauldrons: bracket_blue l54
+11746 ragefire_chasm  # Golem Skull Helm: bracket_blue l54
+13040 ragefire_chasm  # Heartseeking Crossbow: bracket_blue l54
+15802 ragefire_chasm  # Mooncloth Boots: bracket_blue l54
+12551 ragefire_chasm  # Stoneshield Cloak: bracket_blue l54
+18698 ragefire_chasm  # Tattered Leather Hood: bracket_blue l54
+18298 ragefire_chasm  # Unbridled Leggings: bracket_blue l54
+11922 ragefire_chasm  # Blood-etched Blade: bracket_blue l54
+15048 ragefire_chasm  # Blue Dragonscale Breastplate: bracket_blue l54
+16735 ragefire_chasm  # Bracers of Valor: bracket_blue l54
+22241 ragefire_chasm  # Dark Warder's Pauldrons: bracket_blue l54
+22275 ragefire_chasm  # Firemoss Boots: bracket_blue l54
+11925 ragefire_chasm  # Ghostshroud: bracket_blue l54
+18044 ragefire_chasm  # Hurley's Tankard: bracket_blue l54
+16683 ragefire_chasm  # Magister's Bindings: bracket_blue l54
+22255 ragefire_chasm  # Magma Forged Band: bracket_blue l54
+13182 ragefire_chasm  # Phase Blade: bracket_blue l54
+18745 ragefire_chasm  # Sacred Cloth Leggings: bracket_blue l54
+11731 ragefire_chasm  # Savage Gladiator Greaves: bracket_blue l54
+11728 ragefire_chasm  # Savage Gladiator Leggings: bracket_blue l54
+13118 ragefire_chasm  # Serpentine Sash: bracket_blue l54
+13405 ragefire_chasm  # Wailing Nightbane Pauldrons: bracket_blue l54
+22254 ragefire_chasm  # Wand of Eternal Light: bracket_blue l54
+15065 ragefire_chasm  # Warbear Woolies: bracket_blue l54
+12782 ragefire_chasm  # Corruption: bracket_blue l54
+19052 ragefire_chasm  # Dawn Treaders: bracket_blue l54
+18320 ragefire_chasm  # Demonheart Spaulders: bracket_blue l54
+19051 ragefire_chasm  # Girdle of the Dawn: bracket_blue l54
+11802 ragefire_chasm  # Lavacrest Leggings: bracket_blue l54
+16685 ragefire_chasm  # Magister's Belt: bracket_blue l54
+18700 ragefire_chasm  # Malefic Bracers: bracket_blue l54
+18744 ragefire_chasm  # Plaguebat Fur Gloves: bracket_blue l54
+11820 ragefire_chasm  # Royal Decorated Armor: bracket_blue l54
+13070 ragefire_chasm  # Sapphiron's Scale Boots: bracket_blue l54
+13378 ragefire_chasm  # Songbird Blouse: bracket_blue l54
+18673 ragefire_chasm  # Avalanchion's Stony Hide: bracket_blue l54
+12651 ragefire_chasm  # Blackcrow: bracket_blue l54
+15049 ragefire_chasm  # Blue Dragonscale Shoulders: bracket_blue l54
+16734 ragefire_chasm  # Boots of Valor: bracket_blue l54
+11604 ragefire_chasm  # Dark Iron Plate: bracket_blue l54
+12557 ragefire_chasm  # Ebonsteel Spaulders: bracket_blue l54
+13399 ragefire_chasm  # Gargoyle Shredder Talons: bracket_blue l54
+16737 ragefire_chasm  # Gauntlets of Valor: bracket_blue l54
+13261 ragefire_chasm  # Globe of D'sak: bracket_blue l54
+18701 ragefire_chasm  # Innervating Band: bracket_blue l54
+13283 ragefire_chasm  # Magus Ring: bracket_blue l54
+11669 ragefire_chasm  # Naglering: bracket_blue l54
+18315 ragefire_chasm  # Ring of Demonic Potency: bracket_blue l54
+16999 ragefire_chasm  # Royal Seal of Alexis: bracket_blue l54
+13376 ragefire_chasm  # Royal Tribunal Cloak: bracket_blue l54
+18328 ragefire_chasm  # Shadewood Cloak: bracket_blue l54
+16712 ragefire_chasm  # Shadowcraft Gloves: bracket_blue l54
+13394 ragefire_chasm  # Skul's Cold Embrace: bracket_blue l54

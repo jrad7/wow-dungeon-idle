@@ -5913,6 +5913,7 @@ interface/icons/inv_belt_04.blp
 interface/icons/inv_belt_05.blp
 interface/icons/inv_belt_06.blp
 interface/icons/inv_belt_07.blp
+interface/icons/inv_belt_08.blp
 interface/icons/inv_belt_09.blp
 interface/icons/inv_belt_10.blp
 interface/icons/inv_belt_11.blp
@@ -5948,6 +5949,7 @@ interface/icons/inv_boots_09.blp
 interface/icons/inv_boots_chain_02.blp
 interface/icons/inv_boots_cloth_04.blp
 interface/icons/inv_boots_cloth_05.blp
+interface/icons/inv_boots_cloth_08.blp
 interface/icons/inv_boots_fabric_01.blp
 interface/icons/inv_boots_plate_01.blp
 interface/icons/inv_boots_plate_02.blp
@@ -5977,6 +5979,7 @@ interface/icons/inv_bracer_17.blp
 interface/icons/inv_bracer_18.blp
 interface/icons/inv_bracer_19.blp
 interface/icons/inv_chest_chain.blp
+interface/icons/inv_chest_chain_04.blp
 interface/icons/inv_chest_chain_05.blp
 interface/icons/inv_chest_chain_06.blp
 interface/icons/inv_chest_chain_07.blp
@@ -6100,6 +6103,7 @@ interface/icons/inv_helmet_18.blp
 interface/icons/inv_helmet_19.blp
 interface/icons/inv_helmet_20.blp
 interface/icons/inv_helmet_22.blp
+interface/icons/inv_helmet_23.blp
 interface/icons/inv_helmet_24.blp
 interface/icons/inv_helmet_25.blp
 interface/icons/inv_helmet_28.blp
@@ -6109,6 +6113,7 @@ interface/icons/inv_helmet_32.blp
 interface/icons/inv_helmet_33.blp
 interface/icons/inv_helmet_34.blp
 interface/icons/inv_helmet_39.blp
+interface/icons/inv_helmet_41.blp
 interface/icons/inv_helmet_44.blp
 interface/icons/inv_helmet_48.blp
 interface/icons/inv_helmet_57.blp
@@ -6142,9 +6147,12 @@ interface/icons/inv_jewelry_ring_14.blp
 interface/icons/inv_jewelry_ring_15.blp
 interface/icons/inv_jewelry_ring_17.blp
 interface/icons/inv_jewelry_ring_21.blp
+interface/icons/inv_jewelry_ring_23.blp
+interface/icons/inv_jewelry_ring_24.blp
 interface/icons/inv_jewelry_ring_25.blp
 interface/icons/inv_jewelry_ring_26.blp
 interface/icons/inv_jewelry_ring_28.blp
+interface/icons/inv_jewelry_ring_30.blp
 interface/icons/inv_jewelry_ring_31.blp
 interface/icons/inv_jewelry_talisman_01.blp
 interface/icons/inv_jewelry_talisman_06.blp
@@ -6192,6 +6200,7 @@ interface/icons/inv_misc_cape_17.blp
 interface/icons/inv_misc_cape_18.blp
 interface/icons/inv_misc_cape_19.blp
 interface/icons/inv_misc_cape_20.blp
+interface/icons/inv_misc_cape_21.blp
 interface/icons/inv_misc_cape_22.blp
 interface/icons/inv_misc_coin_02.blp
 interface/icons/inv_misc_fish_27.blp
@@ -6300,6 +6309,7 @@ interface/icons/inv_shoulder_12.blp
 interface/icons/inv_shoulder_13.blp
 interface/icons/inv_shoulder_14.blp
 interface/icons/inv_shoulder_15.blp
+interface/icons/inv_shoulder_16.blp
 interface/icons/inv_shoulder_18.blp
 interface/icons/inv_shoulder_19.blp
 interface/icons/inv_shoulder_20.blp
@@ -6704,6 +6714,7 @@ item/objectcomponents/cape/cape_cloth_b_01green.blp
 item/objectcomponents/cape/cape_cloth_b_01purple.blp
 item/objectcomponents/cape/cape_cloth_b_01yellow.blp
 item/objectcomponents/cape/cape_cloth_b_02blue.blp
+item/objectcomponents/cape/cape_cloth_b_02green.blp
 item/objectcomponents/cape/cape_cloth_b_02orange.blp
 item/objectcomponents/cape/cape_cloth_b_02red.blp
 item/objectcomponents/cape/cape_leather_a_02black.blp
@@ -6723,6 +6734,7 @@ item/objectcomponents/cape/cape_leather_b_01violet.blp
 item/objectcomponents/cape/cape_leather_c_01blue.blp
 item/objectcomponents/cape/cape_leather_c_01green.blp
 item/objectcomponents/cape/cape_leather_c_01white.blp
+item/objectcomponents/cape/cape_leather_d_01black.blp
 item/objectcomponents/cape/cape_leather_horde_c_01black.blp
 item/objectcomponents/cape/cape_leather_horde_c_01brown.blp
 item/objectcomponents/cape/cape_leather_horde_c_01green.blp
@@ -6949,6 +6961,7 @@ item/objectcomponents/head/helm_leather_a_03defias_trm.m2
 item/objectcomponents/head/helm_leather_a_03defiasblack.blp
 item/objectcomponents/head/helm_leather_a_03defiasgreen.blp
 item/objectcomponents/head/helm_leather_a_03defiasred.blp
+item/objectcomponents/head/helm_leather_a_03defiaswhite.blp
 item/objectcomponents/head/helm_leather_b_01_dwf.m2
 item/objectcomponents/head/helm_leather_b_01_dwm.m2
 item/objectcomponents/head/helm_leather_b_01_gnf.m2
@@ -6986,6 +6999,23 @@ item/objectcomponents/head/helm_leather_b_03venture_taf.m2
 item/objectcomponents/head/helm_leather_b_03venture_tam.m2
 item/objectcomponents/head/helm_leather_b_03venture_trf.m2
 item/objectcomponents/head/helm_leather_b_03venture_trm.m2
+item/objectcomponents/head/helm_leather_b_06_dwf.m2
+item/objectcomponents/head/helm_leather_b_06_dwm.m2
+item/objectcomponents/head/helm_leather_b_06_gnf.m2
+item/objectcomponents/head/helm_leather_b_06_gnm.m2
+item/objectcomponents/head/helm_leather_b_06_huf.m2
+item/objectcomponents/head/helm_leather_b_06_hum.m2
+item/objectcomponents/head/helm_leather_b_06_nif.m2
+item/objectcomponents/head/helm_leather_b_06_nim.m2
+item/objectcomponents/head/helm_leather_b_06_orf.m2
+item/objectcomponents/head/helm_leather_b_06_orm.m2
+item/objectcomponents/head/helm_leather_b_06_scf.m2
+item/objectcomponents/head/helm_leather_b_06_scm.m2
+item/objectcomponents/head/helm_leather_b_06_taf.m2
+item/objectcomponents/head/helm_leather_b_06_tam.m2
+item/objectcomponents/head/helm_leather_b_06_trf.m2
+item/objectcomponents/head/helm_leather_b_06_trm.m2
+item/objectcomponents/head/helm_leather_b_06brown.blp
 item/objectcomponents/head/helm_leather_d_01_dwf.m2
 item/objectcomponents/head/helm_leather_d_01_dwm.m2
 item/objectcomponents/head/helm_leather_d_01_gnf.m2
@@ -7388,6 +7418,7 @@ item/objectcomponents/shoulder/lshoulder_mail_d_02.m2
 item/objectcomponents/shoulder/lshoulder_plate_a_01.m2
 item/objectcomponents/shoulder/lshoulder_plate_a_02ironforgeguard.m2
 item/objectcomponents/shoulder/lshoulder_plate_b_01.m2
+item/objectcomponents/shoulder/lshoulder_plate_b_02.m2
 item/objectcomponents/shoulder/lshoulder_plate_c_01.m2
 item/objectcomponents/shoulder/lshoulder_plate_d_01.m2
 item/objectcomponents/shoulder/lshoulder_plate_d_02.m2
@@ -7431,6 +7462,7 @@ item/objectcomponents/shoulder/rshoulder_mail_d_02.m2
 item/objectcomponents/shoulder/rshoulder_plate_a_01.m2
 item/objectcomponents/shoulder/rshoulder_plate_a_02ironforgeguard.m2
 item/objectcomponents/shoulder/rshoulder_plate_b_01.m2
+item/objectcomponents/shoulder/rshoulder_plate_b_02.m2
 item/objectcomponents/shoulder/rshoulder_plate_c_01.m2
 item/objectcomponents/shoulder/rshoulder_plate_d_01.m2
 item/objectcomponents/shoulder/rshoulder_plate_d_02.m2
@@ -7475,6 +7507,7 @@ item/objectcomponents/shoulder/shoulder_leather_c_02brown.blp
 item/objectcomponents/shoulder/shoulder_leather_c_02red.blp
 item/objectcomponents/shoulder/shoulder_leather_c_02white.blp
 item/objectcomponents/shoulder/shoulder_leather_c_03blue.blp
+item/objectcomponents/shoulder/shoulder_leather_c_03red.blp
 item/objectcomponents/shoulder/shoulder_leather_c_03white.blp
 item/objectcomponents/shoulder/shoulder_leather_d_02black.blp
 item/objectcomponents/shoulder/shoulder_leather_d_02brown.blp
@@ -7502,6 +7535,7 @@ item/objectcomponents/shoulder/shoulder_mail_b_02copper.blp
 item/objectcomponents/shoulder/shoulder_mail_b_02green.blp
 item/objectcomponents/shoulder/shoulder_mail_b_02purple.blp
 item/objectcomponents/shoulder/shoulder_mail_c_01black.blp
+item/objectcomponents/shoulder/shoulder_mail_c_01silver.blp
 item/objectcomponents/shoulder/shoulder_mail_c_02black.blp
 item/objectcomponents/shoulder/shoulder_mail_c_02brown.blp
 item/objectcomponents/shoulder/shoulder_mail_c_03red.blp
@@ -7519,6 +7553,7 @@ item/objectcomponents/shoulder/shoulder_plate_b_02red.blp
 item/objectcomponents/shoulder/shoulder_plate_c_01gold.blp
 item/objectcomponents/shoulder/shoulder_plate_c_01white.blp
 item/objectcomponents/shoulder/shoulder_plate_d_02black.blp
+item/objectcomponents/shoulder/shoulder_plate_d_03.blp
 item/objectcomponents/shoulder/shoulder_plate_d_03redgold.blp
 item/objectcomponents/shoulder/shoulder_plate_d_04red.blp
 item/objectcomponents/shoulder/shoulder_plate_horde_c_05_blue.blp
@@ -7545,6 +7580,7 @@ item/objectcomponents/shoulder/shoulder_robe_b_02blue.blp
 item/objectcomponents/shoulder/shoulder_robe_b_02gold.blp
 item/objectcomponents/shoulder/shoulder_robe_b_02warmwhite.blp
 item/objectcomponents/shoulder/shoulder_robe_b_02white.blp
+item/objectcomponents/shoulder/shoulder_robe_b_03purple.blp
 item/objectcomponents/shoulder/shoulder_robe_b_03red.blp
 item/objectcomponents/shoulder/shoulder_robe_b_04green.blp
 item/objectcomponents/shoulder/shoulder_robe_b_04purple.blp
@@ -7819,6 +7855,7 @@ item/objectcomponents/weapon/knife_1h_exotic_a_02white.blp
 item/objectcomponents/weapon/knife_1h_exotic_b_01.m2
 item/objectcomponents/weapon/knife_1h_exotic_b_01black.blp
 item/objectcomponents/weapon/knife_1h_exotic_b_01green.blp
+item/objectcomponents/weapon/knife_1h_exotic_b_01red.blp
 item/objectcomponents/weapon/knife_1h_exotic_b_02.m2
 item/objectcomponents/weapon/knife_1h_exotic_b_02gold.blp
 item/objectcomponents/weapon/knife_1h_exotic_b_02green.blp
@@ -7931,6 +7968,7 @@ item/objectcomponents/weapon/misc_1h_skull_b_01black.blp
 item/objectcomponents/weapon/misc_1h_skull_b_01red.blp
 item/objectcomponents/weapon/misc_1h_skull_b_01white.blp
 item/objectcomponents/weapon/misc_1h_tankard_a_01.m2
+item/objectcomponents/weapon/misc_1h_tankard_a_01dirty.blp
 item/objectcomponents/weapon/misc_1h_tankard_a_01gold.blp
 item/objectcomponents/weapon/misc_1h_tankard_a_01wood.blp
 item/objectcomponents/weapon/misc_1h_wrench_a_01.blp
@@ -8059,6 +8097,7 @@ item/objectcomponents/weapon/sword_1h_machete_b_01_v01.blp
 item/objectcomponents/weapon/sword_1h_machete_c_01.m2
 item/objectcomponents/weapon/sword_1h_machete_c_01_v01.blp
 item/objectcomponents/weapon/sword_1h_rapier_a_01.m2
+item/objectcomponents/weapon/sword_1h_rapier_a_01gold.blp
 item/objectcomponents/weapon/sword_1h_rapier_a_01green.blp
 item/objectcomponents/weapon/sword_1h_rapier_a_01purple.blp
 item/objectcomponents/weapon/sword_1h_rapier_a_01rusty.blp
@@ -8135,6 +8174,8 @@ item/objectcomponents/weapon/sword_2h_horde_c_01.m2
 item/objectcomponents/weapon/sword_2h_horde_c_01gold.blp
 item/objectcomponents/weapon/sword_2h_horde_c_02.m2
 item/objectcomponents/weapon/sword_2h_horde_c_02red.blp
+item/objectcomponents/weapon/sword_2h_horde_c_03.m2
+item/objectcomponents/weapon/sword_2h_horde_c_03black.blp
 item/objectcomponents/weapon/sword_2h_horde_d_02.blp
 item/objectcomponents/weapon/sword_2h_horde_d_02.m2
 item/objectcomponents/weapon/sword_2h_katana_b_01.m2
@@ -8148,6 +8189,8 @@ item/objectcomponents/weapon/thrown_1h_axe_a_01black.blp
 item/objectcomponents/weapon/thrown_1h_boomerang_a_01gold.blp
 item/objectcomponents/weapon/thrown_1h_dynamite_a_01red.blp
 item/objectcomponents/weapon/thrown_1h_hammer_c_01silver.blp
+item/objectcomponents/weapon/wand_1h_horde_a_02.m2
+item/objectcomponents/weapon/wand_1h_horde_a_02red.blp
 item/objectcomponents/weapon/wand_1h_horde_a_03.m2
 item/objectcomponents/weapon/wand_1h_horde_a_03red.blp
 item/objectcomponents/weapon/wand_1h_horde_b_01.m2
@@ -8172,6 +8215,7 @@ item/texturecomponents/armlowertexture/cloth_a_06blue_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_a_06brown_bracer_al_u.blp
 item/texturecomponents/armlowertexture/cloth_a_06red_bracer_al_u.blp
 item/texturecomponents/armlowertexture/cloth_a_06red_glove_al_u.blp
+item/texturecomponents/armlowertexture/cloth_a_08purple_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/cloth_b_01brown_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_b_01yellow_glove_al_u.blp
 item/texturecomponents/armlowertexture/cloth_b_02pale_sleeve_al_u.blp
@@ -8263,6 +8307,7 @@ item/texturecomponents/armlowertexture/leather_c_03blue_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_c_03white_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_c_03white_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_d_01_glove_al_u.blp
+item/texturecomponents/armlowertexture/leather_d_03black_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_01black_bracer_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_01brown_glove_al_u.blp
 item/texturecomponents/armlowertexture/leather_horde_a_03brown_glove_al_u.blp
@@ -8361,7 +8406,12 @@ item/texturecomponents/armlowertexture/plate_c_01white_glove_al_u.blp
 item/texturecomponents/armlowertexture/plate_c_04blue_glove_al_u.blp
 item/texturecomponents/armlowertexture/plate_c_04purple_bracer_al_u.blp
 item/texturecomponents/armlowertexture/plate_c_05_silver_bracer_al_u.blp
+item/texturecomponents/armlowertexture/plate_d_02black_glove_al_u.blp
+item/texturecomponents/armlowertexture/plate_d_02black_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/plate_d_03redgold_glove_al_u.blp
+item/texturecomponents/armlowertexture/plate_d_06_dark_sleeve_al_u.blp
+item/texturecomponents/armlowertexture/plate_dungeonwarrior_a_01gold_bracer_al_u.blp
+item/texturecomponents/armlowertexture/plate_dungeonwarrior_a_01gold_glove_al_u.blp
 item/texturecomponents/armlowertexture/plate_horde_a_04red_bracer_al_u.blp
 item/texturecomponents/armlowertexture/plate_horde_a_04red_glove_al_u.blp
 item/texturecomponents/armlowertexture/plate_horde_a_05gold_bracer_al_u.blp
@@ -8396,6 +8446,7 @@ item/texturecomponents/armlowertexture/robe_c_01purple_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/robe_c_02purple_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/robe_c_02red_sleeve_al_u.blp
 item/texturecomponents/armlowertexture/robe_c_03blackblack_sleeve_al_u.blp
+item/texturecomponents/armlowertexture/robe_dungeonmage_a_01red_bracer_al_u.blp
 item/texturecomponents/armlowertexture/robe_horde_a_02red_bracer_al_u.blp
 item/texturecomponents/armlowertexture/robe_horde_a_04blue_bracer_al_u.blp
 item/texturecomponents/armlowertexture/robe_horde_b_03tan_sleeve_al_u.blp
@@ -8418,6 +8469,7 @@ item/texturecomponents/armuppertexture/cloth_a_05red_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/cloth_a_05red_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/cloth_a_06red_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/cloth_a_06red_sleeve_au_m.blp
+item/texturecomponents/armuppertexture/cloth_a_08purple_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/cloth_b_01brown_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/cloth_b_01yellow_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/cloth_b_02pale_sleeve_au_u.blp
@@ -8505,6 +8557,7 @@ item/texturecomponents/armuppertexture/mail_c_01silver_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/mail_c_03black_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/mail_c_03green_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/mail_c_03red_sleeve_au_u.blp
+item/texturecomponents/armuppertexture/mail_d_02blue_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/mail_horde_a_02green_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/mail_horde_a_02green_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/mail_horde_b_02blue_sleeve_au_f.blp
@@ -8520,7 +8573,11 @@ item/texturecomponents/armuppertexture/plate_b_03black_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/plate_b_03blue_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/plate_b_04 _purple_sleeve_au_f.blp
 item/texturecomponents/armuppertexture/plate_b_04 _purple_sleeve_au_m.blp
+item/texturecomponents/armuppertexture/plate_b_05_black_sleeve_au_f.blp
+item/texturecomponents/armuppertexture/plate_b_05_black_sleeve_au_m.blp
 item/texturecomponents/armuppertexture/plate_c_01gold_sleeve_au_u.blp
+item/texturecomponents/armuppertexture/plate_d_02black_sleeve_au_u.blp
+item/texturecomponents/armuppertexture/plate_d_06_dark_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/plate_horde_a_04red_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/plate_horde_b_02gray_sleeve_au_u.blp
 item/texturecomponents/armuppertexture/plate_horde_c_02black_sleeve_au_u.blp
@@ -8580,6 +8637,7 @@ item/texturecomponents/foottexture/cloth_b_05swasha_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_b_07blue_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_b_07brown_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_b_07white_boot_fo_u.blp
+item/texturecomponents/foottexture/cloth_c_01blue_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_c_02green_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_c_02red_boot_fo_u.blp
 item/texturecomponents/foottexture/cloth_c_03blue_boot_fo_u.blp
@@ -8615,7 +8673,9 @@ item/texturecomponents/foottexture/leather_c_01dark_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_c_02red_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_c_02white_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_c_03blue_boot_fo_u.blp
+item/texturecomponents/foottexture/leather_c_03red_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_c_03white_boot_fo_u.blp
+item/texturecomponents/foottexture/leather_d_02silver_boot_fo_u.blp
 item/texturecomponents/foottexture/leather_horde_a_01black_boot_fo_f.blp
 item/texturecomponents/foottexture/leather_horde_a_01black_boot_fo_m.blp
 item/texturecomponents/foottexture/leather_horde_a_03brown_boot_fo_u.blp
@@ -8667,6 +8727,8 @@ item/texturecomponents/foottexture/plate_b_03blue_boot_fo_u.blp
 item/texturecomponents/foottexture/plate_c_01gold_boot_fo_u.blp
 item/texturecomponents/foottexture/plate_c_01white_boot_fo_u.blp
 item/texturecomponents/foottexture/plate_d_05_blue_boot_fo_u.blp
+item/texturecomponents/foottexture/plate_d_06_sky_boot_fo_u.blp
+item/texturecomponents/foottexture/plate_dungeonwarrior_a_01gold_boot_fo_u.blp
 item/texturecomponents/foottexture/plate_horde_a_04red_boot_fo_u.blp
 item/texturecomponents/foottexture/plate_horde_b_02gray_boot_fo_u.blp
 item/texturecomponents/foottexture/plate_horde_c_01darkblack_boot_fo_u.blp
@@ -8742,6 +8804,7 @@ item/texturecomponents/handtexture/leather_c_03blue_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_c_03red_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_c_03white_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_d_01_glove_ha_u.blp
+item/texturecomponents/handtexture/leather_d_03black_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_horde_a_01black_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_horde_a_01brown_glove_ha_u.blp
 item/texturecomponents/handtexture/leather_horde_a_03brown_glove_ha_u.blp
@@ -8797,8 +8860,10 @@ item/texturecomponents/handtexture/plate_b_03blue_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_c_01gold_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_c_01white_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_c_04blue_glove_ha_u.blp
+item/texturecomponents/handtexture/plate_d_02black_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_d_03redgold_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_d_06_black_glove_ha_u.blp
+item/texturecomponents/handtexture/plate_dungeonwarrior_a_01gold_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_horde_a_04red_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_horde_a_05silver_glove_ha_u.blp
 item/texturecomponents/handtexture/plate_horde_b_02gray_glove_ha_u.blp
@@ -8847,6 +8912,7 @@ item/texturecomponents/leglowertexture/cloth_b_07brown_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_b_07white_boot_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_b_07white_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_c_01black_pant_ll_u.blp
+item/texturecomponents/leglowertexture/cloth_c_01blue_boot_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_c_01blue_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_c_01red_pant_ll_u.blp
 item/texturecomponents/leglowertexture/cloth_c_02green_boot_ll_u.blp
@@ -8928,10 +8994,12 @@ item/texturecomponents/leglowertexture/leather_c_02red_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_c_02white_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_c_03blue_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_c_03blue_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_c_03red_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_c_03red_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_c_03white_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_c_03white_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_d_02brown_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_d_02silver_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_a_01black_boot_ll_f.blp
 item/texturecomponents/leglowertexture/leather_horde_a_01black_boot_ll_m.blp
 item/texturecomponents/leglowertexture/leather_horde_a_01black_pant_ll_f.blp
@@ -8954,6 +9022,7 @@ item/texturecomponents/leglowertexture/leather_horde_b_03red_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_c_01black_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_c_01green_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_c_01green_pant_ll_u.blp
+item/texturecomponents/leglowertexture/leather_horde_c_01purple_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_c_01red_boot_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_c_01red_pant_ll_u.blp
 item/texturecomponents/leglowertexture/leather_horde_c_02brown_boot_ll_u.blp
@@ -9001,6 +9070,7 @@ item/texturecomponents/leglowertexture/mail_c_03green_pant_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_03red_boot_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_03red_pant_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_04black_boot_ll_u.blp
+item/texturecomponents/leglowertexture/mail_c_04black_pant_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_04brown_boot_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_04brown_pant_ll_u.blp
 item/texturecomponents/leglowertexture/mail_c_04red_boot_ll_u.blp
@@ -9037,7 +9107,11 @@ item/texturecomponents/leglowertexture/plate_b_03blue_pant_ll_u.blp
 item/texturecomponents/leglowertexture/plate_c_01gold_boot_ll_u.blp
 item/texturecomponents/leglowertexture/plate_c_01gold_pant_ll_u.blp
 item/texturecomponents/leglowertexture/plate_c_01white_boot_ll_u.blp
+item/texturecomponents/leglowertexture/plate_c_05_gold_pant_ll_f.blp
+item/texturecomponents/leglowertexture/plate_c_05_gold_pant_ll_m.blp
 item/texturecomponents/leglowertexture/plate_d_05_blue_boot_ll_u.blp
+item/texturecomponents/leglowertexture/plate_d_06_sky_boot_ll_u.blp
+item/texturecomponents/leglowertexture/plate_dungeonwarrior_a_01gold_boot_ll_u.blp
 item/texturecomponents/leglowertexture/plate_horde_a_04red_boot_ll_u.blp
 item/texturecomponents/leglowertexture/plate_horde_a_04red_pant_ll_u.blp
 item/texturecomponents/leglowertexture/plate_horde_b_02gray_boot_ll_u.blp
@@ -9174,6 +9248,7 @@ item/texturecomponents/leguppertexture/cloth_horde_c_01green_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_c_01green_pant_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_c_01purple_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_c_01purple_pant_lu_u.blp
+item/texturecomponents/leguppertexture/cloth_horde_c_01red_belt_lu_u.blp
 item/texturecomponents/leguppertexture/cloth_horde_c_01teal_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_a_01_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_a_01_pant_lu_u.blp
@@ -9243,6 +9318,7 @@ item/texturecomponents/leguppertexture/leather_horde_b_03red_pant_lu_f.blp
 item/texturecomponents/leguppertexture/leather_horde_b_03red_pant_lu_m.blp
 item/texturecomponents/leguppertexture/leather_horde_c_01green_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_c_01green_pant_lu_u.blp
+item/texturecomponents/leguppertexture/leather_horde_c_01purple_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_c_01red_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_c_02brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_c_02green_pant_lu_u.blp
@@ -9284,6 +9360,8 @@ item/texturecomponents/leguppertexture/mail_c_03green_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_c_03red_belt_lu_u.blp
 item/texturecomponents/leguppertexture/mail_c_03red_pant_lu_u.blp
 item/texturecomponents/leguppertexture/mail_c_04black_belt_lu_u.blp
+item/texturecomponents/leguppertexture/mail_c_04black_pant_lu_f.blp
+item/texturecomponents/leguppertexture/mail_c_04black_pant_lu_m.blp
 item/texturecomponents/leguppertexture/mail_c_04brown_belt_lu_u.blp
 item/texturecomponents/leguppertexture/mail_c_04brown_pant_lu_f.blp
 item/texturecomponents/leguppertexture/mail_c_04brown_pant_lu_m.blp
@@ -9322,7 +9400,11 @@ item/texturecomponents/leguppertexture/plate_c_01gold_belt_lu_u.blp
 item/texturecomponents/leguppertexture/plate_c_01gold_pant_lu_u.blp
 item/texturecomponents/leguppertexture/plate_c_01white_belt_lu_u.blp
 item/texturecomponents/leguppertexture/plate_c_03_belt_lu_u.blp
+item/texturecomponents/leguppertexture/plate_c_05_gold_pant_lu_f.blp
+item/texturecomponents/leguppertexture/plate_c_05_gold_pant_lu_m.blp
 item/texturecomponents/leguppertexture/plate_d_02_belt_lu_u.blp
+item/texturecomponents/leguppertexture/plate_d_05_gold_belt_lu_u.blp
+item/texturecomponents/leguppertexture/plate_d_05_silver_belt_lu_u.blp
 item/texturecomponents/leguppertexture/plate_horde_a_04red_belt_lu_u.blp
 item/texturecomponents/leguppertexture/plate_horde_a_04red_pant_lu_u.blp
 item/texturecomponents/leguppertexture/plate_horde_a_05silver_belt_lu_u.blp
@@ -9373,6 +9455,7 @@ item/texturecomponents/leguppertexture/robe_c_03white_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_d_01green_pant_lu_f.blp
 item/texturecomponents/leguppertexture/robe_d_01green_pant_lu_m.blp
 item/texturecomponents/leguppertexture/robe_d_02brown_pant_lu_u.blp
+item/texturecomponents/leguppertexture/robe_dungeonmage_a_01red_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_01brown_belt_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_01brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/robe_horde_a_01dark_pant_lu_u.blp
@@ -9418,6 +9501,8 @@ item/texturecomponents/torsolowertexture/cloth_a_05red_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/cloth_a_05red_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/cloth_a_06red_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/cloth_a_06red_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/cloth_a_08purple_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/cloth_a_08purple_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/cloth_b_01brown_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/cloth_b_01brown_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/cloth_b_01gray_chest_tl_f.blp
@@ -9582,6 +9667,8 @@ item/texturecomponents/torsolowertexture/mail_c_04brown_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_c_04silver_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_c_04silver_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_d_01gold_chest_tl_u.blp
+item/texturecomponents/torsolowertexture/mail_d_02blue_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/mail_d_02blue_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_horde_a_01_blue_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/mail_horde_a_01_blue_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/mail_horde_a_01_green_chest_tl_f.blp
@@ -9612,9 +9699,14 @@ item/texturecomponents/torsolowertexture/plate_b_03blue_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/plate_b_03blue_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/plate_b_04 _purple_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/plate_b_04 _purple_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/plate_b_05_black_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/plate_b_05_black_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/plate_c_01gold_chest_tl_u.blp
+item/texturecomponents/torsolowertexture/plate_d_02black_chest_tl_u.blp
 item/texturecomponents/torsolowertexture/plate_d_06_black_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/plate_d_06_black_chest_tl_m.blp
+item/texturecomponents/torsolowertexture/plate_d_06_dark_chest_tl_f.blp
+item/texturecomponents/torsolowertexture/plate_d_06_dark_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/plate_horde_a_04red_chest_tl_f.blp
 item/texturecomponents/torsolowertexture/plate_horde_a_04red_chest_tl_m.blp
 item/texturecomponents/torsolowertexture/plate_horde_b_02gray_chest_tl_f.blp
@@ -9716,6 +9808,8 @@ item/texturecomponents/torsouppertexture/cloth_a_05red_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/cloth_a_05red_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/cloth_a_06red_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/cloth_a_06red_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/cloth_a_08purple_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/cloth_a_08purple_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/cloth_b_01brown_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/cloth_b_01brown_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/cloth_b_01gray_chest_tu_f.blp
@@ -9885,6 +9979,8 @@ item/texturecomponents/torsouppertexture/mail_c_04brown_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_c_04silver_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_c_04silver_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_d_01gold_chest_tu_u.blp
+item/texturecomponents/torsouppertexture/mail_d_02blue_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/mail_d_02blue_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_horde_a_01_blue_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/mail_horde_a_01_blue_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/mail_horde_a_01_green_chest_tu_f.blp
@@ -9915,9 +10011,14 @@ item/texturecomponents/torsouppertexture/plate_b_03blue_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/plate_b_03blue_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/plate_b_04 _purple_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/plate_b_04 _purple_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/plate_b_05_black_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/plate_b_05_black_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/plate_c_01gold_chest_tu_u.blp
+item/texturecomponents/torsouppertexture/plate_d_02black_chest_tu_u.blp
 item/texturecomponents/torsouppertexture/plate_d_06_black_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/plate_d_06_black_chest_tu_m.blp
+item/texturecomponents/torsouppertexture/plate_d_06_dark_chest_tu_f.blp
+item/texturecomponents/torsouppertexture/plate_d_06_dark_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/plate_horde_a_04red_chest_tu_f.blp
 item/texturecomponents/torsouppertexture/plate_horde_a_04red_chest_tu_m.blp
 item/texturecomponents/torsouppertexture/plate_horde_b_02gray_chest_tu_f.blp
@@ -15869,6 +15970,7 @@ world/nodxt/generic/passivedoodads/volumetriclights/lightshaftb.m2
 world/nodxt/generic/passivedoodads/volumetriclights/lightshaftc.m2
 world/nodxt/generic/passivedoodads/volumetriclights/st_lightshaft.m2
 world/outland/passivedoodads/hangingcrystals/crystalhanging.blp
+world/outland/passivedoodads/hangingcrystals/flare_low.blp
 world/outland/passivedoodads/hangingcrystals/outlandhangingcrystal01.m2
 world/outland/passivedoodads/rocks/crackedground.blp
 world/outland/passivedoodads/rocks/floatingrock_001 copy.blp

@@ -674,6 +674,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-071] spec 14 §14.5, the Temple of Atal'Hakkar (issue #52 I52.8).
+        (
+            "target:st_fresh_clear",
+            "dungeon:sunken_temple",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:st_run_duration",
+            "dungeon:sunken_temple",
+            "run_ticks.p50",
+            8500,
+            11000,
+        ),
+        (
+            "target:st_trash_fight",
+            "dungeon:sunken_temple",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

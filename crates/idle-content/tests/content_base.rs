@@ -2280,7 +2280,7 @@ fn every_wearable_item_has_a_display_id() {
     // its bosses' 26. I49.9: bracket_blue's level-50 tier, 31.
     // Issue #52, I52.2: the Temple of Atal'Hakkar's ring trash, 8 exported items. I52.3: its
     // inner trash's 50. I52.4: its first bosses' 5. I52.5: its other bosses' and the flames
-    // event creatures' 15.
+    // event creatures' 15. I52.8: bracket_blue's level-54 tier, 58.
     assert_eq!(
         worn,
         636 + 29
@@ -2313,7 +2313,8 @@ fn every_wearable_item_has_a_display_id() {
             + 8
             + 50
             + 5
-            + 15,
+            + 15
+            + 58,
         "the export's items and the stand-ins"
     );
 }
