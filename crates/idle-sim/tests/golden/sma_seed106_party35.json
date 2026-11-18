@@ -43,11 +43,11 @@
       }
     ],
     [
-      5007,
+      5010,
       "AcknowledgeSummary"
     ],
     [
-      5007,
+      5010,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17720,
+      17724,
       "AcknowledgeSummary"
     ],
     [
-      17720,
+      17724,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      23674,
+      23682,
       "AcknowledgeSummary"
     ],
     [
-      23674,
+      23682,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      28960,
+      28969,
       "AcknowledgeSummary"
     ],
     [
-      28960,
+      28969,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      35689,
+      35698,
       "AcknowledgeSummary"
     ],
     [
-      35689,
+      35698,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      41035,
+      41043,
       "AcknowledgeSummary"
     ],
     [
-      41035,
+      41043,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -137,11 +137,11 @@
       }
     ],
     [
-      41935,
+      41943,
       "AcknowledgeSummary"
     ],
     [
-      41935,
+      41943,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -151,11 +151,11 @@
       }
     ],
     [
-      42734,
+      42742,
       "AcknowledgeSummary"
     ],
     [
-      42734,
+      42742,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -165,11 +165,11 @@
       }
     ],
     [
-      45292,
+      45301,
       "AcknowledgeSummary"
     ],
     [
-      45292,
+      45301,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_armory",
@@ -179,10 +179,10 @@
       }
     ]
   ],
-  "ticks": 48091,
+  "ticks": 48101,
   "expect": {
-    "event_hash": "blake3:9f31c12f516deee1234f9f3ab80aa8a90b14d445576f1807c242322bd63e406e",
-    "state_hash": "blake3:85f8686956605da9bcd645cb9ebc97353d5174079cbc34f9190eb7cc855bca87",
+    "event_hash": "blake3:38c27eb4909310de019a89efc2ee32682b8de9dc303b07708f63a383e61969f4",
+    "state_hash": "blake3:23d157d6cf2bd7839c238e72f1c08d242eea2c9b6a7db802ae66ed793473c1f9",
     "outcome": "wiped"
   }
 }

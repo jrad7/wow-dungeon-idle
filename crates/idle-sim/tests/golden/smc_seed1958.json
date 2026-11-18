@@ -43,11 +43,11 @@
       }
     ],
     [
-      4832,
+      4835,
       "AcknowledgeSummary"
     ],
     [
-      4832,
+      4835,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17017,
+      16823,
       "AcknowledgeSummary"
     ],
     [
-      17017,
+      16823,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      23318,
+      23125,
       "AcknowledgeSummary"
     ],
     [
-      23318,
+      23125,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      28334,
+      28301,
       "AcknowledgeSummary"
     ],
     [
-      28334,
+      28301,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      34906,
+      34874,
       "AcknowledgeSummary"
     ],
     [
-      34906,
+      34874,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      40517,
+      40485,
       "AcknowledgeSummary"
     ],
     [
-      40517,
+      40485,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -137,11 +137,11 @@
       }
     ],
     [
-      41459,
+      41427,
       "AcknowledgeSummary"
     ],
     [
-      41459,
+      41427,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -151,11 +151,11 @@
       }
     ],
     [
-      42499,
+      42467,
       "AcknowledgeSummary"
     ],
     [
-      42499,
+      42467,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -165,11 +165,11 @@
       }
     ],
     [
-      44820,
+      44789,
       "AcknowledgeSummary"
     ],
     [
-      44820,
+      44789,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_armory",
@@ -179,11 +179,11 @@
       }
     ],
     [
-      47637,
+      47607,
       "AcknowledgeSummary"
     ],
     [
-      47637,
+      47607,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -193,11 +193,11 @@
       }
     ],
     [
-      48707,
+      48678,
       "AcknowledgeSummary"
     ],
     [
-      48707,
+      48678,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -207,11 +207,11 @@
       }
     ],
     [
-      49768,
+      49740,
       "AcknowledgeSummary"
     ],
     [
-      49768,
+      49740,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -221,11 +221,11 @@
       }
     ],
     [
-      50657,
+      50630,
       "AcknowledgeSummary"
     ],
     [
-      50657,
+      50630,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -235,11 +235,11 @@
       }
     ],
     [
-      51642,
+      51616,
       "AcknowledgeSummary"
     ],
     [
-      51642,
+      51616,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -249,11 +249,11 @@
       }
     ],
     [
-      52583,
+      52558,
       "AcknowledgeSummary"
     ],
     [
-      52583,
+      52558,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -263,11 +263,11 @@
       }
     ],
     [
-      53539,
+      53515,
       "AcknowledgeSummary"
     ],
     [
-      53539,
+      53515,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -277,11 +277,11 @@
       }
     ],
     [
-      54584,
+      54561,
       "AcknowledgeSummary"
     ],
     [
-      54584,
+      54561,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -291,11 +291,11 @@
       }
     ],
     [
-      57166,
+      57144,
       "AcknowledgeSummary"
     ],
     [
-      57166,
+      57144,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -305,10 +305,10 @@
       }
     ]
   ],
-  "ticks": 59611,
+  "ticks": 59589,
   "expect": {
-    "event_hash": "blake3:3722c3be005d7b0707cf78d76f0d77516bf8bb38aa6608731119f50b5013b4b8",
-    "state_hash": "blake3:2623686f926cf9c0c6bab1388646de764f1125a5520f3084cec86657f3ab403a",
+    "event_hash": "blake3:8bc3610bd794b70e47413338b169ca7d050e7f9713d09156afb1908ea47974f1",
+    "state_hash": "blake3:0feaf246ab6e1892da818204b2fa10dedf12ce5760eaa6c38feb2a5c64893b66",
     "outcome": "cleared"
   }
 }

@@ -43,11 +43,11 @@
       }
     ],
     [
-      4832,
+      4835,
       "AcknowledgeSummary"
     ],
     [
-      4832,
+      4835,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17017,
+      16823,
       "AcknowledgeSummary"
     ],
     [
-      17017,
+      16823,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      23318,
+      23125,
       "AcknowledgeSummary"
     ],
     [
-      23318,
+      23125,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      28334,
+      28301,
       "AcknowledgeSummary"
     ],
     [
-      28334,
+      28301,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      34906,
+      34874,
       "AcknowledgeSummary"
     ],
     [
-      34906,
+      34874,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      40517,
+      40485,
       "AcknowledgeSummary"
     ],
     [
-      40517,
+      40485,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -137,11 +137,11 @@
       }
     ],
     [
-      41459,
+      41427,
       "AcknowledgeSummary"
     ],
     [
-      41459,
+      41427,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -151,11 +151,11 @@
       }
     ],
     [
-      42499,
+      42467,
       "AcknowledgeSummary"
     ],
     [
-      42499,
+      42467,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -165,11 +165,11 @@
       }
     ],
     [
-      44820,
+      44789,
       "AcknowledgeSummary"
     ],
     [
-      44820,
+      44789,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_armory",
@@ -179,11 +179,11 @@
       }
     ],
     [
-      47637,
+      47607,
       "AcknowledgeSummary"
     ],
     [
-      47637,
+      47607,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -193,11 +193,11 @@
       }
     ],
     [
-      48707,
+      48678,
       "AcknowledgeSummary"
     ],
     [
-      48707,
+      48678,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -207,11 +207,11 @@
       }
     ],
     [
-      49768,
+      49740,
       "AcknowledgeSummary"
     ],
     [
-      49768,
+      49740,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -221,11 +221,11 @@
       }
     ],
     [
-      50657,
+      50630,
       "AcknowledgeSummary"
     ],
     [
-      50657,
+      50630,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -235,11 +235,11 @@
       }
     ],
     [
-      51642,
+      51616,
       "AcknowledgeSummary"
     ],
     [
-      51642,
+      51616,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -249,11 +249,11 @@
       }
     ],
     [
-      52583,
+      52558,
       "AcknowledgeSummary"
     ],
     [
-      52583,
+      52558,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -263,11 +263,11 @@
       }
     ],
     [
-      53539,
+      53515,
       "AcknowledgeSummary"
     ],
     [
-      53539,
+      53515,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -277,11 +277,11 @@
       }
     ],
     [
-      54584,
+      54561,
       "AcknowledgeSummary"
     ],
     [
-      54584,
+      54561,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -291,11 +291,11 @@
       }
     ],
     [
-      57166,
+      57144,
       "AcknowledgeSummary"
     ],
     [
-      57166,
+      57144,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_cathedral",
@@ -305,11 +305,11 @@
       }
     ],
     [
-      59611,
+      59590,
       "AcknowledgeSummary"
     ],
     [
-      59611,
+      59590,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_downs",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      60796,
+      60776,
       "AcknowledgeSummary"
     ],
     [
-      60796,
+      60776,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_downs",
@@ -333,11 +333,11 @@
       }
     ],
     [
-      61617,
+      61598,
       "AcknowledgeSummary"
     ],
     [
-      61617,
+      61598,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_downs",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      65947,
+      65929,
       "AcknowledgeSummary"
     ],
     [
-      65947,
+      65929,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_downs",
@@ -361,11 +361,11 @@
       }
     ],
     [
-      70378,
+      70361,
       "AcknowledgeSummary"
     ],
     [
-      70378,
+      70361,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -375,11 +375,11 @@
       }
     ],
     [
-      73756,
+      73740,
       "AcknowledgeSummary"
     ],
     [
-      73756,
+      73740,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -389,11 +389,11 @@
       }
     ],
     [
-      79201,
+      79185,
       "AcknowledgeSummary"
     ],
     [
-      79201,
+      79185,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -403,11 +403,11 @@
       }
     ],
     [
-      85354,
+      85338,
       "AcknowledgeSummary"
     ],
     [
-      85354,
+      85338,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -417,11 +417,11 @@
       }
     ],
     [
-      90654,
+      90639,
       "AcknowledgeSummary"
     ],
     [
-      90654,
+      90639,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -431,10 +431,10 @@
       }
     ]
   ],
-  "ticks": 91707,
+  "ticks": 91693,
   "expect": {
-    "event_hash": "blake3:302e8948ff58bfbc99d3f4caeebf63c2c8e68ef15c1ba58124b3100ea3dd007f",
-    "state_hash": "blake3:b7b9538c9b4f679bdac54d76231cbe6897d5c2d1c5a9149f9a0be86782a62f27",
+    "event_hash": "blake3:d1c0c3933364adb14c0bdc4534b72000d20a374dc583c0c1b508851a88c0b7bf",
+    "state_hash": "blake3:8864e06546ccbf45fbf52f484dc265688e16f97b53ce5fe70e154b8a0005d8c5",
     "outcome": "wiped"
   }
 }

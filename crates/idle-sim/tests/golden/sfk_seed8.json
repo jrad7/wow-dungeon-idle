@@ -43,11 +43,11 @@
       }
     ],
     [
-      5229,
+      5232,
       "AcknowledgeSummary"
     ],
     [
-      5229,
+      5232,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17337,
+      17341,
       "AcknowledgeSummary"
     ],
     [
-      17337,
+      17341,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      24047,
+      24052,
       "AcknowledgeSummary"
     ],
     [
-      24047,
+      24052,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,10 +91,10 @@
       }
     ]
   ],
-  "ticks": 25673,
+  "ticks": 25649,
   "expect": {
-    "event_hash": "blake3:9e1fc406e7bb17ed1d1f0da2b7772fbdffaafccca9a50c2e1cfe65ba8ecc7a33",
-    "state_hash": "blake3:1b894790b700cf4992a9c904e94166ef7737a6d89e831e679eefaab119df77e3",
+    "event_hash": "blake3:947b2531c63925b693fef6bfb5525f798f6d8d0ee06954491a0c926188135695",
+    "state_hash": "blake3:54ca015b2de7ad59e2eca72f3747f00f8b07dea2ba6f746ec8606bf8cb01717b",
     "outcome": "wiped"
   }
 }

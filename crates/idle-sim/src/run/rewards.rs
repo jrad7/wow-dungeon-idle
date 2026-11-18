@@ -1,10 +1,10 @@
 //! The reward step after a won fight, and loot that lands in the bag:
 //! spec 06 §3.4–§3.5, spec 08 §3.1, §3.7. Tags: RUN-008, RUN-014,
-//! PROG-001, PROG-050.
+//! PROG-001, PROG-050, PROG-062.
 
 use idle_content::ContentDb;
 use idle_content::key::{CreatureKey, LootTableKey};
-use idle_content::run::OutcomeScope;
+use idle_content::run::{Classification, OutcomeScope};
 
 use crate::Ctx;
 use crate::combat::unit::{Combat, Team, UnitSource, UnitState};
@@ -173,6 +173,11 @@ fn kills_of(content: &ContentDb, combat: &Combat) -> Vec<PendingKill> {
 /// The last `won` kills are the fight just won's, so their loot names
 /// their unit (`LootSource::Kill`); the earlier packs' fights are over,
 /// so theirs names only the creature (`LootSource::SequenceKill`).
+/// After each kill's own table, a `Boss` kill (with a table or none) whose
+/// roll put no Uncommon-or-better equipment in the bag rolls the run's
+/// dungeon's `boss_loot_floor` once, with the same source and multipliers
+/// (`[PROG-062]`); a boss's floor item is held for the loot roll like its
+/// own drops (`[PROG-053]`).
 pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
     let content = ctx.content;
     let now = ctx.state.tick;
@@ -211,12 +216,18 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
         progression::award_kills(ctx.events, now, t, slot, member, &xp_kills, m.xp_bp);
         progression::talents::assign_random_defaults(content, member);
     }
+    let floor = content
+        .by_id(&run.dungeon)
+        .and_then(|d| d.boss_loot_floor.as_ref())
+        .and_then(|l| content.key(l));
     let mut coin = 0u64;
     for &(i, k, creature) in &kills {
         let def = content.get(creature);
-        let Some(table) = def.loot.as_ref().and_then(|l| content.key(l)) else {
+        let table = def.loot.as_ref().and_then(|l| content.key(l));
+        let boss = def.classification == Classification::Boss;
+        if table.is_none() && !boss {
             continue;
-        };
+        }
         let creature = def.id.as_str().to_owned();
         let from = if i < earlier {
             LootSource::SequenceKill { creature }
@@ -226,16 +237,37 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
                 creature,
             }
         };
-        let rolled = drop_table(
-            ctx,
-            table,
-            scale(k.loot_mult_bp, m.loot_bp),
-            m.coin_bp,
-            &from,
-        );
-        coin = coin.saturating_add(rolled);
+        let loot_mult_bp = scale(k.loot_mult_bp, m.loot_bp);
+        let bag = ctx.state.run.as_ref().map_or(0, |r| r.loot_bag.len());
+        if let Some(table) = table {
+            let rolled = drop_table(ctx, table, loot_mult_bp, m.coin_bp, &from);
+            coin = coin.saturating_add(rolled);
+        }
+        // The boss loot floor (`[PROG-062]`): a boss whose own table gave
+        // no Uncommon-or-better equipment rolls the dungeon's floor once.
+        // A consumable never enters the bag, so the bag's new items are
+        // exactly the kill's other drops.
+        if boss
+            && let Some(floor) = floor
+            && !gave_gear(content, ctx.state.run.as_ref(), bag)
+        {
+            let rolled = drop_table(ctx, floor, loot_mult_bp, m.coin_bp, &from);
+            coin = coin.saturating_add(rolled);
+        }
     }
     gold(ctx, coin);
+}
+
+/// Whether the run's loot bag holds an Uncommon-or-better equipment item at
+/// or after index `from` (`[PROG-062]`).
+fn gave_gear(content: &ContentDb, run: Option<&crate::state::Run>, from: usize) -> bool {
+    run.is_some_and(|r| {
+        r.loot_bag.iter().skip(from).any(|it| {
+            content
+                .by_id(&it.def)
+                .is_some_and(|d| d.is_uncommon_plus_equipment())
+        })
+    })
 }
 
 /// `a × b / 10 000`.

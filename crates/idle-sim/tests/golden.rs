@@ -35,7 +35,7 @@ const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed3", include_str!("golden/rfc_seed3.json")),
     // RFC clear, then WC.
     ("wc_seed1", include_str!("golden/wc_seed1.json")),
-    ("wc_seed5", include_str!("golden/wc_seed5.json")),
+    ("wc_seed2", include_str!("golden/wc_seed2.json")),
     // RFC and WC clears, then DM.
     ("dm_seed8", include_str!("golden/dm_seed8.json")),
     ("dm_seed1", include_str!("golden/dm_seed1.json")),
@@ -180,12 +180,16 @@ const GOLDENS: &[(&str, &str)] = &[
 /// choice is still open on it). Since I49.9's tune `mar_seed1958_party42` is the
 /// first, which wipes on Theradras, and `mar_seed1958` retries until a run
 /// clears (the fourth, after wipes on Rotgrip and Noxxion, at 35 % fresh clears).
+/// Issue #50 I50.2's boss loot floor (`[PROG-062]`) moved every run's length, so each
+/// ladder's `StartRun` was moved to the previous run's `RunFinished` burst; every
+/// golden kept its outcome but WC's wipe `wc_seed5`, which now clears: it is
+/// `wc_seed2`, the first ladder seed that wipes in WC.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
     ("rfc_seed3", "wiped", Some(RFC)),
     ("wc_seed1", "cleared", Some(WC)),
-    ("wc_seed5", "wiped", Some(WC)),
+    ("wc_seed2", "wiped", Some(WC)),
     ("dm_seed8", "cleared", Some(DM)),
     ("dm_seed1", "wiped", Some(DM)),
     ("sfk_seed14", "cleared", Some(SFK)),

@@ -373,7 +373,7 @@ fn a_card_per_held_item_names_the_boss() {
         items
     );
     let card = &popup.cards[0];
-    assert_eq!(card.name, "Crystalline Cuffs");
+    assert_eq!(card.name, "Cursed Felblade");
     assert!(card.icon.is_some());
     assert!(card.kind_line.starts_with("Uncommon"), "{}", card.kind_line);
     assert!(card.can_roll);

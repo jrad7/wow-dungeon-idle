@@ -43,11 +43,11 @@
       }
     ],
     [
-      5007,
+      5010,
       "AcknowledgeSummary"
     ],
     [
-      5007,
+      5010,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      17720,
+      17724,
       "AcknowledgeSummary"
     ],
     [
-      17720,
+      17724,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      23674,
+      23682,
       "AcknowledgeSummary"
     ],
     [
-      23674,
+      23682,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      29033,
+      28969,
       "AcknowledgeSummary"
     ],
     [
-      29033,
+      28969,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      35762,
+      35698,
       "AcknowledgeSummary"
     ],
     [
-      35762,
+      35698,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      41157,
+      41043,
       "AcknowledgeSummary"
     ],
     [
-      41157,
+      41043,
       {
         "StartRun": {
           "dungeon": "dungeon:scarlet_monastery_library",
@@ -137,10 +137,10 @@
       }
     ]
   ],
-  "ticks": 42183,
+  "ticks": 41943,
   "expect": {
-    "event_hash": "blake3:97da864110d54d76386542c89f70c898a8ddae822eaf7cc46dc937af2e3d0120",
-    "state_hash": "blake3:15e7a46bc1d4cb2ea140569891c3232057d4027e80ecf7d1af144ed861711d65",
+    "event_hash": "blake3:975c5a62d6bbb31bf56c6d4c33c9290e9021837b2b420ff603ba752b619c889d",
+    "state_hash": "blake3:b4f914ec59fa2f460d84b540a2c3a92022e88c6294ec14eb35c2d16083720b30",
     "outcome": "wiped"
   }
 }
