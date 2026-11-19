@@ -727,6 +727,19 @@
       }
     },
     {
+      "id": "loot:baelgar",
+      "entries": [
+        {
+          "reference": "loot:ref.30226",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 9016,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:blazing_fireguard",
       "entries": [
         {
@@ -1046,6 +1059,23 @@
       ],
       "source": {
         "vmangos_entry": 9029,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:fineous_darkvire",
+      "entries": [
+        {
+          "reference": "loot:ref.30242",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        376,
+        1675
+      ],
+      "source": {
+        "vmangos_entry": 9056,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1990,6 +2020,35 @@
       }
     },
     {
+      "id": "loot:ref.30226",
+      "entries": [
+        {
+          "item": "item:lavacrest_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:force_of_magma",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rubidium_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sash_of_the_burning_heart",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30226,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30228",
       "entries": [
         {
@@ -2260,6 +2319,83 @@
       }
     },
     {
+      "id": "loot:ref.30240",
+      "entries": [
+        {
+          "item": "item:boreal_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:chillsteel_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arbiters_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dark_warders_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30240,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30241",
+      "entries": [
+        {
+          "item": "item:vereks_collar",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vereks_leash",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30241,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30242",
+      "entries": [
+        {
+          "item": "item:chief_architects_monocle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:senior_designers_pantaloons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lead_surveyors_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:foremans_head_protector",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30242,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30249",
       "entries": [
         {
@@ -2456,6 +2592,19 @@
       }
     },
     {
+      "id": "loot:verek",
+      "entries": [
+        {
+          "reference": "loot:ref.30241",
+          "chance_bp": 2500
+        }
+      ],
+      "source": {
+        "vmangos_entry": 9042,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:warbringer_construct",
       "entries": [
         {
@@ -2581,6 +2730,23 @@
       ],
       "source": {
         "vmangos_entry": 8905,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:warder_stilgiss",
+      "entries": [
+        {
+          "reference": "loot:ref.30240",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        694,
+        912
+      ],
+      "source": {
+        "vmangos_entry": 9041,
         "vmangos_table": "creature_loot_template"
       }
     }

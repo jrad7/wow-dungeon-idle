@@ -111,6 +111,88 @@
         }
       ],
       "notes": "Spec 14 §15.3: Bloodlust 21049 for the rest of the fight, 30 % faster turns."
+    },
+    {
+      "id": "aura:creature.frost_armor",
+      "name": "Frost Armor",
+      "icon": "Spell_Frost_FrostArmor02",
+      "kind": "buff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.3: Warder Stilgiss' Frost Armor (spell 12544, aura 22), +20 % armour for the fight."
+    },
+    {
+      "id": "aura:creature.seal_of_reckoning",
+      "name": "Seal of Reckoning",
+      "icon": "Spell_Holy_SealOfWrath",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.3: Fineous Darkvire's Seal of Reckoning (spell 15346), +25 % damage done for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.curse_of_the_elemental_lord",
+      "name": "Curse of the Elemental Lord",
+      "icon": "Spell_Fire_LavaSpawn",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": 2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.3: Curse of the Elemental Lord (spell 26977, aura 22), +25 % fire damage taken for 30 s, a curse a decurse removes."
+    },
+    {
+      "id": "aura:creature.magma_splash",
+      "name": "Magma Splash",
+      "icon": "Spell_Fire_Immolation",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 2000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §15.3: Magma Splash's burn (spell 23379, aura 3), a fire hit every 3 s for 15 s."
     }
   ]
 }

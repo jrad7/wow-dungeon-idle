@@ -743,6 +743,202 @@
         }
       ],
       "notes": "Spec 14 §15.3: Scorching Totem 15038 flattened into a periodic fire hit on one hero (RFK's totems); Fire Ward left out."
+    },
+    {
+      "id": "gambit:creature.warder_stilgiss.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.frost_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.frost_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.frost_nova",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §15.3: EventAI and creature_spells 90410. Frost Armor once at the pull; Frost Ward, the flight at 15 % and the run when his target is frozen are left out."
+    },
+    {
+      "id": "gambit:creature.verek.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_blood",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_blood"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §15.3: EventAI 904201-904202. Enrage 8599 once below 30 % is the shared fight-long enrage."
+    },
+    {
+      "id": "gambit:creature.fineous_darkvire.default",
+      "gambits": [
+        {
+          "priority": 3,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 4000
+            }
+          },
+          "ability": "ability:creature.fineous_holy_light_40",
+          "target": "self"
+        },
+        {
+          "priority": 4,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.fineous_holy_light_60",
+          "target": "self"
+        },
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 2000
+            }
+          },
+          "ability": "ability:creature.seal_of_reckoning",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.devotion_aura",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.devotion_aura",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.holy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §15.3: EventAI 905601-905606. Holy Light once at 60 % and once at 40 % (two fight-long ids), Seal of Reckoning once below 20 %; Kick is left out."
+    },
+    {
+      "id": "gambit:creature.lord_incendius.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_the_elemental_lord",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_the_elemental_lord"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fiery_burst",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.flamestrike",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §15.3: creature_spells 90170. Mighty Blow 14099 is the shared heavy_strike, Fire Storm 13899 the shared flamestrike. He melees in fire (damage_school 2)."
+    },
+    {
+      "id": "gambit:creature.baelgar.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.magma_splash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §15.3: creature_spells 90160. His four Spawn summons (EventAI 13895 at 82, 62, 42 and 22 %) become one wave at 50 %: an opening aura on his pack (task I53.9)."
+    },
+    {
+      "id": "gambit:creature.spawn_of_baelgar.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §15.3: Bael'Gar's wave add, melee only (in fire, damage_school 2)."
     }
   ]
 }

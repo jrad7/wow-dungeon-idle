@@ -518,6 +518,28 @@
       }
     },
     {
+      "id": "item:boreal_mantle",
+      "name": "Boreal Mantle",
+      "icon": "INV_Shoulder_02",
+      "display_id": 21771,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "sta": 5,
+        "intellect": 8,
+        "armor": 61
+      },
+      "sell_price_copper": 12720,
+      "buy_price_copper": 63602,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11782
+      }
+    },
+    {
       "id": "item:braincage",
       "name": "Braincage",
       "icon": "INV_Helmet_10",
@@ -538,6 +560,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 12549
+      }
+    },
+    {
+      "id": "item:chillsteel_girdle",
+      "name": "Chillsteel Girdle",
+      "icon": "INV_Belt_33",
+      "display_id": 28696,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "mail",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "intellect": 20,
+        "spirit": 7,
+        "armor": 190
+      },
+      "sell_price_copper": 12767,
+      "buy_price_copper": 63838,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11783
       }
     },
     {
@@ -856,6 +900,52 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 22266
+      }
+    },
+    {
+      "id": "item:force_of_magma",
+      "name": "Force of Magma",
+      "icon": "INV_Hammer_09",
+      "display_id": 21793,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "str": 14,
+        "dps_x100": 4813,
+        "speed_ms": 3200
+      },
+      "sell_price_copper": 50177,
+      "buy_price_copper": 250889,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11803
+      }
+    },
+    {
+      "id": "item:foremans_head_protector",
+      "name": "Foreman's Head Protector",
+      "icon": "INV_Helmet_20",
+      "display_id": 34564,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "plate",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "str": 15,
+        "sta": 14,
+        "intellect": 11,
+        "armor": 469
+      },
+      "sell_price_copper": 11291,
+      "buy_price_copper": 56458,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 22223
       }
     },
     {
@@ -1555,6 +1645,28 @@
       }
     },
     {
+      "id": "item:lead_surveyors_mantle",
+      "name": "Lead Surveyor's Mantle",
+      "icon": "INV_Shoulder_15",
+      "display_id": 28792,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "mail",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "intellect": 14,
+        "spirit": 8,
+        "armor": 246
+      },
+      "sell_price_copper": 17050,
+      "buy_price_copper": 85252,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11842
+      }
+    },
+    {
       "id": "item:leftys_brass_knuckle",
       "name": "Lefty's Brass Knuckle",
       "icon": "INV_Gauntlets_11",
@@ -1957,6 +2069,30 @@
       }
     },
     {
+      "id": "item:rubidium_hammer",
+      "name": "Rubidium Hammer",
+      "icon": "INV_Hammer_09",
+      "display_id": 28821,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "str": 5,
+        "armor": 120,
+        "dps_x100": 3675,
+        "speed_ms": 2000
+      },
+      "sell_price_copper": 40439,
+      "buy_price_copper": 202196,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11805
+      }
+    },
+    {
       "id": "item:runed_golem_shackles",
       "name": "Runed Golem Shackles",
       "icon": "INV_Bracer_17",
@@ -1997,6 +2133,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13111
+      }
+    },
+    {
+      "id": "item:sash_of_the_burning_heart",
+      "name": "Sash of the Burning Heart",
+      "icon": "INV_Belt_11",
+      "display_id": 28825,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "sta": 10,
+        "intellect": 10,
+        "spirit": 10,
+        "armor": 46
+      },
+      "sell_price_copper": 9153,
+      "buy_price_copper": 45767,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11807
       }
     },
     {
@@ -2066,6 +2225,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 11729
+      }
+    },
+    {
+      "id": "item:senior_designers_pantaloons",
+      "name": "Senior Designer's Pantaloons",
+      "icon": "INV_Pants_09",
+      "display_id": 28720,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 50,
+      "item_level": 55,
+      "raw": {
+        "sta": 8,
+        "intellect": 7,
+        "spirit": 18,
+        "armor": 69
+      },
+      "sell_price_copper": 15032,
+      "buy_price_copper": 75164,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11841
       }
     },
     {
@@ -2473,6 +2655,52 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 15890
+      }
+    },
+    {
+      "id": "item:vereks_collar",
+      "name": "Verek's Collar",
+      "icon": "INV_Misc_Bandage_14",
+      "display_id": 21725,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "str": 6,
+        "sta": 7
+      },
+      "sell_price_copper": 14627,
+      "buy_price_copper": 58510,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 11755
+      }
+    },
+    {
+      "id": "item:vereks_leash",
+      "name": "Verek's Leash",
+      "icon": "INV_Belt_18",
+      "display_id": 34594,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "mail",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "str": 8,
+        "agi": 8,
+        "sta": 8,
+        "intellect": 8,
+        "spirit": 7,
+        "armor": 187
+      },
+      "sell_price_copper": 11489,
+      "buy_price_copper": 57448,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 22242
       }
     },
     {

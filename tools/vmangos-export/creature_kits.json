@@ -3319,6 +3319,68 @@
         "ability:creature.molten_blast"
       ],
       "gambits": "gambit:creature.pyromancer_loregrain.default"
+    },
+    {
+      "entry": 9041,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.frost_armor",
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.warder_stilgiss.default"
+    },
+    {
+      "entry": 9042,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.curse_of_blood"
+      ],
+      "gambits": "gambit:creature.verek.default"
+    },
+    {
+      "entry": 9056,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fineous_holy_light_40",
+        "ability:creature.fineous_holy_light_60",
+        "ability:creature.seal_of_reckoning",
+        "ability:creature.devotion_aura",
+        "ability:creature.holy_strike"
+      ],
+      "gambits": "gambit:creature.fineous_darkvire.default"
+    },
+    {
+      "entry": 9017,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_the_elemental_lord",
+        "ability:creature.fiery_burst",
+        "ability:creature.flamestrike",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.lord_incendius.default"
+    },
+    {
+      "entry": 9016,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.magma_splash"
+      ],
+      "gambits": "gambit:creature.baelgar.default"
+    },
+    {
+      "entry": 9436,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.spawn_of_baelgar.default"
     }
   ]
 }

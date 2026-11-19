@@ -311,6 +311,40 @@
       }
     },
     {
+      "id": "creature:baelgar",
+      "name": "Bael'Gar",
+      "level": [
+        54,
+        54
+      ],
+      "classification": "boss",
+      "kind": "giant",
+      "stats": {
+        "health": 34196,
+        "resource_max": 0,
+        "attack_power": 1075,
+        "spell_power": 1075,
+        "armor": 3148,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.magma_splash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.baelgar.default",
+      "loot": "loot:baelgar",
+      "display": {
+        "display_id": 12162,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9016,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:blazing_fireguard",
       "name": "Blazing Fireguard",
       "level": [
@@ -514,6 +548,48 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 9029,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fineous_darkvire",
+      "name": "Fineous Darkvire",
+      "level": [
+        54,
+        54
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 19146,
+        "resource_max": 10205,
+        "attack_power": 1184,
+        "spell_power": 1184,
+        "armor": 2661,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fineous_holy_light_40",
+        "ability:creature.fineous_holy_light_60",
+        "ability:creature.seal_of_reckoning",
+        "ability:creature.devotion_aura",
+        "ability:creature.holy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.fineous_darkvire.default",
+      "loot": "loot:fineous_darkvire",
+      "display": {
+        "display_id": 8704,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23401
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9056,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -745,6 +821,42 @@
       }
     },
     {
+      "id": "creature:lord_incendius",
+      "name": "Lord Incendius",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 22938,
+        "resource_max": 0,
+        "attack_power": 902,
+        "spell_power": 902,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_the_elemental_lord",
+        "ability:creature.fiery_burst",
+        "ability:creature.flamestrike",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.fire_melee",
+      "gambits": "gambit:creature.lord_incendius.default",
+      "display": {
+        "display_id": 1204,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9017,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:lord_roccor",
       "name": "Lord Roccor",
       "level": [
@@ -862,6 +974,37 @@
       }
     },
     {
+      "id": "creature:spawn_of_baelgar",
+      "name": "Spawn of Bael'Gar",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "normal",
+      "kind": "not_specified",
+      "stats": {
+        "health": 3738,
+        "resource_max": 0,
+        "attack_power": 406,
+        "spell_power": 406,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.fire_melee",
+      "gambits": "gambit:creature.spawn_of_baelgar.default",
+      "display": {
+        "display_id": 8573,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9436,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:twilight_emissary",
       "name": "Twilight Emissary",
       "level": [
@@ -939,6 +1082,41 @@
       }
     },
     {
+      "id": "creature:verek",
+      "name": "Verek",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "demon",
+      "stats": {
+        "health": 14116,
+        "resource_max": 0,
+        "attack_power": 812,
+        "spell_power": 812,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.curse_of_blood"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.verek.default",
+      "loot": "loot:verek",
+      "display": {
+        "display_id": 9019,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9042,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:warbringer_construct",
       "name": "Warbringer Construct",
       "level": [
@@ -969,6 +1147,46 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8905,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:warder_stilgiss",
+      "name": "Warder Stilgiss",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 11659,
+        "resource_max": 10815,
+        "attack_power": 608,
+        "spell_power": 608,
+        "armor": 2620,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_armor",
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.warder_stilgiss.default",
+      "loot": "loot:warder_stilgiss",
+      "display": {
+        "display_id": 9089,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9041,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     }

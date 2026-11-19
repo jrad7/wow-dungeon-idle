@@ -314,6 +314,210 @@
         "spell_visual": 6682
       },
       "notes": "Spec 14 §15.3: Bloodlust 21049 (30 % faster attacks) once below a health mark, for the rest of the fight: Gorosh the Dervish below 51 % (vmangos boss_gorosh_the_dervish, *(scripts)*) and Houndmaster Grebmar below 30 % (AzerothCore `smart_scripts` 9319). A `self_hp_below_bp` rule and a cooldown longer than any fight, grimlok_bloodlust's shape; shared, as the shared `ability:creature.bloodlust` lasts 15 s on a 45 s cooldown and would recast under the rule."
+    },
+    {
+      "id": "ability:creature.frost_armor",
+      "name": "Frost Armor",
+      "icon": "Spell_Frost_FrostArmor02",
+      "school": "frost",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frost_armor",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 124
+      },
+      "notes": "Spec 14 §15.3: Warder Stilgiss' Frost Armor (spell 12544, EventAI 904102: cast once at spawn, armour up and attackers chilled). `aura:creature.frost_armor`, +20 % armour for the fight, cast once (a cooldown longer than any fight, an `aura_missing_on` self rule); the chill on attackers is left out. Frost Ward is left out (§15.3)."
+    },
+    {
+      "id": "ability:creature.fineous_holy_light_60",
+      "name": "Holy Light",
+      "icon": "Spell_Holy_HolyBolt",
+      "school": "holy",
+      "cast_ticks": 25,
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "heal": {
+            "flat": 100,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2936
+      },
+      "notes": "Spec 14 §15.3: Fineous Darkvire's Holy Light (spell 15493, EventAI 905604) on himself once below 60 % health. `ability:creature.holy_light`'s numbers on a cooldown longer than any fight, behind a `self_hp_below_bp` 6000 rule; two ids (60 and 40) because a cooldown is per ability, so one id could not fire at both marks."
+    },
+    {
+      "id": "ability:creature.fineous_holy_light_40",
+      "name": "Holy Light",
+      "icon": "Spell_Holy_HolyBolt",
+      "school": "holy",
+      "cast_ticks": 25,
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "heal": {
+            "flat": 100,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2936
+      },
+      "notes": "Spec 14 §15.3: Fineous Darkvire's Holy Light (spell 15493, EventAI 905605) on himself once below 40 % health. `ability:creature.holy_light`'s numbers on a cooldown longer than any fight, behind a `self_hp_below_bp` 4000 rule; two ids (60 and 40) because a cooldown is per ability, so one id could not fire at both marks."
+    },
+    {
+      "id": "ability:creature.seal_of_reckoning",
+      "name": "Seal of Reckoning",
+      "icon": "Spell_Holy_SealOfWrath",
+      "school": "holy",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.seal_of_reckoning",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 300
+      },
+      "notes": "Spec 14 §15.3: Fineous Darkvire's Seal of Reckoning (spell 15346, EventAI 905606) once below 20 % health. Vanilla's seal grants extra swings; here `aura:creature.seal_of_reckoning`, +25 % damage done for the rest of the fight, behind a `self_hp_below_bp` 2000 rule with a cooldown longer than any fight. Kick is left out (§15.3)."
+    },
+    {
+      "id": "ability:creature.fiery_burst",
+      "name": "Fiery Burst",
+      "icon": "Spell_Fire_FireBolt",
+      "school": "fire",
+      "cast_ticks": 15,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 25,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 516
+      },
+      "notes": "Spec 14 §15.3: Lord Incendius' Fiery Burst (spell 13900, fire, 1.5 s cast, 510 base, every 9-16 s). A fire hit on every hero, flamestrike's shape a little heavier and faster, a 1.5 s cast on a 12 s cooldown. Shared: Magmus (§16.3) reuses it."
+    },
+    {
+      "id": "ability:creature.curse_of_the_elemental_lord",
+      "name": "Curse of the Elemental Lord",
+      "icon": "Spell_Fire_LavaSpawn",
+      "school": "fire",
+      "cooldown_ticks": 240,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_the_elemental_lord"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3959
+      },
+      "notes": "Spec 14 §15.3: Lord Incendius' Curse of the Elemental Lord (spell 26977, every 20-28 s: resistances lowered). `aura:creature.curse_of_the_elemental_lord` on one hero, +25 % fire damage taken for 30 s, on a 24 s cooldown."
+    },
+    {
+      "id": "ability:creature.magma_splash",
+      "name": "Magma Splash",
+      "icon": "Spell_Fire_Immolation",
+      "school": "fire",
+      "cooldown_ticks": 110,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 8,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.magma_splash"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3221
+      },
+      "notes": "Spec 14 §15.3: Bael'Gar's Magma Splash (spell 23379, every 10-14 s: 70 fire and 50 fire every 3 s). A light fire hit and `aura:creature.magma_splash`, a fire damage-over-time for 15 s, on an 11 s cooldown."
     }
   ]
 }
