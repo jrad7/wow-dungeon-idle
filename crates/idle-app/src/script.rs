@@ -39,7 +39,7 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// `scripts/check.json`: each dungeon in turn, at 4x in real time, for `--check` on a real renderer
 /// (task 4.4.1). Since issue #42 it farms as a player does: Ragefire Chasm twice and each other
 /// dungeon three times, a wipe allowed, as randoms are one tank, one healer and DPS. The Library's,
-/// the Armory's, the Cathedral's, Razorfen Downs', Uldaman's, Zul'Farrak's, Maraudon's and the Temple of Atal'Hakkar's runs (issues #43-#52) take no guild member: five
+/// the Armory's, the Cathedral's, Razorfen Downs', Uldaman's, Zul'Farrak's, Maraudon's, the Temple of Atal'Hakkar's and both Blackrock Depths parts' runs (issues #43-#53) take no guild member: five
 /// randoms at the dungeon's level, as the hero comes to them well under 33. Each dungeon unlocks the next, so its
 /// seed is one with a clear among each dungeon's runs: 43 (issue #44; 76, used from issue #43, wipes
 /// its three Armory runs on Herod; 90 wipes in Razorfen Kraul; 25 wipes its Library runs). Since
@@ -52,7 +52,10 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// Maraudon follows with three runs (issue #49, five randoms at its floor of 42): seed 43 wipes the
 /// first, at the Thessala Hydras, and clears the second (since issue #52: clears the first and third).
 /// The Temple of Atal'Hakkar follows with three runs (issue #52, five randoms at its floor of 45):
-/// seed 43 clears the first.
+/// seed 43 clears the first. Blackrock Depths follows (issue #53), three runs of the Detention Block
+/// (five randoms at its floor of 48), then three of the Upper City (its floor of 54): seed 43 clears
+/// the Detention Block on the first and third (the second wipes at Bael'Gar), and the Upper City on
+/// the second (the first wipes at the first Anvilrage Marshal pack, the third at Argelmach).
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
 /// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
@@ -78,10 +81,12 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, `check`'s farming runs
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears all fourteen
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears all sixteen
 /// among its runs, Razorfen Downs on the eleventh of its eleven, Uldaman on the fifth of its five,
-/// Zul'Farrak on the first of its three, Maraudon on the first of its three and the Temple of
-/// Atal'Hakkar on the first of its three (issue #52, as `check`; it cleared all thirteen from issue #49;
+/// Zul'Farrak on the first of its three, Maraudon on the first of its three, the Temple of
+/// Atal'Hakkar on the first of its three, the Detention Block on the first of its three and the Upper
+/// City on the second of its three (issue #53, as `check`; it cleared all fourteen from issue #52;
+/// it cleared all thirteen from issue #49;
 /// it cleared all twelve from issue #48; it cleared all eleven from issue #47; it cleared all ten from issue #46; 76, from issue #43, wipes its Armory runs; 25, from issue
 /// #42, wipes its Library runs; 639, from issue #40, wipes in Blackfathom Deeps).
 pub const WHOLE: &str = include_str!("../scripts/whole.json");

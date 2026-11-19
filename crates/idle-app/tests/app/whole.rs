@@ -76,6 +76,8 @@ fn the_whole_game_clears_every_dungeon_saves_imports_and_comes_back() {
     // five since I47.8's tune; seed 43 clears the fifth. Issue #48 I48.5: Zul'Farrak follows with
     // three runs; seed 43 clears the first. Issue #49 I49.8: Maraudon follows with three runs; seed
     // 43 clears the second (the first since issue #52). Issue #52 I52.7: the Temple of Atal'Hakkar
-    // follows with three runs; seed 43 clears the first.
+    // follows with three runs; seed 43 clears the first. Issue #53 I53.13: Blackrock Depths'
+    // Detention Block and Upper City follow with three runs each; seed 43 clears the Detention
+    // Block on the first and the Upper City on the second.
     assert_eq!(cleared.len(), dungeons.len(), "{cleared:?} of {dungeons:?}");
 }

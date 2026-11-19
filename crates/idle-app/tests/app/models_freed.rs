@@ -198,3 +198,17 @@ fn maraudon_leaves_no_model_behind() {
 fn sunken_temple_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:sunken_temple");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn blackrock_depths_detention_block_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:blackrock_depths_detention_block");
+}
+
+// [PRES-024] [PRES-110] [DGN-072]: the Upper City shares the Detention Block's interior, and the
+// run before the watched one is the Detention Block's, so leaving one part and entering the other
+// must free every model once and leave none behind.
+#[test]
+fn blackrock_depths_upper_city_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:blackrock_depths_upper_city");
+}
