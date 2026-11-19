@@ -2,6 +2,44 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:anubshiah",
+      "name": "Anub'shiah",
+      "level": [
+        54,
+        54
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 21881,
+        "resource_max": 10205,
+        "attack_power": 977,
+        "spell_power": 977,
+        "armor": 2534,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_tongues",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.web_spray",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anubshiah.default",
+      "loot": "loot:anubshiah",
+      "display": {
+        "display_id": 3004,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9031,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:anvilrage_footman",
       "name": "Anvilrage Footman",
       "level": [
@@ -443,6 +481,43 @@
       }
     },
     {
+      "id": "creature:eviscerator",
+      "name": "Eviscerator",
+      "level": [
+        54,
+        54
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 24616,
+        "resource_max": 10205,
+        "attack_power": 1239,
+        "spell_power": 1239,
+        "armor": 2534,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.anti_magic_shield",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eviscerator.default",
+      "loot": "loot:eviscerator",
+      "display": {
+        "display_id": 523,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9029,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:fireguard",
       "name": "Fireguard",
       "level": [
@@ -474,6 +549,315 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8909,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gorosh_the_dervish",
+      "name": "Gorosh the Dervish",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 21862,
+        "resource_max": 0,
+        "attack_power": 1104,
+        "spell_power": 1104,
+        "armor": 3419,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lasting_bloodlust",
+        "ability:creature.whirlwind",
+        "ability:creature.mortal_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gorosh_the_dervish.default",
+      "loot": "loot:gorosh_the_dervish",
+      "display": {
+        "display_id": 8760,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19549,
+          "off_hand": 19549
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9027,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:grizzle",
+      "name": "Grizzle",
+      "level": [
+        54,
+        54
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 30776,
+        "resource_max": 0,
+        "attack_power": 1061,
+        "spell_power": 1061,
+        "armor": 2518,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.ground_tremor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.grizzle.default",
+      "loot": "loot:grizzle",
+      "display": {
+        "display_id": 7873,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9028,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hedrum_the_creeper",
+      "name": "Hedrum the Creeper",
+      "level": [
+        53,
+        53
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 28148,
+        "resource_max": 0,
+        "attack_power": 959,
+        "spell_power": 959,
+        "armor": 3096,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.paralyzing_poison",
+        "ability:creature.web_spray",
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hedrum_the_creeper.default",
+      "loot": "loot:hedrum_the_creeper",
+      "display": {
+        "display_id": 8271,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9032,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:high_interrogator_gerstahn",
+      "name": "High Interrogator Gerstahn",
+      "level": [
+        52,
+        52
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 12805,
+        "resource_max": 9615,
+        "attack_power": 520,
+        "spell_power": 520,
+        "armor": 2449,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.psychic_scream",
+        "ability:creature.mana_burn",
+        "ability:creature.shadow_word_pain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.high_interrogator_gerstahn.default",
+      "loot": "loot:high_interrogator_gerstahn",
+      "display": {
+        "display_id": 8761,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19556
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9018,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:houndmaster_grebmar",
+      "name": "Houndmaster Grebmar",
+      "level": [
+        52,
+        52
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 14404,
+        "resource_max": 0,
+        "attack_power": 653,
+        "spell_power": 653,
+        "armor": 3804,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lasting_bloodlust",
+        "ability:creature.kick",
+        "ability:creature.demoralizing_shout"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.houndmaster_grebmar.default",
+      "loot": "loot:houndmaster_grebmar",
+      "display": {
+        "display_id": 9212,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19132,
+          "off_hand": 21752
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9319,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lord_roccor",
+      "name": "Lord Roccor",
+      "level": [
+        51,
+        51
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 15471,
+        "resource_max": 0,
+        "attack_power": 588,
+        "spell_power": 588,
+        "armor": 4482,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ground_tremor",
+        "ability:creature.flame_shock",
+        "ability:creature.earth_shock"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_roccor.default",
+      "loot": "loot:lord_roccor",
+      "display": {
+        "display_id": 5781,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9025,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:okthor_the_breaker",
+      "name": "Ok'thor the Breaker",
+      "level": [
+        53,
+        53
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 21190,
+        "resource_max": 15856,
+        "attack_power": 651,
+        "spell_power": 651,
+        "armor": 2491,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.polymorph",
+        "ability:creature.arcane_explosion",
+        "ability:creature.slow",
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.okthor_the_breaker.default",
+      "loot": "loot:okthor_the_breaker",
+      "display": {
+        "display_id": 11538,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5542
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9030,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:pyromancer_loregrain",
+      "name": "Pyromancer Loregrain",
+      "level": [
+        52,
+        52
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 11205,
+        "resource_max": 23250,
+        "attack_power": 444,
+        "spell_power": 444,
+        "armor": 1542,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.scorching_totem",
+        "ability:creature.flame_shock",
+        "ability:creature.molten_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.pyromancer_loregrain.default",
+      "loot": "loot:pyromancer_loregrain",
+      "display": {
+        "display_id": 8762,
+        "scale_bp": 13500,
+        "held": {
+          "main_hand": 21251
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9024,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },

@@ -16,6 +16,101 @@
         }
       ],
       "notes": "Spec 14 §15.2: Skull Crack's stun (spell 15621, aura 12), 2 s."
+    },
+    {
+      "id": "aura:creature.mortal_strike",
+      "name": "Mortal Strike",
+      "icon": "Ability_Warrior_SavageBlow",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "modifiers": [
+        {
+          "healing_taken": {
+            "bp": -5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.3: Mortal Strike's wound (spell 15708, aura 118), 50 % less healing taken for 5 s."
+    },
+    {
+      "id": "aura:creature.paralyzing_poison",
+      "name": "Paralyzing Poison",
+      "icon": "Ability_PoisonSting",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.3: Paralyzing Poison's stun (spell 3609, aura 12), 3 s, a poison a cure removes."
+    },
+    {
+      "id": "aura:creature.scorching_totem",
+      "name": "Scorching Totem",
+      "icon": "Spell_Fire_SearingTotem",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 2500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §15.3: Loregrain's Scorching Totem flattened, a fire hit every 3 s for 15 s; not dispellable, as a totem is not a debuff a cleanse removes."
+    },
+    {
+      "id": "aura:creature.demoralizing_shout",
+      "name": "Demoralizing Shout",
+      "icon": "Ability_Warrior_WarCry",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -1500
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.3: Demoralizing Shout (spell 13730, aura 99), 15 % less attack power for 30 s."
+    },
+    {
+      "id": "aura:creature.lasting_bloodlust",
+      "name": "Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.3: Bloodlust 21049 for the rest of the fight, 30 % faster turns."
     }
   ]
 }

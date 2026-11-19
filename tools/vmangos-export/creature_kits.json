@@ -3207,6 +3207,118 @@
         "ability:creature.frostbolt"
       ],
       "gambits": "gambit:creature.twilights_hammer_ambassador.default"
+    },
+    {
+      "entry": 9018,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.psychic_scream",
+        "ability:creature.mana_burn",
+        "ability:creature.shadow_word_pain"
+      ],
+      "gambits": "gambit:creature.high_interrogator_gerstahn.default"
+    },
+    {
+      "entry": 9025,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.ground_tremor",
+        "ability:creature.flame_shock",
+        "ability:creature.earth_shock"
+      ],
+      "gambits": "gambit:creature.lord_roccor.default"
+    },
+    {
+      "entry": 9319,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.lasting_bloodlust",
+        "ability:creature.kick",
+        "ability:creature.demoralizing_shout"
+      ],
+      "gambits": "gambit:creature.houndmaster_grebmar.default"
+    },
+    {
+      "entry": 9027,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.lasting_bloodlust",
+        "ability:creature.whirlwind",
+        "ability:creature.mortal_strike"
+      ],
+      "gambits": "gambit:creature.gorosh_the_dervish.default"
+    },
+    {
+      "entry": 9028,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.ground_tremor"
+      ],
+      "gambits": "gambit:creature.grizzle.default"
+    },
+    {
+      "entry": 9029,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.anti_magic_shield",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.rend"
+      ],
+      "gambits": "gambit:creature.eviscerator.default"
+    },
+    {
+      "entry": 9030,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.polymorph",
+        "ability:creature.arcane_explosion",
+        "ability:creature.slow",
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.okthor_the_breaker.default"
+    },
+    {
+      "entry": 9031,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_tongues",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.web_spray",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.anubshiah.default"
+    },
+    {
+      "entry": 9032,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.paralyzing_poison",
+        "ability:creature.web_spray",
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.hedrum_the_creeper.default"
+    },
+    {
+      "entry": 9024,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.scorching_totem",
+        "ability:creature.flame_shock",
+        "ability:creature.molten_blast"
+      ],
+      "gambits": "gambit:creature.pyromancer_loregrain.default"
     }
   ]
 }

@@ -1723,6 +1723,142 @@ fn brdu_trash_follows_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §15.3: the Blackrock Depths Detention Block's first ten boss units (the
+// detention block's Gerstahn, Roccor and Grebmar, the Ring of Law's six champions and
+// Loregrain) are `Boss` at their dump levels, with their gambit lists in order, two mechanics
+// or more each and the basic attack last; the once-below-N % rules are fight-long, and
+// Gorosh's Mortal Strike cuts healing taken (issue #53, I53.7; I53.8 adds the rest).
+#[test]
+fn brdd_bosses_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::{AbilityId, AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let bosses: [(&str, u8, &[&str]); 10] = [
+        (
+            "high_interrogator_gerstahn",
+            52,
+            &[
+                "power_word_shield",
+                "psychic_scream",
+                "mana_burn",
+                "shadow_word_pain",
+            ],
+        ),
+        (
+            "lord_roccor",
+            51,
+            &["ground_tremor", "flame_shock", "earth_shock", "earth_shock"],
+        ),
+        (
+            "houndmaster_grebmar",
+            52,
+            &["lasting_bloodlust", "kick", "demoralizing_shout"],
+        ),
+        (
+            "gorosh_the_dervish",
+            56,
+            &["lasting_bloodlust", "whirlwind", "mortal_strike"],
+        ),
+        ("grizzle", 54, &["enrage", "ground_tremor"]),
+        (
+            "eviscerator",
+            54,
+            &["anti_magic_shield", "shadow_bolt_volley", "rend"],
+        ),
+        (
+            "okthor_the_breaker",
+            53,
+            &["polymorph", "arcane_explosion", "slow", "arcane_bolt"],
+        ),
+        (
+            "anubshiah",
+            54,
+            &[
+                "curse_of_tongues",
+                "curse_of_weakness",
+                "web_spray",
+                "shadow_bolt",
+            ],
+        ),
+        (
+            "hedrum_the_creeper",
+            53,
+            &["paralyzing_poison", "web_spray", "poison"],
+        ),
+        (
+            "pyromancer_loregrain",
+            52,
+            &["scorching_totem", "flame_shock", "molten_blast"],
+        ),
+    ];
+    for (slug, level, abilities) in bosses {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+        let list = &db.by_id(&c.gambits).unwrap().gambits;
+        let used: Vec<&str> = list
+            .iter()
+            .filter_map(|g| match &g.ability {
+                AbilityRef::Ability(a) => a.as_str().strip_prefix("ability:creature."),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(used, abilities, "{slug}'s gambits");
+        assert!(used.len() >= 2, "{slug} has two mechanics (spec 13 §7.3)");
+        assert!(
+            matches!(
+                list.last().map(|g| &g.ability),
+                Some(AbilityRef::BasicAttack)
+            ),
+            "{slug}'s basic attack is last"
+        );
+    }
+    // The once-below-N % rules: Gorosh's Bloodlust and Grizzle's Frenzy at 51 %, Grebmar's
+    // Bloodlust at 30 %, each with a cooldown no fight outlasts.
+    for (slug, ability, bp) in [
+        (
+            "gorosh_the_dervish",
+            "ability:creature.lasting_bloodlust",
+            5100,
+        ),
+        ("grizzle", "ability:creature.enrage", 5100),
+        (
+            "houndmaster_grebmar",
+            "ability:creature.lasting_bloodlust",
+            3000,
+        ),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(|g| matches!(
+                g.condition,
+                Condition::SelfHpBelowBp { bp: b } if b == bp
+            ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not cast {ability} below {bp} bp"
+        );
+        let cd = db
+            .by_id(&AbilityId::new(ability).unwrap())
+            .unwrap()
+            .cooldown_ticks;
+        assert!(cd >= 18000, "{ability} recasts in a fight ({cd} ticks)");
+    }
+    let wound = db
+        .by_id(&AuraId::new("aura:creature.mortal_strike").unwrap())
+        .unwrap();
+    assert!(
+        wound
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::HealingTaken { bp: -5000 })),
+        "Mortal Strike does not halve healing taken"
+    );
+}
+
 // [DGN-072] Spec 14 §3.2, §15, §16: map 230's spawns split between the two Blackrock Depths
 // parts. The two generated spawns files share no spawn id, and every boss with a spawn row
 // (Ribbly's Cronies counted with him) is in its own part's file only (issue #53, I53.5).
@@ -2406,8 +2542,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52,
     // I52.2), 9 for its inner trash (I52.3), 9 for its first bosses (I52.4) and 9 for its
     // other bosses and the flames event's creatures (I52.5), 16 for the Blackrock Depths
-    // Detention Block's trash (issue #53, I53.5) and 11 for its Upper City's trash (I53.6):
-    // `tools/vmangos-export/creature_kits.json`.
+    // Detention Block's trash (issue #53, I53.5), 11 for its Upper City's trash (I53.6) and 10
+    // for the Detention Block's first bosses (I53.7): `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -2431,6 +2567,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 16
             + 11
+            + 10
     );
 }
 
@@ -2490,7 +2627,8 @@ fn every_wearable_item_has_a_display_id() {
     // event creatures' 15. I52.8: bracket_blue's level-54 tier, 58.
     // Issue #53, I53.3: the [60,64] band's 17 stand-ins (vanilla has no real one).
     // I53.5: the Blackrock Depths Detention Block's trash, 94 exported items.
-    // I53.6: its Upper City's trash, 13 exported items.
+    // I53.6: its Upper City's trash, 13 exported items. I53.7: the Detention Block's first
+    // bosses' 22.
     assert_eq!(
         worn,
         636 + 29
@@ -2527,7 +2665,8 @@ fn every_wearable_item_has_a_display_id() {
             + 58
             + 17
             + 94
-            + 13,
+            + 13
+            + 22,
         "the export's items and the stand-ins"
     );
 }
@@ -2561,7 +2700,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5), 3 of its 10 boss and add kits
 // (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2), 5 of its 9 inner
 // trash (I52.3), 8 of its first 9 bosses (I52.4), 9 of the Blackrock Depths
-// Detention Block's 16 trash (issue #53, I53.5), 7 of its Upper City's 11 trash (I53.6); the exporter
+// Detention Block's 16 trash (issue #53, I53.5), 7 of its Upper City's 11 trash (I53.6), 5 of the
+// Detention Block's first 10 bosses (I53.7); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2583,7 +2723,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9 + 7
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9 + 7 + 5
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

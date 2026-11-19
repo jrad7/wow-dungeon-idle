@@ -127,6 +127,193 @@
         "spell_visual": 782
       },
       "notes": "Spec 14 §15.2: the Warbringer Construct's Skull Crack (spell 15621: weapon damage and a brief stun, every 22-32 s). A weapon hit and a 2 s `stunned` aura on a 25 s cooldown. Shared, for any later skull-cracker."
+    },
+    {
+      "id": "ability:creature.mortal_strike",
+      "name": "Mortal Strike",
+      "icon": "Ability_Warrior_SavageBlow",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.mortal_strike"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 39
+      },
+      "notes": "Spec 14 §15.3: Gorosh the Dervish's Mortal Strike (spell 15708: weapon damage plus 300, and the target takes 50 % less healing for 5 s; vmangos boss_gorosh_the_dervish, *(scripts)*). A heavy hit (heavy_strike's weight less a little) and `aura:creature.mortal_strike`, a `healing_taken` -50 % debuff for 50 ticks, on a 10 s cooldown. Shared, for any later mortal-striker."
+    },
+    {
+      "id": "ability:creature.paralyzing_poison",
+      "name": "Paralyzing Poison",
+      "icon": "Ability_PoisonSting",
+      "school": "nature",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.paralyzing_poison"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 4000
+      },
+      "notes": "Spec 14 §15.3: Hedrum the Creeper's Paralyzing Poison (spell 3609, a stun, EventAI). skull_crack's shape: a light hit and `aura:creature.paralyzing_poison`, a 3 s `stunned`, on a 25 s cooldown (vanilla's 8 s stun cut to the length the sim gives every boss stun)."
+    },
+    {
+      "id": "ability:creature.molten_blast",
+      "name": "Molten Blast",
+      "icon": "Spell_Fire_Fire",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 8500,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 305
+      },
+      "notes": "Spec 14 §15.3: Pyromancer Loregrain's Molten Blast (spell 15095, fire, 2 s cast, 121-139 against Fireball 15242's 159). fireball's shape at about 85 % of its weight, a 2 s cast on a 6 s cooldown."
+    },
+    {
+      "id": "ability:creature.scorching_totem",
+      "name": "Scorching Totem",
+      "icon": "Spell_Fire_SearingTotem",
+      "school": "fire",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.scorching_totem"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 221
+      },
+      "notes": "Spec 14 §15.3: Pyromancer Loregrain's Scorching Totem (spell 15038, a totem that burns his foe), flattened as RFK's totems are (§6.2; no unit, `Summon` not used): `aura:creature.scorching_totem`, a periodic fire hit on his target, every 3 s for 15 s, on a 20 s cooldown. Fire Ward is left out."
+    },
+    {
+      "id": "ability:creature.demoralizing_shout",
+      "name": "Demoralizing Shout",
+      "icon": "Ability_Warrior_WarCry",
+      "school": "physical",
+      "cooldown_ticks": 230,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.demoralizing_shout"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 210
+      },
+      "notes": "Spec 14 §15.3: Houndmaster Grebmar's Demoralizing Shout (spell 13730, every hero's attack power lowered for 30 s, every 22-24 s), from AzerothCore's `smart_scripts` 9319 (the vmangos dump gives him the Twilight Emissary's list, a data slip). `aura:creature.demoralizing_shout` on every hero, attack power -15 % (curse_of_weakness's modifier, lighter, on the whole party). Shared."
+    },
+    {
+      "id": "ability:creature.lasting_bloodlust",
+      "name": "Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "school": "nature",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.lasting_bloodlust",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 6682
+      },
+      "notes": "Spec 14 §15.3: Bloodlust 21049 (30 % faster attacks) once below a health mark, for the rest of the fight: Gorosh the Dervish below 51 % (vmangos boss_gorosh_the_dervish, *(scripts)*) and Houndmaster Grebmar below 30 % (AzerothCore `smart_scripts` 9319). A `self_hp_below_bp` rule and a cooldown longer than any fight, grimlok_bloodlust's shape; shared, as the shared `ability:creature.bloodlust` lasts 15 s on a 45 s cooldown and would recast under the rule."
     }
   ]
 }

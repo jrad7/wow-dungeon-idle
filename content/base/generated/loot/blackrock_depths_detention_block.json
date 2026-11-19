@@ -2,6 +2,27 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:anubshiah",
+      "entries": [
+        {
+          "reference": "loot:ref.30236",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30237",
+          "chance_bp": 1500
+        }
+      ],
+      "coin_copper": [
+        138,
+        689
+      ],
+      "source": {
+        "vmangos_entry": 9031,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:anvilrage_footman",
       "entries": [
         {
@@ -1012,6 +1033,23 @@
       }
     },
     {
+      "id": "loot:eviscerator",
+      "entries": [
+        {
+          "reference": "loot:ref.30234",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        147,
+        737
+      ],
+      "source": {
+        "vmangos_entry": 9029,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:fireguard",
       "entries": [
         {
@@ -1109,6 +1147,146 @@
       ],
       "source": {
         "vmangos_entry": 8909,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:gorosh_the_dervish",
+      "entries": [
+        {
+          "reference": "loot:ref.30232",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        147,
+        1784
+      ],
+      "source": {
+        "vmangos_entry": 9027,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:grizzle",
+      "entries": [
+        {
+          "reference": "loot:ref.30233",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        143,
+        2301
+      ],
+      "source": {
+        "vmangos_entry": 9028,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:hedrum_the_creeper",
+      "entries": [
+        {
+          "reference": "loot:ref.30238",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        133,
+        666
+      ],
+      "source": {
+        "vmangos_entry": 9032,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:high_interrogator_gerstahn",
+      "entries": [
+        {
+          "item": "item:smooth_leather_gloves",
+          "chance_bp": 1667
+        },
+        {
+          "item": "item:twill_cover",
+          "chance_bp": 1667
+        },
+        {
+          "reference": "loot:ref.30228",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        489,
+        1649
+      ],
+      "source": {
+        "vmangos_entry": 9018,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:houndmaster_grebmar",
+      "entries": [
+        {
+          "reference": "loot:ref.30249",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        553,
+        727
+      ],
+      "source": {
+        "vmangos_entry": 9319,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lord_roccor",
+      "entries": [
+        {
+          "reference": "loot:ref.30231",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 9025,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:okthor_the_breaker",
+      "entries": [
+        {
+          "reference": "loot:ref.30235",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        147,
+        737
+      ],
+      "source": {
+        "vmangos_entry": 9030,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:pyromancer_loregrain",
+      "entries": [
+        {
+          "reference": "loot:ref.30230",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        659,
+        945
+      ],
+      "source": {
+        "vmangos_entry": 9024,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1808,6 +1986,305 @@
       ],
       "source": {
         "vmangos_entry": 30090,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30228",
+      "entries": [
+        {
+          "item": "item:kentic_amice",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:enthralled_sphere",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackveil_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:greaves_of_withering_despair",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30228,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30230",
+      "entries": [
+        {
+          "item": "item:flamestrider_robes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pyric_caduceus",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:searingscale_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kindling_stave",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30230,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30231",
+      "entries": [
+        {
+          "item": "item:stoneshell_guard",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:earthslag_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mantle_of_lost_hope",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:idol_of_ferocity",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30231,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30232",
+      "entries": [
+        {
+          "item": "item:savage_gladiator_chain",
+          "chance_bp": 1500,
+          "group": 1
+        },
+        {
+          "item": "item:bloodclot_band",
+          "chance_bp": 3000,
+          "group": 1
+        },
+        {
+          "item": "item:flarethorn",
+          "chance_bp": 2500,
+          "group": 1
+        },
+        {
+          "item": "item:leggings_of_frenzied_magic",
+          "chance_bp": 3000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30232,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30233",
+      "entries": [
+        {
+          "item": "item:grizzles_skinner",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stonewall_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dregmetal_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:entrenching_boots",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30233,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30234",
+      "entries": [
+        {
+          "item": "item:rubicund_armguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:splinthide_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:girdle_of_beastial_fury",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:savage_gladiator_grips",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30234,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30235",
+      "entries": [
+        {
+          "item": "item:banthok_sash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ogreseer_fists",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:savage_gladiator_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cyclopean_band",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30235,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30236",
+      "entries": [
+        {
+          "item": "item:shadefiend_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:graverot_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:savage_gladiator_greaves",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30236,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30237",
+      "entries": [
+        {
+          "item": "item:carapace_of_anubshiah",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30237,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30238",
+      "entries": [
+        {
+          "item": "item:spiderfang_carapace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silkweb_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hookfang_shanker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:savage_gladiator_helm",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30238,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30249",
+      "entries": [
+        {
+          "item": "item:spritecaster_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fleetfoot_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:houndmasters_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:houndmasters_rifle",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30249,
         "vmangos_table": "reference_loot_template"
       }
     },
