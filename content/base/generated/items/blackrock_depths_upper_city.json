@@ -1,0 +1,289 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:dwarven_hand_cannon",
+      "name": "Dwarven Hand Cannon",
+      "icon": "INV_Weapon_Rifle_09",
+      "display_id": 28636,
+      "quality": "epic",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "gun",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "dps_x100": 3276,
+        "speed_ms": 2900
+      },
+      "sell_price_copper": 45040,
+      "buy_price_copper": 225203,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 2099
+      }
+    },
+    {
+      "id": "item:helm_of_narv",
+      "name": "Helm of Narv",
+      "icon": "INV_Helmet_05",
+      "display_id": 15506,
+      "quality": "epic",
+      "slot_kind": "head",
+      "armor_type": "mail",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "agi": 13,
+        "sta": 32,
+        "spirit": 18,
+        "armor": 309
+      },
+      "sell_price_copper": 27636,
+      "buy_price_copper": 138183,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 2245
+      }
+    },
+    {
+      "id": "item:lady_alizabeths_pendant",
+      "name": "Lady Alizabeth's Pendant",
+      "icon": "INV_Jewelry_Amulet_03",
+      "display_id": 4841,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 8,
+        "spirit": 15
+      },
+      "sell_price_copper": 14617,
+      "buy_price_copper": 58469,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13002
+      }
+    },
+    {
+      "id": "item:lapidis_tankard_of_tidesippe",
+      "name": "Lapidis Tankard of Tidesippe",
+      "icon": "INV_Drink_03",
+      "display_id": 18495,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "agi": -15,
+        "intellect": 5,
+        "spirit": 16
+      },
+      "sell_price_copper": 5537,
+      "buy_price_copper": 22150,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 4696
+      }
+    },
+    {
+      "id": "item:lordly_armguards",
+      "name": "Lordly Armguards",
+      "icon": "INV_Bracer_17",
+      "display_id": 28668,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "str": 7,
+        "agi": 7,
+        "sta": 8,
+        "intellect": 7,
+        "spirit": 8,
+        "armor": 153
+      },
+      "sell_price_copper": 14001,
+      "buy_price_copper": 70008,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13135
+      }
+    },
+    {
+      "id": "item:mageflame_cloak",
+      "name": "Mageflame Cloak",
+      "icon": "INV_Misc_Cape_18",
+      "display_id": 28616,
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "armor": 41
+      },
+      "sell_price_copper": 13585,
+      "buy_price_copper": 67926,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13007
+      }
+    },
+    {
+      "id": "item:myrmidons_signet",
+      "name": "Myrmidon's Signet",
+      "icon": "INV_Jewelry_Ring_05",
+      "display_id": 9841,
+      "quality": "epic",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "str": 10,
+        "agi": 7,
+        "sta": 17
+      },
+      "sell_price_copper": 30000,
+      "buy_price_copper": 120000,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 2246
+      }
+    },
+    {
+      "id": "item:orb_of_deception",
+      "name": "Orb of Deception",
+      "icon": "INV_Misc_Orb_02",
+      "display_id": 6506,
+      "quality": "rare",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 54,
+      "item_level": 59,
+      "sell_price_copper": 4618,
+      "buy_price_copper": 18475,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1973
+      }
+    },
+    {
+      "id": "item:shell_launcher_shotgun",
+      "name": "Shell Launcher Shotgun",
+      "icon": "INV_Weapon_Rifle_08",
+      "display_id": 28743,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "gun",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "dps_x100": 2978,
+        "speed_ms": 2300
+      },
+      "sell_price_copper": 34704,
+      "buy_price_copper": 173521,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13146
+      }
+    },
+    {
+      "id": "item:skullflame_shield",
+      "name": "Skullflame Shield",
+      "icon": "INV_Shield_01",
+      "display_id": 30993,
+      "quality": "epic",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "armor": 2256
+      },
+      "sell_price_copper": 42296,
+      "buy_price_copper": 211484,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1168
+      }
+    },
+    {
+      "id": "item:torch_of_austen",
+      "name": "Torch of Austen",
+      "icon": "INV_Wand_11",
+      "display_id": 28631,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "dps_x100": 5679,
+        "speed_ms": 1400
+      },
+      "sell_price_copper": 33590,
+      "buy_price_copper": 167954,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13004
+      }
+    },
+    {
+      "id": "item:twig_of_the_world_tree",
+      "name": "Twig of the World Tree",
+      "icon": "INV_Mace_13",
+      "display_id": 25626,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "str": 14,
+        "sta": 21,
+        "spirit": 12,
+        "dps_x100": 4973,
+        "speed_ms": 3700
+      },
+      "sell_price_copper": 56588,
+      "buy_price_copper": 282942,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13047
+      }
+    },
+    {
+      "id": "item:wolfrunner_shoes",
+      "name": "Wolfrunner Shoes",
+      "icon": "INV_Boots_05",
+      "display_id": 28597,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 11,
+        "intellect": 11,
+        "spirit": 11,
+        "armor": 58
+      },
+      "sell_price_copper": 14318,
+      "buy_price_copper": 71592,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13101
+      }
+    }
+  ]
+}

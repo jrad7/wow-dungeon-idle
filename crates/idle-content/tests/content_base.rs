@@ -1655,6 +1655,74 @@ fn brdd_lower_trash_follows_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §16.2: the Blackrock Depths Upper City's 11 trash creatures (the West
+// Garrison, the Manufactory and the imperial seat) are exported at their dump levels (54-56),
+// elite or normal as the dump ranks them; the Ragereaver Golem enrages at 20 % health, the
+// Fireguard Destroyer hits in fire, and the new shared abilities are on their kits (issue #53,
+// I53.6).
+#[test]
+fn brdu_trash_follows_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let elite = [
+        ("anvilrage_marshal", [54, 55]),
+        ("doomforge_dragoon", [54, 55]),
+        ("ragereaver_golem", [54, 55]),
+        ("wrath_hammer_construct", [55, 56]),
+        ("fireguard_destroyer", [54, 56]),
+        ("molten_war_golem", [55, 56]),
+    ];
+    let normal = [
+        ("doomforge_arcanasmith", [54, 55]),
+        ("anvilrage_reservist", [54, 55]),
+        ("shadowforge_flame_keeper", [54, 55]),
+        ("shadowforge_senator", [55, 56]),
+        ("twilights_hammer_ambassador", [54, 55]),
+    ];
+    for (slugs, class) in [
+        (elite.as_slice(), Classification::Elite),
+        (normal.as_slice(), Classification::Normal),
+    ] {
+        for (slug, level) in slugs {
+            let c = creature(slug);
+            assert_eq!(c.classification, class, "{slug}");
+            assert_eq!(c.level, *level, "{slug}");
+        }
+    }
+    let golem = db.by_id(&creature("ragereaver_golem").gambits).unwrap();
+    assert!(
+        golem.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::SelfHpBelowBp { bp: 2000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.enrage")),
+        "the Ragereaver Golem does not enrage at 20 %"
+    );
+    assert_eq!(
+        creature("fireguard_destroyer").basic_attack.as_str(),
+        "ability:creature.fire_melee"
+    );
+    for (slug, ability) in [
+        ("doomforge_arcanasmith", "ability:creature.arcane_bolt"),
+        ("wrath_hammer_construct", "ability:creature.flame_cannon"),
+        ("fireguard_destroyer", "ability:creature.fireball_volley"),
+        ("shadowforge_senator", "ability:creature.curse_of_agony"),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits
+                .iter()
+                .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not use {ability}"
+        );
+    }
+}
+
 // [DGN-072] Spec 14 §3.2, §15, §16: map 230's spawns split between the two Blackrock Depths
 // parts. The two generated spawns files share no spawn id, and every boss with a spawn row
 // (Ribbly's Cronies counted with him) is in its own part's file only (issue #53, I53.5).
@@ -2338,7 +2406,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52,
     // I52.2), 9 for its inner trash (I52.3), 9 for its first bosses (I52.4) and 9 for its
     // other bosses and the flames event's creatures (I52.5), 16 for the Blackrock Depths
-    // Detention Block's trash (issue #53, I53.5):
+    // Detention Block's trash (issue #53, I53.5) and 11 for its Upper City's trash (I53.6):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -2362,6 +2430,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 9
             + 16
+            + 11
     );
 }
 
@@ -2421,6 +2490,7 @@ fn every_wearable_item_has_a_display_id() {
     // event creatures' 15. I52.8: bracket_blue's level-54 tier, 58.
     // Issue #53, I53.3: the [60,64] band's 17 stand-ins (vanilla has no real one).
     // I53.5: the Blackrock Depths Detention Block's trash, 94 exported items.
+    // I53.6: its Upper City's trash, 13 exported items.
     assert_eq!(
         worn,
         636 + 29
@@ -2456,7 +2526,8 @@ fn every_wearable_item_has_a_display_id() {
             + 15
             + 58
             + 17
-            + 94,
+            + 94
+            + 13,
         "the export's items and the stand-ins"
     );
 }
@@ -2490,7 +2561,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5), 3 of its 10 boss and add kits
 // (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2), 5 of its 9 inner
 // trash (I52.3), 8 of its first 9 bosses (I52.4), 9 of the Blackrock Depths
-// Detention Block's 16 trash (issue #53, I53.5); the exporter
+// Detention Block's 16 trash (issue #53, I53.5), 7 of its Upper City's 11 trash (I53.6); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2512,7 +2583,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9 + 7
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

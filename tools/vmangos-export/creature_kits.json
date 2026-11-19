@@ -3101,6 +3101,112 @@
         "ability:creature.poison"
       ],
       "gambits": "gambit:creature.cave_creeper.default"
+    },
+    {
+      "entry": 8898,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.devotion_aura",
+        "ability:creature.holy_strike"
+      ],
+      "gambits": "gambit:creature.anvilrage_marshal.default"
+    },
+    {
+      "entry": 8899,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cleave",
+        "ability:creature.exploding_shot"
+      ],
+      "gambits": "gambit:creature.doomforge_dragoon.default"
+    },
+    {
+      "entry": 8900,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.doomforge_arcanasmith.default"
+    },
+    {
+      "entry": 8906,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.ragereaver_golem.default"
+    },
+    {
+      "entry": 8907,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.uppercut",
+        "ability:creature.flame_cannon"
+      ],
+      "gambits": "gambit:creature.wrath_hammer_construct.default"
+    },
+    {
+      "entry": 8911,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fireball_volley"
+      ],
+      "gambits": "gambit:creature.fireguard_destroyer.default"
+    },
+    {
+      "entry": 8901,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.battle_shout"
+      ],
+      "gambits": "gambit:creature.anvilrage_reservist.default"
+    },
+    {
+      "entry": 9956,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.battle_shout"
+      ],
+      "gambits": "gambit:creature.shadowforge_flame_keeper.default"
+    },
+    {
+      "entry": 8908,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.molten_war_golem.default"
+    },
+    {
+      "entry": 8904,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.fireball",
+        "ability:creature.curse_of_agony"
+      ],
+      "gambits": "gambit:creature.shadowforge_senator.default"
+    },
+    {
+      "entry": 8915,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.twilights_hammer_ambassador.default"
     }
   ]
 }

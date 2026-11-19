@@ -1,0 +1,134 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.arcane_bolt",
+      "name": "Arcane Bolt",
+      "icon": "Spell_Arcane_StarFire",
+      "school": "arcane",
+      "cast_ticks": 10,
+      "cooldown_ticks": 40,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 271
+      },
+      "notes": "Spec 14 §16.2: the Doomforge Arcanasmith's Arcane Bolt (spell 13748, arcane, 1 s cast, every 2 s; 92-124 against Fireball 12466's 128-172). A lighter arcane hit than `ability:creature.fireball`, on a 4 s cooldown. Shared."
+    },
+    {
+      "id": "ability:creature.flame_cannon",
+      "name": "Flame Cannon",
+      "icon": "Spell_Fire_FlameBolt",
+      "school": "fire",
+      "cast_ticks": 15,
+      "cooldown_ticks": 70,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 516
+      },
+      "notes": "Spec 14 §16.2: the Wrath Hammer Construct's Flame Cannon (spell 15575, fire, 1.5 s cast, every 6-9 s; Fireball 12466's 128-172). `ability:creature.fireball`'s numbers with a shorter cast, on a 7 s cooldown. Shared."
+    },
+    {
+      "id": "ability:creature.fireball_volley",
+      "name": "Fireball Volley",
+      "icon": "Spell_Fire_FlameBolt",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2437
+      },
+      "notes": "Spec 14 §16.2: the Fireguard Destroyer's volley of fireballs on every hero (spell 15285, fire, every 15-20 s); `ability:creature.frostbolt_volley`'s numbers in fire. Shared (Phalanx reuses it)."
+    },
+    {
+      "id": "ability:creature.curse_of_agony",
+      "name": "Curse of Agony",
+      "icon": "Spell_Shadow_CurseOfSargeras",
+      "school": "shadow",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_agony"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 185
+      },
+      "notes": "Spec 14 §16.2: the Shadowforge Senator's Curse of Agony (spell 14868, shadow, instant, every 7-15 s). Applies `aura:creature.curse_of_agony`. Shared."
+    }
+  ]
+}

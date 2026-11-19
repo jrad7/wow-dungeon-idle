@@ -1,0 +1,33 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.curse_of_agony",
+      "name": "Curse of Agony",
+      "icon": "Spell_Shadow_CurseOfSargeras",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 180,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §16.2: shadow damage every 3 s for 18 s (spell 14868, aura 3), `aura:creature.corruption`'s numbers; vanilla's rising ticks are flattened."
+    }
+  ]
+}

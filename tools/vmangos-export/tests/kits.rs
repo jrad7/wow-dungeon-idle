@@ -52,7 +52,8 @@ fn every_kit_matches_its_creature_def() {
     // 7 for its inner trash (I49.5), 10 for its bosses and adds (I49.6), 9 for the Temple of
     // Atal'Hakkar's ring trash (issue #52, I52.2), 9 for its inner trash (I52.3), 9 for its
     // first bosses (I52.4), 9 for its other bosses and the flames event's creatures (I52.5),
-    // 16 for the Blackrock Depths Detention Block's trash (issue #53, I53.5).
+    // 16 for the Blackrock Depths Detention Block's trash (issue #53, I53.5), 11 for its Upper
+    // City's trash (I53.6).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -75,6 +76,7 @@ fn every_kit_matches_its_creature_def() {
             + 9
             + 9
             + 16
+            + 11
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
@@ -98,7 +100,8 @@ fn every_kit_matches_its_creature_def() {
             + 9
             + 9
             + 9
-            + 16,
+            + 16
+            + 11,
         "an entry is listed twice"
     );
 
@@ -148,7 +151,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // + 9 for the Temple of Atal'Hakkar's ring trash (issue #52, I52.2), + 9 for its inner
     // trash (I52.3), + 9 for its first bosses (I52.4),
     // + 9 for its other bosses and the flames event's creatures (I52.5).
-    // + 16 for the Blackrock Depths Detention Block's trash (issue #53, I53.5).
+    // + 16 for the Blackrock Depths Detention Block's trash (issue #53, I53.5), + 11 for its
+    // Upper City's trash (I53.6).
     assert_eq!(
         checked,
         53 + 26
@@ -171,6 +175,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 9
             + 9
             + 16
+            + 11
     );
 }
 

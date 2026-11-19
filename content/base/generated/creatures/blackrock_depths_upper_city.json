@@ -1,0 +1,417 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:anvilrage_marshal",
+      "name": "Anvilrage Marshal",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8469,
+        "resource_max": 4234,
+        "attack_power": 587,
+        "spell_power": 587,
+        "armor": 2705,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.devotion_aura",
+        "ability:creature.holy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_marshal.default",
+      "loot": "loot:anvilrage_marshal",
+      "display": {
+        "display_id": 8751,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3502
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8898,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:anvilrage_reservist",
+      "name": "Anvilrage Reservist",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1059,
+        "resource_max": 0,
+        "attack_power": 171,
+        "spell_power": 171,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.battle_shout"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_reservist.default",
+      "display": {
+        "display_id": 8755,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7487,
+          "off_hand": 1755,
+          "ranged": 6593
+        }
+      },
+      "xp_mult_bp": 0,
+      "source": {
+        "vmangos_entry": 8901,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:doomforge_arcanasmith",
+      "name": "Doomforge Arcanasmith",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3212,
+        "resource_max": 5013,
+        "attack_power": 223,
+        "spell_power": 223,
+        "armor": 1625,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.doomforge_arcanasmith.default",
+      "loot": "loot:doomforge_arcanasmith",
+      "display": {
+        "display_id": 8812,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8900,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:doomforge_dragoon",
+      "name": "Doomforge Dragoon",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 10587,
+        "resource_max": 0,
+        "attack_power": 659,
+        "spell_power": 659,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cleave",
+        "ability:creature.exploding_shot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.doomforge_dragoon.default",
+      "loot": "loot:doomforge_dragoon",
+      "display": {
+        "display_id": 8820,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3385,
+          "ranged": 6593
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8899,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fireguard_destroyer",
+      "name": "Fireguard Destroyer",
+      "level": [
+        54,
+        56
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 10931,
+        "resource_max": 0,
+        "attack_power": 662,
+        "spell_power": 662,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fireball_volley"
+      ],
+      "basic_attack": "ability:creature.fire_melee",
+      "gambits": "gambit:creature.fireguard_destroyer.default",
+      "loot": "loot:fireguard_destroyer",
+      "display": {
+        "display_id": 5488,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8911,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:molten_war_golem",
+      "name": "Molten War Golem",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 16031,
+        "resource_max": 4326,
+        "attack_power": 941,
+        "spell_power": 941,
+        "armor": 3275,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.molten_war_golem.default",
+      "loot": "loot:molten_war_golem",
+      "display": {
+        "display_id": 8179,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8908,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ragereaver_golem",
+      "name": "Ragereaver Golem",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 10587,
+        "resource_max": 0,
+        "attack_power": 823,
+        "spell_power": 823,
+        "armor": 3041,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ragereaver_golem.default",
+      "loot": "loot:ragereaver_golem",
+      "display": {
+        "display_id": 8177,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8906,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowforge_flame_keeper",
+      "name": "Shadowforge Flame Keeper",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 1059,
+        "resource_max": 0,
+        "attack_power": 180,
+        "spell_power": 180,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.battle_shout"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowforge_flame_keeper.default",
+      "loot": "loot:shadowforge_flame_keeper",
+      "display": {
+        "display_id": 9309,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420,
+          "off_hand": 1684,
+          "ranged": 6593
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9956,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shadowforge_senator",
+      "name": "Shadowforge Senator",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3443,
+        "resource_max": 5206,
+        "attack_power": 227,
+        "spell_power": 227,
+        "armor": 1652,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.fireball",
+        "ability:creature.curse_of_agony"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadowforge_senator.default",
+      "loot": "loot:shadowforge_senator",
+      "display": {
+        "display_id": 8825,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21362,
+          "ranged": 26385
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8904,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilights_hammer_ambassador",
+      "name": "Twilight's Hammer Ambassador",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 3670,
+        "resource_max": 2117,
+        "attack_power": 285,
+        "spell_power": 285,
+        "armor": 2576,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilights_hammer_ambassador.default",
+      "loot": "loot:twilights_hammer_ambassador",
+      "display": {
+        "display_id": 8778,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8915,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wrath_hammer_construct",
+      "name": "Wrath Hammer Construct",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 10931,
+        "resource_max": 0,
+        "attack_power": 653,
+        "spell_power": 653,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.uppercut",
+        "ability:creature.flame_cannon"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wrath_hammer_construct.default",
+      "loot": "loot:wrath_hammer_construct",
+      "display": {
+        "display_id": 8178,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8907,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}
