@@ -15,7 +15,11 @@ Uldaman (issue #47), a cap raise to 50, a one-WMO map on its own, a three-unit b
 widest band yet (35–47), then Zul'Farrak (issue #48), the first outdoor dungeon (a walk on open
 terrain), the first fixed event node that chains fights, and a boss node of two packs back to back,
 then Maraudon (issue #49), a cap raise to 55, vanilla's three wings folded into one run, the most
-kits (22 trash, 10 boss and add) and boss nodes (eight), three add waves and the longest walk yet.
+kits (22 trash, 10 boss and add) and boss nodes (eight), three add waves and the longest walk yet,
+then the Temple of Atal'Hakkar (issue #52), twelve boss nodes and an event that summons its boss,
+then Blackrock Depths (issue #53), the first map split into two dungeons (the Detention Block and
+the Upper City), the last cap raise (60), a random champion drawn from an event's outcome table,
+boss sequences of paired bosses, an `optional` boss healer and a boss table built from a chest.
 What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
@@ -91,7 +95,11 @@ dungeon content:
    Bloodlust Gauntlets, Last Year's Mutton) and needed twelve stand-ins for the leather, mail,
    shield and weapon slots; no band has plate. Maraudon's `[55,59]` (I49.2) found seven real greens
    and needed ten stand-ins (every class's hands, mail chest and legs, the shield and the weapons),
-   named "Warden's ..." so they read as one set. Add a `bracket_blue` tier
+   named "Warden's ..." so they read as one set. Blackrock Depths' `[60, 64]` (I53.3) found
+   nothing: below Rare, required level 60 holds only a stat-less disguise and GM test gear, so
+   the band is 17 stand-ins ("Forgeguard's ...") and `item_tags.json` did not change. **60 is
+   the last cap** (spec 08 §3.2, vanilla's last level): `xp_to_next` gained a 60th entry
+   (1 950 080), and from here on step 0 is only the check, never a raise. Add a `bracket_blue` tier
    in `content/base/tuning/gear_presets.json` and `content/base/items/bracket_blue.json` if a
    dungeon's max needs one. Then `just export` and `just export-check`. Tests that mean "the cap"
    read the tuning value; tests that pin a number stay as they are. Issue #31 found the cap meant in
@@ -121,6 +129,9 @@ dungeon content:
    school damage, healing or health, 8 % all-school, 7 % crit, 6 % reduction, 18 % cost or cast
    time, 10 % tank threat. Borrowing within one class makes same-name clashes common: ten tier-55
    auras needed a spec suffix (`_prot`, `_holy`, `_ret`, `_feral`, `_resto`, `_balance`).
+   Tier 60 (issue #53, I53.4) found all 32 the same way, 18 from the spec's own tree and 14 from
+   the class's other trees, with twelve suffixed ids; its magnitudes: 14 % school damage, healing
+   or health, 9 % all-school, 8 % crit, 7 % reduction, 20 % cost or cast time, 12 % threat.
    Two talents may share a vanilla name (Holy's and Retribution's
    Benediction): give the later aura a suffix (`aura:talent.paladin.benediction_holy`). List the
    default first among the tier's options, as `policy:talent_pick` takes the first. Append each spec's first new talent to that spec's `default_talents` in
@@ -272,6 +283,29 @@ Depths (map 230) became the Detention Block and the Upper City (issue #53, spec 
   goldens and spec section.
 - **Plan shape:** one exporter-row task may write both parts' rows and boxes, and the parts' export
   tasks then follow it, each under its own dungeon.
+- **What BRD's split taught** (issue #53). Census the boxes at triage, with `--dungeon` on drafted
+  rows: BRD's boxes (Detention Block 5, Upper City 4; 573 and 522 spawns) were checked then, and no
+  export task had to move them (I53.5). Draw the line at a gate, not at a boss count: rev 2 of the
+  plan split at the Grim Guzzler, and the owner moved it to the Shadowforge Lock (rev 3), which
+  gave the parts 8 and 10 boss nodes. A part's walk may still
+  graze the other part's box where the rooms meet (the Detention Block's `vault_passage` crosses
+  the Guzzler box's corner for about 12 yards with no arena there): the boxes decide spawns, not
+  the walk, so that is fine as long as no arena stands in the other box. Eleven creatures stand in
+  both parts; each kitted one has one kit, on the side most of it stands (the Fireguard Destroyer,
+  10 in the Detention Block and 35 in the Upper City, is an Upper City kit; the Twilight Emissary,
+  17 and 1, a Detention Block one).
+- **Always-spawned "rares".** The dump ranks four of BRD's bosses `rare elite` (Lord Roccor,
+  Pyromancer Loregrain, Warder Stilgiss, Verek), but none has a `pool_creature` row: they stand
+  there every run, each with a boss table. Spec 14's rare rule (issue #31 D4) is for chance spawns
+  that `event:wandering_rare` covers, so these are bosses (issue #53 D7); a pooled chance spawn
+  (Panzor) stays out. Check `pool_creature` before leaving a `rare elite` out.
+- **Loot from a chest, not a creature.** Doom'rel's reward is the Chest of the Seven, a
+  `gameobject` whose loot is in `gameobject_loot_template`, which `dump_facts.py` does not read; his
+  `creature` row has no table (`loot_id` 0). `overrides/loot/` only replaces a generated table, so
+  it cannot hold it. His exporter kit names an authored table instead (`"loot": "loot:doomrel"`, in
+  `content/base/loot/<slug>.json`; the export stops if the dump already gives the creature one),
+  and the chest's Rares go in `extra_items.txt` (I53.11). Read the chest's rows with a throwaway
+  query of `gameobject_loot_template` by the chest's `data1` loot id.
 
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
@@ -358,7 +392,10 @@ Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<s
    stands, so each export lands a whole area. The Temple of Atal'Hakkar (36 kits: 18 trash, 15
    bosses, 3 event adds) split in four of nine kits each, a size that fits one session: the rings'
    trash, the inner trash, the first nine bosses, then the last six bosses with the event's adds
-   (I52.2–I52.5). A creature fought only in a fixed event node's waves (the Bloodkeeper, the
+   (I52.2–I52.5). Blackrock Depths' two parts (62 kits) took six export tasks, three per part:
+   trash, then the bosses in two halves of 6–10 kits (I53.5–I53.8, I53.10, I53.11), each part's
+   dungeon task after its last. Shared abilities a later task reuses go in the earlier task's
+   progress comment, so the next session does not author a second one. A creature fought only in a fixed event node's waves (the Bloodkeeper, the
    Suppressor) has no pack of its own; `tests/kits.rs` counts it as its dungeon's through the event
    (I52.6). A kit has no `notes` field, so a mechanic taken from AzerothCore rather than the dump
    (Zul'Lor's Cleave) is noted in the boss's gambit list's `notes`. The first task whose loot reaches a new item writes
@@ -427,6 +464,16 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
 - There is no silence flag: a vanilla silence (Putrid Stench, the Frozen Souls) is a hit plus an
   `interrupt`, `ability:creature.silence`'s shape.
 - A buff or effect on another unit of the pack is a gambit, not an opening aura.
+- **A healer who stays when the boss dies** (Princess Moira in the Emperor's pack, I53.12):
+  `optional` frees only a unit that never woke, so an active `optional` healer holds the fight open
+  after her boss falls. Her gambit list's first rule casts `ability:common.flee` when she is the
+  last enemy standing (the ability goes in her kit); a fled unit does not hold the field, so the
+  boss's death ends the fight whether she lives or not.
+- **A cooldown is per ability.** A boss who heals himself at 60 % and again at 40 % (Fineous) needs
+  two ability ids (`fineous_holy_light_60`, `_40`), each on its own fight-long cooldown.
+- **A periodic party hit with no gambit slot** (Magmus' Gout of Flame): the ability is in no
+  gambit, and a hidden opening aura on his pack fires it (`on_tick` every 30 ticks,
+  `trigger_ability`). Until the pack task lands, the ability is authored and never cast.
 - **Totems have no units** (`Summon` stays unused in content). Flatten each totem into its effect on
   the caster's ability: RFK's Healing Ward is a heal over time on the most wounded ally, a resist
   totem a party aura, Lava Spout a fire hit on one hero. Say so in the spec section.
@@ -503,6 +550,24 @@ ticks at p50, and Maraudon's pacing still held the trash fights in band. Bosses 
 together (Jammal'an and Ogom, Dreamscythe and Weaver, Morphaz and Hazzas) are packs of two `Boss`
 units, the Lost Dwarves' shape.
 
+**A random boss** (Blackrock Depths' Ring of Law: High Justice Grimstone sends one of six
+champions, I53.9) is a fixed event node whose options each have an outcome per champion, of equal
+`weight`: "Face the arena" fights `pack:brdd.arena_beasts` and then one champion's own pack
+(`pack:brdd.<champion>`), "Rush the arena" one fight of the champion and three beasts
+(`pack:brdd.rush_<champion>`). The outcome table is the random draw; there is no new primitive.
+Every champion must be reachable over seeds (`brdd.rs` counts them), the boss loot floor
+(`[PROG-062]`) pays on a champion killed inside the event, and the walk needs an `ends` point at
+the arena. The split does not cut an encounter-free approach to an event node, so a long approach
+needs a trash segment before it (`arena_stairs`).
+
+**Paired bosses in sequence** (the Seven: Anger'rel and Seeth'rel, Dope'rel and Gloom'rel,
+Vile'rel and Hate'rel, then Doom'rel alone, I53.12) are one boss node whose `boss` is a list of
+three packs of two `Boss` units, fought with no restore between (Zul'Farrak's sequence with the
+Lost Dwarves' packs). A sequence holds at most three packs, so Doom'rel is the next node. Plugger then Phalanx is the same shape with one
+boss per pack. Every zone's `pack_table` weights must sum to 100 (`[V1-004]`,
+`v1_dungeons_follow_spec_13`): spec 14 §15.2's tables summed to 110 in two zones, so check the
+section's tables before writing them.
+
 The data-driven tests then cover the dungeon (`crates/idle-content/tests/content_base.rs`: the
 chain, prelude, chest, modifier and level-cap rules, `[DGN-002]`–`[DGN-004]`). Add a
 `crates/idle-sim/src/run/tests/<tag>.rs` with the dungeon's structural checks (boss order, the clear
@@ -565,6 +630,14 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    (`dragon_walk`, step 1 "Scripted gates") and the Avatar's summon point (`avatar_altar`), plus an
    `ends` point for the flames event node; 27 segments, 5934 ticks (I52.6). Try the walk with no
    links first.
+   **Two parts from one portal.** Blackrock Depths' two walks start at the same portal and needed
+   no `links` (I53.9, I53.12): the grid walks the Shadowforge Lock's bridge level (z −46) from the
+   Ring of Law's upper level to the West Garrison. The Upper City's entrance segment crosses the
+   Detention Block's East Garrison with `encounters: false`, and it needed an `ends` point past the
+   bridge, or its first trash arenas stood on the Detention Block's side of the Lock. Read the
+   report's arenas against the line, not only the segment count. `--orders` picks among the orders
+   the scripted gates allow; the Upper City kept rank 2 of 362 880 (28 yards longer) to keep the
+   spec's order (`[DGN-078]`). Each part came out at 20 segments (3664 and 3213 ticks).
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -596,6 +669,8 @@ that the WDT's `MWMO` does not name, step 1) and put the camera near the outside
 of the dungeon's own `areatrigger_teleport`), looking at the gate. Use the previous dungeon's
 `pos_milli`/`look_at_milli` as a model. Write in `source.notes` that it is a first guess. The owner
 frames it with `just hall-view <slug>` (`tools/path-author/README.md`, "Framing a hall view").
+The parts of a split map share one outside: Blackrock Depths' Upper City copies the Detention
+Block's `interior`, `art` and `hall_view` (`[DGN-072]`), so there is one view to frame.
 
 ### 7. Assets [I31.10]
 
@@ -610,7 +685,9 @@ just asset-export-check
 list. On a tiled map it takes every tile of the map, so a shared map brings all its dungeons'
 buildings along (the Library: all four wings, +1221 files, 802 MiB exported). That is how the
 renderer loads a map; do not trim it. An outdoor map brings its whole city too: Zul'Farrak added
-709 files, and the export passed 1 GiB (16 881 files, 1006 MiB, I48.5). It notes absent client files. An absent name the new dungeon's content wrote (`art`, a WMO,
+709 files, and the export passed 1 GiB (16 881 files, 1006 MiB, I48.5). Blackrock Depths' two
+parts added 1350 files (the shared interior is listed once), 307 of them `stormwind.wmo`'s, which
+one of the hall view's map-0 tiles places (I53.13): a tile brings every WMO it names. It notes absent client files. An absent name the new dungeon's content wrote (`art`, a WMO,
 an icon) is a typo to fix; older absent ones are known. An absent texture that comes from the
 dungeon's own vanilla data is not a typo: BFD added three, a creature display's skins (2890) and an
 item display's sleeve (25801). Name them in the commit. Run `just check-wenilla` after this step: the wenilla examples and
@@ -649,6 +726,9 @@ These name dungeons by design. Add the new one to each:
   were enough as well: seed 43 clears it on the first (51 runs in all, I52.7). Adding a dungeon
   changes how the earlier runs draw, so read the whole script's outcomes again, not only the new
   dungeon's (Maraudon's went from wipe, clear to clear, wipe, clear).
+  Blackrock Depths' two parts are two dungeons here too, three runs each (seed 43: the Detention
+  Block clears its first and third, the Upper City only its second, I53.13); a tune moves those
+  outcomes, so the balance task re-probes them, a part with one clear first.
   Probe how many a seed needs before sweeping for another; `check.rs` and `whole.rs` count from the
   script, but the seed notes in `whole.rs`, `script.rs` and the README name the run counts.
 - `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
@@ -750,7 +830,17 @@ These name dungeons by design. Add the new one to each:
    (step 9's "Balance gear") also re-dresses the previous dungeon's geared parties when their
    level reaches the new tier's lowest items (Maraudon's level-51 heroes wore the temple tier's
    51s): re-run that dungeon's geared reports. The temple's tier kept 58 of 222 candidates, none
-   of the temple's own drops. `fresh_dps_parity` has grown at
+   of the temple's own drops. **A split map unlocks its harder part early.** The career player
+   always starts the highest-tier open dungeon (spec 12), so after the Detention Block's first clear
+   (about 45 h) it farms the Upper City (54–59) with heroes near level 40, and wipes most runs:
+   `career_level_40`, `_45` and `_50` came in at 57.8, 87.6 and 116.8 h, out of band, while level
+   55 (134.6 h) and the cap (154.5 h) held (I53.14). Halving `xp_to_next` 40–54 moved level 45 by
+   about an hour, so the curve is not the lever; a player that steps down a tier after wipes would
+   be a spec 12 change, the owner's call. The misses are recorded in spec 14 §16.5. The curve
+   still moved: the temple's ×1.6–1.79 for 40–54 had left a near-flat step into 55, so 40–54
+   became a geometric ramp (375 000 to 640 000, strictly rising, which the validator requires) and
+   55–59 ×0.6. Expect the same when a later map is split: plan the career misses as recordable, and
+   run `just career` with enough hours (220 for cap 60). `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -816,7 +906,8 @@ Put these in the plan's hand-off section and the final summary comment:
 ## Every file adding a dungeon touched
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
-Razorfen Downs, Uldaman, Zul'Farrak, Maraudon and the Temple of Atal'Hakkar, for a check against a plan or a branch
+Razorfen Downs, Uldaman, Zul'Farrak, Maraudon, the Temple of Atal'Hakkar and Blackrock Depths' two
+parts (each `<slug>` and `<tag>` twice), for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -827,7 +918,9 @@ Razorfen Downs, Uldaman, Zul'Farrak, Maraudon and the Temple of Atal'Hakkar, for
   `bracket_blue` tier), `tools/vmangos-export/tests/kits.rs` (pinned counts). The Library's
   `spawn_bounds` (I43.2) was a one-time exporter change: `tools/vmangos-export/src/{inputs,spawns,creatures}.rs`,
   `tests/creatures.rs`, `README.md`; the Armory (I44.2) let boxed rows share a map:
-  `src/inputs.rs`, `README.md`.
+  `src/inputs.rs`, `README.md`; Blackrock Depths made `spawn_bounds` a list of 2D/3D boxes with the
+  "held by no dungeon" report and gave a kit an optional `loot` (I53.2, I53.11: `src/{inputs,creatures}.rs`,
+  `tests/creatures.rs`, `README.md`; `dump_facts.py --dungeon`).
 - Content: `content/base/dungeons/<slug>/{dungeon,packs,path}.json` (`path.json` gen),
   `content/base/abilities/creatures/<slug>.json`, `content/base/abilities/common.json` (a
   modifier's own ability), `content/base/auras/<slug>.json`,
@@ -859,7 +952,8 @@ Razorfen Downs, Uldaman, Zul'Farrak, Maraudon and the Temple of Atal'Hakkar, for
   and a spec change-log line: the temple's content moved `combat_view`'s property test onto a
   Cathedral run, where a mid-fight resurrect changed mana with no event, fixed in
   `crates/idle-sim/src/abilities/{effects,tests}.rs` (I52.6).
-- Balance: `balance/targets.json`, `balance/reports/<date>-<slug>-*.json`,
+- Balance: `balance/targets.json`, `balance/reports/<date>-<slug>-*.json` (and the previous
+  dungeon's, re-run when a new `bracket_blue` tier re-dresses its parties, step 9),
   `balance/career/<date>-career-<H>h.json`, `crates/idle-headless/tests/simulate.rs`,
   `crates/idle-headless/tests/career.rs`.
 - Planning: `../planning/specs/14-dungeons.md` and, on a cap raise, specs 04, 05, 08, 12.

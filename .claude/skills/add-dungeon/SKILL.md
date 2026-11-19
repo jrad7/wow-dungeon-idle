@@ -36,6 +36,9 @@ It reads only (about 6 s) and prints Markdown:
   name (the dungeon's named NPCs, one spawn each) and check them against a vanilla source
   you trust. Leave out rares (`rare elite`, the Deathsworn Captain case: spec 14 D4),
   critters, quest NPCs and event-only spawns, and list them in the section as left out.
+  A `rare elite` with no `pool_creature` row stands there every run and is a boss, not a rare
+  (Blackrock Depths' Roccor, Loregrain, Stilgiss and Verek, issue #53 D7); only a pooled chance
+  spawn (Panzor) is left out as one.
 - **`areatrigger_teleport`**: the row whose `target_map` is the map is the
   **entrance**. Its id is `entrance_trigger`, its target position is `entrance`, and
   its name goes in `entrance_source` as "vmangos areatrigger_teleport <id>, <name>". The
@@ -60,7 +63,12 @@ It reads only (about 6 s) and prints Markdown:
   and check the parts and the report's "On a shared map, held by no dungeon" list add up to
   `--map`'s total, with that list empty. The parts may share the portal (two path-author entries
   with one trigger). Plan one exporter-row task for both parts' rows, then each part as a whole
-  dungeon.
+  dungeon. Draw the line at a gate (BRD's first line, at the Grim Guzzler, moved to the Lock in
+  rev 3), and census the drafted boxes at triage: BRD's were never moved after. A creature in both
+  parts gets one kit, on the side most of it stands. Expect the career to farm the harder part
+  with under-levelled heroes (the career player takes the highest open tier), so plan the career
+  rows between the parts' levels as possible recorded misses (issue #53: `career_level_40`–`_50`).
+  BRD's two parts were 62 kits in six export tasks, three per part.
 - **Creatures another dungeon already kits.** A later wing often spawns earlier wings' trash (the
   Cathedral: the Armory's Myrmidon and Defender, the Library's Monk and Chaplain). The exporter
   allows one kit per entry, so plan those packs to use the existing creatures as they are (spec 14
@@ -95,6 +103,10 @@ It reads only (about 6 s) and prints Markdown:
   (the chest's one-pick pool). Check each wave add's table too: it must not reach its boss's
   one-pick items (`wave_adds_never_carry_their_boss_picks`; vmangos gives Noxxion's Spawn his
   Rares at 80 %); plan a whole table in `overrides/loot/<slug>.json` for such a row (issue #51).
+  A boss whose reward is a chest (Doom'rel's Chest of the Seven) has no creature table: the
+  chest's loot is in `gameobject_loot_template` (by the chest `gameobject_template`'s `data1`),
+  which this script does not read, so read it with a throwaway query and plan an authored
+  table named by the kit's `loot` (issue #53, I53.11), not an override.
   The dump holds
   EventAI scripts (`creature_ai_events`, `creature_ai_scripts`) for the creatures that use them
   (Zul'Farrak's Theka, Antu'sul, Zum'rah: health marks and summons); read those first. For bosses
@@ -202,6 +214,12 @@ interior"):
   defenders) is either a boss node of up to three packs with no restore or one node per boss; put
   it to the owner as a decision with the run length each gives (issue #52 D3: the owner chose one
   node each, twelve boss nodes in all).
+  A vanilla event that sends one of several bosses at random (BRD's Ring of Law, six champions)
+  is a fixed event node with one equal-weight outcome per boss in each option (issue #53 D8).
+  Paired bosses fought in turn (the Seven) are a boss node of up to three packs of two `Boss`
+  units; a fourth fight is the next node. A healer in a boss's pack (Moira) is `optional`, but
+  `optional` frees only a unit that never woke, so plan her to flee when left alone
+  (`ability:common.flee`). Check that each zone's pack weights in the section sum to 100.
   A vanilla immunity that would make some comps unable to win becomes a damage reduction (Theka).
   A once-a-fight buff needs its own fight-long ability when the shared one is shorter than its
   cooldown (Grimlok's Bloodlust): a `self_hp_below_bp` rule recasts it otherwise.
@@ -212,7 +230,8 @@ interior"):
   that fallback, from passed-over utility and defensive talents recast as damage taken, health or
   threat, and the class's other trees; plan spec suffixes for same-name auras (ten at 55). A gear
   band at 50 has few real items (five; twelve stand-ins), and at 55 seven real and ten stand-ins:
-  plan stand-ins for the missing slots. A raise turns the old cap's career band into
+  plan stand-ins for the missing slots. 60 is the last cap (issue #53; its `[60, 64]` band is all
+  stand-ins), so no later dungeon plans a raise. A raise turns the old cap's career band into
   a fixed `career_level_<old cap>` row.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
   spawn count.
