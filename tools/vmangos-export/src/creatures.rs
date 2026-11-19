@@ -29,6 +29,9 @@ use crate::spawns::CREATURE_COLUMNS;
 
 /// Report list: creatures on a dungeon's map that no kit names.
 pub const NO_KIT: &str = "Spawned, no kit, not exported";
+/// Report list: spawns on a map two or more `dungeons.json` rows name that no row's
+/// `spawn_bounds` holds, so a gap in the boxes is never silent ([DGN-072], issue #53 D3).
+pub const HELD_BY_NO_DUNGEON: &str = "On a shared map, held by no dungeon";
 /// Report list: spec 09 §6's `rank`, which the authored classification overrides.
 pub const RANK_DIFFERS: &str = "Classification differs from vmangos rank";
 /// Report list: display ids after the first, and equipment rows other than the one taken.
@@ -146,6 +149,20 @@ pub fn add_to_plan(
         )?;
     }
 
+    for spawn in &spawns.held_by_no_dungeon {
+        let name = match templates.get(&spawn.entry) {
+            Some(row) => row.text("name")?.unwrap_or_default(),
+            None => "no creature_template row",
+        };
+        report.add(
+            HELD_BY_NO_DUNGEON,
+            format!(
+                "map {}: spawn:{} {} {name} ({}, {}, {})",
+                spawn.map, spawn.guid, spawn.entry, spawn.x, spawn.y, spawn.z
+            ),
+        );
+    }
+
     for (entry, spawned) in &spawns.of {
         if kit_entries.contains(entry) {
             continue;
@@ -221,14 +238,27 @@ struct Spawned {
     dungeons: BTreeSet<DungeonSlug>,
 }
 
-/// Every spawned creature entry and where it stands.
-struct Spawns {
-    of: BTreeMap<i64, Spawned>,
+/// A spawn on a shared map that no dungeon's `spawn_bounds` holds: its guid, its first
+/// creature column, and its position as the dump's text ([CONTENT-030]).
+struct Unheld<'a> {
+    map: i64,
+    guid: i64,
+    entry: i64,
+    x: &'a str,
+    y: &'a str,
+    z: &'a str,
 }
 
-impl Spawns {
-    fn read(dump: &Dump, dungeons: &Dungeons) -> Result<Self> {
+/// Every spawned creature entry and where it stands.
+struct Spawns<'a> {
+    of: BTreeMap<i64, Spawned>,
+    held_by_no_dungeon: Vec<Unheld<'a>>,
+}
+
+impl<'a> Spawns<'a> {
+    fn read(dump: &'a Dump, dungeons: &Dungeons) -> Result<Self> {
         let mut of: BTreeMap<i64, Spawned> = BTreeMap::new();
+        let mut held_by_no_dungeon = Vec::new();
         for row in dump.table("creature")?.rows() {
             let map = row.int("map")?;
             let mut stands_in = Vec::new();
@@ -236,6 +266,16 @@ impl Spawns {
                 if dungeon.holds(row)? {
                     stands_in.push(&dungeon.slug);
                 }
+            }
+            if stands_in.is_empty() && dungeons.shares_map(map) {
+                held_by_no_dungeon.push(Unheld {
+                    map,
+                    guid: row.int("guid")?,
+                    entry: row.int(CREATURE_COLUMNS[0])?,
+                    x: row.number_text("position_x")?,
+                    y: row.number_text("position_y")?,
+                    z: row.number_text("position_z")?,
+                });
             }
             for column in CREATURE_COLUMNS {
                 let entry = row.int(column)?;
@@ -246,7 +286,10 @@ impl Spawns {
                 }
             }
         }
-        Ok(Self { of })
+        Ok(Self {
+            of,
+            held_by_no_dungeon,
+        })
     }
 }
 

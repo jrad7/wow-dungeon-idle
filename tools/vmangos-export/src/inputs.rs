@@ -201,32 +201,60 @@ impl DungeonScale {
 /// comparison is exact for every coordinate the dump prints ([CONTENT-030]).
 const BOUNDS_PLACES: usize = 6;
 
-/// A `dungeons.json` row's `spawn_bounds: [x0, y0, x1, y1]` (spec 09 §6, issue #43 D3):
-/// world yards, inclusive, held as integers at [`BOUNDS_PLACES`] so no position passes
-/// through a float. `x0 > x1` or `y0 > y1` is an error.
+/// One box of a `dungeons.json` row's `spawn_bounds` (spec 09 §6, issue #43 D3, issue
+/// #53 D3): `[x0, y0, x1, y1]`, which spans every z, or `[x0, y0, z0, x1, y1, z1]`, for
+/// a part of a map whose floors stack. World yards, inclusive, held as integers at
+/// [`BOUNDS_PLACES`] so no position passes through a float. A low corner above its
+/// high one is an error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(try_from = "[serde_json::Number; 4]")]
+#[serde(try_from = "Vec<serde_json::Value>")]
 pub struct SpawnBounds {
     x0: i64,
     y0: i64,
     x1: i64,
     y1: i64,
+    /// `(z0, z1)`, or `None` for every z.
+    z: Option<(i64, i64)>,
 }
 
-impl TryFrom<[serde_json::Number; 4]> for SpawnBounds {
+impl TryFrom<Vec<serde_json::Value>> for SpawnBounds {
     type Error = anyhow::Error;
 
-    fn try_from(corners: [serde_json::Number; 4]) -> Result<Self> {
-        let [x0, y0, x1, y1] = corners.map(|number| {
-            let text = number.to_string();
-            decimal::scaled(&text, BOUNDS_PLACES)
-                .with_context(|| format!("spawn_bounds: {text} is not a plain decimal"))
-        });
-        let bounds = Self {
-            x0: x0?,
-            y0: y0?,
-            x1: x1?,
-            y1: y1?,
+    fn try_from(corners: Vec<serde_json::Value>) -> Result<Self> {
+        let numbers = corners
+            .iter()
+            .map(|value| {
+                let serde_json::Value::Number(number) = value else {
+                    bail!("spawn_bounds: {value} is not a number");
+                };
+                let text = number.to_string();
+                decimal::scaled(&text, BOUNDS_PLACES)
+                    .with_context(|| format!("spawn_bounds: {text} is not a plain decimal"))
+            })
+            .collect::<Result<Vec<i64>>>()?;
+        let bounds = match numbers[..] {
+            [x0, y0, x1, y1] => Self {
+                x0,
+                y0,
+                x1,
+                y1,
+                z: None,
+            },
+            [x0, y0, z0, x1, y1, z1] => {
+                ensure!(z0 <= z1, "spawn_bounds: z0 is above z1");
+                Self {
+                    x0,
+                    y0,
+                    x1,
+                    y1,
+                    z: Some((z0, z1)),
+                }
+            }
+            _ => bail!(
+                "spawn_bounds: a box has 4 numbers (x0, y0, x1, y1) or 6 (x0, y0, z0, x1, y1, \
+                 z1), not {}",
+                numbers.len()
+            ),
         };
         ensure!(bounds.x0 <= bounds.x1, "spawn_bounds: x0 is above x1");
         ensure!(bounds.y0 <= bounds.y1, "spawn_bounds: y0 is above y1");
@@ -235,14 +263,76 @@ impl TryFrom<[serde_json::Number; 4]> for SpawnBounds {
 }
 
 impl SpawnBounds {
-    fn holds(&self, x: i64, y: i64) -> bool {
-        (self.x0..=self.x1).contains(&x) && (self.y0..=self.y1).contains(&y)
+    fn holds(&self, x: i64, y: i64, z: i64) -> bool {
+        (self.x0..=self.x1).contains(&x)
+            && (self.y0..=self.y1).contains(&y)
+            && self.z.is_none_or(|(z0, z1)| (z0..=z1).contains(&z))
     }
 
     /// True when the two boxes share any point. The edges are inclusive, so boxes that
-    /// only touch overlap: a spawn on the shared edge would stand in both (spec 09 §6).
+    /// only touch overlap: a spawn on the shared edge would stand in both (spec 09 §6). A
+    /// 2D box spans every z, so it meets any box over or under it.
     fn overlaps(&self, other: &Self) -> bool {
-        self.x0 <= other.x1 && other.x0 <= self.x1 && self.y0 <= other.y1 && other.y0 <= self.y1
+        let z_meets = match (self.z, other.z) {
+            (Some((a0, a1)), Some((b0, b1))) => a0 <= b1 && b0 <= a1,
+            _ => true,
+        };
+        self.x0 <= other.x1
+            && other.x0 <= self.x1
+            && self.y0 <= other.y1
+            && other.y0 <= self.y1
+            && z_meets
+    }
+}
+
+/// A `dungeons.json` row's `spawn_bounds` (spec 09 §6, [CONTENT-031], issue #53 D3): one
+/// box, or a list of boxes whose union is the dungeon's part of its map. Boxes in one
+/// list may overlap; an empty list is an error.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "Vec<serde_json::Value>")]
+pub struct SpawnBoxes(Vec<SpawnBounds>);
+
+impl TryFrom<Vec<serde_json::Value>> for SpawnBoxes {
+    type Error = anyhow::Error;
+
+    fn try_from(values: Vec<serde_json::Value>) -> Result<Self> {
+        ensure!(
+            !values.is_empty(),
+            "spawn_bounds: an empty list holds nothing"
+        );
+        if !values.iter().all(serde_json::Value::is_array) {
+            return Ok(Self(vec![SpawnBounds::try_from(values)?]));
+        }
+        values
+            .into_iter()
+            .enumerate()
+            .map(|(index, value)| {
+                let serde_json::Value::Array(corners) = value else {
+                    unreachable!("checked above");
+                };
+                // serde shows only the outermost message, so the cause goes in it.
+                SpawnBounds::try_from(corners).map_err(|error| anyhow!("box {index}: {error:#}"))
+            })
+            .collect::<Result<_>>()
+            .map(Self)
+    }
+}
+
+impl SpawnBoxes {
+    /// True when any box holds the point.
+    fn holds(&self, x: i64, y: i64, z: i64) -> bool {
+        self.0.iter().any(|bounds| bounds.holds(x, y, z))
+    }
+
+    /// True when any box of one list meets any box of the other.
+    fn overlaps(&self, other: &Self) -> bool {
+        self.0
+            .iter()
+            .any(|mine| other.0.iter().any(|theirs| mine.overlaps(theirs)))
+    }
+
+    fn any_3d(&self) -> bool {
+        self.0.iter().any(|bounds| bounds.z.is_some())
     }
 }
 
@@ -262,23 +352,28 @@ pub struct DungeonDef {
     #[serde(default = "unscaled")]
     pub armor_scale_bp: u32,
     #[serde(default)]
-    pub spawn_bounds: Option<SpawnBounds>,
+    pub spawn_bounds: Option<SpawnBoxes>,
 }
 
 impl DungeonDef {
     /// True when a `creature` row stands in this dungeon: on its map and, if the row has
-    /// `spawn_bounds`, inside the box. The spawns file, the "Spawned, no kit" report
+    /// `spawn_bounds`, inside one of its boxes. The spawns file, the "Spawned, no kit" report
     /// and the kit check all ask this, so they cannot disagree ([CONTENT-001]).
     pub fn holds(&self, spawn: Row<'_>) -> Result<bool> {
         if spawn.int("map")? != self.map_id {
             return Ok(false);
         }
-        let Some(bounds) = self.spawn_bounds else {
+        let Some(boxes) = &self.spawn_bounds else {
             return Ok(true);
         };
         let x = spawn.scaled("position_x", BOUNDS_PLACES)?;
         let y = spawn.scaled("position_y", BOUNDS_PLACES)?;
-        Ok(bounds.holds(x, y))
+        let z = if boxes.any_3d() {
+            spawn.scaled("position_z", BOUNDS_PLACES)?
+        } else {
+            0
+        };
+        Ok(boxes.holds(x, y, z))
     }
 
     pub fn scale(&self) -> DungeonScale {
@@ -294,8 +389,9 @@ impl DungeonDef {
 /// places shared loot (the first dungeon to reach a table keeps it). Adding a dungeon is
 /// one row here. A repeated slug, a map id below 1, or a scale of 0 is an error: a 0
 /// would export a creature with no health, or no damage or armor. Rows may share a map
-/// only when every row on it has `spawn_bounds` and no two of those boxes overlap, so
-/// each spawn belongs to at most one dungeon (spec 09 §6, issue #44 D2).
+/// only when every row on it has `spawn_bounds` and no box of one row meets a box of
+/// another, so each spawn belongs to at most one dungeon (spec 09 §6, issue #44 D2,
+/// issue #53 D3).
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Dungeons {
@@ -314,7 +410,8 @@ impl Dungeons {
                 if other.map_id != dungeon.map_id {
                     continue;
                 }
-                let (Some(mine), Some(theirs)) = (dungeon.spawn_bounds, other.spawn_bounds) else {
+                let (Some(mine), Some(theirs)) = (&dungeon.spawn_bounds, &other.spawn_bounds)
+                else {
                     bail!(
                         "{slug}: map_id {} is another dungeon's ({}); dungeons share a map \
                          only when every one of them has spawn_bounds",
@@ -323,7 +420,7 @@ impl Dungeons {
                     );
                 };
                 ensure!(
-                    !mine.overlaps(&theirs),
+                    !mine.overlaps(theirs),
                     "{slug}: spawn_bounds overlaps {}'s on map_id {}",
                     other.slug,
                     dungeon.map_id
@@ -344,6 +441,16 @@ impl Dungeons {
     /// The dungeons in file order.
     pub fn iter(&self) -> impl Iterator<Item = &DungeonDef> {
         self.dungeons.iter()
+    }
+
+    /// True when two or more rows name `map_id` (a map split into, or shared by,
+    /// several dungeons: spec 14 §3.2 [DGN-072]).
+    pub fn shares_map(&self, map_id: i64) -> bool {
+        self.dungeons
+            .iter()
+            .filter(|dungeon| dungeon.map_id == map_id)
+            .nth(1)
+            .is_some()
     }
 
     pub fn get(&self, slug: &DungeonSlug) -> Option<&DungeonDef> {
@@ -658,21 +765,23 @@ mod tests {
         let bounds = file
             .get(&slug("scarlet_monastery_library"))
             .unwrap()
-            .spawn_bounds;
+            .spawn_bounds
+            .clone();
         assert_eq!(
             bounds,
-            Some(SpawnBounds {
+            Some(SpawnBoxes(vec![SpawnBounds {
                 x0: 0,
                 y0: -533_330_000,
                 x1: 533_330_000,
                 y1: 0,
-            })
+                z: None,
+            }]))
         );
         let bounds = bounds.unwrap();
-        assert!(bounds.holds(0, 0), "inclusive");
-        assert!(bounds.holds(533_330_000, -533_330_000), "inclusive");
-        assert!(!bounds.holds(533_330_001, -1));
-        assert!(!bounds.holds(1, 1));
+        assert!(bounds.holds(0, 0, 0), "inclusive");
+        assert!(bounds.holds(533_330_000, -533_330_000, 0), "inclusive");
+        assert!(!bounds.holds(533_330_001, -1, 0));
+        assert!(!bounds.holds(1, 1, 0));
         assert!(boxed("[1, 1, 1, 1]").is_ok(), "a point is a box");
 
         let error = format!("{:#}", boxed("[533.33, -533.33, 0, 0]").unwrap_err());
@@ -681,6 +790,7 @@ mod tests {
         assert!(error.contains("y0 is above y1"), "{error}");
         assert!(boxed("[0, 0, 1]").is_err(), "three corners");
         assert!(boxed("[0, 0, 1, 1, 2]").is_err(), "five corners");
+        assert!(boxed("[0, 0, 1, 1, 2, 3, 4]").is_err(), "seven corners");
         assert!(boxed(r#"[0, 0, "1", 1]"#).is_err(), "a string");
         assert!(boxed("[0, 0, 1e30, 1]").is_err(), "not a plain decimal");
     }
@@ -757,5 +867,206 @@ mod tests {
                 "{error}"
             );
         }
+    }
+
+    fn boxes(text: &str) -> anyhow::Result<SpawnBoxes> {
+        Ok(serde_json::from_str::<SpawnBoxes>(text)?)
+    }
+
+    fn one_box(text: &str) -> SpawnBounds {
+        let SpawnBoxes(list) = boxes(text).unwrap();
+        assert_eq!(list.len(), 1);
+        list[0]
+    }
+
+    // [CONTENT-031] [DGN-072] issue #53: `spawn_bounds` reads one box or a list, and each
+    // box is 2D (four numbers, every z) or 3D (six numbers, a z range).
+    #[test]
+    fn spawn_bounds_reads_one_box_or_a_list_of_2d_and_3d_boxes() {
+        let flat = SpawnBounds {
+            x0: 0,
+            y0: -1_000_000,
+            x1: 2_500_000,
+            y1: 3_000_000,
+            z: None,
+        };
+        let stacked = SpawnBounds {
+            x0: 0,
+            y0: -1_000_000,
+            x1: 2_500_000,
+            y1: 3_000_000,
+            z: Some((-80_000_000, -71_500_000)),
+        };
+        assert_eq!(boxes("[0, -1, 2.5, 3]").unwrap(), SpawnBoxes(vec![flat]));
+        assert_eq!(
+            boxes("[0, -1, -80, 2.5, 3, -71.5]").unwrap(),
+            SpawnBoxes(vec![stacked])
+        );
+        assert_eq!(
+            boxes("[[0, -1, 2.5, 3], [0, -1, -80, 2.5, 3, -71.5]]").unwrap(),
+            SpawnBoxes(vec![flat, stacked])
+        );
+        assert_eq!(boxes("[[0, -1, 2.5, 3]]").unwrap(), SpawnBoxes(vec![flat]));
+
+        let file = dungeons(
+            r#"{ "dungeons": [ { "slug": "blackrock_depths_upper_city", "map_id": 230,
+                "spawn_bounds": [[0, 0, 10, 10], [20, 0, -62, 30, 10, -45]] } ] }"#,
+        )
+        .unwrap();
+        let row = file.get(&slug("blackrock_depths_upper_city")).unwrap();
+        assert_eq!(row.spawn_bounds.as_ref().unwrap().0.len(), 2);
+
+        let error = format!("{:#}", boxes("[[0, 0, 1, 1], [0, 0, 1]]").unwrap_err());
+        assert!(error.contains("box 1"), "{error}");
+        assert!(boxes("[[0, 0, 1, 1], 2]").is_err(), "a box and a number");
+    }
+
+    // [CONTENT-031] [DGN-072] issue #53: a 3D box holds a spawn only inside its z range,
+    // inclusive at both ends; a 2D box holds it at every z.
+    #[test]
+    fn a_3d_box_holds_only_its_z_range_and_a_2d_box_every_z() {
+        let flat = one_box("[0, 0, 10, 10]");
+        let stacked = one_box("[0, 0, -62, 10, 10, -45]");
+        let yards = |value: i64| value * 1_000_000;
+        for z in [-1000, -80, -62, -45, 0, 1000] {
+            assert!(flat.holds(yards(5), yards(5), yards(z)), "2D at z {z}");
+        }
+        assert!(
+            stacked.holds(yards(5), yards(5), yards(-62)),
+            "z0 inclusive"
+        );
+        assert!(
+            stacked.holds(yards(5), yards(5), yards(-45)),
+            "z1 inclusive"
+        );
+        assert!(
+            stacked.holds(yards(0), yards(10), yards(-50)),
+            "x, y inclusive"
+        );
+        assert!(!stacked.holds(yards(5), yards(5), yards(-62) - 1));
+        assert!(!stacked.holds(yards(5), yards(5), yards(-45) + 1));
+        assert!(
+            !stacked.holds(yards(5), yards(5), yards(-75)),
+            "the floor below"
+        );
+        assert!(
+            !stacked.holds(yards(11), yards(5), yards(-50)),
+            "outside in x"
+        );
+
+        let union = boxes("[[0, 0, -62, 10, 10, -45], [100, 100, 110, 110]]").unwrap();
+        assert!(union.holds(yards(5), yards(5), yards(-50)));
+        assert!(union.holds(yards(105), yards(105), yards(-75)));
+        assert!(!union.holds(yards(5), yards(5), yards(-75)));
+    }
+
+    // [CONTENT-031] [DGN-072] issue #53: two boxes overlap only when they meet in x, y and
+    // z; a 2D box spans every z, and touching z edges overlap as touching x edges do.
+    #[test]
+    fn boxes_overlap_only_when_x_y_and_z_all_meet() {
+        let highway = one_box("[0, 0, -80, 10, 10, -71]");
+        let garrison = one_box("[0, 0, -62, 10, 10, -45]");
+        let flat = one_box("[5, 5, 20, 20]");
+        assert!(!highway.overlaps(&garrison), "stacked with a gap");
+        assert!(!garrison.overlaps(&highway));
+        assert!(highway.overlaps(&flat), "a 2D box meets any z");
+        assert!(flat.overlaps(&garrison));
+        let touching = one_box("[0, 0, -71, 10, 10, -60]");
+        assert!(highway.overlaps(&touching), "touching z edges");
+        let beside = one_box("[11, 0, -80, 20, 10, -71]");
+        assert!(!highway.overlaps(&beside), "same z, apart in x");
+        let elsewhere = one_box("[50, 50, 60, 60]");
+        assert!(!highway.overlaps(&elsewhere));
+
+        let lists = |a: &str, b: &str| boxes(a).unwrap().overlaps(&boxes(b).unwrap());
+        assert!(!lists(
+            "[[0, 0, -80, 10, 10, -71], [50, 50, 60, 60]]",
+            "[[0, 0, -62, 10, 10, -45], [70, 70, 80, 80]]"
+        ));
+        assert!(lists(
+            "[[0, 0, -80, 10, 10, -71], [50, 50, 60, 60]]",
+            "[[0, 0, -62, 10, 10, -45], [55, 55, 80, 80]]"
+        ));
+    }
+
+    // [CONTENT-031] [DGN-072] issue #44 D2, issue #53: rows on a shared map need boxes,
+    // and no box of one row may meet a box of another; boxes of one row may overlap.
+    #[test]
+    fn rows_on_a_shared_map_need_boxes_and_must_not_overlap() {
+        let pair = |detention: &str, upper: &str| {
+            let field = |boxes: &str| {
+                if boxes.is_empty() {
+                    String::new()
+                } else {
+                    format!(r#", "spawn_bounds": {boxes}"#)
+                }
+            };
+            dungeons(&format!(
+                r#"{{ "dungeons": [
+                    {{ "slug": "blackrock_depths_detention_block", "map_id": 230{} }},
+                    {{ "slug": "blackrock_depths_upper_city", "map_id": 230{} }} ] }}"#,
+                field(detention),
+                field(upper)
+            ))
+        };
+        let detention = "[[0, 0, -80, 10, 10, -71], [100, 100, 200, 200], [150, 150, 250, 250]]";
+        let upper = "[[0, 0, -62, 10, 10, -45], [300, 300, 400, 400]]";
+        assert!(
+            pair(detention, upper).is_ok(),
+            "stacked floors, own overlap"
+        );
+
+        let error = format!(
+            "{:#}",
+            pair(
+                detention,
+                "[[0, 0, -62, 10, 10, -45], [240, 240, 260, 260]]"
+            )
+            .unwrap_err()
+        );
+        assert!(
+            error.contains(
+                "blackrock_depths_upper_city: spawn_bounds overlaps \
+                 blackrock_depths_detention_block's on map_id 230"
+            ),
+            "{error}"
+        );
+        let error = format!("{:#}", pair(detention, "[5, 5, 6, 6]").unwrap_err());
+        assert!(
+            error.contains("overlaps"),
+            "a 2D box over a 3D one: {error}"
+        );
+        for (first, second) in [(detention, ""), ("", upper)] {
+            let error = format!("{:#}", pair(first, second).unwrap_err());
+            assert!(error.contains("is another dungeon's"), "{error}");
+        }
+    }
+
+    // [CONTENT-031] [DGN-072] issue #53: an empty box list, or a 3D box with z0 above z1,
+    // is an error.
+    #[test]
+    fn an_empty_box_list_or_z0_above_z1_is_an_error() {
+        let error = format!("{:#}", boxes("[]").unwrap_err());
+        assert!(error.contains("an empty list holds nothing"), "{error}");
+        let error = format!("{:#}", boxes("[0, 0, -45, 10, 10, -62]").unwrap_err());
+        assert!(error.contains("z0 is above z1"), "{error}");
+        let error = format!(
+            "{:#}",
+            boxes("[[0, 0, 1, 1], [0, 0, 5, 1, 1, 4]]").unwrap_err()
+        );
+        assert!(error.contains("z0 is above z1"), "{error}");
+        assert!(
+            boxes("[0, 0, 5, 1, 1, 5]").is_ok(),
+            "a flat z range is a box"
+        );
+        let error = format!(
+            "{:#}",
+            dungeons(
+                r#"{ "dungeons": [ { "slug": "blackrock_depths_upper_city", "map_id": 230,
+                    "spawn_bounds": [] } ] }"#
+            )
+            .unwrap_err()
+        );
+        assert!(error.contains("empty list"), "{error}");
     }
 }

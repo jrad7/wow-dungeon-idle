@@ -10,9 +10,9 @@ use idle_content::file::ContentFile;
 use idle_content::id::CreatureId;
 use idle_content::run::{Classification, CreatureDef};
 use idle_content::tuning::CreatureConversion;
-use vmangos_export::creatures::{NO_KIT, RANK_DIFFERS};
+use vmangos_export::creatures::{HELD_BY_NO_DUNGEON, NO_KIT, RANK_DIFFERS};
 use vmangos_export::dump::Dump;
-use vmangos_export::inputs::{DungeonScale, Inputs};
+use vmangos_export::inputs::{DungeonDef, DungeonScale, Inputs};
 use vmangos_export::output::{DungeonSlug, Section, relative_path};
 use vmangos_export::source::TABLES;
 use vmangos_export::{Export, build_plan};
@@ -531,4 +531,46 @@ fn spawn_bounds_keeps_only_spawns_inside() {
         error.contains("on map 389 inside spawn_bounds (ragefire_chasm)"),
         "{error}"
     );
+}
+
+// [CONTENT-031] [DGN-072] issue #53 D3: on a map two rows split, a spawn no row's boxes
+// hold is listed; spawns on maps one row has alone are never listed. 3D boxes read z.
+#[test]
+fn a_spawn_held_by_no_row_on_a_shared_map_is_listed() {
+    let plain = export_of(&sql(), &inputs()).unwrap();
+    assert!(plain.report.lines(HELD_BY_NO_DUNGEON).is_empty());
+
+    // Map 389: spawn 2 (0.125, -1.5, -0) in RFC's 3D box, spawn 10 (5, 6, 7) in the other
+    // row's; spawn 1 (-243.5, 12.25, -20) in neither. Spawns 3 and 4 are not at patch 10.
+    let split = |rfc_boxes: &str| {
+        let mut split = inputs();
+        with_bounds(&mut split, rfc_boxes);
+        split.dungeons.dungeons.push(
+            serde_json::from_str::<DungeonDef>(
+                r#"{ "slug": "blackrock_depths_upper_city", "map_id": 389,
+                    "spawn_bounds": [[4, 5, 6.5, 6, 7, 7.5]] }"#,
+            )
+            .unwrap(),
+        );
+        split.dungeons.clone().checked().unwrap();
+        export_of(&sql(), &split).unwrap()
+    };
+    let export = split("[[-1, -2, -1, 3, 3, 1]]");
+    assert_eq!(spawn_ids(&export, &rfc()), ["spawn:2"]);
+    assert_eq!(
+        spawn_ids(&export, &slug("blackrock_depths_upper_city")),
+        ["spawn:10"]
+    );
+    assert_eq!(
+        export.report.lines(HELD_BY_NO_DUNGEON),
+        ["map 389: spawn:1 11517 Oggleflint (-243.5, 12.25, -20)"]
+    );
+
+    // A box over spawn 1 in x and y but on another floor still leaves it out.
+    let export = split("[[-1, -2, -1, 3, 3, 1], [-250, 10, -10, -240, 15, 0]]");
+    assert_eq!(export.report.lines(HELD_BY_NO_DUNGEON).len(), 1);
+    // On its floor, it is held, and the list is empty.
+    let export = split("[[-1, -2, -1, 3, 3, 1], [-250, 10, -30, -240, 15, -10]]");
+    assert_eq!(spawn_ids(&export, &rfc()), ["spawn:1", "spawn:2"]);
+    assert!(export.report.lines(HELD_BY_NO_DUNGEON).is_empty());
 }

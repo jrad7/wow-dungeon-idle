@@ -50,7 +50,17 @@ It reads only (about 6 s) and prints Markdown:
   overlap or touch (issue #44; the Library's `[0, -533.33, 533.33, 0]`, the Armory's
   `[1600, -533.33, 2133.33, 0]`). No exporter task is needed for it any more. A box may span
   tiles: the Cathedral's spawns straddle two, so its box is `[533.33, 1066.67, 1400, 1600]`
-  (issue #45), and x ≥ 1400 is left for the Graveyard.
+  (issue #45), and x ≥ 1400 is left for the Graveyard. Once a row exists, `--dungeon <slug>`
+  prints only the spawns its boxes hold (the exporter's rule), so census each wing with it.
+- **One dungeon or several.** A very large map with one entrance (Blackrock Depths, map 230, 1095
+  spawns, levels 48–59) may be split into several dungeons (issue #53, spec 14 §3.2 `[DGN-072]`;
+  the doc's step 1, "A map split into several dungeons"). Offer it as an owner decision, with the
+  line at the map's own gates (BRD: the Shadowforge Lock). Each part's `spawn_bounds` is a list
+  of boxes, 3D (`[x0, y0, z0, x1, y1, z1]`) where floors stack; census each part with `--dungeon`
+  and check the parts and the report's "On a shared map, held by no dungeon" list add up to
+  `--map`'s total, with that list empty. The parts may share the portal (two path-author entries
+  with one trigger). Plan one exporter-row task for both parts' rows, then each part as a whole
+  dungeon.
 - **Creatures another dungeon already kits.** A later wing often spawns earlier wings' trash (the
   Cathedral: the Armory's Myrmidon and Defender, the Library's Monk and Chaplain). The exporter
   allows one kit per entry, so plan those packs to use the existing creatures as they are (spec 14

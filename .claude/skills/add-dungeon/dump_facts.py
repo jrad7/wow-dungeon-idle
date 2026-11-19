@@ -3,8 +3,13 @@
 
     python3 -I dump_facts.py --dump data/vmangos/mysql-dump/mangos.sql --map 33 \
         [--name "Shadowfang"] [--loot 4275,3914]
+    python3 -I dump_facts.py --dump ... --dungeon scarlet_monastery_library
 
-Prints Markdown: the map's spawned creatures (entry, name, levels, rank, spawn count,
+`--dungeon <slug>` takes the map and `spawn_bounds` of that row of
+tools/vmangos-export/dungeons.json and keeps only the spawns its boxes hold, with the
+exporter's rule, so a census of one part of a split map matches what the export takes.
+
+Prints Markdown: the map's (or part's) spawned creatures (entry, name, levels, rank, spawn count,
 loot id), the areatrigger_teleport rows into the map (the entrance) and those whose name
 matches --name (the exit is usually one), and, for each --loot entry, its loot table with
 item names, quality and required level (reference tables followed one level).
@@ -14,11 +19,16 @@ the highest `patch` <= 10 per template, spawns and loot rows whose patch range h
 """
 
 import argparse
+import json
 import re
 import sys
 from collections import defaultdict
+from decimal import Decimal
+from pathlib import Path
 
 TARGET_PATCH = 10
+# The exporter's rows: --dungeon reads a dungeon's map and spawn boxes from here.
+DUNGEONS_JSON = Path(__file__).resolve().parents[3] / "tools" / "vmangos-export" / "dungeons.json"
 TABLES = {
     "creature",
     "creature_template",
@@ -106,24 +116,79 @@ def highest_patch(rows, key):
     return best
 
 
+def coordinate(value):
+    """A dump position as an exact decimal. `repr` of the float the dump's text parsed to
+    is that text again, so this compares as the exporter's micro-yard integers do."""
+    return Decimal(repr(value)) if isinstance(value, float) else Decimal(value)
+
+
+def read_boxes(spawn_bounds):
+    """A `dungeons.json` row's `spawn_bounds` (one box or a list; each box `[x0, y0, x1,
+    y1]` for every z or `[x0, y0, z0, x1, y1, z1]`) as (x0, y0, x1, y1, z-range-or-None)."""
+    if not spawn_bounds:
+        return None
+    if not all(isinstance(b, list) for b in spawn_bounds):
+        spawn_bounds = [spawn_bounds]
+    boxes = []
+    for b in spawn_bounds:
+        if len(b) == 4:
+            boxes.append((b[0], b[1], b[2], b[3], None))
+        elif len(b) == 6:
+            boxes.append((b[0], b[1], b[3], b[4], (b[2], b[5])))
+        else:
+            sys.exit(f"spawn_bounds: a box has 4 or 6 numbers, not {len(b)}")
+    return boxes
+
+
+def dungeon_row(path, slug):
+    """The map id and boxes of `slug`'s row in tools/vmangos-export/dungeons.json, read
+    with the exporter's rule: inclusive edges, a 2D box spans every z, no boxes is the
+    whole map (tools/vmangos-export/src/inputs.rs `DungeonDef::holds`)."""
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f, parse_float=Decimal, parse_int=Decimal)["dungeons"]
+    for row in rows:
+        if row["slug"] == slug:
+            return int(row["map_id"]), read_boxes(row.get("spawn_bounds"))
+    sys.exit(f"{path}: no row for {slug}")
+
+
+def holds(boxes, r):
+    if boxes is None:
+        return True
+    x, y, z = (coordinate(r[k]) for k in ("position_x", "position_y", "position_z"))
+    return any(
+        x0 <= x <= x1 and y0 <= y <= y1 and (zr is None or zr[0] <= z <= zr[1])
+        for x0, y0, x1, y1, zr in boxes
+    )
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dump", required=True)
-    ap.add_argument("--map", type=int, required=True)
+    where = ap.add_mutually_exclusive_group(required=True)
+    where.add_argument("--map", type=int, help="every spawn on a map no dungeons.json row splits")
+    where.add_argument("--dungeon", help="a dungeons.json slug: its map, only inside its boxes")
+    ap.add_argument("--dungeons", default=str(DUNGEONS_JSON), help="path to dungeons.json")
     ap.add_argument("--name", default="")
     ap.add_argument("--loot", default="")
     a = ap.parse_args()
+    boxes = None
+    if a.dungeon:
+        a.map, boxes = dungeon_row(a.dungeons, a.dungeon)
     d = read(a.dump)
     tmpl = highest_patch(d["creature_template"], "entry")
     items = highest_patch(d["item_template"], "entry")
 
     spawns = defaultdict(int)
+    rows = 0
     for r in d["creature"]:
-        if r["map"] == a.map and in_patch(r):
+        if r["map"] == a.map and in_patch(r) and holds(boxes, r):
+            rows += 1
             for k in ("id", "id2", "id3", "id4", "id5"):
                 if r.get(k):
                     spawns[r[k]] += 1
-    print(f"## Map {a.map}: spawned creatures ({len(spawns)} entries)\n")
+    part = f" ({a.dungeon}'s boxes)" if a.dungeon and boxes else ""
+    print(f"## Map {a.map}{part}: spawned creatures ({len(spawns)} entries, {rows} spawns)\n")
     print("| entry | name | levels | rank | spawns | loot_id |\n|---|---|---|---|---|---|")
     order = sorted(spawns, key=lambda e: (-(tmpl.get(e, {}).get("level_max") or 0), e))
     for e in order:

@@ -242,6 +242,37 @@ which leaves x ≥ 1400 free for the Graveyard. Critters inside the box (its fou
 they have no kit and only join the report's "Spawned, no kit" list. After the export, check the
 other wings' `generated/spawns/*.json` did not change.
 
+**A map split into several dungeons.** One large map may become several dungeons, as Blackrock
+Depths (map 230) became the Detention Block and the Upper City (issue #53, spec 14 §3.2
+`[DGN-072]`). The same `spawn_bounds` carry it, as a list of boxes:
+
+- **Choose the line** at the map's own gates first: a door, a bridge, a lock. Where it falls is the
+  owner's call (BRD's is the Shadowforge Lock: "everything past the Shadowforge Lock is the Upper
+  City"). Put the options and the bosses on each side in the plan's owner decisions.
+- **Census per part.** Draft the boxes, then `dump_facts.py --dump <dump> --dungeon <slug>` prints
+  one row's part (its map, only the spawns its boxes hold, with the exporter's rule). The parts'
+  spawn counts plus the report's unheld list must add up to `--map`'s total, and every boss must
+  land on its own side.
+- **Write the boxes.** A row's `spawn_bounds` is one box or a list; each box is `[x0, y0, x1, y1]`
+  (every z) or `[x0, y0, z0, x1, y1, z1]` where floors stack (BRD's Lock bridge and West Garrison
+  sit over the Dark Iron Highway, the Grim Guzzler over the Black Anvil). One row's boxes may
+  overlap; no box of one row may meet another row's in x, y and z (touching edges meet, and a 2D box
+  meets every z), so keep edges 0.01 short of a neighbour's.
+- **The report list must be empty for the map.** `export_report.txt`'s "On a shared map, held by
+  no dungeon" names every spawn on a shared map no row holds (`map <id>: spawn:<guid> <entry> <name>
+  (x, y, z)`). On a split map that is a gap in the boxes: widen a box until the map has no line
+  there. (Map 189's Graveyard spawns are listed until a Graveyard row takes them.)
+- **A creature that stands in both parts** gets one kit, in the part where most of it stands; the
+  other part's spawns of it join that part's "Spawned, no kit" list, or the kit check stops the
+  export if the kit's own part holds none.
+- **The parts may share the portal.** Two `tools/path-author/dungeons.json` entries may name the
+  same `entrance` and `entrance_trigger`. A part's walk may cross the other part's rooms with
+  `encounters: false` on those waypoints (the Upper City's walk crosses the East Garrison).
+- **Each part is a whole dungeon:** its own tier and band, unlock, modifier, prelude, chest,
+  goldens and spec section.
+- **Plan shape:** one exporter-row task may write both parts' rows and boxes, and the parts' export
+  tasks then follow it, each under its own dungeon.
+
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
 so in the section. Count the kits from the dump's spawn list, not from the section's prose (the BFD
@@ -294,7 +325,8 @@ Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<s
 
 1. Add a row to `tools/vmangos-export/dungeons.json`: `slug` (the folder name, `[a-z0-9_]+`),
    `map_id`, and scales starting at the previous dungeon's (`health_scale_bp`, `damage_scale_bp`,
-   `armor_scale_bp`). On a shared map, add `spawn_bounds: [x0, y0, x1, y1]` (step 1;
+   `armor_scale_bp`). On a shared or split map, add `spawn_bounds`: `[x0, y0, x1, y1]`, or a list
+   of 2D and 3D boxes (step 1;
    `tools/vmangos-export/README.md`). Append it: row order is shared-loot placement order, so appending moves no
    existing item.
 2. `just export`. The report `tools/vmangos-export/export_report.txt`, "Spawned, no kit, not
