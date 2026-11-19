@@ -1,6 +1,6 @@
 {
   "name": "brdu_seed1958",
-  "content_hash": "blake3:5ea56e905ac3cd7309f6be1b448cd0232f27ec5021a28beac880bc9400fb0e4e",
+  "content_hash": "blake3:fd8084dfe5e79bee73395c3f6a4308199ffda62d5ec96864ea72892775fba68c",
   "seed": 1958,
   "commands": [
     [
@@ -585,11 +585,11 @@
       }
     ],
     [
-      169848,
+      169705,
       "AcknowledgeSummary"
     ],
     [
-      169848,
+      169705,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -599,11 +599,11 @@
       }
     ],
     [
-      171101,
+      170688,
       "AcknowledgeSummary"
     ],
     [
-      171101,
+      170688,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -613,11 +613,11 @@
       }
     ],
     [
-      173358,
+      173116,
       "AcknowledgeSummary"
     ],
     [
-      173358,
+      173116,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -627,11 +627,25 @@
       }
     ],
     [
-      175563,
+      175148,
       "AcknowledgeSummary"
     ],
     [
-      175563,
+      175148,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackrock_depths_upper_city",
+          "guild_members": [],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      177277,
+      "AcknowledgeSummary"
+    ],
+    [
+      177277,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -641,10 +655,10 @@
       }
     ]
   ],
-  "ticks": 183355,
+  "ticks": 184504,
   "expect": {
-    "event_hash": "blake3:01897a587161476f4f413904df0d955a8f301bad6bcabc0684227b44fd61a71a",
-    "state_hash": "blake3:52211fbfedf7da13f6fb6047f38b8813f527ed5deb17f49a2a93968546f9ccc2",
+    "event_hash": "blake3:e9ac44882f35ba793abeaecef97f03347921ad2724a3e9ff39661234edf4e623",
+    "state_hash": "blake3:67737dd7a8df2690a81f32ff7aa7cb0a836d3cf4432d1eb56539df669af4d217",
     "outcome": "cleared"
   }
 }

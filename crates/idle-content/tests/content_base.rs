@@ -2959,7 +2959,7 @@ fn every_wearable_item_has_a_display_id() {
     // I53.6: its Upper City's trash, 13 exported items. I53.7: the Detention Block's first
     // bosses' 22. I53.8: its other bosses' 10. I53.10: the Upper City's first bosses' and
     // their Cronies' 15. I53.11: its other bosses' 25 (with six of the Chest of the Seven's
-    // Rares from extra_items.txt).
+    // Rares from extra_items.txt). I53.14: bracket_blue's level-55 and level-58 tiers, 32.
     assert_eq!(
         worn,
         636 + 29
@@ -3000,7 +3000,8 @@ fn every_wearable_item_has_a_display_id() {
             + 22
             + 10
             + 15
-            + 25,
+            + 25
+            + 32,
         "the export's items and the stand-ins"
     );
 }

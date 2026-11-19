@@ -30,7 +30,7 @@ Items exported:
   items/blackrock_depths_upper_city.json: 53
   items/deadmines.json: 78
   items/maraudon.json: 97
-  items/ragefire_chasm.json: 661
+  items/ragefire_chasm.json: 693
   items/razorfen_downs.json: 24
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
@@ -89,7 +89,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   maraudon: health 13500 bp, damage 11000 bp, armor 10000 bp
   sunken_temple: health 13500 bp, damage 11000 bp, armor 10000 bp
   blackrock_depths_detention_block: health 13500 bp, damage 9000 bp, armor 10000 bp
-  blackrock_depths_upper_city: health 13500 bp, damage 9000 bp, armor 10000 bp
+  blackrock_depths_upper_city: health 15000 bp, damage 9000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 19
   Classification differs from vmangos rank: 135
@@ -97,14 +97,14 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 265
   Creature resistance or immunity dropped: 397
   Creature spells and scripts not imported: 583
-  Item carry limit dropped: 83
-  Item equip spell unmapped: 222
+  Item carry limit dropped: 86
+  Item equip spell unmapped: 233
   Item race limit dropped: 6
-  Item set dropped: 31
+  Item set dropped: 37
   Item skipped: 2043
-  Item spell not exported: 116
-  Item stack size dropped: 1
-  Item stat dropped: 227
+  Item spell not exported: 117
+  Item stack size dropped: 2
+  Item stat dropped: 229
   Loot chance raised to 1 bp: 67
   Loot group made explicit: 38
   Loot quest row skipped: 229
@@ -1632,7 +1632,7 @@ Creature spells and scripts not imported (583):
   creature:zulfarrak_zombie (7286): ai_name EventAI
   creature:zullor (5716): ai_name EventAI
   creature:zullor (5716): spell_list_id 57160
-Item carry limit dropped (83):
+Item carry limit dropped (86):
   10625 Stealthblade: 1
   10634 Mindseye Circle: 1
   11086 Jang'thraze the Protector: 1
@@ -1647,6 +1647,7 @@ Item carry limit dropped (83):
   11824 Cyclopean Band: 1
   11832 Burst of Knowledge: 1
   12531 Searing Needle: 1
+  12783 Heartseeker: 1
   12985 Ring of Defense: 1
   12996 Band of Purification: 1
   13093 Blush Ember Ring: 1
@@ -1654,6 +1655,7 @@ Item carry limit dropped (83):
   13095 Assault Band: 1
   13097 Thunderbrow Ring: 1
   13283 Magus Ring: 1
+  13373 Band of Flesh: 1
   1447 Ring of Saviors: 1
   1491 Ring of Precision: 1
   17713 Blackstone Ring: 1
@@ -1697,6 +1699,7 @@ Item carry limit dropped (83):
   4614 Pendant of Myzrael: 1
   5192 Thief's Blade: 1
   5266 Eye of Adaegus: 1
+  5267 Scarlet Kris: 1
   5616 Gutwrencher: 1
   6220 Meteor Shard: 1
   6321 Silverlaine's Family Seal: 1
@@ -1716,7 +1719,7 @@ Item carry limit dropped (83):
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
   9467 Gahz'rilla Fang: 1
-Item equip spell unmapped (222):
+Item equip spell unmapped (233):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -1786,7 +1789,12 @@ Item equip spell unmapped (222):
   12547 Mar Alom's Grip: spell 9408
   12550 Runed Golem Shackles: spell 7517
   12554 Hands of the Exalted Herald: spell 9318
+  12619 Enchanted Thorium Leggings: spell 13387
+  12637 Backusarian Gauntlets: spell 21618
   12651 Blackcrow: spell 15464
+  12783 Heartseeker: spell 7597
+  12939 Dal'Rend's Tribal Guardian: spell 13385
+  12940 Dal'Rend's Sacred Charge: spell 7597
   12985 Ring of Defense: spell 7517
   13007 Mageflame Cloak: spell 9298
   13013 Elder Wizard's Mantle: spell 9416
@@ -1811,7 +1819,10 @@ Item equip spell unmapped (222):
   13101 Wolfrunner Shoes: spell 9342
   13102 Cassandra's Grace: spell 17371
   13138 The Silencer: spell 9142
+  13141 Tooth of Gnarr: spell 21361
+  13142 Brigam Girdle: spell 15464
   13146 Shell Launcher Shotgun: spell 29635
+  13244 Gilded Gauntlets: spell 21362
   13245 Kresh's Back: spell 7517
   13248 Burstshot Harquebus: spell 9140
   13394 Skul's Cold Embrace: spell 13384
@@ -1844,11 +1855,14 @@ Item equip spell unmapped (222):
   18238 Shadowskin Gloves: spell 7597
   18298 Unbridled Leggings: spell 21601
   18315 Ring of Demonic Potency: spell 21598
+  18387 Brightspark Gloves: spell 18384
   18450 Robe of Combustion: spell 17867
   18463 Ogre Pocket Knife: spell 9329
   18673 Avalanchion's Stony Hide: spell 23172
   18697 Coldstone Slippers: spell 21618
   18698 Tattered Leather Hood: spell 15464
+  18717 Hammer of the Grand Crusader: spell 9408
+  18728 Anastari Heirloom: spell 9413
   18745 Sacred Cloth Leggings: spell 9343
   19052 Dawn Treaders: spell 13669
   19507 Inquisitor's Shawl: spell 9415
@@ -1946,7 +1960,7 @@ Item race limit dropped (6):
   20092 Highlander's Chain Greaves
   23177 Lady Falther'ess' Finger
   9484 Spellshock Leggings
-Item set dropped (31):
+Item set dropped (37):
   10328 Scarlet Chestpiece: set 163
   10329 Scarlet Belt: set 163
   10330 Scarlet Leggings: set 163
@@ -1967,12 +1981,18 @@ Item set dropped (31):
   11729 Savage Gladiator Helm: set 1
   11730 Savage Gladiator Grips: set 1
   11731 Savage Gladiator Greaves: set 1
+  12939 Dal'Rend's Tribal Guardian: set 41
+  12940 Dal'Rend's Sacred Charge: set 41
   15048 Blue Dragonscale Breastplate: set 491
   15049 Blue Dragonscale Shoulders: set 491
   15067 Ironfeather Shoulders: set 144
   16683 Magister's Bindings: set 181
   16685 Magister's Belt: set 181
+  16688 Magister's Robes: set 181
+  16689 Magister's Mantle: set 181
   16712 Shadowcraft Gloves: set 184
+  16730 Breastplate of Valor: set 189
+  16733 Spaulders of Valor: set 189
   16734 Boots of Valor: set 189
   16735 Bracers of Valor: set 189
   16737 Gauntlets of Valor: set 189
@@ -4022,7 +4042,7 @@ Item skipped (2043):
   zul_farrak: 9955 Chieftain's Shoulders: random_property 1160
   zul_farrak: 9957 Warmonger's Chestpiece: random_property 509
   zul_farrak: 9958 Warmonger's Buckler: random_property 2064
-Item spell not exported (116):
+Item spell not exported (117):
   10623 Winter's Bite: spell 13439 on hit
   10625 Stealthblade: spell 12685 on hit
   10626 Ragehammer: spell 12686 on hit
@@ -4066,6 +4086,7 @@ Item spell not exported (116):
   13057 Bloodpike: spell 18202 on hit
   1315 Lei of Lilies: spell 18831 on use
   1318 Night Reaver: spell 13480 on hit
+  13204 Bashguuder: spell 17315 on hit
   13399 Gargoyle Shredder Talons: spell 18202 on hit
   14145 Cursed Felblade: spell 18381 on hit
   1447 Ring of Saviors: spell 18826 on use
@@ -4139,9 +4160,10 @@ Item spell not exported (116):
   9478 Ripsaw: spell 16405 on hit
   9511 Bloodletter Scalpel: spell 13486 on hit
   9639 The Hand of Antu'sul: spell 13532 on hit
-Item stack size dropped (1):
+Item stack size dropped (2):
+  13173 Flightblade Throwing Axe
   9333 Tarnished Silver Necklace
-Item stat dropped (227):
+Item stat dropped (229):
   10571 Ebony Boneclub: shadow_res 5
   10572 Freezing Shard: dmg_type1 4
   10763 Icemetal Barbute: frost_res 10
@@ -4178,6 +4200,7 @@ Item stat dropped (227):
   12542 Funeral Pyre Vestment: fire_res 10
   12552 Blisterbane Wrap: shadow_res 6
   12556 High Priestess Boots: shadow_res 10
+  12967 Bloodmoon Cloak: arcane_res 7
   12979 Firebane Cloak: fire_res 5
   12984 Skycaller: dmg_type1 6
   12997 Redbeard Crest: block 11
@@ -4269,6 +4292,7 @@ Item stat dropped (227):
   18043 Coal Miner Boots: fire_res 10
   18328 Shadewood Cloak: nature_res 7
   18673 Avalanchion's Stony Hide: block 37
+  18718 Grand Crusader's Helm: shadow_res 15
   18744 Plaguebat Fur Gloves: shadow_res 10
   1979 Wall of the Dead: block 34
   1981 Icemail Jerkin: frost_res 10

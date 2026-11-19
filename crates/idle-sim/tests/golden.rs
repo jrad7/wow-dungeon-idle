@@ -221,7 +221,7 @@ const GOLDENS: &[(&str, &str)] = &[
 /// City (issue #53 I53.12) extends `brdd_seed1958` past its Detention Block clear the same
 /// way, with level-54 randoms: `brdu_seed1958_party54` is the first run, which wipes on Golem
 /// Lord Argelmach and ends after that run's `RunFinished`, and `brdu_seed1958` retries until
-/// a run clears (the fifth, at 40 % fresh clears).
+/// a run clears (the sixth since I53.14's tune, at 31 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),

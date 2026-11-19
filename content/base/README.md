@@ -85,7 +85,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
   below, 23 or below, 25 or below (added for the level-30 cap, issue #31),
   26-27 (for Blackfathom Deeps, issue #32), 31-32 (Razorfen Kraul, issue #40), 33-36 (the
-  Library, issue #43), 37-39 (the Armory, issue #44) 40-41 (the Cathedral, issue #45) 42-46 (Uldaman, issue #47) 47 (Zul'Farrak, issue #48) 48-50 (Maraudon, issue #49) and 51-54 (the Temple of Atal'Hakkar, issue #52), Rare where vanilla has one and Uncommon where it does not; an
+  Library, issue #43), 37-39 (the Armory, issue #44) 40-41 (the Cathedral, issue #45) 42-46 (Uldaman, issue #47) 47 (Zul'Farrak, issue #48) 48-50 (Maraudon, issue #49) 51-54 (the Temple of Atal'Hakkar, issue #52) and 55 and 58 (the two parts of Blackrock Depths, issue #53), Rare where vanilla has one and Uncommon where it does not; an
   item no spec wears over its other choices is left out. `items/bracket_blue.json` holds only the head and neck stand-ins, as
   vanilla has none in reach. Not `random_gear`, so no generated kit draws them.
 - **Boss loot floor** (issue #50, spec 08 `[PROG-062]`): every `dungeon.json`

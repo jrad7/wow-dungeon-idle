@@ -696,6 +696,50 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-076] spec 14 §15.5, Blackrock Depths: Detention Block (issue #53 I53.14).
+        (
+            "target:brdd_fresh_clear",
+            "dungeon:blackrock_depths_detention_block",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:brdd_run_duration",
+            "dungeon:blackrock_depths_detention_block",
+            "run_ticks.p50",
+            6000,
+            8500,
+        ),
+        (
+            "target:brdd_trash_fight",
+            "dungeon:blackrock_depths_detention_block",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
+        // [DGN-080] spec 14 §16.5, Blackrock Depths: Upper City (issue #53 I53.14).
+        (
+            "target:brdu_fresh_clear",
+            "dungeon:blackrock_depths_upper_city",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:brdu_run_duration",
+            "dungeon:blackrock_depths_upper_city",
+            "run_ticks.p50",
+            1500,
+            4000,
+        ),
+        (
+            "target:brdu_trash_fight",
+            "dungeon:blackrock_depths_upper_city",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

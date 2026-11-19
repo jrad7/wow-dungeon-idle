@@ -509,6 +509,43 @@
 16712 ragefire_chasm  # Shadowcraft Gloves: bracket_blue l54
 13394 ragefire_chasm  # Skul's Cold Embrace: bracket_blue l54
 
+# bracket_blue tiers at required levels 55 and 58 (issue #53, I53.14, D13): real Rares of required
+# level 55 and 58 (the Detention Block's max 56 and the Upper City's max 59). Trinkets, relics,
+# random-suffix, PvP rank, battleground, event, test and profession items are left out. Only items some
+# spec wears: 32 of 137 candidates (plus the Upper City's own Emperor's New Cape; his other drops at 55 were tried, none is worn).
+12637 ragefire_chasm  # Backusarian Gauntlets: bracket_blue l55
+13173 ragefire_chasm  # Flightblade Throwing Axe: bracket_blue l55
+13204 ragefire_chasm  # Bashguuder: bracket_blue l55
+13244 ragefire_chasm  # Gilded Gauntlets: bracket_blue l55
+13373 ragefire_chasm  # Band of Flesh: bracket_blue l55
+13498 ragefire_chasm  # Handcrafted Mastersmith Leggings: bracket_blue l55
+14138 ragefire_chasm  # Mooncloth Vest: bracket_blue l55
+16689 ragefire_chasm  # Magister's Mantle: bracket_blue l55
+16733 ragefire_chasm  # Spaulders of Valor: bracket_blue l55
+18387 ragefire_chasm  # Brightspark Gloves: bracket_blue l55
+18498 ragefire_chasm  # Hedgecutter: bracket_blue l55
+18728 ragefire_chasm  # Anastari Heirloom: bracket_blue l55
+5267 ragefire_chasm  # Scarlet Kris: bracket_blue l58
+12619 ragefire_chasm  # Enchanted Thorium Leggings: bracket_blue l58
+12783 ragefire_chasm  # Heartseeker: bracket_blue l58
+12939 ragefire_chasm  # Dal'Rend's Tribal Guardian: bracket_blue l58
+12940 ragefire_chasm  # Dal'Rend's Sacred Charge: bracket_blue l58
+12967 ragefire_chasm  # Bloodmoon Cloak: bracket_blue l58
+12970 ragefire_chasm  # General's Ceremonial Plate: bracket_blue l58
+13023 ragefire_chasm  # Eaglehorn Long Bow: bracket_blue l58
+13141 ragefire_chasm  # Tooth of Gnarr: bracket_blue l58
+13142 ragefire_chasm  # Brigam Girdle: bracket_blue l58
+13345 ragefire_chasm  # Seal of Rivendare: bracket_blue l58
+13358 ragefire_chasm  # Wyrmtongue Shoulders: bracket_blue l58
+13360 ragefire_chasm  # Gift of the Elven Magi: bracket_blue l58
+13502 ragefire_chasm  # Handcrafted Mastersmith Girdle: bracket_blue l58
+16688 ragefire_chasm  # Magister's Robes: bracket_blue l58
+16730 ragefire_chasm  # Breastplate of Valor: bracket_blue l58
+18522 ragefire_chasm  # Band of the Ogre King: bracket_blue l58
+18533 ragefire_chasm  # Gordok Bracers of Power: bracket_blue l58
+18717 ragefire_chasm  # Hammer of the Grand Crusader: bracket_blue l58
+18718 ragefire_chasm  # Grand Crusader's Helm: bracket_blue l58
+
 # The Chest of the Seven (gameobject loot 12260), Doom'rel's authored loot:doomrel (issue #53,
 # I53.11): no creature table reaches these. Blood-etched Blade 11922 and Ghostshroud 11925 are
 # listed above as bracket_blue pool items.
