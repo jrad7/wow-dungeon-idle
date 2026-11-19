@@ -628,6 +628,61 @@
             "armor": 1425,
             "crit_bp": 500
           }
+        },
+        {
+          "level": 56,
+          "stats": {
+            "health": 1213,
+            "resource_max": 1770,
+            "attack_power": 187,
+            "spell_power": 116,
+            "armor": 1450,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 57,
+          "stats": {
+            "health": 1234,
+            "resource_max": 1800,
+            "attack_power": 190,
+            "spell_power": 118,
+            "armor": 1475,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 58,
+          "stats": {
+            "health": 1255,
+            "resource_max": 1830,
+            "attack_power": 193,
+            "spell_power": 120,
+            "armor": 1500,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 59,
+          "stats": {
+            "health": 1276,
+            "resource_max": 1860,
+            "attack_power": 196,
+            "spell_power": 122,
+            "armor": 1525,
+            "crit_bp": 500
+          }
+        },
+        {
+          "level": 60,
+          "stats": {
+            "health": 1297,
+            "resource_max": 1890,
+            "attack_power": 199,
+            "spell_power": 124,
+            "armor": 1550,
+            "crit_bp": 500
+          }
         }
       ],
       "specs": [

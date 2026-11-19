@@ -214,8 +214,8 @@ fn base_pack_covers_policies_dungeon_and_races() {
     );
     assert_eq!(db.table::<kind::Race>().len(), 8);
     // Issue #31 (D1) raised the cap from 25 to 30, issue #40 (D1) to 35, issue #43 (D1) to 40,
-    // issue #45 (D1) to 45, issue #47 (D1) to 50, issue #49 (D1) to 55.
-    assert_eq!(db.tuning().progression.level_cap, 55);
+    // issue #45 (D1) to 45, issue #47 (D1) to 50, issue #49 (D1) to 55, issue #53 (D5) to 60.
+    assert_eq!(db.tuning().progression.level_cap, 60);
 }
 
 // [ABIL-024] [V1-004] An aura that triggers an enemy-side ability aims it at
@@ -2157,8 +2157,8 @@ fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
         }
         stand_ins += 1;
         let reason = source.and_then(|s| s.notes.as_deref());
-        // D3's stand-ins, and the level-30, level-35, level-40, level-45, level-50 and
-        // level-55 bands' (issues #31, #40, #43, #45, #47, #49), each say why.
+        // D3's stand-ins, and the level-30, level-35, level-40, level-45, level-50, level-55
+        // and level-60 bands' (issues #31, #40, #43, #45, #47, #49, #53), each say why.
         let prefixes = [
             "Stand-in (D3, task 2.3.6): ",
             "Stand-in (issue #31, I31.6): ",
@@ -2167,6 +2167,7 @@ fn every_gear_pool_item_is_real_or_a_stand_in_with_a_reason() {
             "Stand-in (issue #45, I45.2): ",
             "Stand-in (issue #47, I47.2): ",
             "Stand-in (issue #49, I49.2): ",
+            "Stand-in (issue #53, I53.3): ",
         ];
         if !reason.is_some_and(|n| prefixes.iter().any(|p| n.starts_with(p))) {
             wrong.push(i.id.as_str());
@@ -2281,6 +2282,7 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #52, I52.2: the Temple of Atal'Hakkar's ring trash, 8 exported items. I52.3: its
     // inner trash's 50. I52.4: its first bosses' 5. I52.5: its other bosses' and the flames
     // event creatures' 15. I52.8: bracket_blue's level-54 tier, 58.
+    // Issue #53, I53.3: the [60,64] band's 17 stand-ins (vanilla has no real one).
     assert_eq!(
         worn,
         636 + 29
@@ -2314,7 +2316,8 @@ fn every_wearable_item_has_a_display_id() {
             + 50
             + 5
             + 15
-            + 58,
+            + 58
+            + 17,
         "the export's items and the stand-ins"
     );
 }

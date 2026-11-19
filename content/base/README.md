@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 55 (issue #49), talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43), 45 (issue #45), 50 (issue #47) and 55 (issue #49), XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 60 (issue #53), talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43), 45 (issue #45), 50 (issue #47) and 55 (issue #49), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -61,9 +61,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   empty, each with its reason in `source.notes`. The `[30,34]` band came with
   the level-30 cap (issue #31) and `[35,39]` with the level-35 cap (issue
   #40), `[40,44]` with the level-40 cap (issue #43), `[45,49]` with the
-  level-45 cap (issue #45), `[50,54]` with the level-50 cap (issue #47) and
-  `[55,59]` with the level-55 cap (issue #49):
-  each holds only items at its floor, required level 30, 35, 40, 45, 50 and 55 (the `[30,34]` whites at 31-32 could join now that heroes
+  level-45 cap (issue #45), `[50,54]` with the level-50 cap (issue #47),
+  `[55,59]` with the level-55 cap (issue #49) and `[60,64]` with the level-60
+  cap (issue #53):
+  each holds only items at its floor, required level 30, 35, 40, 45, 50, 55 and 60 (the `[30,34]` whites at 31-32 could join now that heroes
   pass 30). `[35,39]` is greens and stand-ins, as no vendor white has required
   level 35; `[40,44]` is three vendor whites (two-hand mace, staff, wand), nine
   greens and five stand-ins (leather chest and hands, mail chest, bow, shield);
@@ -76,7 +77,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   weapon kind but the mace); `[55,59]` is seven greens (cloth chest and legs,
   leather chest and legs, a one-hand sword, a bow, a two-hand mace) and ten
   stand-ins (cloth, leather and mail hands, mail chest and legs, a shield, a
-  one-hand mace, a staff, a two-hand sword, a wand). No band holds plate.
+  one-hand mace, a staff, a two-hand sword, a wand); `[60,64]` is seventeen
+  "Forgeguard's" stand-ins, one per slot the other bands fill, as vanilla's only
+  non-random items at required level 60 below Rare are the stat-less Twilight
+  Cultist disguise and GM test gear. No band holds plate.
 - **Balance gear** (task 2.3.6, D3): `tuning:gear_presets`'s `bracket_blue` set
   (spec 12 `[TEST-043]`) is the best real item per slot at required level 17 or
   below, 23 or below, 25 or below (added for the level-30 cap, issue #31),

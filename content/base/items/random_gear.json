@@ -1345,6 +1345,413 @@
         "notes": "Stand-in (issue #49, I49.2): No real shield without a class limit and below Rare has required level 55, where the level cap now stops."
       },
       "notes": "Looks like Glorious Shield (item 14973, required level 55): a random-property Uncommon shield at the same level, which [PROG-030] does not export. Its armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.cloth_chest",
+      "name": "Forgeguard's Robe",
+      "icon": "INV_Chest_Cloth_29",
+      "display_id": 28479,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 83,
+        "intellect": 19,
+        "sta": 13
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real cloth chest without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Master's Robe (item 10254, required level 60): a random-property cloth chest at the same level, which [PROG-030] does not export. Its armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.cloth_hands",
+      "name": "Forgeguard's Handwraps",
+      "icon": "INV_Gauntlets_27",
+      "display_id": 16642,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 51,
+        "intellect": 12,
+        "sta": 10
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real cloth hands without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Master's Gloves (item 10251, required level 58): random-property cloth gloves, the nearest below 60, which [PROG-030] does not export. Their armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.cloth_legs",
+      "name": "Forgeguard's Leggings",
+      "icon": "INV_Pants_09",
+      "display_id": 27822,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "cloth",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 72,
+        "intellect": 19,
+        "sta": 19
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real cloth legs without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Master's Leggings (item 10252, required level 59): random-property cloth legs, the nearest below 60, which [PROG-030] does not export. Their armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.leather_chest",
+      "name": "Forgeguard's Jerkin",
+      "icon": "INV_Chest_Leather_07",
+      "display_id": 8664,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 165,
+        "agi": 22,
+        "sta": 15
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real leather chest without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Adventurer's Tunic (item 10264, required level 60): a random-property leather chest at the same level, which [PROG-030] does not export. Its armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.leather_hands",
+      "name": "Forgeguard's Grips",
+      "icon": "INV_Gauntlets_25",
+      "display_id": 27845,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 100,
+        "agi": 12,
+        "sta": 10
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real leather hands without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Adventurer's Gloves (item 10260, required level 58): random-property leather gloves, the nearest below 60, which [PROG-030] does not export. Their armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.leather_legs",
+      "name": "Forgeguard's Breeches",
+      "icon": "INV_Pants_06",
+      "display_id": 27843,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 142,
+        "agi": 19,
+        "sta": 16
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real leather legs without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Adventurer's Legguards (item 10262, required level 59): random-property leather legs, the nearest below 60, which [PROG-030] does not export. Their armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.mail_chest",
+      "name": "Forgeguard's Hauberk",
+      "icon": "INV_Chest_Plate16",
+      "display_id": 26241,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 347,
+        "str": 18,
+        "sta": 17
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real mail chest without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Masterwork Breastplate (item 10266, required level 60): a random-property mail chest at the same level, which [PROG-030] does not export. Its armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.mail_hands",
+      "name": "Forgeguard's Gauntlets",
+      "icon": "INV_Gauntlets_04",
+      "display_id": 26244,
+      "quality": "uncommon",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 210,
+        "str": 12,
+        "sta": 10
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real mail hands without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Masterwork Gauntlets (item 10268, required level 58): random-property mail gloves, the nearest below 60, which [PROG-030] does not export. Their armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.mail_legs",
+      "name": "Forgeguard's Legguards",
+      "icon": "INV_Pants_06",
+      "display_id": 26248,
+      "quality": "uncommon",
+      "slot_kind": "legs",
+      "armor_type": "mail",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 299,
+        "str": 17,
+        "sta": 16
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real mail legs without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Masterwork Legplates (item 10273, required level 59): random-property mail legs, the nearest below 60, which [PROG-030] does not export. Their armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.shield",
+      "name": "Forgeguard's Shield",
+      "icon": "INV_Shield_02",
+      "display_id": 27806,
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 1975,
+        "sta": 14
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real shield without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Masterwork Shield (item 10271, required level 60): a random-property Uncommon shield at the same level, which [PROG-030] does not export. Its armor too."
+    },
+    {
+      "id": "item:random_gear.l60.g.sword",
+      "name": "Forgeguard's Blade",
+      "icon": "INV_Sword_06",
+      "display_id": 28552,
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 3864,
+        "speed_ms": 2200
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real one-hand sword without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Holy War Sword (item 15221, required level 60): a random-property Uncommon one-hand sword at the same level, which [PROG-030] does not export. Its speed and damage too."
+    },
+    {
+      "id": "item:random_gear.l60.g.mace",
+      "name": "Forgeguard's Mace",
+      "icon": "INV_Hammer_02",
+      "display_id": 19735,
+      "quality": "uncommon",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 3800,
+        "speed_ms": 2100
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real one-hand mace without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Blesswind Hammer (item 15229, required level 50): a random-property Uncommon one-hand mace, the nearest below 60, which [PROG-030] does not export. Its speed too; damage a step above the level-55 stand-in's."
+    },
+    {
+      "id": "item:random_gear.l60.g.bow",
+      "name": "Forgeguard's Longbow",
+      "icon": "INV_Weapon_Bow_06",
+      "display_id": 28309,
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 3022,
+        "speed_ms": 2300
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real bow, gun or crossbow without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Archstrike Bow (item 15289, required level 60): a random-property Uncommon bow at the same level, which [PROG-030] does not export. Its speed and damage too."
+    },
+    {
+      "id": "item:random_gear.l60.g.wand",
+      "name": "Forgeguard's Rod",
+      "icon": "INV_Staff_06",
+      "display_id": 28577,
+      "quality": "uncommon",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 5676,
+        "speed_ms": 1700
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real wand without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Lunar Wand (item 15283, required level 59): a random-property Uncommon wand, the nearest below 60, which [PROG-030] does not export. Its speed and damage too."
+    },
+    {
+      "id": "item:random_gear.l60.g.staff",
+      "name": "Forgeguard's Staff",
+      "icon": "INV_Staff_03",
+      "display_id": 28502,
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 5100,
+        "speed_ms": 2600
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real staff without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Solstice Staff (item 15278, required level 55): a random-property Uncommon staff, the nearest below 60, which [PROG-030] does not export. Its speed too; damage a step above the level-55 stand-in's."
+    },
+    {
+      "id": "item:random_gear.l60.g.mace_2h",
+      "name": "Forgeguard's Maul",
+      "icon": "INV_Hammer_10",
+      "display_id": 28674,
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "mace_2h",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 4897,
+        "speed_ms": 3400
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real two-hand mace without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Brutehammer (item 15267, required level 58): a random-property Uncommon two-hand mace, the nearest below 60, which [PROG-030] does not export. Its speed and damage too."
+    },
+    {
+      "id": "item:random_gear.l60.g.sword_2h",
+      "name": "Forgeguard's Greatsword",
+      "icon": "INV_Sword_26",
+      "display_id": 28517,
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 5056,
+        "speed_ms": 2700
+      },
+      "sell_price_copper": 3200,
+      "tags": [
+        "random_gear"
+      ],
+      "source": {
+        "notes": "Stand-in (issue #53, I53.3): No real two-hand sword without a class limit and below Rare has required level 60, where the level cap now stops."
+      },
+      "notes": "Looks like Divine Warblade (item 15258, required level 60): a random-property Uncommon two-hand sword at the same level, which [PROG-030] does not export. Its speed and damage too."
     }
   ]
 }

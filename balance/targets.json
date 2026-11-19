@@ -58,7 +58,8 @@
     { "id": "target:career_level_40", "metric": "career_levels.40.hours.p50", "min": 38, "max": 54 },
     { "id": "target:career_level_45", "metric": "career_levels.45.hours.p50", "min": 58, "max": 80 },
     { "id": "target:career_level_50", "metric": "career_levels.50.hours.p50", "min": 80, "max": 110 },
-    { "id": "target:career_level_cap", "metric": "career_level_cap.hours.p50", "min": 110, "max": 150 },
+    { "id": "target:career_level_55", "metric": "career_levels.55.hours.p50", "min": 110, "max": 150 },
+    { "id": "target:career_level_cap", "metric": "career_level_cap.hours.p50", "min": 150, "max": 200 },
     { "id": "target:offline_equals_online", "metric": "offline_equivalence", "exact": true }
   ]
 }
