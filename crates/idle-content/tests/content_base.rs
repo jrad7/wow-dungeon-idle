@@ -3462,3 +3462,75 @@ fn wave_adds_never_carry_their_boss_picks() {
     }
     assert!(adds_checked > 0, "no wave adds found");
 }
+
+// [DGN-072] Spec 14 §3.2 "A map split into several dungeons": dungeons that
+// share one interior (the same map and WMO, so parts of one instance) share
+// its art and hall view, and their walks start at the same point, the
+// instance's one portal (issue #53 D4 (b)), within a yard, as each walk
+// snaps it to its own nav grid. Blackrock Depths' two parts are
+// such a pair; the Scarlet Monastery's wings share a map but not a WMO.
+#[test]
+fn two_dungeons_may_share_an_interior() {
+    let db = base();
+    let mut groups: BTreeMap<(u32, &str), Vec<&idle_content::run::DungeonDef>> = BTreeMap::new();
+    for (_, d) in db.table::<kind::Dungeon>().iter() {
+        groups
+            .entry((d.interior.map_id, d.interior.wmo.as_str()))
+            .or_default()
+            .push(d);
+    }
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base/dungeons");
+    // A coordinate in hundredths of a yard, read from the number's text
+    // (path.json writes two decimals; no floats here, [ARCH-060]).
+    let centi = |v: &serde_json::Value| -> i64 {
+        let text = v.to_string();
+        let (neg, text) = match text.strip_prefix('-') {
+            Some(t) => (true, t.to_owned()),
+            None => (false, text),
+        };
+        let (whole, frac) = text.split_once('.').unwrap_or((text.as_str(), ""));
+        let frac = format!("{frac:0<2}");
+        let n = whole.parse::<i64>().unwrap() * 100 + frac[..2].parse::<i64>().unwrap();
+        if neg { -n } else { n }
+    };
+    let start = |d: &idle_content::run::DungeonDef| -> Vec<i64> {
+        let slug = d.id.as_str().trim_start_matches("dungeon:");
+        let text = std::fs::read_to_string(dir.join(slug).join("path.json")).expect("path.json");
+        let path: serde_json::Value = serde_json::from_str(&text).expect("path.json parses");
+        path["items"][0]["waypoints"][0]["pos"]
+            .as_array()
+            .expect("a first waypoint")
+            .iter()
+            .map(centi)
+            .collect()
+    };
+    let mut shared: Vec<Vec<&str>> = Vec::new();
+    for parts in groups.values().filter(|g| g.len() > 1) {
+        let first = parts[0];
+        for d in &parts[1..] {
+            let id = d.id.as_str();
+            assert_eq!(d.art, first.art, "{id}: art");
+            assert_eq!(
+                format!("{:?}", d.hall_view),
+                format!("{:?}", first.hall_view),
+                "{id}: hall view"
+            );
+            // Each walk snaps the one portal to its own nav grid (0.5-yard columns).
+            let (a, b) = (start(d), start(first));
+            let sq: i64 = a.iter().zip(&b).map(|(x, y)| (x - y) * (x - y)).sum();
+            assert!(
+                sq < 100 * 100,
+                "{id}: the walk starts at {a:?}, more than a yard from {}'s {b:?} (hundredths of a yard)",
+                first.id.as_str()
+            );
+        }
+        shared.push(parts.iter().map(|d| d.id.as_str()).collect());
+    }
+    assert!(
+        shared.contains(&vec![
+            "dungeon:blackrock_depths_detention_block",
+            "dungeon:blackrock_depths_upper_city"
+        ]),
+        "{shared:?}"
+    );
+}

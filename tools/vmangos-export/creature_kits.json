@@ -3577,6 +3577,7 @@
       "dungeon": "blackrock_depths_upper_city",
       "classification": "boss",
       "abilities": [
+        "ability:common.flee",
         "ability:creature.abbot_heal",
         "ability:creature.shadow_word_pain",
         "ability:creature.mind_blast",

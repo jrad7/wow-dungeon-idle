@@ -1,0 +1,408 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:brdu.destroyers",
+      "name": "Fireguard Destroyers",
+      "units": [
+        {
+          "creature": "creature:fireguard_destroyer"
+        },
+        {
+          "creature": "creature:fireguard_destroyer"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `the_manufactory`."
+    },
+    {
+      "id": "pack:brdu.dragoons",
+      "name": "Doomforge Dragoons",
+      "units": [
+        {
+          "creature": "creature:doomforge_dragoon"
+        },
+        {
+          "creature": "creature:doomforge_dragoon"
+        },
+        {
+          "creature": "creature:doomforge_arcanasmith",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `the_manufactory`."
+    },
+    {
+      "id": "pack:brdu.marshals",
+      "name": "Anvilrage Marshal",
+      "units": [
+        {
+          "creature": "creature:anvilrage_marshal"
+        },
+        {
+          "creature": "creature:doomforge_dragoon"
+        },
+        {
+          "creature": "creature:doomforge_dragoon"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `the_manufactory`."
+    },
+    {
+      "id": "pack:brdu.arcanasmiths",
+      "name": "Doomforge Arcanasmiths",
+      "units": [
+        {
+          "creature": "creature:anvilrage_marshal"
+        },
+        {
+          "creature": "creature:doomforge_arcanasmith",
+          "row": "back"
+        },
+        {
+          "creature": "creature:doomforge_arcanasmith",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `the_manufactory`."
+    },
+    {
+      "id": "pack:brdu.golems",
+      "name": "Manufactory Golems",
+      "units": [
+        {
+          "creature": "creature:ragereaver_golem"
+        },
+        {
+          "creature": "creature:wrath_hammer_construct"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `the_manufactory`."
+    },
+    {
+      "id": "pack:brdu.guzzler_destroyers",
+      "name": "Guzzler Doorwardens",
+      "units": [
+        {
+          "creature": "creature:fireguard_destroyer"
+        },
+        {
+          "creature": "creature:doomforge_arcanasmith",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `grim_guzzler`. The Fireguard Destroyers before the Guzzler."
+    },
+    {
+      "id": "pack:brdu.guzzler_fireguards",
+      "name": "Guzzler Fireguards",
+      "units": [
+        {
+          "creature": "creature:fireguard_destroyer"
+        },
+        {
+          "creature": "creature:fireguard_destroyer"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `grim_guzzler`. Added in task I53.12: a zone needs 3-6 packs (`v1_dungeons_follow_spec_13`)."
+    },
+    {
+      "id": "pack:brdu.guzzler_marshal",
+      "name": "Guzzler Watch",
+      "units": [
+        {
+          "creature": "creature:anvilrage_marshal"
+        },
+        {
+          "creature": "creature:fireguard_destroyer"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `grim_guzzler`. Added in task I53.12: a zone needs 3-6 packs (`v1_dungeons_follow_spec_13`)."
+    },
+    {
+      "id": "pack:brdu.reservists",
+      "name": "Anvilrage Reservists",
+      "units": [
+        {
+          "creature": "creature:anvilrage_reservist"
+        },
+        {
+          "creature": "creature:anvilrage_reservist"
+        },
+        {
+          "creature": "creature:anvilrage_reservist"
+        },
+        {
+          "creature": "creature:anvilrage_reservist"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `imperial_seat`."
+    },
+    {
+      "id": "pack:brdu.flame_keepers",
+      "name": "Shadowforge Flame Keepers",
+      "units": [
+        {
+          "creature": "creature:anvilrage_reservist"
+        },
+        {
+          "creature": "creature:anvilrage_reservist"
+        },
+        {
+          "creature": "creature:shadowforge_flame_keeper"
+        },
+        {
+          "creature": "creature:shadowforge_flame_keeper"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `imperial_seat`."
+    },
+    {
+      "id": "pack:brdu.molten_golems",
+      "name": "Molten War Golems",
+      "units": [
+        {
+          "creature": "creature:molten_war_golem"
+        },
+        {
+          "creature": "creature:molten_war_golem"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `imperial_seat`."
+    },
+    {
+      "id": "pack:brdu.senators",
+      "name": "Shadowforge Senators",
+      "units": [
+        {
+          "creature": "creature:fireguard_destroyer"
+        },
+        {
+          "creature": "creature:shadowforge_senator",
+          "row": "back"
+        },
+        {
+          "creature": "creature:shadowforge_senator",
+          "row": "back"
+        },
+        {
+          "creature": "creature:twilights_hammer_ambassador",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `imperial_seat`."
+    },
+    {
+      "id": "pack:brdu.senators_court",
+      "name": "Senators' Court",
+      "units": [
+        {
+          "creature": "creature:anvilrage_reservist"
+        },
+        {
+          "creature": "creature:shadowforge_senator",
+          "row": "back"
+        },
+        {
+          "creature": "creature:shadowforge_senator",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §16.2: zone `imperial_seat`."
+    },
+    {
+      "id": "pack:brdu.angerforge",
+      "name": "General Angerforge",
+      "units": [
+        {
+          "creature": "creature:general_angerforge"
+        },
+        {
+          "creature": "creature:anvilrage_reservist",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:anvilrage_reservist",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:anvilrage_reservist",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:anvilrage_medic",
+          "row": "back",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.angerforge.alarm"
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): Angerforge's alarm. Three Anvilrage Reservists and one Anvilrage Medic (the Detention Block's kit, reused) wait, inactive and `optional`, until he falls below 30 %; vanilla calls 8 Reservists and 2 Medics."
+    },
+    {
+      "id": "pack:brdu.argelmach",
+      "name": "Golem Lord Argelmach",
+      "units": [
+        {
+          "creature": "creature:golem_lord_argelmach"
+        },
+        {
+          "creature": "creature:ragereaver_golem"
+        },
+        {
+          "creature": "creature:wrath_hammer_construct"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.argelmach.tuning"
+      ],
+      "notes": "Spec 14 §16.3: Argelmach with one Ragereaver Golem and one Wrath Hammer Construct, all active (vanilla wakes them on aggro)."
+    },
+    {
+      "id": "pack:brdu.ribbly",
+      "name": "Ribbly Screwspigot",
+      "units": [
+        {
+          "creature": "creature:ribbly_screwspigot",
+          "row": "back"
+        },
+        {
+          "creature": "creature:ribblys_crony"
+        },
+        {
+          "creature": "creature:ribblys_crony"
+        }
+      ],
+      "notes": "Spec 14 §16.3: Ribbly with two of his Cronies."
+    },
+    {
+      "id": "pack:brdu.hurley",
+      "name": "Hurley Blackbreath",
+      "units": [
+        {
+          "creature": "creature:hurley_blackbreath"
+        },
+        {
+          "creature": "creature:blackbreath_crony"
+        },
+        {
+          "creature": "creature:blackbreath_crony"
+        }
+      ],
+      "notes": "Spec 14 §16.3: Hurley with two Blackbreath Cronies, at his keg summon point (no spawn row; a `bosses` stand-in in tools/path-author/dungeons.json)."
+    },
+    {
+      "id": "pack:brdu.plugger",
+      "name": "Plugger Spazzring",
+      "units": [
+        {
+          "creature": "creature:plugger_spazzring"
+        }
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): the first pack of the Plugger → Phalanx boss sequence."
+    },
+    {
+      "id": "pack:brdu.phalanx",
+      "name": "Phalanx",
+      "units": [
+        {
+          "creature": "creature:phalanx"
+        }
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): the second pack of the Plugger → Phalanx boss sequence, fought with no restore."
+    },
+    {
+      "id": "pack:brdu.flamelash",
+      "name": "Ambassador Flamelash",
+      "units": [
+        {
+          "creature": "creature:ambassador_flamelash"
+        }
+      ],
+      "notes": "Spec 14 §16.3."
+    },
+    {
+      "id": "pack:brdu.seven_angerrel_seethrel",
+      "name": "Anger'rel and Seeth'rel",
+      "units": [
+        {
+          "creature": "creature:angerrel"
+        },
+        {
+          "creature": "creature:seethrel",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): the Seven's first pair, two `Boss` units, won when both die."
+    },
+    {
+      "id": "pack:brdu.seven_doperel_gloomrel",
+      "name": "Dope'rel and Gloom'rel",
+      "units": [
+        {
+          "creature": "creature:doperel"
+        },
+        {
+          "creature": "creature:gloomrel"
+        }
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): the Seven's second pair, fought with no restore."
+    },
+    {
+      "id": "pack:brdu.seven_vilerel_haterel",
+      "name": "Vile'rel and Hate'rel",
+      "units": [
+        {
+          "creature": "creature:haterel"
+        },
+        {
+          "creature": "creature:vilerel",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): the Seven's third pair, fought with no restore."
+    },
+    {
+      "id": "pack:brdu.doomrel",
+      "name": "Doom'rel",
+      "units": [
+        {
+          "creature": "creature:doomrel"
+        }
+      ],
+      "notes": "Spec 14 §16.3: alone, after the Seven; his loot is the Chest of the Seven (`loot:doomrel`)."
+    },
+    {
+      "id": "pack:brdu.magmus",
+      "name": "Magmus",
+      "units": [
+        {
+          "creature": "creature:magmus"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.magmus.ironhand_guardians"
+      ],
+      "notes": "Spec 14 §16.3: alone in the Iron Hall; his hidden opening aura fires the Ironhand Guardians' Gout of Flame on the whole party every 3 s."
+    },
+    {
+      "id": "pack:brdu.emperor",
+      "name": "Emperor Dagran Thaurissan",
+      "units": [
+        {
+          "creature": "creature:emperor_dagran_thaurissan"
+        },
+        {
+          "creature": "creature:princess_moira_bronzebeard",
+          "row": "back",
+          "optional": true
+        }
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): the clear node. Moira stands in his pack, `optional`, so the fight ends when he dies whether she lives or not (issue #53 D9 (a))."
+    }
+  ]
+}

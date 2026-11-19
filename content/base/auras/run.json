@@ -584,6 +584,22 @@
         }
       ],
       "notes": "Spec 14 §15.7: fire damage taken -10 % for the run (the Fireguards, Loregrain, Incendius, Bael'Gar)."
+    },
+    {
+      "id": "aura:prelude.lokhtos",
+      "name": "Thorium-lined Armour",
+      "icon": "INV_Chest_Plate11",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -500
+          }
+        }
+      ],
+      "notes": "Spec 14 §16.7: physical damage taken -5 % for the run."
     }
   ]
 }

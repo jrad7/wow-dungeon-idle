@@ -808,6 +808,18 @@
       "id": "gambit:creature.princess_moira_bronzebeard.default",
       "gambits": [
         {
+          "priority": 1,
+          "condition": {
+            "not": {
+              "ally_count_gte": {
+                "n": 2
+              }
+            }
+          },
+          "ability": "ability:common.flee",
+          "target": "self"
+        },
+        {
           "priority": 10,
           "condition": {
             "ally_hp_below_bp": {
@@ -846,7 +858,7 @@
           "target": "highest_threat_enemy"
         }
       ],
-      "notes": "Spec 14 §16.3 *(scripts)*: Moira heals the most wounded ally (the Emperor) while he is hurt (Heal 15586, the shared abbot_heal), and casts Mind Blast 15587, Shadow Word: Pain 15654 and Smite 10934 (the shared holy_smite). `optional` in the Emperor's pack (issue #53 D9, task I53.12)."
+      "notes": "Spec 14 §16.3 *(scripts)*: Moira heals the most wounded ally (the Emperor) while he is hurt (Heal 15586, the shared abbot_heal), and casts Mind Blast 15587, Shadow Word: Pain 15654 and Smite 10934 (the shared holy_smite). `optional` in the Emperor's pack (issue #53 D9, task I53.12). Alone once the Emperor is dead, she yields and leaves (`ability:common.flee`, a fled unit does not hold the field), so his death ends the fight whether she lives or not (`[DGN-079]`; `optional` alone frees only a unit that never woke)."
     }
   ]
 }

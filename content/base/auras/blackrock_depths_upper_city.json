@@ -126,6 +126,68 @@
         }
       ],
       "notes": "Spec 14 §16.3: Hand of Thaurissan's stun, `aura:creature.hammer_of_justice`'s 3 s."
+    },
+    {
+      "id": "aura:boss.angerforge.alarm",
+      "name": "Call to Arms",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §16.3 (`[DGN-079]`): Angerforge's alarm, his Reservists and Medic wake together at 30 % health. `Activate` wakes every inactive ally at once."
+    },
+    {
+      "id": "aura:boss.magmus.ironhand_guardians",
+      "name": "Ironhand Guardians",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_tick": {
+              "every_ticks": 30
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.gout_of_flame",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §16.3: the six Ironhand Guardians' Gout of Flame (15529) while Magmus lives, a fire hit on the whole party every 3 s (Glutton's Disease Cloud shape)."
+    },
+    {
+      "id": "aura:boss.argelmach.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -3000
+          }
+        }
+      ],
+      "notes": "Issue #53 I53.12 (spec 14 §16.5): Argelmach at 70 % of his damage. With his two golems all active he took 86 % of fresh_min_level's wipes at 100 %; a rough tune for I53.14."
     }
   ]
 }

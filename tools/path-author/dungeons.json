@@ -199,6 +199,22 @@
       "bosses": {},
       "links": [],
       "notes": "Issue #53 I53.9. ring_of_law, the fixed event node, ends at the arena's centre (596.3, -188.7, -54.1); the six champions are fought there and have no spawn row."
+    },
+    {
+      "dungeon": "blackrock_depths_upper_city",
+      "entrance": [456.929, 34.0923, -68.0896],
+      "entrance_source": "vmangos areatrigger_teleport 1466, Blackrock Depths - Entrance",
+      "entrance_trigger": 1466,
+      "aliases": ["brdu", "upper"],
+      "ends": {
+        "portal_to_lock": [745.2, -82.4, -45.7],
+        "exit": [1380.0, -815.0, -88.0]
+      },
+      "bosses": {
+        "hurley_keg": [856.1, -149.7, -49.7]
+      },
+      "links": [],
+      "notes": "Issue #53 I53.12. The Detention Block's portal (D4 (b)). Hurley Blackbreath has no spawn row; hurley_keg ends at his keg summon point (856.1, -149.7, -49.7). portal_to_lock, the encounter-free entrance, ends on the West Garrison side of the Shadowforge Lock's bridge (745.2, -82.4, -45.7), so it crosses the East Garrison and the bridge with no fights; the grid walks the bridge level (z -46) from the upper Ring of the Law, so no link is needed. exit ends a few yards back from the Emperor's throne."
     }
   ]
 }

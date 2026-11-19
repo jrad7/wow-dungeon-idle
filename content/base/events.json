@@ -1495,6 +1495,47 @@
         }
       ],
       "notes": "Spec 14 §15.7, issue #53 D11 (a): the Detention Block's own prelude, Itharius' shape."
+    },
+    {
+      "id": "event:prelude.lokhtos",
+      "name": "Lokhtos Darkbargainer",
+      "text": "A dwarf in soot-black robes waits by the portal with a crate at his feet, the Thorium Brotherhood's hammer on his sleeve. \"Lokhtos Darkbargainer. You'll be going past the Lock, I take it, where the Emperor's guard hits hard and often.\" He lifts a shirt of mail with a dull grey sheen. \"Thorium-lined. It turns a blade better than anything the Dark Irons sell in their own tavern. For friends of the Brotherhood, a fair price.\"",
+      "options": [
+        {
+          "label": "Buy the armour",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.lokhtos",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Decline and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §16.7, issue #53 D11 (a): the Upper City's own prelude, Itharius' shape."
     }
   ]
 }

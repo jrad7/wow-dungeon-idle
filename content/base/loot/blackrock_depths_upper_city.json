@@ -46,6 +46,115 @@
         }
       ],
       "notes": "Spec 14 §16.3, issue #53 D9: the Chest of the Seven (gameobject 169243, gameobject_loot_template 12260), opened when Doom'rel dies, as Doom'rel's own table: one equal-chance pick from each of the chest's two groups, all Rare (required level 51-52). Doom'rel's creature_template has no table (`loot_id` 0), so his kit names this one (`creature_kits.json` `loot`). No coin: the chest has none."
+    },
+    {
+      "id": "loot:brdu.chest_greens",
+      "entries": [
+        {
+          "item": "item:arcane_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hyena_hide_jerkin",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ogre_pocket_knife",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.cloth_hands",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.leather_hands",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.mail_chest",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.mail_hands",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.mail_legs",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.sword_2h",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:random_gear.l55.g.wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robe_of_combustion",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:runic_leather_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:skullcracking_mace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:voones_twitchbow",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool (spec 14 §16.4): the Upper City exports no Uncommon a party can wear (only two holiday items at required level 0), so the pool is §15.4's fallback, the `random_gear` Uncommons at required level 55-59."
+    },
+    {
+      "id": "loot:chest.blackrock_depths_upper_city",
+      "entries": [
+        {
+          "reference": "loot:brdu.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:brdu.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        110000,
+        120000
+      ],
+      "notes": "Spec 14 §16.4: one guaranteed Uncommon, a 35 % second, 11–12 gold."
     }
   ]
 }

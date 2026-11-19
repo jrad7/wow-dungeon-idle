@@ -171,6 +171,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §15.6: every hero -10 % haste, the prison's chains. Unlocked by Blackrock Depths: Detention Block (issue #53 D10 (a))."
+    },
+    {
+      "id": "modifier:firestorm",
+      "name": "Firestorm",
+      "icon": "Spell_Fire_SelfDestruct",
+      "on_enemies": "aura:modifier.firestorm",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §16.6: enemies deal +30 % fire damage. Unlocked by Blackrock Depths: Upper City (issue #53 D10 (a))."
     }
   ]
 }

@@ -121,6 +121,14 @@ const GOLDENS: &[(&str, &str)] = &[
         "brdd_seed1958_party48",
         include_str!("golden/brdd_seed1958_party48.json"),
     ),
+    // `brdd_seed1958` to its Detention Block clear, then Blackrock Depths: Upper City with no
+    // guild member: level-54 randoms, whose fifth run clears (issue #53 I53.12).
+    ("brdu_seed1958", include_str!("golden/brdu_seed1958.json")),
+    // The same ladder's first Upper City run, which wipes on Golem Lord Argelmach.
+    (
+        "brdu_seed1958_party54",
+        include_str!("golden/brdu_seed1958_party54.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -209,7 +217,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// level-48 randoms started at the temple clear's `RunFinished` a tick later:
 /// `brdd_seed1958` is the first run, which clears (at 35 % fresh clears), and
 /// `brdd_seed1958_party48` goes on to the second, which wipes on a pack of Anvilrage
-/// Footmen and an Officer and ends after that run's `RunFinished`.
+/// Footmen and an Officer and ends after that run's `RunFinished`. Blackrock Depths: Upper
+/// City (issue #53 I53.12) extends `brdd_seed1958` past its Detention Block clear the same
+/// way, with level-54 randoms: `brdu_seed1958_party54` is the first run, which wipes on Golem
+/// Lord Argelmach and ends after that run's `RunFinished`, and `brdu_seed1958` retries until
+/// a run clears (the fifth, at 40 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -242,6 +254,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("st_seed1958_party45", "wiped", Some(ST)),
     ("brdd_seed1958", "cleared", Some(BRDD)),
     ("brdd_seed1958_party48", "wiped", Some(BRDD)),
+    ("brdu_seed1958", "cleared", Some(BRDU)),
+    ("brdu_seed1958_party54", "wiped", Some(BRDU)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -262,6 +276,7 @@ const ZF: &str = "dungeon:zul_farrak";
 const MAR: &str = "dungeon:maraudon";
 const ST: &str = "dungeon:sunken_temple";
 const BRDD: &str = "dungeon:blackrock_depths_detention_block";
+const BRDU: &str = "dungeon:blackrock_depths_upper_city";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

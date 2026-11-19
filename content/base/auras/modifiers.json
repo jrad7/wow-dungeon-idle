@@ -519,6 +519,23 @@
         }
       ],
       "notes": "Spec 14 §15.6: Hasty's haste modifier, negative, on the party."
+    },
+    {
+      "id": "aura:modifier.firestorm",
+      "name": "Firestorm",
+      "icon": "Spell_Fire_SelfDestruct",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §16.6: Cursed's shape in fire, on the enemies."
     }
   ]
 }

@@ -357,6 +357,25 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `loot/blackrock_depths_detention_block.json` holds the chest: every
   Uncommon the part exports. Its own prelude is `event:prelude.franclorn`;
   clearing it unlocks Shackled (every hero −10 % haste).
+- **Blackrock Depths: Upper City** (spec 14 §16, issue #53): the second part
+  of map 230, everything past the Shadowforge Lock. Its creatures are exported
+  into `generated/*/blackrock_depths_upper_city.json` (I53.6, I53.10, I53.11);
+  it reuses the Detention Block's Anvilrage Medic. `dungeons/blackrock_depths_upper_city/`
+  (I53.12) starts at the same portal, crosses the East Garrison with no fights
+  and goes over the Lock's bridge, then walks ten boss nodes: Angerforge (the
+  West Garrison), Argelmach (the Manufactory), Ribbly, Hurley and Plugger →
+  Phalanx (the Grim Guzzler, a boss sequence), Flamelash, the Seven (three
+  pairs of `Boss` units in a boss sequence), Doom'rel, Magmus and the Emperor
+  with Moira (the clear node). Three zones and 13 trash packs. In
+  `auras/blackrock_depths_upper_city.json` Angerforge's opening aura wakes his
+  Reservists and Medic at 30 % health (`inactive_at_start`, `optional`) and
+  Magmus' fires the Ironhand Guardians' Gout of Flame on the party every 3 s;
+  Moira, left alone when the Emperor dies, flees, so his death ends the fight.
+  `loot/blackrock_depths_upper_city.json` holds Doom'rel's Chest of the Seven
+  and the clear chest, whose pool is the `random_gear` Uncommons at required
+  level 55–59 (the part exports no Uncommon a party wears). Its own prelude is
+  `event:prelude.lokhtos`; clearing it unlocks Firestorm (enemies deal +30 %
+  fire damage).
 
 ## What is real and what is authored
 

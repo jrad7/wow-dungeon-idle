@@ -1,0 +1,363 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:blackrock_depths_upper_city",
+      "name": "Blackrock Depths: Upper City",
+      "tier": 16,
+      "level_range": [
+        54,
+        59
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock_lower_instance.wmo",
+        "map_id": 230
+      },
+      "zones": [
+        "the_manufactory",
+        "grim_guzzler",
+        "imperial_seat"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 120,
+        "max_steps_between_fights": 220
+      },
+      "pack_table": [
+        {
+          "pack": "pack:brdu.destroyers",
+          "weight": 30,
+          "zones": [
+            "the_manufactory"
+          ]
+        },
+        {
+          "pack": "pack:brdu.dragoons",
+          "weight": 25,
+          "zones": [
+            "the_manufactory"
+          ]
+        },
+        {
+          "pack": "pack:brdu.marshals",
+          "weight": 20,
+          "zones": [
+            "the_manufactory"
+          ]
+        },
+        {
+          "pack": "pack:brdu.arcanasmiths",
+          "weight": 15,
+          "zones": [
+            "the_manufactory"
+          ]
+        },
+        {
+          "pack": "pack:brdu.golems",
+          "weight": 10,
+          "zones": [
+            "the_manufactory"
+          ]
+        },
+        {
+          "pack": "pack:brdu.guzzler_destroyers",
+          "weight": 40,
+          "zones": [
+            "grim_guzzler"
+          ]
+        },
+        {
+          "pack": "pack:brdu.guzzler_fireguards",
+          "weight": 35,
+          "zones": [
+            "grim_guzzler"
+          ]
+        },
+        {
+          "pack": "pack:brdu.guzzler_marshal",
+          "weight": 25,
+          "zones": [
+            "grim_guzzler"
+          ]
+        },
+        {
+          "pack": "pack:brdu.reservists",
+          "weight": 40,
+          "zones": [
+            "imperial_seat"
+          ]
+        },
+        {
+          "pack": "pack:brdu.flame_keepers",
+          "weight": 15,
+          "zones": [
+            "imperial_seat"
+          ]
+        },
+        {
+          "pack": "pack:brdu.molten_golems",
+          "weight": 10,
+          "zones": [
+            "imperial_seat"
+          ]
+        },
+        {
+          "pack": "pack:brdu.senators",
+          "weight": 20,
+          "zones": [
+            "imperial_seat"
+          ]
+        },
+        {
+          "pack": "pack:brdu.senators_court",
+          "weight": 15,
+          "zones": [
+            "imperial_seat"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.lokhtos",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "portal_to_lock",
+          "zone": "the_manufactory",
+          "length_ticks": 514,
+          "encounters": false
+        },
+        {
+          "id": "west_garrison",
+          "zone": "the_manufactory",
+          "length_ticks": 181
+        },
+        {
+          "id": "angerforge_garrison",
+          "zone": "the_manufactory",
+          "length_ticks": 80,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.angerforge"
+          }
+        },
+        {
+          "id": "manufactory",
+          "zone": "the_manufactory",
+          "length_ticks": 212
+        },
+        {
+          "id": "argelmach_workshop",
+          "zone": "the_manufactory",
+          "length_ticks": 72,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.argelmach"
+          }
+        },
+        {
+          "id": "guzzler_approach",
+          "zone": "grim_guzzler",
+          "length_ticks": 248
+        },
+        {
+          "id": "ribbly_bar",
+          "zone": "grim_guzzler",
+          "length_ticks": 61,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.ribbly"
+          }
+        },
+        {
+          "id": "hurley_keg",
+          "zone": "grim_guzzler",
+          "length_ticks": 36,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.hurley"
+          }
+        },
+        {
+          "id": "plugger_bar_passage",
+          "zone": "grim_guzzler",
+          "length_ticks": 108
+        },
+        {
+          "id": "plugger_bar",
+          "zone": "grim_guzzler",
+          "length_ticks": 95,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:brdu.plugger",
+              "pack:brdu.phalanx"
+            ]
+          }
+        },
+        {
+          "id": "chamber_passage",
+          "zone": "imperial_seat",
+          "length_ticks": 212
+        },
+        {
+          "id": "flamelash_chamber",
+          "zone": "imperial_seat",
+          "length_ticks": 71,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.flamelash"
+          }
+        },
+        {
+          "id": "tomb_passage",
+          "zone": "imperial_seat",
+          "length_ticks": 303
+        },
+        {
+          "id": "tomb_of_the_seven",
+          "zone": "imperial_seat",
+          "length_ticks": 81,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:brdu.seven_angerrel_seethrel",
+              "pack:brdu.seven_doperel_gloomrel",
+              "pack:brdu.seven_vilerel_haterel"
+            ]
+          }
+        },
+        {
+          "id": "doomrel_tomb",
+          "zone": "imperial_seat",
+          "length_ticks": 115,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.doomrel"
+          }
+        },
+        {
+          "id": "lyceum",
+          "zone": "imperial_seat",
+          "length_ticks": 453
+        },
+        {
+          "id": "iron_hall",
+          "zone": "imperial_seat",
+          "length_ticks": 86,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.magmus"
+          }
+        },
+        {
+          "id": "throne_hall",
+          "zone": "imperial_seat",
+          "length_ticks": 165
+        },
+        {
+          "id": "throne_room",
+          "zone": "imperial_seat",
+          "length_ticks": 74,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdu.emperor"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "imperial_seat",
+          "length_ticks": 46,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.blackrock_depths_upper_city",
+      "boss_loot_floor": "loot:brdu.chest_greens",
+      "clear_xp": 2900,
+      "clear_guild_xp": 725,
+      "wipe_guild_xp": 155,
+      "clear_at_node": 18,
+      "recommended_item_level": 63,
+      "unlock_requires": [
+        "dungeon:blackrock_depths_detention_block"
+      ],
+      "unlocks_modifiers": [
+        "modifier:firestorm"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenBlackrockDepths.blp",
+      "source": {
+        "notes": "Spec 14 §16. Blackrock Depths split at the Shadowforge Lock (issue #53 D1 (b), D2 (b)): this part is everything past the Lock's bridge. Ten boss nodes, two of them boss sequences (Plugger → Phalanx, the Seven in three pairs). Entered by areatrigger 1466 (Blackrock Depths - Entrance), the portal the Detention Block shares (D4 (b)); the walk crosses the East Garrison with no fights and goes over the Lock's bridge. Interior, art and hall view are the Detention Block's, shared (`[DGN-072]`)."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock.wmo",
+        "camera": {
+          "pos_milli": [
+            -7160000,
+            -940000,
+            175000
+          ],
+          "look_at_milli": [
+            -7195000,
+            -905000,
+            166000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}
