@@ -2182,33 +2182,34 @@ fn brdu_bosses_part_2_follow_spec_14() {
     );
 }
 
+/// A generated spawns file's spawn ids, each with the creature entries it can hold.
+fn generated_spawns(slug: &str) -> BTreeMap<String, BTreeSet<i64>> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("../../content/base/generated/spawns/{slug}.json"));
+    let file: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    file["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| {
+            let creatures = s["creatures"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|c| c.as_i64().unwrap())
+                .collect();
+            (s["id"].as_str().unwrap().to_owned(), creatures)
+        })
+        .collect()
+}
+
 // [DGN-072] Spec 14 §3.2, §15, §16: map 230's spawns split between the two Blackrock Depths
 // parts. The two generated spawns files share no spawn id, and every boss with a spawn row
 // (Ribbly's Cronies counted with him) is in its own part's file only (issue #53, I53.5).
 #[test]
 fn brd_parts_split_map_230() {
-    let spawns = |slug: &str| -> BTreeMap<String, BTreeSet<i64>> {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join(format!("../../content/base/generated/spawns/{slug}.json"));
-        let file: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
-        file["items"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|s| {
-                let creatures = s["creatures"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|c| c.as_i64().unwrap())
-                    .collect();
-                (s["id"].as_str().unwrap().to_owned(), creatures)
-            })
-            .collect()
-    };
-    let lower = spawns("blackrock_depths_detention_block");
-    let upper = spawns("blackrock_depths_upper_city");
+    let lower = generated_spawns("blackrock_depths_detention_block");
+    let upper = generated_spawns("blackrock_depths_upper_city");
     assert!(!lower.is_empty() && !upper.is_empty());
     let shared: Vec<&String> = lower.keys().filter(|id| upper.contains_key(*id)).collect();
     assert!(shared.is_empty(), "spawns in both parts: {shared:?}");
@@ -2231,6 +2232,88 @@ fn brd_parts_split_map_230() {
         assert!(holds(&upper, entry), "{entry} not in the Upper City");
         assert!(!holds(&lower, entry), "{entry} in the Detention Block");
     }
+}
+
+// [DGN-072] [DGN-083] Spec 14 §3.2, §17, §18: map 229's spawns split between Lower and Upper
+// Blackrock Spire at the Dragonspine Door. The two generated spawns files share no spawn id, and
+// every boss with a spawn row is in its own part's file only (issue #54, I54.2).
+#[test]
+fn brs_parts_split_map_229() {
+    let lower = generated_spawns("blackrock_spire_lower");
+    let upper = generated_spawns("blackrock_spire_upper");
+    assert!(!lower.is_empty() && !upper.is_empty());
+    let shared: Vec<&String> = lower.keys().filter(|id| upper.contains_key(*id)).collect();
+    assert!(shared.is_empty(), "spawns in both parts: {shared:?}");
+    let holds = |part: &BTreeMap<String, BTreeSet<i64>>, entry: i64| {
+        part.values().any(|creatures| creatures.contains(&entry))
+    };
+    // Omokk, Vosh'gajin, Voone, Smolderweb, Zigris, Halycon, Wyrmthalak. Gizrul has no spawn
+    // row (he comes when Halycon dies).
+    let lower_bosses = [9196, 9236, 9237, 10596, 9736, 10220, 9568];
+    // Emberseer, Goraluk, Rend, The Beast, Drakkisath. Solakar and Gyth have no spawn row.
+    let upper_bosses = [9816, 10899, 10429, 10430, 10363];
+    for entry in lower_bosses {
+        assert!(holds(&lower, entry), "{entry} not in Lower Blackrock Spire");
+        assert!(!holds(&upper, entry), "{entry} in Upper Blackrock Spire");
+    }
+    for entry in upper_bosses {
+        assert!(holds(&upper, entry), "{entry} not in Upper Blackrock Spire");
+        assert!(!holds(&lower, entry), "{entry} in Lower Blackrock Spire");
+    }
+}
+
+// [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
+// (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
+// as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
+// below 80 % health (issue #54, I54.2).
+#[test]
+fn lbrs_halls_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("scarshield_legionnaire", Classification::Elite, [54, 55]),
+        ("scarshield_spellbinder", Classification::Elite, [54, 55]),
+        ("scarshield_acolyte", Classification::Elite, [54, 55]),
+        ("scarshield_warlock", Classification::Elite, [54, 55]),
+        ("scarshield_raider", Classification::Elite, [55, 56]),
+        ("scarshield_worg", Classification::Normal, [53, 54]),
+        ("spirestone_warlord", Classification::Elite, [57, 58]),
+        ("spirestone_ogre_magus", Classification::Elite, [54, 55]),
+        ("highlord_omokk", Classification::Boss, [59, 59]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let uses = |slug: &str, ability: &str| {
+        db.by_id(&creature(slug).gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("scarshield_spellbinder", "ability:creature.counterspell"),
+        ("spirestone_warlord", "ability:creature.empower_will"),
+        ("spirestone_ogre_magus", "ability:creature.ally_bloodlust"),
+        ("highlord_omokk", "ability:creature.knock_away"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let omokk = db.by_id(&creature("highlord_omokk").gambits).unwrap();
+    assert!(
+        omokk.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::SelfHpBelowBp { bp: 8000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.omokk_enrage")),
+        "Omokk does not enrage at 80 %"
+    );
 }
 
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
@@ -2868,7 +2951,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Detention Block's trash (issue #53, I53.5), 11 for its Upper City's trash (I53.6), 10
     // for the Detention Block's first bosses (I53.7) and 6 for its other bosses and Bael'Gar's
     // Spawn (I53.8), 9 for the Upper City's first bosses and their Cronies (I53.10), 10 for
-    // its other bosses (I53.11):
+    // its other bosses (I53.11), 9 for Lower Blackrock Spire's Scarshield halls, Spirestone
+    // ogres and Omokk (issue #54, I54.2):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -2897,6 +2981,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 6
             + 9
             + 10
+            + 9
     );
 }
 
@@ -2960,6 +3045,7 @@ fn every_wearable_item_has_a_display_id() {
     // bosses' 22. I53.8: its other bosses' 10. I53.10: the Upper City's first bosses' and
     // their Cronies' 15. I53.11: its other bosses' 25 (with six of the Chest of the Seven's
     // Rares from extra_items.txt). I53.14: bracket_blue's level-55 and level-58 tiers, 32.
+    // Issue #54, I54.2: Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk, 47.
     assert_eq!(
         worn,
         636 + 29
@@ -3001,7 +3087,8 @@ fn every_wearable_item_has_a_display_id() {
             + 10
             + 15
             + 25
-            + 32,
+            + 32
+            + 47,
         "the export's items and the stand-ins"
     );
 }
@@ -3037,7 +3124,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // trash (I52.3), 8 of its first 9 bosses (I52.4), 9 of the Blackrock Depths
 // Detention Block's 16 trash (issue #53, I53.5), 7 of its Upper City's 11 trash (I53.6), 5 of the
 // Detention Block's first 10 bosses (I53.7), 2 of its other 6 boss and add kits (I53.8), 8 of
-// the Upper City's first 9 boss and add kits (I53.10), 8 of its other 10 bosses (I53.11); the exporter
+// the Upper City's first 9 boss and add kits (I53.10), 8 of its other 10 bosses (I53.11), 8 of Lower
+// Blackrock Spire's first 9 kits (issue #54, I54.2; the Scarshield Worg holds none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3079,6 +3167,7 @@ fn kit_creatures_hold_their_weapons() {
             + 7
             + 5
             + 2
+            + 8
             + 8
             + 8
     );

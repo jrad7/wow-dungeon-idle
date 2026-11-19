@@ -3584,6 +3584,89 @@
         "ability:creature.holy_smite"
       ],
       "gambits": "gambit:creature.princess_moira_bronzebeard.default"
+    },
+    {
+      "entry": 9097,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.scarshield_legionnaire.default"
+    },
+    {
+      "entry": 9098,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.counterspell",
+        "ability:creature.mana_burn",
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.scarshield_spellbinder.default"
+    },
+    {
+      "entry": 9045,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.renew",
+        "ability:creature.shadow_word_pain"
+      ],
+      "gambits": "gambit:creature.scarshield_acolyte.default"
+    },
+    {
+      "entry": 9257,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.scarshield_warlock.default"
+    },
+    {
+      "entry": 9258,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.scarshield_raider.default"
+    },
+    {
+      "entry": 9416,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.scarshield_worg.default"
+    },
+    {
+      "entry": 9216,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.empower_will"
+      ],
+      "gambits": "gambit:creature.spirestone_warlord.default"
+    },
+    {
+      "entry": 9201,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.ally_bloodlust",
+        "ability:creature.slow",
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.spirestone_ogre_magus.default"
+    },
+    {
+      "entry": 9196,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.omokk_enrage",
+        "ability:creature.knock_away"
+      ],
+      "gambits": "gambit:creature.highlord_omokk.default"
     }
   ]
 }

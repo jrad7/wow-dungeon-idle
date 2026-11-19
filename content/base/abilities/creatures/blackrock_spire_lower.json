@@ -1,0 +1,119 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.counterspell",
+      "name": "Counterspell",
+      "icon": "Spell_Frost_IceShock",
+      "school": "arcane",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 2500,
+            "scaling": "spell_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 239
+      },
+      "notes": "Spec 14 §17.2: the Scarshield Spellbinder's Counterspell (spell 15122, arcane, instant, a 30 s category cooldown; it only interrupts). A light arcane hit plus an `interrupt` on a casting hero, `ability:creature.kick`'s shape in arcane. Shared, for any later counterspeller."
+    },
+    {
+      "id": "ability:creature.ally_bloodlust",
+      "name": "Bloodlust",
+      "icon": "Spell_Nature_BloodLust",
+      "school": "nature",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.bloodlust"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 6682
+      },
+      "notes": "Spec 14 §17.2: the Spirestone Ogre Magus's Bloodlust on an ally (spell 6742, every 30-35 s): the shared `aura:creature.bloodlust` (bar 30 % faster for 150 ticks) on one ally instead of the caster. Shared."
+    },
+    {
+      "id": "ability:creature.empower_will",
+      "name": "Empower Will",
+      "icon": "Ability_Warrior_BattleShout",
+      "school": "physical",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.bloodlust"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 4029
+      },
+      "notes": "Spec 14 §17.2: the Spirestone Warlord's Empower Will (spell 16171, every 20 s). In vanilla it strips charm, fear and stun mechanics from nearby allies; heroes cast none of those on creatures, so (issue #54 plan) it is an ally buff in the shared Bloodlust shape: `aura:creature.bloodlust` on one ally."
+    },
+    {
+      "id": "ability:creature.omokk_enrage",
+      "name": "Enrage",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.ukorz_frenzy",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 870
+      },
+      "notes": "Spec 14 §17.3: Highlord Omokk's Frenzy (spell 8269, 'Enrage': +50 % damage, +60 % attack speed for 2 min, recast every 60 s from 20 s in; AzerothCore boss_highlord_omokk, *(scripts)*). Up from early in the fight to the end, so one cast below 80 % health with a cooldown longer than any fight, applying Chief Ukorz's `aura:creature.ukorz_frenzy` (the same spell)."
+    }
+  ]
+}

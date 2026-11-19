@@ -1,0 +1,344 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:highlord_omokk",
+      "name": "Highlord Omokk",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 35532,
+        "resource_max": 0,
+        "attack_power": 789,
+        "spell_power": 789,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.omokk_enrage",
+        "ability:creature.knock_away"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.highlord_omokk.default",
+      "loot": "loot:highlord_omokk",
+      "display": {
+        "display_id": 11565,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 25180
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9196,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarshield_acolyte",
+      "name": "Scarshield Acolyte",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9410,
+        "resource_max": 2117,
+        "attack_power": 481,
+        "spell_power": 481,
+        "armor": 2576,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.renew",
+        "ability:creature.shadow_word_pain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarshield_acolyte.default",
+      "loot": "loot:scarshield_acolyte",
+      "display": {
+        "display_id": 8898,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9045,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarshield_legionnaire",
+      "name": "Scarshield Legionnaire",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 11763,
+        "resource_max": 0,
+        "attack_power": 517,
+        "spell_power": 517,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarshield_legionnaire.default",
+      "loot": "loot:scarshield_legionnaire",
+      "display": {
+        "display_id": 9629,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19549,
+          "off_hand": 22640
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9097,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarshield_raider",
+      "name": "Scarshield Raider",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12146,
+        "resource_max": 0,
+        "attack_power": 534,
+        "spell_power": 534,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarshield_raider.default",
+      "loot": "loot:scarshield_raider",
+      "display": {
+        "display_id": 9637,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420,
+          "off_hand": 7420
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9258,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarshield_spellbinder",
+      "name": "Scarshield Spellbinder",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9410,
+        "resource_max": 4234,
+        "attack_power": 481,
+        "spell_power": 481,
+        "armor": 2576,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.counterspell",
+        "ability:creature.mana_burn",
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarshield_spellbinder.default",
+      "loot": "loot:scarshield_spellbinder",
+      "display": {
+        "display_id": 9618,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5542
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9098,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarshield_warlock",
+      "name": "Scarshield Warlock",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9410,
+        "resource_max": 2117,
+        "attack_power": 481,
+        "spell_power": 481,
+        "armor": 2576,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarshield_warlock.default",
+      "loot": "loot:scarshield_warlock",
+      "display": {
+        "display_id": 9609,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9257,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scarshield_worg",
+      "name": "Scarshield Worg",
+      "level": [
+        53,
+        54
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 4939,
+        "resource_max": 0,
+        "attack_power": 482,
+        "spell_power": 482,
+        "armor": 3148,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scarshield_worg.default",
+      "loot": "loot:scarshield_worg",
+      "display": {
+        "display_id": 11420,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9416,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spirestone_ogre_magus",
+      "name": "Spirestone Ogre Magus",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 15683,
+        "resource_max": 10585,
+        "attack_power": 687,
+        "spell_power": 687,
+        "armor": 2576,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ally_bloodlust",
+        "ability:creature.slow",
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spirestone_ogre_magus.default",
+      "loot": "loot:spirestone_ogre_magus",
+      "display": {
+        "display_id": 11562,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21251
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9201,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spirestone_warlord",
+      "name": "Spirestone Warlord",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 21533,
+        "resource_max": 0,
+        "attack_power": 731,
+        "spell_power": 731,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.empower_will"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spirestone_warlord.default",
+      "loot": "loot:spirestone_warlord",
+      "display": {
+        "display_id": 11582,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7508,
+          "off_hand": 7508
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9216,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

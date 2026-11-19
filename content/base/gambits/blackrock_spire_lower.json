@@ -1,0 +1,217 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.scarshield_legionnaire.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.scarshield_spellbinder.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.counterspell",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.arcane_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Counterspell 15122, Mana Burn 15785, Arcane Bolt 13748; Resist Fire 15123 left out."
+    },
+    {
+      "id": "gambit:creature.scarshield_acolyte.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 8000
+            }
+          },
+          "ability": "ability:creature.renew",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.renew"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_word_pain",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.shadow_word_pain"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Renew 8362 on a wounded ally, Shadow Word: Pain 14032 (the dump's two spells). The shared renew rather than abbot_heal: the spell is a heal over time."
+    },
+    {
+      "id": "gambit:creature.scarshield_warlock.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Shadow Bolt 12471; Scarshield Portal 15125 (a summon) left out."
+    },
+    {
+      "id": "gambit:creature.scarshield_raider.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: no spell list in the dump; melee only."
+    },
+    {
+      "id": "gambit:creature.scarshield_worg.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: a beast with no spells; melee only."
+    },
+    {
+      "id": "gambit:creature.spirestone_warlord.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.empower_will",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.bloodlust"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.spirestone_ogre_magus.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.ally_bloodlust",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.bloodlust"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.slow",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.slow"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.arcane_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Bloodlust 6742 on an ally, Slow 13747, Arcane Bolt 15979 (the shared arcane_bolt's numbers)."
+    },
+    {
+      "id": "gambit:creature.highlord_omokk.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 8000
+            }
+          },
+          "ability": "ability:creature.omokk_enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: from AzerothCore's boss_highlord_omokk (the dump has no spell list for him): Frenzy 8269 and Knock Away 10101 every 12 s (the shared knock_away)."
+    }
+  ]
+}

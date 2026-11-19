@@ -127,6 +127,28 @@
       "health_scale_bp": 15000,
       "damage_scale_bp": 9000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "blackrock_spire_lower",
+      "map_id": 229,
+      "spawn_bounds": [
+        [-400, -900, -100, 400, 100, 65.99],
+        [-400, -900, 66, 59.99, 100, 99.99]
+      ],
+      "health_scale_bp": 15000,
+      "damage_scale_bp": 9000,
+      "armor_scale_bp": 10000
+    },
+    {
+      "slug": "blackrock_spire_upper",
+      "map_id": 229,
+      "spawn_bounds": [
+        [60, -900, 66, 400, 100, 200],
+        [-400, -900, 100, 59.99, 100, 200]
+      ],
+      "health_scale_bp": 15000,
+      "damage_scale_bp": 9000,
+      "armor_scale_bp": 10000
     }
   ]
 }
