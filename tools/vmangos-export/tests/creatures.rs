@@ -574,3 +574,32 @@ fn a_spawn_held_by_no_row_on_a_shared_map_is_listed() {
     assert_eq!(spawn_ids(&export, &rfc()), ["spawn:1", "spawn:2"]);
     assert!(export.report.lines(HELD_BY_NO_DUNGEON).is_empty());
 }
+
+// [CONTENT-031] a kit's `loot` names an authored table for a creature whose dump row has
+// none (`loot_id` 0: Doom'rel and the Chest of the Seven, issue #53 I53.11), and stops the
+// export when the dump has one, which only `overrides/loot/` may replace.
+#[test]
+fn a_kit_loot_names_a_table_only_for_a_creature_with_none() {
+    let authored = idle_content::id::LootId::new("loot:authored_chest").unwrap();
+    let sql = sql().replace(
+        "(11519,0,'Bazzalan',NULL,16,16,2007,0,0,0,0,0,0,0,7,1,1,2,1,1,1,1,0,2000,11519,",
+        "(11519,0,'Bazzalan',NULL,16,16,2007,0,0,0,0,0,0,0,7,1,1,2,1,1,1,1,0,2000,0,",
+    );
+    let mut inputs = with_kit(11519, "ragefire_chasm", None);
+    let export = export_of(&sql, &inputs).unwrap();
+    assert_eq!(creature(&export, rfc(), "creature:bazzalan").loot, None);
+
+    inputs.kits.last_mut().unwrap().loot = Some(authored.clone());
+    let export = export_of(&sql, &inputs).unwrap();
+    let def = creature(&export, rfc(), "creature:bazzalan");
+    assert_eq!(def.loot, Some(authored.clone()));
+
+    let mut inputs = self::inputs();
+    inputs.kits[0].loot = Some(authored);
+    let error = format!("{:#}", export_of(&self::sql(), &inputs).unwrap_err());
+    assert!(
+        error.contains("entry 11517 names loot:authored_chest"),
+        "{error}"
+    );
+    assert!(error.contains("overrides/loot/"), "{error}");
+}

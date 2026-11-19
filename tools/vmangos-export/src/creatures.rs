@@ -139,9 +139,15 @@ pub fn add_to_plan(
         for row in &creature.equipment_left_out {
             report.add(DISPLAY_DROPPED, format!("{label}: {row}"));
         }
-        let table = loot
-            .has_table(kit.entry)
-            .then(|| creature_table_id(&creature.id));
+        let table = match (&kit.loot, loot.has_table(kit.entry)) {
+            (None, has) => has.then(|| creature_table_id(&creature.id)),
+            (Some(authored), false) => Some(authored.as_str().to_owned()),
+            (Some(authored), true) => bail!(
+                "creature_kits.json: entry {} names {authored}, but the dump has its loot \
+                 table: replace that in overrides/loot/",
+                kit.entry
+            ),
+        };
         plan.add(
             Section::Creatures,
             &kit.dungeon,

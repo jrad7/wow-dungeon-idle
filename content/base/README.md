@@ -375,6 +375,8 @@ unmapped.
   why. The first is `overrides/loot/maraudon.json`: it replaces `loot:noxxions_spawn`,
   which vmangos gives Noxxion's own Rares, with the dump's coin only (issue #51).
 - **Authored on purpose:** creature abilities, packs and paths, the `loot:chest.*` tables,
+  `loot:doomrel` (the Chest of the Seven: Doom'rel's dump row has no table, so his exporter kit
+  names this one, issue #53),
   and the invented event creatures in `events/`, which have no vmangos entry. Every other
   creature has one, and a display id (`[V1-003]`).
 - **Stand-ins left:** `items/{random_gear,bracket_blue}.json` only (task 2.3.6, D3), each

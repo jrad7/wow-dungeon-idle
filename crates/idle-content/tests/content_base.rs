@@ -1923,7 +1923,7 @@ fn brdd_bosses_follow_spec_14() {
 // Argelmach and Flamelash 57), with their gambit lists in order, two mechanics or more each
 // and the basic attack last; Angerforge's and Hurley's enrages are fight-long below 30 %,
 // Phalanx's volley comes below 51 %, Flamelash's Burning Spirit stacks to 5; the Cronies are
-// `Elite` adds (issue #53, I53.10; I53.11 adds the rest).
+// `Elite` adds (issue #53, I53.10; `brdu_bosses_part_2_follow_spec_14` has the rest).
 #[test]
 fn brdu_bosses_follow_spec_14() {
     use idle_content::id::{AbilityId, AuraId, CreatureId};
@@ -2032,6 +2032,154 @@ fn brdu_bosses_follow_spec_14() {
     }
     assert_eq!(creature("ribblys_crony").level, [48, 52]);
     assert_eq!(creature("blackbreath_crony").level, [53, 53]);
+}
+
+// [DGN-001] [PROG-062] Spec 14 §16.3: the Upper City's other ten boss units (the Seven's six
+// brothers, Doom'rel, Magmus, Emperor Dagran Thaurissan 59 and Princess Moira 58) are `Boss`
+// at their dump levels, with their gambit lists in order, two mechanics or more each and the
+// basic attack last; Gloom'rel's enrage is fight-long below 30 %, Magmus' War Stomp comes below
+// 51 %, Vile'rel and Moira heal the most wounded ally, the Hand of Thaurissan stuns. The
+// brothers have no loot; Doom'rel's authored table is the Chest of the Seven, one pick from
+// each group of four Rares (issue #53, I53.11).
+#[test]
+fn brdu_bosses_part_2_follow_spec_14() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::combat::TargetSelector;
+    use idle_content::id::{AuraId, CreatureId, LootId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let bosses: [(&str, u8, &[&str]); 10] = [
+        ("angerrel", 55, &["improved_blocking", "sunder_armor"]),
+        ("seethrel", 56, &["frost_nova", "frostbolt"]),
+        ("doperel", 56, &["gouge", "backstab", "sinister_strike"]),
+        ("gloomrel", 56, &["enrage", "mortal_strike", "cleave"]),
+        (
+            "vilerel",
+            56,
+            &["abbot_heal", "power_word_shield", "mind_blast"],
+        ),
+        ("haterel", 55, &["mana_burn", "shadow_bolt"]),
+        (
+            "doomrel",
+            57,
+            &["curse_of_weakness", "shadow_bolt_volley", "immolate"],
+        ),
+        ("magmus", 57, &["war_stomp", "fiery_burst"]),
+        (
+            "emperor_dagran_thaurissan",
+            59,
+            &["hand_of_thaurissan", "avatar_of_flame", "heavy_strike"],
+        ),
+        (
+            "princess_moira_bronzebeard",
+            58,
+            &["abbot_heal", "shadow_word_pain", "mind_blast", "holy_smite"],
+        ),
+    ];
+    for (slug, level, abilities) in bosses {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+        let list = &db.by_id(&c.gambits).unwrap().gambits;
+        let used: Vec<&str> = list
+            .iter()
+            .filter_map(|g| match &g.ability {
+                AbilityRef::Ability(a) => a.as_str().strip_prefix("ability:creature."),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(used, abilities, "{slug}'s gambits");
+        assert!(used.len() >= 2, "{slug} has two mechanics (spec 13 §7.3)");
+        assert!(
+            matches!(
+                list.last().map(|g| &g.ability),
+                Some(AbilityRef::BasicAttack)
+            ),
+            "{slug}'s basic attack is last"
+        );
+    }
+    for (slug, bp) in [("gloomrel", 3000), ("magmus", 5100)] {
+        assert!(
+            db.by_id(&creature(slug).gambits)
+                .unwrap()
+                .gambits
+                .iter()
+                .any(|g| matches!(g.condition, Condition::SelfHpBelowBp { bp: b } if b == bp)),
+            "{slug} has no rule below {bp} bp"
+        );
+    }
+    for slug in ["vilerel", "princess_moira_bronzebeard"] {
+        assert!(
+            db.by_id(&creature(slug).gambits)
+                .unwrap()
+                .gambits
+                .iter()
+                .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.abbot_heal")
+                    && matches!(g.target, TargetSelector::LowestHpAlly)),
+            "{slug} does not heal the most wounded ally"
+        );
+    }
+    let hand = db
+        .by_id(&AuraId::new("aura:creature.hand_of_thaurissan").unwrap())
+        .unwrap();
+    assert!(
+        hand.modifiers.iter().any(|m| matches!(
+            m,
+            Modifier::Flag {
+                flag: UnitFlag::Stunned
+            }
+        )),
+        "Hand of Thaurissan does not stun"
+    );
+    for slug in [
+        "angerrel", "seethrel", "doperel", "gloomrel", "vilerel", "haterel",
+    ] {
+        assert!(
+            creature(slug).loot.is_none(),
+            "{slug} has no loot (`loot_id` 0)"
+        );
+    }
+    let doomrel = creature("doomrel");
+    assert_eq!(
+        doomrel.loot.as_ref().map(|l| l.as_str()),
+        Some("loot:doomrel")
+    );
+    let chest = db.by_id(&LootId::new("loot:doomrel").unwrap()).unwrap();
+    let group = |n: u8| -> Vec<&str> {
+        chest
+            .entries
+            .iter()
+            .filter(|e| e.group == n)
+            .filter_map(|e| e.item.as_ref().map(|i| i.as_str()))
+            .collect()
+    };
+    assert_eq!(
+        group(1),
+        [
+            "item:wraith_scythe",
+            "item:the_hammer_of_grace",
+            "item:deathdealer_breastplate",
+            "item:haunting_specter_leggings"
+        ]
+    );
+    assert_eq!(
+        group(2),
+        [
+            "item:impervious_giant",
+            "item:blood_etched_blade",
+            "item:ghostshroud",
+            "item:legplates_of_the_eternal_guardian"
+        ]
+    );
+    assert_eq!(
+        chest.entries.len(),
+        8,
+        "the chest's eight Rares and nothing else"
+    );
 }
 
 // [DGN-072] Spec 14 §3.2, §15, §16: map 230's spawns split between the two Blackrock Depths
@@ -2719,7 +2867,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // other bosses and the flames event's creatures (I52.5), 16 for the Blackrock Depths
     // Detention Block's trash (issue #53, I53.5), 11 for its Upper City's trash (I53.6), 10
     // for the Detention Block's first bosses (I53.7) and 6 for its other bosses and Bael'Gar's
-    // Spawn (I53.8), 9 for the Upper City's first bosses and their Cronies (I53.10):
+    // Spawn (I53.8), 9 for the Upper City's first bosses and their Cronies (I53.10), 10 for
+    // its other bosses (I53.11):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -2747,6 +2896,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 10
             + 6
             + 9
+            + 10
     );
 }
 
@@ -2808,7 +2958,8 @@ fn every_wearable_item_has_a_display_id() {
     // I53.5: the Blackrock Depths Detention Block's trash, 94 exported items.
     // I53.6: its Upper City's trash, 13 exported items. I53.7: the Detention Block's first
     // bosses' 22. I53.8: its other bosses' 10. I53.10: the Upper City's first bosses' and
-    // their Cronies' 15.
+    // their Cronies' 15. I53.11: its other bosses' 25 (with six of the Chest of the Seven's
+    // Rares from extra_items.txt).
     assert_eq!(
         worn,
         636 + 29
@@ -2848,7 +2999,8 @@ fn every_wearable_item_has_a_display_id() {
             + 13
             + 22
             + 10
-            + 15,
+            + 15
+            + 25,
         "the export's items and the stand-ins"
     );
 }
@@ -2884,7 +3036,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // trash (I52.3), 8 of its first 9 bosses (I52.4), 9 of the Blackrock Depths
 // Detention Block's 16 trash (issue #53, I53.5), 7 of its Upper City's 11 trash (I53.6), 5 of the
 // Detention Block's first 10 bosses (I53.7), 2 of its other 6 boss and add kits (I53.8), 8 of
-// the Upper City's first 9 boss and add kits (I53.10); the exporter
+// the Upper City's first 9 boss and add kits (I53.10), 8 of its other 10 bosses (I53.11); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2906,7 +3058,28 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9 + 7 + 5 + 2 + 8
+        34 + 6
+            + 12
+            + 25
+            + 7
+            + 8
+            + 8
+            + 7
+            + 12
+            + 7
+            + 9
+            + 13
+            + 5
+            + 3
+            + 3
+            + 5
+            + 8
+            + 9
+            + 7
+            + 5
+            + 2
+            + 8
+            + 8
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

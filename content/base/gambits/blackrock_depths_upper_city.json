@@ -532,6 +532,321 @@
         }
       ],
       "notes": "Spec 14 §16.3 *(scripts)*: Fire Blast 15573; the Burning Spirits that reach him are his own Burning Spirit stack, one every 10 s up to 5."
+    },
+    {
+      "id": "gambit:creature.angerrel.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.improved_blocking",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.improved_blocking",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3, the Seven's first pair: Anger'rel's creature_spells (Sunder Armor, Strike, Shield Block, Shield Wall) as the shared improved_blocking (Shield Block) and sunder_armor; Strike and Shield Wall left out."
+    },
+    {
+      "id": "gambit:creature.seethrel.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.frost_nova",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3, the Seven's first pair: Seeth'rel's creature_spells (Frost Ward, Frost Nova, Cone of Cold 15244, Frostbolt, Frost Armor) as the shared frost_nova and frostbolt; Frost Ward, Cone of Cold and Frost Armor left out."
+    },
+    {
+      "id": "gambit:creature.doperel.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.gouge",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 15,
+          "condition": "always",
+          "ability": "ability:creature.backstab",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sinister_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3, the Seven's second pair: Dope'rel's creature_spells (Sinister Strike, Gouge, Evasion, Backstab, Rupture) as the shared gouge, backstab and sinister_strike; Evasion and Rupture left out."
+    },
+    {
+      "id": "gambit:creature.gloomrel.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3, the Seven's second pair: Gloom'rel's creature_spells (Hamstring, Cleave, Mortal Strike 13737, Recklessness at 30 %) as the shared mortal_strike and cleave; Recklessness is the shared fight-long enrage below 30 %; Hamstring left out."
+    },
+    {
+      "id": "gambit:creature.vilerel.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.abbot_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3, the Seven's third pair: Vile'rel's creature_spells (Heal 15586, Prayer of Healing 15585, Power Word: Shield 11974, Mind Blast 15587). Heal is the shared abbot_heal on the most wounded ally, the shield Whitemane's rule; Prayer of Healing left out."
+    },
+    {
+      "id": "gambit:creature.haterel.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3, the Seven's third pair: Hate'rel's creature_spells (Strike, Shadow Shield, Mana Burn, Shadow Bolt) as the shared mana_burn and shadow_bolt; Strike and Shadow Shield left out."
+    },
+    {
+      "id": "gambit:creature.doomrel.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_weakness",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_weakness"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: Doom'rel's Shadow Bolt Volley 15245, Immolate 12742, Curse of Weakness 12493; Demon Armor 13787 and the Voidwalkers 15092 at 50 % left out. He fights alone after the Seven's three pairs (task I53.12) and pays the Chest of the Seven's two picks (`loot:doomrel`)."
+    },
+    {
+      "id": "gambit:creature.magmus.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5100
+            }
+          },
+          "ability": "ability:creature.war_stomp",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fiery_burst",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: Magmus' Fiery Burst 13900 and War Stomp 24375 below 51 % (the shared war_stomp, once). The Ironhand Guardians' Gout of Flame 15529 is `ability:creature.gout_of_flame`, fired every 3 s by his pack's hidden opening aura (task I53.12: an aura no pack uses yet would warn)."
+    },
+    {
+      "id": "gambit:creature.emperor_dagran_thaurissan.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.hand_of_thaurissan",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.avatar_of_flame",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: the Emperor's Hand of Thaurissan 17492 (a fire hit and a brief stun) on a random hero, Avatar of Flame 15636 (a party fire burst), and the shared heavy_strike last. His fight ends when he dies, Moira or not ([DGN-079], task I53.12's pack)."
+    },
+    {
+      "id": "gambit:creature.princess_moira_bronzebeard.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 9000
+            }
+          },
+          "ability": "ability:creature.abbot_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_word_pain",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.shadow_word_pain"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.holy_smite",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: Moira heals the most wounded ally (the Emperor) while he is hurt (Heal 15586, the shared abbot_heal), and casts Mind Blast 15587, Shadow Word: Pain 15654 and Smite 10934 (the shared holy_smite). `optional` in the Emperor's pack (issue #53 D9, task I53.12)."
     }
   ]
 }

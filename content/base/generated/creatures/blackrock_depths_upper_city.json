@@ -40,6 +40,44 @@
       }
     },
     {
+      "id": "creature:angerrel",
+      "name": "Anger'rel",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 15880,
+        "resource_max": 0,
+        "attack_power": 695,
+        "spell_power": 695,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.improved_blocking",
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.angerrel.default",
+      "display": {
+        "display_id": 8686,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7438,
+          "off_hand": 21553
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9035,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:anvilrage_marshal",
       "name": "Anvilrage Marshal",
       "level": [
@@ -234,6 +272,124 @@
       }
     },
     {
+      "id": "creature:doomrel",
+      "name": "Doom'rel",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 18039,
+        "resource_max": 17928,
+        "attack_power": 620,
+        "spell_power": 620,
+        "armor": 3197,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_weakness",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.immolate"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.doomrel.default",
+      "loot": "loot:doomrel",
+      "display": {
+        "display_id": 8687,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9039,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:doperel",
+      "name": "Dope'rel",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 16396,
+        "resource_max": 0,
+        "attack_power": 736,
+        "spell_power": 736,
+        "armor": 1954,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.gouge",
+        "ability:creature.backstab",
+        "ability:creature.sinister_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.doperel.default",
+      "display": {
+        "display_id": 8688,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19555,
+          "off_hand": 6469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9040,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:emperor_dagran_thaurissan",
+      "name": "Emperor Dagran Thaurissan",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 35976,
+        "resource_max": 0,
+        "attack_power": 1290,
+        "spell_power": 1290,
+        "armor": 3243,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.hand_of_thaurissan",
+        "ability:creature.avatar_of_flame",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.emperor_dagran_thaurissan.default",
+      "loot": "loot:emperor_dagran_thaurissan",
+      "display": {
+        "display_id": 8807,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21751
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9019,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:fireguard_destroyer",
       "name": "Fireguard Destroyer",
       "level": [
@@ -306,6 +462,44 @@
       }
     },
     {
+      "id": "creature:gloomrel",
+      "name": "Gloom'rel",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 16396,
+        "resource_max": 0,
+        "attack_power": 723,
+        "spell_power": 723,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gloomrel.default",
+      "display": {
+        "display_id": 8689,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21555
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9037,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:golem_lord_argelmach",
       "name": "Golem Lord Argelmach",
       "level": [
@@ -346,6 +540,44 @@
       }
     },
     {
+      "id": "creature:haterel",
+      "name": "Hate'rel",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 12703,
+        "resource_max": 10585,
+        "attack_power": 621,
+        "spell_power": 621,
+        "armor": 2576,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.haterel.default",
+      "display": {
+        "display_id": 8690,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21238
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9034,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:hurley_blackbreath",
       "name": "Hurley Blackbreath",
       "level": [
@@ -380,6 +612,41 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 9537,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:magmus",
+      "name": "Magmus",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "giant",
+      "stats": {
+        "health": 33826,
+        "resource_max": 0,
+        "attack_power": 1292,
+        "spell_power": 1292,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.fiery_burst"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.magmus.default",
+      "loot": "loot:magmus",
+      "display": {
+        "display_id": 12162,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9938,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -494,6 +761,44 @@
       }
     },
     {
+      "id": "creature:princess_moira_bronzebeard",
+      "name": "Princess Moira Bronzebeard",
+      "level": [
+        58,
+        58
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 20156,
+        "resource_max": 6867,
+        "attack_power": 801,
+        "spell_power": 801,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.abbot_heal",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.mind_blast",
+        "ability:creature.holy_smite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.princess_moira_bronzebeard.default",
+      "loot": "loot:princess_moira_bronzebeard",
+      "display": {
+        "display_id": 8705,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 8929,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:ragereaver_golem",
       "name": "Ragereaver Golem",
       "level": [
@@ -600,6 +905,44 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10043,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:seethrel",
+      "name": "Seeth'rel",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 13116,
+        "resource_max": 10815,
+        "attack_power": 625,
+        "spell_power": 625,
+        "armor": 3406,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.seethrel.default",
+      "display": {
+        "display_id": 8691,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21552
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9038,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -720,6 +1063,45 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8915,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:vilerel",
+      "name": "Vile'rel",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 13116,
+        "resource_max": 12978,
+        "attack_power": 625,
+        "spell_power": 625,
+        "armor": 2620,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.abbot_heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.mind_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.vilerel.default",
+      "display": {
+        "display_id": 8692,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9036,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },

@@ -3475,6 +3475,114 @@
         "ability:creature.fire_blast"
       ],
       "gambits": "gambit:creature.ambassador_flamelash.default"
+    },
+    {
+      "entry": 9035,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.improved_blocking",
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.angerrel.default"
+    },
+    {
+      "entry": 9038,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.seethrel.default"
+    },
+    {
+      "entry": 9040,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.gouge",
+        "ability:creature.backstab",
+        "ability:creature.sinister_strike"
+      ],
+      "gambits": "gambit:creature.doperel.default"
+    },
+    {
+      "entry": 9037,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.gloomrel.default"
+    },
+    {
+      "entry": 9036,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.abbot_heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.mind_blast"
+      ],
+      "gambits": "gambit:creature.vilerel.default"
+    },
+    {
+      "entry": 9034,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.mana_burn",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.haterel.default"
+    },
+    {
+      "entry": 9039,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_weakness",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.immolate"
+      ],
+      "gambits": "gambit:creature.doomrel.default",
+      "loot": "loot:doomrel"
+    },
+    {
+      "entry": 9938,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.fiery_burst"
+      ],
+      "gambits": "gambit:creature.magmus.default"
+    },
+    {
+      "entry": 9019,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.hand_of_thaurissan",
+        "ability:creature.avatar_of_flame",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.emperor_dagran_thaurissan.default"
+    },
+    {
+      "entry": 8929,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.abbot_heal",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.mind_blast",
+        "ability:creature.holy_smite"
+      ],
+      "gambits": "gambit:creature.princess_moira_bronzebeard.default"
     }
   ]
 }

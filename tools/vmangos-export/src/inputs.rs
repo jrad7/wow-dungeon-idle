@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
-use idle_content::id::{AbilityId, CreatureId, GambitListId};
+use idle_content::id::{AbilityId, CreatureId, GambitListId, LootId};
 use idle_content::run::Classification;
 use idle_content::tuning::CreatureConversion;
 use serde::Deserialize;
@@ -32,6 +32,11 @@ pub struct CreatureKit {
     #[serde(default)]
     pub abilities: Vec<AbilityId>,
     pub gambits: GambitListId,
+    /// The loot table of a creature whose dump row has none (`loot_id` 0), authored in
+    /// the pack's `loot/`: Doom'rel pays the Chest of the Seven's picks (issue #53, I53.11).
+    /// An error when the dump has a table too: replace that one in `overrides/loot/`.
+    #[serde(default)]
+    pub loot: Option<LootId>,
 }
 
 /// `creature_kits.json`.

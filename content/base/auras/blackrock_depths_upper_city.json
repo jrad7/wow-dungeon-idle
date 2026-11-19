@@ -108,6 +108,24 @@
         }
       ],
       "notes": "Spec 14 §16.3: Plugger Spazzring's Demon Armor (spell 13787, aura 22), +20 % armour for the fight."
+    },
+    {
+      "id": "aura:creature.hand_of_thaurissan",
+      "name": "Hand of Thaurissan",
+      "icon": "Spell_Fire_Fireball",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §16.3: Hand of Thaurissan's stun, `aura:creature.hammer_of_justice`'s 3 s."
     }
   ]
 }

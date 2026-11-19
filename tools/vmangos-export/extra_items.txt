@@ -508,3 +508,13 @@
 18328 ragefire_chasm  # Shadewood Cloak: bracket_blue l54
 16712 ragefire_chasm  # Shadowcraft Gloves: bracket_blue l54
 13394 ragefire_chasm  # Skul's Cold Embrace: bracket_blue l54
+
+# The Chest of the Seven (gameobject loot 12260), Doom'rel's authored loot:doomrel (issue #53,
+# I53.11): no creature table reaches these. Blood-etched Blade 11922 and Ghostshroud 11925 are
+# listed above as bracket_blue pool items.
+11920 blackrock_depths_upper_city  # Wraith Scythe: Chest of the Seven, group 1
+11923 blackrock_depths_upper_city  # The Hammer of Grace: Chest of the Seven, group 1
+11926 blackrock_depths_upper_city  # Deathdealer Breastplate: Chest of the Seven, group 1
+11929 blackrock_depths_upper_city  # Haunting Specter Leggings: Chest of the Seven, group 1
+11921 blackrock_depths_upper_city  # Impervious Giant: Chest of the Seven, group 2
+11927 blackrock_depths_upper_city  # Legplates of the Eternal Guardian: Chest of the Seven, group 2

@@ -380,6 +380,32 @@
       }
     },
     {
+      "id": "loot:emperor_dagran_thaurissan",
+      "entries": [
+        {
+          "reference": "loot:ref.30553",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30554",
+          "chance_bp": 10000
+        },
+        {
+          "item": "item:red_winter_hat",
+          "chance_bp": 10000,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        1202,
+        1575
+      ],
+      "source": {
+        "vmangos_entry": 9019,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:fireguard_destroyer",
       "entries": [
         {
@@ -524,6 +550,19 @@
       }
     },
     {
+      "id": "loot:magmus",
+      "entries": [
+        {
+          "reference": "loot:ref.30259",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 9938,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:molten_war_golem",
       "entries": [
         {
@@ -652,6 +691,43 @@
       ],
       "source": {
         "vmangos_entry": 9499,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:princess_moira_bronzebeard",
+      "entries": [
+        {
+          "item": "item:bouquet_of_red_roses",
+          "chance_bp": 10000
+        },
+        {
+          "item": "item:swiftwalker_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hands_of_the_exalted_herald",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:high_priestess_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ebonsteel_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        733,
+        962
+      ],
+      "source": {
+        "vmangos_entry": 8929,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1110,6 +1186,108 @@
       ],
       "source": {
         "vmangos_entry": 30252,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30259",
+      "entries": [
+        {
+          "item": "item:golem_skull_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magmus_stone",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lavastone_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:totem_of_rage",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:libram_of_truth",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30259,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30553",
+      "entries": [
+        {
+          "item": "item:ironfoe",
+          "chance_bp": 100,
+          "group": 1
+        },
+        {
+          "item": "item:hand_of_justice",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_emperors_new_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreadforge_retaliator",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_jewel",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wristguards_of_renown",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30553,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30554",
+      "entries": [
+        {
+          "item": "item:robes_of_the_royal_crown",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:thaurissans_royal_scepter",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:guiding_stave_of_wisdom",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:sash_of_the_grand_hunt",
+          "chance_bp": 2000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30554,
         "vmangos_table": "reference_loot_template"
       }
     },

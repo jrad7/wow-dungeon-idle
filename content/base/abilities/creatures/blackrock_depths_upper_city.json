@@ -341,6 +341,109 @@
         "spell_visual": 130
       },
       "notes": "Spec 14 §16.3: Plugger Spazzring's Demon Armor (spell 13787: armour, shadow resistance and health regeneration). `aura:creature.demon_armor`, +20 % armour for the fight, cast once at the pull (a cooldown longer than any fight, an `aura_missing_on` self rule, `ability:creature.frost_armor`'s shape); the resistance and regeneration are left out."
+    },
+    {
+      "id": "ability:creature.hand_of_thaurissan",
+      "name": "Hand of Thaurissan",
+      "icon": "Spell_Fire_Fireball",
+      "school": "fire",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 25,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.hand_of_thaurissan"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 143
+      },
+      "notes": "Spec 14 §16.3: the Emperor's Hand of Thaurissan (17492, an instant fire hit, 240 in vanilla, and a stun), in `ability:creature.hammer_of_justice`'s shape: a fire hit plus a 3 s `stunned` aura, every 15 s."
+    },
+    {
+      "id": "ability:creature.avatar_of_flame",
+      "name": "Avatar of Flame",
+      "icon": "Spell_Fire_Incinerate",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 46
+      },
+      "notes": "Spec 14 §16.3: the Emperor's Avatar of Flame (15636, a fire aura that burns everyone near him in vanilla) as a party fire burst a little heavier than `ability:creature.fiery_burst`, 2 s cast, every 20 s."
+    },
+    {
+      "id": "ability:creature.gout_of_flame",
+      "name": "Gout of Flame",
+      "icon": "Spell_Fire_Incinerate",
+      "school": "fire",
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 12,
+            "coef_bp": 1500,
+            "scaling": "attack_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3640
+      },
+      "notes": "Spec 14 §16.3: the six Ironhand Guardians' Gout of Flame (15529) while Magmus lives, a fire hit on the whole party, fired every 3 s by Magmus' pack's hidden opening aura (task I53.12), never cast; `ability:creature.disease_cloud`'s numbers."
     }
   ]
 }
