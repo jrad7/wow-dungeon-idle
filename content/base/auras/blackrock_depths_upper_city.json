@@ -28,6 +28,86 @@
         "dot"
       ],
       "notes": "Spec 14 §16.2: shadow damage every 3 s for 18 s (spell 14868, aura 3), `aura:creature.corruption`'s numbers; vanilla's rising ticks are flattened."
+    },
+    {
+      "id": "aura:creature.hamstring",
+      "name": "Hamstring",
+      "icon": "Ability_ShockWave",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §16.3: Hamstring's slow (spell 9080, aura 33, 40 % movement for 10 s) as a haste drain, -20 % action rate for 10 s."
+    },
+    {
+      "id": "aura:creature.rupture",
+      "name": "Rupture",
+      "icon": "Ability_Rogue_Rupture",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "periodic": {
+        "every_ticks": 20,
+        "effects": [
+          {
+            "damage": {
+              "school": "physical",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §16.3: Rupture's bleed (spell 15583, aura 3), a physical hit every 2 s for 10 s; `aura:creature.puncture`'s numbers."
+    },
+    {
+      "id": "aura:creature.burning_spirit",
+      "name": "Burning Spirit",
+      "icon": "Spell_Fire_Fire",
+      "kind": "buff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "max_stacks": 5,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §16.3: Burning Spirit (spell 14744, stacking), +10 % damage done a stack up to 5 stacks, for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.demon_armor",
+      "name": "Demon Armor",
+      "icon": "Spell_Shadow_RagingScream",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §16.3: Plugger Spazzring's Demon Armor (spell 13787, aura 22), +20 % armour for the fight."
     }
   ]
 }

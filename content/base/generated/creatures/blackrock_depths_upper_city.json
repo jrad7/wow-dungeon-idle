@@ -2,6 +2,44 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:ambassador_flamelash",
+      "name": "Ambassador Flamelash",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 37584,
+        "resource_max": 0,
+        "attack_power": 940,
+        "spell_power": 940,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.burning_spirit",
+        "ability:creature.fire_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ambassador_flamelash.default",
+      "loot": "loot:ambassador_flamelash",
+      "display": {
+        "display_id": 8329,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22031
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9156,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:anvilrage_marshal",
       "name": "Anvilrage Marshal",
       "level": [
@@ -76,6 +114,44 @@
       "xp_mult_bp": 0,
       "source": {
         "vmangos_entry": 8901,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackbreath_crony",
+      "name": "Blackbreath Crony",
+      "level": [
+        53,
+        53
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 9935,
+        "resource_max": 0,
+        "attack_power": 570,
+        "spell_power": 570,
+        "armor": 3096,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rupture",
+        "ability:creature.sinister_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackbreath_crony.default",
+      "loot": "loot:blackbreath_crony",
+      "display": {
+        "display_id": 8661,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19556
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9541,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -192,6 +268,122 @@
       }
     },
     {
+      "id": "creature:general_angerforge",
+      "name": "General Angerforge",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 30067,
+        "resource_max": 0,
+        "attack_power": 1232,
+        "spell_power": 1232,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.general_angerforge.default",
+      "loot": "loot:general_angerforge",
+      "display": {
+        "display_id": 8756,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21238
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9033,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:golem_lord_argelmach",
+      "name": "Golem Lord Argelmach",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 18039,
+        "resource_max": 17928,
+        "attack_power": 1092,
+        "spell_power": 1092,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_shield",
+        "ability:creature.chain_lightning",
+        "ability:creature.shock"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.golem_lord_argelmach.default",
+      "loot": "loot:golem_lord_argelmach",
+      "display": {
+        "display_id": 8759,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6454
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 8983,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hurley_blackbreath",
+      "name": "Hurley Blackbreath",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 17645,
+        "resource_max": 0,
+        "attack_power": 659,
+        "spell_power": 659,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.flame_breath"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hurley_blackbreath.default",
+      "loot": "loot:hurley_blackbreath",
+      "display": {
+        "display_id": 8658,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 24594
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9537,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:molten_war_golem",
       "name": "Molten War Golem",
       "level": [
@@ -221,6 +413,83 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8908,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:phalanx",
+      "name": "Phalanx",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 24702,
+        "resource_max": 0,
+        "attack_power": 1263,
+        "spell_power": 1263,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fireball_volley",
+        "ability:creature.thunderclap",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.phalanx.default",
+      "loot": "loot:phalanx",
+      "display": {
+        "display_id": 8177,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9502,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:plugger_spazzring",
+      "name": "Plugger Spazzring",
+      "level": [
+        55,
+        55
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 14114,
+        "resource_max": 16936,
+        "attack_power": 587,
+        "spell_power": 587,
+        "armor": 3220,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.demon_armor",
+        "ability:creature.curse_of_tongues",
+        "ability:creature.immolate",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.plugger_spazzring.default",
+      "loot": "loot:plugger_spazzring",
+      "display": {
+        "display_id": 8652,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 24595
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9499,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },
@@ -255,6 +524,82 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 8906,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ribbly_screwspigot",
+      "name": "Ribbly Screwspigot",
+      "level": [
+        53,
+        53
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 9935,
+        "resource_max": 0,
+        "attack_power": 579,
+        "spell_power": 579,
+        "armor": 3096,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.hamstring",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ribbly_screwspigot.default",
+      "loot": "loot:ribbly_screwspigot",
+      "display": {
+        "display_id": 8667,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6441
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9543,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ribblys_crony",
+      "name": "Ribbly's Crony",
+      "level": [
+        48,
+        52
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 9603,
+        "resource_max": 0,
+        "attack_power": 543,
+        "spell_power": 543,
+        "armor": 1826,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.eviscerate",
+        "ability:creature.sinister_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ribblys_crony.default",
+      "loot": "loot:ribblys_crony",
+      "display": {
+        "display_id": 9233,
+        "scale_bp": 13500,
+        "held": {
+          "main_hand": 20502
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10043,
         "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
       }
     },

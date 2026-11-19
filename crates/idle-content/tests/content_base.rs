@@ -1917,6 +1917,123 @@ fn brdd_bosses_follow_spec_14() {
     assert_eq!(spawn.level, [49, 50]);
 }
 
+// [DGN-001] Spec 14 §16.3: the Blackrock Depths Upper City's first seven boss units (General
+// Angerforge, Golem Lord Argelmach, Ribbly Screwspigot, Hurley Blackbreath, Plugger
+// Spazzring, Phalanx and Ambassador Flamelash) are `Boss` at their dump levels (Angerforge,
+// Argelmach and Flamelash 57), with their gambit lists in order, two mechanics or more each
+// and the basic attack last; Angerforge's and Hurley's enrages are fight-long below 30 %,
+// Phalanx's volley comes below 51 %, Flamelash's Burning Spirit stacks to 5; the Cronies are
+// `Elite` adds (issue #53, I53.10; I53.11 adds the rest).
+#[test]
+fn brdu_bosses_follow_spec_14() {
+    use idle_content::id::{AbilityId, AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let bosses: [(&str, u8, &[&str]); 7] = [
+        ("general_angerforge", 57, &["enrage", "sunder_armor"]),
+        (
+            "golem_lord_argelmach",
+            57,
+            &["lightning_shield", "chain_lightning", "shock"],
+        ),
+        ("ribbly_screwspigot", 53, &["hamstring", "strike"]),
+        ("hurley_blackbreath", 55, &["enrage", "flame_breath"]),
+        (
+            "plugger_spazzring",
+            55,
+            &["demon_armor", "curse_of_tongues", "immolate", "shadow_bolt"],
+        ),
+        (
+            "phalanx",
+            55,
+            &["fireball_volley", "thunderclap", "heavy_strike"],
+        ),
+        (
+            "ambassador_flamelash",
+            57,
+            &["burning_spirit", "fire_blast"],
+        ),
+    ];
+    for (slug, level, abilities) in bosses {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [level, level], "{slug}");
+        let list = &db.by_id(&c.gambits).unwrap().gambits;
+        let used: Vec<&str> = list
+            .iter()
+            .filter_map(|g| match &g.ability {
+                AbilityRef::Ability(a) => a.as_str().strip_prefix("ability:creature."),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(used, abilities, "{slug}'s gambits");
+        assert!(used.len() >= 2, "{slug} has two mechanics (spec 13 §7.3)");
+        assert!(
+            matches!(
+                list.last().map(|g| &g.ability),
+                Some(AbilityRef::BasicAttack)
+            ),
+            "{slug}'s basic attack is last"
+        );
+    }
+    // Angerforge's Flurry and Enrage and Hurley's Drunken Rage once below 30 %, fight-long;
+    // Phalanx's Fireball Volley below 51 % on its own cooldown.
+    for (slug, ability, bp, fight_long) in [
+        ("general_angerforge", "ability:creature.enrage", 3000, true),
+        ("hurley_blackbreath", "ability:creature.enrage", 3000, true),
+        ("phalanx", "ability:creature.fireball_volley", 5100, false),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(|g| matches!(
+                g.condition,
+                Condition::SelfHpBelowBp { bp: b } if b == bp
+            ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not cast {ability} below {bp} bp"
+        );
+        let cd = db
+            .by_id(&AbilityId::new(ability).unwrap())
+            .unwrap()
+            .cooldown_ticks;
+        assert_eq!(cd >= 18000, fight_long, "{ability}'s cooldown ({cd} ticks)");
+    }
+    let spirit = db
+        .by_id(&AuraId::new("aura:creature.burning_spirit").unwrap())
+        .unwrap();
+    assert_eq!(spirit.max_stacks, 5, "Burning Spirit stacks to 5");
+    assert!(
+        spirit
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::DamageDone { bp: 1000, .. })),
+        "Burning Spirit is not +10 % damage done a stack"
+    );
+    for (slug, abilities) in [
+        ("ribblys_crony", ["eviscerate", "sinister_strike"]),
+        ("blackbreath_crony", ["rupture", "sinister_strike"]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        let used: Vec<&str> = db
+            .by_id(&c.gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .filter_map(|g| match &g.ability {
+                AbilityRef::Ability(a) => a.as_str().strip_prefix("ability:creature."),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(used, abilities, "{slug}'s gambits");
+    }
+    assert_eq!(creature("ribblys_crony").level, [48, 52]);
+    assert_eq!(creature("blackbreath_crony").level, [53, 53]);
+}
+
 // [DGN-072] Spec 14 §3.2, §15, §16: map 230's spawns split between the two Blackrock Depths
 // parts. The two generated spawns files share no spawn id, and every boss with a spawn row
 // (Ribbly's Cronies counted with him) is in its own part's file only (issue #53, I53.5).
@@ -2602,7 +2719,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // other bosses and the flames event's creatures (I52.5), 16 for the Blackrock Depths
     // Detention Block's trash (issue #53, I53.5), 11 for its Upper City's trash (I53.6), 10
     // for the Detention Block's first bosses (I53.7) and 6 for its other bosses and Bael'Gar's
-    // Spawn (I53.8): `tools/vmangos-export/creature_kits.json`.
+    // Spawn (I53.8), 9 for the Upper City's first bosses and their Cronies (I53.10):
+    // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -2628,6 +2746,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 11
             + 10
             + 6
+            + 9
     );
 }
 
@@ -2688,7 +2807,8 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #53, I53.3: the [60,64] band's 17 stand-ins (vanilla has no real one).
     // I53.5: the Blackrock Depths Detention Block's trash, 94 exported items.
     // I53.6: its Upper City's trash, 13 exported items. I53.7: the Detention Block's first
-    // bosses' 22. I53.8: its other bosses' 10.
+    // bosses' 22. I53.8: its other bosses' 10. I53.10: the Upper City's first bosses' and
+    // their Cronies' 15.
     assert_eq!(
         worn,
         636 + 29
@@ -2727,7 +2847,8 @@ fn every_wearable_item_has_a_display_id() {
             + 94
             + 13
             + 22
-            + 10,
+            + 10
+            + 15,
         "the export's items and the stand-ins"
     );
 }
@@ -2762,7 +2883,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2), 5 of its 9 inner
 // trash (I52.3), 8 of its first 9 bosses (I52.4), 9 of the Blackrock Depths
 // Detention Block's 16 trash (issue #53, I53.5), 7 of its Upper City's 11 trash (I53.6), 5 of the
-// Detention Block's first 10 bosses (I53.7), 2 of its other 6 boss and add kits (I53.8); the exporter
+// Detention Block's first 10 bosses (I53.7), 2 of its other 6 boss and add kits (I53.8), 8 of
+// the Upper City's first 9 boss and add kits (I53.10); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2784,7 +2906,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9 + 7 + 5 + 2
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9 + 7 + 5 + 2 + 8
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

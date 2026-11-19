@@ -3381,6 +3381,100 @@
       "classification": "normal",
       "abilities": [],
       "gambits": "gambit:creature.spawn_of_baelgar.default"
+    },
+    {
+      "entry": 9033,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.general_angerforge.default"
+    },
+    {
+      "entry": 8983,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.lightning_shield",
+        "ability:creature.chain_lightning",
+        "ability:creature.shock"
+      ],
+      "gambits": "gambit:creature.golem_lord_argelmach.default"
+    },
+    {
+      "entry": 9543,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.hamstring",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.ribbly_screwspigot.default"
+    },
+    {
+      "entry": 10043,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.eviscerate",
+        "ability:creature.sinister_strike"
+      ],
+      "gambits": "gambit:creature.ribblys_crony.default"
+    },
+    {
+      "entry": 9537,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.flame_breath"
+      ],
+      "gambits": "gambit:creature.hurley_blackbreath.default"
+    },
+    {
+      "entry": 9541,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.rupture",
+        "ability:creature.sinister_strike"
+      ],
+      "gambits": "gambit:creature.blackbreath_crony.default"
+    },
+    {
+      "entry": 9499,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.demon_armor",
+        "ability:creature.curse_of_tongues",
+        "ability:creature.immolate",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.plugger_spazzring.default"
+    },
+    {
+      "entry": 9502,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fireball_volley",
+        "ability:creature.thunderclap",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.phalanx.default"
+    },
+    {
+      "entry": 9156,
+      "dungeon": "blackrock_depths_upper_city",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.burning_spirit",
+        "ability:creature.fire_blast"
+      ],
+      "gambits": "gambit:creature.ambassador_flamelash.default"
     }
   ]
 }

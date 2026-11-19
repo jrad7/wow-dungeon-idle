@@ -2,6 +2,27 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:ambassador_flamelash",
+      "entries": [
+        {
+          "item": "item:circle_of_flame",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.30243",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1284,
+        2000
+      ],
+      "source": {
+        "vmangos_entry": 9156,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:anvilrage_marshal",
       "entries": [
         {
@@ -103,6 +124,87 @@
       ],
       "source": {
         "vmangos_entry": 8898,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blackbreath_crony",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:spire_of_the_stoneshaper",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 12
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        147,
+        1575
+      ],
+      "source": {
+        "vmangos_entry": 9541,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -367,6 +469,61 @@
       }
     },
     {
+      "id": "loot:general_angerforge",
+      "entries": [
+        {
+          "reference": "loot:ref.30239",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1029,
+        1352
+      ],
+      "source": {
+        "vmangos_entry": 9033,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:golem_lord_argelmach",
+      "entries": [
+        {
+          "reference": "loot:ref.30225",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        646,
+        935
+      ],
+      "source": {
+        "vmangos_entry": 8983,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:hurley_blackbreath",
+      "entries": [
+        {
+          "item": "item:smooth_leather_shoulderpads",
+          "chance_bp": 13
+        },
+        {
+          "reference": "loot:ref.30252",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        147,
+        2123
+      ],
+      "source": {
+        "vmangos_entry": 9537,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:molten_war_golem",
       "entries": [
         {
@@ -461,6 +618,40 @@
       ],
       "source": {
         "vmangos_entry": 8908,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:phalanx",
+      "entries": [
+        {
+          "reference": "loot:ref.30251",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        856,
+        1955
+      ],
+      "source": {
+        "vmangos_entry": 9502,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:plugger_spazzring",
+      "entries": [
+        {
+          "reference": "loot:ref.30250",
+          "chance_bp": 5400
+        }
+      ],
+      "coin_copper": [
+        520,
+        684
+      ],
+      "source": {
+        "vmangos_entry": 9499,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -756,6 +947,271 @@
       "source": {
         "vmangos_entry": 30183,
         "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30225",
+      "entries": [
+        {
+          "item": "item:naglering",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:second_wind",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:omnicast_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:luminary_kilt",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30225,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30239",
+      "entries": [
+        {
+          "item": "item:force_of_will",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:angerforges_battle_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lord_generals_sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:royal_decorated_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrife_leggings",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30239,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30243",
+      "entries": [
+        {
+          "item": "item:flame_wrath",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cape_of_the_fire_salamander",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:molten_fists",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:burst_of_knowledge",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30243,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30250",
+      "entries": [
+        {
+          "item": "item:barman_shanker",
+          "chance_bp": 3333,
+          "group": 1
+        },
+        {
+          "item": "item:mixologists_tunic",
+          "chance_bp": 3333,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30250,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30251",
+      "entries": [
+        {
+          "item": "item:bloodfist",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fists_of_phalanx",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:golem_fitted_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30251,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30252",
+      "entries": [
+        {
+          "item": "item:ragefury_eyepatch",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:coal_miner_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hurleys_tankard",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:firemoss_boots",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30252,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ribbly_screwspigot",
+      "entries": [],
+      "coin_copper": [
+        240,
+        535
+      ],
+      "source": {
+        "vmangos_entry": 9543,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ribblys_crony",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        389,
+        868
+      ],
+      "source": {
+        "vmangos_entry": 10043,
+        "vmangos_table": "creature_loot_template"
       }
     },
     {

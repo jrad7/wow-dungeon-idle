@@ -256,6 +256,282 @@
           "target": "highest_threat_enemy"
         }
       ]
+    },
+    {
+      "id": "gambit:creature.general_angerforge.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: Sunder Armor 15572; Flurry 15088 and Enrage 15097 once below 30 % are the shared fight-long enrage. His alarm (the Reservists and the Medic woken at 30 %) is an opening aura on his pack (task I53.12)."
+    },
+    {
+      "id": "gambit:creature.golem_lord_argelmach.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.lightning_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.lightning_shield",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.chain_lightning",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3: Lightning Shield 15507 kept up, Chain Lightning 15305, Shock 15605. The golems he wakes on aggro stand in his pack, active (task I53.12)."
+    },
+    {
+      "id": "gambit:creature.ribbly_screwspigot.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.hamstring",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3: Hamstring 9080 and a strike; his two Cronies stand in his pack (task I53.12)."
+    },
+    {
+      "id": "gambit:creature.ribblys_crony.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.eviscerate",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sinister_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3: Ribbly's add. Eviscerate 15692 and Sinister Strike 15581."
+    },
+    {
+      "id": "gambit:creature.hurley_blackbreath.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.flame_breath",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3: Flame Breath 9573; Drunken Rage 14872 once below 30 % is the shared fight-long enrage. No spawn row: the kegs summon him (a stand-in in task I53.12)."
+    },
+    {
+      "id": "gambit:creature.blackbreath_crony.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rupture",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rupture"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sinister_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3: Hurley's add. Rupture 15583 on a hero without it, and Sinister Strike 15581."
+    },
+    {
+      "id": "gambit:creature.plugger_spazzring.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.demon_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.demon_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_tongues",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_tongues"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: Demon Armor 13787 once at the pull, Curse of Tongues 13338, Immolate 12742, Shadow Bolt 12739; Banish 8994 is left out. His death wakes Phalanx: a boss sequence (task I53.12)."
+    },
+    {
+      "id": "gambit:creature.phalanx.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5100
+            }
+          },
+          "ability": "ability:creature.fireball_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.thunderclap",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: Thunderclap 15588, Mighty Blow 14099 (the shared heavy_strike), Fireball Volley 15285 below 51 %."
+    },
+    {
+      "id": "gambit:creature.ambassador_flamelash.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "aura_stacks_below": {
+              "aura": "aura:creature.burning_spirit",
+              "who": "self",
+              "stacks": 5
+            }
+          },
+          "ability": "ability:creature.burning_spirit",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §16.3 *(scripts)*: Fire Blast 15573; the Burning Spirits that reach him are his own Burning Spirit stack, one every 10 s up to 5."
     }
   ]
 }

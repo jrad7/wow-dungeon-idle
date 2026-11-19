@@ -129,6 +129,218 @@
         "spell_visual": 185
       },
       "notes": "Spec 14 §16.2: the Shadowforge Senator's Curse of Agony (spell 14868, shadow, instant, every 7-15 s). Applies `aura:creature.curse_of_agony`. Shared."
+    },
+    {
+      "id": "ability:creature.shock",
+      "name": "Shock",
+      "icon": "Spell_Nature_WispHeal",
+      "school": "nature",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 18,
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 97
+      },
+      "notes": "Spec 14 §16.3: Golem Lord Argelmach's Shock (spell 15605, nature, instant, 273-293). A single-target nature hit, instant, a little under `ability:creature.fire_blast`'s weight, on a 6 s cooldown. `ability:creature.thundershock` is a hit on every hero, so it does not fit. Shared."
+    },
+    {
+      "id": "ability:creature.hamstring",
+      "name": "Hamstring",
+      "icon": "Ability_ShockWave",
+      "school": "physical",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.hamstring"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 556
+      },
+      "notes": "Spec 14 §16.3: Ribbly Screwspigot's Hamstring (spell 9080: weapon damage and the target slowed 40 % for 10 s). A light weapon hit and `aura:creature.hamstring`, the slow as a haste drain (`atb_rate` -20 % for 10 s), on an 8 s cooldown. Shared."
+    },
+    {
+      "id": "ability:creature.eviscerate",
+      "name": "Eviscerate",
+      "icon": "Ability_Rogue_Eviscerate",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 20000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 671
+      },
+      "notes": "Spec 14 §16.3: Ribbly's Crony's Eviscerate (spell 15692, a finisher). A heavy physical hit (twice a basic swing, above `ability:creature.heavy_strike`) on a 12 s cooldown; combo points are left out. Shared."
+    },
+    {
+      "id": "ability:creature.rupture",
+      "name": "Rupture",
+      "icon": "Ability_Rogue_Rupture",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.rupture"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 250
+      },
+      "notes": "Spec 14 §16.3: the Blackbreath Crony's Rupture (spell 15583: 30 physical every 2 s for 10 s). `aura:creature.rupture`, a physical damage-over-time, on a 10 s cooldown, so it is up about all the time. Shared."
+    },
+    {
+      "id": "ability:creature.flame_breath",
+      "name": "Flame Breath",
+      "icon": "Spell_Fire_Fire",
+      "school": "fire",
+      "cast_ticks": 10,
+      "cooldown_ticks": 100,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 5500,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 1483
+      },
+      "notes": "Spec 14 §16.3: Hurley Blackbreath's Flame Breath (spell 9573, fire, a cone in front of him, 2 s cast). A fire hit on every hero, lighter than `ability:creature.fiery_burst` and quicker to come round, a 1 s cast on a 10 s cooldown. Its own id for its own visual (the breath) and name."
+    },
+    {
+      "id": "ability:creature.burning_spirit",
+      "name": "Burning Spirit",
+      "icon": "Spell_Fire_Fire",
+      "school": "fire",
+      "cooldown_ticks": 100,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.burning_spirit",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3321
+      },
+      "notes": "Spec 14 §16.3: Ambassador Flamelash's Burning Spirit (spell 14744: each Burning Spirit 9178 that reaches him stacks a buff on him; they run from seven runes every 15-30 s). The spirits are left out: Flamelash casts `aura:creature.burning_spirit` on himself every 10 s, one stack each, +10 % damage done a stack up to 5."
+    },
+    {
+      "id": "ability:creature.demon_armor",
+      "name": "Demon Armor",
+      "icon": "Spell_Shadow_RagingScream",
+      "school": "shadow",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.demon_armor",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 130
+      },
+      "notes": "Spec 14 §16.3: Plugger Spazzring's Demon Armor (spell 13787: armour, shadow resistance and health regeneration). `aura:creature.demon_armor`, +20 % armour for the fight, cast once at the pull (a cooldown longer than any fight, an `aura_missing_on` self rule, `ability:creature.frost_armor`'s shape); the resistance and regeneration are left out."
     }
   ]
 }
