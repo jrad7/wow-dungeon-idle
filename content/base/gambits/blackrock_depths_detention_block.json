@@ -1,0 +1,363 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.anvilrage_overseer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.anvilrage_warden.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shield_bash",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.net",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.net"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.anvilrage_guardsman.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.disarm",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.disarm"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.anvilrage_footman.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.kick",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.anvilrage_soldier.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.anvilrage_medic.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.abbot_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.anvilrage_officer.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.holy_light",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.battle_shout",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.battle_shout"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.warbringer_construct.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.skull_crack",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.fireguard.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fireball",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.blazing_fireguard.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.immolate"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.twilights_hammer_torturer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_word_pain",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.shadow_word_pain"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.twilight_emissary.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.arcane_explosion",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.bloodhound.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rend",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rend"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.dredge_worm.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.deep_stinger.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.poison",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.poison"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    },
+    {
+      "id": "gambit:creature.cave_creeper.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.poison",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.poison"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ]
+    }
+  ]
+}

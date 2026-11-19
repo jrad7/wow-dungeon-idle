@@ -100,6 +100,33 @@
       "health_scale_bp": 13500,
       "damage_scale_bp": 11000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "blackrock_depths_detention_block",
+      "map_id": 230,
+      "spawn_bounds": [
+        [250, -900, 639.99, 210],
+        [640, 130.01, 1004.99, 210],
+        [640, -900, 1004.99, -235.01],
+        [640, -235, -130, 1004.99, 130, -68.01],
+        [640, -235, -68, 759.99, -110, 0]
+      ],
+      "health_scale_bp": 13500,
+      "damage_scale_bp": 11000,
+      "armor_scale_bp": 10000
+    },
+    {
+      "slug": "blackrock_depths_upper_city",
+      "map_id": 230,
+      "spawn_bounds": [
+        [640, -109.99, -68, 1004.99, 130, 0],
+        [760, -140, -68, 1004.99, -110, -55.01],
+        [790, -235, -55, 913, -110, -30],
+        [1005, -900, -130, 1500, -100, 0]
+      ],
+      "health_scale_bp": 13500,
+      "damage_scale_bp": 11000,
+      "armor_scale_bp": 10000
     }
   ]
 }

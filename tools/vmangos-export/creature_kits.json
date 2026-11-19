@@ -2951,6 +2951,156 @@
         "ability:creature.corruption"
       ],
       "gambits": "gambit:creature.nightmare_suppressor.default"
+    },
+    {
+      "entry": 8889,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.anvilrage_overseer.default"
+    },
+    {
+      "entry": 8890,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.net"
+      ],
+      "gambits": "gambit:creature.anvilrage_warden.default"
+    },
+    {
+      "entry": 8891,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.anvilrage_guardsman.default"
+    },
+    {
+      "entry": 8892,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.kick",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.anvilrage_footman.default"
+    },
+    {
+      "entry": 8893,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cleave",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.anvilrage_soldier.default"
+    },
+    {
+      "entry": 8894,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.abbot_heal",
+        "ability:creature.mind_blast"
+      ],
+      "gambits": "gambit:creature.anvilrage_medic.default"
+    },
+    {
+      "entry": 8895,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.battle_shout",
+        "ability:creature.holy_light"
+      ],
+      "gambits": "gambit:creature.anvilrage_officer.default"
+    },
+    {
+      "entry": 8905,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.skull_crack"
+      ],
+      "gambits": "gambit:creature.warbringer_construct.default"
+    },
+    {
+      "entry": 8909,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.fireguard.default"
+    },
+    {
+      "entry": 8910,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.fire_blast"
+      ],
+      "gambits": "gambit:creature.blazing_fireguard.default"
+    },
+    {
+      "entry": 8912,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_word_pain"
+      ],
+      "gambits": "gambit:creature.twilights_hammer_torturer.default"
+    },
+    {
+      "entry": 8913,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.twilight_emissary.default"
+    },
+    {
+      "entry": 8921,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "gambits": "gambit:creature.bloodhound.default"
+    },
+    {
+      "entry": 8925,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.dredge_worm.default"
+    },
+    {
+      "entry": 8926,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.deep_stinger.default"
+    },
+    {
+      "entry": 8933,
+      "dungeon": "blackrock_depths_detention_block",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.cave_creeper.default"
     }
   ]
 }

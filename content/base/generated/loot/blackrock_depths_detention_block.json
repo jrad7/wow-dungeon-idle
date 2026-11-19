@@ -1,0 +1,2111 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:anvilrage_footman",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        355,
+        1944
+      ],
+      "source": {
+        "vmangos_entry": 8892,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:anvilrage_guardsman",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        286,
+        1930
+      ],
+      "source": {
+        "vmangos_entry": 8891,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:anvilrage_medic",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:spire_of_the_stoneshaper",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:mar_aloms_grip",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:stoneshield_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30106",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        311,
+        2119
+      ],
+      "source": {
+        "vmangos_entry": 8894,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:anvilrage_officer",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:spire_of_the_stoneshaper",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mar_aloms_grip",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:stoneshield_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        380,
+        1987
+      ],
+      "source": {
+        "vmangos_entry": 8895,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:anvilrage_overseer",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        275,
+        1667
+      ],
+      "source": {
+        "vmangos_entry": 8889,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:anvilrage_soldier",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:spire_of_the_stoneshaper",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:stoneshield_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        451,
+        2049
+      ],
+      "source": {
+        "vmangos_entry": 8893,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:anvilrage_warden",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 5
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        274,
+        1820
+      ],
+      "source": {
+        "vmangos_entry": 8890,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:blazing_fireguard",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:spire_of_the_stoneshaper",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:mar_aloms_grip",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:stoneshield_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.30033",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8910,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bloodhound",
+      "entries": [
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30074",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30075",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8921,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:cave_creeper",
+      "entries": [
+        {
+          "item": "item:leftys_brass_knuckle",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8933,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:deep_stinger",
+      "entries": [
+        {
+          "item": "item:ironweave_mantle",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8926,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:dredge_worm",
+      "entries": [
+        {
+          "item": "item:malgens_long_bow",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30106",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        51,
+        257
+      ],
+      "source": {
+        "vmangos_entry": 8925,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:fireguard",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 8909,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.24032",
+      "entries": [
+        {
+          "item": "item:lord_alexanders_battle_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elder_wizards_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:assassination_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heartseeking_crossbow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:demonslayer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:frenzied_striker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:girdle_of_uther",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:medallion_of_grand_marshal_morris",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serpentine_sash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windrunner_legguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_shadowfoot_stabber",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 24032,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30047",
+      "entries": [
+        {
+          "item": "item:aegis_of_stormwind",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:soulkeeper",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:viking_warhammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:julies_dagger",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hanzo_sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gryphonwing_long_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hydralick_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:sandals_of_the_insurgent",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deepfury_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dark_phantom_cape",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30047,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30080",
+      "entries": [
+        {
+          "item": "item:imperial_red_tunic",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_robe",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_armor",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_armor",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_leggings",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_buckler",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_boots",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_bands",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_gloves",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_sash",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_belt",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_boots",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_bracers",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_gloves",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:heros_cape",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_breastplate",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_leggings",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_shield",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_girdle",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_vambraces",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_the_heavens",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_crown",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_cloak",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_boots",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_gloves",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_pauldrons",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_britches",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_epaulets",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_cape",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_legplates",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_pauldrons",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_pants",
+          "chance_bp": 98,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_scepter",
+          "chance_bp": 98,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30080,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30081",
+      "entries": [
+        {
+          "item": "item:arcane_pads",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_cover",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_helm",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_spaulders",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:heros_bracers",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:heros_gauntlets",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:heros_belt",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_gauntlets",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_greaves",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_helmet",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_pauldrons",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_robes",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_padded_armor",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_cuffs",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_armor",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_halo",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_pants",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_armguards",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_cloak",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_breastplate",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_boots",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_buckler",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_helm",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_belt",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_armsplints",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_breastplate",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_headdress",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_belt",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_bracers",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_shield",
+          "chance_bp": 99,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_star",
+          "chance_bp": 99,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30081,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30082",
+      "entries": [
+        {
+          "item": "item:destiny",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:axe_of_the_deep_woods",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lifestone",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:krol_blade",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30082,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30090",
+      "entries": [
+        {
+          "item": "item:crochet_belt",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_boots",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_bracers",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_cloak",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_gloves",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_pants",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_shoulderpads",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_vest",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_belt",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_boots",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_bracers",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_cloak",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_gloves",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_pants",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_shoulderpads",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_tunic",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:protective_pavise",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:blocking_targe",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_belt",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_boots",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_bracers",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_cloak",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_gloves",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_pants",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_shoulderpads",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_chain_armor",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:sharp_shortsword",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:whetted_claymore",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:heavy_flint_axe",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:splintering_battle_axe",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:blunting_mace",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crushing_maul",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:fine_pointed_dagger",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:heavy_war_staff",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:balanced_long_bow",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:sentinel_musket",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:crochet_hat",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:thick_leather_hat",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:overlinked_coif",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:recurve_long_bow",
+          "chance_bp": 0,
+          "group": 10
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30090,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilight_emissary",
+      "entries": [
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        109,
+        666
+      ],
+      "source": {
+        "vmangos_entry": 8913,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:twilights_hammer_torturer",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30050",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30051",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        299,
+        1890
+      ],
+      "source": {
+        "vmangos_entry": 8912,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:warbringer_construct",
+      "entries": [
+        {
+          "item": "item:the_judges_gavel",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:searing_needle",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:spire_of_the_stoneshaper",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:doomforged_straightedge",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:funeral_pyre_vestment",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:aristocratic_cuffs",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:mar_aloms_grip",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:braincage",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:runed_golem_shackles",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:stoneshield_cloak",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:blisterbane_wrap",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:battlechasers_greaves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:black_steel_bindings",
+          "chance_bp": 10
+        },
+        {
+          "item": "item:wand_of_eternal_light",
+          "chance_bp": 9
+        },
+        {
+          "item": "item:magma_forged_band",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:mana_shaping_handwraps",
+          "chance_bp": 18
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30072",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        410,
+        2225
+      ],
+      "source": {
+        "vmangos_entry": 8905,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

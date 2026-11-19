@@ -1,0 +1,132 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.fire_melee",
+      "name": "Attack",
+      "icon": "INV_Sword_04",
+      "school": "fire",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "notes": "Spec 09 [CONTENT-034]: the generic attack for `damage_school` 2 (fire), `ability:creature.melee`'s numbers in fire, first needed by the Fireguard and the Blazing Fireguard (spec 14 §15.2). `basic_attacks.json` maps school 2 to it."
+    },
+    {
+      "id": "ability:creature.kick",
+      "name": "Kick",
+      "icon": "Ability_Kick",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 90
+      },
+      "notes": "Spec 14 §15.2: the Anvilrage Footman's Kick (spell 15614: a small hit that interrupts a cast, every 8-12 s). A light melee hit plus an `interrupt`, `ability:creature.shield_bash`'s shape with half its weight. Shared, for any later kicker."
+    },
+    {
+      "id": "ability:creature.fire_blast",
+      "name": "Fire Blast",
+      "icon": "Spell_Fire_Fireball",
+      "school": "fire",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 143
+      },
+      "notes": "Spec 14 §15.2: the Blazing Fireguard's Fire Blast (spell 13341, fire, instant, every 6-12 s; 164 base against Fireball 15242's 159). `ability:creature.fireball`'s numbers with no cast time, on an 8 s cooldown. Shared, for any later fire caster."
+    },
+    {
+      "id": "ability:creature.skull_crack",
+      "name": "Skull Crack",
+      "icon": "Spell_Frost_Stun",
+      "school": "physical",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.skull_crack"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 782
+      },
+      "notes": "Spec 14 §15.2: the Warbringer Construct's Skull Crack (spell 15621: weapon damage and a brief stun, every 22-32 s). A weapon hit and a 2 s `stunned` aura on a 25 s cooldown. Shared, for any later skull-cracker."
+    }
+  ]
+}

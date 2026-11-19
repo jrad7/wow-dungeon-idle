@@ -10,6 +10,7 @@ Rows read, and at patch 10:
   spell_template: 35752, 22381
 Items exported:
   creatures/blackfathom_deeps.json: 27
+  creatures/blackrock_depths_detention_block.json: 16
   creatures/deadmines.json: 23
   creatures/maraudon.json: 32
   creatures/ragefire_chasm.json: 11
@@ -24,6 +25,7 @@ Items exported:
   creatures/wailing_caverns.json: 19
   creatures/zul_farrak.json: 30
   items/blackfathom_deeps.json: 55
+  items/blackrock_depths_detention_block.json: 94
   items/deadmines.json: 78
   items/maraudon.json: 97
   items/ragefire_chasm.json: 661
@@ -38,6 +40,7 @@ Items exported:
   items/wailing_caverns.json: 173
   items/zul_farrak.json: 59
   loot/blackfathom_deeps.json: 35
+  loot/blackrock_depths_detention_block.json: 22
   loot/deadmines.json: 31
   loot/maraudon.json: 45
   loot/ragefire_chasm.json: 21
@@ -52,6 +55,8 @@ Items exported:
   loot/wailing_caverns.json: 35
   loot/zul_farrak.json: 36
   spawns/blackfathom_deeps.json: 211
+  spawns/blackrock_depths_detention_block.json: 573
+  spawns/blackrock_depths_upper_city.json: 522
   spawns/deadmines.json: 207
   spawns/maraudon.json: 626
   spawns/ragefire_chasm.json: 132
@@ -80,29 +85,31 @@ Creature scale by dungeon, over tuning:stat_conversion:
   zul_farrak: health 13500 bp, damage 12500 bp, armor 10000 bp
   maraudon: health 13500 bp, damage 11000 bp, armor 10000 bp
   sunken_temple: health 13500 bp, damage 11000 bp, armor 10000 bp
+  blackrock_depths_detention_block: health 13500 bp, damage 11000 bp, armor 10000 bp
+  blackrock_depths_upper_city: health 13500 bp, damage 11000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 19
   Classification differs from vmangos rank: 103
-  Creature display data dropped: 79
-  Creature pickpocket or skinning table skipped: 239
-  Creature resistance or immunity dropped: 292
-  Creature spells and scripts not imported: 472
+  Creature display data dropped: 93
+  Creature pickpocket or skinning table skipped: 250
+  Creature resistance or immunity dropped: 314
+  Creature spells and scripts not imported: 507
   Item carry limit dropped: 71
-  Item equip spell unmapped: 147
+  Item equip spell unmapped: 159
   Item race limit dropped: 6
-  Item set dropped: 27
-  Item skipped: 1794
-  Item spell not exported: 96
+  Item set dropped: 28
+  Item skipped: 2010
+  Item spell not exported: 102
   Item stack size dropped: 1
-  Item stat dropped: 204
-  Loot chance raised to 1 bp: 52
-  Loot group made explicit: 34
-  Loot quest row skipped: 189
+  Item stat dropped: 210
+  Loot chance raised to 1 bp: 56
+  Loot group made explicit: 36
+  Loot quest row skipped: 199
   Loot reference dropped: 9
-  Loot row condition not applied: 64
+  Loot row condition not applied: 104
   Loot table pruned: 11
   On a shared map, held by no dungeon: 110
-  Spawned, no kit, not exported: 68
+  Spawned, no kit, not exported: 144
 
 Ability with no spell (19):
   ability:common.flee: A creature's flight is movement, not a cast.
@@ -228,14 +235,19 @@ Classification differs from vmangos rank (103):
   creature:wolfguard_worg (5058): rank 0, authored elite
   creature:zolo (5712): rank 1, authored boss
   creature:zullor (5716): rank 1, authored boss
-Creature display data dropped (79):
+Creature display data dropped (93):
   creature:atalai_corpse_eater (5270): display_id2 6676
   creature:atalai_deathwalker (5271): display_id2 4774
   creature:atalai_high_priest (5273): display_id2 6677
   creature:atalai_witch_doctor (5259): display_id2 6671
+  creature:cave_creeper (8933): display_id2 909
+  creature:cave_creeper (8933): display_id3 821
+  creature:cave_creeper (8933): display_id4 520
   creature:deep_borer (11789): display_id2 13211
   creature:deep_borer (11789): display_id3 9032
   creature:deep_borer (11789): display_id4 13212
+  creature:deep_stinger (8926): display_id2 3247
+  creature:deep_stinger (8926): display_id3 2489
   creature:defias_blackguard (636): display_id2 2315
   creature:defias_evoker (1729): display_id2 2319
   creature:defias_miner (598): display_id2 2444
@@ -246,6 +258,9 @@ Creature display data dropped (79):
   creature:defias_taskmaster (4417): display_id2 2443
   creature:defias_wizard (4418): display_id2 2448
   creature:deviate_python (8886): display_id2 8174
+  creature:dredge_worm (8925): display_id2 9030
+  creature:dredge_worm (8925): display_id3 9031
+  creature:dredge_worm (8925): display_id4 9032
   creature:druid_of_the_fang (3840): display_id2 4232
   creature:druid_of_the_fang (3840): display_id3 4233
   creature:druid_of_the_fang (3840): display_id4 4234
@@ -298,6 +313,9 @@ Creature display data dropped (79):
   creature:twilight_elementalist (4814): display_id2 2891
   creature:twilight_elementalist (4814): display_id3 2892
   creature:twilight_elementalist (4814): display_id4 2893
+  creature:twilight_emissary (8913): display_id2 8774
+  creature:twilight_emissary (8913): display_id3 8776
+  creature:twilight_emissary (8913): display_id4 8777
   creature:twilight_loreseeker (4812): display_id2 2895
   creature:twilight_loreseeker (4812): display_id3 2896
   creature:twilight_loreseeker (4812): display_id4 2897
@@ -305,10 +323,13 @@ Creature display data dropped (79):
   creature:twilight_reaver (4810): display_id3 2900
   creature:twilight_reaver (4810): display_id4 2901
   creature:twilight_shadowmage (4813): display_id2 2877
+  creature:twilights_hammer_torturer (8912): display_id2 9350
+  creature:twilights_hammer_torturer (8912): display_id3 9351
+  creature:twilights_hammer_torturer (8912): display_id4 8792
   creature:unliving_atalai (5267): display_id2 4772
   creature:zulfarrak_dead_hero (7276): display_id2 6437
   creature:zulfarrak_zombie (7286): display_id2 6418
-Creature pickpocket or skinning table skipped (239):
+Creature pickpocket or skinning table skipped (250):
   creature:agamar (4511): skinning_loot_id 4511
   creature:agathelos_the_raging (4422): skinning_loot_id 4422
   creature:aggem_thorncurse (4424): pickpocket_loot_id 4424
@@ -316,6 +337,13 @@ Creature pickpocket or skinning table skipped (239):
   creature:akumai_fisher (4824): skinning_loot_id 4824
   creature:akumai_snapjaw (4825): skinning_loot_id 4825
   creature:amnennar_the_coldbringer (7358): pickpocket_loot_id 7358
+  creature:anvilrage_footman (8892): pickpocket_loot_id 8892
+  creature:anvilrage_guardsman (8891): pickpocket_loot_id 8891
+  creature:anvilrage_medic (8894): pickpocket_loot_id 8894
+  creature:anvilrage_officer (8895): pickpocket_loot_id 8895
+  creature:anvilrage_overseer (8889): pickpocket_loot_id 8889
+  creature:anvilrage_soldier (8893): pickpocket_loot_id 8893
+  creature:anvilrage_warden (8890): pickpocket_loot_id 8890
   creature:arcanist_doan (6487): pickpocket_loot_id 6487
   creature:archmage_arugal (4275): pickpocket_loot_id 4275
   creature:atalai_corpse_eater (5270): pickpocket_loot_id 5270
@@ -333,6 +361,7 @@ Creature pickpocket or skinning table skipped (239):
   creature:blindlight_oracle (4820): pickpocket_loot_id 4820
   creature:blood_of_agamaggan (4541): pickpocket_loot_id 4541
   creature:blood_seeker (3868): skinning_loot_id 3868
+  creature:bloodhound (8921): skinning_loot_id 8921
   creature:boneflayer_ghoul (7347): pickpocket_loot_id 7347
   creature:captain_greenskin (647): pickpocket_loot_id 647
   creature:celebrian_dryad (11793): pickpocket_loot_id 11793
@@ -352,6 +381,7 @@ Creature pickpocket or skinning table skipped (239):
   creature:deaths_head_seer (4519): pickpocket_loot_id 4519
   creature:deep_borer (11789): skinning_loot_id 100004
   creature:deep_pool_threshfin (4827): skinning_loot_id 4827
+  creature:deep_stinger (8926): skinning_loot_id 8926
   creature:defias_blackguard (636): pickpocket_loot_id 636
   creature:defias_evoker (1729): pickpocket_loot_id 1729
   creature:defias_miner (598): pickpocket_loot_id 598
@@ -530,10 +560,12 @@ Creature pickpocket or skinning table skipped (239):
   creature:twilight_acolyte (4809): pickpocket_loot_id 4809
   creature:twilight_aquamancer (4811): pickpocket_loot_id 4811
   creature:twilight_elementalist (4814): pickpocket_loot_id 4814
+  creature:twilight_emissary (8913): pickpocket_loot_id 8913
   creature:twilight_lord_kelris (4832): pickpocket_loot_id 4832
   creature:twilight_loreseeker (4812): pickpocket_loot_id 4812
   creature:twilight_reaver (4810): pickpocket_loot_id 4810
   creature:twilight_shadowmage (4813): pickpocket_loot_id 4813
+  creature:twilights_hammer_torturer (8912): pickpocket_loot_id 8912
   creature:unliving_atalai (5267): pickpocket_loot_id 5267
   creature:vile_bat (3866): skinning_loot_id 3866
   creature:ward_guardian (4427): pickpocket_loot_id 4427
@@ -548,7 +580,7 @@ Creature pickpocket or skinning table skipped (239):
   creature:wolfguard_worg (5058): skinning_loot_id 5058
   creature:zolo (5712): pickpocket_loot_id 5712
   creature:zullor (5716): pickpocket_loot_id 5716
-Creature resistance or immunity dropped (292):
+Creature resistance or immunity dropped (314):
   creature:agathelos_the_raging (4422): mechanic_immune_mask 608910931
   creature:aggem_thorncurse (4424): mechanic_immune_mask 608907859
   creature:akumai (4829): immunity_flags 2
@@ -560,6 +592,14 @@ Creature resistance or immunity dropped (292):
   creature:ancient_stone_keeper (7206): mechanic_immune_mask 8405008
   creature:antusul (8127): immunity_flags 4
   creature:antusul (8127): mechanic_immune_mask 646659935
+  creature:anvilrage_footman (8892): fire_res 100
+  creature:anvilrage_footman (8892): shadow_res 20
+  creature:anvilrage_guardsman (8891): fire_res 100
+  creature:anvilrage_guardsman (8891): shadow_res 20
+  creature:anvilrage_medic (8894): fire_res 100
+  creature:anvilrage_medic (8894): shadow_res 20
+  creature:anvilrage_soldier (8893): fire_res 100
+  creature:anvilrage_soldier (8893): shadow_res 20
   creature:arcanist_doan (6487): mechanic_immune_mask 617299931
   creature:archaedas (2748): immunity_flags 4
   creature:archaedas (2748): mechanic_immune_mask 8407056
@@ -583,6 +623,9 @@ Creature resistance or immunity dropped (292):
   creature:baelog (6906): mechanic_immune_mask 8454160
   creature:baron_silverlaine (3887): mechanic_immune_mask 608908883
   creature:bazzalan (11519): mechanic_immune_mask 8388624
+  creature:blazing_fireguard (8910): immunity_flags 32
+  creature:blazing_fireguard (8910): mechanic_immune_mask 16902
+  creature:blazing_fireguard (8910): school_immune_mask 4
   creature:boneflayer_ghoul (7347): mechanic_immune_mask 8388624
   creature:captain_greenskin (647): mechanic_immune_mask 608908883
   creature:celebras_the_cursed (12225): immunity_flags 4
@@ -654,6 +697,10 @@ Creature resistance or immunity dropped (292):
   creature:edwin_vancleef (639): mechanic_immune_mask 608908883
   creature:eric_the_swift (6907): mechanic_immune_mask 8390672
   creature:fenrus_the_devourer (4274): mechanic_immune_mask 608908883
+  creature:fireguard (8909): frost_res -52
+  creature:fireguard (8909): immunity_flags 32
+  creature:fireguard (8909): mechanic_immune_mask 16902
+  creature:fireguard (8909): school_immune_mask 4
   creature:freezing_spirit (7353): mechanic_immune_mask 8405008
   creature:frost_spectre (8585): mechanic_immune_mask 8405008
   creature:frozen_soul (7352): mechanic_immune_mask 8405008
@@ -827,6 +874,13 @@ Creature resistance or immunity dropped (292):
   creature:vault_warder (10120): mechanic_immune_mask 33701968
   creature:verdan (5775): mechanic_immune_mask 8390736
   creature:wailing_guardsman (3877): mechanic_immune_mask 8397334
+  creature:warbringer_construct (8905): arcane_res 108
+  creature:warbringer_construct (8905): fire_res 270
+  creature:warbringer_construct (8905): frost_res 108
+  creature:warbringer_construct (8905): immunity_flags 36
+  creature:warbringer_construct (8905): mechanic_immune_mask 17474
+  creature:warbringer_construct (8905): nature_res 108
+  creature:warbringer_construct (8905): shadow_res 108
   creature:weaver (5720): mechanic_immune_mask 646659935
   creature:weaver (5720): school_immune_mask 8
   creature:witch_doctor_zumrah (7271): immunity_flags 4
@@ -841,7 +895,7 @@ Creature resistance or immunity dropped (292):
   creature:zulfarrak_dead_hero (7276): mechanic_immune_mask 8388624
   creature:zulfarrak_zombie (7286): mechanic_immune_mask 8388608
   creature:zullor (5716): mechanic_immune_mask 8388624
-Creature spells and scripts not imported (472):
+Creature spells and scripts not imported (507):
   creature:agamar (4511): ai_name EventAI
   creature:agathelos_the_raging (4422): ai_name EventAI
   creature:agathelos_the_raging (4422): spell_list_id 44220
@@ -855,6 +909,21 @@ Creature spells and scripts not imported (472):
   creature:ancient_stone_keeper (7206): spell_list_id 72060
   creature:antusul (8127): ai_name EventAI
   creature:antusul (8127): spell_list_id 81270
+  creature:anvilrage_footman (8892): ai_name EventAI
+  creature:anvilrage_footman (8892): spell_list_id 88920
+  creature:anvilrage_guardsman (8891): ai_name EventAI
+  creature:anvilrage_guardsman (8891): spell_list_id 88910
+  creature:anvilrage_medic (8894): ai_name EventAI
+  creature:anvilrage_medic (8894): spell_list_id 88940
+  creature:anvilrage_officer (8895): ai_name EventAI
+  creature:anvilrage_officer (8895): spell_list_id 88950
+  creature:anvilrage_overseer (8889): ai_name EventAI
+  creature:anvilrage_overseer (8889): auras 13589
+  creature:anvilrage_overseer (8889): spell_list_id 88890
+  creature:anvilrage_soldier (8893): ai_name EventAI
+  creature:anvilrage_soldier (8893): spell_list_id 88930
+  creature:anvilrage_warden (8890): ai_name EventAI
+  creature:anvilrage_warden (8890): spell_list_id 88900
   creature:arcanist_doan (6487): script_name boss_arcanist_doan
   creature:archaedas (2748): script_name boss_archaedas
   creature:archmage_arugal (4275): ai_name EventAI
@@ -881,6 +950,8 @@ Creature spells and scripts not imported (472):
   creature:blackfathom_sea_witch (4805): ai_name EventAI
   creature:blackfathom_sea_witch (4805): auras 12544
   creature:blackfathom_sea_witch (4805): spell_list_id 48050
+  creature:blazing_fireguard (8910): auras 11350
+  creature:blazing_fireguard (8910): spell_list_id 89100
   creature:bleak_worg (3861): spell_list_id 38610
   creature:blindlight_muckdweller (4819): ai_name EventAI
   creature:blindlight_murloc (4818): ai_name EventAI
@@ -889,8 +960,13 @@ Creature spells and scripts not imported (472):
   creature:blindlight_oracle (4820): spell_list_id 48200
   creature:blood_of_agamaggan (4541): ai_name EventAI
   creature:blood_seeker (3868): spell_list_id 38680
+  creature:bloodhound (8921): ai_name EventAI
+  creature:bloodhound (8921): spell_list_id 89210
   creature:boneflayer_ghoul (7347): spell_list_id 73470
   creature:captain_greenskin (647): spell_list_id 6470
+  creature:cave_creeper (8933): ai_name EventAI
+  creature:cave_creeper (8933): auras 13299
+  creature:cave_creeper (8933): spell_list_id 89330
   creature:cavern_lurker (12223): ai_name EventAI
   creature:celebras_the_cursed (12225): script_name celebras_the_cursed
   creature:celebrian_dryad (11793): spell_list_id 117930
@@ -926,6 +1002,8 @@ Creature spells and scripts not imported (472):
   creature:deep_borer (11789): auras 8876
   creature:deep_lurker (8384): spell_list_id 83840
   creature:deep_pool_threshfin (4827): spell_list_id 48270
+  creature:deep_stinger (8926): ai_name EventAI
+  creature:deep_stinger (8926): spell_list_id 89260
   creature:deeprot_stomper (13141): ai_name EventAI
   creature:deeprot_stomper (13141): spell_list_id 131410
   creature:deeprot_tangler (13142): ai_name EventAI
@@ -960,6 +1038,8 @@ Creature spells and scripts not imported (472):
   creature:deviate_viper (5755): spell_list_id 57550
   creature:dreamscythe (5721): ai_name EventAI
   creature:dreamscythe (5721): spell_list_id 57210
+  creature:dredge_worm (8925): ai_name EventAI
+  creature:dredge_worm (8925): spell_list_id 89250
   creature:druid_of_the_fang (3840): ai_name EventAI
   creature:druid_of_the_fang (3840): spell_list_id 38400
   creature:earthborer (11320): spell_list_id 113200
@@ -981,6 +1061,8 @@ Creature spells and scripts not imported (472):
   creature:fel_steed (3864): spell_list_id 38640
   creature:fenrus_the_devourer (4274): ai_name EventAI
   creature:fenrus_the_devourer (4274): spell_list_id 42740
+  creature:fireguard (8909): auras 11966
+  creature:fireguard (8909): spell_list_id 89090
   creature:freezing_spirit (7353): spell_list_id 73530
   creature:frost_spectre (8585): ai_name EventAI
   creature:frozen_soul (7352): spell_list_id 73520
@@ -1274,6 +1356,8 @@ Creature spells and scripts not imported (472):
   creature:twilight_aquamancer (4811): spell_list_id 48110
   creature:twilight_elementalist (4814): ai_name EventAI
   creature:twilight_elementalist (4814): spell_list_id 48140
+  creature:twilight_emissary (8913): ai_name EventAI
+  creature:twilight_emissary (8913): spell_list_id 89130
   creature:twilight_lord_kelris (4832): ai_name EventAI
   creature:twilight_lord_kelris (4832): auras 8734
   creature:twilight_lord_kelris (4832): spell_list_id 48320
@@ -1283,6 +1367,9 @@ Creature spells and scripts not imported (472):
   creature:twilight_reaver (4810): spell_list_id 48100
   creature:twilight_shadowmage (4813): ai_name EventAI
   creature:twilight_shadowmage (4813): spell_list_id 48130
+  creature:twilights_hammer_torturer (8912): ai_name EventAI
+  creature:twilights_hammer_torturer (8912): auras 13616
+  creature:twilights_hammer_torturer (8912): spell_list_id 89120
   creature:unliving_atalai (5267): ai_name EventAI
   creature:unliving_atalai (5267): spell_list_id 52670
   creature:vault_warder (10120): auras 10255
@@ -1292,6 +1379,8 @@ Creature spells and scripts not imported (472):
   creature:vile_bat (3866): spell_list_id 38660
   creature:vile_larva (12218): ai_name EventAI
   creature:wailing_guardsman (3877): spell_list_id 38770
+  creature:warbringer_construct (8905): ai_name EventAI
+  creature:warbringer_construct (8905): spell_list_id 89050
   creature:ward_guardian (4427): ai_name EventAI
   creature:ward_guardian (4427): spell_list_id 44270
   creature:weaver (5720): spell_list_id 57200
@@ -1386,7 +1475,7 @@ Item carry limit dropped (71):
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
   9467 Gahz'rilla Fang: 1
-Item equip spell unmapped (147):
+Item equip spell unmapped (159):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -1413,6 +1502,8 @@ Item equip spell unmapped (147):
   1204 The Green Tower: spell 18097
   12464 Bloodfire Talons: spell 9346
   12535 Doomforged Straightedge: spell 9141
+  12547 Mar Alom's Grip: spell 9408
+  12550 Runed Golem Shackles: spell 7517
   12651 Blackcrow: spell 15464
   12985 Ring of Defense: spell 7517
   13013 Elder Wizard's Mantle: spell 9416
@@ -1421,13 +1512,18 @@ Item equip spell unmapped (147):
   13029 Umbral Crystal: spell 9325
   13031 Orb of Mistmantle: spell 7678
   13031 Orb of Mistmantle: spell 7707
+  13036 Assassination Blade: spell 7597
   13039 Skull Splitting Crossbow: spell 9142
   13040 Heartseeking Crossbow: spell 29626
   13041 Guardian Blade: spell 13388
+  13044 Demonslayer: spell 18212
   13045 Viscous Hammer: spell 15806
   13049 Deanship Claymore: spell 13390
   13052 Warmonger: spell 15466
+  13056 Frenzied Striker: spell 13665
+  13056 Frenzied Striker: spell 15465
   13074 Golem Shard Leggings: spell 13384
+  13091 Medallion of Grand Marshal Morris: spell 13390
   13095 Assault Band: spell 9331
   13102 Cassandra's Grace: spell 17371
   13138 The Silencer: spell 9142
@@ -1484,12 +1580,16 @@ Item equip spell unmapped (147):
   2040 Troll Protector: spell 13675
   22254 Wand of Eternal Light: spell 21624
   22254 Wand of Eternal Light: spell 7678
+  22256 Mana Shaping Handwraps: spell 9345
   22275 Firemoss Boots: spell 9407
+  22318 Malgen's Long Bow: spell 9331
+  2244 Krol Blade: spell 7597
   2262 Mark of Kern: spell 9331
   2271 Staff of the Blessed Seer: spell 9314
   2277 Necromancer Leggings: spell 7709
   23177 Lady Falther'ess' Finger: spell 7709
   23178 Mantle of Lady Falther'ess: spell 9415
+  24222 The Shadowfoot Stabber: spell 9330
   2549 Staff of the Shade: spell 9328
   2564 Elven Spirit Claws: spell 9361
   2565 Rod of Molten Fire: spell 9400
@@ -1512,6 +1612,7 @@ Item equip spell unmapped (147):
   7757 Windweaver Staff: spell 13599
   7787 Resplendent Guardian: spell 13674
   7939 Truesilver Breastplate: spell 9778
+  833 Lifestone: spell 5707
   867 Gloves of Holy Might: spell 18074
   867 Gloves of Holy Might: spell 7597
   867 Gloves of Holy Might: spell 9331
@@ -1541,7 +1642,7 @@ Item race limit dropped (6):
   20092 Highlander's Chain Greaves
   23177 Lady Falther'ess' Finger
   9484 Spellshock Leggings
-Item set dropped (27):
+Item set dropped (28):
   10328 Scarlet Chestpiece: set 163
   10329 Scarlet Belt: set 163
   10330 Scarlet Leggings: set 163
@@ -1568,8 +1669,9 @@ Item set dropped (27):
   16734 Boots of Valor: set 189
   16735 Bracers of Valor: set 189
   16737 Gauntlets of Valor: set 189
+  22305 Ironweave Mantle: set 520
   6473 Armor of the Fang: set 162
-Item skipped (1794):
+Item skipped (2010):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -1663,6 +1765,222 @@ Item skipped (1794):
   blackfathom_deeps: 9837 Banded Bracers: random_property 1090
   blackfathom_deeps: 9839 Banded Gauntlets: random_property 755
   blackfathom_deeps: 9840 Banded Girdle: random_property 923
+  blackrock_depths_detention_block: 10095 Councillor's Boots: random_property 805
+  blackrock_depths_detention_block: 10097 Councillor's Circlet: random_property 637
+  blackrock_depths_detention_block: 10100 Councillor's Shoulders: random_property 1141
+  blackrock_depths_detention_block: 10101 Councillor's Pants: random_property 554
+  blackrock_depths_detention_block: 10102 Councillor's Robes: random_property 470
+  blackrock_depths_detention_block: 10104 Councillor's Tunic: random_property 470
+  blackrock_depths_detention_block: 10106 Wanderer's Boots: random_property 826
+  blackrock_depths_detention_block: 10111 Wanderer's Hat: random_property 658
+  blackrock_depths_detention_block: 10112 Wanderer's Leggings: random_property 575
+  blackrock_depths_detention_block: 10113 Wanderer's Shoulders: random_property 1162
+  blackrock_depths_detention_block: 10118 Ornate Breastplate: random_property 512
+  blackrock_depths_detention_block: 10119 Ornate Greaves: random_property 847
+  blackrock_depths_detention_block: 10121 Ornate Gauntlets: random_property 763
+  blackrock_depths_detention_block: 10123 Ornate Circlet: random_property 679
+  blackrock_depths_detention_block: 10124 Ornate Legguards: random_property 595
+  blackrock_depths_detention_block: 10125 Ornate Pauldrons: random_property 1183
+  blackrock_depths_detention_block: 10138 High Councillor's Cloak: random_property 974
+  blackrock_depths_detention_block: 10145 Mighty Girdle: random_property 911
+  blackrock_depths_detention_block: 10159 Mercurial Cloak: random_property 1016
+  blackrock_depths_detention_block: 10164 Templar Chestplate: random_property 533
+  blackrock_depths_detention_block: 10168 Templar Crown: random_property 700
+  blackrock_depths_detention_block: 10169 Templar Legplates: random_property 616
+  blackrock_depths_detention_block: 10170 Templar Pauldrons: random_property 1204
+  blackrock_depths_detention_block: 10177 Mystical Leggings: random_property 553
+  blackrock_depths_detention_block: 10178 Mystical Robe: random_property 470
+  blackrock_depths_detention_block: 10181 Mystical Armor: random_property 470
+  blackrock_depths_detention_block: 10182 Swashbuckler's Breastplate: random_property 491
+  blackrock_depths_detention_block: 10188 Swashbuckler's Leggings: random_property 574
+  blackrock_depths_detention_block: 10211 Elegant Boots: random_property 806
+  blackrock_depths_detention_block: 10212 Elegant Cloak: random_property 973
+  blackrock_depths_detention_block: 10213 Elegant Bracers: random_property 1058
+  blackrock_depths_detention_block: 10214 Elegant Gloves: random_property 722
+  blackrock_depths_detention_block: 10216 Elegant Belt: random_property 890
+  blackrock_depths_detention_block: 10221 Nightshade Girdle: random_property 911
+  blackrock_depths_detention_block: 10222 Nightshade Boots: random_property 827
+  blackrock_depths_detention_block: 10223 Nightshade Armguards: random_property 1079
+  blackrock_depths_detention_block: 10224 Nightshade Cloak: random_property 994
+  blackrock_depths_detention_block: 10225 Nightshade Gloves: random_property 743
+  blackrock_depths_detention_block: 10229 Engraved Bracers: random_property 1099
+  blackrock_depths_detention_block: 10232 Engraved Gauntlets: random_property 764
+  blackrock_depths_detention_block: 10233 Engraved Girdle: random_property 931
+  blackrock_depths_detention_block: 10234 Engraved Boots: random_property 848
+  blackrock_depths_detention_block: 10235 Engraved Helm: random_property 680
+  blackrock_depths_detention_block: 10236 Engraved Leggings: random_property 596
+  blackrock_depths_detention_block: 10237 Engraved Pauldrons: random_property 1184
+  blackrock_depths_detention_block: 10276 Emerald Sabatons: random_property 868
+  blackrock_depths_detention_block: 10277 Emerald Gauntlets: random_property 784
+  blackrock_depths_detention_block: 10279 Emerald Helm: random_property 701
+  blackrock_depths_detention_block: 10280 Emerald Legplates: random_property 617
+  blackrock_depths_detention_block: 10281 Emerald Pauldrons: random_property 1205
+  blackrock_depths_detention_block: 10282 Emerald Vambraces: random_property 1120
+  blackrock_depths_detention_block: 10306 Scroll of Spirit IV: inventory_type 0
+  blackrock_depths_detention_block: 10362 Ornate Shield: random_property 2082
+  blackrock_depths_detention_block: 10364 Templar Shield: random_property 2082
+  blackrock_depths_detention_block: 10365 Emerald Shield: random_property 2082
+  blackrock_depths_detention_block: 10377 Commander's Vambraces: random_property 1121
+  blackrock_depths_detention_block: 10381 Commander's Girdle: random_property 953
+  blackrock_depths_detention_block: 11078 Relic Coffer Key: inventory_type 0
+  blackrock_depths_detention_block: 11325 Dark Iron Ale Mug: inventory_type 0
+  blackrock_depths_detention_block: 11370 Dark Iron Ore: inventory_type 0
+  blackrock_depths_detention_block: 11382 Blood of the Mountain: inventory_type 0
+  blackrock_depths_detention_block: 11444 Grim Guzzler Boar: inventory_type 0
+  blackrock_depths_detention_block: 11446 A Crumpled Up Note: inventory_type 0
+  blackrock_depths_detention_block: 11615 Plans: Dark Iron Shoulders: inventory_type 0
+  blackrock_depths_detention_block: 11732 Libram of Rumination: inventory_type 0
+  blackrock_depths_detention_block: 11733 Libram of Constitution: inventory_type 0
+  blackrock_depths_detention_block: 11734 Libram of Tenacity: inventory_type 0
+  blackrock_depths_detention_block: 11736 Libram of Resilience: inventory_type 0
+  blackrock_depths_detention_block: 11737 Libram of Voracity: inventory_type 0
+  blackrock_depths_detention_block: 11754 Black Diamond: inventory_type 0
+  blackrock_depths_detention_block: 11978 Jasper Link: random_property 3308
+  blackrock_depths_detention_block: 11991 Quicksilver Ring: random_property 3254
+  blackrock_depths_detention_block: 12004 Obsidian Band: random_property 3271
+  blackrock_depths_detention_block: 12015 Swamp Ring: random_property 2134
+  blackrock_depths_detention_block: 12026 Quicksilver Pendant: random_property 2084
+  blackrock_depths_detention_block: 12035 Obsidian Pendant: random_property 3289
+  blackrock_depths_detention_block: 12045 Swamp Pendant: random_property 3547
+  blackrock_depths_detention_block: 12205 White Spider Meat: inventory_type 0
+  blackrock_depths_detention_block: 12208 Tender Wolf Meat: inventory_type 0
+  blackrock_depths_detention_block: 12527 Ribsplitter: random_property 5304
+  blackrock_depths_detention_block: 12702 Plans: Radiant Circlet: inventory_type 0
+  blackrock_depths_detention_block: 12703 Plans: Storm Gauntlets: inventory_type 0
+  blackrock_depths_detention_block: 12711 Plans: Whitesoul Helm: inventory_type 0
+  blackrock_depths_detention_block: 13443 Superior Mana Potion: inventory_type 0
+  blackrock_depths_detention_block: 13493 Recipe: Greater Arcane Elixir: inventory_type 0
+  blackrock_depths_detention_block: 13518 Recipe: Flask of Petrification: inventory_type 0
+  blackrock_depths_detention_block: 14047 Runecloth: inventory_type 0
+  blackrock_depths_detention_block: 14227 Ironweb Spider Silk: inventory_type 0
+  blackrock_depths_detention_block: 14284 Opulent Robes: random_property 469
+  blackrock_depths_detention_block: 14287 Opulent Tunic: random_property 469
+  blackrock_depths_detention_block: 14288 Arachnidian Armor: random_property 469
+  blackrock_depths_detention_block: 14297 Arachnidian Robes: random_property 469
+  blackrock_depths_detention_block: 14298 Bonecaster's Spaulders: random_property 1141
+  blackrock_depths_detention_block: 14302 Bonecaster's Gloves: random_property 721
+  blackrock_depths_detention_block: 14305 Bonecaster's Sarong: random_property 553
+  blackrock_depths_detention_block: 14307 Bonecaster's Crown: random_property 638
+  blackrock_depths_detention_block: 14309 Celestial Belt: random_property 889
+  blackrock_depths_detention_block: 14310 Celestial Slippers: random_property 806
+  blackrock_depths_detention_block: 14314 Celestial Handwraps: random_property 722
+  blackrock_depths_detention_block: 14315 Celestial Kilt: random_property 554
+  blackrock_depths_detention_block: 14316 Celestial Pauldrons: random_property 1142
+  blackrock_depths_detention_block: 14319 Resplendent Boots: random_property 806
+  blackrock_depths_detention_block: 14320 Resplendent Bracelets: random_property 1057
+  blackrock_depths_detention_block: 14327 Resplendent Belt: random_property 890
+  blackrock_depths_detention_block: 14331 Eternal Cloak: random_property 974
+  blackrock_depths_detention_block: 14497 Pattern: Mooncloth Leggings: inventory_type 0
+  blackrock_depths_detention_block: 14501 Pattern: Mooncloth Vest: inventory_type 0
+  blackrock_depths_detention_block: 14507 Pattern: Mooncloth Shoulders: inventory_type 0
+  blackrock_depths_detention_block: 14924 Lofty Breastplate: random_property 532
+  blackrock_depths_detention_block: 14925 Lofty Helm: random_property 700
+  blackrock_depths_detention_block: 14930 Lofty Shield: random_property 2076
+  blackrock_depths_detention_block: 14932 Heroic Greaves: random_property 869
+  blackrock_depths_detention_block: 14933 Heroic Gauntlets: random_property 785
+  blackrock_depths_detention_block: 14934 Heroic Girdle: random_property 952
+  blackrock_depths_detention_block: 14937 Heroic Pauldrons: random_property 1205
+  blackrock_depths_detention_block: 14938 Heroic Bracers: random_property 1120
+  blackrock_depths_detention_block: 14958 High Chief's Armor: random_property 532
+  blackrock_depths_detention_block: 14964 High Chief's Shield: random_property 2076
+  blackrock_depths_detention_block: 14967 Glorious Gauntlets: random_property 784
+  blackrock_depths_detention_block: 14969 Glorious Headdress: random_property 701
+  blackrock_depths_detention_block: 14970 Glorious Legplates: random_property 617
+  blackrock_depths_detention_block: 14971 Glorious Shoulder Pads: random_property 1204
+  blackrock_depths_detention_block: 14972 Glorious Sabatons: random_property 868
+  blackrock_depths_detention_block: 14983 Exalted Armsplints: random_property 1121
+  blackrock_depths_detention_block: 15179 Praetorian Padded Armor: random_property 490
+  blackrock_depths_detention_block: 15185 Praetorian Coif: random_property 658
+  blackrock_depths_detention_block: 15188 Grand Armguards: random_property 1078
+  blackrock_depths_detention_block: 15191 Grand Belt: random_property 910
+  blackrock_depths_detention_block: 15218 Crystal Sword: random_property 5294
+  blackrock_depths_detention_block: 15219 Dimensional Blade: random_property 5303
+  blackrock_depths_detention_block: 15238 Warlord's Axe: random_property 5304
+  blackrock_depths_detention_block: 15255 Gallant Flamberge: random_property 5299
+  blackrock_depths_detention_block: 15256 Massacre Sword: random_property 5308
+  blackrock_depths_detention_block: 15264 Backbreaker: random_property 5301
+  blackrock_depths_detention_block: 15265 Painbringer: random_property 5310
+  blackrock_depths_detention_block: 15271 Colossal Great Axe: random_property 5300
+  blackrock_depths_detention_block: 15272 Razor Axe: random_property 5309
+  blackrock_depths_detention_block: 15276 Magus Long Staff: random_property 5311
+  blackrock_depths_detention_block: 15281 Glowstar Rod: random_property 5298
+  blackrock_depths_detention_block: 15324 Burnside Rifle: random_property 5856
+  blackrock_depths_detention_block: 15390 Jadefire Chestguard: random_property 490
+  blackrock_depths_detention_block: 15391 Jadefire Cap: random_property 658
+  blackrock_depths_detention_block: 15426 Peerless Boots: random_property 827
+  blackrock_depths_detention_block: 15428 Peerless Belt: random_property 910
+  blackrock_depths_detention_block: 15429 Peerless Gloves: random_property 743
+  blackrock_depths_detention_block: 15431 Peerless Leggings: random_property 575
+  blackrock_depths_detention_block: 15432 Peerless Shoulders: random_property 1163
+  blackrock_depths_detention_block: 15640 Ironhide Breastplate: random_property 511
+  blackrock_depths_detention_block: 15648 Ironhide Shield: random_property 2074
+  blackrock_depths_detention_block: 15650 Merciless Surcoat: random_property 511
+  blackrock_depths_detention_block: 15651 Merciless Crown: random_property 679
+  blackrock_depths_detention_block: 15655 Merciless Legguards: random_property 595
+  blackrock_depths_detention_block: 15657 Merciless Shield: random_property 2074
+  blackrock_depths_detention_block: 15658 Impenetrable Sabatons: random_property 848
+  blackrock_depths_detention_block: 15662 Impenetrable Gauntlets: random_property 763
+  blackrock_depths_detention_block: 15663 Impenetrable Belt: random_property 931
+  blackrock_depths_detention_block: 15666 Impenetrable Pauldrons: random_property 1184
+  blackrock_depths_detention_block: 15668 Magnificent Bracers: random_property 1100
+  blackrock_depths_detention_block: 15671 Magnificent Cloak: random_property 1015
+  blackrock_depths_detention_block: 15673 Magnificent Belt: random_property 932
+  blackrock_depths_detention_block: 15681 Triumphant Cloak: random_property 1016
+  blackrock_depths_detention_block: 15693 Grand Shoulders: random_property 1163
+  blackrock_depths_detention_block: 15938 Mystical Orb: random_property 2080
+  blackrock_depths_detention_block: 15939 Councillor's Scepter: random_property 2080
+  blackrock_depths_detention_block: 15984 Opulent Scepter: random_property 2074
+  blackrock_depths_detention_block: 15985 Arachnidian Branch: random_property 2074
+  blackrock_depths_detention_block: 16051 Schematic: Thorium Shells: inventory_type 0
+  blackrock_depths_detention_block: 17414 Codex: Prayer of Fortitude II: inventory_type 0
+  blackrock_depths_detention_block: 17683 Book: Gift of the Wild II: inventory_type 0
+  blackrock_depths_detention_block: 18600 Tome of Arcane Brilliance: inventory_type 0
+  blackrock_depths_detention_block: 18945 Dark Iron Residue: inventory_type 0
+  blackrock_depths_detention_block: 19230 Two of Beasts: inventory_type 0
+  blackrock_depths_detention_block: 19231 Three of Beasts: inventory_type 0
+  blackrock_depths_detention_block: 19232 Four of Beasts: inventory_type 0
+  blackrock_depths_detention_block: 19233 Five of Beasts: inventory_type 0
+  blackrock_depths_detention_block: 19234 Six of Beasts: inventory_type 0
+  blackrock_depths_detention_block: 19235 Seven of Beasts: inventory_type 0
+  blackrock_depths_detention_block: 19236 Eight of Beasts: inventory_type 0
+  blackrock_depths_detention_block: 19259 Two of Warlords: inventory_type 0
+  blackrock_depths_detention_block: 19260 Three of Warlords: inventory_type 0
+  blackrock_depths_detention_block: 19261 Four of Warlords: inventory_type 0
+  blackrock_depths_detention_block: 19262 Five of Warlords: inventory_type 0
+  blackrock_depths_detention_block: 19263 Six of Warlords: inventory_type 0
+  blackrock_depths_detention_block: 19264 Seven of Warlords: inventory_type 0
+  blackrock_depths_detention_block: 19265 Eight of Warlords: inventory_type 0
+  blackrock_depths_detention_block: 19269 Two of Elementals: inventory_type 0
+  blackrock_depths_detention_block: 19270 Three of Elementals: inventory_type 0
+  blackrock_depths_detention_block: 19271 Four of Elementals: inventory_type 0
+  blackrock_depths_detention_block: 19272 Five of Elementals: inventory_type 0
+  blackrock_depths_detention_block: 19273 Six of Elementals: inventory_type 0
+  blackrock_depths_detention_block: 19274 Seven of Elementals: inventory_type 0
+  blackrock_depths_detention_block: 19275 Eight of Elementals: inventory_type 0
+  blackrock_depths_detention_block: 19278 Two of Portals: inventory_type 0
+  blackrock_depths_detention_block: 19279 Three of Portals: inventory_type 0
+  blackrock_depths_detention_block: 19280 Four of Portals: inventory_type 0
+  blackrock_depths_detention_block: 19281 Five of Portals: inventory_type 0
+  blackrock_depths_detention_block: 19282 Six of Portals: inventory_type 0
+  blackrock_depths_detention_block: 19283 Seven of Portals: inventory_type 0
+  blackrock_depths_detention_block: 19284 Eight of Portals: inventory_type 0
+  blackrock_depths_detention_block: 19441 Huge Venom Sac: inventory_type 0
+  blackrock_depths_detention_block: 19933 Glowing Scorpid Blood: inventory_type 0
+  blackrock_depths_detention_block: 19934 Large Scorpid Claw: inventory_type 0
+  blackrock_depths_detention_block: 22393 Codex: Prayer of Shadow Protection: inventory_type 0
+  blackrock_depths_detention_block: 22527 Core of Elements: inventory_type 0
+  blackrock_depths_detention_block: 22528 Dark Iron Scraps: inventory_type 0
+  blackrock_depths_detention_block: 22890 Tome of Frost Ward V: inventory_type 0
+  blackrock_depths_detention_block: 22891 Grimoire of Shadow Ward IV: inventory_type 0
+  blackrock_depths_detention_block: 3857 Coal: inventory_type 0
+  blackrock_depths_detention_block: 4583 Thick Furry Mane: inventory_type 0
+  blackrock_depths_detention_block: 4584 Large Trophy Paw: inventory_type 0
+  blackrock_depths_detention_block: 4787 Burning Pitch: inventory_type 0
+  blackrock_depths_detention_block: 7068 Elemental Fire: inventory_type 0
+  blackrock_depths_detention_block: 7077 Heart of Fire: inventory_type 0
+  blackrock_depths_detention_block: 7078 Essence of Fire: inventory_type 0
+  blackrock_depths_detention_block: 8950 Homemade Cherry Pie: inventory_type 0
+  blackrock_depths_detention_block: 9224 Elixir of Demonslaying: inventory_type 0
   deadmines: 10310 Scroll of Strength IV: inventory_type 0
   deadmines: 2772 Iron Ore: inventory_type 0
   deadmines: 2838 Heavy Stone: inventory_type 0
@@ -3364,7 +3682,7 @@ Item skipped (1794):
   zul_farrak: 9955 Chieftain's Shoulders: random_property 1160
   zul_farrak: 9957 Warmonger's Chestpiece: random_property 509
   zul_farrak: 9958 Warmonger's Buckler: random_property 2064
-Item spell not exported (96):
+Item spell not exported (102):
   10623 Winter's Bite: spell 13439 on hit
   10625 Stealthblade: spell 12685 on hit
   10626 Ragehammer: spell 12686 on hit
@@ -3382,7 +3700,9 @@ Item spell not exported (96):
   11603 Vilerend Slicer: spell 16405 on hit
   12243 Smoldering Claw: spell 15662 on hit
   12463 Drakefang Butcher: spell 14118 on hit
+  12528 The Judge's Gavel: spell 56 on hit
   12531 Searing Needle: spell 16454 on hit
+  12532 Spire of the Stoneshaper: spell 16470 on use
   1265 Scorpion Sting: spell 18208 on hit
   12777 Blazing Rapier: spell 16898 on hit
   12974 The Black Knight: spell 14106 on hit
@@ -3426,6 +3746,7 @@ Item spell not exported (96):
   5616 Gutwrencher: spell 16406 on hit
   5756 Sliverblade: spell 18398 on hit
   6220 Meteor Shard: spell 13442 on hit
+  647 Destiny: spell 17152 on hit
   6472 Stinging Viper: spell 18197 on hit
   6660 Julie's Dagger: spell 8348 on hit
   6904 Bite of Serra'kis: spell 8313 on hit
@@ -3438,7 +3759,10 @@ Item spell not exported (96):
   8006 The Ziggler: spell 13482 on hit
   809 Bloodrazor: spell 17504 on hit
   810 Hammer of the Northern Wind: spell 13439 on hit
+  811 Axe of the Deep Woods: spell 18104 on hit
+  8190 Hanzo Sword: spell 16405 on hit
   8225 Tainted Pierce: spell 13530 on hit
+  833 Lifestone: spell 17712 on use
   8348 Helm of Fire: spell 10578 on use
   869 Dazzling Longsword: spell 13752 on hit
   870 Fiery War Axe: spell 18796 on hit
@@ -3463,7 +3787,7 @@ Item spell not exported (96):
   9639 The Hand of Antu'sul: spell 13532 on hit
 Item stack size dropped (1):
   9333 Tarnished Silver Necklace
-Item stat dropped (204):
+Item stat dropped (210):
   10571 Ebony Boneclub: shadow_res 5
   10572 Freezing Shard: dmg_type1 4
   10763 Icemetal Barbute: frost_res 10
@@ -3486,6 +3810,7 @@ Item stat dropped (204):
   12462 Embrace of the Wind Serpent: nature_res 12
   12464 Bloodfire Talons: fire_res 10
   12542 Funeral Pyre Vestment: fire_res 10
+  12552 Blisterbane Wrap: shadow_res 6
   12979 Firebane Cloak: fire_res 5
   12984 Skycaller: dmg_type1 6
   12997 Redbeard Crest: block 11
@@ -3505,6 +3830,7 @@ Item stat dropped (204):
   13064 Jaina's Firestarter: dmg_type1 2
   13065 Wand of Allistarj: arcane_res 9
   13065 Wand of Allistarj: dmg_type1 6
+  13067 Hydralick Armor: fire_res 10
   13079 Shield of Thorsen: block 14
   13081 Skullance Shield: block 19
   13082 Mountainside Buckler: block 25
@@ -3532,12 +3858,14 @@ Item stat dropped (204):
   14777 Ravager's Shield: block 20
   14780 Khan's Buckler: block 23
   14790 Protector Buckler: block 28
+  14800 Bloodlust Buckler: block 33
   1482 Shadowfang: dmg_type2 5
   14825 Symbolic Crest: block 19
   14842 Tyrant's Shield: block 23
   14852 Sunscale Shield: block 28
   15048 Blue Dragonscale Breastplate: arcane_res 8
   15049 Blue Dragonscale Shoulders: arcane_res 6
+  15890 Vanguard Shield: block 33
   15891 Hulking Shield: block 9
   15892 Slayer's Shield: block 12
   15893 Prospector's Buckler: block 7
@@ -3649,7 +3977,9 @@ Item stat dropped (204):
   8135 Chromite Shield: block 21
   8184 Firestarter: dmg_type1 2
   8186 Dire Wand: dmg_type1 5
+  8275 Ebonhold Buckler: block 30
   8282 Valorous Shield: block 25
+  8320 Alabaster Shield: block 31
   8348 Helm of Fire: fire_res 5
   936 Midnight Mace: dmg_type2 5
   936 Midnight Mace: shadow_res 10
@@ -3668,7 +3998,7 @@ Item stat dropped (204):
   9483 Flaming Incinerator: fire_res 8
   9508 Mechbuilder's Overalls: arcane_res 5
   9509 Petrolspill Leggings: fire_res -10
-Loot chance raised to 1 bp (52):
+Loot chance raised to 1 bp (56):
   creature 11783: loot:ref.30051
   creature 11783: loot:ref.30073
   creature 11783: loot:ref.30075
@@ -3721,7 +4051,11 @@ Loot chance raised to 1 bp (52):
   creature 8319: loot:ref.30052
   creature 8319: loot:ref.30053
   creature 8319: loot:ref.30075
-Loot group made explicit (34):
+  creature 8921: loot:ref.30051
+  creature 8921: loot:ref.30052
+  creature 8921: loot:ref.30053
+  creature 8921: loot:ref.30075
+Loot group made explicit (36):
   loot:ref.30009: group 1: 18 of 58 equal rows, at 172 bp
   loot:ref.30011: group 1: 18 of 62 equal rows, at 161 bp
   loot:ref.30013: group 1: 32 of 80 equal rows, at 125 bp
@@ -3746,6 +4080,8 @@ Loot group made explicit (34):
   loot:ref.30056: group 1: 27 of 91 equal rows, at 109 bp
   loot:ref.30058: group 1: 29 of 90 equal rows, at 111 bp
   loot:ref.30072: group 1: 39 of 113 equal rows, at 88 bp
+  loot:ref.30080: group 1: 33 of 102 equal rows, at 98 bp
+  loot:ref.30081: group 1: 31 of 101 equal rows, at 99 bp
   loot:ref.30117: group 1: 2 of 3 equal rows, at 3333 bp
   loot:ref.30126: group 1: 2 of 3 equal rows, at 3333 bp
   loot:ref.30133: group 1: 2 of 3 equal rows, at 3333 bp
@@ -3756,7 +4092,7 @@ Loot group made explicit (34):
   loot:ref.30207: group 1: 2 of 3 equal rows, at 3333 bp
   loot:ref.30215: group 1: 3 of 4 equal rows, at 2500 bp
   loot:ref.30221: group 1: 2 of 3 equal rows, at 3333 bp
-Loot quest row skipped (189):
+Loot quest row skipped (199):
   creature 11322: item 14395
   creature 11322: item 14396
   creature 11324: item 14395
@@ -3946,6 +4282,16 @@ Loot quest row skipped (189):
   creature 8580: item 22444
   creature 8580: item 6181
   creature 8886: item 6443
+  creature 8889: item 11468
+  creature 8891: item 11468
+  creature 8892: item 11468
+  creature 8893: item 11468
+  creature 8894: item 11468
+  creature 8895: item 11468
+  creature 8905: item 11129
+  creature 8905: item 11269
+  creature 8909: item 11129
+  creature 8910: item 11129
 Loot reference dropped (9):
   creature 5712: loot:ref.30160 group 0
   creature 5713: loot:ref.30160 group 0
@@ -3956,7 +4302,7 @@ Loot reference dropped (9):
   creature 5775: loot:ref.30162 group 0
   creature 6908: loot:ref.30187 group 0
   creature 6910: loot:ref.30189 group 0
-Loot row condition not applied (64):
+Loot row condition not applied (104):
   creature 11789: item 8029: 4
   creature 11791: item 8029: 4
   creature 12206: item 8029: 4
@@ -4021,6 +4367,46 @@ Loot row condition not applied (64):
   creature 7797: item 8029: 4
   creature 8095: item 8029: 4
   creature 8318: item 8029: 4
+  creature 8889: item 20400: 108
+  creature 8889: item 4500: 109
+  creature 8890: item 20400: 108
+  creature 8890: item 4500: 109
+  creature 8891: item 11446: 16
+  creature 8891: item 20400: 108
+  creature 8891: item 4500: 109
+  creature 8892: item 11446: 16
+  creature 8892: item 20400: 108
+  creature 8892: item 4500: 109
+  creature 8893: item 11446: 16
+  creature 8893: item 20400: 108
+  creature 8893: item 4500: 109
+  creature 8894: item 11446: 16
+  creature 8894: item 20400: 108
+  creature 8894: item 4500: 109
+  creature 8895: item 11446: 16
+  creature 8895: item 20400: 108
+  creature 8895: item 4500: 109
+  creature 8905: item 11446: 16
+  creature 8905: item 20400: 108
+  creature 8905: item 4500: 109
+  creature 8909: item 11446: 16
+  creature 8909: item 20400: 108
+  creature 8909: item 4500: 109
+  creature 8910: item 11446: 16
+  creature 8910: item 20400: 108
+  creature 8910: item 4500: 109
+  creature 8912: item 11446: 16
+  creature 8912: item 20400: 108
+  creature 8912: item 4500: 109
+  creature 8913: item 11446: 16
+  creature 8913: item 20400: 108
+  creature 8913: item 4500: 109
+  creature 8921: item 11446: 16
+  creature 8925: item 11446: 16
+  creature 8925: item 20400: 108
+  creature 8925: item 4500: 109
+  creature 8926: item 11446: 16
+  creature 8933: item 11446: 16
 Loot table pruned (11):
   creature 13743
   creature 2520
@@ -4144,8 +4530,84 @@ On a shared map, held by no dungeon (110):
   map 189: spawn:39942 4308 Unfettered Spirit (1850.04, 1404.56, 21.6877)
   map 189: spawn:39943 4308 Unfettered Spirit (1848.72, 1402.95, 21.6375)
   map 189: spawn:39944 6426 Anguished Dead (1810.06, 1416.72, -9.42267)
-Spawned, no kit, not exported (68):
+Spawned, no kit, not exported (144):
   blackfathom_deeps: 4787 Argent Guard Thaelrid
+  blackrock_depths_detention_block: 10116 Slave
+  blackrock_depths_detention_block: 10117 Tortured Slave
+  blackrock_depths_detention_block: 15549 Elder Morndeep
+  blackrock_depths_detention_block: 16079 Theldren Trigger
+  blackrock_depths_detention_block: 8896 Shadowforge Peasant
+  blackrock_depths_detention_block: 8897 Doomforge Craftsman
+  blackrock_depths_detention_block: 8898 Anvilrage Marshal
+  blackrock_depths_detention_block: 8899 Doomforge Dragoon
+  blackrock_depths_detention_block: 8900 Doomforge Arcanasmith
+  blackrock_depths_detention_block: 8902 Shadowforge Citizen
+  blackrock_depths_detention_block: 8904 Shadowforge Senator
+  blackrock_depths_detention_block: 8911 Fireguard Destroyer
+  blackrock_depths_detention_block: 8914 Twilight Bodyguard
+  blackrock_depths_detention_block: 8916 Arena Spectator
+  blackrock_depths_detention_block: 8920 Weapon Technician
+  blackrock_depths_detention_block: 8922 Bloodhound Mastiff
+  blackrock_depths_detention_block: 9016 Bael'Gar
+  blackrock_depths_detention_block: 9017 Lord Incendius
+  blackrock_depths_detention_block: 9018 High Interrogator Gerstahn
+  blackrock_depths_detention_block: 9020 Commander Gor'shak
+  blackrock_depths_detention_block: 9021 Kharan Mighthammer
+  blackrock_depths_detention_block: 9022 Dughal Stormwing
+  blackrock_depths_detention_block: 9023 Marshal Windsor
+  blackrock_depths_detention_block: 9024 Pyromancer Loregrain
+  blackrock_depths_detention_block: 9025 Lord Roccor
+  blackrock_depths_detention_block: 9041 Warder Stilgiss
+  blackrock_depths_detention_block: 9042 Verek
+  blackrock_depths_detention_block: 9056 Fineous Darkvire
+  blackrock_depths_detention_block: 9319 Houndmaster Grebmar
+  blackrock_depths_detention_block: 9677 Ograbisi
+  blackrock_depths_detention_block: 9678 Shill Dinger
+  blackrock_depths_detention_block: 9679 Tobias Seecher
+  blackrock_depths_detention_block: 9680 Crest Killer
+  blackrock_depths_detention_block: 9681 Jaz
+  blackrock_depths_upper_city: 10043 Ribbly's Crony
+  blackrock_depths_upper_city: 12944 Lokhtos Darkbargainer
+  blackrock_depths_upper_city: 8896 Shadowforge Peasant
+  blackrock_depths_upper_city: 8897 Doomforge Craftsman
+  blackrock_depths_upper_city: 8898 Anvilrage Marshal
+  blackrock_depths_upper_city: 8899 Doomforge Dragoon
+  blackrock_depths_upper_city: 8900 Doomforge Arcanasmith
+  blackrock_depths_upper_city: 8901 Anvilrage Reservist
+  blackrock_depths_upper_city: 8902 Shadowforge Citizen
+  blackrock_depths_upper_city: 8903 Anvilrage Captain
+  blackrock_depths_upper_city: 8904 Shadowforge Senator
+  blackrock_depths_upper_city: 8906 Ragereaver Golem
+  blackrock_depths_upper_city: 8907 Wrath Hammer Construct
+  blackrock_depths_upper_city: 8908 Molten War Golem
+  blackrock_depths_upper_city: 8911 Fireguard Destroyer
+  blackrock_depths_upper_city: 8914 Twilight Bodyguard
+  blackrock_depths_upper_city: 8915 Twilight's Hammer Ambassador
+  blackrock_depths_upper_city: 8920 Weapon Technician
+  blackrock_depths_upper_city: 8923 Panzor the Invincible
+  blackrock_depths_upper_city: 8929 Princess Moira Bronzebeard
+  blackrock_depths_upper_city: 8982 Ironhand Guardian
+  blackrock_depths_upper_city: 8983 Golem Lord Argelmach
+  blackrock_depths_upper_city: 9019 Emperor Dagran Thaurissan
+  blackrock_depths_upper_city: 9033 General Angerforge
+  blackrock_depths_upper_city: 9034 Hate'rel
+  blackrock_depths_upper_city: 9035 Anger'rel
+  blackrock_depths_upper_city: 9036 Vile'rel
+  blackrock_depths_upper_city: 9037 Gloom'rel
+  blackrock_depths_upper_city: 9038 Seeth'rel
+  blackrock_depths_upper_city: 9039 Doom'rel
+  blackrock_depths_upper_city: 9040 Dope'rel
+  blackrock_depths_upper_city: 9156 Ambassador Flamelash
+  blackrock_depths_upper_city: 9499 Plugger Spazzring
+  blackrock_depths_upper_city: 9500 Mistress Nagmara
+  blackrock_depths_upper_city: 9502 Phalanx
+  blackrock_depths_upper_city: 9503 Private Rocknot
+  blackrock_depths_upper_city: 9543 Ribbly Screwspigot
+  blackrock_depths_upper_city: 9545 Grim Patron
+  blackrock_depths_upper_city: 9547 Guzzling Patron
+  blackrock_depths_upper_city: 9554 Hammered Patron
+  blackrock_depths_upper_city: 9938 Magmus
+  blackrock_depths_upper_city: 9956 Shadowforge Flame Keeper
   deadmines: 3586 Miner Johnson
   deadmines: 4075 Rat
   maraudon: 12224 Cavern Shambler

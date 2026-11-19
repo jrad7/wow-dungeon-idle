@@ -1589,6 +1589,123 @@ fn st_bosses_follow_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §15.2: the Blackrock Depths Detention Block's 16 trash creatures (the
+// detention block, the Ring of Law's three beasts, Shadowforge City and the Highway) are exported
+// at their dump levels (48-54), elite or normal as the dump ranks them; the Soldier enrages and
+// the Officer heals himself at 30 % health, and the Fireguards hit in fire (issue #53, I53.5).
+#[test]
+fn brdd_lower_trash_follows_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    let elite = [
+        ("anvilrage_overseer", [48, 49]),
+        ("anvilrage_warden", [49, 50]),
+        ("anvilrage_guardsman", [50, 51]),
+        ("twilights_hammer_torturer", [50, 51]),
+        ("anvilrage_footman", [51, 52]),
+        ("anvilrage_soldier", [52, 53]),
+        ("anvilrage_medic", [52, 53]),
+        ("fireguard", [50, 52]),
+        ("blazing_fireguard", [52, 54]),
+        ("twilight_emissary", [52, 53]),
+        ("anvilrage_officer", [53, 54]),
+        ("warbringer_construct", [53, 54]),
+    ];
+    let normal = [
+        ("bloodhound", [49, 50]),
+        ("dredge_worm", [50, 52]),
+        ("deep_stinger", [50, 52]),
+        ("cave_creeper", [50, 52]),
+    ];
+    for (slugs, class) in [
+        (elite.as_slice(), Classification::Elite),
+        (normal.as_slice(), Classification::Normal),
+    ] {
+        for (slug, level) in slugs {
+            let c = creature(slug);
+            assert_eq!(c.classification, class, "{slug}");
+            assert_eq!(c.level, *level, "{slug}");
+        }
+    }
+    for (slug, ability) in [
+        ("anvilrage_soldier", "ability:creature.enrage"),
+        ("anvilrage_officer", "ability:creature.holy_light"),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(|g| matches!(
+                g.condition,
+                Condition::SelfHpBelowBp { bp: 3000 }
+            ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)),
+            "{slug} does not use {ability} at 30 %"
+        );
+    }
+    for slug in ["fireguard", "blazing_fireguard"] {
+        assert_eq!(
+            creature(slug).basic_attack.as_str(),
+            "ability:creature.fire_melee",
+            "{slug}"
+        );
+    }
+}
+
+// [DGN-072] Spec 14 §3.2, §15, §16: map 230's spawns split between the two Blackrock Depths
+// parts. The two generated spawns files share no spawn id, and every boss with a spawn row
+// (Ribbly's Cronies counted with him) is in its own part's file only (issue #53, I53.5).
+#[test]
+fn brd_parts_split_map_230() {
+    let spawns = |slug: &str| -> BTreeMap<String, BTreeSet<i64>> {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join(format!("../../content/base/generated/spawns/{slug}.json"));
+        let file: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        file["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| {
+                let creatures = s["creatures"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|c| c.as_i64().unwrap())
+                    .collect();
+                (s["id"].as_str().unwrap().to_owned(), creatures)
+            })
+            .collect()
+    };
+    let lower = spawns("blackrock_depths_detention_block");
+    let upper = spawns("blackrock_depths_upper_city");
+    assert!(!lower.is_empty() && !upper.is_empty());
+    let shared: Vec<&String> = lower.keys().filter(|id| upper.contains_key(*id)).collect();
+    assert!(shared.is_empty(), "spawns in both parts: {shared:?}");
+    let holds = |part: &BTreeMap<String, BTreeSet<i64>>, entry: i64| {
+        part.values().any(|creatures| creatures.contains(&entry))
+    };
+    // Gerstahn, Roccor, Grebmar, Loregrain, Stilgiss, Verek, Fineous, Incendius, Bael'Gar.
+    let lower_bosses = [9018, 9025, 9319, 9024, 9041, 9042, 9056, 9017, 9016];
+    // Angerforge, Argelmach, Ribbly and his Crony, Plugger, Phalanx, Flamelash, the Seven,
+    // Magmus, the Emperor, Moira. Hurley has no spawn row (he comes with his keg).
+    let upper_bosses = [
+        9033, 8983, 9543, 10043, 9499, 9502, 9156, 9034, 9035, 9036, 9037, 9038, 9039, 9040, 9938,
+        9019, 8929,
+    ];
+    for entry in lower_bosses {
+        assert!(holds(&lower, entry), "{entry} not in the Detention Block");
+        assert!(!holds(&upper, entry), "{entry} in the Upper City");
+    }
+    for entry in upper_bosses {
+        assert!(holds(&upper, entry), "{entry} not in the Upper City");
+        assert!(!holds(&lower, entry), "{entry} in the Detention Block");
+    }
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -2220,11 +2337,31 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Maraudon's outer trash (issue #49, I49.4), 7 for its inner trash (I49.5) and 10 for its
     // bosses and adds (I49.6), 9 for the Temple of Atal'Hakkar's ring trash (issue #52,
     // I52.2), 9 for its inner trash (I52.3), 9 for its first bosses (I52.4) and 9 for its
-    // other bosses and the flames event's creatures (I52.5):
+    // other bosses and the flames event's creatures (I52.5), 16 for the Blackrock Depths
+    // Detention Block's trash (issue #53, I53.5):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
-        53 + 26 + 27 + 32 + 9 + 8 + 8 + 16 + 6 + 18 + 11 + 14 + 16 + 15 + 7 + 10 + 9 + 9 + 9 + 9
+        53 + 26
+            + 27
+            + 32
+            + 9
+            + 8
+            + 8
+            + 16
+            + 6
+            + 18
+            + 11
+            + 14
+            + 16
+            + 15
+            + 7
+            + 10
+            + 9
+            + 9
+            + 9
+            + 9
+            + 16
     );
 }
 
@@ -2283,6 +2420,7 @@ fn every_wearable_item_has_a_display_id() {
     // inner trash's 50. I52.4: its first bosses' 5. I52.5: its other bosses' and the flames
     // event creatures' 15. I52.8: bracket_blue's level-54 tier, 58.
     // Issue #53, I53.3: the [60,64] band's 17 stand-ins (vanilla has no real one).
+    // I53.5: the Blackrock Depths Detention Block's trash, 94 exported items.
     assert_eq!(
         worn,
         636 + 29
@@ -2317,7 +2455,8 @@ fn every_wearable_item_has_a_display_id() {
             + 5
             + 15
             + 58
-            + 17,
+            + 17
+            + 94,
         "the export's items and the stand-ins"
     );
 }
@@ -2350,7 +2489,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Zul'Farrak's 14 trash (issue #48, I48.2), 13 of its 16 boss and add kits (I48.3), 5 of
 // Maraudon's 15 outer trash (issue #49, I49.4), none of its 7 inner trash (I49.5), 3 of its 10 boss and add kits
 // (I49.6), 3 of the Temple of Atal'Hakkar's 9 ring trash (issue #52, I52.2), 5 of its 9 inner
-// trash (I52.3), 8 of its first 9 bosses (I52.4); the exporter
+// trash (I52.3), 8 of its first 9 bosses (I52.4), 9 of the Blackrock Depths
+// Detention Block's 16 trash (issue #53, I53.5); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -2372,7 +2512,7 @@ fn kit_creatures_hold_their_weapons() {
         .count();
     assert_eq!(
         armed,
-        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8
+        34 + 6 + 12 + 25 + 7 + 8 + 8 + 7 + 12 + 7 + 9 + 13 + 5 + 3 + 3 + 5 + 8 + 9
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

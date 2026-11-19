@@ -1,0 +1,21 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.skull_crack",
+      "name": "Skull Crack",
+      "icon": "Spell_Frost_Stun",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.2: Skull Crack's stun (spell 15621, aura 12), 2 s."
+    }
+  ]
+}

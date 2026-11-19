@@ -1,0 +1,592 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:anvilrage_footman",
+      "name": "Anvilrage Footman",
+      "level": [
+        51,
+        52
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 9603,
+        "resource_max": 0,
+        "attack_power": 610,
+        "spell_power": 610,
+        "armor": 3195,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.kick",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_footman.default",
+      "loot": "loot:anvilrage_footman",
+      "display": {
+        "display_id": 8718,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7487,
+          "off_hand": 7487
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8892,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:anvilrage_guardsman",
+      "name": "Anvilrage Guardsman",
+      "level": [
+        50,
+        51
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 9283,
+        "resource_max": 0,
+        "attack_power": 513,
+        "spell_power": 513,
+        "armor": 3735,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_guardsman.default",
+      "loot": "loot:anvilrage_guardsman",
+      "display": {
+        "display_id": 8750,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7476,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8891,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:anvilrage_medic",
+      "name": "Anvilrage Medic",
+      "level": [
+        52,
+        53
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6954,
+        "resource_max": 9530,
+        "attack_power": 415,
+        "spell_power": 415,
+        "armor": 1647,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.abbot_heal",
+        "ability:creature.mind_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_medic.default",
+      "loot": "loot:anvilrage_medic",
+      "display": {
+        "display_id": 8752,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1926
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8894,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:anvilrage_officer",
+      "name": "Anvilrage Officer",
+      "level": [
+        53,
+        54
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8205,
+        "resource_max": 4082,
+        "attack_power": 559,
+        "spell_power": 559,
+        "armor": 2787,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.battle_shout",
+        "ability:creature.holy_light"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_officer.default",
+      "loot": "loot:anvilrage_officer",
+      "display": {
+        "display_id": 8753,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5175,
+          "ranged": 6593
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8895,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:anvilrage_overseer",
+      "name": "Anvilrage Overseer",
+      "level": [
+        48,
+        49
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 8659,
+        "resource_max": 0,
+        "attack_power": 460,
+        "spell_power": 460,
+        "armor": 2883,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_overseer.default",
+      "loot": "loot:anvilrage_overseer",
+      "display": {
+        "display_id": 8754,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7434
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8889,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:anvilrage_soldier",
+      "name": "Anvilrage Soldier",
+      "level": [
+        52,
+        53
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 9935,
+        "resource_max": 0,
+        "attack_power": 570,
+        "spell_power": 570,
+        "armor": 3251,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cleave",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_soldier.default",
+      "loot": "loot:anvilrage_soldier",
+      "display": {
+        "display_id": 8757,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3797
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8893,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:anvilrage_warden",
+      "name": "Anvilrage Warden",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 8971,
+        "resource_max": 0,
+        "attack_power": 487,
+        "spell_power": 487,
+        "armor": 3230,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.net"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.anvilrage_warden.default",
+      "loot": "loot:anvilrage_warden",
+      "display": {
+        "display_id": 8758,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7488,
+          "off_hand": 1685
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8890,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blazing_fireguard",
+      "name": "Blazing Fireguard",
+      "level": [
+        52,
+        54
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 8205,
+        "resource_max": 4082,
+        "attack_power": 559,
+        "spell_power": 559,
+        "armor": 2534,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.immolate",
+        "ability:creature.fire_blast"
+      ],
+      "basic_attack": "ability:creature.fire_melee",
+      "gambits": "gambit:creature.blazing_fireguard.default",
+      "loot": "loot:blazing_fireguard",
+      "display": {
+        "display_id": 1070,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8910,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bloodhound",
+      "name": "Bloodhound",
+      "level": [
+        49,
+        50
+      ],
+      "classification": "normal",
+      "kind": "demon",
+      "stats": {
+        "health": 3738,
+        "resource_max": 0,
+        "attack_power": 479,
+        "spell_power": 479,
+        "armor": 2936,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodhound.default",
+      "loot": "loot:bloodhound",
+      "display": {
+        "display_id": 8180,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8921,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:cave_creeper",
+      "name": "Cave Creeper",
+      "level": [
+        50,
+        52
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 8002,
+        "resource_max": 0,
+        "attack_power": 509,
+        "spell_power": 509,
+        "armor": 3043,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.cave_creeper.default",
+      "loot": "loot:cave_creeper",
+      "display": {
+        "display_id": 8014,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8933,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:deep_stinger",
+      "name": "Deep Stinger",
+      "level": [
+        50,
+        52
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 9603,
+        "resource_max": 0,
+        "attack_power": 627,
+        "spell_power": 627,
+        "armor": 3804,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.deep_stinger.default",
+      "loot": "loot:deep_stinger",
+      "display": {
+        "display_id": 7347,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8926,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:dredge_worm",
+      "name": "Dredge Worm",
+      "level": [
+        50,
+        52
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 5762,
+        "resource_max": 0,
+        "attack_power": 339,
+        "spell_power": 339,
+        "armor": 3043,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.dredge_worm.default",
+      "loot": "loot:dredge_worm",
+      "display": {
+        "display_id": 8182,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8925,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fireguard",
+      "name": "Fireguard",
+      "level": [
+        50,
+        52
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 7683,
+        "resource_max": 3846,
+        "attack_power": 505,
+        "spell_power": 505,
+        "armor": 2449,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.fire_melee",
+      "gambits": "gambit:creature.fireguard.default",
+      "loot": "loot:fireguard",
+      "display": {
+        "display_id": 2172,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8909,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilight_emissary",
+      "name": "Twilight Emissary",
+      "level": [
+        52,
+        53
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6954,
+        "resource_max": 9530,
+        "attack_power": 415,
+        "spell_power": 415,
+        "armor": 1569,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilight_emissary.default",
+      "loot": "loot:twilight_emissary",
+      "display": {
+        "display_id": 8772,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8913,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:twilights_hammer_torturer",
+      "name": "Twilight's Hammer Torturer",
+      "level": [
+        50,
+        51
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 7428,
+        "resource_max": 3728,
+        "attack_power": 477,
+        "spell_power": 477,
+        "armor": 2405,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_word_pain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.twilights_hammer_torturer.default",
+      "loot": "loot:twilights_hammer_torturer",
+      "display": {
+        "display_id": 8790,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 8078
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8912,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:warbringer_construct",
+      "name": "Warbringer Construct",
+      "level": [
+        53,
+        54
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 10259,
+        "resource_max": 0,
+        "attack_power": 654,
+        "spell_power": 654,
+        "armor": 3935,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.skull_crack"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.warbringer_construct.default",
+      "loot": "loot:warbringer_construct",
+      "display": {
+        "display_id": 8289,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 8905,
+        "notes": "dungeon scale: health 13500 bp, damage 11000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

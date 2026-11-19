@@ -145,8 +145,8 @@ mod tests {
         // Cloud tick, fired by his opening aura (issue #46, I46.4), and Zul'Farrak's two triggered
         // drain heals, Blood Leech's and Soul Bite's (issue #48, I48.2), and the nature auto
         // attack Noxxion and his Spawn swing, a white hit like `ability:creature.melee` (issue #49,
-        // I49.6).
-        assert_eq!(schools, 33, "{rows} with a row");
+        // I49.6), and the fire auto attack the Fireguards swing (issue #53, I53.5).
+        assert_eq!(schools, 34, "{rows} with a row");
         for (_, aura) in content.table::<kind::Aura>().iter() {
             assert!(visuals.aura(aura.id.as_str()).is_some(), "{}", aura.id);
         }
