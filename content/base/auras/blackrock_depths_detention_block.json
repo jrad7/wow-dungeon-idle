@@ -193,6 +193,28 @@
         "dot"
       ],
       "notes": "Spec 14 §15.3: Magma Splash's burn (spell 23379, aura 3), a fire hit every 3 s for 15 s."
+    },
+    {
+      "id": "aura:boss.baelgar.spawn",
+      "name": "Summon Spawn of Bael'Gar",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): Bael'Gar's three Spawn wake together at 50 % health. `Activate` wakes every inactive ally at once."
     }
   ]
 }

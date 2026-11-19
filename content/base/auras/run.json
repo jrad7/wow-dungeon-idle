@@ -568,6 +568,22 @@
         }
       ],
       "notes": "Spec 14 §14.7: nature damage taken -10 % for the run (the Witch Doctors' lightning, the Murk Worms' and Oozes' poison, the Wyrmkin, the dragons' Acid Breath and Wing Flap)."
+    },
+    {
+      "id": "aura:prelude.franclorn",
+      "name": "Franclorn's Ward",
+      "icon": "Spell_Fire_FireArmor",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.7: fire damage taken -10 % for the run (the Fireguards, Loregrain, Incendius, Bael'Gar)."
     }
   ]
 }

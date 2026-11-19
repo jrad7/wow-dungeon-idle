@@ -502,6 +502,23 @@
         }
       ],
       "notes": "Spec 14 §14.6: 2 s of no turns (`stunned`; `asleep` would end on the next hit)."
+    },
+    {
+      "id": "aura:modifier.shackled",
+      "name": "Shackled",
+      "icon": "Spell_Nature_Slow",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §15.6: Hasty's haste modifier, negative, on the party."
     }
   ]
 }

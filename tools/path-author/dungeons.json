@@ -186,6 +186,19 @@
       },
       "links": [],
       "notes": "Issue #52 I52.6. Dreamscythe and Weaver are hidden at their spawn rows until Jammal'an dies and then walk in to about (-455, 132, -91), so dragon_walk ends there. The Avatar of Hakkar has no spawn row; avatar_altar ends at the Shade of Hakkar's summon point (-466.8, 272.9, -90.4). eternal_flames, the fixed event node, ends on the Sanctum floor just south of the four Eternal Flames round (-467, 277, -91)."
+    },
+    {
+      "dungeon": "blackrock_depths_detention_block",
+      "entrance": [456.929, 34.0923, -68.0896],
+      "entrance_source": "vmangos areatrigger_teleport 1466, Blackrock Depths - Entrance",
+      "entrance_trigger": 1466,
+      "aliases": ["brdd", "detention"],
+      "ends": {
+        "ring_of_law": [596.3, -188.7, -54.1]
+      },
+      "bosses": {},
+      "links": [],
+      "notes": "Issue #53 I53.9. ring_of_law, the fixed event node, ends at the arena's centre (596.3, -188.7, -54.1); the six champions are fought there and have no spawn row."
     }
   ]
 }

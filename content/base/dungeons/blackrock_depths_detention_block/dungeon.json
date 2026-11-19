@@ -1,0 +1,366 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:blackrock_depths_detention_block",
+      "name": "Blackrock Depths: Detention Block",
+      "tier": 15,
+      "level_range": [
+        48,
+        56
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock_lower_instance.wmo",
+        "map_id": 230
+      },
+      "zones": [
+        "detention_block",
+        "shadowforge_city",
+        "dark_iron_highway"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 200,
+        "max_steps_between_fights": 380
+      },
+      "pack_table": [
+        {
+          "pack": "pack:brdd.bloodhounds",
+          "weight": 30,
+          "zones": [
+            "detention_block"
+          ]
+        },
+        {
+          "pack": "pack:brdd.wardens",
+          "weight": 25,
+          "zones": [
+            "detention_block"
+          ]
+        },
+        {
+          "pack": "pack:brdd.torturers",
+          "weight": 20,
+          "zones": [
+            "detention_block"
+          ]
+        },
+        {
+          "pack": "pack:brdd.overseer",
+          "weight": 10,
+          "zones": [
+            "detention_block"
+          ]
+        },
+        {
+          "pack": "pack:brdd.guardsmen",
+          "weight": 15,
+          "zones": [
+            "detention_block"
+          ]
+        },
+        {
+          "pack": "pack:brdd.footmen",
+          "weight": 25,
+          "zones": [
+            "shadowforge_city"
+          ]
+        },
+        {
+          "pack": "pack:brdd.soldiers",
+          "weight": 20,
+          "zones": [
+            "shadowforge_city"
+          ]
+        },
+        {
+          "pack": "pack:brdd.fireguards",
+          "weight": 15,
+          "zones": [
+            "shadowforge_city"
+          ]
+        },
+        {
+          "pack": "pack:brdd.emissaries",
+          "weight": 15,
+          "zones": [
+            "shadowforge_city"
+          ]
+        },
+        {
+          "pack": "pack:brdd.officers",
+          "weight": 15,
+          "zones": [
+            "shadowforge_city"
+          ]
+        },
+        {
+          "pack": "pack:brdd.constructs",
+          "weight": 10,
+          "zones": [
+            "shadowforge_city"
+          ]
+        },
+        {
+          "pack": "pack:brdd.highway_patrol",
+          "weight": 40,
+          "zones": [
+            "dark_iron_highway"
+          ]
+        },
+        {
+          "pack": "pack:brdd.highway_hounds",
+          "weight": 25,
+          "zones": [
+            "dark_iron_highway"
+          ]
+        },
+        {
+          "pack": "pack:brdd.highway_footmen",
+          "weight": 20,
+          "zones": [
+            "dark_iron_highway"
+          ]
+        },
+        {
+          "pack": "pack:brdd.highway_fireguards",
+          "weight": 15,
+          "zones": [
+            "dark_iron_highway"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.franclorn",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "portal_hall",
+          "zone": "detention_block",
+          "length_ticks": 67,
+          "encounters": false
+        },
+        {
+          "id": "detention_block",
+          "zone": "detention_block",
+          "length_ticks": 252
+        },
+        {
+          "id": "gerstahn_cell",
+          "zone": "detention_block",
+          "length_ticks": 73,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.gerstahn"
+          }
+        },
+        {
+          "id": "ring_approach",
+          "zone": "shadowforge_city",
+          "length_ticks": 396
+        },
+        {
+          "id": "roccor_hall",
+          "zone": "shadowforge_city",
+          "length_ticks": 121,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.roccor"
+          }
+        },
+        {
+          "id": "grebmar_passage",
+          "zone": "shadowforge_city",
+          "length_ticks": 74
+        },
+        {
+          "id": "grebmar_kennel",
+          "zone": "shadowforge_city",
+          "length_ticks": 46,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.grebmar"
+          }
+        },
+        {
+          "id": "arena_stairs",
+          "zone": "shadowforge_city",
+          "length_ticks": 265
+        },
+        {
+          "id": "ring_of_law",
+          "zone": "shadowforge_city",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "event": "event:brdd.ring_of_law"
+          }
+        },
+        {
+          "id": "bridge_passage",
+          "zone": "shadowforge_city",
+          "length_ticks": 372
+        },
+        {
+          "id": "loregrain_bridge",
+          "zone": "shadowforge_city",
+          "length_ticks": 112,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.loregrain"
+          }
+        },
+        {
+          "id": "vault_passage",
+          "zone": "shadowforge_city",
+          "length_ticks": 446
+        },
+        {
+          "id": "vault",
+          "zone": "shadowforge_city",
+          "length_ticks": 133,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.stilgiss_verek"
+          }
+        },
+        {
+          "id": "crafting_hall",
+          "zone": "shadowforge_city",
+          "length_ticks": 276
+        },
+        {
+          "id": "fineous_hall",
+          "zone": "shadowforge_city",
+          "length_ticks": 82,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.fineous"
+          }
+        },
+        {
+          "id": "black_anvil_passage",
+          "zone": "shadowforge_city",
+          "length_ticks": 90
+        },
+        {
+          "id": "black_anvil",
+          "zone": "shadowforge_city",
+          "length_ticks": 39,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.incendius"
+          }
+        },
+        {
+          "id": "dark_iron_highway",
+          "zone": "dark_iron_highway",
+          "length_ticks": 588
+        },
+        {
+          "id": "baelgar_gate",
+          "zone": "dark_iron_highway",
+          "length_ticks": 126,
+          "encounters": false,
+          "node": {
+            "boss": "pack:brdd.baelgar"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "dark_iron_highway",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.blackrock_depths_detention_block",
+      "boss_loot_floor": "loot:brdd.chest_greens",
+      "clear_xp": 2600,
+      "clear_guild_xp": 650,
+      "wipe_guild_xp": 140,
+      "clear_at_node": 18,
+      "recommended_item_level": 60,
+      "unlock_requires": [
+        "dungeon:sunken_temple"
+      ],
+      "unlocks_modifiers": [
+        "modifier:shackled"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenBlackrockDepths.blp",
+      "source": {
+        "notes": "Spec 14 §15. Blackrock Depths split at the Shadowforge Lock (issue #53 D1 (b), D2 (b)): this part is everything a party reaches from the portal without the Lock's bridge. Eight boss nodes and the Ring of Law, a fixed event node (D8 (a)). Entered by areatrigger 1466 (Blackrock Depths - Entrance), the portal the Upper City shares (D4 (b)). The hall view is a first guess from a little outside exit 1472 inside Blackrock Mountain (-7178.4, -922.2, 166.1), for the owner to frame with `just hall-view blackrock_depths_detention_block`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock.wmo",
+        "camera": {
+          "pos_milli": [
+            -7160000,
+            -940000,
+            175000
+          ],
+          "look_at_milli": [
+            -7195000,
+            -905000,
+            166000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

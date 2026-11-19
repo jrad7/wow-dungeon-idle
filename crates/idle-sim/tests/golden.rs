@@ -112,6 +112,15 @@ const GOLDENS: &[(&str, &str)] = &[
         "st_seed1958_party45",
         include_str!("golden/st_seed1958_party45.json"),
     ),
+    // `st_seed1958` to its temple clear, then Blackrock Depths: Detention Block with no
+    // guild member: level-48 randoms, whose first run clears (issue #53 I53.9).
+    ("brdd_seed1958", include_str!("golden/brdd_seed1958.json")),
+    // The same ladder's second Detention Block run, which wipes on a pack of Anvilrage
+    // Footmen and an Officer.
+    (
+        "brdd_seed1958_party48",
+        include_str!("golden/brdd_seed1958_party48.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -195,7 +204,12 @@ const GOLDENS: &[(&str, &str)] = &[
 /// I52.6) extends `mar_seed1958` past its Maraudon clear the same way:
 /// `st_seed1958_party45` is its first run of level-45 randoms, which wipes on a pack of
 /// Unliving Atal'ai and ends after that run's `RunFinished`, and `st_seed1958` retries
-/// until a run clears (the second, at 36 % fresh clears).
+/// until a run clears (the second, at 36 % fresh clears). Blackrock Depths: Detention Block
+/// (issue #53 I53.9) extends `st_seed1958` past its temple clear the same way, with
+/// level-48 randoms started at the temple clear's `RunFinished` a tick later:
+/// `brdd_seed1958` is the first run, which clears (at 35 % fresh clears), and
+/// `brdd_seed1958_party48` goes on to the second, which wipes on a pack of Anvilrage
+/// Footmen and an Officer and ends after that run's `RunFinished`.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -226,6 +240,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("mar_seed1958_party42", "wiped", Some(MAR)),
     ("st_seed1958", "cleared", Some(ST)),
     ("st_seed1958_party45", "wiped", Some(ST)),
+    ("brdd_seed1958", "cleared", Some(BRDD)),
+    ("brdd_seed1958_party48", "wiped", Some(BRDD)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -245,6 +261,7 @@ const ULD: &str = "dungeon:uldaman";
 const ZF: &str = "dungeon:zul_farrak";
 const MAR: &str = "dungeon:maraudon";
 const ST: &str = "dungeon:sunken_temple";
+const BRDD: &str = "dungeon:blackrock_depths_detention_block";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

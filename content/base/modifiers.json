@@ -162,6 +162,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §14.6: a tenth of enemy hits put the hero hit to sleep for 2 s. Unlocked by the Temple of Atal'Hakkar (issue #52 D6)."
+    },
+    {
+      "id": "modifier:shackled",
+      "name": "Shackled",
+      "icon": "Spell_Nature_Slow",
+      "on_party": "aura:modifier.shackled",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §15.6: every hero -10 % haste, the prison's chains. Unlocked by Blackrock Depths: Detention Block (issue #53 D10 (a))."
     }
   ]
 }

@@ -336,6 +336,27 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   the only Uncommons the temple exports. Its own prelude is
   `event:prelude.itharius`; clearing it unlocks Nightmare (a tenth of enemy
   hits stun the hero hit for 2 s).
+- **Blackrock Depths: Detention Block** (spec 14 §15, issue #53): the first
+  map split into two dungeons (spec 14 §3.2). Map 230 is cut at the
+  Shadowforge Lock: this part is everything a party reaches from the portal
+  without the Lock's bridge, and Blackrock Depths: Upper City (§16) is the
+  rest. Both exporter rows carry `spawn_bounds` box lists that together hold
+  every spawn on the map, each in one part; both walks start at the one
+  portal. Its creatures are exported into
+  `generated/*/blackrock_depths_detention_block.json` (I53.5, I53.7, I53.8).
+  `dungeons/blackrock_depths_detention_block/` (I53.9) walks eight boss
+  nodes: Gerstahn (the prison), Roccor and Grebmar (under the Ring of the
+  Law), Loregrain (the Shadowforge bridge), Stilgiss and Verek (the vault, a
+  pack of two `Boss` units), Fineous (the Hall of Crafting), Incendius (the
+  Black Anvil) and Bael'Gar (the Dark Iron Highway's north end, the clear
+  node). Before Loregrain, the fixed event `event:brdd.ring_of_law` fights
+  the arena beasts and then one of six champions at random (or one champion
+  and three beasts at once). Three zones and 15 trash packs. In
+  `auras/blackrock_depths_detention_block.json` Bael'Gar's opening aura wakes
+  his three Spawn at 50 % health (`inactive_at_start`, `optional`).
+  `loot/blackrock_depths_detention_block.json` holds the chest: every
+  Uncommon the part exports. Its own prelude is `event:prelude.franclorn`;
+  clearing it unlocks Shackled (every hero −10 % haste).
 
 ## What is real and what is authored
 

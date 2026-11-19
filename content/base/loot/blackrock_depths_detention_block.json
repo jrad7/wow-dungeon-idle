@@ -1,0 +1,349 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:brdd.chest_greens",
+      "entries": [
+        {
+          "item": "item:alabaster_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_plate_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:alabaster_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_bands",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_cover",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_pads",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_sash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_britches",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_epaulets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodlust_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ebonhold_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_cuffs",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_crown",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_padded_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_robes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:highborne_star",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_helmet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_vambraces",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_robe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_scepter",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imperial_red_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_armguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_halo",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:pridelord_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_the_heavens",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:serpentskin_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_headdress",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_legplates",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vanguard_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_armsplints",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_cape",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool and `boss_loot_floor` (Spec 14 §15.4): every Uncommon equipment item the exporter writes into generated/items/blackrock_depths_detention_block.json (64, the trash's world-drop greens)."
+    },
+    {
+      "id": "loot:chest.blackrock_depths_detention_block",
+      "entries": [
+        {
+          "reference": "loot:brdd.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:brdd.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        90000,
+        100000
+      ],
+      "notes": "Spec 14 §15.4: one guaranteed Uncommon, a 35 % second, 9–10 gold."
+    }
+  ]
+}

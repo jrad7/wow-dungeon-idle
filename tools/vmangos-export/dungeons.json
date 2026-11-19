@@ -112,7 +112,7 @@
         [640, -235, -68, 759.99, -110, 0]
       ],
       "health_scale_bp": 13500,
-      "damage_scale_bp": 11000,
+      "damage_scale_bp": 9000,
       "armor_scale_bp": 10000
     },
     {

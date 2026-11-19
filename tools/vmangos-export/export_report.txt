@@ -88,7 +88,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   zul_farrak: health 13500 bp, damage 12500 bp, armor 10000 bp
   maraudon: health 13500 bp, damage 11000 bp, armor 10000 bp
   sunken_temple: health 13500 bp, damage 11000 bp, armor 10000 bp
-  blackrock_depths_detention_block: health 13500 bp, damage 11000 bp, armor 10000 bp
+  blackrock_depths_detention_block: health 13500 bp, damage 9000 bp, armor 10000 bp
   blackrock_depths_upper_city: health 13500 bp, damage 11000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 19

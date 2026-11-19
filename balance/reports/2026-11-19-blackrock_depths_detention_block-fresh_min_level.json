@@ -1,0 +1,151 @@
+{
+  "generated": "2026-11-19T06:33:08Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:d15a28ae1d0fce19856caafbcc08e4c7b6e257bc3fd4cf77a2ed9f88f1f6395e"
+  },
+  "dungeon": "dungeon:blackrock_depths_detention_block",
+  "party_spec": "party_spec:fresh_min_level",
+  "party_spec_hash": "blake3:bb686de191040de9af8b307b8aa46924d5891a36c470ecab29a4ec601c4c1e12",
+  "runs": 1000,
+  "seed_base": 1,
+  "clear_rate_bp": 3480,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 348,
+    "wiped": 652
+  },
+  "wipe_by_node": {
+    "event:brdd.ring_of_law": 36,
+    "pack:brdd.baelgar": 184,
+    "pack:brdd.bloodhounds": 2,
+    "pack:brdd.constructs": 2,
+    "pack:brdd.emissaries": 23,
+    "pack:brdd.fineous": 1,
+    "pack:brdd.fireguards": 32,
+    "pack:brdd.footmen": 52,
+    "pack:brdd.grebmar": 24,
+    "pack:brdd.highway_fireguards": 15,
+    "pack:brdd.highway_footmen": 4,
+    "pack:brdd.highway_hounds": 3,
+    "pack:brdd.highway_patrol": 86,
+    "pack:brdd.incendius": 5,
+    "pack:brdd.officers": 80,
+    "pack:brdd.soldiers": 101,
+    "pack:brdd.stilgiss_verek": 2
+  },
+  "run_ticks": {
+    "p10": 1431,
+    "p50": 7061,
+    "p90": 8003,
+    "mean": 5656.453
+  },
+  "walk_ticks": {
+    "p10": 613,
+    "p50": 3648,
+    "p90": 3663,
+    "mean": 2668.286
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 165,
+      "p50": 227,
+      "p90": 301,
+      "mean": 232.076
+    },
+    "boss": {
+      "p10": 104,
+      "p50": 181,
+      "p90": 299,
+      "mean": 195.115
+    },
+    "max": 869,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 2,
+      "p50": 9,
+      "p90": 10,
+      "mean": 7.082
+    },
+    "boss": {
+      "p10": 1,
+      "p50": 9,
+      "p90": 9,
+      "mean": 6.46
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 7913,
+      "healer": 484,
+      "tank": 1601
+    },
+    "by_spec": {
+      "spec:druid.balance": 886,
+      "spec:druid.feral": 205,
+      "spec:druid.restoration": 227,
+      "spec:hunter.marksmanship": 1011,
+      "spec:mage.fire": 671,
+      "spec:priest.holy": 8,
+      "spec:priest.shadow": 832,
+      "spec:rogue.combat": 1421,
+      "spec:shaman.enhancement": 898,
+      "spec:shaman.restoration": 249,
+      "spec:warlock.affliction": 531,
+      "spec:warrior.fury": 1660,
+      "spec:warrior.protection": 1396
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:druid.feral": 433,
+      "spec:druid.restoration": 3447,
+      "spec:priest.holy": 2203,
+      "spec:priest.shadow": 294,
+      "spec:shaman.restoration": 3540,
+      "spec:warlock.affliction": 81
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 3.289,
+      "healer": 1.161,
+      "tank": 1.363
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 4440,
+    "boon:blessing_of_might": 7530,
+    "boon:elixir_of_healing_power": 2460,
+    "boon:elixir_of_the_mongoose": 6900,
+    "boon:flask_of_distilled_wisdom": 5860,
+    "boon:fortune_of_sayge": 380,
+    "boon:greater_arcane_elixir": 7390,
+    "boon:greater_stoneshield": 4240,
+    "boon:light_of_elune": 5880,
+    "boon:mana_spring": 4490,
+    "boon:mark_of_the_wild": 5820,
+    "boon:rallying_cry_of_the_dragonslayer": 6800,
+    "boon:shadow_protection": 750,
+    "boon:songflower_serenade": 7450,
+    "boon:spirit_of_zandalar": 2660,
+    "boon:treasure_map": 440,
+    "boon:warchiefs_blessing": 6670,
+    "boon:well_rested": 1830
+  },
+  "loot_per_run": {
+    "items_mean": 9.553,
+    "gold_copper_mean": 53849.502,
+    "by_quality": {
+      "epic": 0.028,
+      "poor": 1.763,
+      "rare": 5.838,
+      "uncommon": 1.924
+    }
+  },
+  "xp_per_run_mean": 170111.245,
+  "elapsed_wall_ms": 539
+}

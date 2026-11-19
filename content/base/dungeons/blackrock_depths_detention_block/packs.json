@@ -1,0 +1,565 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:brdd.bloodhounds",
+      "name": "Bloodhounds",
+      "units": [
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:anvilrage_guardsman"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `detention_block`."
+    },
+    {
+      "id": "pack:brdd.wardens",
+      "name": "Anvilrage Wardens",
+      "units": [
+        {
+          "creature": "creature:anvilrage_warden"
+        },
+        {
+          "creature": "creature:anvilrage_warden"
+        },
+        {
+          "creature": "creature:anvilrage_guardsman"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `detention_block`."
+    },
+    {
+      "id": "pack:brdd.torturers",
+      "name": "Twilight's Hammer Torturers",
+      "units": [
+        {
+          "creature": "creature:anvilrage_warden"
+        },
+        {
+          "creature": "creature:twilights_hammer_torturer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:twilights_hammer_torturer",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `detention_block`."
+    },
+    {
+      "id": "pack:brdd.overseer",
+      "name": "Anvilrage Overseer",
+      "units": [
+        {
+          "creature": "creature:anvilrage_overseer"
+        },
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:bloodhound"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `detention_block`."
+    },
+    {
+      "id": "pack:brdd.guardsmen",
+      "name": "Anvilrage Guardsmen",
+      "units": [
+        {
+          "creature": "creature:anvilrage_guardsman"
+        },
+        {
+          "creature": "creature:anvilrage_guardsman"
+        },
+        {
+          "creature": "creature:anvilrage_guardsman"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `detention_block`."
+    },
+    {
+      "id": "pack:brdd.footmen",
+      "name": "Anvilrage Footmen",
+      "units": [
+        {
+          "creature": "creature:anvilrage_footman"
+        },
+        {
+          "creature": "creature:anvilrage_footman"
+        },
+        {
+          "creature": "creature:anvilrage_medic",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `shadowforge_city`."
+    },
+    {
+      "id": "pack:brdd.soldiers",
+      "name": "Anvilrage Soldiers",
+      "units": [
+        {
+          "creature": "creature:anvilrage_soldier"
+        },
+        {
+          "creature": "creature:anvilrage_soldier"
+        },
+        {
+          "creature": "creature:anvilrage_medic",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `shadowforge_city`."
+    },
+    {
+      "id": "pack:brdd.fireguards",
+      "name": "Fireguards",
+      "units": [
+        {
+          "creature": "creature:fireguard"
+        },
+        {
+          "creature": "creature:blazing_fireguard",
+          "row": "back"
+        },
+        {
+          "creature": "creature:blazing_fireguard",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `shadowforge_city`."
+    },
+    {
+      "id": "pack:brdd.emissaries",
+      "name": "Twilight Emissaries",
+      "units": [
+        {
+          "creature": "creature:anvilrage_footman"
+        },
+        {
+          "creature": "creature:twilight_emissary",
+          "row": "back"
+        },
+        {
+          "creature": "creature:twilight_emissary",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `shadowforge_city`."
+    },
+    {
+      "id": "pack:brdd.officers",
+      "name": "Anvilrage Officer",
+      "units": [
+        {
+          "creature": "creature:anvilrage_footman"
+        },
+        {
+          "creature": "creature:anvilrage_footman"
+        },
+        {
+          "creature": "creature:anvilrage_officer",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `shadowforge_city`."
+    },
+    {
+      "id": "pack:brdd.constructs",
+      "name": "Warbringer Constructs",
+      "units": [
+        {
+          "creature": "creature:warbringer_construct"
+        },
+        {
+          "creature": "creature:warbringer_construct"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `shadowforge_city`."
+    },
+    {
+      "id": "pack:brdd.highway_patrol",
+      "name": "Highway Patrol",
+      "units": [
+        {
+          "creature": "creature:anvilrage_soldier"
+        },
+        {
+          "creature": "creature:anvilrage_soldier"
+        },
+        {
+          "creature": "creature:anvilrage_officer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:anvilrage_medic",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `dark_iron_highway`."
+    },
+    {
+      "id": "pack:brdd.highway_hounds",
+      "name": "Highway Bloodhounds",
+      "units": [
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:anvilrage_soldier"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `dark_iron_highway`."
+    },
+    {
+      "id": "pack:brdd.highway_footmen",
+      "name": "Highway Footmen",
+      "units": [
+        {
+          "creature": "creature:anvilrage_footman"
+        },
+        {
+          "creature": "creature:anvilrage_footman"
+        },
+        {
+          "creature": "creature:anvilrage_medic",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `dark_iron_highway`."
+    },
+    {
+      "id": "pack:brdd.highway_fireguards",
+      "name": "Highway Fireguards",
+      "units": [
+        {
+          "creature": "creature:anvilrage_soldier"
+        },
+        {
+          "creature": "creature:anvilrage_soldier"
+        },
+        {
+          "creature": "creature:blazing_fireguard",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.2: zone `dark_iron_highway`."
+    },
+    {
+      "id": "pack:brdd.gerstahn",
+      "name": "High Interrogator Gerstahn",
+      "units": [
+        {
+          "creature": "creature:high_interrogator_gerstahn"
+        }
+      ],
+      "notes": "Spec 14 §15.3: alone in the detention block."
+    },
+    {
+      "id": "pack:brdd.roccor",
+      "name": "Lord Roccor",
+      "units": [
+        {
+          "creature": "creature:lord_roccor"
+        }
+      ],
+      "notes": "Spec 14 §15.3: alone, on the level under the Ring of the Law."
+    },
+    {
+      "id": "pack:brdd.grebmar",
+      "name": "Houndmaster Grebmar",
+      "units": [
+        {
+          "creature": "creature:houndmaster_grebmar"
+        },
+        {
+          "creature": "creature:bloodhound"
+        },
+        {
+          "creature": "creature:bloodhound"
+        }
+      ],
+      "notes": "Spec 14 §15.3: with two Bloodhounds."
+    },
+    {
+      "id": "pack:brdd.loregrain",
+      "name": "Pyromancer Loregrain",
+      "units": [
+        {
+          "creature": "creature:pyromancer_loregrain"
+        }
+      ],
+      "notes": "Spec 14 §15.3: alone on the Shadowforge bridge."
+    },
+    {
+      "id": "pack:brdd.stilgiss_verek",
+      "name": "Warder Stilgiss and Verek",
+      "units": [
+        {
+          "creature": "creature:verek"
+        },
+        {
+          "creature": "creature:warder_stilgiss",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): one pack of two `Boss` units in the vault, won when both die (the Lost Dwarves' shape)."
+    },
+    {
+      "id": "pack:brdd.fineous",
+      "name": "Fineous Darkvire",
+      "units": [
+        {
+          "creature": "creature:fineous_darkvire"
+        }
+      ],
+      "notes": "Spec 14 §15.3: alone."
+    },
+    {
+      "id": "pack:brdd.incendius",
+      "name": "Lord Incendius",
+      "units": [
+        {
+          "creature": "creature:lord_incendius"
+        }
+      ],
+      "notes": "Spec 14 §15.3: alone at the Black Anvil."
+    },
+    {
+      "id": "pack:brdd.baelgar",
+      "name": "Bael'Gar",
+      "units": [
+        {
+          "creature": "creature:baelgar"
+        },
+        {
+          "creature": "creature:spawn_of_baelgar",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:spawn_of_baelgar",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:spawn_of_baelgar",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.baelgar.spawn"
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): the last boss and the clear node. Three Spawn of Bael'Gar wait, inactive and `optional`, until he falls below 50 %; vanilla summons one at 82, 62, 42 and 22 % (EventAI 13895), here one wave of three."
+    },
+    {
+      "id": "pack:brdd.arena_beasts",
+      "name": "Arena Beasts",
+      "units": [
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): the Ring of Law's beast wave, before the champion on \"Face the arena\"; not in `pack_table`. Vanilla sends two waves of one random beast type; here one wave of two types."
+    },
+    {
+      "id": "pack:brdd.gorosh",
+      "name": "Gorosh the Dervish",
+      "units": [
+        {
+          "creature": "creature:gorosh_the_dervish"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): a Ring of Law champion alone, after the beast wave; no spawn row, not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.grizzle",
+      "name": "Grizzle",
+      "units": [
+        {
+          "creature": "creature:grizzle"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): a Ring of Law champion alone, after the beast wave; no spawn row, not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.eviscerator",
+      "name": "Eviscerator",
+      "units": [
+        {
+          "creature": "creature:eviscerator"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): a Ring of Law champion alone, after the beast wave; no spawn row, not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.okthor",
+      "name": "Ok'thor the Breaker",
+      "units": [
+        {
+          "creature": "creature:okthor_the_breaker"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): a Ring of Law champion alone, after the beast wave; no spawn row, not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.anubshiah",
+      "name": "Anub'shiah",
+      "units": [
+        {
+          "creature": "creature:anubshiah"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): a Ring of Law champion alone, after the beast wave; no spawn row, not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.hedrum",
+      "name": "Hedrum the Creeper",
+      "units": [
+        {
+          "creature": "creature:hedrum_the_creeper"
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`): a Ring of Law champion alone, after the beast wave; no spawn row, not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.rush_gorosh",
+      "name": "Gorosh the Dervish and the arena beasts",
+      "units": [
+        {
+          "creature": "creature:gorosh_the_dervish"
+        },
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        },
+        {
+          "creature": "creature:cave_creeper"
+        }
+      ],
+      "notes": "Spec 14 §15.3: the Ring of Law's \"Rush the arena\" fight with Gorosh the Dervish, the champion and three beasts at once; not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.rush_grizzle",
+      "name": "Grizzle and the arena beasts",
+      "units": [
+        {
+          "creature": "creature:grizzle"
+        },
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        },
+        {
+          "creature": "creature:cave_creeper"
+        }
+      ],
+      "notes": "Spec 14 §15.3: the Ring of Law's \"Rush the arena\" fight with Grizzle, the champion and three beasts at once; not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.rush_eviscerator",
+      "name": "Eviscerator and the arena beasts",
+      "units": [
+        {
+          "creature": "creature:eviscerator"
+        },
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        },
+        {
+          "creature": "creature:cave_creeper"
+        }
+      ],
+      "notes": "Spec 14 §15.3: the Ring of Law's \"Rush the arena\" fight with Eviscerator, the champion and three beasts at once; not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.rush_okthor",
+      "name": "Ok'thor the Breaker and the arena beasts",
+      "units": [
+        {
+          "creature": "creature:okthor_the_breaker"
+        },
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        },
+        {
+          "creature": "creature:cave_creeper"
+        }
+      ],
+      "notes": "Spec 14 §15.3: the Ring of Law's \"Rush the arena\" fight with Ok'thor the Breaker, the champion and three beasts at once; not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.rush_anubshiah",
+      "name": "Anub'shiah and the arena beasts",
+      "units": [
+        {
+          "creature": "creature:anubshiah"
+        },
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        },
+        {
+          "creature": "creature:cave_creeper"
+        }
+      ],
+      "notes": "Spec 14 §15.3: the Ring of Law's \"Rush the arena\" fight with Anub'shiah, the champion and three beasts at once; not in `pack_table`."
+    },
+    {
+      "id": "pack:brdd.rush_hedrum",
+      "name": "Hedrum the Creeper and the arena beasts",
+      "units": [
+        {
+          "creature": "creature:hedrum_the_creeper"
+        },
+        {
+          "creature": "creature:dredge_worm"
+        },
+        {
+          "creature": "creature:deep_stinger"
+        },
+        {
+          "creature": "creature:cave_creeper"
+        }
+      ],
+      "notes": "Spec 14 §15.3: the Ring of Law's \"Rush the arena\" fight with Hedrum the Creeper, the champion and three beasts at once; not in `pack_table`."
+    }
+  ]
+}

@@ -1281,6 +1281,220 @@
         }
       ],
       "notes": "Spec 14 §14.7, issue #52 D7: the temple's own prelude, Cavindra's shape."
+    },
+    {
+      "id": "event:brdd.ring_of_law",
+      "name": "The Ring of Law",
+      "text": "High Justice Grimstone's voice booms over the arena as the gates slam shut behind you. \"Prisoners of the Dark Iron! Face the Ring of Law and earn your freedom!\" The crowd howls. Somewhere beyond the far gate, the beasts are being let off their chains, and behind them waits one of the arena's champions.",
+      "options": [
+        {
+          "label": "Face the arena",
+          "risk": "medium",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.arena_beasts"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:brdd.gorosh"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.arena_beasts"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:brdd.grizzle"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.arena_beasts"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:brdd.eviscerator"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.arena_beasts"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:brdd.okthor"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.arena_beasts"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:brdd.anubshiah"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.arena_beasts"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:brdd.hedrum"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Rush the arena",
+          "risk": "high",
+          "outcomes": [
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.rush_gorosh"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.rush_grizzle"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.rush_eviscerator"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.rush_okthor"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.rush_anubshiah"
+                  }
+                }
+              ]
+            },
+            {
+              "weight": 1,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:brdd.rush_hedrum"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §15.3 (`[DGN-075]`), issue #53 D8 (a): a fixed event in the Ring of the Law, not in any event table. Facing the arena fights the beast wave, then one of the six champions at random, each with the usual restore after it; rushing fights one champion and three beasts at once. The champions are `Boss` units, so each kill pays his own table and, without gear from it, the `boss_loot_floor` pick (`[PROG-062]`)."
+    },
+    {
+      "id": "event:prelude.franclorn",
+      "name": "Franclorn Forgewright",
+      "text": "On the lava bridge before the portal, the ghost of a dwarf in a smith's apron stands over his own grave. \"Franclorn Forgewright. I built that city, and Ragnaros' fire took it from us.\" He lays a hand that is not quite there on your shoulder, and the heat of the forge-light behind him dulls. \"The fire below knows my mark. It will bite you less.\"",
+      "options": [
+        {
+          "label": "Take his blessing",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.franclorn",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Nod and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §15.7, issue #53 D11 (a): the Detention Block's own prelude, Itharius' shape."
     }
   ]
 }
