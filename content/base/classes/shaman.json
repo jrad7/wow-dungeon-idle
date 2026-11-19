@@ -720,7 +720,8 @@
             "talent:shaman.restoration.ancestral_healing",
             "talent:shaman.restoration.totemic_mastery",
             "talent:shaman.restoration.elemental_mastery",
-            "talent:shaman.restoration.lightning_mastery"
+            "talent:shaman.restoration.lightning_mastery",
+            "talent:shaman.restoration.concussion"
           ]
         },
         {
@@ -761,7 +762,8 @@
             "talent:shaman.enhancement.improved_lightning_shield",
             "talent:shaman.enhancement.call_of_thunder",
             "talent:shaman.enhancement.elemental_fury",
-            "talent:shaman.enhancement.call_of_flame"
+            "talent:shaman.enhancement.call_of_flame",
+            "talent:shaman.enhancement.improved_fire_totems"
           ]
         }
       ],

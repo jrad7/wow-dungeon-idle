@@ -696,6 +696,78 @@
         "aura": "aura:talent.druid.natures_swiftness_balance"
       },
       "notes": "Vanilla Nature's Swiftness (Restoration), one instant nature spell, as spell cast time. Restoration has it at tier 35, so the aura id carries a suffix (_balance)."
+    },
+    {
+      "id": "talent:druid.feral.furor",
+      "spec": "spec:druid.feral",
+      "tier": 60,
+      "name": "Furor",
+      "icon": "Spell_Holy_BlessingOfStamina",
+      "description": "Damage taken reduced by 7% and threat generated increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.druid.furor_feral"
+      },
+      "notes": "Vanilla Furor (Restoration), rage on shifting into bear form, as damage taken, with tank threat. Restoration has it at tier 10, so the aura id carries a suffix (_feral)."
+    },
+    {
+      "id": "talent:druid.feral.improved_mark_of_the_wild",
+      "spec": "spec:druid.feral",
+      "tier": 60,
+      "name": "Improved Mark of the Wild",
+      "icon": "Spell_Nature_Regeneration",
+      "description": "Maximum health increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_mark_of_the_wild_feral"
+      },
+      "notes": "Vanilla Improved Mark of the Wild (Restoration), a stronger Mark, as health. Restoration has it at tier 40, so the aura id carries a suffix (_feral)."
+    },
+    {
+      "id": "talent:druid.restoration.insect_swarm",
+      "spec": "spec:druid.restoration",
+      "tier": 60,
+      "name": "Insect Swarm",
+      "icon": "Spell_Nature_InsectSwarm",
+      "description": "Healing done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.druid.insect_swarm_resto"
+      },
+      "notes": "Vanilla Insect Swarm (Restoration, 11 points), a nature damage-over-time, as healing done. Balance has it at tier 40, so the aura id carries a suffix (_resto)."
+    },
+    {
+      "id": "talent:druid.restoration.improved_wrath",
+      "spec": "spec:druid.restoration",
+      "tier": 60,
+      "name": "Improved Wrath",
+      "icon": "Spell_Nature_AbolishMagic",
+      "description": "Healing spell cast time reduced by 20%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_wrath_resto"
+      },
+      "notes": "Vanilla Improved Wrath (Balance), a faster Wrath, as heal cast time. Balance has it at tier 10, so the aura id carries a suffix (_resto)."
+    },
+    {
+      "id": "talent:druid.balance.improved_regrowth",
+      "spec": "spec:druid.balance",
+      "tier": 60,
+      "name": "Improved Regrowth",
+      "icon": "Spell_Nature_ResistNature",
+      "description": "Spell critical strike chance increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.druid.improved_regrowth_balance"
+      },
+      "notes": "Vanilla Improved Regrowth (Restoration), Regrowth crit, as spell crit. Restoration has it at tier 25, so the aura id carries a suffix (_balance)."
+    },
+    {
+      "id": "talent:druid.balance.natural_shapeshifter",
+      "spec": "spec:druid.balance",
+      "tier": 60,
+      "name": "Natural Shapeshifter",
+      "icon": "Spell_Nature_WispSplode",
+      "description": "Spells cost 20% less mana.",
+      "grant": {
+        "aura": "aura:talent.druid.natural_shapeshifter_balance"
+      },
+      "notes": "Vanilla Natural Shapeshifter (Balance), cheaper shapeshifts, as spell cost. Restoration has it at tier 45, so the aura id carries a suffix (_balance)."
     }
   ]
 }

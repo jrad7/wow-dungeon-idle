@@ -464,6 +464,54 @@
         "aura": "aura:talent.shaman.anticipation"
       },
       "notes": "Vanilla Anticipation (Enhancement), dodge chance, as physical damage taken."
+    },
+    {
+      "id": "talent:shaman.restoration.concussion",
+      "spec": "spec:shaman.restoration",
+      "tier": 60,
+      "name": "Concussion",
+      "icon": "Spell_Fire_Fireball",
+      "description": "Healing done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.shaman.concussion"
+      },
+      "notes": "Vanilla Concussion (Elemental), more shock and lightning damage, as healing done."
+    },
+    {
+      "id": "talent:shaman.restoration.convection",
+      "spec": "spec:shaman.restoration",
+      "tier": 60,
+      "name": "Convection",
+      "icon": "Spell_Nature_WispSplode",
+      "description": "Healing spells cost 20% less mana.",
+      "grant": {
+        "aura": "aura:talent.shaman.convection"
+      },
+      "notes": "Vanilla Convection (Elemental), cheaper shocks and lightning, as heal cost."
+    },
+    {
+      "id": "talent:shaman.enhancement.improved_fire_totems",
+      "spec": "spec:shaman.enhancement",
+      "tier": 60,
+      "name": "Improved Fire Totems",
+      "icon": "Spell_Fire_SealOfFire",
+      "description": "Damage done increased by 9%.",
+      "grant": {
+        "aura": "aura:talent.shaman.improved_fire_totems"
+      },
+      "notes": "Vanilla Improved Fire Totems (Elemental), stronger Fire Nova and Magma totems, as damage done."
+    },
+    {
+      "id": "talent:shaman.enhancement.improved_ghost_wolf",
+      "spec": "spec:shaman.enhancement",
+      "tier": 60,
+      "name": "Improved Ghost Wolf",
+      "icon": "Spell_Nature_SpiritWolf",
+      "description": "Damage taken reduced by 7%.",
+      "grant": {
+        "aura": "aura:talent.shaman.improved_ghost_wolf"
+      },
+      "notes": "Vanilla Improved Ghost Wolf (Enhancement), a faster Ghost Wolf, as damage taken."
     }
   ]
 }

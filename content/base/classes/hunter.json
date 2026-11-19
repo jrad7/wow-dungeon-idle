@@ -727,7 +727,8 @@
             "talent:hunter.marksmanship.aimed_shot",
             "talent:hunter.marksmanship.bestial_wrath",
             "talent:hunter.marksmanship.monster_slaying",
-            "talent:hunter.marksmanship.humanoid_slaying"
+            "talent:hunter.marksmanship.humanoid_slaying",
+            "talent:hunter.marksmanship.improved_serpent_sting"
           ]
         }
       ],

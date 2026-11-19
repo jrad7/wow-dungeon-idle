@@ -464,6 +464,54 @@
         "aura": "aura:talent.warrior.polearm_specialization"
       },
       "notes": "Vanilla Polearm Specialization (Arms), crit with polearms, as melee crit."
+    },
+    {
+      "id": "talent:warrior.protection.improved_bloodrage",
+      "spec": "spec:warrior.protection",
+      "tier": 60,
+      "name": "Improved Bloodrage",
+      "icon": "Ability_Racial_BloodRage",
+      "description": "Damage taken reduced by 7% and threat generated increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_bloodrage"
+      },
+      "notes": "Vanilla Improved Bloodrage (Protection), more rage from Bloodrage, as damage taken, with tank threat."
+    },
+    {
+      "id": "talent:warrior.protection.improved_shield_bash",
+      "spec": "spec:warrior.protection",
+      "tier": 60,
+      "name": "Improved Shield Bash",
+      "icon": "Ability_Warrior_ShieldBash",
+      "description": "Maximum health increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_shield_bash"
+      },
+      "notes": "Vanilla Improved Shield Bash (Protection), a silencing Shield Bash, as health."
+    },
+    {
+      "id": "talent:warrior.fury.improved_slam",
+      "spec": "spec:warrior.fury",
+      "tier": 60,
+      "name": "Improved Slam",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "description": "Physical damage done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_slam"
+      },
+      "notes": "Vanilla Improved Slam (Fury), a faster Slam, as physical damage done."
+    },
+    {
+      "id": "talent:warrior.fury.improved_overpower",
+      "spec": "spec:warrior.fury",
+      "tier": 60,
+      "name": "Improved Overpower",
+      "icon": "INV_Sword_05",
+      "description": "Melee critical strike chance increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.warrior.improved_overpower"
+      },
+      "notes": "Vanilla Improved Overpower (Arms), Overpower crit, as melee crit."
     }
   ]
 }

@@ -464,6 +464,54 @@
         "aura": "aura:talent.priest.improved_power_word_fortitude"
       },
       "notes": "Vanilla Improved Power Word: Fortitude (Discipline), a stronger Fortitude, as health."
+    },
+    {
+      "id": "talent:priest.holy.searing_light",
+      "spec": "spec:priest.holy",
+      "tier": 60,
+      "name": "Searing Light",
+      "icon": "Spell_Holy_SearingLightPriest",
+      "description": "Healing done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.priest.searing_light"
+      },
+      "notes": "Vanilla Searing Light (Holy), stronger Smite and Holy Fire, as healing done."
+    },
+    {
+      "id": "talent:priest.holy.blessed_recovery",
+      "spec": "spec:priest.holy",
+      "tier": 60,
+      "name": "Blessed Recovery",
+      "icon": "Spell_Holy_BlessedRecovery",
+      "description": "Damage taken reduced by 7%.",
+      "grant": {
+        "aura": "aura:talent.priest.blessed_recovery"
+      },
+      "notes": "Vanilla Blessed Recovery (Holy), healing after a critical hit taken, as damage taken."
+    },
+    {
+      "id": "talent:priest.shadow.improved_psychic_scream",
+      "spec": "spec:priest.shadow",
+      "tier": 60,
+      "name": "Improved Psychic Scream",
+      "icon": "Spell_Shadow_PsychicScream",
+      "description": "Shadow damage done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_psychic_scream"
+      },
+      "notes": "Vanilla Improved Psychic Scream (Shadow), a shorter fear cooldown, as shadow damage done."
+    },
+    {
+      "id": "talent:priest.shadow.improved_fade",
+      "spec": "spec:priest.shadow",
+      "tier": 60,
+      "name": "Improved Fade",
+      "icon": "Spell_Magic_LesserInvisibilty",
+      "description": "Damage taken reduced by 7%.",
+      "grant": {
+        "aura": "aura:talent.priest.improved_fade"
+      },
+      "notes": "Vanilla Improved Fade (Shadow), a shorter Fade cooldown, as damage taken."
     }
   ]
 }

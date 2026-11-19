@@ -717,7 +717,8 @@
             "talent:warlock.affliction.demonic_sacrifice",
             "talent:warlock.affliction.ruin",
             "talent:warlock.affliction.improved_shadow_bolt",
-            "talent:warlock.affliction.improved_drain_life"
+            "talent:warlock.affliction.improved_drain_life",
+            "talent:warlock.affliction.grim_reach"
           ]
         }
       ],

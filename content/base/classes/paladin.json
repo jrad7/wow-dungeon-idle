@@ -723,7 +723,8 @@
             "talent:paladin.protection.blessing_of_kings",
             "talent:paladin.protection.improved_hammer_of_justice",
             "talent:paladin.protection.deflection",
-            "talent:paladin.protection.guardians_favor"
+            "talent:paladin.protection.guardians_favor",
+            "talent:paladin.protection.improved_concentration_aura"
           ]
         },
         {
@@ -762,7 +763,8 @@
             "talent:paladin.holy.improved_concentration_aura",
             "talent:paladin.holy.lasting_judgement",
             "talent:paladin.holy.sanctity",
-            "talent:paladin.holy.blessing_of_kings"
+            "talent:paladin.holy.blessing_of_kings",
+            "talent:paladin.holy.consecration"
           ]
         },
         {
@@ -803,7 +805,8 @@
             "talent:paladin.retribution.improved_blessing_of_might",
             "talent:paladin.retribution.consecration",
             "talent:paladin.retribution.improved_seal_of_the_crusader",
-            "talent:paladin.retribution.precision"
+            "talent:paladin.retribution.precision",
+            "talent:paladin.retribution.holy_shock"
           ]
         }
       ],

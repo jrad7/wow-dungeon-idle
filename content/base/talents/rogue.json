@@ -232,6 +232,30 @@
         "aura": "aura:talent.rogue.deflection"
       },
       "notes": "Vanilla Deflection (Combat), parry chance, as physical damage taken."
+    },
+    {
+      "id": "talent:rogue.combat.riposte",
+      "spec": "spec:rogue.combat",
+      "tier": 60,
+      "name": "Riposte",
+      "icon": "Ability_Warrior_Challange",
+      "description": "Physical damage done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.rogue.riposte"
+      },
+      "notes": "Vanilla Riposte (Combat), a strike after a parry, as physical damage done."
+    },
+    {
+      "id": "talent:rogue.combat.fist_weapon_specialization",
+      "spec": "spec:rogue.combat",
+      "tier": 60,
+      "name": "Fist Weapon Specialization",
+      "icon": "INV_Gauntlets_04",
+      "description": "Melee critical strike chance increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.rogue.fist_weapon_specialization"
+      },
+      "notes": "Vanilla Fist Weapon Specialization (Combat), crit with fist weapons, as melee crit."
     }
   ]
 }

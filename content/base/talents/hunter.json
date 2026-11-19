@@ -232,6 +232,30 @@
         "aura": "aura:talent.hunter.improved_aspect_of_the_monkey"
       },
       "notes": "Vanilla Improved Aspect of the Monkey (Beast Mastery), more dodge, as damage taken."
+    },
+    {
+      "id": "talent:hunter.marksmanship.improved_serpent_sting",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 60,
+      "name": "Improved Serpent Sting",
+      "icon": "Ability_Hunter_Quickshot",
+      "description": "Physical damage done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.hunter.improved_serpent_sting"
+      },
+      "notes": "Vanilla Improved Serpent Sting (Marksmanship), a stronger Serpent Sting, as physical damage done."
+    },
+    {
+      "id": "talent:hunter.marksmanship.improved_concussive_shot",
+      "spec": "spec:hunter.marksmanship",
+      "tier": 60,
+      "name": "Improved Concussive Shot",
+      "icon": "Spell_Frost_Stun",
+      "description": "Damage taken reduced by 7%.",
+      "grant": {
+        "aura": "aura:talent.hunter.improved_concussive_shot"
+      },
+      "notes": "Vanilla Improved Concussive Shot (Marksmanship), a stunning Concussive Shot, as damage taken."
     }
   ]
 }

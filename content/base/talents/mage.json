@@ -232,6 +232,30 @@
         "aura": "aura:talent.mage.improved_fire_ward"
       },
       "notes": "Vanilla Improved Fire Ward (Fire), fire reflected by Fire Ward, as damage taken."
+    },
+    {
+      "id": "talent:mage.fire.impact",
+      "spec": "spec:mage.fire",
+      "tier": 60,
+      "name": "Impact",
+      "icon": "Spell_Fire_MeteorStorm",
+      "description": "Fire damage done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.mage.impact"
+      },
+      "notes": "Vanilla Impact (Fire), fire spells that stun, as fire damage done."
+    },
+    {
+      "id": "talent:mage.fire.burning_soul",
+      "spec": "spec:mage.fire",
+      "tier": 60,
+      "name": "Burning Soul",
+      "icon": "Spell_Fire_Fire",
+      "description": "Damage taken reduced by 7%.",
+      "grant": {
+        "aura": "aura:talent.mage.burning_soul"
+      },
+      "notes": "Vanilla Burning Soul (Fire), less pushback and threat from fire spells, as damage taken."
     }
   ]
 }

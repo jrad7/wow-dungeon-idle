@@ -4850,6 +4850,487 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_bloodrage",
+      "name": "Improved Bloodrage",
+      "icon": "Ability_Racial_BloodRage",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        },
+        {
+          "threat_mod": {
+            "bp": 1200
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_shield_bash",
+      "name": "Improved Shield Bash",
+      "icon": "Ability_Warrior_ShieldBash",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_slam",
+      "name": "Improved Slam",
+      "icon": "Ability_Warrior_DecisiveStrike",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warrior.improved_overpower",
+      "name": "Improved Overpower",
+      "icon": "INV_Sword_05",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "melee",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.improved_concentration_aura_prot",
+      "name": "Improved Concentration Aura",
+      "icon": "Spell_Holy_MindSooth",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        },
+        {
+          "threat_mod": {
+            "bp": 1200
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.improved_lay_on_hands_prot",
+      "name": "Improved Lay on Hands",
+      "icon": "Spell_Holy_LayOnHands",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.consecration_holy",
+      "name": "Consecration",
+      "icon": "Spell_Holy_InnerFire",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.divine_strength_holy",
+      "name": "Divine Strength",
+      "icon": "Ability_GolemThunderClap",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.holy_shock_ret",
+      "name": "Holy Shock",
+      "icon": "Spell_Holy_SearingLight",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "holy",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.paladin.holy_power_ret",
+      "name": "Holy Power",
+      "icon": "Spell_Holy_Power",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "melee",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.searing_light",
+      "name": "Searing Light",
+      "icon": "Spell_Holy_SearingLightPriest",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.blessed_recovery",
+      "name": "Blessed Recovery",
+      "icon": "Spell_Holy_BlessedRecovery",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.improved_psychic_scream",
+      "name": "Improved Psychic Scream",
+      "icon": "Spell_Shadow_PsychicScream",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.priest.improved_fade",
+      "name": "Improved Fade",
+      "icon": "Spell_Magic_LesserInvisibilty",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.impact",
+      "name": "Impact",
+      "icon": "Spell_Fire_MeteorStorm",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "fire",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.mage.burning_soul",
+      "name": "Burning Soul",
+      "icon": "Spell_Fire_Fire",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.furor_feral",
+      "name": "Furor",
+      "icon": "Spell_Holy_BlessingOfStamina",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        },
+        {
+          "threat_mod": {
+            "bp": 1200
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.improved_mark_of_the_wild_feral",
+      "name": "Improved Mark of the Wild",
+      "icon": "Spell_Nature_Regeneration",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.insect_swarm_resto",
+      "name": "Insect Swarm",
+      "icon": "Spell_Nature_InsectSwarm",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.improved_wrath_resto",
+      "name": "Improved Wrath",
+      "icon": "Spell_Nature_AbolishMagic",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "ability_tag": "heal",
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.improved_regrowth_balance",
+      "name": "Improved Regrowth",
+      "icon": "Spell_Nature_ResistNature",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "spell",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.druid.natural_shapeshifter_balance",
+      "name": "Natural Shapeshifter",
+      "icon": "Spell_Nature_WispSplode",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cost_mod": {
+            "ability_tag": "spell",
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.hunter.improved_serpent_sting",
+      "name": "Improved Serpent Sting",
+      "icon": "Ability_Hunter_Quickshot",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.hunter.improved_concussive_shot",
+      "name": "Improved Concussive Shot",
+      "icon": "Spell_Frost_Stun",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.rogue.riposte",
+      "name": "Riposte",
+      "icon": "Ability_Warrior_Challange",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "physical",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.rogue.fist_weapon_specialization",
+      "name": "Fist Weapon Specialization",
+      "icon": "INV_Gauntlets_04",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "crit_add": {
+            "kind": "melee",
+            "bp": 800
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.concussion",
+      "name": "Concussion",
+      "icon": "Spell_Fire_Fireball",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.convection",
+      "name": "Convection",
+      "icon": "Spell_Nature_WispSplode",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "cost_mod": {
+            "ability_tag": "heal",
+            "bp": -2000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.improved_fire_totems",
+      "name": "Improved Fire Totems",
+      "icon": "Spell_Fire_SealOfFire",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 900
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.shaman.improved_ghost_wolf",
+      "name": "Improved Ghost Wolf",
+      "icon": "Spell_Nature_SpiritWolf",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warlock.grim_reach",
+      "name": "Grim Reach",
+      "icon": "Spell_Shadow_CallofBone",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:talent.warlock.improved_curse_of_weakness",
+      "name": "Improved Curse of Weakness",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -700
+          }
+        }
+      ]
     }
   ]
 }

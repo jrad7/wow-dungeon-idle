@@ -662,7 +662,8 @@
             "talent:rogue.combat.aggression",
             "talent:rogue.combat.mace_specialization",
             "talent:rogue.combat.murder",
-            "talent:rogue.combat.improved_backstab"
+            "talent:rogue.combat.improved_backstab",
+            "talent:rogue.combat.riposte"
           ]
         }
       ],

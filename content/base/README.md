@@ -8,7 +8,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 
 - **Tuning:** all nine `tuning:*` tables. Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
-  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 60 (issue #53), talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43), 45 (issue #45), 50 (issue #47) and 55 (issue #49), XP
+  the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 60 (issue #53), talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43), 45 (issue #45), 50 (issue #47), 55 (issue #49) and 60 (issue #53), XP
   curve to level 60 (spec 08 §3.2).
 - **Classes:** all nine v1 classes and sixteen specs of spec 05 §6 (task
   1.10.1): Warrior (Protection, Fury), Paladin (Protection, Holy,
@@ -16,7 +16,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Druid (Feral, Restoration, Balance), Priest (Holy, Shadow), Mage (Fire),
   Rogue (Combat), Hunter (Marksmanship), Warlock (Affliction). Each spec has
   its kit, a default gambit list that uses every kit ability, and 2 talents
-  per tier (talent auras in `auras/talents.json`; tiers 30 to 55 carry a `notes`
+  per tier (talent auras in `auras/talents.json`; tiers 30 to 60 carry a `notes`
   line naming the vanilla talent each stands for). Base stats for levels
   1–25 are placeholder linear curves (first balance pass is task 1.10.4),
   26–30 extended by `just levels 30 --write` (issue #31), 31–35 by

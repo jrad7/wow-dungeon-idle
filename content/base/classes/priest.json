@@ -717,7 +717,8 @@
             "talent:priest.holy.improved_renew",
             "talent:priest.holy.improved_power_word_shield",
             "talent:priest.holy.holy_reach",
-            "talent:priest.holy.holy_nova"
+            "talent:priest.holy.holy_nova",
+            "talent:priest.holy.searing_light"
           ]
         },
         {
@@ -758,7 +759,8 @@
             "talent:priest.shadow.force_of_will",
             "talent:priest.shadow.shadow_reach",
             "talent:priest.shadow.shadow_affinity",
-            "talent:priest.shadow.wand_specialization"
+            "talent:priest.shadow.wand_specialization",
+            "talent:priest.shadow.improved_psychic_scream"
           ]
         }
       ],

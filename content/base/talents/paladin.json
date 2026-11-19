@@ -696,6 +696,78 @@
         "aura": "aura:talent.paladin.improved_seal_of_righteousness_ret"
       },
       "notes": "Vanilla Improved Seal of Righteousness (Holy), a stronger seal, as holy damage done. Protection has it at tier 45, so the aura id carries a suffix (_ret)."
+    },
+    {
+      "id": "talent:paladin.protection.improved_concentration_aura",
+      "spec": "spec:paladin.protection",
+      "tier": 60,
+      "name": "Improved Concentration Aura",
+      "icon": "Spell_Holy_MindSooth",
+      "description": "Damage taken reduced by 7% and threat generated increased by 12%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_concentration_aura_prot"
+      },
+      "notes": "Vanilla Improved Concentration Aura (Protection), less spell pushback, as damage taken, with tank threat. Holy has it at tier 40, so the aura id carries a suffix (_prot)."
+    },
+    {
+      "id": "talent:paladin.protection.improved_lay_on_hands",
+      "spec": "spec:paladin.protection",
+      "tier": 60,
+      "name": "Improved Lay on Hands",
+      "icon": "Spell_Holy_LayOnHands",
+      "description": "Maximum health increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.paladin.improved_lay_on_hands_prot"
+      },
+      "notes": "Vanilla Improved Lay on Hands (Holy), armor on the target, as health. Holy has it at tier 35, so the aura id carries a suffix (_prot)."
+    },
+    {
+      "id": "talent:paladin.holy.consecration",
+      "spec": "spec:paladin.holy",
+      "tier": 60,
+      "name": "Consecration",
+      "icon": "Spell_Holy_InnerFire",
+      "description": "Healing done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.paladin.consecration_holy"
+      },
+      "notes": "Vanilla Consecration (Holy), holy ground that burns enemies, as healing done. Retribution has it at tier 45, so the aura id carries a suffix (_holy)."
+    },
+    {
+      "id": "talent:paladin.holy.divine_strength",
+      "spec": "spec:paladin.holy",
+      "tier": 60,
+      "name": "Divine Strength",
+      "icon": "Ability_GolemThunderClap",
+      "description": "Maximum health increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.paladin.divine_strength_holy"
+      },
+      "notes": "Vanilla Divine Strength (Holy), more strength, as health. Retribution has it at tier 25, so the aura id carries a suffix (_holy)."
+    },
+    {
+      "id": "talent:paladin.retribution.holy_shock",
+      "spec": "spec:paladin.retribution",
+      "tier": 60,
+      "name": "Holy Shock",
+      "icon": "Spell_Holy_SearingLight",
+      "description": "Holy damage done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.paladin.holy_shock_ret"
+      },
+      "notes": "Vanilla Holy Shock (Holy, 31 points), an instant holy strike, as holy damage done. Holy has it at tier 35, so the aura id carries a suffix (_ret)."
+    },
+    {
+      "id": "talent:paladin.retribution.holy_power",
+      "spec": "spec:paladin.retribution",
+      "tier": 60,
+      "name": "Holy Power",
+      "icon": "Spell_Holy_Power",
+      "description": "Melee critical strike chance increased by 8%.",
+      "grant": {
+        "aura": "aura:talent.paladin.holy_power_ret"
+      },
+      "notes": "Vanilla Holy Power (Holy), crit with holy spells, as melee crit. Holy has it at tier 15, so the aura id carries a suffix (_ret)."
     }
   ]
 }

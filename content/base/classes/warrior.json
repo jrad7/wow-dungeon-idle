@@ -672,7 +672,8 @@
             "talent:warrior.protection.concussion_blow",
             "talent:warrior.protection.improved_sunder_armor",
             "talent:warrior.protection.improved_demoralizing_shout",
-            "talent:warrior.protection.improved_disarm"
+            "talent:warrior.protection.improved_disarm",
+            "talent:warrior.protection.improved_bloodrage"
           ]
         },
         {
@@ -712,7 +713,8 @@
             "talent:warrior.fury.improved_execute",
             "talent:warrior.fury.mortal_strike",
             "talent:warrior.fury.two_handed_weapon_specialization",
-            "talent:warrior.fury.sword_specialization"
+            "talent:warrior.fury.sword_specialization",
+            "talent:warrior.fury.improved_slam"
           ]
         }
       ],

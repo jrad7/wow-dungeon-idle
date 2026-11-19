@@ -232,6 +232,30 @@
         "aura": "aura:talent.warlock.fel_stamina"
       },
       "notes": "Vanilla Fel Stamina (Demonology), more stamina for the demon, as the warlock's health."
+    },
+    {
+      "id": "talent:warlock.affliction.grim_reach",
+      "spec": "spec:warlock.affliction",
+      "tier": 60,
+      "name": "Grim Reach",
+      "icon": "Spell_Shadow_CallofBone",
+      "description": "Shadow damage done increased by 14%.",
+      "grant": {
+        "aura": "aura:talent.warlock.grim_reach"
+      },
+      "notes": "Vanilla Grim Reach (Affliction), longer affliction spell range, as shadow damage done."
+    },
+    {
+      "id": "talent:warlock.affliction.improved_curse_of_weakness",
+      "spec": "spec:warlock.affliction",
+      "tier": 60,
+      "name": "Improved Curse of Weakness",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "description": "Damage taken reduced by 7%.",
+      "grant": {
+        "aura": "aura:talent.warlock.improved_curse_of_weakness"
+      },
+      "notes": "Vanilla Improved Curse of Weakness (Affliction), a stronger Curse of Weakness, as damage taken."
     }
   ]
 }
