@@ -52,6 +52,33 @@
         }
       ],
       "notes": "Spec 14 §21.2: Banish (spell 8994) as a 3 s stun; its 15 s and the immunity are left out."
+    },
+    {
+      "id": "aura:creature.retaliation",
+      "name": "Retaliation",
+      "icon": "Ability_Warrior_Challange",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": false,
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {
+              "school": "physical"
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.retaliation_strike",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §21.3: Retaliation (spell 22857, proc aura 42 into 22858) for 15 s: every physical hit on the holder draws `ability:creature.retaliation_strike` on the attacker (`aura:creature.thorns`' shape). Vanilla's not-from-behind rule has no position to act on."
     }
   ]
 }

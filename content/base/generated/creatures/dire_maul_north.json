@@ -2,6 +2,45 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:captain_kromcrush",
+      "name": "Captain Kromcrush",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 28296,
+        "resource_max": 0,
+        "attack_power": 898,
+        "spell_power": 898,
+        "armor": 3521,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mortal_cleave",
+        "ability:creature.intimidating_shout",
+        "ability:creature.retaliation"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.captain_kromcrush.default",
+      "loot": "loot:captain_kromcrush",
+      "display": {
+        "display_id": 11564,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 3385
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 14325,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:carrion_swarmer",
       "name": "Carrion Swarmer",
       "level": [
@@ -32,6 +71,47 @@
       "xp_mult_bp": 0,
       "source": {
         "vmangos_entry": 13160,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:chorush_the_observer",
+      "name": "Cho'Rush the Observer",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 19536,
+        "resource_max": 9736,
+        "attack_power": 253,
+        "spell_power": 253,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.whitemane_heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.psychic_scream",
+        "ability:creature.mind_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.chorush_the_observer.default",
+      "loot": "loot:chorush_the_observer",
+      "display": {
+        "display_id": 11537,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1926
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 14324,
         "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
       }
     },
@@ -269,6 +349,47 @@
       }
     },
     {
+      "id": "creature:guard_fengus",
+      "name": "Guard Fengus",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 23688,
+        "resource_max": 0,
+        "attack_power": 368,
+        "spell_power": 368,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.knock_away",
+        "ability:creature.shield_bash",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.guard_fengus.default",
+      "loot": "loot:guard_fengus",
+      "display": {
+        "display_id": 11561,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7427,
+          "off_hand": 1755
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 14321,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:guard_moldar",
       "name": "Guard Mol'dar",
       "level": [
@@ -306,6 +427,87 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 14326,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:guard_slipkik",
+      "name": "Guard Slip'kik",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 23688,
+        "resource_max": 0,
+        "attack_power": 757,
+        "spell_power": 757,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_charge",
+        "ability:creature.strike",
+        "ability:creature.knock_away",
+        "ability:creature.shield_bash",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.guard_slipkik.default",
+      "loot": "loot:guard_slipkik",
+      "display": {
+        "display_id": 11561,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7508,
+          "off_hand": 1706
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 14323,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:king_gordok",
+      "name": "King Gordok",
+      "level": [
+        61,
+        62
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 29133,
+        "resource_max": 0,
+        "attack_power": 678,
+        "spell_power": 678,
+        "armor": 3574,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mortal_strike",
+        "ability:creature.sunder_armor",
+        "ability:creature.war_stomp"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.king_gordok.default",
+      "loot": "loot:king_gordok",
+      "display": {
+        "display_id": 11583,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23969
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11501,
         "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
       }
     },

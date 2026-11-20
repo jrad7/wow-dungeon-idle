@@ -180,6 +180,121 @@
         "spell_visual": 39
       },
       "notes": "Spec 14 §21.2: the Gordok Captain's Dark Strike (spell 22574, shadow, weapon damage plus 95; his spell list, every 6-16 s). A melee blow a little above a swing, in shadow, on a 10 s cooldown. Shared."
+    },
+    {
+      "id": "ability:creature.mortal_cleave",
+      "name": "Mortal Cleave",
+      "icon": "Ability_Warrior_SavageBlow",
+      "school": "physical",
+      "cooldown_ticks": 170,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.mortal_strike"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 39
+      },
+      "notes": "Spec 14 §21.3: Captain Kromcrush's Mortal Cleave (spell 22859: 150 % weapon damage and the target takes 50 % less healing for 5 s, one target despite the name; vmangos boss_kromcrush, every 15-20 s). A hit lighter than `mortal_strike` (300 %) and the shared `aura:creature.mortal_strike` wound, on a 17 s cooldown."
+    },
+    {
+      "id": "ability:creature.intimidating_shout",
+      "name": "Intimidating Shout",
+      "icon": "Ability_GolemThunderClap",
+      "school": "physical",
+      "cooldown_ticks": 320,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrify"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 247
+      },
+      "notes": "Spec 14 §21.3: Captain Kromcrush's Intimidating Shout (spell 19134: his target cowers 8 s and every hero near him flees; vmangos boss_kromcrush, at 10 s and every 30-35 s). The shared `aura:creature.terrify` fear on every hero, as `psychic_scream`, on a 32 s cooldown."
+    },
+    {
+      "id": "ability:creature.retaliation",
+      "name": "Retaliation",
+      "icon": "Ability_Warrior_Challange",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.retaliation",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 236
+      },
+      "notes": "Spec 14 §21.3: Captain Kromcrush's Retaliation (spell 22857, once below 25 %; vmangos boss_kromcrush): for 15 s every physical hit on him draws a counterattack (`aura:creature.retaliation`, `thorns`' shape). A cooldown longer than any fight makes it once."
+    },
+    {
+      "id": "ability:creature.retaliation_strike",
+      "name": "Retaliation",
+      "icon": "Ability_Warrior_Challange",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "notes": "Spec 14 §21.3: the counterattack of `aura:creature.retaliation` (spell 22858, a weapon blow), half a basic swing on the hero who struck."
     }
   ]
 }

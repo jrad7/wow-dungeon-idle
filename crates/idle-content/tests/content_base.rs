@@ -2769,6 +2769,134 @@ fn dmn_commons_follow_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §21.3: Dire Maul: North's last five bosses (Guard Fengus, Guard Slip'kik,
+// Captain Kromcrush, Cho'Rush the Observer, King Gordok) are exported at their dump levels as
+// `Boss` units, and each kit uses the abilities vmangos' scripts give it, as §21.3 records:
+// Fengus and Slip'kik differ from Mol'dar (Fengus Strike without Shield Charge, Slip'kik both),
+// both enrage at 30 %, Kromcrush casts Retaliation once below 25 %, King Gordok stamps below
+// 50 %, and Cho'Rush heals and shields the most wounded ally, which reaches the king. The Gordok
+// Reavers of Kromcrush's wave never reach his one-pick items (issue #55, I55.10).
+#[test]
+fn dmn_bosses_follow_spec_14() {
+    use idle_content::combat::{Condition, TargetSelector};
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level) in [
+        ("guard_fengus", [59, 59]),
+        ("guard_slipkik", [59, 59]),
+        ("captain_kromcrush", [61, 61]),
+        ("chorush_the_observer", [60, 60]),
+        ("king_gordok", [61, 62]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+        assert!(c.loot.is_some(), "{slug} drops nothing");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    let used = |slug: &str| -> Vec<String> {
+        gambits(slug)
+            .gambits
+            .iter()
+            .filter_map(|g| match &g.ability {
+                AbilityRef::Ability(a) => a
+                    .as_str()
+                    .strip_prefix("ability:creature.")
+                    .map(str::to_owned),
+                _ => None,
+            })
+            .collect()
+    };
+    for (slug, abilities) in [
+        (
+            "guard_fengus",
+            &["enrage", "strike", "knock_away", "shield_bash"][..],
+        ),
+        (
+            "guard_slipkik",
+            &[
+                "enrage",
+                "shield_charge",
+                "strike",
+                "knock_away",
+                "shield_bash",
+            ][..],
+        ),
+        (
+            "captain_kromcrush",
+            &["retaliation", "intimidating_shout", "mortal_cleave"][..],
+        ),
+        (
+            "chorush_the_observer",
+            &[
+                "whitemane_heal",
+                "power_word_shield",
+                "psychic_scream",
+                "mind_blast",
+            ][..],
+        ),
+        (
+            "king_gordok",
+            &["war_stomp", "mortal_strike", "sunder_armor"][..],
+        ),
+    ] {
+        assert_eq!(used(slug), abilities, "{slug}'s gambits");
+    }
+    for (slug, ability, bp) in [
+        ("guard_fengus", "enrage", 3000),
+        ("guard_slipkik", "enrage", 3000),
+        ("captain_kromcrush", "retaliation", 2500),
+        ("king_gordok", "war_stomp", 5000),
+    ] {
+        let ability = format!("ability:creature.{ability}");
+        assert!(
+            gambits(slug).gambits.iter().any(
+                |g| matches!(g.condition, Condition::SelfHpBelowBp { bp: b } if b == bp)
+                    && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+            ),
+            "{slug} does not use {ability} below {bp} bp"
+        );
+    }
+    for ability in ["whitemane_heal", "power_word_shield"] {
+        let ability = format!("ability:creature.{ability}");
+        assert!(
+            gambits("chorush_the_observer")
+                .gambits
+                .iter()
+                .any(|g| matches!(
+                    &g.ability,
+                    AbilityRef::Ability(a) if a.as_str() == ability
+                ) && matches!(g.target, TargetSelector::LowestHpAlly)),
+            "Cho'Rush does not cast {ability} on the most wounded ally"
+        );
+    }
+    let mut picks = BTreeSet::new();
+    reached_items(
+        &db,
+        creature("captain_kromcrush").loot.as_ref().unwrap(),
+        true,
+        &mut picks,
+    );
+    assert!(!picks.is_empty(), "Kromcrush has no one-pick items");
+    let mut reaver = BTreeSet::new();
+    reached_items(
+        &db,
+        creature("gordok_reaver").loot.as_ref().unwrap(),
+        false,
+        &mut reaver,
+    );
+    let shared: Vec<&String> = reaver.intersection(&picks).collect();
+    assert!(
+        shared.is_empty(),
+        "the Gordok Reaver carries Kromcrush's picks {shared:?}"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -4144,7 +4272,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
     // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5),
     // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7),
-    // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9):
+    // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
+    // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4186,6 +4315,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 6
             + 9
+            + 5
     );
 }
 
@@ -4259,6 +4389,7 @@ fn every_wearable_item_has_a_display_id() {
     // Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib, 15. I55.5: Dire Maul: West's gardens,
     // prison elementals and Tendris Warpwood, 8. I55.6: its Highborne court, 2. I55.7: its bosses, 28.
     // I55.9: Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg, 15.
+    // I55.10: its Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok, 15.
     assert_eq!(
         worn,
         636 + 29
@@ -4314,6 +4445,7 @@ fn every_wearable_item_has_a_display_id() {
             + 8
             + 2
             + 28
+            + 15
             + 15,
         "the export's items and the stand-ins"
     );
@@ -4364,7 +4496,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Tendris Warpwood kits (I55.5), 2 of its 9 Highborne court kits (I55.6: the Eldreth Seether and
 // Sorcerer), 2 of its 6 boss kits (I55.7: Illyanna Ravenoak and Prince Tortheldrin), 5 of Dire
 // Maul: North's 9 Gordok, Mol'dar and Kreeg kits (I55.9: the Brute, Reaver, Captain, Guard
-// Mol'dar and Stomper Kreeg); the exporter
+// Mol'dar and Stomper Kreeg), all 5 of its Fengus, Slip'kik, Kromcrush, Cho'Rush and King
+// Gordok kits (I55.10); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4418,6 +4551,7 @@ fn kit_creatures_hold_their_weapons() {
             + 5
             + 2
             + 2
+            + 5
             + 5
     );
     // Scimitar and falchion: two weapons.

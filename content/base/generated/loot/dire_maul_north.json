@@ -2,6 +2,23 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:captain_kromcrush",
+      "entries": [
+        {
+          "reference": "loot:ref.30386",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1291,
+        1690
+      ],
+      "source": {
+        "vmangos_entry": 14325,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:carrion_swarmer",
       "entries": [
         {
@@ -58,6 +75,23 @@
       ],
       "source": {
         "vmangos_entry": 13160,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:chorush_the_observer",
+      "entries": [
+        {
+          "reference": "loot:ref.30385",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        907,
+        1189
+      ],
+      "source": {
+        "vmangos_entry": 14324,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -345,6 +379,23 @@
       }
     },
     {
+      "id": "loot:guard_fengus",
+      "entries": [
+        {
+          "reference": "loot:ref.30383",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1117,
+        1464
+      ],
+      "source": {
+        "vmangos_entry": 14321,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:guard_moldar",
       "entries": [
         {
@@ -359,6 +410,155 @@
       "source": {
         "vmangos_entry": 14326,
         "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:guard_slipkik",
+      "entries": [
+        {
+          "reference": "loot:ref.30384",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1117,
+        1464
+      ],
+      "source": {
+        "vmangos_entry": 14323,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:king_gordok",
+      "entries": [
+        {
+          "reference": "loot:ref.30328",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30329",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        2035,
+        2148
+      ],
+      "source": {
+        "vmangos_entry": 11501,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30328",
+      "entries": [
+        {
+          "item": "item:barbarous_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grimy_metal_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:band_of_the_ogre_king",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brightly_glowing_stone",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:leggings_of_destruction",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bracers_of_prosperity",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crown_of_the_ogre_king",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:harmonious_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30328,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30329",
+      "entries": [
+        {
+          "reference": "loot:ref.30328",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30329,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30383",
+      "entries": [
+        {
+          "item": "item:robe_of_combustion",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hyena_hide_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:modest_armguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gallants_wristguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:unsophisticated_hand_cannon",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jagged_bone_fist",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ogre_pocket_knife",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gordok_nose_ring",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30383,
+        "vmangos_table": "reference_loot_template"
       }
     },
     {
@@ -432,6 +632,64 @@
       ],
       "source": {
         "vmangos_entry": 30384,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30385",
+      "entries": [
+        {
+          "item": "item:mana_channeling_wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:chorushs_blade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:observers_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:insightful_hood",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30385,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30386",
+      "entries": [
+        {
+          "item": "item:monstrous_glaive",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kromcrushs_chestplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:muggers_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:boots_of_the_full_moon",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30386,
         "vmangos_table": "reference_loot_template"
       }
     },

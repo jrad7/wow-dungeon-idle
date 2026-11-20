@@ -347,6 +347,204 @@
         }
       ],
       "notes": "Spec 14 §21.3: Whirlwind 15577 and Booze Spit 22833 (his spell list), Enrage 8269 below 30 % and Drunken Rage 22835 below 15 % (EventAI). War Stomp 16740 (a knock back with damage, every 12-16 s) is the shared `war_stomp`, once below 50 % with its 3 s party stun."
+    },
+    {
+      "id": "gambit:creature.guard_fengus.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shield_bash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.3: vmangos boss_guards gives the three guards one kit (Shield Charge 15749, Strike 14516, Knock Away 10101, Shield Bash 11972, Enrage 8269); here they differ: Fengus has Strike (the shared `strike`) and no Shield Charge, with Mol'dar's Knock Away, Shield Bash and Enrage below 30 %."
+    },
+    {
+      "id": "gambit:creature.guard_slipkik.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shield_charge",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 15,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shield_bash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.3: vmangos boss_guards' whole kit: Shield Charge 15749 (the shared `shield_charge`), Strike 14516, Knock Away 10101, Shield Bash 11972 and Enrage 8269 below 30 %, so he has both of the other guards' extras."
+    },
+    {
+      "id": "gambit:creature.captain_kromcrush.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "ability": "ability:creature.retaliation",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.intimidating_shout",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mortal_cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.3: vmangos boss_kromcrush: Mortal Cleave 22859, Intimidating Shout 19134, Retaliation 22857 once below 25 %. His Call Reavers is the wave of I55.11; his Enrage is only in the ogre-suit walk, so he has none in the fight."
+    },
+    {
+      "id": "gambit:creature.chorush_the_observer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.whitemane_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.psychic_scream",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.3 (from vmangos boss_chorush; AzerothCore has no script of its own for him): the instance gives him one of three sets, mage, shaman or priest; here always the priest's, the one with a heal: Heal 22883 on the most wounded ally (King Gordok in the throne pack), Power Word: Shield 17139, Psychic Scream 22884 and Mind Blast 17194, as the shared `whitemane_heal`, `power_word_shield`, `psychic_scream` and `mind_blast`."
+    },
+    {
+      "id": "gambit:creature.king_gordok.default",
+      "gambits": [
+        {
+          "priority": 8,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.war_stomp",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.3: vmangos boss_king_gordok: Mortal Strike 15708 and Sunder Armor 15572 as the shared two; War Stomp 16727 (a knock back and a 5 s stun every 20-30 s) as the shared `war_stomp` with its numbers, every hero stunned 3 s once below 50 %, as Kreeg's; Berserker Charge 22886 left out."
     }
   ]
 }

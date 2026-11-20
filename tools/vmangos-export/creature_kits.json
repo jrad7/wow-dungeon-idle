@@ -4818,6 +4818,65 @@
         "ability:creature.drunken_rage"
       ],
       "gambits": "gambit:creature.stomper_kreeg.default"
+    },
+    {
+      "entry": 14321,
+      "dungeon": "dire_maul_north",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.knock_away",
+        "ability:creature.shield_bash",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.guard_fengus.default"
+    },
+    {
+      "entry": 14323,
+      "dungeon": "dire_maul_north",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shield_charge",
+        "ability:creature.strike",
+        "ability:creature.knock_away",
+        "ability:creature.shield_bash",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.guard_slipkik.default"
+    },
+    {
+      "entry": 14325,
+      "dungeon": "dire_maul_north",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.mortal_cleave",
+        "ability:creature.intimidating_shout",
+        "ability:creature.retaliation"
+      ],
+      "gambits": "gambit:creature.captain_kromcrush.default"
+    },
+    {
+      "entry": 14324,
+      "dungeon": "dire_maul_north",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.whitemane_heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.psychic_scream",
+        "ability:creature.mind_blast"
+      ],
+      "gambits": "gambit:creature.chorush_the_observer.default"
+    },
+    {
+      "entry": 11501,
+      "dungeon": "dire_maul_north",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.mortal_strike",
+        "ability:creature.sunder_armor",
+        "ability:creature.war_stomp"
+      ],
+      "gambits": "gambit:creature.king_gordok.default"
     }
   ]
 }
