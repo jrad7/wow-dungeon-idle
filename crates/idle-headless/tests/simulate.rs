@@ -740,6 +740,50 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-084] spec 14 §17.5, Lower Blackrock Spire (issue #54 I54.12).
+        (
+            "target:lbrs_fresh_clear",
+            "dungeon:blackrock_spire_lower",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:lbrs_run_duration",
+            "dungeon:blackrock_spire_lower",
+            "run_ticks.p50",
+            6500,
+            9000,
+        ),
+        (
+            "target:lbrs_trash_fight",
+            "dungeon:blackrock_spire_lower",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
+        // [DGN-088] spec 14 §18.5, Upper Blackrock Spire (issue #54 I54.12).
+        (
+            "target:ubrs_fresh_clear",
+            "dungeon:blackrock_spire_upper",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:ubrs_run_duration",
+            "dungeon:blackrock_spire_upper",
+            "run_ticks.p50",
+            5000,
+            8000,
+        ),
+        (
+            "target:ubrs_trash_fight",
+            "dungeon:blackrock_spire_upper",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

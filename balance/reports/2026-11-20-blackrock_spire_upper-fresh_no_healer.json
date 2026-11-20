@@ -1,0 +1,134 @@
+{
+  "generated": "2026-11-20T04:43:51Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:d47debd7f8b563274a8e37fe2179b168851f667683854e81ff1279c8c352a400"
+  },
+  "dungeon": "dungeon:blackrock_spire_upper",
+  "party_spec": "party_spec:fresh_no_healer",
+  "party_spec_hash": "blake3:f38971e7fb27f4aef473233cf668283cd7ec69b75e96708de58971c205aa089b",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 3,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 3,
+    "wiped": 9997
+  },
+  "wipe_by_node": {
+    "event:ubrs.rookery": 2,
+    "event:ubrs.stadium": 109,
+    "pack:ubrs.captain": 1246,
+    "pack:ubrs.dragon_guards": 853,
+    "pack:ubrs.drakkisath": 6556,
+    "pack:ubrs.elites": 155,
+    "pack:ubrs.flamescales": 3,
+    "pack:ubrs.gyth": 103,
+    "pack:ubrs.hall_dragonspawn": 41,
+    "pack:ubrs.hall_guard": 168,
+    "pack:ubrs.hall_veterans": 31,
+    "pack:ubrs.iron_guards": 340,
+    "pack:ubrs.solakar": 9,
+    "pack:ubrs.the_beast": 381
+  },
+  "run_ticks": {
+    "p10": 5379,
+    "p50": 6015,
+    "p90": 6431,
+    "mean": 5891.513
+  },
+  "walk_ticks": {
+    "p10": 1735,
+    "p50": 2048,
+    "p90": 2048,
+    "mean": 1926.953
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 102,
+      "p50": 169,
+      "p90": 251,
+      "mean": 173.704
+    },
+    "boss": {
+      "p10": 96,
+      "p50": 270,
+      "p90": 383,
+      "mean": 248.269
+    },
+    "max": 867,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 12,
+      "p50": 13,
+      "p90": 14,
+      "mean": 12.867
+    },
+    "boss": {
+      "p10": 6,
+      "p50": 7,
+      "p90": 7,
+      "mean": 6.538
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 8875,
+      "tank": 1124
+    },
+    "by_spec": {
+      "spec:hunter.marksmanship": 2246,
+      "spec:mage.fire": 1870,
+      "spec:priest.shadow": 1942,
+      "spec:rogue.combat": 2816,
+      "spec:warrior.protection": 1124
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:priest.shadow": 10000
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 8.175,
+      "healer": 0.0,
+      "tank": 1.227
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 2703,
+    "boon:blessing_of_might": 8070,
+    "boon:elixir_of_the_mongoose": 7299,
+    "boon:flask_of_distilled_wisdom": 9379,
+    "boon:fortune_of_sayge": 100,
+    "boon:greater_arcane_elixir": 8147,
+    "boon:greater_stoneshield": 2647,
+    "boon:light_of_elune": 9405,
+    "boon:mana_spring": 9222,
+    "boon:mark_of_the_wild": 3812,
+    "boon:rallying_cry_of_the_dragonslayer": 7198,
+    "boon:shadow_protection": 272,
+    "boon:songflower_serenade": 8148,
+    "boon:soulstone": 7514,
+    "boon:spirit_of_zandalar": 1366,
+    "boon:treasure_map": 105,
+    "boon:warchiefs_blessing": 7303,
+    "boon:well_rested": 823
+  },
+  "loot_per_run": {
+    "items_mean": 12.569,
+    "gold_copper_mean": 76366.763,
+    "by_quality": {
+      "epic": 0.025,
+      "poor": 3.389,
+      "rare": 6.72,
+      "uncommon": 2.436
+    }
+  },
+  "xp_per_run_mean": 219476.947,
+  "elapsed_wall_ms": 131388
+}

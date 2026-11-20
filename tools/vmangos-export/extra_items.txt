@@ -555,3 +555,10 @@
 11929 blackrock_depths_upper_city  # Haunting Specter Leggings: Chest of the Seven, group 1
 11921 blackrock_depths_upper_city  # Impervious Giant: Chest of the Seven, group 2
 11927 blackrock_depths_upper_city  # Legplates of the Eternal Guardian: Chest of the Seven, group 2
+
+# bracket_blue tier at required level 59 (issue #54, I54.12, D8): both Spire parts' max 60 less
+# level_jitter. The dump has only six Rares of required level 59 that fit (no trinket, relic,
+# random-suffix, PvP or profession item), all Timbermaw and Argent Dawn reputation rewards, and
+# neither Spire part drops one. Only items some spec wears: 2 of the 6.
+19049 ragefire_chasm  # Timbermaw Brawlers: bracket_blue l59
+19058 ragefire_chasm  # Golden Mantle of the Dawn: bracket_blue l59

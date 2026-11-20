@@ -5739,6 +5739,27 @@
       }
     },
     {
+      "id": "item:golden_mantle_of_the_dawn",
+      "name": "Golden Mantle of the Dawn",
+      "icon": "INV_Shoulder_26",
+      "display_id": 31566,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "sta": 22,
+        "armor": 134
+      },
+      "sell_price_copper": 21845,
+      "buy_price_copper": 109227,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 19058
+      }
+    },
+    {
       "id": "item:golden_scale_cuirass",
       "name": "Golden Scale Cuirass",
       "icon": "INV_Chest_Chain_06",
@@ -13938,6 +13959,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13062
+      }
+    },
+    {
+      "id": "item:timbermaw_brawlers",
+      "name": "Timbermaw Brawlers",
+      "icon": "INV_Gauntlets_26",
+      "display_id": 34505,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "str": 23,
+        "sta": 10,
+        "armor": 112
+      },
+      "sell_price_copper": 15576,
+      "buy_price_copper": 77882,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 19049
       }
     },
     {

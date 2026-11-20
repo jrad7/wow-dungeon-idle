@@ -8003,6 +8003,7 @@ item/objectcomponents/shoulder/shoulder_leather_d_02black.blp
 item/objectcomponents/shoulder/shoulder_leather_d_02brown.blp
 item/objectcomponents/shoulder/shoulder_leather_d_02gray.blp
 item/objectcomponents/shoulder/shoulder_leather_d_02green.blp
+item/objectcomponents/shoulder/shoulder_leather_d_02silver.blp
 item/objectcomponents/shoulder/shoulder_leather_d_03black.blp
 item/objectcomponents/shoulder/shoulder_leather_d_03brown.blp
 item/objectcomponents/shoulder/shoulder_leather_d_03green.blp
@@ -10092,6 +10093,7 @@ item/texturecomponents/leguppertexture/leather_horde_a_01brown_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_a_01brown_pant_lu_f.blp
 item/texturecomponents/leguppertexture/leather_horde_a_01brown_pant_lu_m.blp
 item/texturecomponents/leguppertexture/leather_horde_a_02red_pant_lu_u.blp
+item/texturecomponents/leguppertexture/leather_horde_a_04red_belt_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_a_05brown_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_b_01green_pant_lu_u.blp
 item/texturecomponents/leguppertexture/leather_horde_b_02black_belt_lu_u.blp

@@ -34,7 +34,7 @@ Items exported:
   items/blackrock_spire_upper.json: 62
   items/deadmines.json: 78
   items/maraudon.json: 97
-  items/ragefire_chasm.json: 693
+  items/ragefire_chasm.json: 695
   items/razorfen_downs.json: 24
   items/razorfen_kraul.json: 107
   items/scarlet_monastery_armory.json: 40
@@ -108,7 +108,7 @@ Left out or not mapped:
   Creature resistance or immunity dropped: 482
   Creature spells and scripts not imported: 683
   Item carry limit dropped: 103
-  Item equip spell unmapped: 300
+  Item equip spell unmapped: 301
   Item race limit dropped: 9
   Item set dropped: 64
   Item skipped: 2287
@@ -2085,7 +2085,7 @@ Item carry limit dropped (103):
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
   9467 Gahz'rilla Fang: 1
-Item equip spell unmapped (300):
+Item equip spell unmapped (301):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -2286,6 +2286,7 @@ Item equip spell unmapped (300):
   18728 Anastari Heirloom: spell 9413
   18745 Sacred Cloth Leggings: spell 9343
   19052 Dawn Treaders: spell 13669
+  19058 Golden Mantle of the Dawn: spell 13669
   19507 Inquisitor's Shawl: spell 9415
   19508 Branded Leather Bracers: spell 9142
   1979 Wall of the Dead: spell 19409

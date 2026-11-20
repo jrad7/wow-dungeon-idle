@@ -3738,7 +3738,7 @@ fn every_wearable_item_has_a_display_id() {
     // Scorpid and Smolderweb, 3. I54.5: its Bloodaxe side, Zigris, Halycon,
     // Gizrul and Wyrmthalak, 48. I54.7: Upper Blackrock Spire's trash, 17. I54.8: its
     // Incarcerators, Emberseer, Rookery, Solakar and Goraluk, 12. I54.9: its Stadium waves,
-    // Gyth, Rend, The Beast, Drakkisath and his guards, 33.
+    // Gyth, Rend, The Beast, Drakkisath and his guards, 33. I54.12: bracket_blue's level-59 tier, 2.
     assert_eq!(
         worn,
         636 + 29
@@ -3787,7 +3787,8 @@ fn every_wearable_item_has_a_display_id() {
             + 48
             + 17
             + 12
-            + 33,
+            + 33
+            + 2,
         "the export's items and the stand-ins"
     );
 }
