@@ -193,7 +193,7 @@
     {
       "id": "modifier:chromatic_chaos",
       "name": "Chromatic Chaos",
-      "icon": "Spell_Shadow_MindTwisting",
+      "icon": "Spell_Shadow_UnholyFrenzy",
       "on_enemies": "aura:modifier.chromatic_chaos",
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",

@@ -556,7 +556,7 @@
     {
       "id": "aura:modifier.chromatic_chaos",
       "name": "Chromatic Chaos",
-      "icon": "Spell_Shadow_MindTwisting",
+      "icon": "Spell_Shadow_UnholyFrenzy",
       "kind": "buff",
       "scope": "combat",
       "duration_ticks": 18000,

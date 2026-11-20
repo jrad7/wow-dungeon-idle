@@ -212,3 +212,17 @@ fn blackrock_depths_detention_block_leaves_no_model_behind() {
 fn blackrock_depths_upper_city_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:blackrock_depths_upper_city");
 }
+
+// [PRES-024] [PRES-110]
+#[test]
+fn blackrock_spire_lower_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:blackrock_spire_lower");
+}
+
+// [PRES-024] [PRES-110] [DGN-072]: Upper Blackrock Spire shares Lower Blackrock Spire's interior,
+// and the run before the watched one is Lower Blackrock Spire's, so leaving one part and entering
+// the other must free every model once and leave none behind.
+#[test]
+fn blackrock_spire_upper_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:blackrock_spire_upper");
+}

@@ -424,6 +424,14 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:blackrock_depths_upper_city".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:blackrock_spire_lower".to_owned())
+    ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:blackrock_spire_upper".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
@@ -441,6 +449,8 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Locked: clear Maraudon first",
         "Locked: clear The Temple of Atal'Hakkar first",
         "Locked: clear Blackrock Depths: Detention Block first",
+        "Locked: clear Blackrock Depths: Upper City first",
+        "Locked: clear Lower Blackrock Spire first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -463,6 +473,8 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Unlocked by clearing The Temple of Atal'Hakkar",
         "Unlocked by clearing Blackrock Depths: Detention Block",
         "Unlocked by clearing Blackrock Depths: Upper City",
+        "Unlocked by clearing Lower Blackrock Spire",
+        "Unlocked by clearing Upper Blackrock Spire",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -487,6 +499,8 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:nightmare", true),
         ("modifier:shackled", true),
         ("modifier:firestorm", true),
+        ("modifier:shrunken", true),
+        ("modifier:chromatic_chaos", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }
