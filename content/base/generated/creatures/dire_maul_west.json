@@ -366,6 +366,151 @@
       }
     },
     {
+      "id": "creature:eye_of_immolthar",
+      "name": "Eye of Immol'thar",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "normal",
+      "kind": "not_specified",
+      "stats": {
+        "health": 592,
+        "resource_max": 0,
+        "attack_power": 11,
+        "spell_power": 11,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.eye_of_immolthar"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eye_of_immolthar.default",
+      "display": {
+        "display_id": 14430,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 5000,
+      "source": {
+        "vmangos_entry": 14396,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ferra",
+      "name": "Ferra",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 15260,
+        "resource_max": 0,
+        "attack_power": 653,
+        "spell_power": 653,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.charge",
+        "ability:creature.maul"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ferra.default",
+      "loot": "loot:ferra",
+      "display": {
+        "display_id": 1083,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 14308,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:illyanna_ravenoak",
+      "name": "Illyanna Ravenoak",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 17094,
+        "resource_max": 7302,
+        "attack_power": 562,
+        "spell_power": 562,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.volley",
+        "ability:creature.multi_shot",
+        "ability:creature.immolation_trap"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.illyanna_ravenoak.default",
+      "loot": "loot:illyanna_ravenoak",
+      "display": {
+        "display_id": 11270,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23574,
+          "ranged": 24931
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11488,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:immolthar",
+      "name": "Immol'thar",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "demon",
+      "stats": {
+        "health": 37728,
+        "resource_max": 0,
+        "attack_power": 859,
+        "spell_power": 859,
+        "armor": 3521,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.trample",
+        "ability:creature.infected_bite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.immolthar.default",
+      "loot": "loot:immolthar",
+      "display": {
+        "display_id": 14173,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11496,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:ironbark_protector",
       "name": "Ironbark Protector",
       "level": [
@@ -398,6 +543,45 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11459,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:magister_kalendris",
+      "name": "Magister Kalendris",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 20757,
+        "resource_max": 9736,
+        "attack_power": 709,
+        "spell_power": 709,
+        "armor": 2791,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.kalendris_shadowform",
+        "ability:creature.dominate_mind",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.mind_flay",
+        "ability:creature.mind_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.magister_kalendris.default",
+      "loot": "loot:magister_kalendris",
+      "display": {
+        "display_id": 14384,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11487,
         "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
       }
     },
@@ -502,6 +686,47 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11458,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:prince_tortheldrin",
+      "name": "Prince Tortheldrin",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 31440,
+        "resource_max": 0,
+        "attack_power": 1109,
+        "spell_power": 1109,
+        "armor": 3697,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.counterspell",
+        "ability:creature.whirlwind",
+        "ability:creature.tortheldrin_arcane_blast",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.prince_tortheldrin.default",
+      "loot": "loot:prince_tortheldrin",
+      "display": {
+        "display_id": 11256,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 30638,
+          "off_hand": 30638
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11486,
         "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
       }
     },

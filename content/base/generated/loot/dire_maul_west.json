@@ -390,6 +390,57 @@
       }
     },
     {
+      "id": "loot:ferra",
+      "entries": [],
+      "coin_copper": [
+        162,
+        812
+      ],
+      "source": {
+        "vmangos_entry": 14308,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:illyanna_ravenoak",
+      "entries": [
+        {
+          "item": "item:bouquet_of_red_roses",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30320",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        822,
+        1222
+      ],
+      "source": {
+        "vmangos_entry": 11488,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:immolthar",
+      "entries": [
+        {
+          "reference": "loot:ref.30327",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30327",
+          "chance_bp": 10000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11496,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:ironbark_protector",
       "entries": [
         {
@@ -471,6 +522,27 @@
       ],
       "source": {
         "vmangos_entry": 11459,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:magister_kalendris",
+      "entries": [
+        {
+          "item": "item:smooth_leather_boots",
+          "chance_bp": 6667
+        },
+        {
+          "reference": "loot:ref.30319",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        992,
+        2111
+      ],
+      "source": {
+        "vmangos_entry": 11487,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -658,6 +730,150 @@
       }
     },
     {
+      "id": "loot:prince_tortheldrin",
+      "entries": [
+        {
+          "reference": "loot:ref.30315",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30315",
+          "chance_bp": 10000,
+          "group": 1
+        },
+        {
+          "item": "item:green_winter_hat",
+          "chance_bp": 10000,
+          "group": 4
+        }
+      ],
+      "coin_copper": [
+        1418,
+        3263
+      ],
+      "source": {
+        "vmangos_entry": 11486,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30315",
+      "entries": [
+        {
+          "item": "item:chestplate_of_tranquility",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:bracers_of_the_eclipse",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:timeworn_mace",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:silvermoon_leggings",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:eldritch_reinforced_legplates",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:stoneshatter",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:distracting_dagger",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:emerald_flame_ring",
+          "chance_bp": 1000,
+          "group": 1
+        },
+        {
+          "item": "item:mind_carver",
+          "chance_bp": 1000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30315,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30319",
+      "entries": [
+        {
+          "item": "item:amplifying_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magically_sealed_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mindtap_talisman",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:flamescarred_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elder_magus_pendant",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30319,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30320",
+      "entries": [
+        {
+          "item": "item:well_balanced_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gauntlets_of_accuracy",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:force_imbued_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:padres_trousers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30320,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30321",
       "entries": [
         {
@@ -683,6 +899,65 @@
       ],
       "source": {
         "vmangos_entry": 30321,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30327",
+      "entries": [
+        {
+          "item": "item:vigilance_charm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blade_of_the_new_moon",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:quickdraw_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:odious_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:evil_eye_pendant",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bile_etched_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:robe_of_everlasting_night",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cloak_of_the_cosmos",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:eyestalk_cord",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:demon_howl_wristguards",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30327,
         "vmangos_table": "reference_loot_template"
       }
     },

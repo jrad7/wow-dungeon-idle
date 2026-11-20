@@ -2587,6 +2587,88 @@ fn dmw_court_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §20.3: Dire Maul: West's bosses (Illyanna Ravenoak with Ferra, Magister
+// Kalendris, Immol'thar with his Eyes, Prince Tortheldrin) are exported at their dump levels and
+// ranks, Ferra `Elite` and the Eyes `Normal`; each kit uses the abilities §20.3 gives it, and
+// Kalendris' Shadowform (60 %) and Immol'thar's Enrage (30 %) are `self_hp_below_bp` rules. The
+// Eyes carry no loot table, and Ferra's drops no item (issue #55, I55.7).
+#[test]
+fn dmw_bosses_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("illyanna_ravenoak", Classification::Boss, [60, 60]),
+        ("ferra", Classification::Elite, [60, 60]),
+        ("magister_kalendris", Classification::Boss, [59, 60]),
+        ("immolthar", Classification::Boss, [61, 61]),
+        ("eye_of_immolthar", Classification::Normal, [59, 59]),
+        ("prince_tortheldrin", Classification::Boss, [60, 61]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    assert!(
+        creature("eye_of_immolthar").loot.is_none(),
+        "the Eyes have no loot table"
+    );
+    let ferra = db.by_id(creature("ferra").loot.as_ref().unwrap()).unwrap();
+    assert!(ferra.entries.is_empty(), "Ferra's table drops an item");
+    let uses = |slug: &str, ability: &str| {
+        db.by_id(&creature(slug).gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("illyanna_ravenoak", "ability:creature.volley"),
+        ("illyanna_ravenoak", "ability:creature.multi_shot"),
+        ("illyanna_ravenoak", "ability:creature.immolation_trap"),
+        ("ferra", "ability:creature.charge"),
+        ("ferra", "ability:creature.maul"),
+        ("magister_kalendris", "ability:creature.mind_blast"),
+        ("magister_kalendris", "ability:creature.mind_flay"),
+        ("magister_kalendris", "ability:creature.dominate_mind"),
+        ("magister_kalendris", "ability:creature.shadow_word_pain"),
+        ("immolthar", "ability:creature.trample"),
+        ("immolthar", "ability:creature.infected_bite"),
+        ("eye_of_immolthar", "ability:creature.eye_of_immolthar"),
+        ("prince_tortheldrin", "ability:creature.whirlwind"),
+        (
+            "prince_tortheldrin",
+            "ability:creature.tortheldrin_arcane_blast",
+        ),
+        ("prince_tortheldrin", "ability:creature.counterspell"),
+        ("prince_tortheldrin", "ability:creature.thrash"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    for (slug, bp, ability) in [
+        (
+            "magister_kalendris",
+            6000,
+            "ability:creature.kalendris_shadowform",
+        ),
+        ("immolthar", 3000, "ability:creature.enrage"),
+    ] {
+        let list = db.by_id(&creature(slug).gambits).unwrap();
+        assert!(
+            list.gambits.iter().any(
+                |g| matches!(g.condition, Condition::SelfHpBelowBp { bp: b } if b == bp)
+                    && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+            ),
+            "{slug} does not use {ability} below {bp} bp"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -3961,7 +4043,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
     // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
     // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5),
-    // 9 for its Highborne court (I55.6):
+    // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4001,6 +4083,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 11
             + 9
             + 9
+            + 6
     );
 }
 
@@ -4072,7 +4155,7 @@ fn every_wearable_item_has_a_display_id() {
     // Gyth, Rend, The Beast, Drakkisath and his guards, 33. I54.12: bracket_blue's level-59 tier, 2.
     // Issue #55, I55.2: Dire Maul: East's Warpwood, Pusillin and Alzzin, 9. I55.3: its
     // Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib, 15. I55.5: Dire Maul: West's gardens,
-    // prison elementals and Tendris Warpwood, 8. I55.6: its Highborne court, 2.
+    // prison elementals and Tendris Warpwood, 8. I55.6: its Highborne court, 2. I55.7: its bosses, 28.
     assert_eq!(
         worn,
         636 + 29
@@ -4126,7 +4209,8 @@ fn every_wearable_item_has_a_display_id() {
             + 9
             + 15
             + 8
-            + 2,
+            + 2
+            + 28,
         "the export's items and the stand-ins"
     );
 }
@@ -4174,7 +4258,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Zevrim, Hydrospawn, Lethtendris and Pimgib kits (I55.3: the Satyr, Betrayer, Rogue,
 // Shadowstalker and Lethtendris), none of Dire Maul: West's 9 gardens, prison elemental and
 // Tendris Warpwood kits (I55.5), 2 of its 9 Highborne court kits (I55.6: the Eldreth Seether and
-// Sorcerer); the exporter
+// Sorcerer), 2 of its 6 boss kits (I55.7: Illyanna Ravenoak and Prince Tortheldrin); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4226,6 +4310,7 @@ fn kit_creatures_hold_their_weapons() {
             + 5
             + 5
             + 5
+            + 2
             + 2
     );
     // Scimitar and falchion: two weapons.

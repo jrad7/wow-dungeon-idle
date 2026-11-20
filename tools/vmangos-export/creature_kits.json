@@ -4647,6 +4647,72 @@
       "classification": "normal",
       "abilities": [],
       "gambits": "gambit:creature.rotting_highborne.default"
+    },
+    {
+      "entry": 11488,
+      "dungeon": "dire_maul_west",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.volley",
+        "ability:creature.multi_shot",
+        "ability:creature.immolation_trap"
+      ],
+      "gambits": "gambit:creature.illyanna_ravenoak.default"
+    },
+    {
+      "entry": 14308,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.charge",
+        "ability:creature.maul"
+      ],
+      "gambits": "gambit:creature.ferra.default"
+    },
+    {
+      "entry": 11487,
+      "dungeon": "dire_maul_west",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.kalendris_shadowform",
+        "ability:creature.dominate_mind",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.mind_flay",
+        "ability:creature.mind_blast"
+      ],
+      "gambits": "gambit:creature.magister_kalendris.default"
+    },
+    {
+      "entry": 11496,
+      "dungeon": "dire_maul_west",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.trample",
+        "ability:creature.infected_bite"
+      ],
+      "gambits": "gambit:creature.immolthar.default"
+    },
+    {
+      "entry": 14396,
+      "dungeon": "dire_maul_west",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.eye_of_immolthar"
+      ],
+      "gambits": "gambit:creature.eye_of_immolthar.default"
+    },
+    {
+      "entry": 11486,
+      "dungeon": "dire_maul_west",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.counterspell",
+        "ability:creature.whirlwind",
+        "ability:creature.tortheldrin_arcane_blast",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.prince_tortheldrin.default"
     }
   ]
 }

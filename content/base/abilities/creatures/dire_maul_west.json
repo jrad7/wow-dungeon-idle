@@ -340,6 +340,224 @@
         "spell_visual": 183
       },
       "notes": "Spec 14 §20.2: the Eldreth Phantasm's Call of the Grave (spell 17831, a shadow curse that strikes after 60 s; EventAI, every 15-20 s). A shadow damage-over-time for 18 s."
+    },
+    {
+      "id": "ability:creature.volley",
+      "name": "Volley",
+      "icon": "Ability_Marksmanship",
+      "school": "arcane",
+      "cast_ticks": 10,
+      "cooldown_ticks": 350,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "ranged",
+            "flat": 30,
+            "coef_bp": 7000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 3300
+      },
+      "notes": "Spec 14 §20.3: Illyanna Ravenoak's Volley (spell 22908, arcane, a 6 s channel of arrows on the area; her spell list, every 60-65 s). A party arcane hit on a 35 s cooldown. Shared."
+    },
+    {
+      "id": "ability:creature.immolation_trap",
+      "name": "Immolation Trap",
+      "icon": "Spell_Fire_FlameShock",
+      "school": "fire",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.immolation_trap"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3302
+      },
+      "notes": "Spec 14 §20.3: Illyanna Ravenoak's Immolation Trap (spell 22910, a fire trap at her feet; her spell list, every 10-15 s). There is no ground to trap, so the fire damage-over-time lands on one hero. Shared."
+    },
+    {
+      "id": "ability:creature.maul",
+      "name": "Maul",
+      "icon": "Ability_Druid_Maul",
+      "school": "physical",
+      "cooldown_ticks": 60,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 10,
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 166
+      },
+      "notes": "Spec 14 §20.3: Ferra's Maul (spell 17156, weapon damage +10; EventAI, every 5-8 s). A heavy hit on her target. Shared."
+    },
+    {
+      "id": "ability:creature.mind_flay",
+      "name": "Mind Flay",
+      "icon": "Spell_Shadow_SiphonMana",
+      "school": "shadow",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.mind_flay"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 277
+      },
+      "notes": "Spec 14 §20.3: Magister Kalendris's Mind Flay (spell 22919, shadow, 240 every second for 3 s and a slow; EventAI, every 9-12 s). A 3 s shadow damage-over-time; the slow is left out. Shared."
+    },
+    {
+      "id": "ability:creature.kalendris_shadowform",
+      "name": "Shadowform",
+      "icon": "Spell_Shadow_Shadowform",
+      "school": "shadow",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.kalendris_shadowform",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3619
+      },
+      "notes": "Spec 14 §20.3: Magister Kalendris's Shadowform (spell 22917: shadow damage done +40 %, physical damage taken −40 %; EventAI, cast at 60 % health, removed at 30 %). Once a fight below 60 %, held for the rest of it."
+    },
+    {
+      "id": "ability:creature.eye_of_immolthar",
+      "name": "Eye of Immol'thar",
+      "icon": "Spell_Nature_Slow",
+      "school": "shadow",
+      "cast_ticks": 5,
+      "cooldown_ticks": 70,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.eye_of_immolthar"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 68
+      },
+      "notes": "Spec 14 §20.3: the Eye of Immol'thar's gaze (spell 22909, shadow: movement, attack and casting speed −52 %; its spell list, every 6-7 s, and on aggro). Casts take 50 % longer, Curse of Tongues' shape; the attack slow is left out."
+    },
+    {
+      "id": "ability:creature.tortheldrin_arcane_blast",
+      "name": "Arcane Blast",
+      "icon": "Spell_Nature_WispSplode",
+      "school": "arcane",
+      "cooldown_ticks": 110,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 60,
+            "coef_bp": 13000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "modify_threat": {
+            "on": "target",
+            "op": {
+              "scale_bp": 5000
+            }
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2068
+      },
+      "notes": "Spec 14 §20.3: Prince Tortheldrin's Arcane Blast (spell 22920, arcane 875-1125 and a knock back; EventAI, every 10-12 s, then his target's threat cut by 50 %). An arcane hit and the threat cut, `knock_away`'s place in the fight; the knock back has no position to move."
     }
   ]
 }

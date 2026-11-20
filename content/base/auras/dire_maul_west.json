@@ -100,6 +100,101 @@
         "dot"
       ],
       "notes": "Spec 14 §20.2: Call of the Grave (spell 17831) as a shadow damage-over-time, every 3 s for 18 s."
+    },
+    {
+      "id": "aura:creature.immolation_trap",
+      "name": "Immolation Trap",
+      "icon": "Spell_Fire_FlameShock",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "flat": 20,
+              "coef_bp": 2000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §20.3: Immolation Trap's burn, fire every 3 s for 15 s."
+    },
+    {
+      "id": "aura:creature.mind_flay",
+      "name": "Mind Flay",
+      "icon": "Spell_Shadow_SiphonMana",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 10,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "flat": 25,
+              "coef_bp": 2500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §20.3: Mind Flay (spell 22919), shadow every 1 s for 3 s."
+    },
+    {
+      "id": "aura:creature.kalendris_shadowform",
+      "name": "Shadowform",
+      "icon": "Spell_Shadow_Shadowform",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": false,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 4000
+          }
+        }
+      ],
+      "notes": "Spec 14 §20.3: Shadowform (spell 22917) as shadow damage done +40 % for the rest of the fight; its physical damage cut and vanilla's removal at 30 % are left out."
+    },
+    {
+      "id": "aura:creature.eye_of_immolthar",
+      "name": "Eye of Immol'thar",
+      "icon": "Spell_Nature_Slow",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "cast_time_mod": {
+            "bp": 5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §20.3: the Eye's gaze (spell 22909) as casts 50 % longer for 10 s."
     }
   ]
 }

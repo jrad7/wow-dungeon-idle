@@ -470,6 +470,210 @@
         }
       ],
       "notes": "Spec 14 §20.2: melee only; its Summon Cadaverous Worm 22825 on death left out."
+    },
+    {
+      "id": "gambit:creature.illyanna_ravenoak.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.volley",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.multi_shot",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.immolation_trap",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.immolation_trap"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.3: Volley 22908 and Immolation Trap 22910 (her spell list), Multi-Shot 20735 (EventAI) as the shared `multi_shot`; Concussive Shot 22914 left out."
+    },
+    {
+      "id": "gambit:creature.ferra.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.charge",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.maul",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.3: Charge 22911 (EventAI, at a hero 8-25 yards away) as the shared `charge` on a random hero, and Maul 17156 (EventAI)."
+    },
+    {
+      "id": "gambit:creature.magister_kalendris.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.kalendris_shadowform",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.dominate_mind",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_word_pain",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.shadow_word_pain"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mind_flay",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.3: Dominate Mind 7645 as the shared `dominate_mind`, Shadow Word: Pain 17146, Mind Flay 22919, Mind Blast 17287 (EventAI); Shadowform 22917 once below 60 %, held for the fight."
+    },
+    {
+      "id": "gambit:creature.immolthar.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.infected_bite",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.infected_bite"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.3: Trample 5568 and Infected Bite 16128 (EventAI); Enrage 8269 once below 30 % as the shared `enrage`. His Eye of Immol'thar 22899 is the pack's wave of Eyes at 50 % (I55.8); Portal of Immol'thar 22950 left out."
+    },
+    {
+      "id": "gambit:creature.eye_of_immolthar.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.eye_of_immolthar",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.eye_of_immolthar"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.3: Eye of Immol'thar 22909 (its spell list, every 6-7 s) on a hero not already slowed."
+    },
+    {
+      "id": "gambit:creature.prince_tortheldrin.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.counterspell",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.whirlwind",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.tortheldrin_arcane_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.3: Counterspell 20537 (his spell list) as the shared `counterspell`, Whirlwind 15589, Arcane Blast 22920 with its 50 % threat cut, Thrash 3391 (EventAI); his Summon 22995 left out."
     }
   ]
 }
