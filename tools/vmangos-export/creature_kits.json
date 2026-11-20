@@ -4151,6 +4151,95 @@
         "ability:creature.strike"
       ],
       "gambits": "gambit:creature.goraluk_anvilcrack.default"
+    },
+    {
+      "entry": 10442,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.fireball_volley",
+        "ability:creature.frostbolt",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.chromatic_whelp.default"
+    },
+    {
+      "entry": 10447,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.chromatic_dragonspawn.default"
+    },
+    {
+      "entry": 10742,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.mend_dragon"
+      ],
+      "gambits": "gambit:creature.blackhand_dragon_handler.default"
+    },
+    {
+      "entry": 10339,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.chromatic_chaos",
+        "ability:creature.gyth_freeze",
+        "ability:creature.corrosive_acid_breath",
+        "ability:creature.flame_breath"
+      ],
+      "gambits": "gambit:creature.gyth.default"
+    },
+    {
+      "entry": 10429,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.whirlwind",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.warchief_rend_blackhand.default"
+    },
+    {
+      "entry": 10430,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.terrifying_roar",
+        "ability:creature.flamebreak",
+        "ability:creature.immolate"
+      ],
+      "gambits": "gambit:creature.the_beast.default"
+    },
+    {
+      "entry": 10814,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.knockdown",
+        "ability:creature.mortal_strike",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.chromatic_elite_guard.default"
+    },
+    {
+      "entry": 10363,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.drakkisath_rage",
+        "ability:creature.conflagration",
+        "ability:creature.flamestrike",
+        "ability:creature.thunderclap",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.general_drakkisath.default"
     }
   ]
 }

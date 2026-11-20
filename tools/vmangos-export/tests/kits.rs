@@ -60,7 +60,8 @@ fn every_kit_matches_its_creature_def() {
     // trolls, Vosh'gajin and Voone (I54.3), 8 for its Firebrands, spiders, Scorpid and
     // Smolderweb (I54.4), 11 for its Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak
     // (I54.5), 11 for Upper Blackrock Spire's trash (I54.7), 7 for its Incarcerators, Emberseer,
-    // Rookery, Solakar and Goraluk (I54.8).
+    // Rookery, Solakar and Goraluk (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
+    // Drakkisath and his guards (I54.9).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -94,6 +95,7 @@ fn every_kit_matches_its_creature_def() {
             + 11
             + 11
             + 7
+            + 8
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
@@ -128,7 +130,8 @@ fn every_kit_matches_its_creature_def() {
             + 8
             + 11
             + 11
-            + 7,
+            + 7
+            + 8,
         "an entry is listed twice"
     );
 
@@ -186,7 +189,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // I54.2), + 10 for its Smolderthorn trolls, Vosh'gajin and Voone (I54.3), + 8 for its
     // Firebrands, spiders, Scorpid and Smolderweb (I54.4), + 11 for its Bloodaxe side, Zigris,
     // Halycon, Gizrul and Wyrmthalak (I54.5), + 11 for Upper Blackrock Spire's trash (I54.7),
-    // + 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk (I54.8).
+    // + 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk (I54.8), + 8 for its
+    // Stadium waves, Gyth, Rend, The Beast, Drakkisath and his guards (I54.9).
     assert_eq!(
         checked,
         53 + 26
@@ -220,6 +224,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 11
             + 11
             + 7
+            + 8
     );
 }
 

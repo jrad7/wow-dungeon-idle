@@ -42,6 +42,44 @@
       }
     },
     {
+      "id": "creature:blackhand_dragon_handler",
+      "name": "Blackhand Dragon Handler",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 13734,
+        "resource_max": 0,
+        "attack_power": 653,
+        "spell_power": 653,
+        "armor": 11265,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mend_dragon"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_dragon_handler.default",
+      "loot": "loot:blackhand_dragon_handler",
+      "display": {
+        "display_id": 10176,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10742,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:blackhand_dreadweaver",
       "name": "Blackhand Dreadweaver",
       "level": [
@@ -277,6 +315,161 @@
       }
     },
     {
+      "id": "creature:chromatic_dragonspawn",
+      "name": "Chromatic Dragonspawn",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 22890,
+        "resource_max": 0,
+        "attack_power": 816,
+        "spell_power": 816,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.chromatic_dragonspawn.default",
+      "loot": "loot:chromatic_dragonspawn",
+      "display": {
+        "display_id": 10094,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21194
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10447,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:chromatic_elite_guard",
+      "name": "Chromatic Elite Guard",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 36624,
+        "resource_max": 0,
+        "attack_power": 1187,
+        "spell_power": 1187,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.knockdown",
+        "ability:creature.mortal_strike",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.chromatic_elite_guard.default",
+      "loot": "loot:chromatic_elite_guard",
+      "display": {
+        "display_id": 10116,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22402
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10814,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:chromatic_whelp",
+      "name": "Chromatic Whelp",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "normal",
+      "kind": "dragonkin",
+      "resource": "mana",
+      "stats": {
+        "health": 5168,
+        "resource_max": 6867,
+        "attack_power": 563,
+        "spell_power": 563,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fireball_volley",
+        "ability:creature.frostbolt",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.chromatic_whelp.default",
+      "loot": "loot:chromatic_whelp",
+      "display": {
+        "display_id": 10095,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10442,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:general_drakkisath",
+      "name": "General Drakkisath",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 121388,
+        "resource_max": 0,
+        "attack_power": 1762,
+        "spell_power": 1762,
+        "armor": 3574,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.drakkisath_rage",
+        "ability:creature.conflagration",
+        "ability:creature.flamestrike",
+        "ability:creature.thunderclap",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.general_drakkisath.default",
+      "loot": "loot:general_drakkisath",
+      "display": {
+        "display_id": 10115,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22906
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10363,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:goraluk_anvilcrack",
       "name": "Goraluk Anvilcrack",
       "level": [
@@ -312,6 +505,43 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10899,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gyth",
+      "name": "Gyth",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 48555,
+        "resource_max": 0,
+        "attack_power": 847,
+        "spell_power": 847,
+        "armor": 3574,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chromatic_chaos",
+        "ability:creature.gyth_freeze",
+        "ability:creature.corrosive_acid_breath",
+        "ability:creature.flame_breath"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gyth.default",
+      "loot": "loot:gyth",
+      "display": {
+        "display_id": 9806,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10339,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     },
@@ -691,6 +921,82 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10264,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:the_beast",
+      "name": "The Beast",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 121388,
+        "resource_max": 0,
+        "attack_power": 1762,
+        "spell_power": 1762,
+        "armor": 3574,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.terrifying_roar",
+        "ability:creature.flamebreak",
+        "ability:creature.immolate"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.the_beast.default",
+      "loot": "loot:the_beast",
+      "display": {
+        "display_id": 10193,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10430,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:warchief_rend_blackhand",
+      "name": "Warchief Rend Blackhand",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 48555,
+        "resource_max": 0,
+        "attack_power": 1080,
+        "spell_power": 1080,
+        "armor": 3574,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.whirlwind",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.warchief_rend_blackhand.default",
+      "loot": "loot:warchief_rend_blackhand",
+      "display": {
+        "display_id": 9778,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22411
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10429,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     }

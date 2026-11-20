@@ -508,6 +508,268 @@
         }
       ],
       "notes": "Spec 14 §18.3: Strike 15580, and Head Crack 16172 and Backhand 6253 on a random hero (the shared strike and task I54.7's head_crack and backhand)."
+    },
+    {
+      "id": "gambit:creature.chromatic_whelp.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fireball_volley",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.lightning_bolt",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Frostbolt 16249, Fireball Volley 16250 and Lightning Bolt 12167 (the shared frostbolt, fireball_volley and lightning_bolt). No spawn row: a Stadium wave add (task I54.10)."
+    },
+    {
+      "id": "gambit:creature.chromatic_dragonspawn.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Strike 15580 and Cleave 15663 (the shared strike and cleave). Elite, as the dump's rank 1. No spawn row: a Stadium wave add (task I54.10)."
+    },
+    {
+      "id": "gambit:creature.blackhand_dragon_handler.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.mend_dragon",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Mend Dragon 16637, a heal on the most wounded ally below 60 % (vanilla's a heal-over-time on a dragon). Elite, as the dump's rank 1. No spawn row: a Stadium wave add (task I54.10)."
+    },
+    {
+      "id": "gambit:creature.gyth.default",
+      "gambits": [
+        {
+          "priority": 1,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.chromatic_chaos",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.gyth_freeze",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.corrosive_acid_breath",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.flame_breath",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Flame Breath 16390 (task I53.10's shared flame_breath), Freeze 16350 (a frost hit and a 3 s stun), Corrosive Acid Breath 16359 (a nature hit and armor -20 % on his target and two more), and EventAI's Chromatic Chaos 16337 below 50 % (a fight-long damage self-buff). Left out: Knock Away 10101, Rend's ride (Rend Blackhand Mounts 16167) and the 20 % summon of Rend, which task I54.10's boss sequence stands for. Boss, where the dump ranks him elite. No spawn row."
+    },
+    {
+      "id": "gambit:creature.warchief_rend_blackhand.default",
+      "gambits": [
+        {
+          "priority": 1,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 2000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.whirlwind",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Whirlwind 13736 (the shared whirlwind, a party hit), Mortal Strike 15708 and Cleave 15754 (the shared mortal_strike and cleave), and EventAI's Enrage 8269 at 20 % (the shared enrage, once). Fought on foot, after Gyth (task I54.10)."
+    },
+    {
+      "id": "gambit:creature.the_beast.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.terrifying_roar",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.flamebreak",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3, from AzerothCore boss_the_beast: Flamebreak 16785 (a fire hit on every hero), Immolate 15570 on a random hero (the shared immolate) and Terrifying Roar 14100 (a party stun of 2 s, as the fear). Left out: Berserker Charge 16636, Fireball 16788 and Fire Blast 16144, which the script also casts, and the orcs it sends running."
+    },
+    {
+      "id": "gambit:creature.chromatic_elite_guard.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.knockdown",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Mortal Strike 15708, Strike 15580 and Knockdown 16790 (the shared mortal_strike, strike and knockdown). Elite, as the dump's rank 1; stands with Drakkisath (task I54.10)."
+    },
+    {
+      "id": "gambit:creature.general_drakkisath.default",
+      "gambits": [
+        {
+          "priority": 1,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.drakkisath_rage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.conflagration",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.flamestrike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.thunderclap",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Conflagration 16805 on a random hero (a fire DoT with a 2 s stun), Flamestrike 16419 (the shared flamestrike, a party hit), Thunderclap 15588 and Cleave 15754 (the shared thunderclap and cleave), and Rage 16789 once below 50 % (a fight-long damage self-buff). Pierce Armor 12097 is left to a later tune."
     }
   ]
 }

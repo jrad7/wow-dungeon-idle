@@ -2857,6 +2857,137 @@ fn ubrs_bosses_part1_follow_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §18.3: Upper Blackrock Spire's last bosses and their adds. Gyth, Warchief
+// Rend Blackhand, The Beast and General Drakkisath are `boss` at their dump levels (62, above the
+// band, issue #54 D2 (a); Gyth, rank 1 in the dump, authored boss); the Stadium's Chromatic Whelp
+// is normal, its Dragonspawn and Dragon Handler and Drakkisath's Elite Guards elite. The Handler
+// heals the most wounded ally; Gyth's Chromatic Chaos, Drakkisath's Rage and Rend's Enrage wait
+// for their marks; Freeze and Terrifying Roar stun, Corrosive Acid lowers armor, Conflagration
+// burns over time and stuns (issue #54, I54.9).
+#[test]
+fn ubrs_bosses_part2_follow_spec_14() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::combat::TargetSelector;
+    use idle_content::common::Stat;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level, class) in [
+        ("chromatic_whelp", [57, 58], Classification::Normal),
+        ("chromatic_dragonspawn", [59, 60], Classification::Elite),
+        ("blackhand_dragon_handler", [59, 60], Classification::Elite),
+        ("gyth", [62, 62], Classification::Boss),
+        ("warchief_rend_blackhand", [62, 62], Classification::Boss),
+        ("the_beast", [62, 62], Classification::Boss),
+        ("chromatic_elite_guard", [59, 60], Classification::Elite),
+        ("general_drakkisath", [62, 62], Classification::Boss),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap().gambits.clone();
+    let uses = |slug: &str, ability: &str| {
+        gambits(slug)
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("chromatic_whelp", "ability:creature.frostbolt"),
+        ("chromatic_whelp", "ability:creature.fireball_volley"),
+        ("chromatic_whelp", "ability:creature.lightning_bolt"),
+        ("chromatic_dragonspawn", "ability:creature.strike"),
+        ("chromatic_dragonspawn", "ability:creature.cleave"),
+        ("gyth", "ability:creature.flame_breath"),
+        ("gyth", "ability:creature.gyth_freeze"),
+        ("gyth", "ability:creature.corrosive_acid_breath"),
+        ("warchief_rend_blackhand", "ability:creature.whirlwind"),
+        ("warchief_rend_blackhand", "ability:creature.mortal_strike"),
+        ("warchief_rend_blackhand", "ability:creature.cleave"),
+        ("the_beast", "ability:creature.flamebreak"),
+        ("the_beast", "ability:creature.immolate"),
+        ("the_beast", "ability:creature.terrifying_roar"),
+        ("chromatic_elite_guard", "ability:creature.mortal_strike"),
+        ("chromatic_elite_guard", "ability:creature.strike"),
+        ("chromatic_elite_guard", "ability:creature.knockdown"),
+        ("general_drakkisath", "ability:creature.conflagration"),
+        ("general_drakkisath", "ability:creature.flamestrike"),
+        ("general_drakkisath", "ability:creature.thunderclap"),
+        ("general_drakkisath", "ability:creature.cleave"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    assert!(
+        gambits("blackhand_dragon_handler").iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.mend_dragon")
+                && matches!(g.target, TargetSelector::LowestHpAlly)
+        }),
+        "the Dragon Handler does not mend the most wounded ally"
+    );
+    let gated = |slug: &str, ability: &str, bp: i32| {
+        gambits(slug).iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+                && g.condition == Condition::SelfHpBelowBp { bp }
+        })
+    };
+    assert!(gated("gyth", "ability:creature.chromatic_chaos", 5000));
+    assert!(gated(
+        "warchief_rend_blackhand",
+        "ability:creature.enrage",
+        2000
+    ));
+    assert!(gated(
+        "general_drakkisath",
+        "ability:creature.drakkisath_rage",
+        5000
+    ));
+    let aura = |id: &str| db.by_id(&AuraId::new(id).unwrap()).unwrap();
+    let stuns = |id: &str| {
+        aura(id).modifiers.iter().any(|m| {
+            matches!(
+                m,
+                Modifier::Flag {
+                    flag: UnitFlag::Stunned
+                }
+            )
+        })
+    };
+    for id in [
+        "aura:creature.gyth_freeze",
+        "aura:creature.terrifying_roar",
+        "aura:creature.conflagration_daze",
+    ] {
+        assert!(stuns(id), "{id} does not stun");
+    }
+    assert!(
+        aura("aura:creature.corrosive_acid")
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::StatMult { stat: Stat::Armor, bp } if *bp < 0)),
+        "Corrosive Acid does not lower armor"
+    );
+    assert!(
+        aura("aura:creature.conflagration").periodic.is_some(),
+        "Conflagration does not burn over time"
+    );
+    for id in [
+        "aura:creature.chromatic_chaos",
+        "aura:creature.drakkisath_rage",
+    ] {
+        assert!(
+            aura(id)
+                .modifiers
+                .iter()
+                .any(|m| matches!(m, Modifier::DamageDone { bp, .. } if *bp > 0)),
+            "{id} does not raise damage"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -3497,7 +3628,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (I54.3), 8 for its Firebrands, spiders, Scorpid and Smolderweb (I54.4), 11 for its
     // Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak (I54.5), 11 for Upper Blackrock
     // Spire's trash (I54.7), 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk
-    // (I54.8): `tools/vmangos-export/creature_kits.json`.
+    // (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
+    // Drakkisath and his guards (I54.9): `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -3531,6 +3663,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 11
             + 11
             + 7
+            + 8
     );
 }
 
@@ -3598,7 +3731,8 @@ fn every_wearable_item_has_a_display_id() {
     // I54.3: its Smolderthorn trolls, Vosh'gajin and Voone, 11. I54.4: its Firebrands, spiders,
     // Scorpid and Smolderweb, 3. I54.5: its Bloodaxe side, Zigris, Halycon,
     // Gizrul and Wyrmthalak, 48. I54.7: Upper Blackrock Spire's trash, 17. I54.8: its
-    // Incarcerators, Emberseer, Rookery, Solakar and Goraluk, 12.
+    // Incarcerators, Emberseer, Rookery, Solakar and Goraluk, 12. I54.9: its Stadium waves,
+    // Gyth, Rend, The Beast, Drakkisath and his guards, 33.
     assert_eq!(
         worn,
         636 + 29
@@ -3646,7 +3780,8 @@ fn every_wearable_item_has_a_display_id() {
             + 3
             + 48
             + 17
-            + 12,
+            + 12
+            + 33,
         "the export's items and the stand-ins"
     );
 }
@@ -3688,7 +3823,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Smolderweb kits (I54.4: the four Firebrands; the beasts hold none), 7 of its 11
 // Bloodaxe, Zigris, Halycon, Gizrul and Wyrmthalak kits (I54.5), all 11 of Upper Blackrock
 // Spire's trash kits (I54.7), 5 of its 7 Incarcerator, Emberseer, Rookery, Solakar and Goraluk
-// kits (I54.8: Emberseer and the Rookery Whelp hold none); the exporter
+// kits (I54.8: Emberseer and the Rookery Whelp hold none), 5 of its 8 Stadium, Gyth, Rend, Beast
+// and Drakkisath kits (I54.9: the Chromatic Whelp, Gyth and The Beast hold none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3737,6 +3873,7 @@ fn kit_creatures_hold_their_weapons() {
             + 4
             + 7
             + 11
+            + 5
             + 5
     );
     // Scimitar and falchion: two weapons.

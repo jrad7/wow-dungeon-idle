@@ -103,6 +103,136 @@
         }
       ],
       "notes": "Spec 14 §18.3: Solakar's wreath burns whoever hits him in melee (physical hits), through Who::Attacker, for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.gyth_freeze",
+      "name": "Freeze",
+      "icon": "Spell_Frost_Glacier",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.3: Gyth's Freeze (spell 16350), the bar stops for 3 s (vanilla 10 s)."
+    },
+    {
+      "id": "aura:creature.corrosive_acid",
+      "name": "Corrosive Acid Breath",
+      "icon": "Spell_Nature_Acid_01",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.3: Corrosive Acid Breath (spell 16359), armor -20 % for 30 s (vanilla -162 armor with a small nature DoT)."
+    },
+    {
+      "id": "aura:creature.chromatic_chaos",
+      "name": "Chromatic Chaos",
+      "icon": "INV_Misc_Head_Dragon_01",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 2500
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.3: Gyth's Chromatic Chaos (spell 16337), damage +25 % for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.terrifying_roar",
+      "name": "Terrifying Roar",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.3: The Beast's Terrifying Roar (spell 14100), the fear as a 2 s stun (vanilla a 5 s fear)."
+    },
+    {
+      "id": "aura:creature.conflagration",
+      "name": "Conflagration",
+      "icon": "Spell_Fire_Incinerate",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 20,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "flat": 25,
+              "coef_bp": 2500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §18.3: Conflagration (spell 16805), fire every 2 s for 10 s, dispellable."
+    },
+    {
+      "id": "aura:creature.conflagration_daze",
+      "name": "Conflagration",
+      "icon": "Spell_Fire_Incinerate",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.3: Conflagration's confusion (spell 16805) as a 2 s stun."
+    },
+    {
+      "id": "aura:creature.drakkisath_rage",
+      "name": "Rage",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.3: Drakkisath's Rage (spell 16789), damage +30 % for the rest of the fight (vanilla +50 % damage and attack speed, a short while every 30-60 s)."
     }
   ]
 }

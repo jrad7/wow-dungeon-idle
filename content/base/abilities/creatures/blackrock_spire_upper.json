@@ -264,6 +264,258 @@
         "spell"
       ],
       "notes": "Spec 14 §18.3: the burn of `aura:creature.flamewreath` on a melee attacker, about vanilla's Fire Shield pulse at level 60 (13376)."
+    },
+    {
+      "id": "ability:creature.mend_dragon",
+      "name": "Mend Dragon",
+      "icon": "Spell_Nature_Rejuvenation",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 150,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 163
+      },
+      "notes": "Spec 14 §18.3: the Blackhand Dragon Handler's Mend Dragon (spell 16637, every 9-14 s: a heal-over-time of 1000 every 2 s for 20 s on a dragon). Here a direct heal on the most wounded ally, `ability:creature.abbot_heal`'s shape."
+    },
+    {
+      "id": "ability:creature.gyth_freeze",
+      "name": "Freeze",
+      "icon": "Spell_Frost_Glacier",
+      "school": "frost",
+      "cooldown_ticks": 160,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 60,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.gyth_freeze"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 4049
+      },
+      "notes": "Spec 14 §18.3: Gyth's Freeze (spell 16350, every 16 s: a frost cone in front, 740 frost and a 10 s stun with a small frost DoT). Here a frost hit on his target and a 3 s stun."
+    },
+    {
+      "id": "ability:creature.corrosive_acid_breath",
+      "name": "Corrosive Acid Breath",
+      "icon": "Spell_Nature_Acid_01",
+      "school": "nature",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "primary_plus_adjacent": {
+          "side": "enemies",
+          "n": 2
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 4000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.corrosive_acid"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2619
+      },
+      "notes": "Spec 14 §18.3: Gyth's Corrosive Acid Breath (spell 16359, every 7 s: a nature cone, 120 nature, a small nature DoT and armor -162 for 30 s). The cone is his target and the next two heroes; a nature hit and `aura:creature.corrosive_acid`, armor -20 % for 30 s."
+    },
+    {
+      "id": "ability:creature.chromatic_chaos",
+      "name": "Chromatic Chaos",
+      "icon": "INV_Misc_Head_Dragon_01",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.chromatic_chaos",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 944
+      },
+      "notes": "Spec 14 §18.3: Gyth's Chromatic Chaos below 50 % health (spell 16337, EventAI 1033901: hit chance +20 % and damage taken -27 % for 30 s). Once a fight behind a `self_hp_below_bp` 5000 rule; here a fight-long damage self-buff, `aura:creature.chromatic_chaos`."
+    },
+    {
+      "id": "ability:creature.flamebreak",
+      "name": "Flamebreak",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 5500,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 4321
+      },
+      "notes": "Spec 14 §18.3: The Beast's Flamebreak (spell 16785, 232 fire round him and a knockback, every 10 s from 12 s in; AzerothCore boss_the_beast). A fire hit on every hero, `ability:creature.flame_breath`'s numbers a step up; the knockback is left out."
+    },
+    {
+      "id": "ability:creature.terrifying_roar",
+      "name": "Terrifying Roar",
+      "icon": "Ability_Druid_ChallangingRoar",
+      "school": "physical",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrifying_roar"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 247
+      },
+      "notes": "Spec 14 §18.3: The Beast's Terrifying Roar (spell 14100, a 5 s fear on everyone round him, every 20 s from 23 s in; AzerothCore boss_the_beast). The fear is a 2 s stun on every hero, `aura:creature.terrifying_roar`."
+    },
+    {
+      "id": "ability:creature.conflagration",
+      "name": "Conflagration",
+      "icon": "Spell_Fire_Incinerate",
+      "school": "fire",
+      "cooldown_ticks": 180,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.conflagration"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.conflagration_daze"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4326
+      },
+      "notes": "Spec 14 §18.3: General Drakkisath's Conflagration (spell 16805, every 15-45 s: 300 fire a second for 10 s, its holder confused and spreading it). Here a fire damage-over-time, `aura:creature.conflagration`, with a brief 2 s stun, `aura:creature.conflagration_daze`; the spreading is left out."
+    },
+    {
+      "id": "ability:creature.drakkisath_rage",
+      "name": "Rage",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.drakkisath_rage",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 870
+      },
+      "notes": "Spec 14 §18.3: General Drakkisath's Rage (spell 16789, damage +50 % and attack speed +50 % for a short while, every 30-60 s). Once a fight below 50 % health (a `self_hp_below_bp` 5000 rule), `aura:creature.drakkisath_rage` for the rest of it."
     }
   ]
 }
