@@ -1,0 +1,224 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:lbrs.chest_greens",
+      "entries": [
+        {
+          "item": "item:arcane_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_robe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_star",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dragonscale_band",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_diadem",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_handgrips",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_sarong",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_band",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heros_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_epaulets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_headdress",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_jerkin",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_crown",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_helmet",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_legguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_sabatons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warstrike_shoulder_pads",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "The clear-chest pool and `boss_loot_floor` (spec 14 §17.4): every Uncommon equipment item the exporter writes into generated/items/blackrock_spire_lower.json (39, the trash's world-drop greens at required level 55-58)."
+    },
+    {
+      "id": "loot:chest.blackrock_spire_lower",
+      "entries": [
+        {
+          "reference": "loot:lbrs.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:lbrs.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        120000,
+        130000
+      ],
+      "notes": "Spec 14 §17.4: one guaranteed Uncommon, a 35 % second, 12–13 gold."
+    }
+  ]
+}

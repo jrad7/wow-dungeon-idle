@@ -536,6 +536,22 @@
         }
       ],
       "notes": "Spec 14 §16.6: Cursed's shape in fire, on the enemies."
+    },
+    {
+      "id": "aura:modifier.shrunken",
+      "name": "Shrunken",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §17.6: Bickering's damage modifier at -10 %, on the party."
     }
   ]
 }

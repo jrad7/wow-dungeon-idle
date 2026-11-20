@@ -1,0 +1,358 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:blackrock_spire_lower",
+      "name": "Lower Blackrock Spire",
+      "tier": 17,
+      "level_range": [
+        53,
+        60
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock_upper_instance.wmo",
+        "map_id": 229
+      },
+      "zones": [
+        "scarshield_halls",
+        "hordemar_city",
+        "bloodaxe_quarters"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 230,
+        "max_steps_between_fights": 410
+      },
+      "pack_table": [
+        {
+          "pack": "pack:lbrs.legionnaires",
+          "weight": 30,
+          "zones": [
+            "scarshield_halls"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.spellbinders",
+          "weight": 20,
+          "zones": [
+            "scarshield_halls"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.warlocks",
+          "weight": 15,
+          "zones": [
+            "scarshield_halls"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.worg_handlers",
+          "weight": 15,
+          "zones": [
+            "scarshield_halls"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.spirestone",
+          "weight": 20,
+          "zones": [
+            "scarshield_halls"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.firebrand_grunts",
+          "weight": 25,
+          "zones": [
+            "hordemar_city"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.berserkers",
+          "weight": 20,
+          "zones": [
+            "hordemar_city"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.headhunters",
+          "weight": 15,
+          "zones": [
+            "hordemar_city"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.troll_casters",
+          "weight": 15,
+          "zones": [
+            "hordemar_city"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.firebrand_casters",
+          "weight": 15,
+          "zones": [
+            "hordemar_city"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.spiders",
+          "weight": 10,
+          "zones": [
+            "hordemar_city"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.bloodaxe_veterans",
+          "weight": 25,
+          "zones": [
+            "bloodaxe_quarters"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.scorpids",
+          "weight": 20,
+          "zones": [
+            "bloodaxe_quarters"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.worg_riders",
+          "weight": 20,
+          "zones": [
+            "bloodaxe_quarters"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.warmongers",
+          "weight": 20,
+          "zones": [
+            "bloodaxe_quarters"
+          ]
+        },
+        {
+          "pack": "pack:lbrs.evokers",
+          "weight": 15,
+          "zones": [
+            "bloodaxe_quarters"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.warosh",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "portal_to_halls",
+          "zone": "scarshield_halls",
+          "length_ticks": 351,
+          "encounters": false
+        },
+        {
+          "id": "scarshield_halls",
+          "zone": "scarshield_halls",
+          "length_ticks": 503
+        },
+        {
+          "id": "omokk_room",
+          "zone": "scarshield_halls",
+          "length_ticks": 134,
+          "encounters": false,
+          "node": {
+            "boss": "pack:lbrs.omokk"
+          }
+        },
+        {
+          "id": "troll_caves",
+          "zone": "hordemar_city",
+          "length_ticks": 377
+        },
+        {
+          "id": "voshgajin_cave",
+          "zone": "hordemar_city",
+          "length_ticks": 121,
+          "encounters": false,
+          "node": {
+            "boss": "pack:lbrs.voshgajin"
+          }
+        },
+        {
+          "id": "hordemar_city",
+          "zone": "hordemar_city",
+          "length_ticks": 254
+        },
+        {
+          "id": "voone_hall",
+          "zone": "hordemar_city",
+          "length_ticks": 54,
+          "encounters": false,
+          "node": {
+            "boss": "pack:lbrs.voone"
+          }
+        },
+        {
+          "id": "spider_tunnel",
+          "zone": "hordemar_city",
+          "length_ticks": 715
+        },
+        {
+          "id": "smolderweb_nest_passage",
+          "zone": "hordemar_city",
+          "length_ticks": 309
+        },
+        {
+          "id": "smolderweb_nest",
+          "zone": "hordemar_city",
+          "length_ticks": 91,
+          "encounters": false,
+          "node": {
+            "boss": "pack:lbrs.smolderweb"
+          }
+        },
+        {
+          "id": "bloodaxe_stairs",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 464
+        },
+        {
+          "id": "zigris_quarters",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 145,
+          "encounters": false,
+          "node": {
+            "boss": "pack:lbrs.zigris"
+          }
+        },
+        {
+          "id": "scorpid_pass",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 177
+        },
+        {
+          "id": "halycon_den",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 51,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:lbrs.halycon",
+              "pack:lbrs.gizrul"
+            ]
+          }
+        },
+        {
+          "id": "wyrmthalak_stairs",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 408
+        },
+        {
+          "id": "wyrmthalak_balcony_passage",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 62
+        },
+        {
+          "id": "wyrmthalak_balcony",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 85,
+          "encounters": false,
+          "node": {
+            "boss": "pack:lbrs.wyrmthalak"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "bloodaxe_quarters",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.blackrock_spire_lower",
+      "boss_loot_floor": "loot:lbrs.chest_greens",
+      "clear_xp": 3200,
+      "clear_guild_xp": 800,
+      "wipe_guild_xp": 170,
+      "clear_at_node": 16,
+      "recommended_item_level": 65,
+      "unlock_requires": [
+        "dungeon:blackrock_depths_upper_city"
+      ],
+      "unlocks_modifiers": [
+        "modifier:shrunken"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenBlackrockSpire.blp",
+      "source": {
+        "notes": "Spec 14 §17. Blackrock Spire split at the Dragonspine Door (issue #54): this part is everything below it. Seven boss nodes, one a boss sequence (Halycon → Gizrul). Entered by areatrigger 1468 (Blackrock Spire - Entrance), the portal Upper Blackrock Spire shares. Interior, art and hall view are shared with Upper Blackrock Spire (`[DGN-072]`). The hall view is a first guess: a camera a little outside exit 1470 (-7524.7, -1228.4, 287.2) looking at the Spire's gate; the owner frames it with `just hall-view blackrock_spire_lower`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock.wmo",
+        "camera": {
+          "pos_milli": [
+            -7490000,
+            -1250000,
+            295000
+          ],
+          "look_at_milli": [
+            -7530000,
+            -1225000,
+            290000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

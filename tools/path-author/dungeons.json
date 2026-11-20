@@ -215,6 +215,17 @@
       },
       "links": [],
       "notes": "Issue #53 I53.12. The Detention Block's portal (D4 (b)). Hurley Blackbreath has no spawn row; hurley_keg ends at his keg summon point (856.1, -149.7, -49.7). portal_to_lock, the encounter-free entrance, ends on the West Garrison side of the Shadowforge Lock's bridge (745.2, -82.4, -45.7), so it crosses the East Garrison and the bridge with no fights; the grid walks the bridge level (z -46) from the upper Ring of the Law, so no link is needed. exit ends a few yards back from the Emperor's throne."
+    },
+    {
+      "dungeon": "blackrock_spire_lower",
+      "entrance": [78.3534, -226.841, 49.7662],
+      "entrance_source": "vmangos areatrigger_teleport 1468, Blackrock Spire - Entrance",
+      "entrance_trigger": 1468,
+      "aliases": ["lbrs", "lower"],
+      "ends": {},
+      "bosses": {},
+      "links": [],
+      "notes": "Issue #54 I54.6. The portal Upper Blackrock Spire shares."
     }
   ]
 }

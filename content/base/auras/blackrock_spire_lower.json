@@ -169,6 +169,80 @@
         "dot"
       ],
       "notes": "Spec 14 §17.3: Infected Bite (spell 16128: 45 nature every 10 s and +20 physical damage taken per hit, 3 min). Here nature every 3 s for 18 s (`aura:creature.curse_of_the_firebrand`'s numbers) and physical damage taken +10 %; another bite refreshes it."
+    },
+    {
+      "id": "aura:boss.smolderweb.spiderlings",
+      "name": "Spire Spiderlings",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §17.3 (`[DGN-082]`): Mother Smolderweb's three Spiderlings wake together at 50 % health. `Activate` wakes every inactive ally at once."
+    },
+    {
+      "id": "aura:boss.wyrmthalak.reinforcements",
+      "name": "Summon Reinforcements",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §17.3 (`[DGN-082]`): Overlord Wyrmthalak's Spirestone Warlord and Smolderthorn Berserker wake together at 50 % health (AzerothCore's summon at 51 %)."
+    },
+    {
+      "id": "aura:boss.voone.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Issue #54 I54.6 (spec 14 §17.5): Voone at 75 % of his damage, a rough tune for I54.12."
+    },
+    {
+      "id": "aura:boss.wyrmthalak.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -3500
+          }
+        }
+      ],
+      "notes": "Issue #54 I54.6 (spec 14 §17.5): Wyrmthalak at 65 % of his damage, a rough tune for I54.12."
     }
   ]
 }

@@ -376,6 +376,21 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   level 55–59 (the part exports no Uncommon a party wears). Its own prelude is
   `event:prelude.lokhtos`; clearing it unlocks Firestorm (enemies deal +30 %
   fire damage).
+- **Lower Blackrock Spire** (spec 14 §17, issue #54): Blackrock Spire, map 229, is the
+  second map split into two dungeons (spec 14 §3.2), at the Dragonspine Door: this part is
+  everything below it, and Upper Blackrock Spire (§18) everything behind it. Both exporter
+  rows carry `spawn_bounds` boxes that together hold every spawn on the map, each in one part;
+  both walks start at the one portal. Its creatures are exported into
+  `generated/*/blackrock_spire_lower.json` (I54.2–I54.5). `dungeons/blackrock_spire_lower/`
+  (I54.6) walks seven boss nodes: Omokk (the Scarshield halls), Vosh'gajin, Voone and Mother
+  Smolderweb (the Smolderthorn caves, Hordemar City and the spider nest), Zigris, Halycon →
+  Gizrul (a boss sequence of two packs, no restore between) and Wyrmthalak on his balcony (the
+  clear node). Three zones and 16 trash packs. In `auras/blackrock_spire_lower.json` Smolderweb's
+  opening aura wakes her three Spiderlings and Wyrmthalak's his Spirestone Warlord and
+  Smolderthorn Berserker at 50 % health (`inactive_at_start`, `optional`); Voone and Wyrmthalak
+  carry rough `aura:boss.<name>.tuning` auras. `loot/blackrock_spire_lower.json` holds the chest:
+  every Uncommon the part exports. Its own prelude is `event:prelude.warosh`; clearing it unlocks
+  Shrunken (every hero −10 % damage).
 
 ## What is real and what is authored
 

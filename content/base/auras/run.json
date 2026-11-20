@@ -600,6 +600,21 @@
         }
       ],
       "notes": "Spec 14 §16.7: physical damage taken -5 % for the run."
+    },
+    {
+      "id": "aura:prelude.warosh",
+      "name": "Warosh's Mojo",
+      "icon": "INV_Misc_Bone_OrcSkull_01",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 500
+          }
+        }
+      ],
+      "notes": "Spec 14 §17.7: damage done +5 % for the run."
     }
   ]
 }

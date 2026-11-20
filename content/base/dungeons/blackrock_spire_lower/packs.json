@@ -1,0 +1,407 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:lbrs.legionnaires",
+      "name": "Scarshield Legionnaires",
+      "units": [
+        {
+          "creature": "creature:scarshield_legionnaire"
+        },
+        {
+          "creature": "creature:scarshield_legionnaire"
+        },
+        {
+          "creature": "creature:scarshield_spellbinder",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `scarshield_halls`."
+    },
+    {
+      "id": "pack:lbrs.spellbinders",
+      "name": "Scarshield Spellbinders",
+      "units": [
+        {
+          "creature": "creature:scarshield_legionnaire"
+        },
+        {
+          "creature": "creature:scarshield_spellbinder",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarshield_spellbinder",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarshield_acolyte",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `scarshield_halls`."
+    },
+    {
+      "id": "pack:lbrs.warlocks",
+      "name": "Scarshield Warlock",
+      "units": [
+        {
+          "creature": "creature:scarshield_legionnaire"
+        },
+        {
+          "creature": "creature:scarshield_warlock",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scarshield_acolyte",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `scarshield_halls`."
+    },
+    {
+      "id": "pack:lbrs.worg_handlers",
+      "name": "Scarshield Worg Handler",
+      "units": [
+        {
+          "creature": "creature:scarshield_raider"
+        },
+        {
+          "creature": "creature:scarshield_worg"
+        },
+        {
+          "creature": "creature:scarshield_worg"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `scarshield_halls`."
+    },
+    {
+      "id": "pack:lbrs.spirestone",
+      "name": "Spirestone Ogres",
+      "units": [
+        {
+          "creature": "creature:spirestone_warlord"
+        },
+        {
+          "creature": "creature:spirestone_ogre_magus",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `scarshield_halls`."
+    },
+    {
+      "id": "pack:lbrs.firebrand_grunts",
+      "name": "Firebrand Grunts",
+      "units": [
+        {
+          "creature": "creature:firebrand_grunt"
+        },
+        {
+          "creature": "creature:firebrand_grunt"
+        },
+        {
+          "creature": "creature:firebrand_darkweaver",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `hordemar_city`."
+    },
+    {
+      "id": "pack:lbrs.berserkers",
+      "name": "Smolderthorn Berserkers",
+      "units": [
+        {
+          "creature": "creature:smolderthorn_berserker"
+        },
+        {
+          "creature": "creature:smolderthorn_berserker"
+        },
+        {
+          "creature": "creature:smolderthorn_shadow_priest",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `hordemar_city`."
+    },
+    {
+      "id": "pack:lbrs.headhunters",
+      "name": "Smolderthorn Headhunters",
+      "units": [
+        {
+          "creature": "creature:smolderthorn_headhunter"
+        },
+        {
+          "creature": "creature:smolderthorn_axe_thrower"
+        },
+        {
+          "creature": "creature:smolderthorn_mystic",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `hordemar_city`."
+    },
+    {
+      "id": "pack:lbrs.troll_casters",
+      "name": "Smolderthorn Mystics",
+      "units": [
+        {
+          "creature": "creature:smolderthorn_shadow_hunter"
+        },
+        {
+          "creature": "creature:smolderthorn_seer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:smolderthorn_witch_doctor",
+          "row": "back"
+        },
+        {
+          "creature": "creature:smolderthorn_shadow_priest",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `hordemar_city`."
+    },
+    {
+      "id": "pack:lbrs.firebrand_casters",
+      "name": "Firebrand Casters",
+      "units": [
+        {
+          "creature": "creature:firebrand_grunt"
+        },
+        {
+          "creature": "creature:firebrand_invoker",
+          "row": "back"
+        },
+        {
+          "creature": "creature:firebrand_dreadweaver",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `hordemar_city`."
+    },
+    {
+      "id": "pack:lbrs.spiders",
+      "name": "Spire Spiders",
+      "units": [
+        {
+          "creature": "creature:spire_spider"
+        },
+        {
+          "creature": "creature:spire_spider"
+        },
+        {
+          "creature": "creature:spire_spiderling"
+        },
+        {
+          "creature": "creature:spire_spiderling"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `hordemar_city`."
+    },
+    {
+      "id": "pack:lbrs.bloodaxe_veterans",
+      "name": "Bloodaxe Veterans",
+      "units": [
+        {
+          "creature": "creature:bloodaxe_veteran"
+        },
+        {
+          "creature": "creature:bloodaxe_veteran"
+        },
+        {
+          "creature": "creature:bloodaxe_evoker",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `bloodaxe_quarters`."
+    },
+    {
+      "id": "pack:lbrs.scorpids",
+      "name": "Spire Scorpids",
+      "units": [
+        {
+          "creature": "creature:spire_scorpid"
+        },
+        {
+          "creature": "creature:spire_scorpid"
+        },
+        {
+          "creature": "creature:spire_scorpid"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `bloodaxe_quarters`."
+    },
+    {
+      "id": "pack:lbrs.worg_riders",
+      "name": "Bloodaxe Worg Riders",
+      "units": [
+        {
+          "creature": "creature:bloodaxe_raider"
+        },
+        {
+          "creature": "creature:bloodaxe_worg"
+        },
+        {
+          "creature": "creature:bloodaxe_worg"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `bloodaxe_quarters`."
+    },
+    {
+      "id": "pack:lbrs.warmongers",
+      "name": "Bloodaxe Warmonger",
+      "units": [
+        {
+          "creature": "creature:bloodaxe_warmonger"
+        },
+        {
+          "creature": "creature:bloodaxe_worg"
+        },
+        {
+          "creature": "creature:bloodaxe_summoner",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `bloodaxe_quarters`."
+    },
+    {
+      "id": "pack:lbrs.evokers",
+      "name": "Bloodaxe Evokers",
+      "units": [
+        {
+          "creature": "creature:bloodaxe_veteran"
+        },
+        {
+          "creature": "creature:bloodaxe_evoker",
+          "row": "back"
+        },
+        {
+          "creature": "creature:bloodaxe_summoner",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §17.2: zone `bloodaxe_quarters`."
+    },
+    {
+      "id": "pack:lbrs.omokk",
+      "name": "Highlord Omokk",
+      "units": [
+        {
+          "creature": "creature:highlord_omokk"
+        }
+      ],
+      "notes": "Spec 14 §17.3: alone in his room."
+    },
+    {
+      "id": "pack:lbrs.voshgajin",
+      "name": "Shadow Hunter Vosh'gajin",
+      "units": [
+        {
+          "creature": "creature:shadow_hunter_voshgajin"
+        }
+      ],
+      "notes": "Spec 14 §17.3: alone."
+    },
+    {
+      "id": "pack:lbrs.voone",
+      "name": "War Master Voone",
+      "units": [
+        {
+          "creature": "creature:war_master_voone"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.voone.tuning"
+      ],
+      "notes": "Spec 14 §17.3: alone, three phases by health."
+    },
+    {
+      "id": "pack:lbrs.smolderweb",
+      "name": "Mother Smolderweb",
+      "units": [
+        {
+          "creature": "creature:mother_smolderweb"
+        },
+        {
+          "creature": "creature:spire_spiderling",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:spire_spiderling",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:spire_spiderling",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.smolderweb.spiderlings"
+      ],
+      "notes": "Spec 14 §17.3 (`[DGN-082]`): three Spire Spiderlings wait, inactive and `optional`, until she falls below 50 %; vanilla spawns them on her death (issue #54 D5 (a))."
+    },
+    {
+      "id": "pack:lbrs.zigris",
+      "name": "Quartermaster Zigris",
+      "units": [
+        {
+          "creature": "creature:quartermaster_zigris"
+        }
+      ],
+      "notes": "Spec 14 §17.3: alone; a boss by issue #53 D7's reading (always spawned, a boss loot table)."
+    },
+    {
+      "id": "pack:lbrs.halycon",
+      "name": "Halycon",
+      "units": [
+        {
+          "creature": "creature:halycon"
+        },
+        {
+          "creature": "creature:bloodaxe_worg_pup"
+        },
+        {
+          "creature": "creature:bloodaxe_worg_pup"
+        }
+      ],
+      "notes": "Spec 14 §17.3 (`[DGN-082]`): the first pack of the Halycon → Gizrul boss sequence, Halycon and two Bloodaxe Worg Pups."
+    },
+    {
+      "id": "pack:lbrs.gizrul",
+      "name": "Gizrul the Slavener",
+      "units": [
+        {
+          "creature": "creature:gizrul_the_slavener"
+        }
+      ],
+      "notes": "Spec 14 §17.3 (`[DGN-082]`): the second pack of the Halycon → Gizrul boss sequence, fought with no restore; vanilla brings him in when Halycon dies."
+    },
+    {
+      "id": "pack:lbrs.wyrmthalak",
+      "name": "Overlord Wyrmthalak",
+      "units": [
+        {
+          "creature": "creature:overlord_wyrmthalak"
+        },
+        {
+          "creature": "creature:spirestone_warlord",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:smolderthorn_berserker",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.wyrmthalak.reinforcements",
+        "aura:boss.wyrmthalak.tuning"
+      ],
+      "notes": "Spec 14 §17.3 (`[DGN-082]`): the last boss and the clear node. A Spirestone Warlord and a Smolderthorn Berserker wait, inactive and `optional`, until he falls below 50 %: AzerothCore's summon at 51 %."
+    }
+  ]
+}

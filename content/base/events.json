@@ -1536,6 +1536,47 @@
         }
       ],
       "notes": "Spec 14 §16.7, issue #53 D11 (a): the Upper City's own prelude, Itharius' shape."
+    },
+    {
+      "id": "event:prelude.warosh",
+      "name": "Warosh",
+      "text": "A troll in Mok'Morokk's colours sits against the wall inside the portal, a pack of charms and bones spread on a cloth before him. \"Warosh, mon. Stuck in dis Spire too long, hidin' from the Smolderthorn.\" He holds up a little bundle of feathers bound in red thread. \"Dey shrink you, dem Seers, make your arm weak. Dis mojo hit back harder. You take it, and you bring me what I need from the trolls' caves some day.\"",
+      "options": [
+        {
+          "label": "Take the mojo",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.warosh",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Decline and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §17.7, issue #54 D7 (a): Lower Blackrock Spire's own prelude, Lokhtos' shape."
     }
   ]
 }

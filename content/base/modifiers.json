@@ -180,6 +180,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §16.6: enemies deal +30 % fire damage. Unlocked by Blackrock Depths: Upper City (issue #53 D10 (a))."
+    },
+    {
+      "id": "modifier:shrunken",
+      "name": "Shrunken",
+      "icon": "Spell_Shadow_AntiShadow",
+      "on_party": "aura:modifier.shrunken",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §17.6: every hero deals -10 % damage, the Smolderthorn Seers' Shrink. Unlocked by Lower Blackrock Spire (issue #54 D6 (a))."
     }
   ]
 }
