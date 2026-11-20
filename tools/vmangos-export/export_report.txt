@@ -106,7 +106,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   blackrock_depths_upper_city: health 15000 bp, damage 9000 bp, armor 10000 bp
   blackrock_spire_lower: health 15000 bp, damage 9000 bp, armor 10000 bp
   blackrock_spire_upper: health 10000 bp, damage 6000 bp, armor 10000 bp
-  dire_maul_east: health 10000 bp, damage 6000 bp, armor 10000 bp
+  dire_maul_east: health 15000 bp, damage 9500 bp, armor 10000 bp
   dire_maul_west: health 10000 bp, damage 6000 bp, armor 10000 bp
   dire_maul_north: health 10000 bp, damage 6000 bp, armor 10000 bp
 Left out or not mapped:

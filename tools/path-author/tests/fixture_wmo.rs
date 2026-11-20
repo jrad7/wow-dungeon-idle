@@ -146,6 +146,7 @@ fn plan() -> Plan {
             seg("exit", 30, false, End::Point([55.0, 20.0, 0.0])),
         ],
         links: Vec::new(),
+        open_sky_below_zero: false,
     }
 }
 

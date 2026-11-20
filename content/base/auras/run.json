@@ -630,6 +630,22 @@
         }
       ],
       "notes": "Spec 14 §18.7: damage taken -5 % for the run, all schools."
+    },
+    {
+      "id": "aura:prelude.old_ironbark",
+      "name": "Ironbark",
+      "icon": "Spell_Nature_StoneClawTotem",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 500
+          }
+        }
+      ],
+      "notes": "Spec 14 §19.7: max health +5 % for the run."
     }
   ]
 }

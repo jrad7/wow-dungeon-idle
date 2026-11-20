@@ -198,6 +198,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §18.6: enemies get +10 % haste and deal +10 % damage, the spell Nefarius casts on Gyth. Unlocked by Upper Blackrock Spire (issue #54 D6 (a))."
+    },
+    {
+      "id": "modifier:felvine_rot",
+      "name": "Felvine Rot",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "on_party": "aura:modifier.felvine_rot",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §19.6: heroes' max health -10 %, from the Felvine corruption of the Warpwood; the first modifier that cuts max health. Unlocked by Dire Maul: East (issue #55 D5 (a))."
     }
   ]
 }

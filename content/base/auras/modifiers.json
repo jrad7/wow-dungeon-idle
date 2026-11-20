@@ -574,6 +574,23 @@
         }
       ],
       "notes": "Spec 14 §18.6: haste +10 % and damage done +10 %, on the enemies."
+    },
+    {
+      "id": "aura:modifier.felvine_rot",
+      "name": "Felvine Rot",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §19.6: max health -10 %, on the party."
     }
   ]
 }

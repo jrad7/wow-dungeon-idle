@@ -126,6 +126,50 @@
         }
       ],
       "notes": "Spec 14 §19.3: Pimgib's Enlarge, +20 % damage for the rest of the fight once he is below 50 %."
+    },
+    {
+      "id": "aura:boss.pusillin.imps",
+      "name": "Wildspawn Imps",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §19.3 (`[DGN-090]`): Pusillin's three Wildspawn Imps wake together at 50 % health. `Activate` wakes every inactive ally at once."
+    },
+    {
+      "id": "aura:boss.hydrospawn.hydrolings",
+      "name": "Hydrolings",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 7500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §19.3 (`[DGN-090]`): Hydrospawn's three Hydrolings wake together at 75 % health, his EventAI mark."
     }
   ]
 }

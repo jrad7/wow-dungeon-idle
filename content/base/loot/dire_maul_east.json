@@ -1,0 +1,59 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:dme.chest_greens",
+      "entries": [
+        {
+          "item": "item:band_of_vigor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:breakwater_legguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:clever_hat",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gloves_of_shadowy_mist",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lethtendriss_wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:riptide_shoes",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "Spec 14 §19.4: every Uncommon Dire Maul: East exports (required level 53), one pick. Also the dungeon's `boss_loot_floor`."
+    },
+    {
+      "id": "loot:chest.dire_maul_east",
+      "entries": [
+        {
+          "reference": "loot:dme.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:dme.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        145000,
+        155000
+      ],
+      "notes": "Spec 14 §19.4: one guaranteed Uncommon, a 35 % second, 14.5–15.5 gold, a step above Upper Blackrock Spire's."
+    }
+  ]
+}

@@ -244,6 +244,20 @@
       },
       "links": [],
       "notes": "Issue #54 I54.10. The portal Lower Blackrock Spire shares."
+    },
+    {
+      "dungeon": "dire_maul_east",
+      "entrance": [47.4501, -153.665, -2.71439],
+      "entrance_source": "vmangos areatrigger_teleport 3183, Dire Maul - Entrance 1",
+      "entrance_trigger": 3183,
+      "aliases": ["dme", "dire_east"],
+      "ends": {},
+      "bosses": {
+        "hydrospawn_pool": [-13.5, -445.9, -58.6]
+      },
+      "links": [],
+      "open_sky_below_zero": true,
+      "notes": "Issue #55 I55.4. Entrance 1, beside Pusillin. Dire Maul's courtyards are open sky at z -4, so open_sky_below_zero links them; without it the entrance reaches 3274 nodes and no boss. hydrospawn_pool stands in for Hydrospawn, whose pool (z -60) the grid drops into but cannot climb out of: dry floor 18 yards from his spawn (-17, -428, -60), the nearest a probe found with a route both ways. The order is --orders' shortest of 24 (3237 yd against the sketch's 3867): Pusillin, Lethtendris and Pimgib, Hydrospawn, Zevrim, Alzzin. Every waypoint stays in East's box (y <= -145): the highest is the entrance, y -153.9. The interior is shared with West and North."
     }
   ]
 }

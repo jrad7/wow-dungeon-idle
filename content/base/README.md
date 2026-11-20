@@ -405,6 +405,19 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   auras. `loot/blackrock_spire_upper.json` holds the chest: the seven Uncommons the part exports
   that a hero wears. Its own prelude is `event:prelude.vaelan`; clearing it unlocks Chromatic
   Chaos (enemies +10 % haste and +10 % damage).
+- **Dire Maul: East** (spec 14 §19, issue #55): Dire Maul, map 429, is the third shared map
+  (spec 14 §3.2) and the first with three wings, each its own dungeon: East (§19, the Warpwood
+  Quarter), West (§20, the Capital Gardens) and North (§21, Gordok Commons). They share one
+  interior WMO, so each exporter row's `spawn_bounds` box keeps its wing's spawns, and each walk
+  must stay inside its box. East's creatures are exported into `generated/*/dire_maul_east.json`
+  (I55.2–I55.3). `dungeons/dire_maul_east/` (I55.4) walks five boss nodes from Entrance 1:
+  Pusillin, Zevrim Thornhoof, Hydrospawn, Lethtendris and Pimgib (one pack of two bosses, won
+  when both die) and Alzzin the Wildshaper (the clear node). Three zones and 13 trash packs. In
+  `auras/dire_maul_east.json` Pusillin's opening aura wakes his three Wildspawn Imps at 50 %
+  health and Hydrospawn's his three Hydrolings at 75 % (`inactive_at_start`, `optional`).
+  `loot/dire_maul_east.json` holds the chest: the six Uncommons the wing exports. Its own
+  prelude is `event:prelude.old_ironbark`; clearing it unlocks Felvine Rot (heroes −10 % max
+  health).
 
 ## What is real and what is authored
 

@@ -1,0 +1,296 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:dire_maul_east",
+      "name": "Dire Maul: East",
+      "tier": 19,
+      "level_range": [
+        54,
+        58
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kl_diremaul/kl_diremaul_instance.wmo",
+        "map_id": 429
+      },
+      "zones": [
+        "warpwood_court",
+        "shrine_of_eldretharr",
+        "the_conservatory"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 300,
+        "max_steps_between_fights": 500
+      },
+      "pack_table": [
+        {
+          "pack": "pack:dme.crushers",
+          "weight": 30,
+          "zones": [
+            "warpwood_court"
+          ]
+        },
+        {
+          "pack": "pack:dme.stompers",
+          "weight": 25,
+          "zones": [
+            "warpwood_court"
+          ]
+        },
+        {
+          "pack": "pack:dme.guardians",
+          "weight": 20,
+          "zones": [
+            "warpwood_court"
+          ]
+        },
+        {
+          "pack": "pack:dme.treants",
+          "weight": 25,
+          "zones": [
+            "warpwood_court"
+          ]
+        },
+        {
+          "pack": "pack:dme.satyrs",
+          "weight": 30,
+          "zones": [
+            "shrine_of_eldretharr"
+          ]
+        },
+        {
+          "pack": "pack:dme.imps",
+          "weight": 20,
+          "zones": [
+            "shrine_of_eldretharr"
+          ]
+        },
+        {
+          "pack": "pack:dme.betrayers",
+          "weight": 20,
+          "zones": [
+            "shrine_of_eldretharr"
+          ]
+        },
+        {
+          "pack": "pack:dme.rogues",
+          "weight": 15,
+          "zones": [
+            "shrine_of_eldretharr"
+          ]
+        },
+        {
+          "pack": "pack:dme.hellcallers",
+          "weight": 15,
+          "zones": [
+            "shrine_of_eldretharr"
+          ]
+        },
+        {
+          "pack": "pack:dme.whip_lashers",
+          "weight": 30,
+          "zones": [
+            "the_conservatory"
+          ]
+        },
+        {
+          "pack": "pack:dme.death_lashes",
+          "weight": 25,
+          "zones": [
+            "the_conservatory"
+          ]
+        },
+        {
+          "pack": "pack:dme.phase_lashers",
+          "weight": 20,
+          "zones": [
+            "the_conservatory"
+          ]
+        },
+        {
+          "pack": "pack:dme.fel_lashes",
+          "weight": 25,
+          "zones": [
+            "the_conservatory"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.old_ironbark",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance_hall",
+          "zone": "warpwood_court",
+          "length_ticks": 50,
+          "encounters": false
+        },
+        {
+          "id": "pusillin_hall",
+          "zone": "warpwood_court",
+          "length_ticks": 26,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dme.pusillin"
+          }
+        },
+        {
+          "id": "warpwood_court",
+          "zone": "warpwood_court",
+          "length_ticks": 767
+        },
+        {
+          "id": "wildspawn_halls",
+          "zone": "shrine_of_eldretharr",
+          "length_ticks": 420
+        },
+        {
+          "id": "lethtendris_terrace",
+          "zone": "shrine_of_eldretharr",
+          "length_ticks": 76,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dme.lethtendris"
+          }
+        },
+        {
+          "id": "shrine_stairs",
+          "zone": "shrine_of_eldretharr",
+          "length_ticks": 347
+        },
+        {
+          "id": "hydrospawn_pool",
+          "zone": "shrine_of_eldretharr",
+          "length_ticks": 117,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dme.hydrospawn"
+          }
+        },
+        {
+          "id": "zevrim_altar_passage",
+          "zone": "shrine_of_eldretharr",
+          "length_ticks": 318
+        },
+        {
+          "id": "zevrim_altar",
+          "zone": "shrine_of_eldretharr",
+          "length_ticks": 87,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dme.zevrim"
+          }
+        },
+        {
+          "id": "conservatory",
+          "zone": "the_conservatory",
+          "length_ticks": 1575
+        },
+        {
+          "id": "alzzin_grove",
+          "zone": "the_conservatory",
+          "length_ticks": 104,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dme.alzzin"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "the_conservatory",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.dire_maul_east",
+      "boss_loot_floor": "loot:dme.chest_greens",
+      "clear_xp": 3700,
+      "clear_guild_xp": 925,
+      "wipe_guild_xp": 195,
+      "clear_at_node": 10,
+      "recommended_item_level": 62,
+      "unlock_requires": [
+        "dungeon:blackrock_spire_upper"
+      ],
+      "unlocks_modifiers": [
+        "modifier:felvine_rot"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenDireMaul.blp",
+      "source": {
+        "notes": "Spec 14 §19. Dire Maul is one map (429) and one interior split into three wings, each its own dungeon (issue #55, the Scarlet Monastery shape): this is the Warpwood Quarter, entered by areatrigger 3183 (Dire Maul - Entrance 1) beside Pusillin. Five boss nodes: Pusillin with his Imps at 50 %, Zevrim Thornhoof, Hydrospawn with his Hydrolings at 75 %, Lethtendris and Pimgib as one pack of two bosses, and Alzzin the Wildshaper (the clear). Hall view: a first guess near exit 3194 looking at the East gate; frame it with `just hall-view dire_maul_east`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_diremaul/kl_diremaul.wmo",
+        "camera": {
+          "pos_milli": [
+            -3738600,
+            934500,
+            163000
+          ],
+          "look_at_milli": [
+            -3760000,
+            960000,
+            165000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

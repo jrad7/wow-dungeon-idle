@@ -39,6 +39,8 @@ pub struct Plan {
     pub segments: Vec<SegmentPlan>,
     /// Off-mesh links, both ways ([`crate::nav::Grid::add_link`]).
     pub links: Vec<[V3; 2]>,
+    /// [`crate::nav::Params::open_sky_below_zero`], from the config.
+    pub open_sky_below_zero: bool,
 }
 
 /// §3.6's rows, forward of the origin (the party's side negative), and the places across a row

@@ -23,6 +23,7 @@ const RFC: &str = "dungeon:ragefire_chasm";
 mod bfd;
 mod brdd;
 mod brdu;
+mod dme;
 mod finish;
 mod floor;
 mod lbrs;

@@ -1719,6 +1719,47 @@
         }
       ],
       "notes": "Spec 14 §18.7, issue #54 D7 (a): Upper Blackrock Spire's own prelude, Warosh's shape."
+    },
+    {
+      "id": "event:prelude.old_ironbark",
+      "name": "Old Ironbark",
+      "text": "Past the broken gate an ancient stands among the rotting trees, bark grey and split, roots deep in the Warpwood's tainted soil. Old Ironbark turns his great head slowly. \"Little ones. You go to the Wildshaper.\" His voice is wood creaking in a storm. \"He poisons the grove with fel. I am too old to stop him.\" He presses a mossy hand to each of you, and your skin grows tough as his bark. \"Take a little of what I have left.\"",
+      "options": [
+        {
+          "label": "Take the bark",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.old_ironbark",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Decline and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §19.7, issue #55 D6 (a): Dire Maul: East's own prelude, Vaelan's shape."
     }
   ]
 }

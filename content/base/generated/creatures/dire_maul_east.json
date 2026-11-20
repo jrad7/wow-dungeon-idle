@@ -12,10 +12,10 @@
       "kind": "demon",
       "resource": "mana",
       "stats": {
-        "health": 32158,
+        "health": 48237,
         "resource_max": 11445,
-        "attack_power": 568,
-        "spell_power": 568,
+        "attack_power": 899,
+        "spell_power": 899,
         "armor": 2706,
         "haste_bp": 0,
         "crit_bp": 0
@@ -36,7 +36,7 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 11492,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -49,10 +49,10 @@
       "classification": "elite",
       "kind": "elemental",
       "stats": {
-        "health": 17226,
+        "health": 25839,
         "resource_max": 0,
-        "attack_power": 627,
-        "spell_power": 627,
+        "attack_power": 992,
+        "spell_power": 992,
         "armor": 3361,
         "haste_bp": 0,
         "crit_bp": 0
@@ -72,7 +72,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13285,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -86,10 +86,10 @@
       "kind": "elemental",
       "resource": "mana",
       "stats": {
-        "health": 12954,
+        "health": 19431,
         "resource_max": 4326,
-        "attack_power": 560,
-        "spell_power": 560,
+        "attack_power": 887,
+        "spell_power": 887,
         "armor": 2620,
         "haste_bp": 0,
         "crit_bp": 0
@@ -108,7 +108,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13197,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -121,10 +121,10 @@
       "classification": "normal",
       "kind": "elemental",
       "stats": {
-        "health": 418,
+        "health": 626,
         "resource_max": 0,
-        "attack_power": 20,
-        "spell_power": 20,
+        "attack_power": 32,
+        "spell_power": 32,
         "armor": 3308,
         "haste_bp": 0,
         "crit_bp": 0
@@ -141,7 +141,7 @@
       "xp_mult_bp": 5000,
       "source": {
         "vmangos_entry": 14350,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -155,10 +155,10 @@
       "kind": "elemental",
       "resource": "mana",
       "stats": {
-        "health": 22270,
+        "health": 33405,
         "resource_max": 6723,
-        "attack_power": 629,
-        "spell_power": 629,
+        "attack_power": 996,
+        "spell_power": 996,
         "armor": 2664,
         "haste_bp": 0,
         "crit_bp": 0
@@ -177,7 +177,7 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 13280,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -191,10 +191,10 @@
       "kind": "humanoid",
       "resource": "mana",
       "stats": {
-        "health": 17816,
+        "health": 26724,
         "resource_max": 8964,
-        "attack_power": 367,
-        "spell_power": 367,
+        "attack_power": 581,
+        "spell_power": 581,
         "armor": 2664,
         "haste_bp": 0,
         "crit_bp": 0
@@ -219,7 +219,7 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 14327,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -232,10 +232,10 @@
       "classification": "elite",
       "kind": "elemental",
       "stats": {
-        "health": 15684,
+        "health": 23526,
         "resource_max": 0,
-        "attack_power": 591,
-        "spell_power": 591,
+        "attack_power": 935,
+        "spell_power": 935,
         "armor": 3201,
         "haste_bp": 0,
         "crit_bp": 0
@@ -254,7 +254,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13196,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -268,10 +268,10 @@
       "kind": "humanoid",
       "resource": "mana",
       "stats": {
-        "health": 6477,
+        "health": 9716,
         "resource_max": 6489,
-        "attack_power": 369,
-        "spell_power": 369,
+        "attack_power": 584,
+        "spell_power": 584,
         "armor": 2620,
         "haste_bp": 0,
         "crit_bp": 0
@@ -291,7 +291,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 14349,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -305,10 +305,10 @@
       "kind": "demon",
       "resource": "mana",
       "stats": {
-        "health": 13362,
+        "health": 20043,
         "resource_max": 13446,
-        "attack_power": 381,
-        "spell_power": 381,
+        "attack_power": 604,
+        "spell_power": 604,
         "armor": 2664,
         "haste_bp": 0,
         "crit_bp": 0
@@ -328,7 +328,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 14354,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -341,10 +341,10 @@
       "classification": "elite",
       "kind": "elemental",
       "stats": {
-        "health": 16194,
+        "health": 24291,
         "resource_max": 0,
-        "attack_power": 602,
-        "spell_power": 602,
+        "attack_power": 954,
+        "spell_power": 954,
         "armor": 3256,
         "haste_bp": 0,
         "crit_bp": 0
@@ -363,7 +363,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13021,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -377,10 +377,10 @@
       "kind": "elemental",
       "resource": "mana",
       "stats": {
-        "health": 6891,
+        "health": 10337,
         "resource_max": 3434,
-        "attack_power": 369,
-        "spell_power": 369,
+        "attack_power": 584,
+        "spell_power": 584,
         "armor": 4059,
         "haste_bp": 0,
         "crit_bp": 0
@@ -400,7 +400,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11461,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -413,10 +413,10 @@
       "classification": "elite",
       "kind": "elemental",
       "stats": {
-        "health": 8613,
+        "health": 12920,
         "resource_max": 0,
-        "attack_power": 401,
-        "spell_power": 401,
+        "attack_power": 635,
+        "spell_power": 635,
         "armor": 4201,
         "haste_bp": 0,
         "crit_bp": 0
@@ -435,7 +435,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11465,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -448,10 +448,10 @@
       "classification": "elite",
       "kind": "elemental",
       "stats": {
-        "health": 7842,
+        "health": 11763,
         "resource_max": 0,
-        "attack_power": 359,
-        "spell_power": 359,
+        "attack_power": 569,
+        "spell_power": 569,
         "armor": 4001,
         "haste_bp": 0,
         "crit_bp": 0
@@ -471,7 +471,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11462,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -484,10 +484,10 @@
       "classification": "normal",
       "kind": "elemental",
       "stats": {
-        "health": 1900,
+        "health": 2850,
         "resource_max": 0,
-        "attack_power": 72,
-        "spell_power": 72,
+        "attack_power": 114,
+        "spell_power": 114,
         "armor": 3148,
         "haste_bp": 0,
         "crit_bp": 0
@@ -505,7 +505,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13022,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -518,10 +518,10 @@
       "classification": "elite",
       "kind": "demon",
       "stats": {
-        "health": 8097,
+        "health": 12146,
         "resource_max": 0,
-        "attack_power": 356,
-        "spell_power": 356,
+        "attack_power": 564,
+        "spell_power": 564,
         "armor": 3256,
         "haste_bp": 0,
         "crit_bp": 0
@@ -546,7 +546,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11454,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -560,10 +560,10 @@
       "kind": "demon",
       "resource": "mana",
       "stats": {
-        "health": 5667,
+        "health": 8501,
         "resource_max": 7809,
-        "attack_power": 277,
-        "spell_power": 277,
+        "attack_power": 439,
+        "spell_power": 439,
         "armor": 1652,
         "haste_bp": 0,
         "crit_bp": 0
@@ -583,7 +583,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11455,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -597,10 +597,10 @@
       "kind": "demon",
       "resource": "mana",
       "stats": {
-        "health": 6681,
+        "health": 10022,
         "resource_max": 4482,
-        "attack_power": 377,
-        "spell_power": 377,
+        "attack_power": 596,
+        "spell_power": 596,
         "armor": 2664,
         "haste_bp": 0,
         "crit_bp": 0
@@ -619,7 +619,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11457,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -632,10 +632,10 @@
       "classification": "normal",
       "kind": "demon",
       "stats": {
-        "health": 3644,
+        "health": 5465,
         "resource_max": 0,
-        "attack_power": 100,
-        "spell_power": 100,
+        "attack_power": 159,
+        "spell_power": 159,
         "armor": 3256,
         "haste_bp": 0,
         "crit_bp": 0
@@ -653,7 +653,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13276,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -666,10 +666,10 @@
       "classification": "elite",
       "kind": "demon",
       "stats": {
-        "health": 8352,
+        "health": 12528,
         "resource_max": 0,
-        "attack_power": 383,
-        "spell_power": 383,
+        "attack_power": 606,
+        "spell_power": 606,
         "armor": 3308,
         "haste_bp": 0,
         "crit_bp": 0
@@ -692,7 +692,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11452,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -705,10 +705,10 @@
       "classification": "elite",
       "kind": "demon",
       "stats": {
-        "health": 8097,
+        "health": 12146,
         "resource_max": 0,
-        "attack_power": 356,
-        "spell_power": 356,
+        "attack_power": 564,
+        "spell_power": 564,
         "armor": 4070,
         "haste_bp": 0,
         "crit_bp": 0
@@ -732,7 +732,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11451,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -745,10 +745,10 @@
       "classification": "elite",
       "kind": "demon",
       "stats": {
-        "health": 8097,
+        "health": 12146,
         "resource_max": 0,
-        "attack_power": 361,
-        "spell_power": 361,
+        "attack_power": 572,
+        "spell_power": 572,
         "armor": 3256,
         "haste_bp": 0,
         "crit_bp": 0
@@ -769,7 +769,7 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11456,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     },
     {
@@ -782,10 +782,10 @@
       "classification": "boss",
       "kind": "demon",
       "stats": {
-        "health": 22272,
+        "health": 33408,
         "resource_max": 0,
-        "attack_power": 615,
-        "spell_power": 615,
+        "attack_power": 974,
+        "spell_power": 974,
         "armor": 3308,
         "haste_bp": 0,
         "crit_bp": 0
@@ -804,7 +804,7 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 11490,
-        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+        "notes": "dungeon scale: health 15000 bp, damage 9500 bp, armor 10000 bp"
       }
     }
   ]

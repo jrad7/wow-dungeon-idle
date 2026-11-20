@@ -101,6 +101,7 @@ prints the plan's own order, its rank and the eight shortest. Results are quoted
 | `links` | `[[from], [to]]` pairs walked both ways |
 | `notes` | where those came from |
 | `recorded` | `true` once the game's `path.json` is a recorded walk: a run re-bakes that file (`--from-recorded`) instead of walking the grid, so the owner's waypoints stay |
+| `open_sky_below_zero` | `true` links floors below z 0 under open sky. Off, such a floor's headroom wraps negative and none of its nodes link: every walk baked before issue #55 was made so, and Maraudon's would change. Dire Maul's courtyards (z −4 to −60) need it on; optional, default off |
 
 Every dungeon folder in `content/base/dungeons/` needs an entry (a test checks). The wenilla `record`
 and `probe` examples build their dungeon table from these entries and each dungeon's `dungeon.json`

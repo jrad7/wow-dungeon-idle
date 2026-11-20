@@ -32,6 +32,11 @@ pub struct Params {
     pub max_water_drop: f32,
     /// How far across a drop may land, beyond the ledge's edge.
     pub drop_reach: f32,
+    /// Link floors below zero under open sky (`dungeons.json`'s `open_sky_below_zero`). Off, such a
+    /// floor's headroom wraps negative and its nodes are never linked: every walk baked before issue
+    /// #55 was made so (Maraudon's would change), so only a dungeon that needs it turns it on, as Dire
+    /// Maul's courtyards at z −4 do.
+    pub open_sky_below_zero: bool,
 }
 
 impl Default for Params {
@@ -46,6 +51,7 @@ impl Default for Params {
             max_drop: 8.0,
             max_water_drop: 40.0,
             drop_reach: 4.0,
+            open_sky_below_zero: false,
         }
     }
 }
@@ -352,12 +358,16 @@ impl Grid {
                     let b = self.nodes[m as usize];
                     let dz = (b.z - a.z).abs();
                     // `wrapping_sub`: an open-sky `ceil` (`i32::MAX`) over a floor below zero wraps negative, so
-                    // the two are not linked. Every baked `path.json` was made so; kept as is, and
-                    // explicit so a build with overflow checks (the recorder's) does not panic.
-                    if dz <= climb
-                        && a.ceil.min(b.ceil).wrapping_sub(a.z.max(b.z)) >= height
-                        && dz < best.0
-                    {
+                    // the two are not linked. Every baked `path.json` before issue #55 was made so; kept as
+                    // is unless the dungeon asks (`open_sky_below_zero`), and explicit so a build with
+                    // overflow checks (the recorder's) does not panic.
+                    let (top, floor) = (a.ceil.min(b.ceil), a.z.max(b.z));
+                    let headroom = if p.open_sky_below_zero {
+                        top.saturating_sub(floor)
+                    } else {
+                        top.wrapping_sub(floor)
+                    };
+                    if dz <= climb && headroom >= height && dz < best.0 {
                         best = (dz, m);
                     }
                 }
@@ -693,6 +703,33 @@ mod tests {
             "beside the wall"
         );
         assert!(grid.floor_near([5.0, 5.0, 0.0], 1.0).is_some());
+    }
+
+    // Issue #55: Dire Maul's open courtyards stand below zero.
+    #[test]
+    fn an_open_sky_floor_below_zero_links_only_when_asked() {
+        let tris = quad(0.0, 0.0, 10.0, 6.0, -4.0).to_vec();
+        let build = |open_sky_below_zero| {
+            Grid::build(
+                &tris,
+                &[],
+                Bounds([-1.0, -1.0, 11.0, 7.0]),
+                Params {
+                    open_sky_below_zero,
+                    ..Params::default()
+                },
+            )
+        };
+        let route = |grid: &Grid| {
+            let a = grid.snap([2.0, 3.0, -4.0], 1.0, 1.0, None);
+            let b = grid.snap([8.0, 3.0, -4.0], 1.0, 1.0, None);
+            a.zip(b).and_then(|(a, b)| grid.route(a, b))
+        };
+        assert!(
+            route(&build(false)).is_none(),
+            "kept as every older walk was baked"
+        );
+        assert!(route(&build(true)).is_some());
     }
 
     #[test]

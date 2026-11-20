@@ -1,0 +1,318 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:dme.crushers",
+      "name": "Warpwood Crushers",
+      "units": [
+        {
+          "creature": "creature:warpwood_crusher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `warpwood_court`."
+    },
+    {
+      "id": "pack:dme.stompers",
+      "name": "Warpwood Stomper",
+      "units": [
+        {
+          "creature": "creature:warpwood_stomper"
+        },
+        {
+          "creature": "creature:warpwood_guardian"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `warpwood_court`."
+    },
+    {
+      "id": "pack:dme.guardians",
+      "name": "Warpwood Guardians",
+      "units": [
+        {
+          "creature": "creature:warpwood_guardian"
+        },
+        {
+          "creature": "creature:warpwood_guardian"
+        },
+        {
+          "creature": "creature:warpwood_treant"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `warpwood_court`."
+    },
+    {
+      "id": "pack:dme.treants",
+      "name": "Warpwood Treants",
+      "units": [
+        {
+          "creature": "creature:warpwood_treant"
+        },
+        {
+          "creature": "creature:warpwood_treant"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `warpwood_court`."
+    },
+    {
+      "id": "pack:dme.whip_lashers",
+      "name": "Whip Lashers",
+      "units": [
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `the_conservatory`."
+    },
+    {
+      "id": "pack:dme.death_lashes",
+      "name": "Death Lash",
+      "units": [
+        {
+          "creature": "creature:death_lash"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:whip_lasher"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `the_conservatory`."
+    },
+    {
+      "id": "pack:dme.phase_lashers",
+      "name": "Phase Lasher",
+      "units": [
+        {
+          "creature": "creature:death_lash"
+        },
+        {
+          "creature": "creature:phase_lasher",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `the_conservatory`."
+    },
+    {
+      "id": "pack:dme.fel_lashes",
+      "name": "Fel Lashes",
+      "units": [
+        {
+          "creature": "creature:whip_lasher"
+        },
+        {
+          "creature": "creature:fel_lash",
+          "row": "back"
+        },
+        {
+          "creature": "creature:fel_lash",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `the_conservatory`."
+    },
+    {
+      "id": "pack:dme.satyrs",
+      "name": "Wildspawn Satyrs",
+      "units": [
+        {
+          "creature": "creature:wildspawn_satyr"
+        },
+        {
+          "creature": "creature:wildspawn_satyr"
+        },
+        {
+          "creature": "creature:wildspawn_felsworn",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `shrine_of_eldretharr`."
+    },
+    {
+      "id": "pack:dme.imps",
+      "name": "Wildspawn Hellcaller",
+      "units": [
+        {
+          "creature": "creature:wildspawn_imp"
+        },
+        {
+          "creature": "creature:wildspawn_imp"
+        },
+        {
+          "creature": "creature:wildspawn_imp"
+        },
+        {
+          "creature": "creature:wildspawn_hellcaller",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `shrine_of_eldretharr`."
+    },
+    {
+      "id": "pack:dme.betrayers",
+      "name": "Wildspawn Betrayer",
+      "units": [
+        {
+          "creature": "creature:wildspawn_satyr"
+        },
+        {
+          "creature": "creature:wildspawn_shadowstalker"
+        },
+        {
+          "creature": "creature:wildspawn_betrayer",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `shrine_of_eldretharr`."
+    },
+    {
+      "id": "pack:dme.rogues",
+      "name": "Wildspawn Rogues",
+      "units": [
+        {
+          "creature": "creature:wildspawn_rogue"
+        },
+        {
+          "creature": "creature:wildspawn_shadowstalker"
+        },
+        {
+          "creature": "creature:wildspawn_felsworn",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `shrine_of_eldretharr`."
+    },
+    {
+      "id": "pack:dme.hellcallers",
+      "name": "Wildspawn Hellcaller",
+      "units": [
+        {
+          "creature": "creature:wildspawn_satyr"
+        },
+        {
+          "creature": "creature:wildspawn_betrayer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:wildspawn_hellcaller",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.2: zone `shrine_of_eldretharr`."
+    },
+    {
+      "id": "pack:dme.pusillin",
+      "name": "Pusillin",
+      "units": [
+        {
+          "creature": "creature:pusillin"
+        },
+        {
+          "creature": "creature:wildspawn_imp",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:wildspawn_imp",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:wildspawn_imp",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.pusillin.imps"
+      ],
+      "notes": "Spec 14 §19.3 (`[DGN-090]`): three Wildspawn Imps wait, inactive and `optional`, until Pusillin falls below 50 %; his chase through the wing is left out (issue #55 D3 (a))."
+    },
+    {
+      "id": "pack:dme.zevrim",
+      "name": "Zevrim Thornhoof",
+      "units": [
+        {
+          "creature": "creature:zevrim_thornhoof"
+        }
+      ],
+      "notes": "Spec 14 §19.3: alone."
+    },
+    {
+      "id": "pack:dme.hydrospawn",
+      "name": "Hydrospawn",
+      "units": [
+        {
+          "creature": "creature:hydrospawn"
+        },
+        {
+          "creature": "creature:hydroling",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:hydroling",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:hydroling",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.hydrospawn.hydrolings"
+      ],
+      "notes": "Spec 14 §19.3 (`[DGN-090]`): three Hydrolings (no spawn row) wait, inactive and `optional`, until Hydrospawn falls below 75 %, his EventAI mark."
+    },
+    {
+      "id": "pack:dme.lethtendris",
+      "name": "Lethtendris and Pimgib",
+      "units": [
+        {
+          "creature": "creature:pimgib"
+        },
+        {
+          "creature": "creature:lethtendris",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §19.3 (`[DGN-090]`): two `Boss` units, won when both die."
+    },
+    {
+      "id": "pack:dme.alzzin",
+      "name": "Alzzin the Wildshaper",
+      "units": [
+        {
+          "creature": "creature:alzzin_the_wildshaper"
+        }
+      ],
+      "notes": "Spec 14 §19.3: alone, the clear node."
+    }
+  ]
+}

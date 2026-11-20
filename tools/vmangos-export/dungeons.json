@@ -154,8 +154,8 @@
       "slug": "dire_maul_east",
       "map_id": 429,
       "spawn_bounds": [-400, -1000, 400, -145],
-      "health_scale_bp": 10000,
-      "damage_scale_bp": 6000,
+      "health_scale_bp": 15000,
+      "damage_scale_bp": 9500,
       "armor_scale_bp": 10000
     },
     {

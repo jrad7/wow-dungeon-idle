@@ -98,6 +98,10 @@ pub struct DungeonConfig {
     /// ([`from_recorded`]) instead of walking the grid, so the owner's waypoints stay.
     #[serde(default)]
     pub recorded: bool,
+    /// Link floors below zero under open sky ([`nav::Params::open_sky_below_zero`]); off for every
+    /// dungeon baked before issue #55.
+    #[serde(default)]
+    pub open_sky_below_zero: bool,
 }
 
 impl Config {
@@ -157,6 +161,7 @@ pub fn plan(
         entrance: config.entrance,
         segments,
         links: config.links.clone(),
+        open_sky_below_zero: config.open_sky_below_zero,
     })
 }
 
@@ -322,7 +327,11 @@ pub fn build_grid(
     }
     let bounds = Bounds::around(points, 40.0);
     let scene = load_map(files, map_dir, bounds)?;
-    let mut grid = Grid::build(&scene.tris, &scene.swim, bounds, Params::default());
+    let params = Params {
+        open_sky_below_zero: plan.open_sky_below_zero,
+        ..Params::default()
+    };
+    let mut grid = Grid::build(&scene.tris, &scene.swim, bounds, params);
     for [a, b] in &plan.links {
         let (Some(na), Some(nb)) = (grid.snap(*a, 4.0, 3.0, None), grid.snap(*b, 4.0, 3.0, None))
         else {
