@@ -1,0 +1,58 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.harden_skin",
+      "name": "Harden Skin",
+      "icon": "Spell_Nature_StoneSkinTotem",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 10000
+          }
+        }
+      ],
+      "notes": "Spec 14 §20.2: Harden Skin (spell 22693) as armor +100 % for 10 s."
+    },
+    {
+      "id": "aura:creature.tendris_entangle",
+      "name": "Entangle",
+      "icon": "Spell_Nature_StrangleVines",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "periodic": {
+        "every_ticks": 10,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "flat": 12,
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §20.3: Entangle's root as a 2 s `stunned`, with its nature damage every 1 s."
+    }
+  ]
+}

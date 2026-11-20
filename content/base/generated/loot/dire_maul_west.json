@@ -1,0 +1,443 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:arcane_aberration",
+      "entries": [
+        {
+          "item": "item:orphic_bracers",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:wand_of_arcane_potency",
+          "chance_bp": 164
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30107",
+          "chance_bp": 100,
+          "group": 2
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11480,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:arcane_feedback",
+      "entries": [
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30107",
+          "chance_bp": 100,
+          "group": 2
+        }
+      ],
+      "source": {
+        "vmangos_entry": 14400,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:arcane_torrent",
+      "entries": [
+        {
+          "item": "item:orphic_bracers",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:wand_of_arcane_potency",
+          "chance_bp": 160
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30107",
+          "chance_bp": 100,
+          "group": 2
+        }
+      ],
+      "coin_copper": [
+        157,
+        786
+      ],
+      "source": {
+        "vmangos_entry": 14399,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ironbark_protector",
+      "entries": [
+        {
+          "item": "item:petrified_band",
+          "chance_bp": 50
+        },
+        {
+          "item": "item:stonebark_gauntlets",
+          "chance_bp": 62
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        859,
+        1918
+      ],
+      "source": {
+        "vmangos_entry": 11459,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:mana_remnant",
+      "entries": [
+        {
+          "item": "item:orphic_bracers",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:wand_of_arcane_potency",
+          "chance_bp": 198
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30107",
+          "chance_bp": 100,
+          "group": 2
+        }
+      ],
+      "source": {
+        "vmangos_entry": 11483,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:petrified_guardian",
+      "entries": [
+        {
+          "item": "item:petrified_band",
+          "chance_bp": 50
+        },
+        {
+          "item": "item:stonebark_gauntlets",
+          "chance_bp": 67
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30104",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        413,
+        2051
+      ],
+      "source": {
+        "vmangos_entry": 14303,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:petrified_treant",
+      "entries": [
+        {
+          "item": "item:petrified_band",
+          "chance_bp": 50
+        },
+        {
+          "item": "item:stonebark_gauntlets",
+          "chance_bp": 29
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        476,
+        627
+      ],
+      "source": {
+        "vmangos_entry": 11458,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30321",
+      "entries": [
+        {
+          "item": "item:petrified_bark_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stoneflower_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tanglemoss_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:warpwood_binding",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30321,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:residual_monstrosity",
+      "entries": [
+        {
+          "item": "item:orphic_bracers",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:wand_of_arcane_potency",
+          "chance_bp": 206
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30107",
+          "chance_bp": 100,
+          "group": 2
+        }
+      ],
+      "coin_copper": [
+        168,
+        838
+      ],
+      "source": {
+        "vmangos_entry": 11484,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:tendris_warpwood",
+      "entries": [
+        {
+          "reference": "loot:ref.30321",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        731,
+        1966
+      ],
+      "source": {
+        "vmangos_entry": 11489,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

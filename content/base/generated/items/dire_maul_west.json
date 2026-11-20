@@ -1,0 +1,180 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:orphic_bracers",
+      "name": "Orphic Bracers",
+      "icon": "INV_Bracer_09",
+      "display_id": 30693,
+      "quality": "uncommon",
+      "slot_kind": "wrist",
+      "armor_type": "cloth",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "intellect": 7,
+        "spirit": 7,
+        "armor": 33
+      },
+      "sell_price_copper": 8103,
+      "buy_price_copper": 40516,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18337
+      }
+    },
+    {
+      "id": "item:petrified_band",
+      "name": "Petrified Band",
+      "icon": "INV_Jewelry_Ring_14",
+      "display_id": 9836,
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 59,
+      "item_level": 59,
+      "raw": {
+        "sta": 9
+      },
+      "sell_price_copper": 14615,
+      "buy_price_copper": 58462,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18343
+      }
+    },
+    {
+      "id": "item:petrified_bark_shield",
+      "name": "Petrified Bark Shield",
+      "icon": "INV_Shield_18",
+      "display_id": 30706,
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "armor": 1861
+      },
+      "sell_price_copper": 28072,
+      "buy_price_copper": 140363,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18352
+      }
+    },
+    {
+      "id": "item:stonebark_gauntlets",
+      "name": "Stonebark Gauntlets",
+      "icon": "INV_Gauntlets_23",
+      "display_id": 25706,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "agi": 10,
+        "sta": 10,
+        "armor": 105
+      },
+      "sell_price_copper": 11587,
+      "buy_price_copper": 57937,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18344
+      }
+    },
+    {
+      "id": "item:stoneflower_staff",
+      "name": "Stoneflower Staff",
+      "icon": "INV_Staff_08",
+      "display_id": 30711,
+      "quality": "uncommon",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "intellect": 24,
+        "dps_x100": 4733,
+        "speed_ms": 3000
+      },
+      "sell_price_copper": 55030,
+      "buy_price_copper": 275154,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18353
+      }
+    },
+    {
+      "id": "item:tanglemoss_leggings",
+      "name": "Tanglemoss Leggings",
+      "icon": "INV_Pants_14",
+      "display_id": 18935,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 57,
+      "item_level": 61,
+      "raw": {
+        "sta": 12,
+        "intellect": 20,
+        "spirit": 13,
+        "armor": 150
+      },
+      "sell_price_copper": 26811,
+      "buy_price_copper": 134059,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18390
+      }
+    },
+    {
+      "id": "item:wand_of_arcane_potency",
+      "name": "Wand of Arcane Potency",
+      "icon": "INV_Wand_02",
+      "display_id": 21016,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "wand",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "dps_x100": 5844,
+        "speed_ms": 1600
+      },
+      "sell_price_copper": 36595,
+      "buy_price_copper": 182979,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18338
+      }
+    },
+    {
+      "id": "item:warpwood_binding",
+      "name": "Warpwood Binding",
+      "icon": "INV_Belt_34",
+      "display_id": 30751,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "mail",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "agi": 14,
+        "sta": 6,
+        "intellect": 9,
+        "armor": 202
+      },
+      "sell_price_copper": 14944,
+      "buy_price_copper": 74724,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18393
+      }
+    }
+  ]
+}

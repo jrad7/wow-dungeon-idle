@@ -4470,6 +4470,95 @@
         "ability:creature.flame_buffet"
       ],
       "gambits": "gambit:creature.pimgib.default"
+    },
+    {
+      "entry": 11458,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.harden_skin"
+      ],
+      "gambits": "gambit:creature.petrified_treant.default"
+    },
+    {
+      "entry": 14303,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thorns",
+        "ability:creature.regrowth"
+      ],
+      "gambits": "gambit:creature.petrified_guardian.default"
+    },
+    {
+      "entry": 11459,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.knock_away",
+        "ability:creature.entangling_roots"
+      ],
+      "gambits": "gambit:creature.ironbark_protector.default"
+    },
+    {
+      "entry": 11480,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.arcane_aberration.default"
+    },
+    {
+      "entry": 11483,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.chain_lightning"
+      ],
+      "gambits": "gambit:creature.mana_remnant.default"
+    },
+    {
+      "entry": 11484,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.residual_arcane_blast",
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.residual_monstrosity.default"
+    },
+    {
+      "entry": 14399,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.lightning_cloud",
+        "ability:creature.forked_lightning"
+      ],
+      "gambits": "gambit:creature.arcane_torrent.default"
+    },
+    {
+      "entry": 14400,
+      "dungeon": "dire_maul_west",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.lightning_shield"
+      ],
+      "gambits": "gambit:creature.arcane_feedback.default"
+    },
+    {
+      "entry": 11489,
+      "dungeon": "dire_maul_west",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.tendris_grasping_vines",
+        "ability:creature.tendris_entangle",
+        "ability:creature.uppercut",
+        "ability:creature.trample"
+      ],
+      "gambits": "gambit:creature.tendris_warpwood.default"
     }
   ]
 }

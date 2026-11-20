@@ -1,0 +1,189 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.arcane_melee",
+      "name": "Attack",
+      "icon": "INV_Sword_04",
+      "school": "arcane",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      },
+      "notes": "The basic attack of a creature whose melee is arcane (`damage_school` 6 in `basic_attacks.json`), `ability:creature.frost_melee`'s shape. Dire Maul: West's arcane elementals are the first (issue #55, I55.5)."
+    },
+    {
+      "id": "ability:creature.harden_skin",
+      "name": "Harden Skin",
+      "icon": "Spell_Nature_StoneSkinTotem",
+      "school": "nature",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.harden_skin",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 6633
+      },
+      "notes": "Spec 14 §20.2: the Petrified Treant's Harden Skin (spell 22693, nature, +9999 armor for 10 s; EventAI, once at 50 %). A self armor buff once a fight below 50 %."
+    },
+    {
+      "id": "ability:creature.residual_arcane_blast",
+      "name": "Arcane Blast",
+      "icon": "Spell_Nature_WispSplode",
+      "school": "arcane",
+      "cooldown_ticks": 110,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2068
+      },
+      "notes": "Spec 14 §20.2: the Residual Monstrosity's Arcane Blast (spell 22940, arcane, 175-225 round it and a knock back; its spell list, every 9-14 s). A party arcane hit; the knock back is left out. Prince Tortheldrin's Arcane Blast is another spell (22920, one target)."
+    },
+    {
+      "id": "ability:creature.lightning_cloud",
+      "name": "Lightning Cloud",
+      "icon": "Spell_Nature_CallStorm",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 125
+      },
+      "notes": "Spec 14 §20.2: the Arcane Torrent's Lightning Cloud (spell 22946, nature, a cloud striking the area for 8 s; its spell list, every 19-23 s). A party nature hit."
+    },
+    {
+      "id": "ability:creature.tendris_entangle",
+      "name": "Entangle",
+      "icon": "Spell_Nature_StrangleVines",
+      "school": "nature",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.tendris_entangle"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 38
+      },
+      "notes": "Spec 14 §20.3: Tendris Warpwood's Entangle (spell 22994, nature, a root with a small nature damage-over-time on a random hero; his spell list, every 15-20 s). A 2 s `stunned` with the damage-over-time."
+    },
+    {
+      "id": "ability:creature.tendris_grasping_vines",
+      "name": "Grasping Vines",
+      "icon": "Spell_Nature_StrangleVines",
+      "school": "nature",
+      "cast_ticks": 10,
+      "cooldown_ticks": 190,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 838
+      },
+      "notes": "Spec 14 §20.3: Tendris Warpwood's Grasping Vines (spell 22924, 1 s cast, 524-675 round him and a root; his spell list, every 17-22 s). A party nature hit; the root is left out, as Entangle already holds one hero."
+    }
+  ]
+}

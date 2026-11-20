@@ -1,0 +1,243 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.petrified_treant.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.harden_skin",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Harden Skin 22693 once at 50 % (EventAI)."
+    },
+    {
+      "id": "gambit:creature.petrified_guardian.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.thorns",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.thorns",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.regrowth",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.regrowth",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Thorns 22696 on spawn as the shared `thorns`; Regrowth 22695 on itself below 50 % (EventAI) and on the most wounded ally (its spell list) as the shared `regrowth`."
+    },
+    {
+      "id": "gambit:creature.ironbark_protector.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.entangling_roots",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Trample 5568, Knock Away 18670 and Entangling Roots 28858 (its spell list), the shared three."
+    },
+    {
+      "id": "gambit:creature.arcane_aberration.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.arcane_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Arcane Bolt 15979 (EventAI, every 2.4-3.8 s) as the shared `arcane_bolt`; its Mana Burn on death left out."
+    },
+    {
+      "id": "gambit:creature.mana_remnant.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.chain_lightning",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Chain Lightning 15659 (EventAI, every 11-15 s) as the shared `chain_lightning`; Blink left out."
+    },
+    {
+      "id": "gambit:creature.residual_monstrosity.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.residual_arcane_blast",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.arcane_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Arcane Blast 22940 and Arcane Bolt 15230 (its spell list); its Mana Bursts on death left out."
+    },
+    {
+      "id": "gambit:creature.arcane_torrent.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.lightning_cloud",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.forked_lightning",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Lightning Cloud 22946 and Forked Lightning 22945 (its spell list), the second as the shared `forked_lightning`."
+    },
+    {
+      "id": "gambit:creature.arcane_feedback.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.lightning_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.lightning_shield",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Lightning Shield 15507 on spawn and when missing (EventAI) as the shared `lightning_shield`, an `on_damaged` nature zap."
+    },
+    {
+      "id": "gambit:creature.tendris_warpwood.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.tendris_grasping_vines",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.tendris_entangle",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.uppercut",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.3: Grasping Vines 22924, Entangle 22994, Uppercut 22916 and Trample 5568 (his spell list); his Ancient Equine Spirit on death left out."
+    }
+  ]
+}

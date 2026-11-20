@@ -1,0 +1,324 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:arcane_aberration",
+      "name": "Arcane Aberration",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 7326,
+        "resource_max": 9736,
+        "attack_power": 405,
+        "spell_power": 405,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.arcane_melee",
+      "gambits": "gambit:creature.arcane_aberration.default",
+      "loot": "loot:arcane_aberration",
+      "display": {
+        "display_id": 14253,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11480,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:arcane_feedback",
+      "name": "Arcane Feedback",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "normal",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 1954,
+        "resource_max": 2434,
+        "attack_power": 101,
+        "spell_power": 101,
+        "armor": 2791,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_shield"
+      ],
+      "basic_attack": "ability:creature.arcane_melee",
+      "gambits": "gambit:creature.arcane_feedback.default",
+      "loot": "loot:arcane_feedback",
+      "display": {
+        "display_id": 5490,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 14400,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:arcane_torrent",
+      "name": "Arcane Torrent",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 17094,
+        "resource_max": 9736,
+        "attack_power": 607,
+        "spell_power": 607,
+        "armor": 2931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lightning_cloud",
+        "ability:creature.forked_lightning"
+      ],
+      "basic_attack": "ability:creature.arcane_melee",
+      "gambits": "gambit:creature.arcane_torrent.default",
+      "loot": "loot:arcane_torrent",
+      "display": {
+        "display_id": 10315,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 14399,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ironbark_protector",
+      "name": "Ironbark Protector",
+      "level": [
+        57,
+        59
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 17766,
+        "resource_max": 0,
+        "attack_power": 640,
+        "spell_power": 640,
+        "armor": 6828,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.knock_away",
+        "ability:creature.entangling_roots"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ironbark_protector.default",
+      "loot": "loot:ironbark_protector",
+      "display": {
+        "display_id": 13489,
+        "scale_bp": 15000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11459,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:mana_remnant",
+      "name": "Mana Remnant",
+      "level": [
+        57,
+        59
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 7107,
+        "resource_max": 9476,
+        "attack_power": 397,
+        "spell_power": 397,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chain_lightning"
+      ],
+      "basic_attack": "ability:creature.arcane_melee",
+      "gambits": "gambit:creature.mana_remnant.default",
+      "loot": "loot:mana_remnant",
+      "display": {
+        "display_id": 14272,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11483,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:petrified_guardian",
+      "name": "Petrified Guardian",
+      "level": [
+        57,
+        59
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 7403,
+        "resource_max": 0,
+        "attack_power": 437,
+        "spell_power": 437,
+        "armor": 5121,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thorns",
+        "ability:creature.regrowth"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.petrified_guardian.default",
+      "loot": "loot:petrified_guardian",
+      "display": {
+        "display_id": 5848,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 14303,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:petrified_treant",
+      "name": "Petrified Treant",
+      "level": [
+        57,
+        59
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 8883,
+        "resource_max": 0,
+        "attack_power": 373,
+        "spell_power": 373,
+        "armor": 5121,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.harden_skin"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.petrified_treant.default",
+      "loot": "loot:petrified_treant",
+      "display": {
+        "display_id": 2078,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11458,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:residual_monstrosity",
+      "name": "Residual Monstrosity",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 14652,
+        "resource_max": 9736,
+        "attack_power": 506,
+        "spell_power": 506,
+        "armor": 2651,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.residual_arcane_blast",
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.arcane_melee",
+      "gambits": "gambit:creature.residual_monstrosity.default",
+      "loot": "loot:residual_monstrosity",
+      "display": {
+        "display_id": 14254,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11484,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:tendris_warpwood",
+      "name": "Tendris Warpwood",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 33572,
+        "resource_max": 0,
+        "attack_power": 871,
+        "spell_power": 871,
+        "armor": 3466,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.tendris_grasping_vines",
+        "ability:creature.tendris_entangle",
+        "ability:creature.uppercut",
+        "ability:creature.trample"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.tendris_warpwood.default",
+      "loot": "loot:tendris_warpwood",
+      "display": {
+        "display_id": 14383,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11489,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

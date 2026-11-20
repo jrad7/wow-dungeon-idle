@@ -2439,6 +2439,87 @@ fn dme_satyrs_follow_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §20.2, §20.3: Dire Maul: West's gardens (Petrified Treant, Petrified
+// Guardian, Ironbark Protector), the arcane elementals of Immol'thar's prison (issue #55 D4 (a))
+// and Tendris Warpwood are exported at their dump levels, elite, normal or boss as the spec ranks
+// them; the new abilities are on their kits, the Treant hardens its skin once below 50 % health,
+// and the arcane-school elementals swing the new shared arcane melee (issue #55, I55.5).
+#[test]
+fn dmw_gardens_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("petrified_treant", Classification::Elite, [57, 59]),
+        ("petrified_guardian", Classification::Elite, [57, 59]),
+        ("ironbark_protector", Classification::Elite, [57, 59]),
+        ("arcane_aberration", Classification::Elite, [59, 60]),
+        ("mana_remnant", Classification::Elite, [57, 59]),
+        ("residual_monstrosity", Classification::Elite, [59, 60]),
+        ("arcane_torrent", Classification::Elite, [59, 60]),
+        ("arcane_feedback", Classification::Normal, [59, 60]),
+        ("tendris_warpwood", Classification::Boss, [59, 60]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let uses = |slug: &str, ability: &str| {
+        db.by_id(&creature(slug).gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("petrified_guardian", "ability:creature.thorns"),
+        ("petrified_guardian", "ability:creature.regrowth"),
+        ("ironbark_protector", "ability:creature.entangling_roots"),
+        (
+            "residual_monstrosity",
+            "ability:creature.residual_arcane_blast",
+        ),
+        ("arcane_torrent", "ability:creature.lightning_cloud"),
+        ("arcane_torrent", "ability:creature.forked_lightning"),
+        ("arcane_feedback", "ability:creature.lightning_shield"),
+        ("tendris_warpwood", "ability:creature.tendris_entangle"),
+        (
+            "tendris_warpwood",
+            "ability:creature.tendris_grasping_vines",
+        ),
+        ("tendris_warpwood", "ability:creature.uppercut"),
+        ("tendris_warpwood", "ability:creature.trample"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let treant = db.by_id(&creature("petrified_treant").gambits).unwrap();
+    assert!(
+        treant.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::SelfHpBelowBp { bp: 5000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.harden_skin")),
+        "the Petrified Treant does not harden its skin at 50 %"
+    );
+    for slug in [
+        "arcane_aberration",
+        "mana_remnant",
+        "residual_monstrosity",
+        "arcane_torrent",
+        "arcane_feedback",
+    ] {
+        assert_eq!(
+            creature(slug).basic_attack.as_str(),
+            "ability:creature.arcane_melee",
+            "{slug}"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -3812,7 +3893,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
     // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
     // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
-    // (I55.3): `tools/vmangos-export/creature_kits.json`.
+    // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5):
+    // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -3849,6 +3931,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 8
             + 11
             + 11
+            + 9
     );
 }
 
@@ -3919,7 +4002,8 @@ fn every_wearable_item_has_a_display_id() {
     // Incarcerators, Emberseer, Rookery, Solakar and Goraluk, 12. I54.9: its Stadium waves,
     // Gyth, Rend, The Beast, Drakkisath and his guards, 33. I54.12: bracket_blue's level-59 tier, 2.
     // Issue #55, I55.2: Dire Maul: East's Warpwood, Pusillin and Alzzin, 9. I55.3: its
-    // Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib, 15.
+    // Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib, 15. I55.5: Dire Maul: West's gardens,
+    // prison elementals and Tendris Warpwood, 8.
     assert_eq!(
         worn,
         636 + 29
@@ -3971,7 +4055,8 @@ fn every_wearable_item_has_a_display_id() {
             + 33
             + 2
             + 9
-            + 15,
+            + 15
+            + 8,
         "the export's items and the stand-ins"
     );
 }
@@ -4017,7 +4102,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // and Drakkisath kits (I54.9: the Chromatic Whelp, Gyth and The Beast hold none), none of Dire
 // Maul: East's 11 Warpwood, Pusillin and Alzzin kits (issue #55, I55.2), 5 of its 11 Wildspawn,
 // Zevrim, Hydrospawn, Lethtendris and Pimgib kits (I55.3: the Satyr, Betrayer, Rogue,
-// Shadowstalker and Lethtendris); the exporter
+// Shadowstalker and Lethtendris), none of Dire Maul: West's 9 gardens, prison elemental and
+// Tendris Warpwood kits (I55.5); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
