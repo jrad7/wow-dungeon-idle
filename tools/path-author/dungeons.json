@@ -258,6 +258,18 @@
       "links": [],
       "open_sky_below_zero": true,
       "notes": "Issue #55 I55.4. Entrance 1, beside Pusillin. Dire Maul's courtyards are open sky at z -4, so open_sky_below_zero links them; without it the entrance reaches 3274 nodes and no boss. hydrospawn_pool stands in for Hydrospawn, whose pool (z -60) the grid drops into but cannot climb out of: dry floor 18 yards from his spawn (-17, -428, -60), the nearest a probe found with a route both ways. The order is --orders' shortest of 24 (3237 yd against the sketch's 3867): Pusillin, Lethtendris and Pimgib, Hydrospawn, Zevrim, Alzzin. Every waypoint stays in East's box (y <= -145): the highest is the entrance, y -153.9. The interior is shared with West and North."
+    },
+    {
+      "dungeon": "dire_maul_west",
+      "entrance": [33.1083, 158.977, -3.47126],
+      "entrance_source": "vmangos areatrigger_teleport 3187, Dire Maul - Entrance 5",
+      "entrance_trigger": 3187,
+      "aliases": ["dmw", "dire_west"],
+      "ends": {},
+      "bosses": {},
+      "links": [[[-9.8, 777.3, -33.0], [-8.8, 775.8, -31.7]]],
+      "open_sky_below_zero": true,
+      "notes": "Issue #55 I55.8. Entrance 5 (3187), chosen over Entrance 4 (3186, -65.6559, 159.561, -3.4647): for the plan order --orders gives 2455.1 yd from 3187 and 2479.7 from 3186, 99 yards apart into the same garden. open_sky_below_zero as East: the gardens are open sky at z -4. Immol'thar's floor is ringed by a step up of 1.3 yards (z -33 to -31.7) that the grid drops down but cannot climb, so the walk could reach him but not leave: the link climbs it on the side the walk comes from, the rim nearest his spawn with a route both ways, found with a throwaway probe. The order is the plan's (Tendris, Illyanna and Ferra, Kalendris, Immol'thar, Tortheldrin), rank 4 of 24 and 0 yards behind the shortest that keeps Tendris first; the two shorter (2225 yd) start at Kalendris or Illyanna. Every waypoint stays in West's box (x <= 239.99, y >= 150): the highest x is 142.2 and the lowest y 158.7. The interior is shared with East and North."
     }
   ]
 }

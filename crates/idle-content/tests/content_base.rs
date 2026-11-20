@@ -4696,11 +4696,13 @@ fn wave_adds_never_carry_their_boss_picks() {
 }
 
 // [DGN-072] Spec 14 §3.2 "A map split into several dungeons": dungeons that
-// share one interior (the same map and WMO, so parts of one instance) share
-// its art and hall view, and their walks start at the same point, the
-// instance's one portal (issue #53 D4 (b)), within a yard, as each walk
-// snaps it to its own nav grid. Blackrock Depths' two parts are
-// such a pair; the Scarlet Monastery's wings share a map but not a WMO.
+// share one interior (the same map and WMO) share its art. Parts of one
+// instance with one portal start their walks at the same point (issue #53
+// D4 (b)), within a yard, as each walk snaps it to its own nav grid, and
+// share the hall view: Blackrock Depths' and Blackrock Spire's parts.
+// Dire Maul's wings share the interior with a portal each (issue #55 D7),
+// so their walks start apart and each frames its own exit. The Scarlet
+// Monastery's wings share a map but not a WMO.
 #[test]
 fn two_dungeons_may_share_an_interior() {
     let db = base();
@@ -4737,24 +4739,30 @@ fn two_dungeons_may_share_an_interior() {
             .collect()
     };
     let mut shared: Vec<Vec<&str>> = Vec::new();
+    let mut apart: Vec<&str> = Vec::new();
     for parts in groups.values().filter(|g| g.len() > 1) {
         let first = parts[0];
         for d in &parts[1..] {
             let id = d.id.as_str();
             assert_eq!(d.art, first.art, "{id}: art");
-            assert_eq!(
-                format!("{:?}", d.hall_view),
-                format!("{:?}", first.hall_view),
-                "{id}: hall view"
-            );
-            // Each walk snaps the one portal to its own nav grid (0.5-yard columns).
+            // Each walk snaps a shared portal to its own nav grid (0.5-yard columns).
             let (a, b) = (start(d), start(first));
             let sq: i64 = a.iter().zip(&b).map(|(x, y)| (x - y) * (x - y)).sum();
-            assert!(
-                sq < 100 * 100,
-                "{id}: the walk starts at {a:?}, more than a yard from {}'s {b:?} (hundredths of a yard)",
-                first.id.as_str()
-            );
+            if sq < 100 * 100 {
+                assert_eq!(
+                    format!("{:?}", d.hall_view),
+                    format!("{:?}", first.hall_view),
+                    "{id}: one portal, so one hall view"
+                );
+            } else {
+                // A portal each: more than 10 yards apart, not a snap's drift.
+                assert!(
+                    sq > 1000 * 1000,
+                    "{id}: the walk starts at {a:?}, between 1 and 10 yards from {}'s {b:?} (hundredths of a yard)",
+                    first.id.as_str()
+                );
+                apart.push(id);
+            }
         }
         shared.push(parts.iter().map(|d| d.id.as_str()).collect());
     }
@@ -4765,4 +4773,5 @@ fn two_dungeons_may_share_an_interior() {
         ]),
         "{shared:?}"
     );
+    assert!(apart.contains(&"dungeon:dire_maul_west"), "{apart:?}");
 }

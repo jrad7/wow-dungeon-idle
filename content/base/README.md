@@ -418,6 +418,17 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `loot/dire_maul_east.json` holds the chest: the six Uncommons the wing exports. Its own
   prelude is `event:prelude.old_ironbark`; clearing it unlocks Felvine Rot (heroes −10 % max
   health).
+- **Dire Maul: West** (spec 14 §20, issue #55): the second wing, the Capital Gardens. Its
+  creatures are exported into `generated/*/dire_maul_west.json` (I55.5–I55.7).
+  `dungeons/dire_maul_west/` (I55.8) walks five boss nodes from Entrance 5: Tendris Warpwood,
+  Illyanna Ravenoak and her bear Ferra (one pack, won when both die), Magister Kalendris,
+  Immol'thar and Prince Tortheldrin (the clear node). Three zones and 12 trash packs; the
+  prison's packs are the pylons' arcane elementals (the pylon event is left out). In
+  `auras/dire_maul_west.json` Immol'thar's opening aura wakes his two Eyes at 50 % health
+  (`inactive_at_start`, `optional`), and `aura:boss.tendris.tuning` holds Tendris at 70 % of
+  his exported damage. `loot/dire_maul_west.json` holds the chest: the nine Uncommons the wing
+  exports. Its own prelude is `event:prelude.shendralar_ancient`; clearing it unlocks Arcane
+  Surge (enemies +30 % arcane damage).
 
 ## What is real and what is authored
 

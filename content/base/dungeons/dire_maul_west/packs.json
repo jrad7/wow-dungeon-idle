@@ -1,0 +1,284 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:dmw.petrified_treants",
+      "name": "Petrified Treants",
+      "units": [
+        {
+          "creature": "creature:petrified_treant"
+        },
+        {
+          "creature": "creature:petrified_treant"
+        },
+        {
+          "creature": "creature:petrified_guardian",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `capital_gardens`."
+    },
+    {
+      "id": "pack:dmw.guardians",
+      "name": "Petrified Guardians",
+      "units": [
+        {
+          "creature": "creature:petrified_treant"
+        },
+        {
+          "creature": "creature:petrified_guardian",
+          "row": "back"
+        },
+        {
+          "creature": "creature:petrified_guardian",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `capital_gardens`."
+    },
+    {
+      "id": "pack:dmw.ironbark",
+      "name": "Ironbark Protector",
+      "units": [
+        {
+          "creature": "creature:ironbark_protector"
+        },
+        {
+          "creature": "creature:petrified_treant"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `capital_gardens`."
+    },
+    {
+      "id": "pack:dmw.skeletal_highborne",
+      "name": "Skeletal Highborne",
+      "units": [
+        {
+          "creature": "creature:skeletal_highborne"
+        },
+        {
+          "creature": "creature:skeletal_highborne"
+        },
+        {
+          "creature": "creature:skeletal_highborne"
+        },
+        {
+          "creature": "creature:rotting_highborne"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `court_of_the_highborne`."
+    },
+    {
+      "id": "pack:dmw.sorcerers",
+      "name": "Eldreth Sorcerers",
+      "units": [
+        {
+          "creature": "creature:eldreth_seether"
+        },
+        {
+          "creature": "creature:eldreth_sorcerer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:eldreth_spectre",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `court_of_the_highborne`."
+    },
+    {
+      "id": "pack:dmw.spirits",
+      "name": "Eldreth Spirits",
+      "units": [
+        {
+          "creature": "creature:eldreth_spirit"
+        },
+        {
+          "creature": "creature:eldreth_spirit"
+        },
+        {
+          "creature": "creature:eldreth_phantasm"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `court_of_the_highborne`."
+    },
+    {
+      "id": "pack:dmw.apparitions",
+      "name": "Eldreth Apparitions",
+      "units": [
+        {
+          "creature": "creature:eldreth_seether"
+        },
+        {
+          "creature": "creature:eldreth_apparition",
+          "row": "back"
+        },
+        {
+          "creature": "creature:eldreth_darter",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `court_of_the_highborne`."
+    },
+    {
+      "id": "pack:dmw.rotting_highborne",
+      "name": "Rotting Highborne",
+      "units": [
+        {
+          "creature": "creature:rotting_highborne"
+        },
+        {
+          "creature": "creature:rotting_highborne"
+        },
+        {
+          "creature": "creature:skeletal_highborne"
+        },
+        {
+          "creature": "creature:eldreth_spectre",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `court_of_the_highborne`."
+    },
+    {
+      "id": "pack:dmw.mana_remnants",
+      "name": "Mana Remnants",
+      "units": [
+        {
+          "creature": "creature:arcane_aberration"
+        },
+        {
+          "creature": "creature:mana_remnant",
+          "row": "back"
+        },
+        {
+          "creature": "creature:mana_remnant",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `prison_of_immolthar`."
+    },
+    {
+      "id": "pack:dmw.monstrosities",
+      "name": "Residual Monstrosity",
+      "units": [
+        {
+          "creature": "creature:arcane_feedback"
+        },
+        {
+          "creature": "creature:arcane_feedback"
+        },
+        {
+          "creature": "creature:residual_monstrosity",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `prison_of_immolthar`."
+    },
+    {
+      "id": "pack:dmw.aberrations",
+      "name": "Arcane Aberrations",
+      "units": [
+        {
+          "creature": "creature:arcane_aberration"
+        },
+        {
+          "creature": "creature:arcane_aberration"
+        },
+        {
+          "creature": "creature:mana_remnant",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `prison_of_immolthar`."
+    },
+    {
+      "id": "pack:dmw.torrent",
+      "name": "Arcane Torrent",
+      "units": [
+        {
+          "creature": "creature:arcane_feedback"
+        },
+        {
+          "creature": "creature:residual_monstrosity",
+          "row": "back"
+        },
+        {
+          "creature": "creature:arcane_torrent",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.2: zone `prison_of_immolthar`."
+    },
+    {
+      "id": "pack:dmw.tendris",
+      "name": "Tendris Warpwood",
+      "units": [
+        {
+          "creature": "creature:tendris_warpwood"
+        }
+      ],
+      "notes": "Spec 14 §20.3 (`[DGN-094]`): alone.",
+      "opening_auras": [
+        "aura:boss.tendris.tuning"
+      ]
+    },
+    {
+      "id": "pack:dmw.illyanna",
+      "name": "Illyanna Ravenoak and Ferra",
+      "units": [
+        {
+          "creature": "creature:ferra"
+        },
+        {
+          "creature": "creature:illyanna_ravenoak",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §20.3 (`[DGN-094]`): Illyanna (`Boss`) and her bear Ferra (`Elite`, coin only), won when both die."
+    },
+    {
+      "id": "pack:dmw.kalendris",
+      "name": "Magister Kalendris",
+      "units": [
+        {
+          "creature": "creature:magister_kalendris"
+        }
+      ],
+      "notes": "Spec 14 §20.3 (`[DGN-094]`): alone."
+    },
+    {
+      "id": "pack:dmw.immolthar",
+      "name": "Immol'thar",
+      "units": [
+        {
+          "creature": "creature:immolthar"
+        },
+        {
+          "creature": "creature:eye_of_immolthar",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:eye_of_immolthar",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.immolthar.eyes"
+      ],
+      "notes": "Spec 14 §20.3 (`[DGN-094]`): two Eyes of Immol'thar wait, inactive and `optional`, until he falls below 50 %; the pylons' forcefield is left out (issue #55 D4 (a): their elementals are the prison's trash)."
+    },
+    {
+      "id": "pack:dmw.tortheldrin",
+      "name": "Prince Tortheldrin",
+      "units": [
+        {
+          "creature": "creature:prince_tortheldrin"
+        }
+      ],
+      "notes": "Spec 14 §20.3 (`[DGN-094]`): alone, the clear."
+    }
+  ]
+}

@@ -1760,6 +1760,47 @@
         }
       ],
       "notes": "Spec 14 §19.7, issue #55 D6 (a): Dire Maul: East's own prelude, Vaelan's shape."
+    },
+    {
+      "id": "event:prelude.shendralar_ancient",
+      "name": "The Shen'dralar Ancient",
+      "text": "Inside the gate the gardens are still, and the air hums with the pylons' leaking power. A pale figure drifts between the petrified trees: an elf long dead, robes of a fashion ten thousand years gone. \"You are not Highborne,\" the Shen'dralar Ancient says, \"and so perhaps you can do what we could not.\" He looks toward the prison, where something vast stirs behind the forcefield. \"Immol'thar feeds our prince's folly. End it, and I will see that your wounds close quickly while you try.\"",
+      "options": [
+        {
+          "label": "Accept the blessing",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.shendralar_ancient",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Decline and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §20.7, issue #55 D6 (a): Dire Maul: West's own prelude, Old Ironbark's shape."
     }
   ]
 }

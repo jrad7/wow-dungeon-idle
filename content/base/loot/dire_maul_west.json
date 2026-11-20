@@ -1,0 +1,74 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:dmw.chest_greens",
+      "entries": [
+        {
+          "item": "item:amplifying_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:eidolon_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gauntlets_of_accuracy",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magically_sealed_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:orphic_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:petrified_band",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:petrified_bark_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stoneflower_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:well_balanced_axe",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "Spec 14 §20.4: every Uncommon Dire Maul: West exports (required level 54–59), one pick. Also the dungeon's `boss_loot_floor`."
+    },
+    {
+      "id": "loot:chest.dire_maul_west",
+      "entries": [
+        {
+          "reference": "loot:dmw.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:dmw.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        155000,
+        165000
+      ],
+      "notes": "Spec 14 §20.4: one guaranteed Uncommon, a 35 % second, 15.5–16.5 gold, a step above Dire Maul: East's."
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:dire_maul_west",
+      "name": "Dire Maul: West",
+      "tier": 20,
+      "level_range": [
+        57,
+        60
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kl_diremaul/kl_diremaul_instance.wmo",
+        "map_id": 429
+      },
+      "zones": [
+        "capital_gardens",
+        "court_of_the_highborne",
+        "prison_of_immolthar"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 220,
+        "max_steps_between_fights": 380
+      },
+      "pack_table": [
+        {
+          "pack": "pack:dmw.petrified_treants",
+          "weight": 40,
+          "zones": [
+            "capital_gardens"
+          ]
+        },
+        {
+          "pack": "pack:dmw.guardians",
+          "weight": 30,
+          "zones": [
+            "capital_gardens"
+          ]
+        },
+        {
+          "pack": "pack:dmw.ironbark",
+          "weight": 30,
+          "zones": [
+            "capital_gardens"
+          ]
+        },
+        {
+          "pack": "pack:dmw.skeletal_highborne",
+          "weight": 20,
+          "zones": [
+            "court_of_the_highborne"
+          ]
+        },
+        {
+          "pack": "pack:dmw.sorcerers",
+          "weight": 20,
+          "zones": [
+            "court_of_the_highborne"
+          ]
+        },
+        {
+          "pack": "pack:dmw.spirits",
+          "weight": 20,
+          "zones": [
+            "court_of_the_highborne"
+          ]
+        },
+        {
+          "pack": "pack:dmw.apparitions",
+          "weight": 20,
+          "zones": [
+            "court_of_the_highborne"
+          ]
+        },
+        {
+          "pack": "pack:dmw.rotting_highborne",
+          "weight": 20,
+          "zones": [
+            "court_of_the_highborne"
+          ]
+        },
+        {
+          "pack": "pack:dmw.mana_remnants",
+          "weight": 30,
+          "zones": [
+            "prison_of_immolthar"
+          ]
+        },
+        {
+          "pack": "pack:dmw.monstrosities",
+          "weight": 25,
+          "zones": [
+            "prison_of_immolthar"
+          ]
+        },
+        {
+          "pack": "pack:dmw.aberrations",
+          "weight": 20,
+          "zones": [
+            "prison_of_immolthar"
+          ]
+        },
+        {
+          "pack": "pack:dmw.torrent",
+          "weight": 25,
+          "zones": [
+            "prison_of_immolthar"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.shendralar_ancient",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance_garden",
+          "zone": "capital_gardens",
+          "length_ticks": 26,
+          "encounters": false
+        },
+        {
+          "id": "capital_gardens",
+          "zone": "capital_gardens",
+          "length_ticks": 341
+        },
+        {
+          "id": "tendris_grove",
+          "zone": "capital_gardens",
+          "length_ticks": 47,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmw.tendris"
+          }
+        },
+        {
+          "id": "court_of_the_highborne",
+          "zone": "court_of_the_highborne",
+          "length_ticks": 490
+        },
+        {
+          "id": "illyanna_terrace",
+          "zone": "court_of_the_highborne",
+          "length_ticks": 100,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmw.illyanna"
+          }
+        },
+        {
+          "id": "kalendris_hall_passage",
+          "zone": "court_of_the_highborne",
+          "length_ticks": 326
+        },
+        {
+          "id": "kalendris_hall",
+          "zone": "court_of_the_highborne",
+          "length_ticks": 102,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmw.kalendris"
+          }
+        },
+        {
+          "id": "prison_of_immolthar",
+          "zone": "prison_of_immolthar",
+          "length_ticks": 807
+        },
+        {
+          "id": "immolthar_prison",
+          "zone": "prison_of_immolthar",
+          "length_ticks": 140,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmw.immolthar"
+          }
+        },
+        {
+          "id": "library_halls",
+          "zone": "court_of_the_highborne",
+          "length_ticks": 505
+        },
+        {
+          "id": "tortheldrin_library",
+          "zone": "court_of_the_highborne",
+          "length_ticks": 91,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmw.tortheldrin"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "court_of_the_highborne",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.dire_maul_west",
+      "boss_loot_floor": "loot:dmw.chest_greens",
+      "clear_xp": 3900,
+      "clear_guild_xp": 975,
+      "wipe_guild_xp": 205,
+      "clear_at_node": 10,
+      "recommended_item_level": 65,
+      "unlock_requires": [
+        "dungeon:dire_maul_east"
+      ],
+      "unlocks_modifiers": [
+        "modifier:arcane_surge"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenDireMaul.blp",
+      "source": {
+        "notes": "Spec 14 §20. The Capital Gardens, the second of Dire Maul's three wings (map 429, one interior shared with East and North, issue #55): entered by areatrigger 3187 (Dire Maul - Entrance 5), whose walk is shorter than 3186's (2455 yd against 2480 for this order). Five boss nodes: Tendris Warpwood, Illyanna Ravenoak and Ferra (won when both die), Magister Kalendris, Immol'thar with his two Eyes at 50 %, and Prince Tortheldrin (the clear). The pylons' elementals are the prison's trash (issue #55 D4 (a)). Hall view: a first guess 12 yards in front of exit 3191 (which faces south, away from the gate) looking back at the West gate; frame it with `just hall-view dire_maul_west`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_diremaul/kl_diremaul.wmo",
+        "camera": {
+          "pos_milli": [
+            -3761410,
+            1249250,
+            164200
+          ],
+          "look_at_milli": [
+            -3746410,
+            1249250,
+            163200
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

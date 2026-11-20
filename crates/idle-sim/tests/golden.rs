@@ -152,6 +152,11 @@ const GOLDENS: &[(&str, &str)] = &[
         "dme_seed1958_party54",
         include_str!("golden/dme_seed1958_party54.json"),
     ),
+    ("dmw_seed1958", include_str!("golden/dmw_seed1958.json")),
+    (
+        "dmw_seed1958_party57",
+        include_str!("golden/dmw_seed1958_party57.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -256,7 +261,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// extends `ubrs_seed1958` past its Upper Blackrock Spire clear the same way, with level-54
 /// randoms: `dme_seed1958_party54` is the first run, which wipes on a pack of Fel Lashes and
 /// ends after that run's `RunFinished`, and `dme_seed1958` retries until a run clears (the
-/// fourth, at 33 % fresh clears).
+/// fourth, at 33 % fresh clears). Dire Maul: West (issue #55 I55.8) extends `dme_seed1958` past
+/// its East clear the same way, with level-57 randoms, each run started the tick after the last
+/// one's `RunFinished`: `dmw_seed1958_party57` is the first run, which wipes on Illyanna Ravenoak
+/// and Ferra and ends after that run's `RunFinished`, and `dmw_seed1958` retries until a run
+/// clears (the second, at 38 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -297,6 +306,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("ubrs_seed1958_party58", "wiped", Some(UBRS)),
     ("dme_seed1958", "cleared", Some(DME)),
     ("dme_seed1958_party54", "wiped", Some(DME)),
+    ("dmw_seed1958", "cleared", Some(DMW)),
+    ("dmw_seed1958_party57", "wiped", Some(DMW)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -321,6 +332,7 @@ const BRDU: &str = "dungeon:blackrock_depths_upper_city";
 const LBRS: &str = "dungeon:blackrock_spire_lower";
 const UBRS: &str = "dungeon:blackrock_spire_upper";
 const DME: &str = "dungeon:dire_maul_east";
+const DMW: &str = "dungeon:dire_maul_west";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

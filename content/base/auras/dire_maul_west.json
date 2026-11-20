@@ -195,6 +195,43 @@
         }
       ],
       "notes": "Spec 14 §20.3: the Eye's gaze (spell 22909) as casts 50 % longer for 10 s."
+    },
+    {
+      "id": "aura:boss.immolthar.eyes",
+      "name": "Eyes of Immol'thar",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §20.3 (`[DGN-094]`): Immol'thar's two Eyes wake together at 50 % health. `Activate` wakes every inactive ally at once."
+    },
+    {
+      "id": "aura:boss.tendris.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -3000
+          }
+        }
+      ],
+      "notes": "Issue #55 I55.8 (spec 14 §20.5): Tendris Warpwood at 70 % of his exported damage. As the first boss at the wing's exporter scales he took 45 % of fresh parties' wipes."
     }
   ]
 }

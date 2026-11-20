@@ -207,6 +207,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §19.6: heroes' max health -10 %, from the Felvine corruption of the Warpwood; the first modifier that cuts max health. Unlocked by Dire Maul: East (issue #55 D5 (a))."
+    },
+    {
+      "id": "modifier:arcane_surge",
+      "name": "Arcane Surge",
+      "icon": "Spell_Nature_WispSplode",
+      "on_enemies": "aura:modifier.arcane_surge",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §20.6: enemies deal +30 % arcane damage, from the leaking pylons; the first arcane modifier. Unlocked by Dire Maul: West (issue #55 D5 (a))."
     }
   ]
 }

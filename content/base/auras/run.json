@@ -646,6 +646,21 @@
         }
       ],
       "notes": "Spec 14 §19.7: max health +5 % for the run."
+    },
+    {
+      "id": "aura:prelude.shendralar_ancient",
+      "name": "Shen'dralar Blessing",
+      "icon": "Spell_Holy_LayOnHands",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "healing_done": {
+            "bp": 500
+          }
+        }
+      ],
+      "notes": "Spec 14 §20.7: healing done +5 % for the run."
     }
   ]
 }

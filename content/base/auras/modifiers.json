@@ -591,6 +591,23 @@
         }
       ],
       "notes": "Spec 14 §19.6: max health -10 %, on the party."
+    },
+    {
+      "id": "aura:modifier.arcane_surge",
+      "name": "Arcane Surge",
+      "icon": "Spell_Nature_WispSplode",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "arcane",
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §20.6: arcane damage done +30 %, on the enemies."
     }
   ]
 }
