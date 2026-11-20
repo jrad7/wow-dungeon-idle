@@ -79,5 +79,9 @@ fn the_whole_game_clears_every_dungeon_saves_imports_and_comes_back() {
     // follows with three runs; seed 43 clears the first. Issue #53 I53.13: Blackrock Depths'
     // Detention Block and Upper City follow with three runs each; seed 43 clears the Detention
     // Block on the first and the Upper City on the second.
+    // Issue #54 I54.11: Lower and Upper Blackrock Spire follow with four and five runs; seed 43
+    // clears the fourth and the fifth. Issue #55 I55.12: Dire Maul's East, West and North follow
+    // with twelve, three and three runs; seed 43 clears East on the twelfth and West and North on
+    // the first.
     assert_eq!(cleared.len(), dungeons.len(), "{cleared:?} of {dungeons:?}");
 }

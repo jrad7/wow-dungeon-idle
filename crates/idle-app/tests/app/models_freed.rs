@@ -226,3 +226,23 @@ fn blackrock_spire_lower_leaves_no_model_behind() {
 fn blackrock_spire_upper_leaves_no_model_behind() {
     the_run_leaves_no_model_behind("dungeon:blackrock_spire_upper");
 }
+
+// [PRES-024] [PRES-110] [DGN-089]: Dire Maul's three wings share one map and one interior (spec 14
+// §3.2), and East's runs follow Upper Blackrock Spire's, so entering it frees the Spire's models.
+#[test]
+fn dire_maul_east_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:dire_maul_east");
+}
+
+// [PRES-024] [PRES-110] [DGN-093]: West shares East's interior, and the run before the watched one
+// is East's, so leaving one wing and entering the other must free every model once.
+#[test]
+fn dire_maul_west_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:dire_maul_west");
+}
+
+// [PRES-024] [PRES-110] [DGN-097]: North shares the same interior, after West's runs.
+#[test]
+fn dire_maul_north_leaves_no_model_behind() {
+    the_run_leaves_no_model_behind("dungeon:dire_maul_north");
+}

@@ -432,6 +432,18 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:blackrock_spire_upper".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:dire_maul_east".to_owned())
+    ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:dire_maul_west".to_owned())
+    ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:dire_maul_north".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
@@ -451,6 +463,9 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Locked: clear Blackrock Depths: Detention Block first",
         "Locked: clear Blackrock Depths: Upper City first",
         "Locked: clear Lower Blackrock Spire first",
+        "Locked: clear Upper Blackrock Spire first",
+        "Locked: clear Dire Maul: East first",
+        "Locked: clear Dire Maul: West first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -475,6 +490,9 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Unlocked by clearing Blackrock Depths: Upper City",
         "Unlocked by clearing Lower Blackrock Spire",
         "Unlocked by clearing Upper Blackrock Spire",
+        "Unlocked by clearing Dire Maul: East",
+        "Unlocked by clearing Dire Maul: West",
+        "Unlocked by clearing Dire Maul: North",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -501,6 +519,9 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:firestorm", true),
         ("modifier:shrunken", true),
         ("modifier:chromatic_chaos", true),
+        ("modifier:felvine_rot", true),
+        ("modifier:arcane_surge", true),
+        ("modifier:gordok_brew", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }
