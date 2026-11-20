@@ -1,0 +1,754 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:alzzin_the_wildshaper",
+      "entries": [
+        {
+          "reference": "loot:ref.30324",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30325",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1456,
+        1906
+      ],
+      "source": {
+        "vmangos_entry": 11492,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:death_lash",
+      "entries": [
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30212",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13285,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:fel_lash",
+      "entries": [
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30183",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13197,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:phase_lasher",
+      "entries": [
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30106",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13196,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:pusillin",
+      "entries": [],
+      "coin_copper": [
+        646,
+        849
+      ],
+      "source": {
+        "vmangos_entry": 14354,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30107",
+      "entries": [
+        {
+          "item": "item:heros_breastplate",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:heros_buckler",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:imbued_plate_armor",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:elunarian_diadem",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:elunarian_handgrips",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:elunarian_sarong",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:elunarian_spaulders",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:indomitable_boots",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:indomitable_gauntlets",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:indomitable_headdress",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:indomitable_leggings",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warstrike_sabatons",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warstrike_helmet",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warstrike_gauntlets",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warstrike_legguards",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warstrike_shoulder_pads",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warleaders_breastplate",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warleaders_crown",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warleaders_leggings",
+          "chance_bp": 107,
+          "group": 2
+        },
+        {
+          "item": "item:warleaders_shield",
+          "chance_bp": 107,
+          "group": 2
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30107,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30212",
+      "entries": [
+        {
+          "item": "item:elemental_mage_staff",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:brain_hacker",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:jeweled_amulet_of_cainwyn",
+          "chance_bp": 0,
+          "group": 10
+        },
+        {
+          "item": "item:sash_of_mercy",
+          "chance_bp": 0,
+          "group": 10
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30212,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30324",
+      "entries": [
+        {
+          "item": "item:gloves_of_restoration",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fiendish_machete",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:energized_chestplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_demonic_guile",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ring_of_demonic_potency",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:merciful_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:energetic_rod",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:razor_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:whipvine_cord",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadewood_cloak",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30324,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30325",
+      "entries": [
+        {
+          "reference": "loot:ref.30324",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30325,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:warpwood_crusher",
+      "entries": [
+        {
+          "item": "item:barbed_thorn_necklace",
+          "chance_bp": 99
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        772,
+        2207
+      ],
+      "source": {
+        "vmangos_entry": 13021,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:warpwood_guardian",
+      "entries": [
+        {
+          "item": "item:barbed_thorn_necklace",
+          "chance_bp": 77
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30104",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        396,
+        1306
+      ],
+      "source": {
+        "vmangos_entry": 11461,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:warpwood_stomper",
+      "entries": [
+        {
+          "item": "item:barbed_thorn_necklace",
+          "chance_bp": 44
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30107",
+          "chance_bp": 100,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30104",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        476,
+        627
+      ],
+      "source": {
+        "vmangos_entry": 11465,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:warpwood_treant",
+      "entries": [
+        {
+          "item": "item:barbed_thorn_necklace",
+          "chance_bp": 67
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        425,
+        2236
+      ],
+      "source": {
+        "vmangos_entry": 11462,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:whip_lasher",
+      "entries": [
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30104",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13022,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wildspawn_imp",
+      "entries": [
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 250,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        121,
+        557
+      ],
+      "source": {
+        "vmangos_entry": 13276,
+        "vmangos_table": "creature_loot_template"
+      }
+    }
+  ]
+}

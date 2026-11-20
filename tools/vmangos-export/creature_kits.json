@@ -4239,6 +4239,120 @@
         "ability:creature.cleave"
       ],
       "gambits": "gambit:creature.general_drakkisath.default"
+    },
+    {
+      "entry": 13022,
+      "dungeon": "dire_maul_east",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.lash_of_pain"
+      ],
+      "gambits": "gambit:creature.whip_lasher.default"
+    },
+    {
+      "entry": 13285,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thorns",
+        "ability:creature.thrash",
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.death_lash.default"
+    },
+    {
+      "entry": 13196,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fireball_volley",
+        "ability:creature.thorn_volley"
+      ],
+      "gambits": "gambit:creature.phase_lasher.default"
+    },
+    {
+      "entry": 13197,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.fel_lash.default"
+    },
+    {
+      "entry": 13021,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.trample"
+      ],
+      "gambits": "gambit:creature.warpwood_crusher.default"
+    },
+    {
+      "entry": 11465,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.warpwood_stomper.default"
+    },
+    {
+      "entry": 11461,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.regrowth",
+        "ability:creature.pummel",
+        "ability:creature.head_crack"
+      ],
+      "gambits": "gambit:creature.warpwood_guardian.default"
+    },
+    {
+      "entry": 11462,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.knockdown",
+        "ability:creature.rend",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.warpwood_treant.default"
+    },
+    {
+      "entry": 13276,
+      "dungeon": "dire_maul_east",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.fire_blast"
+      ],
+      "gambits": "gambit:creature.wildspawn_imp.default"
+    },
+    {
+      "entry": 14354,
+      "dungeon": "dire_maul_east",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.blast_wave",
+        "ability:creature.fire_blast",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.pusillin.default"
+    },
+    {
+      "entry": 11492,
+      "dungeon": "dire_maul_east",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.alzzin_wolf_form",
+        "ability:creature.wither",
+        "ability:creature.alzzin_mangle",
+        "ability:creature.knock_away"
+      ],
+      "gambits": "gambit:creature.alzzin_the_wildshaper.default"
     }
   ]
 }

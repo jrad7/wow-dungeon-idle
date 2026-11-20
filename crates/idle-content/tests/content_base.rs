@@ -2264,6 +2264,113 @@ fn brs_parts_split_map_229() {
     }
 }
 
+// [DGN-072] [DGN-091] Spec 14 §3.2, §19-§21: map 429's spawns split between Dire Maul's three
+// wings by three 2D boxes. The three generated spawns files share no spawn id, and every boss
+// with a spawn row is in its own wing's file only (issue #55, I55.2).
+#[test]
+fn dire_maul_wings_split_map_429() {
+    let wings = [
+        (
+            "dire_maul_east",
+            // Pusillin, Zevrim, Hydrospawn, Lethtendris, Pimgib, Alzzin. The Hydrolings have no
+            // spawn row.
+            vec![14354, 11490, 13280, 14327, 14349, 11492],
+        ),
+        (
+            "dire_maul_west",
+            // Tendris, Illyanna, Ferra, Kalendris, Immol'thar, Tortheldrin.
+            vec![11489, 11488, 14308, 11487, 11496, 11486],
+        ),
+        (
+            "dire_maul_north",
+            // Mol'dar, Kreeg, Fengus, Slip'kik, Kromcrush, King Gordok, Cho'Rush.
+            vec![14326, 14322, 14321, 14323, 14325, 11501, 14324],
+        ),
+    ];
+    let files: Vec<_> = wings
+        .iter()
+        .map(|(slug, _)| generated_spawns(slug))
+        .collect();
+    for (i, a) in files.iter().enumerate() {
+        assert!(!a.is_empty(), "{} has no spawns", wings[i].0);
+        for (j, b) in files.iter().enumerate().skip(i + 1) {
+            let shared: Vec<&String> = a.keys().filter(|id| b.contains_key(*id)).collect();
+            assert!(
+                shared.is_empty(),
+                "spawns in {} and {}: {shared:?}",
+                wings[i].0,
+                wings[j].0
+            );
+        }
+    }
+    for (i, (slug, bosses)) in wings.iter().enumerate() {
+        for entry in bosses {
+            for (j, file) in files.iter().enumerate() {
+                let held = file.values().any(|creatures| creatures.contains(entry));
+                assert_eq!(held, i == j, "{entry} of {slug} in {}: {held}", wings[j].0);
+            }
+        }
+    }
+}
+
+// [DGN-001] Spec 14 §19.2, §19.3: Dire Maul: East's Warpwood plants (8 trash creatures), the
+// Wildspawn Imp, Pusillin and Alzzin the Wildshaper are exported at their dump levels, elite,
+// normal or boss as the spec ranks them; the new shared abilities are on their kits, and Alzzin
+// takes his Dire Wolf Form once below 50 % health (issue #55, I55.2).
+#[test]
+fn dme_plants_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("whip_lasher", Classification::Normal, [54, 54]),
+        ("death_lash", Classification::Elite, [57, 58]),
+        ("phase_lasher", Classification::Elite, [54, 55]),
+        ("fel_lash", Classification::Elite, [56, 56]),
+        ("warpwood_crusher", Classification::Elite, [56, 56]),
+        ("warpwood_stomper", Classification::Elite, [57, 58]),
+        ("warpwood_guardian", Classification::Elite, [57, 58]),
+        ("warpwood_treant", Classification::Elite, [54, 55]),
+        ("wildspawn_imp", Classification::Normal, [56, 56]),
+        ("pusillin", Classification::Boss, [57, 57]),
+        ("alzzin_the_wildshaper", Classification::Boss, [58, 58]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let uses = |slug: &str, ability: &str| {
+        db.by_id(&creature(slug).gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("whip_lasher", "ability:creature.lash_of_pain"),
+        ("warpwood_guardian", "ability:creature.regrowth"),
+        ("alzzin_the_wildshaper", "ability:creature.wither"),
+        ("alzzin_the_wildshaper", "ability:creature.alzzin_mangle"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let alzzin = db
+        .by_id(&creature("alzzin_the_wildshaper").gambits)
+        .unwrap();
+    assert!(
+        alzzin.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::SelfHpBelowBp { bp: 5000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.alzzin_wolf_form")),
+        "Alzzin does not take his wolf form at 50 %"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -3635,7 +3742,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak (I54.5), 11 for Upper Blackrock
     // Spire's trash (I54.7), 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk
     // (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
-    // Drakkisath and his guards (I54.9): `tools/vmangos-export/creature_kits.json`.
+    // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
+    // (issue #55, I55.2): `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -3670,6 +3778,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 11
             + 7
             + 8
+            + 11
     );
 }
 
@@ -3739,6 +3848,7 @@ fn every_wearable_item_has_a_display_id() {
     // Gizrul and Wyrmthalak, 48. I54.7: Upper Blackrock Spire's trash, 17. I54.8: its
     // Incarcerators, Emberseer, Rookery, Solakar and Goraluk, 12. I54.9: its Stadium waves,
     // Gyth, Rend, The Beast, Drakkisath and his guards, 33. I54.12: bracket_blue's level-59 tier, 2.
+    // Issue #55, I55.2: Dire Maul: East's Warpwood, Pusillin and Alzzin, 9.
     assert_eq!(
         worn,
         636 + 29
@@ -3788,7 +3898,8 @@ fn every_wearable_item_has_a_display_id() {
             + 17
             + 12
             + 33
-            + 2,
+            + 2
+            + 9,
         "the export's items and the stand-ins"
     );
 }

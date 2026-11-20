@@ -1,0 +1,81 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.regrowth",
+      "name": "Regrowth",
+      "icon": "Spell_Nature_ResistNature",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 210,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "heal": {
+              "flat": 15,
+              "coef_bp": 2500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "hot"
+      ],
+      "notes": "Spec 14 §19.2: the heal over time of Regrowth (spell 22373: 60 every 3 s for 21 s), in `aura:druid.regrowth`'s shape with smaller numbers. Shared with West's Petrified Guardian."
+    },
+    {
+      "id": "aura:creature.wither",
+      "name": "Wither",
+      "icon": "Spell_Nature_RemoveDisease",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 210,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 2000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §19.3: Wither's damage over time (spell 22662: 139 nature every 3 s for 21 s)."
+    },
+    {
+      "id": "aura:creature.alzzin_wolf_form",
+      "name": "Dire Wolf Form",
+      "icon": "Spell_Nature_SpiritWolf",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 2500
+          }
+        },
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §19.3: Alzzin's Dire Wolf Form (spell 22660: +50 % damage, attacks 75 % faster), held for the rest of the fight once he is below 50 %; scaled down to `aura:creature.ukorz_frenzy`'s size since vanilla's form lasts only 20 s."
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.lash_of_pain",
+      "name": "Lash of Pain",
+      "icon": "Spell_Shadow_Curse",
+      "school": "shadow",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "melee",
+            "coef_bp": 11000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 792
+      },
+      "notes": "Spec 14 §19.2: the Whip Lasher's Lash of Pain (spell 21987, shadow, a weapon blow +1, every 4-13 s from EventAI). A melee blow in shadow, a little above a plain swing. Shared, for any later lasher."
+    },
+    {
+      "id": "ability:creature.regrowth",
+      "name": "Regrowth",
+      "icon": "Spell_Nature_ResistNature",
+      "school": "nature",
+      "cast_ticks": 20,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 60,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.regrowth"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal",
+        "hot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 58
+      },
+      "notes": "Spec 14 §19.2: the Warpwood Guardian's Regrowth (spell 22373, nature, 2 s cast, a direct heal of 396-460 and a heal over time; on the most wounded ally every 9-14 s, and on itself below 75 % from EventAI). `ability:creature.oracle_heal`'s direct heal plus `aura:creature.regrowth`. Shared: West's Petrified Guardian reuses it (issue #55 I55.1)."
+    },
+    {
+      "id": "ability:creature.wither",
+      "name": "Wither",
+      "icon": "Spell_Nature_RemoveDisease",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 130,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 8000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.wither"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 139
+      },
+      "notes": "Spec 14 §19.3 (scripts): Alzzin the Wildshaper's Wither (spell 22662, nature, a 740-860 hit then a damage over time; AzerothCore smart_scripts 11492 casts it on a random hero every 11-16 s in his satyr form). A nature hit plus `aura:creature.wither`; its stat cut is left out."
+    },
+    {
+      "id": "ability:creature.alzzin_mangle",
+      "name": "Mangle",
+      "icon": "Ability_Druid_Disembowel",
+      "school": "physical",
+      "cooldown_ticks": 110,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 9000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.rend"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 372
+      },
+      "notes": "Spec 14 §19.3 (scripts): Alzzin's Mangle in his Dire Wolf form (spell 22689, a bleed of 200 every 3 s and a slow; AzerothCore smart_scripts 11492, every 10-13 s). A melee blow plus the shared `aura:creature.rend` bleed; the slow is left out."
+    },
+    {
+      "id": "ability:creature.alzzin_wolf_form",
+      "name": "Dire Wolf Form",
+      "icon": "Spell_Nature_SpiritWolf",
+      "school": "nature",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.alzzin_wolf_form",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 653
+      },
+      "notes": "Spec 14 §19.3 (scripts): Alzzin's form change. AzerothCore smart_scripts 11492 rotates satyr, Dire Wolf (spell 22660: attacks 75 % faster, 50 % more damage) and Tree Form every 20 s, and at 50 % calls six Alzzin's Minions. Simplified (issue #55 plan): one fight-long Dire Wolf Form at 50 %; the rotation and the minions are left out."
+    }
+  ]
+}

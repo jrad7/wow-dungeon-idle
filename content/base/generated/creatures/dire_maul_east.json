@@ -1,0 +1,398 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:alzzin_the_wildshaper",
+      "name": "Alzzin the Wildshaper",
+      "level": [
+        58,
+        58
+      ],
+      "classification": "boss",
+      "kind": "demon",
+      "resource": "mana",
+      "stats": {
+        "health": 32158,
+        "resource_max": 11445,
+        "attack_power": 568,
+        "spell_power": 568,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.alzzin_wolf_form",
+        "ability:creature.wither",
+        "ability:creature.alzzin_mangle",
+        "ability:creature.knock_away"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.alzzin_the_wildshaper.default",
+      "loot": "loot:alzzin_the_wildshaper",
+      "display": {
+        "display_id": 14416,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11492,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:death_lash",
+      "name": "Death Lash",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 17226,
+        "resource_max": 0,
+        "attack_power": 627,
+        "spell_power": 627,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thorns",
+        "ability:creature.thrash",
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.death_lash.default",
+      "loot": "loot:death_lash",
+      "display": {
+        "display_id": 13172,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13285,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fel_lash",
+      "name": "Fel Lash",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 12954,
+        "resource_max": 4326,
+        "attack_power": 560,
+        "spell_power": 560,
+        "armor": 2620,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.arcane_explosion",
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.fel_lash.default",
+      "loot": "loot:fel_lash",
+      "display": {
+        "display_id": 13110,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13197,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:phase_lasher",
+      "name": "Phase Lasher",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 15684,
+        "resource_max": 0,
+        "attack_power": 591,
+        "spell_power": 591,
+        "armor": 3201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fireball_volley",
+        "ability:creature.thorn_volley"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.phase_lasher.default",
+      "loot": "loot:phase_lasher",
+      "display": {
+        "display_id": 13109,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13196,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:pusillin",
+      "name": "Pusillin",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "demon",
+      "resource": "mana",
+      "stats": {
+        "health": 13362,
+        "resource_max": 13446,
+        "attack_power": 381,
+        "spell_power": 381,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.blast_wave",
+        "ability:creature.fire_blast",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.pusillin.default",
+      "loot": "loot:pusillin",
+      "display": {
+        "display_id": 7552,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 14354,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:warpwood_crusher",
+      "name": "Warpwood Crusher",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 16194,
+        "resource_max": 0,
+        "attack_power": 602,
+        "spell_power": 602,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.trample"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.warpwood_crusher.default",
+      "loot": "loot:warpwood_crusher",
+      "display": {
+        "display_id": 12929,
+        "scale_bp": 35000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13021,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:warpwood_guardian",
+      "name": "Warpwood Guardian",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 6891,
+        "resource_max": 3434,
+        "attack_power": 369,
+        "spell_power": 369,
+        "armor": 4059,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.regrowth",
+        "ability:creature.pummel",
+        "ability:creature.head_crack"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.warpwood_guardian.default",
+      "loot": "loot:warpwood_guardian",
+      "display": {
+        "display_id": 13173,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11461,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:warpwood_stomper",
+      "name": "Warpwood Stomper",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 8613,
+        "resource_max": 0,
+        "attack_power": 401,
+        "spell_power": 401,
+        "armor": 4201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.warpwood_stomper.default",
+      "loot": "loot:warpwood_stomper",
+      "display": {
+        "display_id": 6350,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11465,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:warpwood_treant",
+      "name": "Warpwood Treant",
+      "level": [
+        54,
+        55
+      ],
+      "classification": "elite",
+      "kind": "elemental",
+      "stats": {
+        "health": 7842,
+        "resource_max": 0,
+        "attack_power": 359,
+        "spell_power": 359,
+        "armor": 4001,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.knockdown",
+        "ability:creature.rend",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.warpwood_treant.default",
+      "loot": "loot:warpwood_treant",
+      "display": {
+        "display_id": 10621,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11462,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:whip_lasher",
+      "name": "Whip Lasher",
+      "level": [
+        54,
+        54
+      ],
+      "classification": "normal",
+      "kind": "elemental",
+      "stats": {
+        "health": 1900,
+        "resource_max": 0,
+        "attack_power": 72,
+        "spell_power": 72,
+        "armor": 3148,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lash_of_pain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.whip_lasher.default",
+      "loot": "loot:whip_lasher",
+      "display": {
+        "display_id": 12962,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13022,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wildspawn_imp",
+      "name": "Wildspawn Imp",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "normal",
+      "kind": "demon",
+      "stats": {
+        "health": 3644,
+        "resource_max": 0,
+        "attack_power": 100,
+        "spell_power": 100,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wildspawn_imp.default",
+      "loot": "loot:wildspawn_imp",
+      "display": {
+        "display_id": 911,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13276,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

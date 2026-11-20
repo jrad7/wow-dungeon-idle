@@ -1,0 +1,324 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.whip_lasher.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.lash_of_pain",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Lash of Pain 21987 (EventAI, every 4-13 s)."
+    },
+    {
+      "id": "gambit:creature.death_lash.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.thorns",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.thorns",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.poison",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Thrash 3391 (spell list); Thorns 25640 on spawn as the shared self-cast `thorns`; its Virulent Poison proc 16428 as the shared `poison` blow."
+    },
+    {
+      "id": "gambit:creature.phase_lasher.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fireball_volley",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.thorn_volley",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: of its five EventAI phases (Shadow Bolt Volley, Fireball Volley, Ice Nova, Slow, Thorn Volley), the plan's two volleys; the school-changing phases are left out."
+    },
+    {
+      "id": "gambit:creature.fel_lash.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.arcane_explosion",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.arcane_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Arcane Explosion 22271 and Arcane Bolt 15230 (its spell list)."
+    },
+    {
+      "id": "gambit:creature.warpwood_crusher.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Crush Armor 22426 as the shared `sunder_armor`, Trample 15550 (EventAI); Random Aggro 30215 left out."
+    },
+    {
+      "id": "gambit:creature.warpwood_stomper.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.war_stomp",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Thrash 3391 and War Stomp 16727 (its spell list)."
+    },
+    {
+      "id": "gambit:creature.warpwood_guardian.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 7500
+            }
+          },
+          "ability": "ability:creature.regrowth",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.regrowth",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.pummel",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.head_crack",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Regrowth 22373 on itself below 75 % (EventAI) and on the most wounded ally, Pummel 15615, Head Crack 16172 (its spell list)."
+    },
+    {
+      "id": "gambit:creature.warpwood_treant.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.knockdown",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.rend",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rend"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Strike 18368, Vicious Rend 14331 as the shared `rend`, Knockdown 11428 (its spell list)."
+    },
+    {
+      "id": "gambit:creature.wildspawn_imp.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Fire Blast 13340 (its spell list)."
+    },
+    {
+      "id": "gambit:creature.pusillin.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.blast_wave",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.fireball",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.3: Blast Wave 22424, Fire Blast 14145, Fireball 15228 (his spell list). His imp wave at 50 % is an opening aura on the boss node (I55.4)."
+    },
+    {
+      "id": "gambit:creature.alzzin_the_wildshaper.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.alzzin_wolf_form",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.wither",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.alzzin_mangle",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rend"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.3 (scripts: AzerothCore smart_scripts 11492; the dump gives him no spell list): Wither 22662 (satyr form), Mangle 22689 (wolf form), Knock Away 10101 (tree form), and Dire Wolf Form 22660 held from 50 %."
+    }
+  ]
+}

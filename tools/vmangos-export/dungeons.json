@@ -149,6 +149,30 @@
       "health_scale_bp": 10000,
       "damage_scale_bp": 6000,
       "armor_scale_bp": 10000
+    },
+    {
+      "slug": "dire_maul_east",
+      "map_id": 429,
+      "spawn_bounds": [-400, -1000, 400, -145],
+      "health_scale_bp": 10000,
+      "damage_scale_bp": 6000,
+      "armor_scale_bp": 10000
+    },
+    {
+      "slug": "dire_maul_west",
+      "map_id": 429,
+      "spawn_bounds": [-400, 150, 239.99, 1200],
+      "health_scale_bp": 10000,
+      "damage_scale_bp": 6000,
+      "armor_scale_bp": 10000
+    },
+    {
+      "slug": "dire_maul_north",
+      "map_id": 429,
+      "spawn_bounds": [240, -144.99, 1200, 1200],
+      "health_scale_bp": 10000,
+      "damage_scale_bp": 6000,
+      "armor_scale_bp": 10000
     }
   ]
 }

@@ -1,0 +1,201 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:barbed_thorn_necklace",
+      "name": "Barbed Thorn Necklace",
+      "icon": "INV_Jewelry_Necklace_09",
+      "display_id": 9860,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 51,
+      "item_level": 56,
+      "raw": {
+        "sta": 7,
+        "intellect": 6
+      },
+      "sell_price_copper": 9701,
+      "buy_price_copper": 38804,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18289
+      }
+    },
+    {
+      "id": "item:energetic_rod",
+      "name": "Energetic Rod",
+      "icon": "INV_Mace_13",
+      "display_id": 30915,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "intellect": 5,
+        "dps_x100": 3870,
+        "speed_ms": 2300
+      },
+      "sell_price_copper": 49320,
+      "buy_price_copper": 246601,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18321
+      }
+    },
+    {
+      "id": "item:energized_chestplate",
+      "name": "Energized Chestplate",
+      "icon": "INV_Chest_Plate11",
+      "display_id": 30675,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "plate",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "str": 13,
+        "sta": 20,
+        "intellect": 12,
+        "armor": 617
+      },
+      "sell_price_copper": 18073,
+      "buy_price_copper": 90369,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18312
+      }
+    },
+    {
+      "id": "item:fiendish_machete",
+      "name": "Fiendish Machete",
+      "icon": "INV_Sword_18",
+      "display_id": 30673,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "agi": 5,
+        "dps_x100": 3875,
+        "speed_ms": 2400
+      },
+      "sell_price_copper": 47406,
+      "buy_price_copper": 237032,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18310
+      }
+    },
+    {
+      "id": "item:gloves_of_restoration",
+      "name": "Gloves of Restoration",
+      "icon": "INV_Gauntlets_20",
+      "display_id": 30672,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "leather",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 10,
+        "intellect": 9,
+        "armor": 105
+      },
+      "sell_price_copper": 11296,
+      "buy_price_copper": 56480,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18309
+      }
+    },
+    {
+      "id": "item:merciful_greaves",
+      "name": "Merciful Greaves",
+      "icon": "INV_Boots_01",
+      "display_id": 30679,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "mail",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 14,
+        "intellect": 14,
+        "armor": 240
+      },
+      "sell_price_copper": 22057,
+      "buy_price_copper": 110286,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18318
+      }
+    },
+    {
+      "id": "item:razor_gauntlets",
+      "name": "Razor Gauntlets",
+      "icon": "INV_Gauntlets_31",
+      "display_id": 30686,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "plate",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "str": 8,
+        "armor": 386
+      },
+      "sell_price_copper": 9036,
+      "buy_price_copper": 45184,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18326
+      }
+    },
+    {
+      "id": "item:ring_of_demonic_guile",
+      "name": "Ring of Demonic Guile",
+      "icon": "INV_Jewelry_Ring_31",
+      "display_id": 24646,
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "intellect": 10
+      },
+      "sell_price_copper": 12100,
+      "buy_price_copper": 48400,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18314
+      }
+    },
+    {
+      "id": "item:whipvine_cord",
+      "name": "Whipvine Cord",
+      "icon": "INV_Belt_17",
+      "display_id": 30688,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "intellect": 9,
+        "armor": 47
+      },
+      "sell_price_copper": 9376,
+      "buy_price_copper": 46880,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18327
+      }
+    }
+  ]
+}
