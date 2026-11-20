@@ -59,7 +59,8 @@ fn every_kit_matches_its_creature_def() {
     // Scarshield halls, Spirestone ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn
     // trolls, Vosh'gajin and Voone (I54.3), 8 for its Firebrands, spiders, Scorpid and
     // Smolderweb (I54.4), 11 for its Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak
-    // (I54.5), 11 for Upper Blackrock Spire's trash (I54.7).
+    // (I54.5), 11 for Upper Blackrock Spire's trash (I54.7), 7 for its Incarcerators, Emberseer,
+    // Rookery, Solakar and Goraluk (I54.8).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -92,6 +93,7 @@ fn every_kit_matches_its_creature_def() {
             + 8
             + 11
             + 11
+            + 7
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
@@ -125,7 +127,8 @@ fn every_kit_matches_its_creature_def() {
             + 10
             + 8
             + 11
-            + 11,
+            + 11
+            + 7,
         "an entry is listed twice"
     );
 
@@ -182,7 +185,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // + 9 for Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk (issue #54,
     // I54.2), + 10 for its Smolderthorn trolls, Vosh'gajin and Voone (I54.3), + 8 for its
     // Firebrands, spiders, Scorpid and Smolderweb (I54.4), + 11 for its Bloodaxe side, Zigris,
-    // Halycon, Gizrul and Wyrmthalak (I54.5), + 11 for Upper Blackrock Spire's trash (I54.7).
+    // Halycon, Gizrul and Wyrmthalak (I54.5), + 11 for Upper Blackrock Spire's trash (I54.7),
+    // + 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk (I54.8).
     assert_eq!(
         checked,
         53 + 26
@@ -215,6 +219,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 8
             + 11
             + 11
+            + 7
     );
 }
 

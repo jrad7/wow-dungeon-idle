@@ -121,6 +121,45 @@
       }
     },
     {
+      "id": "creature:blackhand_incarcerator",
+      "name": "Blackhand Incarcerator",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 11445,
+        "resource_max": 0,
+        "attack_power": 326,
+        "spell_power": 326,
+        "armor": 3466,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:common.flee",
+        "ability:creature.encage",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_incarcerator.default",
+      "loot": "loot:blackhand_incarcerator",
+      "display": {
+        "display_id": 9690,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5542
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10316,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:blackhand_iron_guard",
       "name": "Blackhand Iron Guard",
       "level": [
@@ -234,6 +273,80 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 9819,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:goraluk_anvilcrack",
+      "name": "Goraluk Anvilcrack",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 18864,
+        "resource_max": 0,
+        "attack_power": 1015,
+        "spell_power": 1015,
+        "armor": 3521,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.backhand",
+        "ability:creature.head_crack",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.goraluk_anvilcrack.default",
+      "loot": "loot:goraluk_anvilcrack",
+      "display": {
+        "display_id": 10222,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23255
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10899,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:pyroguard_emberseer",
+      "name": "Pyroguard Emberseer",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "stats": {
+        "health": 36624,
+        "resource_max": 0,
+        "attack_power": 979,
+        "spell_power": 979,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.flame_buffet"
+      ],
+      "basic_attack": "ability:creature.fire_melee",
+      "gambits": "gambit:creature.pyroguard_emberseer.default",
+      "loot": "loot:pyroguard_emberseer",
+      "display": {
+        "display_id": 2172,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9816,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     },
@@ -433,6 +546,151 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10083,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rookery_guardian",
+      "name": "Rookery Guardian",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 15545,
+        "resource_max": 0,
+        "attack_power": 640,
+        "spell_power": 640,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rookery_guardian.default",
+      "loot": "loot:rookery_guardian",
+      "display": {
+        "display_id": 2554,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19835
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10258,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rookery_hatcher",
+      "name": "Rookery Hatcher",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 13325,
+        "resource_max": 0,
+        "attack_power": 560,
+        "spell_power": 560,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rookery_hatcher.default",
+      "loot": "loot:rookery_hatcher",
+      "display": {
+        "display_id": 8309,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19835
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10683,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rookery_whelp",
+      "name": "Rookery Whelp",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "normal",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 4176,
+        "resource_max": 0,
+        "attack_power": 384,
+        "spell_power": 384,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rookery_whelp.default",
+      "display": {
+        "display_id": 397,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10161,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:solakar_flamewreath",
+      "name": "Solakar Flamewreath",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 36624,
+        "resource_max": 0,
+        "attack_power": 1004,
+        "spell_power": 1004,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.flamewreath",
+        "ability:creature.war_stomp"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.solakar_flamewreath.default",
+      "loot": "loot:solakar_flamewreath",
+      "display": {
+        "display_id": 9581,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7481
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10264,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     }

@@ -71,6 +71,29 @@
       }
     },
     {
+      "id": "item:crystallized_girdle",
+      "name": "Crystallized Girdle",
+      "icon": "INV_Belt_10",
+      "display_id": 22837,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "leather",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 6,
+        "intellect": 19,
+        "spirit": 6,
+        "armor": 97
+      },
+      "sell_price_copper": 12668,
+      "buy_price_copper": 63340,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12606
+      }
+    },
+    {
       "id": "item:demonic_bone_ring",
       "name": "Demonic Bone Ring",
       "icon": "INV_Jewelry_Ring_01",
@@ -90,6 +113,51 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 12058
+      }
+    },
+    {
+      "id": "item:devout_mantle",
+      "name": "Devout Mantle",
+      "icon": "INV_Shoulder_02",
+      "display_id": 31103,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "sta": 4,
+        "intellect": 21,
+        "spirit": 9,
+        "armor": 64
+      },
+      "sell_price_copper": 14925,
+      "buy_price_copper": 74627,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16695
+      }
+    },
+    {
+      "id": "item:dustfeather_sash",
+      "name": "Dustfeather Sash",
+      "icon": "INV_Belt_11",
+      "display_id": 21796,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 10,
+        "intellect": 18,
+        "armor": 49
+      },
+      "sell_price_copper": 10251,
+      "buy_price_copper": 51257,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12589
       }
     },
     {
@@ -161,6 +229,27 @@
       }
     },
     {
+      "id": "item:emberfury_talisman",
+      "name": "Emberfury Talisman",
+      "icon": "INV_Jewelry_Necklace_05",
+      "display_id": 9658,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 8,
+        "spirit": 5
+      },
+      "sell_price_copper": 19646,
+      "buy_price_copper": 78585,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12929
+      }
+    },
+    {
       "id": "item:father_flame",
       "name": "Father Flame",
       "icon": "INV_Misc_Orb_05",
@@ -175,6 +264,68 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13371
+      }
+    },
+    {
+      "id": "item:flame_walkers",
+      "name": "Flame Walkers",
+      "icon": "INV_Boots_02",
+      "display_id": 30439,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "mail",
+      "required_level": 57,
+      "item_level": 62,
+      "raw": {
+        "sta": 10,
+        "armor": 251
+      },
+      "sell_price_copper": 24428,
+      "buy_price_copper": 122142,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18047
+      }
+    },
+    {
+      "id": "item:gauntlets_of_elements",
+      "name": "Gauntlets of Elements",
+      "icon": "INV_Gauntlets_11",
+      "display_id": 31414,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "str": 9,
+        "sta": 4,
+        "intellect": 10,
+        "spirit": 16,
+        "armor": 218
+      },
+      "sell_price_copper": 14059,
+      "buy_price_copper": 70299,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16672
+      }
+    },
+    {
+      "id": "item:green_winter_hat",
+      "name": "Green Winter Hat",
+      "icon": "INV_Helmet_68",
+      "display_id": 33999,
+      "quality": "uncommon",
+      "slot_kind": "head",
+      "armor_type": "none",
+      "required_level": 0,
+      "item_level": 1,
+      "sell_price_copper": 1,
+      "buy_price_copper": 9,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 21525
       }
     },
     {
@@ -259,6 +410,71 @@
       }
     },
     {
+      "id": "item:mastersmiths_hammer",
+      "name": "Mastersmith's Hammer",
+      "icon": "INV_Hammer_06",
+      "display_id": 30440,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "intellect": 5,
+        "dps_x100": 3938,
+        "speed_ms": 2400
+      },
+      "sell_price_copper": 49204,
+      "buy_price_copper": 246023,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18048
+      }
+    },
+    {
+      "id": "item:nightbrace_tunic",
+      "name": "Nightbrace Tunic",
+      "icon": "INV_Chest_Plate06",
+      "display_id": 8725,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "agi": 5,
+        "sta": 10,
+        "armor": 172
+      },
+      "sell_price_copper": 25048,
+      "buy_price_copper": 125244,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12603
+      }
+    },
+    {
+      "id": "item:polychromatic_visionwrap",
+      "name": "Polychromatic Visionwrap",
+      "icon": "INV_Chest_Cloth_17",
+      "display_id": 22843,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "armor": 87
+      },
+      "sell_price_copper": 20498,
+      "buy_price_copper": 102494,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12609
+      }
+    },
+    {
       "id": "item:teebus_blazing_longsword",
       "name": "Teebu's Blazing Longsword",
       "icon": "INV_Sword_22",
@@ -316,6 +532,26 @@
       }
     },
     {
+      "id": "item:truestrike_shoulders",
+      "name": "Truestrike Shoulders",
+      "icon": "INV_Shoulder_10",
+      "display_id": 28630,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "armor": 129
+      },
+      "sell_price_copper": 19149,
+      "buy_price_copper": 95745,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12927
+      }
+    },
+    {
       "id": "item:warstrike_buckler",
       "name": "Warstrike Buckler",
       "icon": "INV_Shield_20",
@@ -358,6 +594,26 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 14811
+      }
+    },
+    {
+      "id": "item:wildfire_cape",
+      "name": "Wildfire Cape",
+      "icon": "INV_Chest_Cloth_16",
+      "display_id": 28605,
+      "quality": "rare",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "armor": 43
+      },
+      "sell_price_copper": 16359,
+      "buy_price_copper": 81798,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12905
       }
     }
   ]

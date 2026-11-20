@@ -332,6 +332,182 @@
         }
       ],
       "notes": "Spec 14 §18.2: Fire Blast 16144 and Flame Buffet 16168 (the shared fire_blast and flame_buffet), and EventAI's Fire Nova 16635 (the shared fire_nova)."
+    },
+    {
+      "id": "gambit:creature.blackhand_incarcerator.default",
+      "gambits": [
+        {
+          "priority": 1,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 1500
+            }
+          },
+          "ability": "ability:common.flee",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.encage",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Strike 15580 (the shared strike), Encage 16045 on a random hero, and EventAI's flight at 15 % (`ability:common.flee`, as Moira's). Encage Emberseer, the out-of-combat channel, is left out (task I54.10's boss sequence stands for it)."
+    },
+    {
+      "id": "gambit:creature.pyroguard_emberseer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fire_nova",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.flame_buffet",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Fire Nova 16079 and Flame Buffet 16536 (the shared fire_nova and flame_buffet, a stacking fire damage-taken debuff). Left out: his Fire Shield aura 13377 (a small fire pulse every 3 s), the 65 s growth while encaged and the Incarcerators' channel."
+    },
+    {
+      "id": "gambit:creature.rookery_guardian.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Strike 15580 (the shared strike) and EventAI's Sunder Armor 15572 (the shared sunder_armor). Elite, as the dump's rank 1."
+    },
+    {
+      "id": "gambit:creature.rookery_hatcher.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Sunder Armor 15572 and Strike 15580 (the shared sunder_armor and strike). Disturb Rookery Egg 15746 is left out (task I54.10's Rookery event stands for it). Elite, as the dump's rank 1."
+    },
+    {
+      "id": "gambit:creature.rookery_whelp.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: melee only; the dump gives the Rookery Whelp no spells."
+    },
+    {
+      "id": "gambit:creature.solakar_flamewreath.default",
+      "gambits": [
+        {
+          "priority": 1,
+          "condition": "always",
+          "ability": "ability:creature.flamewreath",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.war_stomp",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Flamewreath, a fire burn on whoever hits him in melee, put up as the fight opens (the dump has no such spell: the spec's design after his name); War Stomp 16727 (the shared war_stomp, a party stun once below 50 %; vanilla's every 16-21 s)."
+    },
+    {
+      "id": "gambit:creature.goraluk_anvilcrack.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.backhand",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.head_crack",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Strike 15580, and Head Crack 16172 and Backhand 6253 on a random hero (the shared strike and task I54.7's head_crack and backhand)."
     }
   ]
 }

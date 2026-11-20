@@ -2742,6 +2742,121 @@ fn ubrs_trash_follows_spec_14() {
     assert!(stuns, "Backhand does not stun");
 }
 
+// [DGN-001] Spec 14 §18.3: Upper Blackrock Spire's first bosses and their adds. Pyroguard
+// Emberseer, Solakar Flamewreath and Goraluk Anvilcrack are `boss` at their dump levels (Goraluk
+// at 61, above the band, issue #54 D2 (a)); the Incarcerators are normal and flee at 15 %, the
+// Rookery Guardian and Hatcher elite (the dump's rank 1), the Whelp normal; Encage stuns,
+// Emberseer's Flame Buffet stacks, Solakar's Flamewreath burns his melee attackers and his War
+// Stomp waits for 50 % (issue #54, I54.8).
+#[test]
+fn ubrs_bosses_part1_follow_spec_14() {
+    use idle_content::abilities::{TriggerEvent, UnitFlag};
+    use idle_content::combat::TargetSelector;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level, class) in [
+        ("blackhand_incarcerator", [59, 60], Classification::Normal),
+        ("pyroguard_emberseer", [60, 60], Classification::Boss),
+        ("rookery_guardian", [58, 59], Classification::Elite),
+        ("rookery_hatcher", [58, 59], Classification::Elite),
+        ("rookery_whelp", [56, 57], Classification::Normal),
+        ("solakar_flamewreath", [60, 60], Classification::Boss),
+        ("goraluk_anvilcrack", [61, 61], Classification::Boss),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap().gambits.clone();
+    let uses = |slug: &str, ability: &str| {
+        gambits(slug)
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("blackhand_incarcerator", "ability:creature.strike"),
+        ("blackhand_incarcerator", "ability:creature.encage"),
+        ("pyroguard_emberseer", "ability:creature.fire_nova"),
+        ("pyroguard_emberseer", "ability:creature.flame_buffet"),
+        ("rookery_guardian", "ability:creature.strike"),
+        ("rookery_guardian", "ability:creature.sunder_armor"),
+        ("rookery_hatcher", "ability:creature.sunder_armor"),
+        ("rookery_hatcher", "ability:creature.strike"),
+        ("solakar_flamewreath", "ability:creature.flamewreath"),
+        ("goraluk_anvilcrack", "ability:creature.strike"),
+        ("goraluk_anvilcrack", "ability:creature.head_crack"),
+        ("goraluk_anvilcrack", "ability:creature.backhand"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    assert!(
+        creature("rookery_whelp").abilities.is_empty(),
+        "the Rookery Whelp only bites"
+    );
+    let gated = |slug: &str, ability: &str, bp: i32| {
+        gambits(slug).iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+                && g.condition == Condition::SelfHpBelowBp { bp }
+        })
+    };
+    assert!(gated("blackhand_incarcerator", "ability:common.flee", 1500));
+    assert!(gated(
+        "solakar_flamewreath",
+        "ability:creature.war_stomp",
+        5000
+    ));
+    assert!(
+        gambits("blackhand_incarcerator").iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.encage")
+                && matches!(g.target, TargetSelector::RandomEnemy)
+        }),
+        "the Incarcerator encages a random hero"
+    );
+    let aura = |id: &str| db.by_id(&AuraId::new(id).unwrap()).unwrap();
+    assert!(
+        aura("aura:creature.encage")
+            .modifiers
+            .iter()
+            .any(|m| matches!(
+                m,
+                Modifier::Flag {
+                    flag: UnitFlag::Stunned
+                }
+            )),
+        "Encage does not stun"
+    );
+    let buffet = aura("aura:creature.flame_buffet");
+    assert!(buffet.max_stacks > 1, "Flame Buffet does not stack");
+    assert!(
+        buffet
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::DamageTaken { bp, .. } if *bp > 0)),
+        "Flame Buffet does not raise damage taken"
+    );
+    let wreath = aura("aura:creature.flamewreath");
+    assert!(
+        wreath.triggers.iter().any(|t| {
+            matches!(t.on, TriggerEvent::OnDamaged { .. })
+                && t.effects.iter().any(|e| {
+                    matches!(
+                        e,
+                        Effect::TriggerAbility {
+                            on: Who::Attacker,
+                            ..
+                        }
+                    )
+                })
+        }),
+        "Flamewreath does not burn the attacker"
+    );
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -3381,7 +3496,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn trolls, Vosh'gajin and Voone
     // (I54.3), 8 for its Firebrands, spiders, Scorpid and Smolderweb (I54.4), 11 for its
     // Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak (I54.5), 11 for Upper Blackrock
-    // Spire's trash (I54.7): `tools/vmangos-export/creature_kits.json`.
+    // Spire's trash (I54.7), 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk
+    // (I54.8): `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -3414,6 +3530,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 8
             + 11
             + 11
+            + 7
     );
 }
 
@@ -3480,7 +3597,8 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #54, I54.2: Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk, 47.
     // I54.3: its Smolderthorn trolls, Vosh'gajin and Voone, 11. I54.4: its Firebrands, spiders,
     // Scorpid and Smolderweb, 3. I54.5: its Bloodaxe side, Zigris, Halycon,
-    // Gizrul and Wyrmthalak, 48. I54.7: Upper Blackrock Spire's trash, 17.
+    // Gizrul and Wyrmthalak, 48. I54.7: Upper Blackrock Spire's trash, 17. I54.8: its
+    // Incarcerators, Emberseer, Rookery, Solakar and Goraluk, 12.
     assert_eq!(
         worn,
         636 + 29
@@ -3527,7 +3645,8 @@ fn every_wearable_item_has_a_display_id() {
             + 11
             + 3
             + 48
-            + 17,
+            + 17
+            + 12,
         "the export's items and the stand-ins"
     );
 }
@@ -3568,7 +3687,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Smolderthorn, Vosh'gajin and Voone kits (I54.3), 4 of its 8 Firebrand, spider, Scorpid and
 // Smolderweb kits (I54.4: the four Firebrands; the beasts hold none), 7 of its 11
 // Bloodaxe, Zigris, Halycon, Gizrul and Wyrmthalak kits (I54.5), all 11 of Upper Blackrock
-// Spire's trash kits (I54.7); the exporter
+// Spire's trash kits (I54.7), 5 of its 7 Incarcerator, Emberseer, Rookery, Solakar and Goraluk
+// kits (I54.8: Emberseer and the Rookery Whelp hold none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3617,6 +3737,7 @@ fn kit_creatures_hold_their_weapons() {
             + 4
             + 7
             + 11
+            + 5
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

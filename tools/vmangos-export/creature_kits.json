@@ -4082,6 +4082,75 @@
         "ability:creature.flame_buffet"
       ],
       "gambits": "gambit:creature.rage_talon_fire_tongue.default"
+    },
+    {
+      "entry": 10316,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "normal",
+      "abilities": [
+        "ability:common.flee",
+        "ability:creature.encage",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.blackhand_incarcerator.default"
+    },
+    {
+      "entry": 9816,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.flame_buffet"
+      ],
+      "gambits": "gambit:creature.pyroguard_emberseer.default"
+    },
+    {
+      "entry": 10258,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.strike",
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.rookery_guardian.default"
+    },
+    {
+      "entry": 10683,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.rookery_hatcher.default"
+    },
+    {
+      "entry": 10161,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.rookery_whelp.default"
+    },
+    {
+      "entry": 10264,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.flamewreath",
+        "ability:creature.war_stomp"
+      ],
+      "gambits": "gambit:creature.solakar_flamewreath.default"
+    },
+    {
+      "entry": 10899,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.backhand",
+        "ability:creature.head_crack",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.goraluk_anvilcrack.default"
     }
   ]
 }

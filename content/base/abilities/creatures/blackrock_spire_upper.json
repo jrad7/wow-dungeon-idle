@@ -177,6 +177,93 @@
         "spell_visual": 3783
       },
       "notes": "Spec 14 §18.2: the Rage Talon Dragonspawn's Charge (spell 24023, at a random hero, weapon damage +75, every 22-25 s). A weapon hit; the gambit picks a random hero. Shared."
+    },
+    {
+      "id": "ability:creature.encage",
+      "name": "Encage",
+      "icon": "Spell_Shadow_AntiShadow",
+      "school": "physical",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.encage"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3943
+      },
+      "notes": "Spec 14 §18.3: the Blackhand Incarcerator's Encage (spell 16045, a stun on a random hero every 16-30 s; vanilla's holds 30 s and breaks on damage). Here a light hit and a 3 s stun, every 20 s."
+    },
+    {
+      "id": "ability:creature.flamewreath",
+      "name": "Flamewreath",
+      "icon": "Spell_Fire_Immolation",
+      "school": "fire",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.flamewreath",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 1465
+      },
+      "notes": "Spec 14 §18.3: Solakar Flamewreath's fire wreath, put up once as the fight opens: whoever hits him in melee burns (`aura:modifier.thorned`'s shape). The dump gives Solakar no such spell (only War Stomp 16727); the visual is Emberseer's Fire Shield pulse 13376."
+    },
+    {
+      "id": "ability:creature.flamewreath_burn",
+      "name": "Flamewreath",
+      "icon": "Spell_Fire_Immolation",
+      "school": "fire",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 60,
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "notes": "Spec 14 §18.3: the burn of `aura:creature.flamewreath` on a melee attacker, about vanilla's Fire Shield pulse at level 60 (13376)."
     }
   ]
 }

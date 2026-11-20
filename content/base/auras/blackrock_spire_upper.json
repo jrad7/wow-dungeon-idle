@@ -60,6 +60,49 @@
         }
       ],
       "notes": "Spec 14 §18.2: Shield Wall (spell 15062): damage taken -50 % for 10 s (vanilla -75 %)."
+    },
+    {
+      "id": "aura:creature.encage",
+      "name": "Encage",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.3: Encage (spell 16045), the bar stops for 3 s (vanilla 30 s, broken by damage)."
+    },
+    {
+      "id": "aura:creature.flamewreath",
+      "name": "Flamewreath",
+      "icon": "Spell_Fire_Immolation",
+      "kind": "buff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": {
+            "on_damaged": {
+              "school": "physical"
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.flamewreath_burn",
+                "on": "attacker"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §18.3: Solakar's wreath burns whoever hits him in melee (physical hits), through Who::Attacker, for the rest of the fight."
     }
   ]
 }

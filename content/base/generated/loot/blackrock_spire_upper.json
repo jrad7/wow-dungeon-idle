@@ -274,6 +274,75 @@
       }
     },
     {
+      "id": "loot:blackhand_incarcerator",
+      "entries": [
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30211",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 50,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 1,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 250,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        193,
+        985
+      ],
+      "source": {
+        "vmangos_entry": 10316,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:blackhand_iron_guard",
       "entries": [
         {
@@ -540,6 +609,45 @@
       ],
       "source": {
         "vmangos_entry": 9819,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:goraluk_anvilcrack",
+      "entries": [
+        {
+          "reference": "loot:ref.30303",
+          "chance_bp": 10000
+        },
+        {
+          "item": "item:green_winter_hat",
+          "chance_bp": 10000,
+          "group": 2
+        }
+      ],
+      "coin_copper": [
+        981,
+        1286
+      ],
+      "source": {
+        "vmangos_entry": 10899,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:pyroguard_emberseer",
+      "entries": [
+        {
+          "item": "item:imbued_plate_pauldrons",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30258",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 9816,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1053,6 +1161,69 @@
       }
     },
     {
+      "id": "loot:ref.30258",
+      "entries": [
+        {
+          "item": "item:wildfire_cape",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:truestrike_shoulders",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:emberfury_talisman",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:gauntlets_of_elements",
+          "chance_bp": 2000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30258,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30266",
+      "entries": [
+        {
+          "item": "item:dustfeather_sash",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:nightbrace_tunic",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crystallized_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:polychromatic_visionwrap",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:devout_mantle",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30266,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30268",
       "entries": [
         {
@@ -1074,6 +1245,213 @@
       "source": {
         "vmangos_entry": 30268,
         "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30303",
+      "entries": [
+        {
+          "item": "item:handcrafted_mastersmith_leggings",
+          "chance_bp": 1428,
+          "group": 1
+        },
+        {
+          "item": "item:handcrafted_mastersmith_girdle",
+          "chance_bp": 1428,
+          "group": 1
+        },
+        {
+          "item": "item:flame_walkers",
+          "chance_bp": 1428,
+          "group": 1
+        },
+        {
+          "item": "item:mastersmiths_hammer",
+          "chance_bp": 1428,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30303,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:rookery_guardian",
+      "entries": [
+        {
+          "item": "item:wind_dancer_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:father_flame",
+          "chance_bp": 4
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        152,
+        761
+      ],
+      "source": {
+        "vmangos_entry": 10258,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:rookery_hatcher",
+      "entries": [
+        {
+          "item": "item:wind_dancer_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:father_flame",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        152,
+        903
+      ],
+      "source": {
+        "vmangos_entry": 10683,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:solakar_flamewreath",
+      "entries": [
+        {
+          "reference": "loot:ref.30266",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1119,
+        1466
+      ],
+      "source": {
+        "vmangos_entry": 10264,
+        "vmangos_table": "creature_loot_template"
       }
     }
   ]
