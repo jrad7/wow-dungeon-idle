@@ -4713,6 +4713,111 @@
         "ability:creature.thrash"
       ],
       "gambits": "gambit:creature.prince_tortheldrin.default"
+    },
+    {
+      "entry": 11441,
+      "dungeon": "dire_maul_north",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.pummel",
+        "ability:creature.uppercut",
+        "ability:creature.enrage",
+        "ability:creature.backhand"
+      ],
+      "gambits": "gambit:creature.gordok_brute.default"
+    },
+    {
+      "entry": 11444,
+      "dungeon": "dire_maul_north",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.polymorph",
+        "ability:creature.flamestrike",
+        "ability:creature.fire_blast",
+        "ability:creature.frostbolt",
+        "ability:creature.ally_bloodlust"
+      ],
+      "gambits": "gambit:creature.gordok_mage_lord.default"
+    },
+    {
+      "entry": 13036,
+      "dungeon": "dire_maul_north",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.rend",
+        "ability:creature.tendon_rip"
+      ],
+      "gambits": "gambit:creature.gordok_mastiff.default"
+    },
+    {
+      "entry": 13160,
+      "dungeon": "dire_maul_north",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "gambits": "gambit:creature.carrion_swarmer.default"
+    },
+    {
+      "entry": 11448,
+      "dungeon": "dire_maul_north",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.demon_armor",
+        "ability:creature.banish",
+        "ability:creature.curse_of_tongues",
+        "ability:creature.immolate",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.gordok_warlock.default"
+    },
+    {
+      "entry": 11450,
+      "dungeon": "dire_maul_north",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.gordok_reaver.default"
+    },
+    {
+      "entry": 11445,
+      "dungeon": "dire_maul_north",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.demoralizing_shout",
+        "ability:creature.terrify",
+        "ability:creature.shadow_shock",
+        "ability:creature.dark_strike"
+      ],
+      "gambits": "gambit:creature.gordok_captain.default"
+    },
+    {
+      "entry": 14326,
+      "dungeon": "dire_maul_north",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shield_charge",
+        "ability:creature.knock_away",
+        "ability:creature.shield_bash",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.guard_moldar.default"
+    },
+    {
+      "entry": 14322,
+      "dungeon": "dire_maul_north",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.whirlwind",
+        "ability:creature.booze_spit",
+        "ability:creature.war_stomp",
+        "ability:creature.enrage",
+        "ability:creature.drunken_rage"
+      ],
+      "gambits": "gambit:creature.stomper_kreeg.default"
     }
   ]
 }

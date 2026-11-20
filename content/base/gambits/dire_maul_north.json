@@ -1,0 +1,352 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.gordok_brute.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 6,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 1500
+            }
+          },
+          "ability": "ability:creature.backhand",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.pummel",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.uppercut",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.2: Pummel 15615 (its spell list), Uppercut 18072 (EventAI, every 6-16 s), Enrage 15716 below 30 % as the shared `enrage`, and Backhand 6253 below 15 % as the shared `backhand` (EventAI)."
+    },
+    {
+      "id": "gambit:creature.gordok_mage_lord.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.ally_bloodlust",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.bloodlust"
+            }
+          }
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.polymorph",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.flamestrike",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.2: Polymorph 13323, Flamestrike 16102, Fire Blast 14145 and Frostbolt 15530 (its spell list) as the shared four; Bloodlust 16170 below 30 % (EventAI) as the shared `ally_bloodlust`."
+    },
+    {
+      "id": "gambit:creature.gordok_mastiff.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rend",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.tendon_rip",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.2: Rend 13738 (its spell list) and Tendon Rip 3604 (EventAI), the shared two."
+    },
+    {
+      "id": "gambit:creature.carrion_swarmer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.poison",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.2: Venom Sting 5416 (EventAI, nature, a damage-over-time) as the shared `poison`."
+    },
+    {
+      "id": "gambit:creature.gordok_warlock.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.demon_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.demon_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.banish",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_tongues",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_tongues"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.2: Demon Armor 13787 at the pull (EventAI), Banish 8994, Curse of Tongues 13338, Immolate 17883 and Shadow Bolt 15232 (its spell list); its Summon Doomguard 22865 on death left out."
+    },
+    {
+      "id": "gambit:creature.gordok_reaver.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.2: Sunder Armor 16145, Mortal Strike 13737 and Cleave 15754 (EventAI), the shared three."
+    },
+    {
+      "id": "gambit:creature.gordok_captain.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.demoralizing_shout",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.terrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.dark_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.2: Shadow Shock 22575, Dark Strike 22574, Demoralizing Shout 16244 and Fear 12096 (its spell list); Fear is the shared `terrify` (a real `feared`, as East's Felsworn, I55.3)."
+    },
+    {
+      "id": "gambit:creature.guard_moldar.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shield_charge",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shield_bash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.3: Shield Charge 15749 (EventAI, at the pull and every 10-15 s), Knock Away 10101, Shield Bash 11972 and Enrage 8269 below 30 % as the shared three; his Strike 15580 goes to Fengus and Slip'kik (I55.10)."
+    },
+    {
+      "id": "gambit:creature.stomper_kreeg.default",
+      "gambits": [
+        {
+          "priority": 4,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 1500
+            }
+          },
+          "ability": "ability:creature.drunken_rage",
+          "target": "self"
+        },
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 8,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.war_stomp",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.whirlwind",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.booze_spit",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §21.3: Whirlwind 15577 and Booze Spit 22833 (his spell list), Enrage 8269 below 30 % and Drunken Rage 22835 below 15 % (EventAI). War Stomp 16740 (a knock back with damage, every 12-16 s) is the shared `war_stomp`, once below 50 % with its 3 s party stun."
+    }
+  ]
+}

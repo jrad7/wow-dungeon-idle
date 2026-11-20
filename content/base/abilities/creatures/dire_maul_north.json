@@ -1,0 +1,185 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.shield_charge",
+      "name": "Shield Charge",
+      "icon": "Ability_Warrior_Charge",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 13000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.knockdown"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 3783
+      },
+      "notes": "Spec 14 §21.3: Guard Mol'dar's Shield Charge (spell 15749: a charge, a knock back and weapon damage plus 150; EventAI at the pull and every 10-15 s). A heavy hit and the shared 2 s `aura:creature.knockdown` on one hero, on a 12 s cooldown; the charge and knock back have no position to act on. Shared by the three guards (I55.10)."
+    },
+    {
+      "id": "ability:creature.booze_spit",
+      "name": "Booze Spit",
+      "icon": "INV_Drink_04",
+      "school": "physical",
+      "cooldown_ticks": 180,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.booze_spit"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 6665
+      },
+      "notes": "Spec 14 §21.3: Stomper Kreeg's Booze Spit (spell 22833, physical, a cone that lowers chance to hit by 75 % for 10 s; his spell list, every 15-22 s). There is no hit chance, so `aura:creature.booze_spit` lowers every hero's damage done by 30 % for 10 s, on an 18 s cooldown. It is not a nature hit, as the plan guessed."
+    },
+    {
+      "id": "ability:creature.drunken_rage",
+      "name": "Drunken Rage",
+      "icon": "Ability_Racial_BloodRage",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.drunken_rage",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar"
+      },
+      "notes": "Spec 14 §21.3: Stomper Kreeg's Drunken Rage (spell 22835, EventAI once below 15 %: run speed and a proc; the client plays no visual for it). `aura:creature.drunken_rage`, damage done +20 % for the rest of the fight, on top of the shared Enrage below 30 %: a `self_hp_below_bp` 1500 rule with a cooldown longer than any fight."
+    },
+    {
+      "id": "ability:creature.banish",
+      "name": "Banish",
+      "icon": "Spell_Shadow_Cripple",
+      "school": "shadow",
+      "cast_ticks": 15,
+      "cooldown_ticks": 230,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.banish"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 1305
+      },
+      "notes": "Spec 14 §21.2: the Gordok Warlock's Banish (spell 8994: a stun with immunity for 15 s, on a random hero every 20-26 s). Here `aura:creature.banish`, `stunned` for 3 s, on a 23 s cooldown; the immunity is left out. Shared."
+    },
+    {
+      "id": "ability:creature.shadow_shock",
+      "name": "Shadow Shock",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "shadow",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4209
+      },
+      "notes": "Spec 14 §21.2: the Gordok Captain's Shadow Shock (spell 22575, shadow, instant, 210-242; his spell list, every 7-9 s). `ability:creature.fire_blast`'s numbers in shadow, on an 8 s cooldown. Shared."
+    },
+    {
+      "id": "ability:creature.dark_strike",
+      "name": "Dark Strike",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "school": "shadow",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "melee",
+            "coef_bp": 11000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 39
+      },
+      "notes": "Spec 14 §21.2: the Gordok Captain's Dark Strike (spell 22574, shadow, weapon damage plus 95; his spell list, every 6-16 s). A melee blow a little above a swing, in shadow, on a 10 s cooldown. Shared."
+    }
+  ]
+}

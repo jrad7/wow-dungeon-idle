@@ -2669,6 +2669,106 @@ fn dmw_bosses_follow_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §21.2, §21.3: Dire Maul: North's Gordok (the Commons' Brutes, Mage-Lords,
+// Mastiffs and Carrion Swarmers, the halls' Warlocks, Reavers and Captains), Guard Mol'dar and
+// Stomper Kreeg are exported at their dump levels, elite, normal or boss as the spec ranks them;
+// each kit uses the abilities §21.2/§21.3 give it, and the health marks hold: the Brute's Enrage
+// at 30 % and Backhand at 15 %, the Mage-Lord's Bloodlust at 30 %, Mol'dar's Enrage at 30 %, and
+// Kreeg's Enrage at 30 %, War Stomp at 50 % and Drunken Rage at 15 % (issue #55, I55.9).
+#[test]
+fn dmn_commons_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("gordok_brute", Classification::Elite, [57, 58]),
+        ("gordok_mage_lord", Classification::Elite, [57, 58]),
+        ("gordok_mastiff", Classification::Normal, [57, 59]),
+        ("carrion_swarmer", Classification::Normal, [57, 58]),
+        ("gordok_warlock", Classification::Elite, [59, 60]),
+        ("gordok_reaver", Classification::Elite, [58, 59]),
+        ("gordok_captain", Classification::Elite, [59, 60]),
+        ("guard_moldar", Classification::Boss, [58, 59]),
+        ("stomper_kreeg", Classification::Boss, [59, 59]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    let uses = |slug: &str, ability: &str| {
+        gambits(slug)
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, abilities) in [
+        ("gordok_brute", &["pummel", "uppercut"][..]),
+        (
+            "gordok_mage_lord",
+            &["polymorph", "flamestrike", "fire_blast", "frostbolt"][..],
+        ),
+        ("gordok_mastiff", &["rend", "tendon_rip"][..]),
+        ("carrion_swarmer", &["poison"][..]),
+        (
+            "gordok_warlock",
+            &[
+                "demon_armor",
+                "banish",
+                "curse_of_tongues",
+                "immolate",
+                "shadow_bolt",
+            ][..],
+        ),
+        (
+            "gordok_reaver",
+            &["sunder_armor", "mortal_strike", "cleave"][..],
+        ),
+        (
+            "gordok_captain",
+            &[
+                "demoralizing_shout",
+                "terrify",
+                "shadow_shock",
+                "dark_strike",
+            ][..],
+        ),
+        (
+            "guard_moldar",
+            &["shield_charge", "knock_away", "shield_bash"][..],
+        ),
+        ("stomper_kreeg", &["whirlwind", "booze_spit"][..]),
+    ] {
+        for a in abilities {
+            let ability = format!("ability:creature.{a}");
+            assert!(uses(slug, &ability), "{slug} does not use {ability}");
+        }
+    }
+    for (slug, ability, bp) in [
+        ("gordok_brute", "enrage", 3000),
+        ("gordok_brute", "backhand", 1500),
+        ("gordok_mage_lord", "ally_bloodlust", 3000),
+        ("guard_moldar", "enrage", 3000),
+        ("stomper_kreeg", "enrage", 3000),
+        ("stomper_kreeg", "war_stomp", 5000),
+        ("stomper_kreeg", "drunken_rage", 1500),
+    ] {
+        let ability = format!("ability:creature.{ability}");
+        assert!(
+            gambits(slug).gambits.iter().any(
+                |g| matches!(g.condition, Condition::SelfHpBelowBp { bp: b } if b == bp)
+                    && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+            ),
+            "{slug} does not use {ability} below {bp} bp"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -4043,7 +4143,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
     // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
     // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5),
-    // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7):
+    // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7),
+    // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4084,6 +4185,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 9
             + 6
+            + 9
     );
 }
 
@@ -4156,6 +4258,7 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #55, I55.2: Dire Maul: East's Warpwood, Pusillin and Alzzin, 9. I55.3: its
     // Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib, 15. I55.5: Dire Maul: West's gardens,
     // prison elementals and Tendris Warpwood, 8. I55.6: its Highborne court, 2. I55.7: its bosses, 28.
+    // I55.9: Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg, 15.
     assert_eq!(
         worn,
         636 + 29
@@ -4210,7 +4313,8 @@ fn every_wearable_item_has_a_display_id() {
             + 15
             + 8
             + 2
-            + 28,
+            + 28
+            + 15,
         "the export's items and the stand-ins"
     );
 }
@@ -4258,7 +4362,9 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Zevrim, Hydrospawn, Lethtendris and Pimgib kits (I55.3: the Satyr, Betrayer, Rogue,
 // Shadowstalker and Lethtendris), none of Dire Maul: West's 9 gardens, prison elemental and
 // Tendris Warpwood kits (I55.5), 2 of its 9 Highborne court kits (I55.6: the Eldreth Seether and
-// Sorcerer), 2 of its 6 boss kits (I55.7: Illyanna Ravenoak and Prince Tortheldrin); the exporter
+// Sorcerer), 2 of its 6 boss kits (I55.7: Illyanna Ravenoak and Prince Tortheldrin), 5 of Dire
+// Maul: North's 9 Gordok, Mol'dar and Kreeg kits (I55.9: the Brute, Reaver, Captain, Guard
+// Mol'dar and Stomper Kreeg); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4312,6 +4418,7 @@ fn kit_creatures_hold_their_weapons() {
             + 5
             + 2
             + 2
+            + 5
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

@@ -1,0 +1,57 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.booze_spit",
+      "name": "Booze Spit",
+      "icon": "INV_Drink_04",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "dispellable": false,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §21.3: Booze Spit (spell 22833) lowers chance to hit by 75 % for 10 s; with no hit chance, damage done -30 % for 10 s."
+    },
+    {
+      "id": "aura:creature.drunken_rage",
+      "name": "Drunken Rage",
+      "icon": "Ability_Racial_BloodRage",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": false,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §21.3: Drunken Rage (spell 22835) as damage done +20 % for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.banish",
+      "name": "Banish",
+      "icon": "Spell_Shadow_Cripple",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §21.2: Banish (spell 8994) as a 3 s stun; its 15 s and the immunity are left out."
+    }
+  ]
+}

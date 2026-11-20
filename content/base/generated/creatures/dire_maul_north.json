@@ -1,0 +1,354 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:carrion_swarmer",
+      "name": "Carrion Swarmer",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 861,
+        "resource_max": 0,
+        "attack_power": 139,
+        "spell_power": 139,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.carrion_swarmer.default",
+      "loot": "loot:carrion_swarmer",
+      "display": {
+        "display_id": 13096,
+        "scale_bp": 5000
+      },
+      "xp_mult_bp": 0,
+      "source": {
+        "vmangos_entry": 13160,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gordok_brute",
+      "name": "Gordok Brute",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 14355,
+        "resource_max": 0,
+        "attack_power": 685,
+        "spell_power": 685,
+        "armor": 2689,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.pummel",
+        "ability:creature.uppercut",
+        "ability:creature.enrage",
+        "ability:creature.backhand"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gordok_brute.default",
+      "loot": "loot:gordok_brute",
+      "display": {
+        "display_id": 12473,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7477
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11441,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gordok_captain",
+      "name": "Gordok Captain",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 14652,
+        "resource_max": 4868,
+        "attack_power": 607,
+        "spell_power": 607,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.demoralizing_shout",
+        "ability:creature.terrify",
+        "ability:creature.shadow_shock",
+        "ability:creature.dark_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gordok_captain.default",
+      "loot": "loot:gordok_captain",
+      "display": {
+        "display_id": 11564,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5176
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11445,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gordok_mage_lord",
+      "name": "Gordok Mage-Lord",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10050,
+        "resource_max": 10922,
+        "attack_power": 365,
+        "spell_power": 365,
+        "armor": 1708,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.polymorph",
+        "ability:creature.flamestrike",
+        "ability:creature.fire_blast",
+        "ability:creature.frostbolt",
+        "ability:creature.ally_bloodlust"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gordok_mage_lord.default",
+      "loot": "loot:gordok_mage_lord",
+      "display": {
+        "display_id": 11537,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11444,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gordok_mastiff",
+      "name": "Gordok Mastiff",
+      "level": [
+        57,
+        59
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 3997,
+        "resource_max": 0,
+        "attack_power": 405,
+        "spell_power": 405,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rend",
+        "ability:creature.tendon_rip"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gordok_mastiff.default",
+      "loot": "loot:gordok_mastiff",
+      "display": {
+        "display_id": 12966,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 13036,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gordok_reaver",
+      "name": "Gordok Reaver",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 14805,
+        "resource_max": 0,
+        "attack_power": 533,
+        "spell_power": 533,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gordok_reaver.default",
+      "loot": "loot:gordok_reaver",
+      "display": {
+        "display_id": 10709,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 29408
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11450,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:gordok_warlock",
+      "name": "Gordok Warlock",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10680,
+        "resource_max": 17253,
+        "attack_power": 404,
+        "spell_power": 404,
+        "armor": 1939,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.demon_armor",
+        "ability:creature.banish",
+        "ability:creature.curse_of_tongues",
+        "ability:creature.immolate",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gordok_warlock.default",
+      "loot": "loot:gordok_warlock",
+      "display": {
+        "display_id": 14423,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11448,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:guard_moldar",
+      "name": "Guard Mol'dar",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 23688,
+        "resource_max": 0,
+        "attack_power": 746,
+        "spell_power": 746,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_charge",
+        "ability:creature.knock_away",
+        "ability:creature.shield_bash",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.guard_moldar.default",
+      "loot": "loot:guard_moldar",
+      "display": {
+        "display_id": 11561,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19549,
+          "off_hand": 1755
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 14326,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:stomper_kreeg",
+      "name": "Stomper Kreeg",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 23688,
+        "resource_max": 0,
+        "attack_power": 368,
+        "spell_power": 368,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.whirlwind",
+        "ability:creature.booze_spit",
+        "ability:creature.war_stomp",
+        "ability:creature.enrage",
+        "ability:creature.drunken_rage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.stomper_kreeg.default",
+      "loot": "loot:stomper_kreeg",
+      "display": {
+        "display_id": 11545,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 24594
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 14322,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}
