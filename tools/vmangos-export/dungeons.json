@@ -170,8 +170,8 @@
       "slug": "dire_maul_north",
       "map_id": 429,
       "spawn_bounds": [240, -144.99, 1200, 1200],
-      "health_scale_bp": 10000,
-      "damage_scale_bp": 6000,
+      "health_scale_bp": 14500,
+      "damage_scale_bp": 9500,
       "armor_scale_bp": 10000
     }
   ]

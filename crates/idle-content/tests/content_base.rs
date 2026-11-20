@@ -5015,4 +5015,5 @@ fn two_dungeons_may_share_an_interior() {
         "{shared:?}"
     );
     assert!(apart.contains(&"dungeon:dire_maul_west"), "{apart:?}");
+    assert!(apart.contains(&"dungeon:dire_maul_north"), "{apart:?}");
 }

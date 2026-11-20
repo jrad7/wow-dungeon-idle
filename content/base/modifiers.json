@@ -216,6 +216,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §20.6: enemies deal +30 % arcane damage, from the leaking pylons; the first arcane modifier. Unlocked by Dire Maul: West (issue #55 D5 (a))."
+    },
+    {
+      "id": "modifier:gordok_brew",
+      "name": "Gordok Brew",
+      "icon": "INV_Drink_03",
+      "on_party": "aura:modifier.gordok_brew",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §21.6: heroes deal +10 % damage and take +15 %, from the Gordok Green Grog; the first two-sided modifier. Unlocked by Dire Maul: North (issue #55 D5 (a))."
     }
   ]
 }

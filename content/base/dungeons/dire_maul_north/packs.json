@@ -1,0 +1,226 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:dmn.brutes",
+      "name": "Gordok Brutes",
+      "units": [
+        {
+          "creature": "creature:gordok_brute"
+        },
+        {
+          "creature": "creature:gordok_brute"
+        },
+        {
+          "creature": "creature:gordok_mage_lord",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `gordok_commons`."
+    },
+    {
+      "id": "pack:dmn.mastiffs",
+      "name": "Gordok Mastiffs",
+      "units": [
+        {
+          "creature": "creature:gordok_brute"
+        },
+        {
+          "creature": "creature:gordok_mastiff"
+        },
+        {
+          "creature": "creature:gordok_mastiff"
+        },
+        {
+          "creature": "creature:gordok_mastiff"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `gordok_commons`."
+    },
+    {
+      "id": "pack:dmn.swarmers",
+      "name": "Carrion Swarmers",
+      "units": [
+        {
+          "creature": "creature:carrion_swarmer"
+        },
+        {
+          "creature": "creature:carrion_swarmer"
+        },
+        {
+          "creature": "creature:carrion_swarmer"
+        },
+        {
+          "creature": "creature:carrion_swarmer"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `gordok_commons`."
+    },
+    {
+      "id": "pack:dmn.mage_lords",
+      "name": "Gordok Mage-Lords",
+      "units": [
+        {
+          "creature": "creature:gordok_brute"
+        },
+        {
+          "creature": "creature:gordok_mastiff"
+        },
+        {
+          "creature": "creature:gordok_mage_lord",
+          "row": "back"
+        },
+        {
+          "creature": "creature:gordok_mage_lord",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `gordok_commons`."
+    },
+    {
+      "id": "pack:dmn.reavers",
+      "name": "Gordok Reavers",
+      "units": [
+        {
+          "creature": "creature:gordok_reaver"
+        },
+        {
+          "creature": "creature:gordok_reaver"
+        },
+        {
+          "creature": "creature:gordok_warlock",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `halls_of_the_ogre_king`."
+    },
+    {
+      "id": "pack:dmn.warlocks",
+      "name": "Gordok Warlocks",
+      "units": [
+        {
+          "creature": "creature:gordok_reaver"
+        },
+        {
+          "creature": "creature:gordok_warlock",
+          "row": "back"
+        },
+        {
+          "creature": "creature:gordok_warlock",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `halls_of_the_ogre_king`."
+    },
+    {
+      "id": "pack:dmn.captain",
+      "name": "Gordok Captain",
+      "units": [
+        {
+          "creature": "creature:gordok_captain"
+        },
+        {
+          "creature": "creature:gordok_reaver"
+        },
+        {
+          "creature": "creature:gordok_mage_lord",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `halls_of_the_ogre_king`."
+    },
+    {
+      "id": "pack:dmn.kennel",
+      "name": "Gordok Kennel",
+      "units": [
+        {
+          "creature": "creature:gordok_captain"
+        },
+        {
+          "creature": "creature:gordok_mastiff"
+        },
+        {
+          "creature": "creature:gordok_mastiff"
+        }
+      ],
+      "notes": "Spec 14 §21.2: zone `halls_of_the_ogre_king`."
+    },
+    {
+      "id": "pack:dmn.moldar",
+      "name": "Guard Mol'dar",
+      "units": [
+        {
+          "creature": "creature:guard_moldar"
+        }
+      ],
+      "notes": "Spec 14 §21.3 (`[DGN-098]`): alone in his room; the tribute (sparing the guards) is left out."
+    },
+    {
+      "id": "pack:dmn.kreeg",
+      "name": "Stomper Kreeg",
+      "units": [
+        {
+          "creature": "creature:stomper_kreeg"
+        }
+      ],
+      "notes": "Spec 14 §21.3: alone."
+    },
+    {
+      "id": "pack:dmn.fengus",
+      "name": "Guard Fengus",
+      "units": [
+        {
+          "creature": "creature:guard_fengus"
+        }
+      ],
+      "notes": "Spec 14 §21.3 (`[DGN-098]`): alone in his room; the tribute (sparing the guards) is left out."
+    },
+    {
+      "id": "pack:dmn.slipkik",
+      "name": "Guard Slip'kik",
+      "units": [
+        {
+          "creature": "creature:guard_slipkik"
+        }
+      ],
+      "notes": "Spec 14 §21.3 (`[DGN-098]`): alone in his room; the tribute (sparing the guards) is left out."
+    },
+    {
+      "id": "pack:dmn.kromcrush",
+      "name": "Captain Kromcrush",
+      "units": [
+        {
+          "creature": "creature:captain_kromcrush"
+        },
+        {
+          "creature": "creature:gordok_reaver",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:gordok_reaver",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.kromcrush.call_reavers"
+      ],
+      "notes": "Spec 14 §21.3 (`[DGN-098]`): two Gordok Reavers wait, inactive and `optional`, until he falls below 50 % (vmangos `boss_kromcrush`'s Call Reavers)."
+    },
+    {
+      "id": "pack:dmn.king_gordok",
+      "name": "King Gordok and Cho'Rush",
+      "units": [
+        {
+          "creature": "creature:king_gordok"
+        },
+        {
+          "creature": "creature:chorush_the_observer",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §21.3 (`[DGN-098]`): two `Boss` units, won when both die; Cho'Rush's heals reach the king."
+    }
+  ]
+}

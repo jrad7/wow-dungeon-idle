@@ -429,6 +429,16 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   his exported damage. `loot/dire_maul_west.json` holds the chest: the nine Uncommons the wing
   exports. Its own prelude is `event:prelude.shendralar_ancient`; clearing it unlocks Arcane
   Surge (enemies +30 % arcane damage).
+- **Dire Maul: North** (spec 14 §21, issue #55): the third wing, Gordok Commons. Its creatures
+  are exported into `generated/*/dire_maul_north.json` (I55.9–I55.10).
+  `dungeons/dire_maul_north/` (I55.11) walks six boss nodes from Entrance 6: Guard Mol'dar,
+  Stomper Kreeg, Guard Fengus, Guard Slip'kik, Captain Kromcrush, and King Gordok with Cho'Rush
+  the Observer (one pack, won when both die, the clear node). Two zones and 8 trash packs; the
+  Gordok tribute is left out. In `auras/dire_maul_north.json` Kromcrush's opening aura wakes his
+  two Gordok Reavers at 50 % health (`inactive_at_start`, `optional`).
+  `loot/dire_maul_north.json` holds the chest: the ten Uncommons the wing exports. Its own
+  prelude is `event:prelude.knot_thimblejack`; clearing it unlocks Gordok Brew (heroes +10 %
+  damage done and +15 % damage taken).
 
 ## What is real and what is authored
 

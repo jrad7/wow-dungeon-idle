@@ -1,0 +1,274 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:dire_maul_north",
+      "name": "Dire Maul: North",
+      "tier": 21,
+      "level_range": [
+        57,
+        60
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/kl_diremaul/kl_diremaul_instance.wmo",
+        "map_id": 429
+      },
+      "zones": [
+        "gordok_commons",
+        "halls_of_the_ogre_king"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 120,
+        "max_steps_between_fights": 240
+      },
+      "pack_table": [
+        {
+          "pack": "pack:dmn.brutes",
+          "weight": 30,
+          "zones": [
+            "gordok_commons"
+          ]
+        },
+        {
+          "pack": "pack:dmn.mastiffs",
+          "weight": 25,
+          "zones": [
+            "gordok_commons"
+          ]
+        },
+        {
+          "pack": "pack:dmn.swarmers",
+          "weight": 20,
+          "zones": [
+            "gordok_commons"
+          ]
+        },
+        {
+          "pack": "pack:dmn.mage_lords",
+          "weight": 25,
+          "zones": [
+            "gordok_commons"
+          ]
+        },
+        {
+          "pack": "pack:dmn.reavers",
+          "weight": 35,
+          "zones": [
+            "halls_of_the_ogre_king"
+          ]
+        },
+        {
+          "pack": "pack:dmn.warlocks",
+          "weight": 25,
+          "zones": [
+            "halls_of_the_ogre_king"
+          ]
+        },
+        {
+          "pack": "pack:dmn.captain",
+          "weight": 20,
+          "zones": [
+            "halls_of_the_ogre_king"
+          ]
+        },
+        {
+          "pack": "pack:dmn.kennel",
+          "weight": 20,
+          "zones": [
+            "halls_of_the_ogre_king"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.knot_thimblejack",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance",
+          "zone": "gordok_commons",
+          "length_ticks": 19,
+          "encounters": false
+        },
+        {
+          "id": "commons_gate",
+          "zone": "gordok_commons",
+          "length_ticks": 109
+        },
+        {
+          "id": "moldar_gate",
+          "zone": "gordok_commons",
+          "length_ticks": 66,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmn.moldar"
+          }
+        },
+        {
+          "id": "gordok_commons",
+          "zone": "gordok_commons",
+          "length_ticks": 168
+        },
+        {
+          "id": "kreeg_tavern",
+          "zone": "gordok_commons",
+          "length_ticks": 37,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmn.kreeg"
+          }
+        },
+        {
+          "id": "commons_north",
+          "zone": "gordok_commons",
+          "length_ticks": 245
+        },
+        {
+          "id": "fengus_court",
+          "zone": "gordok_commons",
+          "length_ticks": 96,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmn.fengus"
+          }
+        },
+        {
+          "id": "halls_of_the_ogre_king",
+          "zone": "halls_of_the_ogre_king",
+          "length_ticks": 368
+        },
+        {
+          "id": "slipkik_hall",
+          "zone": "halls_of_the_ogre_king",
+          "length_ticks": 99,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmn.slipkik"
+          }
+        },
+        {
+          "id": "kromcrush_passage",
+          "zone": "halls_of_the_ogre_king",
+          "length_ticks": 560
+        },
+        {
+          "id": "kromcrush_hall",
+          "zone": "halls_of_the_ogre_king",
+          "length_ticks": 85,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmn.kromcrush"
+          }
+        },
+        {
+          "id": "throne_approach",
+          "zone": "halls_of_the_ogre_king",
+          "length_ticks": 169
+        },
+        {
+          "id": "throne_room",
+          "zone": "halls_of_the_ogre_king",
+          "length_ticks": 86,
+          "encounters": false,
+          "node": {
+            "boss": "pack:dmn.king_gordok"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "halls_of_the_ogre_king",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.dire_maul_north",
+      "boss_loot_floor": "loot:dmn.chest_greens",
+      "clear_xp": 4100,
+      "clear_guild_xp": 1025,
+      "wipe_guild_xp": 215,
+      "clear_at_node": 12,
+      "recommended_item_level": 66,
+      "unlock_requires": [
+        "dungeon:dire_maul_west"
+      ],
+      "unlocks_modifiers": [
+        "modifier:gordok_brew"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenDireMaul.blp",
+      "source": {
+        "notes": "Spec 14 §21. Gordok Commons, the third of Dire Maul's three wings (map 429, one interior shared with East and West, issue #55): entered by areatrigger 3189 (Dire Maul - Entrance 6), North's only door. Six boss nodes: Guard Mol'dar, Stomper Kreeg, Guard Fengus, Guard Slip'kik, Captain Kromcrush with his two Reavers at 50 %, and King Gordok with Cho'Rush the Observer (won when both die, the clear). The tribute run is left out. Hall view: a first guess outside exit 3193 looking back at the North gate; frame it with `just hall-view dire_maul_north`."
+      },
+      "hall_view": {
+        "map_id": 1,
+        "wmo": "world/wmo/dungeon/kl_diremaul/kl_diremaul.wmo",
+        "camera": {
+          "pos_milli": [
+            -3520240,
+            1066400,
+            164100
+          ],
+          "look_at_milli": [
+            -3520240,
+            1081400,
+            163100
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

@@ -608,6 +608,27 @@
         }
       ],
       "notes": "Spec 14 §20.6: arcane damage done +30 %, on the enemies."
+    },
+    {
+      "id": "aura:modifier.gordok_brew",
+      "name": "Gordok Brew",
+      "icon": "INV_Drink_03",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        },
+        {
+          "damage_taken": {
+            "bp": 1500
+          }
+        }
+      ],
+      "notes": "Spec 14 §21.6: damage done +10 % and damage taken +15 %, on the party."
     }
   ]
 }

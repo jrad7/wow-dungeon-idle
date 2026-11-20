@@ -114,7 +114,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   blackrock_spire_upper: health 10000 bp, damage 6000 bp, armor 10000 bp
   dire_maul_east: health 15000 bp, damage 9500 bp, armor 10000 bp
   dire_maul_west: health 13500 bp, damage 8500 bp, armor 10000 bp
-  dire_maul_north: health 10000 bp, damage 6000 bp, armor 10000 bp
+  dire_maul_north: health 14500 bp, damage 9500 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 21
   Classification differs from vmangos rank: 164

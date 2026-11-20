@@ -79,6 +79,28 @@
         }
       ],
       "notes": "Spec 14 §21.3: Retaliation (spell 22857, proc aura 42 into 22858) for 15 s: every physical hit on the holder draws `ability:creature.retaliation_strike` on the attacker (`aura:creature.thorns`' shape). Vanilla's not-from-behind rule has no position to act on."
+    },
+    {
+      "id": "aura:boss.kromcrush.call_reavers",
+      "name": "Call Reavers",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §21.3 (`[DGN-098]`): Kromcrush's two Gordok Reavers wake together at 50 % health (vmangos `boss_kromcrush`). `Activate` wakes every inactive ally at once."
     }
   ]
 }

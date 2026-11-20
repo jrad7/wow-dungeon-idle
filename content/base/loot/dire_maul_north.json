@@ -1,0 +1,79 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:dmn.chest_greens",
+      "entries": [
+        {
+          "item": "item:carrion_scorpid_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gallants_wristguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gordok_nose_ring",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hyena_hide_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:jagged_bone_fist",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kreegs_mug",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:modest_armguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:oddly_magical_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shaggy_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:unsophisticated_hand_cannon",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "Spec 14 §21.4: every Uncommon Dire Maul: North exports (required level 55), one pick. Also the dungeon's `boss_loot_floor`."
+    },
+    {
+      "id": "loot:chest.dire_maul_north",
+      "entries": [
+        {
+          "reference": "loot:dmn.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:dmn.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        165000,
+        175000
+      ],
+      "notes": "Spec 14 §21.4: one guaranteed Uncommon, a 35 % second, 16.5–17.5 gold, a step above Dire Maul: West's."
+    }
+  ]
+}

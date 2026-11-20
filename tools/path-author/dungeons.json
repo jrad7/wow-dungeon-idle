@@ -270,6 +270,25 @@
       "links": [[[-9.8, 777.3, -33.0], [-8.8, 775.8, -31.7]]],
       "open_sky_below_zero": true,
       "notes": "Issue #55 I55.8. Entrance 5 (3187), chosen over Entrance 4 (3186, -65.6559, 159.561, -3.4647): for the plan order --orders gives 2455.1 yd from 3187 and 2479.7 from 3186, 99 yards apart into the same garden. open_sky_below_zero as East: the gardens are open sky at z -4. Immol'thar's floor is ringed by a step up of 1.3 yards (z -33 to -31.7) that the grid drops down but cannot climb, so the walk could reach him but not leave: the link climbs it on the side the walk comes from, the rim nearest his spawn with a route both ways, found with a throwaway probe. The order is the plan's (Tendris, Illyanna and Ferra, Kalendris, Immol'thar, Tortheldrin), rank 4 of 24 and 0 yards behind the shortest that keeps Tendris first; the two shorter (2225 yd) start at Kalendris or Illyanna. Every waypoint stays in West's box (x <= 239.99, y >= 150): the highest x is 142.2 and the lowest y 158.7. The interior is shared with East and North."
+    },
+    {
+      "dungeon": "dire_maul_north",
+      "entrance": [254.92, -19.463, -2.5596],
+      "entrance_source": "vmangos areatrigger_teleport 3189, Dire Maul - Entrance 6",
+      "entrance_trigger": 3189,
+      "aliases": ["dmn", "dire_north"],
+      "ends": {
+        "commons_gate": [343.81, -0.66, -24.2],
+        "gordok_commons": [479.31, 70.84, -3.8],
+        "commons_north": [390.31, 239.84, 12.1],
+        "halls_of_the_ogre_king": [480.81, 542.34, -25.3],
+        "kromcrush_passage": [560.0, 482.5, 29.5],
+        "throne_approach": [762.81, 482.34, 28.3]
+      },
+      "bosses": {},
+      "links": [],
+      "open_sky_below_zero": true,
+      "notes": "Issue #55 I55.11. Entrance 6, North's only door, beside Guard Mol'dar. open_sky_below_zero as East and West. The order is the plan's and --orders' shortest of 120 with the king last (1743.2 yd). The ends pin where each trash segment hands over to its boss's approach, each on a waypoint of the first walk (Kromcrush's on the straight to his room): without them the proportional cuts moved 10-30 ticks on every run and never settled. Every waypoint stays in North's box (x >= 240, y >= -144.99): the lowest x is 254.8 and the lowest y -21.7. The interior is shared with East and West."
     }
   ]
 }

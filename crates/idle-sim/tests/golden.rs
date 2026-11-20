@@ -157,6 +157,11 @@ const GOLDENS: &[(&str, &str)] = &[
         "dmw_seed1958_party57",
         include_str!("golden/dmw_seed1958_party57.json"),
     ),
+    ("dmn_seed1958", include_str!("golden/dmn_seed1958.json")),
+    (
+        "dmn_seed1958_party57",
+        include_str!("golden/dmn_seed1958_party57.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -265,7 +270,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// its East clear the same way, with level-57 randoms, each run started the tick after the last
 /// one's `RunFinished`: `dmw_seed1958_party57` is the first run, which wipes on Illyanna Ravenoak
 /// and Ferra and ends after that run's `RunFinished`, and `dmw_seed1958` retries until a run
-/// clears (the second, at 38 % fresh clears).
+/// clears (the second, at 38 % fresh clears). Dire Maul: North (issue #55 I55.11) extends
+/// `dmw_seed1958` past its West clear with the same level-57 party, each run started the tick
+/// after the last one's `RunFinished`: its first run clears (`dmn_seed1958`), so the wipe golden
+/// `dmn_seed1958_party57` plays one more run after that clear, which wipes on a pack of Gordok
+/// Mage-Lords, and ends after its `RunFinished`.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -308,6 +317,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("dme_seed1958_party54", "wiped", Some(DME)),
     ("dmw_seed1958", "cleared", Some(DMW)),
     ("dmw_seed1958_party57", "wiped", Some(DMW)),
+    ("dmn_seed1958", "cleared", Some(DMN)),
+    ("dmn_seed1958_party57", "wiped", Some(DMN)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -333,6 +344,7 @@ const LBRS: &str = "dungeon:blackrock_spire_lower";
 const UBRS: &str = "dungeon:blackrock_spire_upper";
 const DME: &str = "dungeon:dire_maul_east";
 const DMW: &str = "dungeon:dire_maul_west";
+const DMN: &str = "dungeon:dire_maul_north";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

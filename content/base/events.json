@@ -1801,6 +1801,47 @@
         }
       ],
       "notes": "Spec 14 §20.7, issue #55 D6 (a): Dire Maul: West's own prelude, Old Ironbark's shape."
+    },
+    {
+      "id": "event:prelude.knot_thimblejack",
+      "name": "Knot Thimblejack",
+      "text": "Past the gate the Commons stink of ogre and spilled grog. In a side room a gnome hangs in shackles, grease to the elbows. \"Knot Thimblejack, tinker, at your service, or I would be, if someone found the key,\" he says. You find it on a sleeping Gordok. Rubbing his wrists, Knot eyes your buckles and hinges and tuts. \"Give me a minute with those. You'll swing faster, and King Gordok won't know what hit him.\"",
+      "options": [
+        {
+          "label": "Let him tune your gear",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.knot_thimblejack",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Thank him and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §21.7, issue #55 D6 (a): Dire Maul: North's own prelude, Old Ironbark's shape."
     }
   ]
 }

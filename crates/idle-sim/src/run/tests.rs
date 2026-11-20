@@ -24,6 +24,7 @@ mod bfd;
 mod brdd;
 mod brdu;
 mod dme;
+mod dmn;
 mod dmw;
 mod finish;
 mod floor;

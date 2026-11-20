@@ -661,6 +661,22 @@
         }
       ],
       "notes": "Spec 14 §20.7: healing done +5 % for the run."
+    },
+    {
+      "id": "aura:prelude.knot_thimblejack",
+      "name": "Thimblejack's Tune-Up",
+      "icon": "Trade_Engineering",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 500
+          }
+        }
+      ],
+      "notes": "Spec 14 §21.7: haste +5 % for the run."
     }
   ]
 }
