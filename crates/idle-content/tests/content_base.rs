@@ -2371,6 +2371,74 @@ fn dme_plants_follow_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §19.2, §19.3: Dire Maul: East's Wildspawn satyrs (6 trash creatures),
+// Zevrim Thornhoof, Hydrospawn and his Hydroling, Lethtendris and Pimgib are exported at their
+// dump levels, elite, normal or boss as the spec ranks them; the new abilities are on their kits,
+// Pimgib enlarges once below 50 % health, and the frost-school Hydrospawn and Hydroling swing the
+// new shared frost melee (issue #55, I55.3).
+#[test]
+fn dme_satyrs_follow_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("wildspawn_satyr", Classification::Elite, [55, 56]),
+        ("wildspawn_felsworn", Classification::Elite, [55, 56]),
+        ("wildspawn_betrayer", Classification::Elite, [55, 56]),
+        ("wildspawn_hellcaller", Classification::Elite, [56, 57]),
+        ("wildspawn_rogue", Classification::Elite, [56, 57]),
+        ("wildspawn_shadowstalker", Classification::Elite, [56, 56]),
+        ("zevrim_thornhoof", Classification::Boss, [56, 57]),
+        ("hydrospawn", Classification::Boss, [57, 57]),
+        ("hydroling", Classification::Normal, [57, 57]),
+        ("lethtendris", Classification::Boss, [57, 57]),
+        ("pimgib", Classification::Boss, [56, 56]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let uses = |slug: &str, ability: &str| {
+        db.by_id(&creature(slug).gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("wildspawn_betrayer", "ability:creature.shadow_shot"),
+        ("wildspawn_felsworn", "ability:creature.terrify"),
+        ("zevrim_thornhoof", "ability:creature.zevrim_sacrifice"),
+        ("zevrim_thornhoof", "ability:creature.zevrim_intense_pain"),
+        ("hydrospawn", "ability:creature.massive_geyser"),
+        ("hydrospawn", "ability:creature.hydrospawn_riptide"),
+        ("lethtendris", "ability:creature.lethtendris_void_bolt"),
+        ("lethtendris", "ability:creature.curse_of_thorns"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let pimgib = db.by_id(&creature("pimgib").gambits).unwrap();
+    assert!(
+        pimgib.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::SelfHpBelowBp { bp: 5000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.pimgib_enlarge")),
+        "Pimgib does not enlarge at 50 %"
+    );
+    for slug in ["hydrospawn", "hydroling"] {
+        assert_eq!(
+            creature(slug).basic_attack.as_str(),
+            "ability:creature.frost_melee",
+            "{slug}"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -3743,7 +3811,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Spire's trash (I54.7), 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk
     // (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
     // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
-    // (issue #55, I55.2): `tools/vmangos-export/creature_kits.json`.
+    // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
+    // (I55.3): `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -3778,6 +3847,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 11
             + 7
             + 8
+            + 11
             + 11
     );
 }
@@ -3848,7 +3918,8 @@ fn every_wearable_item_has_a_display_id() {
     // Gizrul and Wyrmthalak, 48. I54.7: Upper Blackrock Spire's trash, 17. I54.8: its
     // Incarcerators, Emberseer, Rookery, Solakar and Goraluk, 12. I54.9: its Stadium waves,
     // Gyth, Rend, The Beast, Drakkisath and his guards, 33. I54.12: bracket_blue's level-59 tier, 2.
-    // Issue #55, I55.2: Dire Maul: East's Warpwood, Pusillin and Alzzin, 9.
+    // Issue #55, I55.2: Dire Maul: East's Warpwood, Pusillin and Alzzin, 9. I55.3: its
+    // Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib, 15.
     assert_eq!(
         worn,
         636 + 29
@@ -3899,7 +3970,8 @@ fn every_wearable_item_has_a_display_id() {
             + 12
             + 33
             + 2
-            + 9,
+            + 9
+            + 15,
         "the export's items and the stand-ins"
     );
 }
@@ -3942,7 +4014,10 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Bloodaxe, Zigris, Halycon, Gizrul and Wyrmthalak kits (I54.5), all 11 of Upper Blackrock
 // Spire's trash kits (I54.7), 5 of its 7 Incarcerator, Emberseer, Rookery, Solakar and Goraluk
 // kits (I54.8: Emberseer and the Rookery Whelp hold none), 5 of its 8 Stadium, Gyth, Rend, Beast
-// and Drakkisath kits (I54.9: the Chromatic Whelp, Gyth and The Beast hold none); the exporter
+// and Drakkisath kits (I54.9: the Chromatic Whelp, Gyth and The Beast hold none), none of Dire
+// Maul: East's 11 Warpwood, Pusillin and Alzzin kits (issue #55, I55.2), 5 of its 11 Wildspawn,
+// Zevrim, Hydrospawn, Lethtendris and Pimgib kits (I55.3: the Satyr, Betrayer, Rogue,
+// Shadowstalker and Lethtendris); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3991,6 +4066,7 @@ fn kit_creatures_hold_their_weapons() {
             + 4
             + 7
             + 11
+            + 5
             + 5
             + 5
     );

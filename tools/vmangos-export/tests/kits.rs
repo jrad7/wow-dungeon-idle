@@ -62,7 +62,8 @@ fn every_kit_matches_its_creature_def() {
     // (I54.5), 11 for Upper Blackrock Spire's trash (I54.7), 7 for its Incarcerators, Emberseer,
     // Rookery, Solakar and Goraluk (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
     // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
-    // (issue #55, I55.2).
+    // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
+    // (I55.3).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -97,6 +98,7 @@ fn every_kit_matches_its_creature_def() {
             + 11
             + 7
             + 8
+            + 11
             + 11
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
@@ -134,6 +136,7 @@ fn every_kit_matches_its_creature_def() {
             + 11
             + 7
             + 8
+            + 11
             + 11,
         "an entry is listed twice"
     );
@@ -194,7 +197,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // Halycon, Gizrul and Wyrmthalak (I54.5), + 11 for Upper Blackrock Spire's trash (I54.7),
     // + 7 for its Incarcerators, Emberseer, Rookery, Solakar and Goraluk (I54.8), + 8 for its
     // Stadium waves, Gyth, Rend, The Beast, Drakkisath and his guards (I54.9), + 11 for Dire
-    // Maul: East's Warpwood, Pusillin and Alzzin (issue #55, I55.2).
+    // Maul: East's Warpwood, Pusillin and Alzzin (issue #55, I55.2), + 11 for its Wildspawn,
+    // Zevrim, Hydrospawn, Lethtendris and Pimgib (I55.3).
     assert_eq!(
         checked,
         53 + 26
@@ -229,6 +233,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 11
             + 7
             + 8
+            + 11
             + 11
     );
 }

@@ -76,6 +76,56 @@
         }
       ],
       "notes": "Spec 14 §19.3: Alzzin's Dire Wolf Form (spell 22660: +50 % damage, attacks 75 % faster), held for the rest of the fight once he is below 50 %; scaled down to `aura:creature.ukorz_frenzy`'s size since vanilla's form lasts only 20 s."
+    },
+    {
+      "id": "aura:creature.zevrim_sacrifice",
+      "name": "Sacrifice",
+      "icon": "Spell_Shadow_AntiMagicShell",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §19.3: the hero held on Zevrim's altar, 3 s `stunned`."
+    },
+    {
+      "id": "aura:creature.hydrospawn_riptide",
+      "name": "Riptide",
+      "icon": "Ability_Warrior_Disarm",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §19.3: Riptide's knock back and daze as a 2 s `stunned`."
+    },
+    {
+      "id": "aura:creature.pimgib_enlarge",
+      "name": "Enlarge",
+      "icon": "Spell_Nature_Strength",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §19.3: Pimgib's Enlarge, +20 % damage for the rest of the fight once he is below 50 %."
     }
   ]
 }

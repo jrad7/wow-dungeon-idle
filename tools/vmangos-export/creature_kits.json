@@ -4353,6 +4353,123 @@
         "ability:creature.knock_away"
       ],
       "gambits": "gambit:creature.alzzin_the_wildshaper.default"
+    },
+    {
+      "entry": 11451,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.hamstring",
+        "ability:creature.battle_shout",
+        "ability:creature.strike",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.wildspawn_satyr.default"
+    },
+    {
+      "entry": 11455,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.terrify"
+      ],
+      "gambits": "gambit:creature.wildspawn_felsworn.default"
+    },
+    {
+      "entry": 11454,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_shot",
+        "ability:creature.exploding_shot",
+        "ability:creature.knockdown",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.wildspawn_betrayer.default"
+    },
+    {
+      "entry": 11457,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.rain_of_fire",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.wildspawn_hellcaller.default"
+    },
+    {
+      "entry": 11452,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.rupture",
+        "ability:creature.sinister_strike"
+      ],
+      "gambits": "gambit:creature.wildspawn_rogue.default"
+    },
+    {
+      "entry": 11456,
+      "dungeon": "dire_maul_east",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.backstab"
+      ],
+      "gambits": "gambit:creature.wildspawn_shadowstalker.default"
+    },
+    {
+      "entry": 11490,
+      "dungeon": "dire_maul_east",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.zevrim_sacrifice",
+        "ability:creature.zevrim_intense_pain"
+      ],
+      "gambits": "gambit:creature.zevrim_thornhoof.default"
+    },
+    {
+      "entry": 13280,
+      "dungeon": "dire_maul_east",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.massive_geyser",
+        "ability:creature.hydrospawn_riptide"
+      ],
+      "gambits": "gambit:creature.hydrospawn.default"
+    },
+    {
+      "entry": 14350,
+      "dungeon": "dire_maul_east",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.aqua_jet"
+      ],
+      "gambits": "gambit:creature.hydroling.default"
+    },
+    {
+      "entry": 14327,
+      "dungeon": "dire_maul_east",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.lethtendris_void_bolt",
+        "ability:creature.curse_of_thorns",
+        "ability:creature.curse_of_tongues",
+        "ability:creature.immolate"
+      ],
+      "gambits": "gambit:creature.lethtendris.default"
+    },
+    {
+      "entry": 14349,
+      "dungeon": "dire_maul_east",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.pimgib_enlarge",
+        "ability:creature.fireball",
+        "ability:creature.flame_buffet"
+      ],
+      "gambits": "gambit:creature.pimgib.default"
     }
   ]
 }

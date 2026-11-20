@@ -112,6 +112,117 @@
       }
     },
     {
+      "id": "creature:hydroling",
+      "name": "Hydroling",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "normal",
+      "kind": "elemental",
+      "stats": {
+        "health": 418,
+        "resource_max": 0,
+        "attack_power": 20,
+        "spell_power": 20,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.aqua_jet"
+      ],
+      "basic_attack": "ability:creature.frost_melee",
+      "gambits": "gambit:creature.hydroling.default",
+      "display": {
+        "display_id": 5561,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 5000,
+      "source": {
+        "vmangos_entry": 14350,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hydrospawn",
+      "name": "Hydrospawn",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "elemental",
+      "resource": "mana",
+      "stats": {
+        "health": 22270,
+        "resource_max": 6723,
+        "attack_power": 629,
+        "spell_power": 629,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.massive_geyser",
+        "ability:creature.hydrospawn_riptide"
+      ],
+      "basic_attack": "ability:creature.frost_melee",
+      "gambits": "gambit:creature.hydrospawn.default",
+      "loot": "loot:hydrospawn",
+      "display": {
+        "display_id": 5489,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 13280,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lethtendris",
+      "name": "Lethtendris",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 17816,
+        "resource_max": 8964,
+        "attack_power": 367,
+        "spell_power": 367,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.lethtendris_void_bolt",
+        "ability:creature.curse_of_thorns",
+        "ability:creature.curse_of_tongues",
+        "ability:creature.immolate"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lethtendris.default",
+      "loot": "loot:lethtendris",
+      "display": {
+        "display_id": 14378,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 24394
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 14327,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:phase_lasher",
       "name": "Phase Lasher",
       "level": [
@@ -143,6 +254,43 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13196,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:pimgib",
+      "name": "Pimgib",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 6477,
+        "resource_max": 6489,
+        "attack_power": 369,
+        "spell_power": 369,
+        "armor": 2620,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.pimgib_enlarge",
+        "ability:creature.fireball",
+        "ability:creature.flame_buffet"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.pimgib.default",
+      "loot": "loot:pimgib",
+      "display": {
+        "display_id": 14380,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 14349,
         "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
       }
     },
@@ -361,6 +509,120 @@
       }
     },
     {
+      "id": "creature:wildspawn_betrayer",
+      "name": "Wildspawn Betrayer",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "stats": {
+        "health": 8097,
+        "resource_max": 0,
+        "attack_power": 356,
+        "spell_power": 356,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_shot",
+        "ability:creature.exploding_shot",
+        "ability:creature.knockdown",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wildspawn_betrayer.default",
+      "loot": "loot:wildspawn_betrayer",
+      "display": {
+        "display_id": 10032,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7430,
+          "ranged": 6231
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11454,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wildspawn_felsworn",
+      "name": "Wildspawn Felsworn",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "resource": "mana",
+      "stats": {
+        "health": 5667,
+        "resource_max": 7809,
+        "attack_power": 277,
+        "spell_power": 277,
+        "armor": 1652,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.shadow_word_pain",
+        "ability:creature.terrify"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wildspawn_felsworn.default",
+      "loot": "loot:wildspawn_felsworn",
+      "display": {
+        "display_id": 7649,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11455,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wildspawn_hellcaller",
+      "name": "Wildspawn Hellcaller",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "resource": "mana",
+      "stats": {
+        "health": 6681,
+        "resource_max": 4482,
+        "attack_power": 377,
+        "spell_power": 377,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rain_of_fire",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wildspawn_hellcaller.default",
+      "loot": "loot:wildspawn_hellcaller",
+      "display": {
+        "display_id": 11340,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11457,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:wildspawn_imp",
       "name": "Wildspawn Imp",
       "level": [
@@ -391,6 +653,157 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 13276,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wildspawn_rogue",
+      "name": "Wildspawn Rogue",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "stats": {
+        "health": 8352,
+        "resource_max": 0,
+        "attack_power": 383,
+        "spell_power": 383,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rupture",
+        "ability:creature.sinister_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wildspawn_rogue.default",
+      "loot": "loot:wildspawn_rogue",
+      "display": {
+        "display_id": 2021,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19557,
+          "off_hand": 19557
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11452,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wildspawn_satyr",
+      "name": "Wildspawn Satyr",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "stats": {
+        "health": 8097,
+        "resource_max": 0,
+        "attack_power": 356,
+        "spell_power": 356,
+        "armor": 4070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.hamstring",
+        "ability:creature.battle_shout",
+        "ability:creature.strike",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wildspawn_satyr.default",
+      "loot": "loot:wildspawn_satyr",
+      "display": {
+        "display_id": 11345,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11451,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wildspawn_shadowstalker",
+      "name": "Wildspawn Shadowstalker",
+      "level": [
+        56,
+        56
+      ],
+      "classification": "elite",
+      "kind": "demon",
+      "stats": {
+        "health": 8097,
+        "resource_max": 0,
+        "attack_power": 361,
+        "spell_power": 361,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.backstab"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wildspawn_shadowstalker.default",
+      "loot": "loot:wildspawn_shadowstalker",
+      "display": {
+        "display_id": 2014,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19556
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11456,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:zevrim_thornhoof",
+      "name": "Zevrim Thornhoof",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "boss",
+      "kind": "demon",
+      "stats": {
+        "health": 22272,
+        "resource_max": 0,
+        "attack_power": 615,
+        "spell_power": 615,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.zevrim_sacrifice",
+        "ability:creature.zevrim_intense_pain"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.zevrim_thornhoof.default",
+      "loot": "loot:zevrim_thornhoof",
+      "display": {
+        "display_id": 11335,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11490,
         "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
       }
     }

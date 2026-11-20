@@ -116,6 +116,36 @@
       }
     },
     {
+      "id": "loot:hydrospawn",
+      "entries": [
+        {
+          "reference": "loot:ref.30375",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 13280,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lethtendris",
+      "entries": [
+        {
+          "reference": "loot:ref.30387",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        859,
+        1201
+      ],
+      "source": {
+        "vmangos_entry": 14327,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:phase_lasher",
       "entries": [
         {
@@ -162,6 +192,23 @@
       ],
       "source": {
         "vmangos_entry": 13196,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:pimgib",
+      "entries": [
+        {
+          "item": "item:pimgibs_collar",
+          "chance_bp": 1400
+        }
+      ],
+      "coin_copper": [
+        368,
+        486
+      ],
+      "source": {
+        "vmangos_entry": 14349,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -316,6 +363,35 @@
       }
     },
     {
+      "id": "loot:ref.30323",
+      "entries": [
+        {
+          "item": "item:gloves_of_shadowy_mist",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:clever_hat",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:helm_of_awareness",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:satyrs_bow",
+          "chance_bp": 2000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30323,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30324",
       "entries": [
         {
@@ -384,6 +460,69 @@
       ],
       "source": {
         "vmangos_entry": 30325,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30375",
+      "entries": [
+        {
+          "item": "item:breakwater_legguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:riptide_shoes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tempest_talisman",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:waterspout_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:waveslicer",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30375,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30387",
+      "entries": [
+        {
+          "item": "item:lethtendriss_wand",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:band_of_vigor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:queldorai_channeling_rod",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:felhide_cap",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30387,
         "vmangos_table": "reference_loot_template"
       }
     },
@@ -688,6 +827,209 @@
       }
     },
     {
+      "id": "loot:wildspawn_betrayer",
+      "entries": [
+        {
+          "item": "item:marksman_bands",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:unbridled_leggings",
+          "chance_bp": 75
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        443,
+        1067
+      ],
+      "source": {
+        "vmangos_entry": 11454,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wildspawn_felsworn",
+      "entries": [
+        {
+          "item": "item:marksman_bands",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:unbridled_leggings",
+          "chance_bp": 75
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        341,
+        1966
+      ],
+      "source": {
+        "vmangos_entry": 11455,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wildspawn_hellcaller",
+      "entries": [
+        {
+          "item": "item:marksman_bands",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:unbridled_leggings",
+          "chance_bp": 75
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        381,
+        1128
+      ],
+      "source": {
+        "vmangos_entry": 11457,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:wildspawn_imp",
       "entries": [
         {
@@ -747,6 +1089,226 @@
       ],
       "source": {
         "vmangos_entry": 13276,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wildspawn_rogue",
+      "entries": [
+        {
+          "item": "item:marksman_bands",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:unbridled_leggings",
+          "chance_bp": 75
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        453,
+        625
+      ],
+      "source": {
+        "vmangos_entry": 11452,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wildspawn_satyr",
+      "entries": [
+        {
+          "item": "item:marksman_bands",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:unbridled_leggings",
+          "chance_bp": 75
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30106",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        439,
+        723
+      ],
+      "source": {
+        "vmangos_entry": 11451,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:wildspawn_shadowstalker",
+      "entries": [
+        {
+          "item": "item:marksman_bands",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:unbridled_leggings",
+          "chance_bp": 75
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        441,
+        1787
+      ],
+      "source": {
+        "vmangos_entry": 11456,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:zevrim_thornhoof",
+      "entries": [
+        {
+          "reference": "loot:ref.30323",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1029,
+        1349
+      ],
+      "source": {
+        "vmangos_entry": 11490,
         "vmangos_table": "creature_loot_template"
       }
     }

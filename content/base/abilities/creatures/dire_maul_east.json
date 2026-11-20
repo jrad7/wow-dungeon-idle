@@ -169,6 +169,268 @@
         "spell_visual": 653
       },
       "notes": "Spec 14 §19.3 (scripts): Alzzin's form change. AzerothCore smart_scripts 11492 rotates satyr, Dire Wolf (spell 22660: attacks 75 % faster, 50 % more damage) and Tree Form every 20 s, and at 50 % calls six Alzzin's Minions. Simplified (issue #55 plan): one fight-long Dire Wolf Form at 50 %; the rotation and the minions are left out."
+    },
+    {
+      "id": "ability:creature.shadow_shot",
+      "name": "Shadow Shot",
+      "icon": "Ability_TrueShot",
+      "school": "shadow",
+      "cooldown_ticks": 90,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "ranged",
+            "coef_bp": 9000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 3222
+      },
+      "notes": "Spec 14 §19.2: the Wildspawn Betrayer's Shadow Shot (spell 18649, shadow, a ranged hit of 99, every 7-12 s from its spell list). A ranged blow in shadow. Shared, for any later shadow archer."
+    },
+    {
+      "id": "ability:creature.zevrim_sacrifice",
+      "name": "Sacrifice",
+      "icon": "Spell_Shadow_AntiMagicShell",
+      "school": "shadow",
+      "cast_ticks": 10,
+      "cooldown_ticks": 160,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 40,
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.zevrim_sacrifice"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 6627
+      },
+      "notes": "Spec 14 §19.3: Zevrim Thornhoof's Sacrifice (spell 22651, shadow, 1 s cast: pulls a hero to the altar, stuns them and drains 300 a second; EventAI, every 16-24 s). A shadow hit plus a 3 s `stunned`; the pull is left out."
+    },
+    {
+      "id": "ability:creature.zevrim_intense_pain",
+      "name": "Intense Pain",
+      "icon": "Spell_Shadow_ShadowWordPain",
+      "school": "shadow",
+      "cast_ticks": 10,
+      "cooldown_ticks": 140,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 6519
+      },
+      "notes": "Spec 14 §19.3: Zevrim's Intense Pain (spell 22478, shadow, 1 s cast, 200 every 3 s round him; EventAI, every 12-18 s). A party shadow hit."
+    },
+    {
+      "id": "ability:creature.massive_geyser",
+      "name": "Massive Geyser",
+      "icon": "Spell_Frost_SummonWaterElemental",
+      "school": "frost",
+      "cast_ticks": 15,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 25,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 6501
+      },
+      "notes": "Spec 14 §19.3: Hydrospawn's Massive Geyser (spell 22421, 1.5 s cast, summons a geyser that bursts under the party; his spell list, every 7-15 s). A party frost hit; the knock-up is left out."
+    },
+    {
+      "id": "ability:creature.hydrospawn_riptide",
+      "name": "Riptide",
+      "icon": "Ability_Warrior_Disarm",
+      "school": "frost",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.hydrospawn_riptide"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 5939
+      },
+      "notes": "Spec 14 §19.3: Hydrospawn's Riptide (spell 22419, frost, 85-115 round him, a knock back and a daze; EventAI, every 10-20 s). A frost hit and a 2 s `stunned` on one hero."
+    },
+    {
+      "id": "ability:creature.lethtendris_void_bolt",
+      "name": "Void Bolt",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "shadow",
+      "cast_ticks": 30,
+      "cooldown_ticks": 70,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 60,
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 758
+      },
+      "notes": "Spec 14 §19.3: Lethtendris's Void Bolt (spell 22709, shadow, 3 s cast, 925-1075; her spell list, every 3-6 s at 70 %). A big shadow hit, half again `ability:creature.void_bolt`'s (Arugal's 7588)."
+    },
+    {
+      "id": "ability:creature.pimgib_enlarge",
+      "name": "Enlarge",
+      "icon": "Spell_Nature_Strength",
+      "school": "shadow",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.pimgib_enlarge",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 4056
+      },
+      "notes": "Spec 14 §19.3: Pimgib's Enlarge (spell 22710: +5 damage, a bigger body, faster casts; his spell list, every 30 s on Lethtendris or himself). Simplified to one self-buff for the rest of the fight below 50 %."
+    },
+    {
+      "id": "ability:creature.frost_melee",
+      "name": "Attack",
+      "icon": "INV_Sword_04",
+      "school": "frost",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      },
+      "notes": "The basic attack of a creature whose melee is frost (`damage_school` 4 in `basic_attacks.json`), `ability:creature.nature_melee`'s shape. Hydrospawn and his Hydrolings are the first (issue #55, I55.3)."
     }
   ]
 }

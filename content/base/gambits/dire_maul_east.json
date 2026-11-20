@@ -319,6 +319,344 @@
         }
       ],
       "notes": "Spec 14 §19.3 (scripts: AzerothCore smart_scripts 11492; the dump gives him no spell list): Wither 22662 (satyr form), Mangle 22689 (wolf form), Knock Away 10101 (tree form), and Dire Wolf Form 22660 held from 50 %."
+    },
+    {
+      "id": "gambit:creature.wildspawn_satyr.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.battle_shout",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.battle_shout"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.hamstring",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Hamstring 9080 and Battle Shout 9128 (its spell list), Strike 15580 and Enrage 8599 at 30 % (EventAI)."
+    },
+    {
+      "id": "gambit:creature.wildspawn_felsworn.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.terrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_word_pain",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.shadow_word_pain"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Fear 12542 as the shared `terrify`, Shadow Word: Pain 15654, Shadow Bolt 15537 (its spell list); Shadow Shield 22417 and Chaotic Focus 22418 left out."
+    },
+    {
+      "id": "gambit:creature.wildspawn_betrayer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.knockdown",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.exploding_shot",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_shot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Knockdown 11428, Exploding Shot 7896, Shadow Shot 18649, Shoot 16100 (its spell list); its flee at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.wildspawn_hellcaller.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rain_of_fire",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fireball",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Rain of Fire 20754 and Fireball 15228 (its spell list); its flee at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.wildspawn_rogue.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rupture",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rupture"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sinister_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Rupture 15583 and Sinister Strike 15667 (its spell list)."
+    },
+    {
+      "id": "gambit:creature.wildspawn_shadowstalker.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.backstab",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.2: Backstab 22416 (its spell list); stealth left out."
+    },
+    {
+      "id": "gambit:creature.zevrim_thornhoof.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.zevrim_sacrifice",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.zevrim_intense_pain",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.3: Sacrifice 22651 and Intense Pain 22478 (EventAI)."
+    },
+    {
+      "id": "gambit:creature.hydrospawn.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.massive_geyser",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.hydrospawn_riptide",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.3: Massive Geyser 22421 (his spell list) and Riptide 22419 (EventAI); Submersion 22420 left out. His Hydrolings at 75 % are an opening aura on the boss node (I55.4)."
+    },
+    {
+      "id": "gambit:creature.hydroling.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.aqua_jet",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.3: Hydrojet 22715 (EventAI) as the shared `aqua_jet` (the same visual, 2086)."
+    },
+    {
+      "id": "gambit:creature.lethtendris.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_thorns",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_thorns"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_tongues",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_tongues"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt_volley",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.immolate"
+            }
+          }
+        },
+        {
+          "priority": 50,
+          "condition": "always",
+          "ability": "ability:creature.lethtendris_void_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.3: Curse of Thorns 16247, Curse of Tongues 13338, Shadow Bolt Volley 17228, Immolate 12742 and Void Bolt 22709 (her spell list)."
+    },
+    {
+      "id": "gambit:creature.pimgib.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.pimgib_enlarge",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.flame_buffet",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fireball",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §19.3: Enlarge 22710 held from 50 %, Flame Buffet 22713 and Fireball 15228 (his spell list); Blast Wave 16046 left out."
     }
   ]
 }
