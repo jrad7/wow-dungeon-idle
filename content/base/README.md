@@ -391,6 +391,20 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   carry rough `aura:boss.<name>.tuning` auras. `loot/blackrock_spire_lower.json` holds the chest:
   every Uncommon the part exports. Its own prelude is `event:prelude.warosh`; clearing it unlocks
   Shrunken (every hero −10 % damage).
+- **Upper Blackrock Spire** (spec 14 §18, issue #54): the second part of map 229, everything behind
+  the Dragonspine Door. Its creatures are exported into `generated/*/blackrock_spire_upper.json`
+  (I54.7–I54.9). `dungeons/blackrock_spire_upper/` (I54.10) starts at the same portal, crosses
+  LBRS's entry halls with no fights to the door, then walks six boss nodes and two fixed event
+  nodes: Emberseer behind his four Incarcerators (one pack: the party's
+  `aura:boss.emberseer.watch` counts their deaths and wakes him on the fourth), the Rookery
+  (`event:ubrs.rookery`: hold the eggs against two waves, or smash them and fight one larger
+  pack), Solakar, Goraluk (the Hall of Blackhand), the Stadium (`event:ubrs.stadium`: three
+  waves, or one rush), Gyth → Rend (a boss sequence of two packs, no restore between), The Beast
+  and Drakkisath with his two Chromatic Elite Guards (the clear node, won when all three die).
+  Three zones and 11 trash packs. Drakkisath and The Beast carry rough `aura:boss.<name>.tuning`
+  auras. `loot/blackrock_spire_upper.json` holds the chest: the seven Uncommons the part exports
+  that a hero wears. Its own prelude is `event:prelude.vaelan`; clearing it unlocks Chromatic
+  Chaos (enemies +10 % haste and +10 % damage).
 
 ## What is real and what is authored
 

@@ -615,6 +615,21 @@
         }
       ],
       "notes": "Spec 14 §17.7: damage done +5 % for the run."
+    },
+    {
+      "id": "aura:prelude.vaelan",
+      "name": "Vaelan's Ward",
+      "icon": "Spell_Holy_MagicalSentry",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -500
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.7: damage taken -5 % for the run, all schools."
     }
   ]
 }

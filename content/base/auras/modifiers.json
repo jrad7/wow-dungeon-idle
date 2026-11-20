@@ -552,6 +552,28 @@
         }
       ],
       "notes": "Spec 14 §17.6: Bickering's damage modifier at -10 %, on the party."
+    },
+    {
+      "id": "aura:modifier.chromatic_chaos",
+      "name": "Chromatic Chaos",
+      "icon": "Spell_Shadow_MindTwisting",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 1000
+          }
+        },
+        {
+          "damage_done": {
+            "bp": 1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.6: haste +10 % and damage done +10 %, on the enemies."
     }
   ]
 }

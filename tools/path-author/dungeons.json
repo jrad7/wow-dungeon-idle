@@ -226,6 +226,24 @@
       "bosses": {},
       "links": [],
       "notes": "Issue #54 I54.6. The portal Upper Blackrock Spire shares."
+    },
+    {
+      "dungeon": "blackrock_spire_upper",
+      "entrance": [78.3534, -226.841, 49.7662],
+      "entrance_source": "vmangos areatrigger_teleport 1468, Blackrock Spire - Entrance",
+      "entrance_trigger": 1468,
+      "aliases": ["ubrs", "upper"],
+      "ends": {
+        "portal_to_dragonspine": [140.0, -318.0, 71.0],
+        "rookery": [86.0, -335.0, 92.0],
+        "stadium": [172.0, -420.0, 111.0]
+      },
+      "bosses": {
+        "father_flame": [76.0, -335.0, 92.0],
+        "stadium_arena": [180.0, -420.0, 111.0]
+      },
+      "links": [],
+      "notes": "Issue #54 I54.10. The portal Lower Blackrock Spire shares."
     }
   ]
 }

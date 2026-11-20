@@ -1577,6 +1577,148 @@
         }
       ],
       "notes": "Spec 14 §17.7, issue #54 D7 (a): Lower Blackrock Spire's own prelude, Lokhtos' shape."
+    },
+    {
+      "id": "event:ubrs.rookery",
+      "name": "The Rookery",
+      "text": "The hall beyond Emberseer's altar is a nest: hundreds of black eggs packed into the rock, warm as coals, and among them the hatchers turning them with their claws. One looks up and screeches. Shells crack all across the floor, and the guardians come stamping out of the dark to keep the clutch.",
+      "options": [
+        {
+          "label": "Hold the eggs",
+          "risk": "medium",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:ubrs.rookery_wave_1"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:ubrs.rookery_wave_2"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Smash the eggs",
+          "risk": "high",
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:ubrs.rookery_swarm"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §18.3 (`[DGN-087]`), issue #54 D5 (a): a fixed event in the Rookery, not in any event table. Holding the eggs fights the two waves in turn, each with the usual restore after it; smashing them fights one larger pack. Solakar has his own node after it."
+    },
+    {
+      "id": "event:ubrs.stadium",
+      "name": "The Stadium",
+      "text": "The portcullis drops behind you. From the balcony above the arena Rend Blackhand raises his blade, and the crowd of orcs roars. \"Let the games begin!\" A gate grinds open, and Nefarian's chromatic brood spill onto the sand with their handlers behind them.",
+      "options": [
+        {
+          "label": "Face the waves",
+          "risk": "medium",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:ubrs.stadium_wave_1"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:ubrs.stadium_wave_2"
+                  }
+                },
+                {
+                  "fight": {
+                    "pack": "pack:ubrs.stadium_wave_3"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Rush the stands",
+          "risk": "high",
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "fight": {
+                    "pack": "pack:ubrs.stadium_rush"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §18.3 (`[DGN-087]`), issue #54 D5 (a): a fixed event in the Stadium, not in any event table. Facing the waves fights the three in turn, each with the usual restore after it; rushing the stands fights one larger pack. Gyth → Rend is the next node. Nefarius' dialogue is left out."
+    },
+    {
+      "id": "event:prelude.vaelan",
+      "name": "Vaelan",
+      "text": "A Scarshield Infiltrator waits by the Dragonspine Door, hood low. When the orcs have passed he straightens, and the disguise falls away like smoke: a tall man with eyes the blue of glacier ice. \"Vaelan, of Azuregos' kind. You mean to go up there, to Drakkisath. Good.\" He lifts a hand, and frost settles over your armour without chilling it. \"Let this turn their fire. Bring the Seal back whole.\"",
+      "options": [
+        {
+          "label": "Accept the ward",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.vaelan",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Decline and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §18.7, issue #54 D7 (a): Upper Blackrock Spire's own prelude, Warosh's shape."
     }
   ]
 }

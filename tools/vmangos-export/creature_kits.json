@@ -4088,7 +4088,6 @@
       "dungeon": "blackrock_spire_upper",
       "classification": "normal",
       "abilities": [
-        "ability:common.flee",
         "ability:creature.encage",
         "ability:creature.strike"
       ],

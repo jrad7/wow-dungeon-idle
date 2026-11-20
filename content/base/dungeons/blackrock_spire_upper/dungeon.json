@@ -1,0 +1,317 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:blackrock_spire_upper",
+      "name": "Upper Blackrock Spire",
+      "tier": 18,
+      "level_range": [
+        58,
+        60
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock_upper_instance.wmo",
+        "map_id": 229
+      },
+      "zones": [
+        "dragonspine_hall",
+        "hall_of_blackhand",
+        "drakkisath_halls"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 100,
+        "max_steps_between_fights": 210
+      },
+      "pack_table": [
+        {
+          "pack": "pack:ubrs.veterans",
+          "weight": 35,
+          "zones": [
+            "dragonspine_hall"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.summoners",
+          "weight": 35,
+          "zones": [
+            "dragonspine_hall"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.dragonspawn",
+          "weight": 30,
+          "zones": [
+            "dragonspine_hall"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.hall_veterans",
+          "weight": 30,
+          "zones": [
+            "hall_of_blackhand"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.hall_dragonspawn",
+          "weight": 25,
+          "zones": [
+            "hall_of_blackhand"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.flamescales",
+          "weight": 25,
+          "zones": [
+            "hall_of_blackhand"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.hall_guard",
+          "weight": 20,
+          "zones": [
+            "hall_of_blackhand"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.iron_guards",
+          "weight": 30,
+          "zones": [
+            "drakkisath_halls"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.elites",
+          "weight": 30,
+          "zones": [
+            "drakkisath_halls"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.dragon_guards",
+          "weight": 25,
+          "zones": [
+            "drakkisath_halls"
+          ]
+        },
+        {
+          "pack": "pack:ubrs.captain",
+          "weight": 15,
+          "zones": [
+            "drakkisath_halls"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.vaelan",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "portal_to_dragonspine",
+          "zone": "dragonspine_hall",
+          "length_ticks": 176,
+          "encounters": false
+        },
+        {
+          "id": "dragonspine_hall",
+          "zone": "dragonspine_hall",
+          "length_ticks": 228
+        },
+        {
+          "id": "emberseer_hall",
+          "zone": "dragonspine_hall",
+          "length_ticks": 51,
+          "encounters": false,
+          "node": {
+            "boss": "pack:ubrs.emberseer"
+          }
+        },
+        {
+          "id": "rookery_stairs",
+          "zone": "dragonspine_hall",
+          "length_ticks": 108
+        },
+        {
+          "id": "rookery",
+          "zone": "dragonspine_hall",
+          "length_ticks": 31,
+          "encounters": false,
+          "node": {
+            "event": "event:ubrs.rookery"
+          }
+        },
+        {
+          "id": "father_flame",
+          "zone": "dragonspine_hall",
+          "length_ticks": 13,
+          "encounters": false,
+          "node": {
+            "boss": "pack:ubrs.solakar"
+          }
+        },
+        {
+          "id": "hall_of_blackhand",
+          "zone": "hall_of_blackhand",
+          "length_ticks": 202
+        },
+        {
+          "id": "goraluk_forge",
+          "zone": "hall_of_blackhand",
+          "length_ticks": 44,
+          "encounters": false,
+          "node": {
+            "boss": "pack:ubrs.goraluk"
+          }
+        },
+        {
+          "id": "stadium_passage",
+          "zone": "hall_of_blackhand",
+          "length_ticks": 274
+        },
+        {
+          "id": "stadium",
+          "zone": "hall_of_blackhand",
+          "length_ticks": 85,
+          "encounters": false,
+          "node": {
+            "event": "event:ubrs.stadium"
+          }
+        },
+        {
+          "id": "stadium_arena",
+          "zone": "hall_of_blackhand",
+          "length_ticks": 10,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:ubrs.gyth",
+              "pack:ubrs.rend"
+            ]
+          }
+        },
+        {
+          "id": "beast_passage",
+          "zone": "hall_of_blackhand",
+          "length_ticks": 312
+        },
+        {
+          "id": "beast_lair",
+          "zone": "hall_of_blackhand",
+          "length_ticks": 93,
+          "encounters": false,
+          "node": {
+            "boss": "pack:ubrs.the_beast"
+          }
+        },
+        {
+          "id": "drakkisath_halls",
+          "zone": "drakkisath_halls",
+          "length_ticks": 346
+        },
+        {
+          "id": "drakkisath_chamber",
+          "zone": "drakkisath_halls",
+          "length_ticks": 75,
+          "encounters": false,
+          "node": {
+            "boss": "pack:ubrs.drakkisath"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "drakkisath_halls",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.blackrock_spire_upper",
+      "boss_loot_floor": "loot:ubrs.chest_greens",
+      "clear_xp": 3500,
+      "clear_guild_xp": 875,
+      "wipe_guild_xp": 185,
+      "clear_at_node": 14,
+      "recommended_item_level": 68,
+      "unlock_requires": [
+        "dungeon:blackrock_spire_lower"
+      ],
+      "unlocks_modifiers": [
+        "modifier:chromatic_chaos"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenBlackrockSpire.blp",
+      "source": {
+        "notes": "Spec 14 §18. Blackrock Spire split at the Dragonspine Door (issue #54): this part is everything behind it. Six boss nodes, two of them boss sequences in effect (Emberseer behind his Incarcerators, one pack by D5's fallback; Gyth → Rend), and two fixed event nodes (the Rookery, the Stadium). Entered by areatrigger 1468 (Blackrock Spire - Entrance), the portal Lower Blackrock Spire shares; the first segment crosses LBRS's halls with no fights. Interior, art and hall view are Lower Blackrock Spire's (`[DGN-072]`)."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/az_blackrock/blackrock.wmo",
+        "camera": {
+          "pos_milli": [
+            -7490000,
+            -1250000,
+            295000
+          ],
+          "look_at_milli": [
+            -7530000,
+            -1225000,
+            290000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

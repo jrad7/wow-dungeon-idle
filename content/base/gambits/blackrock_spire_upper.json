@@ -337,16 +337,6 @@
       "id": "gambit:creature.blackhand_incarcerator.default",
       "gambits": [
         {
-          "priority": 1,
-          "condition": {
-            "self_hp_below_bp": {
-              "bp": 1500
-            }
-          },
-          "ability": "ability:common.flee",
-          "target": "self"
-        },
-        {
           "priority": 10,
           "condition": "always",
           "ability": "ability:creature.encage",
@@ -365,7 +355,7 @@
           "target": "highest_threat_enemy"
         }
       ],
-      "notes": "Spec 14 §18.3: Strike 15580 (the shared strike), Encage 16045 on a random hero, and EventAI's flight at 15 % (`ability:common.flee`, as Moira's). Encage Emberseer, the out-of-combat channel, is left out (task I54.10's boss sequence stands for it)."
+      "notes": "Spec 14 §18.3: Strike 15580 (the shared strike) and Encage 16045 on a random hero. Encage Emberseer, the out-of-combat channel, is left out. EventAI's flight at 15 % is left out too (task I54.10): Emberseer wakes when the fourth Incarcerator dies (`aura:boss.emberseer.watch`), and a fled unit fires no death trigger, so one that fled would leave him asleep."
     },
     {
       "id": "gambit:creature.pyroguard_emberseer.default",

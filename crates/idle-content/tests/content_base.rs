@@ -368,7 +368,8 @@ fn base_pack_has_the_v1_boon_set() {
 // "Open it" carries §4.4's `greedy` tag. A dungeon's own fixed node event
 // (Zul'Farrak's `event:zf.pyramid_stairs`, spec 14 §12.1, the temple's
 // `event:st.eternal_flames`, §14.3, and the Detention Block's
-// `event:brdd.ring_of_law`, §15.3) is not one of them, nor is a prelude.
+// `event:brdd.ring_of_law`, §15.3, and Upper Blackrock Spire's Rookery and
+// Stadium, §18.3) is not one of them, nor is a prelude.
 #[test]
 fn base_pack_has_the_v1_events() {
     let db = base();
@@ -380,6 +381,7 @@ fn base_pack_has_the_v1_events() {
                 && !id.starts_with("event:zf.")
                 && !id.starts_with("event:st.")
                 && !id.starts_with("event:brdd.")
+                && !id.starts_with("event:ubrs.")
         })
         .collect();
     let want: BTreeSet<&str> = [
@@ -2804,7 +2806,11 @@ fn ubrs_bosses_part1_follow_spec_14() {
                 && g.condition == Condition::SelfHpBelowBp { bp }
         })
     };
-    assert!(gated("blackhand_incarcerator", "ability:common.flee", 1500));
+    // I54.10: no flight, or Emberseer's watch (which counts deaths) would
+    // never see the fourth Incarcerator go.
+    assert!(!gambits("blackhand_incarcerator").iter().any(
+        |g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:common.flee")
+    ));
     assert!(gated(
         "solakar_flamewreath",
         "ability:creature.war_stomp",

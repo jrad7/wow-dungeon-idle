@@ -138,6 +138,15 @@ const GOLDENS: &[(&str, &str)] = &[
         "lbrs_seed1958_party53",
         include_str!("golden/lbrs_seed1958_party53.json"),
     ),
+    // `lbrs_seed1958` to its Lower Blackrock Spire clear, then Upper Blackrock Spire with no
+    // guild member: level-58 randoms, whose sixth run clears (issue #54 I54.10).
+    ("ubrs_seed1958", include_str!("golden/ubrs_seed1958.json")),
+    // The same ladder's first Upper Blackrock Spire run, which wipes on a pack of Blackhand
+    // Iron Guards.
+    (
+        "ubrs_seed1958_party58",
+        include_str!("golden/ubrs_seed1958_party58.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -234,7 +243,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// (issue #54 I54.6) extends `brdu_seed1958` past its Upper City clear the same way, with
 /// level-53 randoms: `lbrs_seed1958_party53` is the first run, which wipes on a pack of
 /// Scarshield Spellbinders and ends after that run's `RunFinished`, and `lbrs_seed1958` retries
-/// until a run clears (the fifth, at 28 % fresh clears).
+/// until a run clears (the fifth, at 28 % fresh clears). Upper Blackrock Spire (issue #54
+/// I54.10) extends `lbrs_seed1958` past its Lower Blackrock Spire clear the same way, with
+/// level-58 randoms: `ubrs_seed1958_party58` is the first run, which wipes on a pack of
+/// Blackhand Iron Guards and ends after that run's `RunFinished`, and `ubrs_seed1958` retries
+/// until a run clears (the sixth, at 29 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -271,6 +284,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("brdu_seed1958_party54", "wiped", Some(BRDU)),
     ("lbrs_seed1958", "cleared", Some(LBRS)),
     ("lbrs_seed1958_party53", "wiped", Some(LBRS)),
+    ("ubrs_seed1958", "cleared", Some(UBRS)),
+    ("ubrs_seed1958_party58", "wiped", Some(UBRS)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -293,6 +308,7 @@ const ST: &str = "dungeon:sunken_temple";
 const BRDD: &str = "dungeon:blackrock_depths_detention_block";
 const BRDU: &str = "dungeon:blackrock_depths_upper_city";
 const LBRS: &str = "dungeon:blackrock_spire_lower";
+const UBRS: &str = "dungeon:blackrock_spire_upper";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

@@ -233,6 +233,102 @@
         }
       ],
       "notes": "Spec 14 §18.3: Drakkisath's Rage (spell 16789), damage +30 % for the rest of the fight (vanilla +50 % damage and attack speed, a short while every 30-60 s)."
+    },
+    {
+      "id": "aura:boss.emberseer.call",
+      "name": "Call Emberseer",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": "on_combat_start",
+          "once": true,
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.emberseer.watch",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §18.3 (`[DGN-087]`), issue #54 D5's fallback: the first Incarcerator marks the party with `aura:boss.emberseer.watch` as the fight opens. An inactive unit holds no aura, so the trigger that frees Emberseer lives on the heroes (the Cathedral's Whitemane shape, docs/ADDING-A-DUNGEON.md step 3)."
+    },
+    {
+      "id": "aura:boss.emberseer.watch",
+      "name": "Emberseer's Watch",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "triggers": [
+        {
+          "on": "on_enemy_died",
+          "effects": [
+            {
+              "apply_aura": {
+                "aura": "aura:boss.emberseer.count",
+                "on": "target"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §18.3: each death on the enemy side (only the four Incarcerators can die while Emberseer waits) adds a stack of `aura:boss.emberseer.count` to the holder."
+    },
+    {
+      "id": "aura:boss.emberseer.count",
+      "name": "Incarcerators Down",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "max_stacks": 4,
+      "stack_rule": "add_stack",
+      "triggers": [
+        {
+          "on": "on_stack_max",
+          "once": true,
+          "effects": [
+            {
+              "activate": {
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §18.3: at four stacks, the fourth Incarcerator's death, Emberseer is activated (`activate`'s picks include inactive units). The Incarcerators are dead by then, so the trigger's caster is the holder and `all_enemies` is Emberseer's side. Vanilla frees him when the last Incarcerator dies."
+    },
+    {
+      "id": "aura:boss.drakkisath.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -6000
+          }
+        }
+      ],
+      "notes": "Issue #54 I54.10 (spec 14 §18.5): Drakkisath at 40 % of his damage, a rough tune for I54.12."
+    },
+    {
+      "id": "aura:boss.the_beast.tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -3000
+          }
+        }
+      ],
+      "notes": "Issue #54 I54.10 (spec 14 §18.5): The Beast at 70 % of his damage, a rough tune for I54.12."
     }
   ]
 }

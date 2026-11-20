@@ -1,0 +1,435 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:ubrs.veterans",
+      "name": "Blackhand Veterans",
+      "units": [
+        {
+          "creature": "creature:blackhand_veteran"
+        },
+        {
+          "creature": "creature:blackhand_veteran"
+        },
+        {
+          "creature": "creature:blackhand_dreadweaver",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `dragonspine_hall`."
+    },
+    {
+      "id": "pack:ubrs.summoners",
+      "name": "Blackhand Summoners",
+      "units": [
+        {
+          "creature": "creature:blackhand_veteran"
+        },
+        {
+          "creature": "creature:blackhand_summoner",
+          "row": "back"
+        },
+        {
+          "creature": "creature:blackhand_dreadweaver",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `dragonspine_hall`."
+    },
+    {
+      "id": "pack:ubrs.dragonspawn",
+      "name": "Rage Talon Dragonspawn",
+      "units": [
+        {
+          "creature": "creature:rage_talon_dragonspawn"
+        },
+        {
+          "creature": "creature:rage_talon_dragonspawn"
+        },
+        {
+          "creature": "creature:rage_talon_flamescale",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `dragonspine_hall`."
+    },
+    {
+      "id": "pack:ubrs.hall_veterans",
+      "name": "Blackhand Veterans",
+      "units": [
+        {
+          "creature": "creature:blackhand_veteran"
+        },
+        {
+          "creature": "creature:blackhand_veteran"
+        },
+        {
+          "creature": "creature:blackhand_veteran"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `hall_of_blackhand`."
+    },
+    {
+      "id": "pack:ubrs.hall_dragonspawn",
+      "name": "Rage Talon Dragonspawn",
+      "units": [
+        {
+          "creature": "creature:rage_talon_dragonspawn"
+        },
+        {
+          "creature": "creature:rage_talon_dragonspawn"
+        },
+        {
+          "creature": "creature:blackhand_veteran"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `hall_of_blackhand`."
+    },
+    {
+      "id": "pack:ubrs.flamescales",
+      "name": "Rage Talon Flamescale",
+      "units": [
+        {
+          "creature": "creature:rage_talon_dragonspawn"
+        },
+        {
+          "creature": "creature:rage_talon_flamescale",
+          "row": "back"
+        },
+        {
+          "creature": "creature:blackhand_dreadweaver",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `hall_of_blackhand`."
+    },
+    {
+      "id": "pack:ubrs.hall_guard",
+      "name": "Blackhand Guard",
+      "units": [
+        {
+          "creature": "creature:blackhand_elite"
+        },
+        {
+          "creature": "creature:blackhand_iron_guard"
+        },
+        {
+          "creature": "creature:blackhand_summoner",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `hall_of_blackhand`."
+    },
+    {
+      "id": "pack:ubrs.iron_guards",
+      "name": "Blackhand Iron Guards",
+      "units": [
+        {
+          "creature": "creature:blackhand_iron_guard"
+        },
+        {
+          "creature": "creature:blackhand_iron_guard"
+        },
+        {
+          "creature": "creature:blackhand_assassin"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `drakkisath_halls`."
+    },
+    {
+      "id": "pack:ubrs.elites",
+      "name": "Blackhand Elites",
+      "units": [
+        {
+          "creature": "creature:blackhand_elite"
+        },
+        {
+          "creature": "creature:blackhand_elite"
+        },
+        {
+          "creature": "creature:blackhand_assassin"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `drakkisath_halls`."
+    },
+    {
+      "id": "pack:ubrs.dragon_guards",
+      "name": "Rage Talon Dragon Guard",
+      "units": [
+        {
+          "creature": "creature:rage_talon_dragon_guard"
+        },
+        {
+          "creature": "creature:blackhand_iron_guard"
+        },
+        {
+          "creature": "creature:rage_talon_fire_tongue",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `drakkisath_halls`."
+    },
+    {
+      "id": "pack:ubrs.captain",
+      "name": "Rage Talon Captain",
+      "units": [
+        {
+          "creature": "creature:rage_talon_captain"
+        },
+        {
+          "creature": "creature:rage_talon_dragon_guard"
+        },
+        {
+          "creature": "creature:rage_talon_fire_tongue",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.2: zone `drakkisath_halls`."
+    },
+    {
+      "id": "pack:ubrs.emberseer",
+      "name": "Pyroguard Emberseer",
+      "units": [
+        {
+          "creature": "creature:blackhand_incarcerator"
+        },
+        {
+          "creature": "creature:blackhand_incarcerator"
+        },
+        {
+          "creature": "creature:blackhand_incarcerator"
+        },
+        {
+          "creature": "creature:blackhand_incarcerator"
+        },
+        {
+          "creature": "creature:pyroguard_emberseer",
+          "inactive_at_start": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.emberseer.call"
+      ],
+      "notes": "Spec 14 §18.3 (`[DGN-087]`), issue #54 D5's fallback: the validator takes no boss pack without a `Boss` unit, so the four Blackhand Incarcerators and Emberseer are one pack. Emberseer waits inactive (not `optional`, so the fight cannot end with him standing) until all four Incarcerators are dead: the first Incarcerator's opening aura marks the party with `aura:boss.emberseer.watch`, which counts enemy deaths and wakes him on the fourth."
+    },
+    {
+      "id": "pack:ubrs.rookery_wave_1",
+      "name": "Rookery Guardians",
+      "units": [
+        {
+          "creature": "creature:rookery_guardian"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        }
+      ],
+      "notes": "Spec 14 §18.3: the Rookery's first wave (`event:ubrs.rookery`, \"Hold the eggs\")."
+    },
+    {
+      "id": "pack:ubrs.rookery_wave_2",
+      "name": "Rookery Hatchers",
+      "units": [
+        {
+          "creature": "creature:rookery_hatcher"
+        },
+        {
+          "creature": "creature:rookery_guardian"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        }
+      ],
+      "notes": "Spec 14 §18.3: the Rookery's second wave (`event:ubrs.rookery`, \"Hold the eggs\")."
+    },
+    {
+      "id": "pack:ubrs.rookery_swarm",
+      "name": "The Rookery Swarm",
+      "units": [
+        {
+          "creature": "creature:rookery_guardian"
+        },
+        {
+          "creature": "creature:rookery_hatcher"
+        },
+        {
+          "creature": "creature:rookery_hatcher"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        },
+        {
+          "creature": "creature:rookery_whelp"
+        }
+      ],
+      "notes": "Spec 14 §18.3: the Rookery's one larger wave (`event:ubrs.rookery`, \"Smash the eggs\")."
+    },
+    {
+      "id": "pack:ubrs.solakar",
+      "name": "Solakar Flamewreath",
+      "units": [
+        {
+          "creature": "creature:solakar_flamewreath"
+        },
+        {
+          "creature": "creature:rookery_guardian"
+        },
+        {
+          "creature": "creature:rookery_guardian"
+        }
+      ],
+      "notes": "Spec 14 §18.3: Solakar and two Rookery Guardians, at a stand-in at Father Flame (no spawn row)."
+    },
+    {
+      "id": "pack:ubrs.goraluk",
+      "name": "Goraluk Anvilcrack",
+      "units": [
+        {
+          "creature": "creature:goraluk_anvilcrack"
+        }
+      ],
+      "notes": "Spec 14 §18.3: alone in the Hall of Blackhand."
+    },
+    {
+      "id": "pack:ubrs.stadium_wave_1",
+      "name": "Chromatic Whelps",
+      "units": [
+        {
+          "creature": "creature:chromatic_whelp"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        }
+      ],
+      "notes": "Spec 14 §18.3: the Stadium's first wave (`event:ubrs.stadium`, \"Face the waves\")."
+    },
+    {
+      "id": "pack:ubrs.stadium_wave_2",
+      "name": "Chromatic Dragonspawn",
+      "units": [
+        {
+          "creature": "creature:chromatic_dragonspawn"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        }
+      ],
+      "notes": "Spec 14 §18.3: the Stadium's second wave."
+    },
+    {
+      "id": "pack:ubrs.stadium_wave_3",
+      "name": "Blackhand Dragon Handler",
+      "units": [
+        {
+          "creature": "creature:chromatic_dragonspawn"
+        },
+        {
+          "creature": "creature:chromatic_dragonspawn"
+        },
+        {
+          "creature": "creature:blackhand_dragon_handler",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.3: the Stadium's third wave."
+    },
+    {
+      "id": "pack:ubrs.stadium_rush",
+      "name": "The Stadium Rush",
+      "units": [
+        {
+          "creature": "creature:chromatic_dragonspawn"
+        },
+        {
+          "creature": "creature:chromatic_dragonspawn"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        },
+        {
+          "creature": "creature:chromatic_whelp"
+        },
+        {
+          "creature": "creature:blackhand_dragon_handler",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §18.3: the Stadium's one larger pack (`event:ubrs.stadium`, \"Rush the stands\")."
+    },
+    {
+      "id": "pack:ubrs.gyth",
+      "name": "Gyth",
+      "units": [
+        {
+          "creature": "creature:gyth"
+        }
+      ],
+      "notes": "Spec 14 §18.3 (`[DGN-087]`): the first pack of the Gyth → Rend boss sequence. His death is vanilla's 20 % mark, where Rend jumps off."
+    },
+    {
+      "id": "pack:ubrs.rend",
+      "name": "Warchief Rend Blackhand",
+      "units": [
+        {
+          "creature": "creature:warchief_rend_blackhand"
+        }
+      ],
+      "notes": "Spec 14 §18.3 (`[DGN-087]`): the second pack of the Gyth → Rend boss sequence, Rend on foot, fought with no restore."
+    },
+    {
+      "id": "pack:ubrs.the_beast",
+      "name": "The Beast",
+      "units": [
+        {
+          "creature": "creature:the_beast"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.the_beast.tuning"
+      ],
+      "notes": "Spec 14 §18.3: alone."
+    },
+    {
+      "id": "pack:ubrs.drakkisath",
+      "name": "General Drakkisath",
+      "units": [
+        {
+          "creature": "creature:general_drakkisath"
+        },
+        {
+          "creature": "creature:chromatic_elite_guard"
+        },
+        {
+          "creature": "creature:chromatic_elite_guard"
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.drakkisath.tuning"
+      ],
+      "notes": "Spec 14 §18.3 (`[DGN-087]`): the last boss and the clear node, with his two Chromatic Elite Guards; won only when all three die."
+    }
+  ]
+}

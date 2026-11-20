@@ -99,7 +99,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   blackrock_depths_detention_block: health 13500 bp, damage 9000 bp, armor 10000 bp
   blackrock_depths_upper_city: health 15000 bp, damage 9000 bp, armor 10000 bp
   blackrock_spire_lower: health 15000 bp, damage 9000 bp, armor 10000 bp
-  blackrock_spire_upper: health 15000 bp, damage 9000 bp, armor 10000 bp
+  blackrock_spire_upper: health 10000 bp, damage 6000 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 20
   Classification differs from vmangos rank: 146
