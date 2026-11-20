@@ -1,0 +1,65 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.curse_of_thorns",
+      "name": "Curse of Thorns",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 180,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §18.2: Curse of Thorns (spell 16247): shadow every 3 s for 18 s, `aura:creature.curse_of_agony`'s numbers; vanilla's curse lasts 3 min and hurts its holder as it attacks."
+    },
+    {
+      "id": "aura:creature.slice_and_dice",
+      "name": "Slice and Dice",
+      "icon": "Ability_Rogue_SliceDice",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.2: Slice and Dice (spell 6434, aura 138): the bar fills 30 % faster for 10 s."
+    },
+    {
+      "id": "aura:creature.shield_wall",
+      "name": "Shield Wall",
+      "icon": "Ability_Warrior_ShieldWall",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -5000
+          }
+        }
+      ],
+      "notes": "Spec 14 §18.2: Shield Wall (spell 15062): damage taken -50 % for 10 s (vanilla -75 %)."
+    }
+  ]
+}

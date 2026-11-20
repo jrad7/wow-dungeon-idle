@@ -1,0 +1,182 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.curse_of_thorns",
+      "name": "Curse of Thorns",
+      "icon": "Spell_Shadow_CurseOfMannoroth",
+      "school": "shadow",
+      "cooldown_ticks": 110,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_thorns"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 855
+      },
+      "notes": "Spec 14 §18.2: the Blackhand Dreadweaver's Curse of Thorns (spell 16247, shadow, a dispellable curse, every 6-11 s). Vanilla's curse hurts its holder whenever it strikes; here it is a shadow damage-over-time, `aura:creature.curse_of_agony`'s numbers. Shared."
+    },
+    {
+      "id": "ability:creature.head_crack",
+      "name": "Head Crack",
+      "icon": "Spell_Frost_Stun",
+      "school": "physical",
+      "cooldown_ticks": 70,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 1187
+      },
+      "notes": "Spec 14 §18.2: the Blackhand Elite's Head Crack (spell 16172, every 4-7 s). In vanilla it is a 3-point stamina debuff for 20 s, not a stun as the plan guessed; here it is a weapon hit, the debuff left out. Shared."
+    },
+    {
+      "id": "ability:creature.backhand",
+      "name": "Backhand",
+      "icon": "INV_Gauntlets_05",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.knockdown"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 1184
+      },
+      "notes": "Spec 14 §18.2: the Blackhand Elite's Backhand (spell 6253, a 2 s stun, every 6-7 s in the dump; here every 15 s so the tank is not held half the fight). A light hit plus the shared 2 s `aura:creature.knockdown`. Shared."
+    },
+    {
+      "id": "ability:creature.slice_and_dice",
+      "name": "Slice and Dice",
+      "icon": "Ability_Rogue_SliceDice",
+      "school": "physical",
+      "cooldown_ticks": 200,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.slice_and_dice",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 254
+      },
+      "notes": "Spec 14 §18.2: the Blackhand Assassin's Slice and Dice (spell 6434, melee haste +30 % for 10 s, every 17-26 s). Applies `aura:creature.slice_and_dice` to itself. Shared."
+    },
+    {
+      "id": "ability:creature.shield_wall",
+      "name": "Shield Wall",
+      "icon": "Ability_Warrior_ShieldWall",
+      "school": "physical",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.shield_wall",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 345
+      },
+      "notes": "Spec 14 §18.2: the Blackhand Iron Guard's Shield Wall below 30 % health (spell 15062, EventAI 1031902: damage taken -75 % for 10 s). Once a fight, behind a `self_hp_below_bp` 3000 rule; `aura:creature.shield_wall` softens it to -50 %. Shared."
+    },
+    {
+      "id": "ability:creature.charge",
+      "name": "Charge",
+      "icon": "Ability_Warrior_Charge",
+      "school": "physical",
+      "cooldown_ticks": 220,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 11000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 3783
+      },
+      "notes": "Spec 14 §18.2: the Rage Talon Dragonspawn's Charge (spell 24023, at a random hero, weapon damage +75, every 22-25 s). A weapon hit; the gambit picks a random hero. Shared."
+    }
+  ]
+}

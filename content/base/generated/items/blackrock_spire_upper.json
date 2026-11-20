@@ -1,0 +1,364 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:beaststalkers_bindings",
+      "name": "Beaststalker's Bindings",
+      "icon": "INV_Bracer_17",
+      "display_id": 31405,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "agi": 15,
+        "sta": 7,
+        "armor": 148
+      },
+      "sell_price_copper": 13055,
+      "buy_price_copper": 65275,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16681
+      }
+    },
+    {
+      "id": "item:blade_of_hanna",
+      "name": "Blade of Hanna",
+      "icon": "INV_Sword_10",
+      "display_id": 5193,
+      "quality": "epic",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "str": 11,
+        "agi": 11,
+        "sta": 11,
+        "intellect": 11,
+        "spirit": 11,
+        "dps_x100": 6024,
+        "speed_ms": 2100
+      },
+      "sell_price_copper": 104729,
+      "buy_price_copper": 523648,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 2801
+      }
+    },
+    {
+      "id": "item:cloak_of_flames",
+      "name": "Cloak of Flames",
+      "icon": "INV_Misc_Cape_08",
+      "display_id": 23421,
+      "quality": "epic",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "armor": 50
+      },
+      "sell_price_copper": 26018,
+      "buy_price_copper": 130092,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 3475
+      }
+    },
+    {
+      "id": "item:demonic_bone_ring",
+      "name": "Demonic Bone Ring",
+      "icon": "INV_Jewelry_Ring_01",
+      "display_id": 3666,
+      "quality": "uncommon",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "str": 8,
+        "sta": 5,
+        "spirit": 5
+      },
+      "sell_price_copper": 8376,
+      "buy_price_copper": 33505,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12058
+      }
+    },
+    {
+      "id": "item:elunarian_silk_robes",
+      "name": "Elunarian Silk Robes",
+      "icon": "INV_Chest_Cloth_39",
+      "display_id": 27228,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "str": 5,
+        "sta": 12,
+        "spirit": 21,
+        "armor": 82
+      },
+      "sell_price_copper": 20822,
+      "buy_price_copper": 104114,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14464
+      }
+    },
+    {
+      "id": "item:elunarian_sphere",
+      "name": "Elunarian Sphere",
+      "icon": "INV_Misc_Orb_05",
+      "display_id": 28484,
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "agi": 2,
+        "sta": 3,
+        "intellect": 14
+      },
+      "sell_price_copper": 802,
+      "buy_price_copper": 48765,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 15968
+      }
+    },
+    {
+      "id": "item:elunarian_vest",
+      "name": "Elunarian Vest",
+      "icon": "INV_Chest_Cloth_01",
+      "display_id": 26240,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "cloth",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "str": 5,
+        "sta": 12,
+        "spirit": 21,
+        "armor": 82
+      },
+      "sell_price_copper": 20230,
+      "buy_price_copper": 101151,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14456
+      }
+    },
+    {
+      "id": "item:father_flame",
+      "name": "Father Flame",
+      "icon": "INV_Misc_Orb_05",
+      "display_id": 24061,
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 0,
+      "item_level": 58,
+      "sell_price_copper": 6657,
+      "buy_price_copper": 26630,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13371
+      }
+    },
+    {
+      "id": "item:idol_of_the_moon",
+      "name": "Idol of the Moon",
+      "icon": "INV_Relics_IdolofRejuvenation",
+      "display_id": 34954,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 60,
+      "item_level": 65,
+      "sell_price_copper": 18717,
+      "buy_price_copper": 93589,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 23197
+      }
+    },
+    {
+      "id": "item:indomitable_vest",
+      "name": "Indomitable Vest",
+      "icon": "INV_Chest_Leather_02",
+      "display_id": 18470,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "leather",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "sta": 5,
+        "intellect": 9,
+        "spirit": 23,
+        "armor": 163
+      },
+      "sell_price_copper": 25101,
+      "buy_price_copper": 125507,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14680
+      }
+    },
+    {
+      "id": "item:lady_mayes_pendant",
+      "name": "Lady Maye's Pendant",
+      "icon": "INV_Jewelry_Necklace_08",
+      "display_id": 9857,
+      "quality": "epic",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "sta": 10,
+        "intellect": 19,
+        "spirit": 10
+      },
+      "sell_price_copper": 10500,
+      "buy_price_copper": 42000,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14558
+      }
+    },
+    {
+      "id": "item:libram_of_fervor",
+      "name": "Libram of Fervor",
+      "icon": "INV_Relics_LibramofTruth",
+      "display_id": 34961,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 60,
+      "item_level": 65,
+      "sell_price_copper": 19138,
+      "buy_price_copper": 95693,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 23203
+      }
+    },
+    {
+      "id": "item:teebus_blazing_longsword",
+      "name": "Teebu's Blazing Longsword",
+      "icon": "INV_Sword_22",
+      "display_id": 19997,
+      "quality": "epic",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 60,
+      "item_level": 65,
+      "raw": {
+        "dps_x100": 4724,
+        "speed_ms": 2900
+      },
+      "sell_price_copper": 87008,
+      "buy_price_copper": 435040,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1728
+      }
+    },
+    {
+      "id": "item:the_lion_horn_of_stormwind",
+      "name": "The Lion Horn of Stormwind",
+      "icon": "INV_Misc_Horn_03",
+      "display_id": 6338,
+      "quality": "epic",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 58,
+      "item_level": 63,
+      "sell_price_copper": 17880,
+      "buy_price_copper": 71520,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14557
+      }
+    },
+    {
+      "id": "item:totem_of_the_storm",
+      "name": "Totem of the Storm",
+      "icon": "INV_Relics_TotemofRage",
+      "display_id": 34957,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 60,
+      "item_level": 65,
+      "sell_price_copper": 18858,
+      "buy_price_copper": 94293,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 23199
+      }
+    },
+    {
+      "id": "item:warstrike_buckler",
+      "name": "Warstrike Buckler",
+      "icon": "INV_Shield_20",
+      "display_id": 27145,
+      "quality": "uncommon",
+      "slot_kind": "off_hand",
+      "armor_type": "shield",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "sta": 3,
+        "spirit": 15,
+        "armor": 1946
+      },
+      "sell_price_copper": 32007,
+      "buy_price_copper": 160037,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14812
+      }
+    },
+    {
+      "id": "item:warstrike_chestguard",
+      "name": "Warstrike Chestguard",
+      "icon": "INV_Chest_Chain_05",
+      "display_id": 27138,
+      "quality": "uncommon",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 59,
+      "item_level": 64,
+      "raw": {
+        "str": 3,
+        "sta": 10,
+        "spirit": 23,
+        "armor": 342
+      },
+      "sell_price_copper": 29898,
+      "buy_price_copper": 149491,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14811
+      }
+    }
+  ]
+}

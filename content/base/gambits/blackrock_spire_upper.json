@@ -1,0 +1,337 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.blackhand_dreadweaver.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.veil_of_shadow",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_thorns",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Veil of Shadow 7068 (the shared veil_of_shadow, healing taken -75 %), Curse of Thorns 16247, Shadow Bolt 12739 (the shared shadow_bolt); the flight at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.blackhand_summoner.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.frost_nova",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.fireball",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Frost Nova 15532 and Fireball 12466 (the shared frost_nova and fireball). EventAI 981803's summoned Blackhand Veteran or Dreadweaver and the flight at 15 % are left out."
+    },
+    {
+      "id": "gambit:creature.blackhand_veteran.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shield_bash",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: from EventAI, not 'no spells' as the plan said: Shield Bash 11972 (the shared shield_bash, a hit and an interrupt) and Strike 14516 (the shared strike). Shield Charge on aggro and the flight at 15 % are left out."
+    },
+    {
+      "id": "gambit:creature.blackhand_elite.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.backhand",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.head_crack",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Backhand 6253 (the stun), Head Crack 16172 (a stamina debuff in vanilla, a hit here), Strike 15580 (the shared strike)."
+    },
+    {
+      "id": "gambit:creature.blackhand_assassin.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": "always",
+          "ability": "ability:creature.slice_and_dice",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.gouge",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.backstab",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Slice and Dice 6434, Gouge 12540 (the shared gouge) and Backstab 15582 (the shared backstab). Sneak is left out; Dual Wield is the export's two weapons."
+    },
+    {
+      "id": "gambit:creature.blackhand_iron_guard.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.shield_wall",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shield_slam",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Shield Slam 15655 (the shared shield_slam; vanilla's stuns) and EventAI's Shield Wall 15062 below 30 %. Shield Spike and Increased Block are left out."
+    },
+    {
+      "id": "gambit:creature.rage_talon_dragonspawn.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.charge",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Charge 24023 at a random hero, Strike 15580, and from EventAI Sunder Armor 15572, Thrash 8876 and Enrage 8269 below 30 % (the shared sunder_armor, thrash and enrage)."
+    },
+    {
+      "id": "gambit:creature.rage_talon_flamescale.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.flamestrike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fire_nova",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.fireball_volley",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Flamestrike 16102, Fire Nova 12470 and Fireball Volley 15285 (the shared flamestrike, fire_nova and fireball_volley)."
+    },
+    {
+      "id": "gambit:creature.rage_talon_dragon_guard.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shield_slam",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Shield Slam 15655 and Cleave 15754 (the shared shield_slam and cleave), and EventAI's Sunder Armor 16145 (the shared sunder_armor)."
+    },
+    {
+      "id": "gambit:creature.rage_talon_captain.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.arcing_smash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Mortal Strike 15708 and Arcing Smash 16169 (the shared mortal_strike and arcing_smash), and EventAI's Knock Away 10101 (the shared knock_away)."
+    },
+    {
+      "id": "gambit:creature.rage_talon_fire_tongue.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fire_nova",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.flame_buffet",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §18.2: Fire Blast 16144 and Flame Buffet 16168 (the shared fire_blast and flame_buffet), and EventAI's Fire Nova 16635 (the shared fire_nova)."
+    }
+  ]
+}

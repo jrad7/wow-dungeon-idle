@@ -2618,6 +2618,130 @@ fn lbrs_bloodaxe_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §18.2: Upper Blackrock Spire's 11 trash creatures are exported elite at
+// their dump levels, 58 to 62 (above the band's top of 60, issue #54 D2 (a): the exporter takes
+// levels 61-62 from `creature_classlevelstats`); each kit uses the spells the dump gives it, the
+// Iron Guard's Shield Wall and the Dragonspawn's Enrage wait for 30 % health, the Dragonspawn
+// charges a random hero, and Backhand stuns (issue #54, I54.7).
+#[test]
+fn ubrs_trash_follows_spec_14() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::combat::TargetSelector;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level) in [
+        ("blackhand_dreadweaver", [59, 60]),
+        ("blackhand_summoner", [59, 60]),
+        ("blackhand_veteran", [59, 60]),
+        ("blackhand_elite", [60, 61]),
+        ("blackhand_assassin", [60, 61]),
+        ("blackhand_iron_guard", [60, 61]),
+        ("rage_talon_dragonspawn", [58, 59]),
+        ("rage_talon_flamescale", [58, 59]),
+        ("rage_talon_dragon_guard", [60, 61]),
+        ("rage_talon_captain", [62, 62]),
+        ("rage_talon_fire_tongue", [60, 61]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap().gambits.clone();
+    let uses = |slug: &str, ability: &str| {
+        gambits(slug)
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("blackhand_dreadweaver", "ability:creature.veil_of_shadow"),
+        ("blackhand_dreadweaver", "ability:creature.curse_of_thorns"),
+        ("blackhand_dreadweaver", "ability:creature.shadow_bolt"),
+        ("blackhand_summoner", "ability:creature.frost_nova"),
+        ("blackhand_summoner", "ability:creature.fireball"),
+        ("blackhand_veteran", "ability:creature.shield_bash"),
+        ("blackhand_veteran", "ability:creature.strike"),
+        ("blackhand_elite", "ability:creature.backhand"),
+        ("blackhand_elite", "ability:creature.head_crack"),
+        ("blackhand_elite", "ability:creature.strike"),
+        ("blackhand_assassin", "ability:creature.slice_and_dice"),
+        ("blackhand_assassin", "ability:creature.gouge"),
+        ("blackhand_assassin", "ability:creature.backstab"),
+        ("blackhand_iron_guard", "ability:creature.shield_slam"),
+        ("rage_talon_dragonspawn", "ability:creature.strike"),
+        ("rage_talon_dragonspawn", "ability:creature.sunder_armor"),
+        ("rage_talon_dragonspawn", "ability:creature.thrash"),
+        ("rage_talon_flamescale", "ability:creature.flamestrike"),
+        ("rage_talon_flamescale", "ability:creature.fireball_volley"),
+        ("rage_talon_flamescale", "ability:creature.fire_nova"),
+        ("rage_talon_dragon_guard", "ability:creature.shield_slam"),
+        ("rage_talon_dragon_guard", "ability:creature.cleave"),
+        ("rage_talon_dragon_guard", "ability:creature.sunder_armor"),
+        ("rage_talon_captain", "ability:creature.arcing_smash"),
+        ("rage_talon_captain", "ability:creature.mortal_strike"),
+        ("rage_talon_captain", "ability:creature.knock_away"),
+        ("rage_talon_fire_tongue", "ability:creature.fire_blast"),
+        ("rage_talon_fire_tongue", "ability:creature.flame_buffet"),
+        ("rage_talon_fire_tongue", "ability:creature.fire_nova"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let gated = |slug: &str, ability: &str, bp: i32| {
+        gambits(slug).iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+                && g.condition == Condition::SelfHpBelowBp { bp }
+        })
+    };
+    assert!(gated(
+        "blackhand_iron_guard",
+        "ability:creature.shield_wall",
+        3000
+    ));
+    assert!(gated(
+        "rage_talon_dragonspawn",
+        "ability:creature.enrage",
+        3000
+    ));
+    assert!(
+        gambits("rage_talon_dragonspawn").iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.charge")
+                && matches!(g.target, TargetSelector::RandomEnemy)
+        }),
+        "the Dragonspawn charges a random hero"
+    );
+    let aura = |id: &str| db.by_id(&AuraId::new(id).unwrap()).unwrap();
+    assert!(
+        aura("aura:creature.shield_wall")
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::DamageTaken { bp, .. } if *bp < 0)),
+        "Shield Wall does not lower damage taken"
+    );
+    assert!(
+        aura("aura:creature.curse_of_thorns").periodic.is_some(),
+        "Curse of Thorns does no damage over time"
+    );
+    let backhand = db
+        .by_id(&AbilityId::new("ability:creature.backhand").unwrap())
+        .unwrap();
+    let stuns = backhand.effects.iter().any(|e| match e {
+        Effect::ApplyAura { aura: a, .. } => db.by_id(a).unwrap().modifiers.iter().any(|m| {
+            matches!(
+                m,
+                Modifier::Flag {
+                    flag: UnitFlag::Stunned
+                }
+            )
+        }),
+        _ => false,
+    });
+    assert!(stuns, "Backhand does not stun");
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -3256,8 +3380,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // its other bosses (I53.11), 9 for Lower Blackrock Spire's Scarshield halls, Spirestone
     // ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn trolls, Vosh'gajin and Voone
     // (I54.3), 8 for its Firebrands, spiders, Scorpid and Smolderweb (I54.4), 11 for its
-    // Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak (I54.5):
-    // `tools/vmangos-export/creature_kits.json`.
+    // Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak (I54.5), 11 for Upper Blackrock
+    // Spire's trash (I54.7): `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
         53 + 26
@@ -3288,6 +3412,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 10
             + 8
+            + 11
             + 11
     );
 }
@@ -3355,7 +3480,7 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #54, I54.2: Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk, 47.
     // I54.3: its Smolderthorn trolls, Vosh'gajin and Voone, 11. I54.4: its Firebrands, spiders,
     // Scorpid and Smolderweb, 3. I54.5: its Bloodaxe side, Zigris, Halycon,
-    // Gizrul and Wyrmthalak, 48.
+    // Gizrul and Wyrmthalak, 48. I54.7: Upper Blackrock Spire's trash, 17.
     assert_eq!(
         worn,
         636 + 29
@@ -3401,7 +3526,8 @@ fn every_wearable_item_has_a_display_id() {
             + 47
             + 11
             + 3
-            + 48,
+            + 48
+            + 17,
         "the export's items and the stand-ins"
     );
 }
@@ -3441,7 +3567,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Blackrock Spire's first 9 kits (issue #54, I54.2; the Scarshield Worg holds none), 9 of its 10
 // Smolderthorn, Vosh'gajin and Voone kits (I54.3), 4 of its 8 Firebrand, spider, Scorpid and
 // Smolderweb kits (I54.4: the four Firebrands; the beasts hold none), 7 of its 11
-// Bloodaxe, Zigris, Halycon, Gizrul and Wyrmthalak kits (I54.5); the exporter
+// Bloodaxe, Zigris, Halycon, Gizrul and Wyrmthalak kits (I54.5), all 11 of Upper Blackrock
+// Spire's trash kits (I54.7); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3489,6 +3616,7 @@ fn kit_creatures_hold_their_weapons() {
             + 9
             + 4
             + 7
+            + 11
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

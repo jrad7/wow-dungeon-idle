@@ -3962,6 +3962,126 @@
         "ability:creature.cleave"
       ],
       "gambits": "gambit:creature.overlord_wyrmthalak.default"
+    },
+    {
+      "entry": 9817,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.veil_of_shadow",
+        "ability:creature.curse_of_thorns",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.blackhand_dreadweaver.default"
+    },
+    {
+      "entry": 9818,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.blackhand_summoner.default"
+    },
+    {
+      "entry": 9819,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.blackhand_veteran.default"
+    },
+    {
+      "entry": 10317,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.backhand",
+        "ability:creature.head_crack",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.blackhand_elite.default"
+    },
+    {
+      "entry": 10318,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.slice_and_dice",
+        "ability:creature.gouge",
+        "ability:creature.backstab"
+      ],
+      "gambits": "gambit:creature.blackhand_assassin.default"
+    },
+    {
+      "entry": 10319,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_wall",
+        "ability:creature.shield_slam"
+      ],
+      "gambits": "gambit:creature.blackhand_iron_guard.default"
+    },
+    {
+      "entry": 9096,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.charge",
+        "ability:creature.sunder_armor",
+        "ability:creature.strike",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.rage_talon_dragonspawn.default"
+    },
+    {
+      "entry": 10083,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.flamestrike",
+        "ability:creature.fire_nova",
+        "ability:creature.fireball_volley"
+      ],
+      "gambits": "gambit:creature.rage_talon_flamescale.default"
+    },
+    {
+      "entry": 10366,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_slam",
+        "ability:creature.sunder_armor",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.rage_talon_dragon_guard.default"
+    },
+    {
+      "entry": 10371,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.mortal_strike",
+        "ability:creature.knock_away",
+        "ability:creature.arcing_smash"
+      ],
+      "gambits": "gambit:creature.rage_talon_captain.default"
+    },
+    {
+      "entry": 10372,
+      "dungeon": "blackrock_spire_upper",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.fire_blast",
+        "ability:creature.flame_buffet"
+      ],
+      "gambits": "gambit:creature.rage_talon_fire_tongue.default"
     }
   ]
 }

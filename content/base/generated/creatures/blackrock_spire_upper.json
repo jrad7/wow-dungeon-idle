@@ -1,0 +1,440 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:blackhand_assassin",
+      "name": "Blackhand Assassin",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 23580,
+        "resource_max": 0,
+        "attack_power": 1247,
+        "spell_power": 1247,
+        "armor": 1761,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.slice_and_dice",
+        "ability:creature.gouge",
+        "ability:creature.backstab"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_assassin.default",
+      "loot": "loot:blackhand_assassin",
+      "display": {
+        "display_id": 9691,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22366,
+          "off_hand": 22367
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10318,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackhand_dreadweaver",
+      "name": "Blackhand Dreadweaver",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10989,
+        "resource_max": 2434,
+        "attack_power": 607,
+        "spell_power": 607,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.veil_of_shadow",
+        "ability:creature.curse_of_thorns",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_dreadweaver.default",
+      "loot": "loot:blackhand_dreadweaver",
+      "display": {
+        "display_id": 9670,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9817,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackhand_elite",
+      "name": "Blackhand Elite",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 23580,
+        "resource_max": 0,
+        "attack_power": 998,
+        "spell_power": 998,
+        "armor": 3521,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.backhand",
+        "ability:creature.head_crack",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_elite.default",
+      "loot": "loot:blackhand_elite",
+      "display": {
+        "display_id": 9734,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5527
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10317,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackhand_iron_guard",
+      "name": "Blackhand Iron Guard",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 18864,
+        "resource_max": 0,
+        "attack_power": 1064,
+        "spell_power": 1064,
+        "armor": 7042,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_wall",
+        "ability:creature.shield_slam"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_iron_guard.default",
+      "loot": "loot:blackhand_iron_guard",
+      "display": {
+        "display_id": 9696,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22378,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10319,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackhand_summoner",
+      "name": "Blackhand Summoner",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10989,
+        "resource_max": 2434,
+        "attack_power": 607,
+        "spell_power": 607,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_summoner.default",
+      "loot": "loot:blackhand_summoner",
+      "display": {
+        "display_id": 9849,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5098
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9818,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:blackhand_veteran",
+      "name": "Blackhand Veteran",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 13734,
+        "resource_max": 0,
+        "attack_power": 653,
+        "spell_power": 653,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_bash",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.blackhand_veteran.default",
+      "loot": "loot:blackhand_veteran",
+      "display": {
+        "display_id": 9686,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7477,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9819,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rage_talon_captain",
+      "name": "Rage Talon Captain",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 29133,
+        "resource_max": 0,
+        "attack_power": 1084,
+        "spell_power": 1084,
+        "armor": 3574,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mortal_strike",
+        "ability:creature.knock_away",
+        "ability:creature.arcing_smash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rage_talon_captain.default",
+      "loot": "loot:rage_talon_captain",
+      "display": {
+        "display_id": 8310,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 12857
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10371,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rage_talon_dragon_guard",
+      "name": "Rage Talon Dragon Guard",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 28296,
+        "resource_max": 0,
+        "attack_power": 998,
+        "spell_power": 998,
+        "armor": 5282,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_slam",
+        "ability:creature.sunder_armor",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rage_talon_dragon_guard.default",
+      "loot": "loot:rage_talon_dragon_guard",
+      "display": {
+        "display_id": 9753,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7427,
+          "off_hand": 1705
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10366,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rage_talon_dragonspawn",
+      "name": "Rage Talon Dragonspawn",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 22208,
+        "resource_max": 0,
+        "attack_power": 799,
+        "spell_power": 799,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.charge",
+        "ability:creature.sunder_armor",
+        "ability:creature.strike",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rage_talon_dragonspawn.default",
+      "loot": "loot:rage_talon_dragonspawn",
+      "display": {
+        "display_id": 2554,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7420
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9096,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rage_talon_fire_tongue",
+      "name": "Rage Talon Fire Tongue",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 28296,
+        "resource_max": 0,
+        "attack_power": 1064,
+        "spell_power": 1064,
+        "armor": 3521,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.fire_blast",
+        "ability:creature.flame_buffet"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rage_talon_fire_tongue.default",
+      "loot": "loot:rage_talon_fire_tongue",
+      "display": {
+        "display_id": 8309,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5098
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10372,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rage_talon_flamescale",
+      "name": "Rage Talon Flamescale",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "resource": "mana",
+      "stats": {
+        "health": 10661,
+        "resource_max": 2369,
+        "attack_power": 580,
+        "spell_power": 580,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.flamestrike",
+        "ability:creature.fire_nova",
+        "ability:creature.fireball_volley"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rage_talon_flamescale.default",
+      "loot": "loot:rage_talon_flamescale",
+      "display": {
+        "display_id": 8249,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 12236
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10083,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    }
+  ]
+}
