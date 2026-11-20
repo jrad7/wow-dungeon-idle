@@ -56,7 +56,8 @@ fn every_kit_matches_its_creature_def() {
     // City's trash (I53.6), 10 for the Detention Block's first bosses (I53.7), 6 for its other
     // bosses and Bael'Gar's Spawn (I53.8), 9 for the Upper City's first bosses and their
     // Cronies (I53.10), 10 for its other bosses (I53.11), 9 for Lower Blackrock Spire's
-    // Scarshield halls, Spirestone ogres and Omokk (issue #54, I54.2).
+    // Scarshield halls, Spirestone ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn
+    // trolls, Vosh'gajin and Voone (I54.3).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -85,6 +86,7 @@ fn every_kit_matches_its_creature_def() {
             + 9
             + 10
             + 9
+            + 10
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
@@ -114,7 +116,8 @@ fn every_kit_matches_its_creature_def() {
             + 6
             + 9
             + 10
-            + 9,
+            + 9
+            + 10,
         "an entry is listed twice"
     );
 
@@ -169,7 +172,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // its other bosses and Bael'Gar's Spawn (I53.8), + 9 for the Upper City's first bosses and
     // their Cronies (I53.10), + 10 for its other bosses (I53.11).
     // + 9 for Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk (issue #54,
-    // I54.2).
+    // I54.2), + 10 for its Smolderthorn trolls, Vosh'gajin and Voone (I54.3).
     assert_eq!(
         checked,
         53 + 26
@@ -198,6 +201,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 9
             + 10
             + 9
+            + 10
     );
 }
 

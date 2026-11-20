@@ -3667,6 +3667,113 @@
         "ability:creature.knock_away"
       ],
       "gambits": "gambit:creature.highlord_omokk.default"
+    },
+    {
+      "entry": 9239,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.chain_heal",
+        "ability:creature.chain_lightning"
+      ],
+      "gambits": "gambit:creature.smolderthorn_mystic.default"
+    },
+    {
+      "entry": 9240,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.hex",
+        "ability:creature.mana_burn"
+      ],
+      "gambits": "gambit:creature.smolderthorn_shadow_priest.default"
+    },
+    {
+      "entry": 9241,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.impale",
+        "ability:creature.pierce_armor"
+      ],
+      "gambits": "gambit:creature.smolderthorn_headhunter.default"
+    },
+    {
+      "entry": 9265,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.kick",
+        "ability:creature.gouge"
+      ],
+      "gambits": "gambit:creature.smolderthorn_shadow_hunter.default"
+    },
+    {
+      "entry": 9266,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.elemental_protection",
+        "ability:creature.healing_ward",
+        "ability:creature.flame_buffet"
+      ],
+      "gambits": "gambit:creature.smolderthorn_witch_doctor.default"
+    },
+    {
+      "entry": 9267,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.knockdown",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.smolderthorn_axe_thrower.default"
+    },
+    {
+      "entry": 9268,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.mortal_strike",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.smolderthorn_berserker.default"
+    },
+    {
+      "entry": 9269,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.seer_shrink",
+        "ability:creature.lightning_bolt"
+      ],
+      "gambits": "gambit:creature.smolderthorn_seer.default"
+    },
+    {
+      "entry": 9236,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.hex"
+      ],
+      "gambits": "gambit:creature.shadow_hunter_voshgajin.default"
+    },
+    {
+      "entry": 9237,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.throw_axe",
+        "ability:creature.thrash",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave",
+        "ability:creature.pummel",
+        "ability:creature.uppercut"
+      ],
+      "gambits": "gambit:creature.war_master_voone.default"
     }
   ]
 }

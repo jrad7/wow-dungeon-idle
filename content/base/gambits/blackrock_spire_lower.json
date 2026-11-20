@@ -212,6 +212,370 @@
         }
       ],
       "notes": "Spec 14 §17.3: from AzerothCore's boss_highlord_omokk (the dump has no spell list for him): Frenzy 8269 and Knock Away 10101 every 12 s (the shared knock_away)."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_mystic.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.chain_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.chain_lightning",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Chain Heal 15799 on a wounded ally, Chain Lightning 16006 (the dump's two spells)."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_shadow_priest.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.hex",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Hex 11641, Mana Burn 15800; Dispel Magic 15090 left out."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_headhunter.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.impale",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rend"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.pierce_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Impale 16001 (a bleed), Pierce Armor 6016; Throw 15795 left out."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_shadow_hunter.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.kick",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.gouge",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Kick 15614 on a casting hero, Gouge 12540."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_witch_doctor.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.elemental_protection",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:creature.elemental_protection"
+            }
+          }
+        },
+        {
+          "priority": 15,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:creature.healing_ward",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.flame_buffet",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: no totem units (ADDING-A-DUNGEON step 1 \"Totems\"): Elemental Protection Totem 8262 as the shared party aura, Superior Healing Ward 15869 as the shared healing_ward, Flame Buffet Totem 15867 as the shared flame_buffet (the spell its totem casts)."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_axe_thrower.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.knockdown",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Knockdown 11428, Thrash 3391; Throw 16000 left out."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_berserker.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Mortal Strike 17547, Strike 13446, and AzerothCore's Frenzy 8269 below 30 % as the shared enrage."
+    },
+    {
+      "id": "gambit:creature.smolderthorn_seer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.healing_wave",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.seer_shrink",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.seer_shrink"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.lightning_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Healing Wave 12492 on a wounded ally, Shrink 15802 (its own aura), Lightning Bolt 15801; Lightning Shield 13585 (out of combat) left out."
+    },
+    {
+      "id": "gambit:creature.shadow_hunter_voshgajin.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_blood",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_blood"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.hex",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: from AzerothCore's smart_scripts for 9236 (no C++ script and no dump spell list): Curse of Blood 16098 every 45 s (vanilla's raises damage taken, the shared curse_of_blood) and Hex 16097 every 15 s (the shared hex)."
+    },
+    {
+      "id": "gambit:creature.war_master_voone.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "not": {
+              "self_hp_below_bp": {
+                "bp": 6500
+              }
+            }
+          },
+          "ability": "ability:creature.throw_axe",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "not": {
+              "self_hp_below_bp": {
+                "bp": 6500
+              }
+            }
+          },
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 11,
+          "condition": {
+            "all_of": [
+              {
+                "self_hp_below_bp": {
+                  "bp": 6500
+                }
+              },
+              {
+                "not": {
+                  "self_hp_below_bp": {
+                    "bp": 4000
+                  }
+                }
+              }
+            ]
+          },
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 21,
+          "condition": {
+            "all_of": [
+              {
+                "self_hp_below_bp": {
+                  "bp": 6500
+                }
+              },
+              {
+                "not": {
+                  "self_hp_below_bp": {
+                    "bp": 4000
+                  }
+                }
+              }
+            ]
+          },
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 12,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 4000
+            }
+          },
+          "ability": "ability:creature.pummel",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 22,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 4000
+            }
+          },
+          "ability": "ability:creature.uppercut",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: from AzerothCore's boss_warmaster_voone, three phases by health: above 65 % Throw Axe 16075 and Thrash 3391; 65-40 % Mortal Strike 16856 and Cleave 15284; below 40 % Pummel 15615 and Uppercut 10966 (Snap Kick 15618 left out, Pummel's shape)."
     }
   ]
 }

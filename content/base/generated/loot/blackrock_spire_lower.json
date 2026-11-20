@@ -255,6 +255,84 @@
       }
     },
     {
+      "id": "loot:ref.30247",
+      "entries": [
+        {
+          "item": "item:funeral_cuffs",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:blackcrow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:riphook",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:trueaim_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:demonic_runed_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowcraft_gloves",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30247,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30248",
+      "entries": [
+        {
+          "item": "item:keris_of_zulserak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:talisman_of_evasion",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rosewine_circle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:brazecore_armguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:beaststalkers_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:kaysers_boots_of_precision",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30248,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:scarshield_acolyte",
       "entries": [
         {
@@ -693,6 +771,612 @@
       }
     },
     {
+      "id": "loot:shadow_hunter_voshgajin",
+      "entries": [
+        {
+          "item": "item:smooth_leather_shoulderpads",
+          "chance_bp": 1250
+        },
+        {
+          "reference": "loot:ref.30247",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        988,
+        2172
+      ],
+      "source": {
+        "vmangos_entry": 9236,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_axe_thrower",
+      "entries": [
+        {
+          "item": "item:bracers_of_valor",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        379,
+        2466
+      ],
+      "source": {
+        "vmangos_entry": 9267,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_berserker",
+      "entries": [
+        {
+          "item": "item:wind_dancer_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:belt_of_valor",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        464,
+        2533
+      ],
+      "source": {
+        "vmangos_entry": 9268,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_headhunter",
+      "entries": [
+        {
+          "item": "item:beaststalkers_belt",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        458,
+        2378
+      ],
+      "source": {
+        "vmangos_entry": 9241,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_mystic",
+      "entries": [
+        {
+          "item": "item:magisters_belt",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        375,
+        2470
+      ],
+      "source": {
+        "vmangos_entry": 9239,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_seer",
+      "entries": [
+        {
+          "item": "item:dreadmist_bracers",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        385,
+        2594
+      ],
+      "source": {
+        "vmangos_entry": 9269,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_shadow_hunter",
+      "entries": [
+        {
+          "item": "item:shadowcraft_belt",
+          "chance_bp": 225
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30031",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        385,
+        2242
+      ],
+      "source": {
+        "vmangos_entry": 9265,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_shadow_priest",
+      "entries": [
+        {
+          "item": "item:devout_belt",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "coin_copper": [
+        427,
+        2460
+      ],
+      "source": {
+        "vmangos_entry": 9240,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:smolderthorn_witch_doctor",
+      "entries": [
+        {
+          "item": "item:cord_of_elements",
+          "chance_bp": 275
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 500,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        381,
+        2611
+      ],
+      "source": {
+        "vmangos_entry": 9266,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:spirestone_ogre_magus",
       "entries": [
         {
@@ -830,6 +1514,37 @@
       ],
       "source": {
         "vmangos_entry": 9216,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:war_master_voone",
+      "entries": [
+        {
+          "reference": "loot:ref.30248",
+          "chance_bp": 10000
+        },
+        {
+          "item": "item:red_winter_hat",
+          "chance_bp": 10000,
+          "group": 2
+        },
+        {
+          "item": "item:flightblade_throwing_axe",
+          "chance_bp": 10000,
+          "group": 3,
+          "count": [
+            50,
+            199
+          ]
+        }
+      ],
+      "coin_copper": [
+        1330,
+        2212
+      ],
+      "source": {
+        "vmangos_entry": 9237,
         "vmangos_table": "creature_loot_template"
       }
     }

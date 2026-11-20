@@ -49,6 +49,54 @@
       }
     },
     {
+      "id": "item:beaststalkers_gloves",
+      "name": "Beaststalker's Gloves",
+      "icon": "INV_Gauntlets_10",
+      "display_id": 31406,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "agi": 14,
+        "sta": 9,
+        "intellect": 9,
+        "spirit": 10,
+        "armor": 218
+      },
+      "sell_price_copper": 14268,
+      "buy_price_copper": 71344,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16676
+      }
+    },
+    {
+      "id": "item:belt_of_valor",
+      "name": "Belt of Valor",
+      "icon": "INV_Belt_34",
+      "display_id": 29959,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "plate",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "str": 14,
+        "agi": 7,
+        "sta": 8,
+        "spirit": 4,
+        "armor": 341
+      },
+      "sell_price_copper": 9295,
+      "buy_price_copper": 46475,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16736
+      }
+    },
+    {
       "id": "item:bludstone_hammer",
       "name": "Bludstone Hammer",
       "icon": "INV_Hammer_19",
@@ -117,6 +165,28 @@
       }
     },
     {
+      "id": "item:brazecore_armguards",
+      "name": "Brazecore Armguards",
+      "icon": "INV_Bracer_09",
+      "display_id": 23730,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "sta": 10,
+        "intellect": 11,
+        "armor": 155
+      },
+      "sell_price_copper": 14916,
+      "buy_price_copper": 74583,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13179
+      }
+    },
+    {
       "id": "item:cord_of_elements",
       "name": "Cord of Elements",
       "icon": "INV_Belt_16",
@@ -138,6 +208,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 16673
+      }
+    },
+    {
+      "id": "item:demonic_runed_spaulders",
+      "name": "Demonic Runed Spaulders",
+      "icon": "INV_Shoulder_07",
+      "display_id": 23852,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "str": 12,
+        "sta": 12,
+        "intellect": 14,
+        "armor": 126
+      },
+      "sell_price_copper": 18088,
+      "buy_price_copper": 90441,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13257
       }
     },
     {
@@ -391,6 +484,28 @@
       }
     },
     {
+      "id": "item:funeral_cuffs",
+      "name": "Funeral Cuffs",
+      "icon": "INV_Bracer_07",
+      "display_id": 14618,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "cloth",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "intellect": 14,
+        "spirit": 5,
+        "armor": 37
+      },
+      "sell_price_copper": 9191,
+      "buy_price_copper": 45956,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12626
+      }
+    },
+    {
       "id": "item:heros_breastplate",
       "name": "Hero's Breastplate",
       "icon": "INV_Chest_Plate14",
@@ -571,6 +686,50 @@
       }
     },
     {
+      "id": "item:kaysers_boots_of_precision",
+      "name": "Kayser's Boots of Precision",
+      "icon": "INV_Boots_Cloth_02",
+      "display_id": 34593,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 11,
+        "intellect": 18,
+        "armor": 60
+      },
+      "sell_price_copper": 16444,
+      "buy_price_copper": 82221,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 22231
+      }
+    },
+    {
+      "id": "item:keris_of_zulserak",
+      "name": "Keris of Zul'Serak",
+      "icon": "INV_Weapon_ShortBlade_12",
+      "display_id": 28789,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "dagger",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "dps_x100": 3944,
+        "speed_ms": 1800
+      },
+      "sell_price_copper": 51199,
+      "buy_price_copper": 255997,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12582
+      }
+    },
+    {
       "id": "item:maidens_circle",
       "name": "Maiden's Circle",
       "icon": "INV_Jewelry_Ring_12",
@@ -612,6 +771,45 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13168
+      }
+    },
+    {
+      "id": "item:riphook",
+      "name": "Riphook",
+      "icon": "INV_Weapon_Bow_08",
+      "display_id": 28813,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "dps_x100": 3023,
+        "speed_ms": 2200
+      },
+      "sell_price_copper": 36318,
+      "buy_price_copper": 181593,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12653
+      }
+    },
+    {
+      "id": "item:rosewine_circle",
+      "name": "Rosewine Circle",
+      "icon": "INV_Jewelry_Ring_22",
+      "display_id": 23728,
+      "quality": "rare",
+      "slot_kind": "finger",
+      "armor_type": "none",
+      "required_level": 55,
+      "item_level": 60,
+      "sell_price_copper": 13782,
+      "buy_price_copper": 55130,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13178
       }
     },
     {
@@ -773,6 +971,26 @@
       }
     },
     {
+      "id": "item:talisman_of_evasion",
+      "name": "Talisman of Evasion",
+      "icon": "INV_Jewelry_Amulet_04",
+      "display_id": 6494,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "agi": 13
+      },
+      "sell_price_copper": 16396,
+      "buy_price_copper": 65585,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13177
+      }
+    },
+    {
       "id": "item:the_needler",
       "name": "The Needler",
       "icon": "INV_Spear_08",
@@ -815,6 +1033,26 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13169
+      }
+    },
+    {
+      "id": "item:trueaim_gauntlets",
+      "name": "Trueaim Gauntlets",
+      "icon": "INV_Gauntlets_30",
+      "display_id": 23849,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "mail",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "armor": 218
+      },
+      "sell_price_copper": 14366,
+      "buy_price_copper": 71834,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13255
       }
     },
     {

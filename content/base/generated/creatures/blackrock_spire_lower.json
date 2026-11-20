@@ -263,6 +263,358 @@
       }
     },
     {
+      "id": "creature:shadow_hunter_voshgajin",
+      "name": "Shadow Hunter Vosh'gajin",
+      "level": [
+        58,
+        58
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 31010,
+        "resource_max": 2289,
+        "attack_power": 1143,
+        "spell_power": 1143,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.hex"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shadow_hunter_voshgajin.default",
+      "loot": "loot:shadow_hunter_voshgajin",
+      "display": {
+        "display_id": 9732,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 20036,
+          "off_hand": 22403
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9236,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_axe_thrower",
+      "name": "Smolderthorn Axe Thrower",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12146,
+        "resource_max": 0,
+        "attack_power": 550,
+        "spell_power": 550,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.knockdown",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_axe_thrower.default",
+      "loot": "loot:smolderthorn_axe_thrower",
+      "display": {
+        "display_id": 9674,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22598,
+          "ranged": 16751
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9267,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_berserker",
+      "name": "Smolderthorn Berserker",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12920,
+        "resource_max": 0,
+        "attack_power": 548,
+        "spell_power": 548,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.mortal_strike",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_berserker.default",
+      "loot": "loot:smolderthorn_berserker",
+      "display": {
+        "display_id": 7803,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9268,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_headhunter",
+      "name": "Smolderthorn Headhunter",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12528,
+        "resource_max": 0,
+        "attack_power": 553,
+        "spell_power": 553,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.impale",
+        "ability:creature.pierce_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_headhunter.default",
+      "loot": "loot:smolderthorn_headhunter",
+      "display": {
+        "display_id": 9682,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7480,
+          "ranged": 22671
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9241,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_mystic",
+      "name": "Smolderthorn Mystic",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9716,
+        "resource_max": 2163,
+        "attack_power": 532,
+        "spell_power": 532,
+        "armor": 2620,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.chain_heal",
+        "ability:creature.chain_lightning"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_mystic.default",
+      "loot": "loot:smolderthorn_mystic",
+      "display": {
+        "display_id": 9709,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9239,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_seer",
+      "name": "Smolderthorn Seer",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10022,
+        "resource_max": 2241,
+        "attack_power": 551,
+        "spell_power": 551,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.healing_wave",
+        "ability:creature.seer_shrink",
+        "ability:creature.lightning_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_seer.default",
+      "loot": "loot:smolderthorn_seer",
+      "display": {
+        "display_id": 9715,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22394
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9269,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_shadow_hunter",
+      "name": "Smolderthorn Shadow Hunter",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10022,
+        "resource_max": 2241,
+        "attack_power": 613,
+        "spell_power": 613,
+        "armor": 0,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.kick",
+        "ability:creature.gouge"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_shadow_hunter.default",
+      "loot": "loot:smolderthorn_shadow_hunter",
+      "display": {
+        "display_id": 9724,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7433,
+          "off_hand": 7433
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9265,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_shadow_priest",
+      "name": "Smolderthorn Shadow Priest",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9716,
+        "resource_max": 2163,
+        "attack_power": 532,
+        "spell_power": 532,
+        "armor": 2620,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.hex",
+        "ability:creature.mana_burn"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_shadow_priest.default",
+      "loot": "loot:smolderthorn_shadow_priest",
+      "display": {
+        "display_id": 9728,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 11289
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9240,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:smolderthorn_witch_doctor",
+      "name": "Smolderthorn Witch Doctor",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10022,
+        "resource_max": 2241,
+        "attack_power": 551,
+        "spell_power": 551,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.elemental_protection",
+        "ability:creature.healing_ward",
+        "ability:creature.flame_buffet"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.smolderthorn_witch_doctor.default",
+      "loot": "loot:smolderthorn_witch_doctor",
+      "display": {
+        "display_id": 9719,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22391
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9266,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:spirestone_ogre_magus",
       "name": "Spirestone Ogre Magus",
       "level": [
@@ -337,6 +689,49 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 9216,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:war_master_voone",
+      "name": "War Master Voone",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 44415,
+        "resource_max": 0,
+        "attack_power": 1199,
+        "spell_power": 1199,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.throw_axe",
+        "ability:creature.thrash",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave",
+        "ability:creature.pummel",
+        "ability:creature.uppercut"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.war_master_voone.default",
+      "loot": "loot:war_master_voone",
+      "display": {
+        "display_id": 9733,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22319,
+          "off_hand": 22319
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9237,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     }

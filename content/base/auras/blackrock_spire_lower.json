@@ -1,0 +1,22 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.seer_shrink",
+      "name": "Shrink",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §17.2: the Smolderthorn Seer's Shrink (spell 15802): the hero deals 20 % less damage for 30 s (vanilla's lasts 2 min). LBRS's modifier theme (issue #54 D6)."
+    }
+  ]
+}

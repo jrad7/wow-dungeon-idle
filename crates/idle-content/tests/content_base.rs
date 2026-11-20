@@ -2316,6 +2316,92 @@ fn lbrs_halls_follow_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Smolderthorn trolls (8 trash
+// creatures), Shadow Hunter Vosh'gajin and War Master Voone are exported at their dump levels,
+// elite or boss as the spec ranks them; the new shared abilities are on their kits, the Seer's
+// Shrink is its own 20 % damage cut, and Voone changes his blows below 65 % and 40 % health
+// (issue #54, I54.3).
+#[test]
+fn lbrs_trolls_follow_spec_14() {
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("smolderthorn_mystic", Classification::Elite, [55, 56]),
+        (
+            "smolderthorn_shadow_priest",
+            Classification::Elite,
+            [55, 56],
+        ),
+        ("smolderthorn_headhunter", Classification::Elite, [56, 57]),
+        (
+            "smolderthorn_shadow_hunter",
+            Classification::Elite,
+            [56, 57],
+        ),
+        ("smolderthorn_witch_doctor", Classification::Elite, [56, 57]),
+        ("smolderthorn_axe_thrower", Classification::Elite, [55, 56]),
+        ("smolderthorn_berserker", Classification::Elite, [57, 58]),
+        ("smolderthorn_seer", Classification::Elite, [56, 57]),
+        ("shadow_hunter_voshgajin", Classification::Boss, [58, 58]),
+        ("war_master_voone", Classification::Boss, [59, 59]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap().gambits.clone();
+    let uses = |slug: &str, ability: &str| {
+        gambits(slug)
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("smolderthorn_mystic", "ability:creature.chain_heal"),
+        ("smolderthorn_headhunter", "ability:creature.impale"),
+        ("smolderthorn_witch_doctor", "ability:creature.healing_ward"),
+        (
+            "smolderthorn_witch_doctor",
+            "ability:creature.elemental_protection",
+        ),
+        ("smolderthorn_seer", "ability:creature.seer_shrink"),
+        ("shadow_hunter_voshgajin", "ability:creature.curse_of_blood"),
+        ("shadow_hunter_voshgajin", "ability:creature.hex"),
+        ("war_master_voone", "ability:creature.throw_axe"),
+        ("war_master_voone", "ability:creature.pummel"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let shrink = db
+        .by_id(&AuraId::new("aura:creature.seer_shrink").unwrap())
+        .unwrap();
+    assert!(
+        shrink
+            .modifiers
+            .iter()
+            .any(|m| matches!(m, Modifier::DamageDone { bp: -2000, .. })),
+        "Shrink is not a 20 % damage cut"
+    );
+    // Each of Voone's phase blows is gated on his own health.
+    let gated = |ability: &str, cond: &dyn Fn(&Condition) -> bool| {
+        gambits("war_master_voone").iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+                && cond(&g.condition)
+        })
+    };
+    let above_65 = |c: &Condition| matches!(c, Condition::Not(inner) if **inner == Condition::SelfHpBelowBp { bp: 6500 });
+    let below_40 = |c: &Condition| *c == Condition::SelfHpBelowBp { bp: 4000 };
+    let between = |c: &Condition| matches!(c, Condition::AllOf(all) if all.contains(&Condition::SelfHpBelowBp { bp: 6500 }));
+    assert!(gated("ability:creature.throw_axe", &above_65));
+    assert!(gated("ability:creature.mortal_strike", &between));
+    assert!(gated("ability:creature.pummel", &below_40));
+    assert!(gated("ability:creature.uppercut", &below_40));
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -2952,7 +3038,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // for the Detention Block's first bosses (I53.7) and 6 for its other bosses and Bael'Gar's
     // Spawn (I53.8), 9 for the Upper City's first bosses and their Cronies (I53.10), 10 for
     // its other bosses (I53.11), 9 for Lower Blackrock Spire's Scarshield halls, Spirestone
-    // ogres and Omokk (issue #54, I54.2):
+    // ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn trolls, Vosh'gajin and Voone
+    // (I54.3):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -2982,6 +3069,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 10
             + 9
+            + 10
     );
 }
 
@@ -3046,6 +3134,7 @@ fn every_wearable_item_has_a_display_id() {
     // their Cronies' 15. I53.11: its other bosses' 25 (with six of the Chest of the Seven's
     // Rares from extra_items.txt). I53.14: bracket_blue's level-55 and level-58 tiers, 32.
     // Issue #54, I54.2: Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk, 47.
+    // I54.3: its Smolderthorn trolls, Vosh'gajin and Voone, 11.
     assert_eq!(
         worn,
         636 + 29
@@ -3088,7 +3177,8 @@ fn every_wearable_item_has_a_display_id() {
             + 15
             + 25
             + 32
-            + 47,
+            + 47
+            + 11,
         "the export's items and the stand-ins"
     );
 }
@@ -3125,7 +3215,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Detention Block's 16 trash (issue #53, I53.5), 7 of its Upper City's 11 trash (I53.6), 5 of the
 // Detention Block's first 10 bosses (I53.7), 2 of its other 6 boss and add kits (I53.8), 8 of
 // the Upper City's first 9 boss and add kits (I53.10), 8 of its other 10 bosses (I53.11), 8 of Lower
-// Blackrock Spire's first 9 kits (issue #54, I54.2; the Scarshield Worg holds none); the exporter
+// Blackrock Spire's first 9 kits (issue #54, I54.2; the Scarshield Worg holds none), 9 of its 10
+// Smolderthorn, Vosh'gajin and Voone kits (I54.3); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3170,6 +3261,7 @@ fn kit_creatures_hold_their_weapons() {
             + 8
             + 8
             + 8
+            + 9
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(
