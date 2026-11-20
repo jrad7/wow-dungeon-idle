@@ -2,6 +2,264 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:bloodaxe_evoker",
+      "name": "Bloodaxe Evoker",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10661,
+        "resource_max": 2369,
+        "attack_power": 550,
+        "spell_power": 550,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.flamecrack",
+        "ability:creature.blast_wave",
+        "ability:creature.arcane_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodaxe_evoker.default",
+      "loot": "loot:bloodaxe_evoker",
+      "display": {
+        "display_id": 9625,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 8043
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9693,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bloodaxe_raider",
+      "name": "Bloodaxe Raider",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12920,
+        "resource_max": 0,
+        "attack_power": 548,
+        "spell_power": 548,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodaxe_raider.default",
+      "loot": "loot:bloodaxe_raider",
+      "display": {
+        "display_id": 9602,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 8090
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9692,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bloodaxe_summoner",
+      "name": "Bloodaxe Summoner",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10337,
+        "resource_max": 2289,
+        "attack_power": 554,
+        "spell_power": 554,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.arcane_missiles"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodaxe_summoner.default",
+      "loot": "loot:bloodaxe_summoner",
+      "display": {
+        "display_id": 9613,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21251
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9717,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bloodaxe_veteran",
+      "name": "Bloodaxe Veteran",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 13325,
+        "resource_max": 0,
+        "attack_power": 666,
+        "spell_power": 666,
+        "armor": 0,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.pummel",
+        "ability:creature.snap_kick"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodaxe_veteran.default",
+      "loot": "loot:bloodaxe_veteran",
+      "display": {
+        "display_id": 9633,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22319,
+          "off_hand": 19549
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9583,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bloodaxe_warmonger",
+      "name": "Bloodaxe Warmonger",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12920,
+        "resource_max": 0,
+        "attack_power": 548,
+        "spell_power": 548,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.uppercut"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodaxe_warmonger.default",
+      "loot": "loot:bloodaxe_warmonger",
+      "display": {
+        "display_id": 9617,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5128
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9716,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bloodaxe_worg",
+      "name": "Bloodaxe Worg",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 4176,
+        "resource_max": 0,
+        "attack_power": 574,
+        "spell_power": 574,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodaxe_worg.default",
+      "loot": "loot:bloodaxe_worg",
+      "display": {
+        "display_id": 9562,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9696,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bloodaxe_worg_pup",
+      "name": "Bloodaxe Worg Pup",
+      "level": [
+        52,
+        53
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 4783,
+        "resource_max": 0,
+        "attack_power": 141,
+        "spell_power": 141,
+        "armor": 3096,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bloodaxe_worg_pup.default",
+      "loot": "loot:bloodaxe_worg_pup",
+      "display": {
+        "display_id": 9563,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10221,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:firebrand_darkweaver",
       "name": "Firebrand Darkweaver",
       "level": [
@@ -163,6 +421,77 @@
       }
     },
     {
+      "id": "creature:gizrul_the_slavener",
+      "name": "Gizrul the Slavener",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 45780,
+        "resource_max": 0,
+        "attack_power": 1061,
+        "spell_power": 1061,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.infected_bite",
+        "ability:creature.fatal_bite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.gizrul_the_slavener.default",
+      "loot": "loot:gizrul_the_slavener",
+      "display": {
+        "display_id": 9564,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10268,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:halycon",
+      "name": "Halycon",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 35532,
+        "resource_max": 0,
+        "attack_power": 1003,
+        "spell_power": 1003,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rend",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.halycon.default",
+      "loot": "loot:halycon",
+      "display": {
+        "display_id": 9567,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10220,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:highlord_omokk",
       "name": "Highlord Omokk",
       "level": [
@@ -232,6 +561,86 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 10596,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:overlord_wyrmthalak",
+      "name": "Overlord Wyrmthalak",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 50358,
+        "resource_max": 0,
+        "attack_power": 1118,
+        "spell_power": 1118,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.demoralizing_shout",
+        "ability:creature.knock_away",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.overlord_wyrmthalak.default",
+      "loot": "loot:overlord_wyrmthalak",
+      "display": {
+        "display_id": 8711,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7480
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9568,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:quartermaster_zigris",
+      "name": "Quartermaster Zigris",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 35532,
+        "resource_max": 0,
+        "attack_power": 799,
+        "spell_power": 799,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.drink_healing_potion",
+        "ability:creature.stun_bomb",
+        "ability:creature.hooked_net",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.quartermaster_zigris.default",
+      "loot": "loot:quartermaster_zigris",
+      "display": {
+        "display_id": 9738,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5224,
+          "ranged": 6593
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 9736,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     },

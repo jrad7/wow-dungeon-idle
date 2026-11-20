@@ -117,6 +117,58 @@
         }
       ],
       "notes": "Spec 14 §17.3: Mother's Milk's hold, 1 s of no turns."
+    },
+    {
+      "id": "aura:creature.stun_bomb",
+      "name": "Stun Bomb",
+      "icon": "Spell_Fire_SelfDestruct",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §17.3: Stun Bomb (spell 16497), stunned 2 s (vanilla 5 s on every hero every 14 s would hold the party a third of the fight)."
+    },
+    {
+      "id": "aura:creature.infected_bite",
+      "name": "Infected Bite",
+      "icon": "Spell_Nature_NullifyPoison",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 180,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": 1000
+          }
+        }
+      ],
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §17.3: Infected Bite (spell 16128: 45 nature every 10 s and +20 physical damage taken per hit, 3 min). Here nature every 3 s for 18 s (`aura:creature.curse_of_the_firebrand`'s numbers) and physical damage taken +10 %; another bite refreshes it."
     }
   ]
 }

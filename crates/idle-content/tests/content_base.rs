@@ -2508,6 +2508,116 @@ fn lbrs_hordemar_follows_spec_14() {
     assert!(stuns("aura:creature.mothers_milk_stun"));
 }
 
+// [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Bloodaxe side, Quartermaster Zigris,
+// Halycon and her Worg Pups, Gizrul the Slavener and Overlord Wyrmthalak are exported at their
+// dump levels, elite, normal or boss as the spec ranks them (Gizrul has no spawn row); Zigris
+// drinks his potion once below half health and Gizrul frenzies below a fifth, Stun Bomb stuns
+// every hero, and Infected Bite is a nature damage-over-time that raises physical damage taken
+// (issue #54, I54.5).
+#[test]
+fn lbrs_bloodaxe_follows_spec_14() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::common::School;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("bloodaxe_veteran", Classification::Elite, [58, 59]),
+        ("bloodaxe_raider", Classification::Elite, [57, 58]),
+        ("bloodaxe_evoker", Classification::Elite, [58, 59]),
+        ("bloodaxe_worg", Classification::Normal, [56, 57]),
+        ("bloodaxe_warmonger", Classification::Elite, [57, 58]),
+        ("bloodaxe_summoner", Classification::Elite, [57, 58]),
+        ("bloodaxe_worg_pup", Classification::Normal, [52, 53]),
+        ("quartermaster_zigris", Classification::Boss, [59, 59]),
+        ("halycon", Classification::Boss, [59, 59]),
+        ("gizrul_the_slavener", Classification::Boss, [60, 60]),
+        ("overlord_wyrmthalak", Classification::Boss, [60, 60]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap().gambits.clone();
+    let uses = |slug: &str, ability: &str| {
+        gambits(slug)
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("bloodaxe_veteran", "ability:creature.pummel"),
+        ("bloodaxe_veteran", "ability:creature.snap_kick"),
+        ("bloodaxe_raider", "ability:creature.sunder_armor"),
+        ("bloodaxe_raider", "ability:creature.cleave"),
+        ("bloodaxe_evoker", "ability:creature.flamecrack"),
+        ("bloodaxe_evoker", "ability:creature.blast_wave"),
+        ("bloodaxe_warmonger", "ability:creature.uppercut"),
+        ("bloodaxe_summoner", "ability:creature.frost_nova"),
+        ("bloodaxe_summoner", "ability:creature.arcane_missiles"),
+        ("quartermaster_zigris", "ability:creature.stun_bomb"),
+        ("quartermaster_zigris", "ability:creature.hooked_net"),
+        ("quartermaster_zigris", "ability:creature.shoot"),
+        ("halycon", "ability:creature.rend"),
+        ("halycon", "ability:creature.thrash"),
+        ("gizrul_the_slavener", "ability:creature.fatal_bite"),
+        ("gizrul_the_slavener", "ability:creature.infected_bite"),
+        ("overlord_wyrmthalak", "ability:creature.demoralizing_shout"),
+        ("overlord_wyrmthalak", "ability:creature.knock_away"),
+        ("overlord_wyrmthalak", "ability:creature.cleave"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    // The once-a-fight answers are gated on the caster's own health.
+    let gated = |slug: &str, ability: &str, bp: i32| {
+        gambits(slug).iter().any(|g| {
+            matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability)
+                && g.condition == Condition::SelfHpBelowBp { bp }
+        })
+    };
+    assert!(gated(
+        "quartermaster_zigris",
+        "ability:creature.drink_healing_potion",
+        5000
+    ));
+    assert!(gated(
+        "gizrul_the_slavener",
+        "ability:creature.enrage",
+        2000
+    ));
+    assert!(gated("bloodaxe_warmonger", "ability:creature.enrage", 3000));
+    let aura = |id: &str| db.by_id(&AuraId::new(id).unwrap()).unwrap();
+    assert!(
+        aura("aura:creature.stun_bomb")
+            .modifiers
+            .iter()
+            .any(|m| matches!(
+                m,
+                Modifier::Flag {
+                    flag: UnitFlag::Stunned
+                }
+            ))
+    );
+    let bite = aura("aura:creature.infected_bite");
+    assert!(
+        bite.modifiers.iter().any(|m| matches!(
+            m,
+            Modifier::DamageTaken {
+                school: Some(School::Physical),
+                bp
+            } if *bp > 0
+        )),
+        "Infected Bite does not raise physical damage taken"
+    );
+    assert!(
+        bite.periodic.is_some(),
+        "Infected Bite does no damage over time"
+    );
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -3145,7 +3255,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Spawn (I53.8), 9 for the Upper City's first bosses and their Cronies (I53.10), 10 for
     // its other bosses (I53.11), 9 for Lower Blackrock Spire's Scarshield halls, Spirestone
     // ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn trolls, Vosh'gajin and Voone
-    // (I54.3), 8 for its Firebrands, spiders, Scorpid and Smolderweb (I54.4):
+    // (I54.3), 8 for its Firebrands, spiders, Scorpid and Smolderweb (I54.4), 11 for its
+    // Bloodaxe side, Zigris, Halycon, Gizrul and Wyrmthalak (I54.5):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -3177,6 +3288,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 10
             + 8
+            + 11
     );
 }
 
@@ -3242,7 +3354,8 @@ fn every_wearable_item_has_a_display_id() {
     // Rares from extra_items.txt). I53.14: bracket_blue's level-55 and level-58 tiers, 32.
     // Issue #54, I54.2: Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk, 47.
     // I54.3: its Smolderthorn trolls, Vosh'gajin and Voone, 11. I54.4: its Firebrands, spiders,
-    // Scorpid and Smolderweb, 3.
+    // Scorpid and Smolderweb, 3. I54.5: its Bloodaxe side, Zigris, Halycon,
+    // Gizrul and Wyrmthalak, 48.
     assert_eq!(
         worn,
         636 + 29
@@ -3287,7 +3400,8 @@ fn every_wearable_item_has_a_display_id() {
             + 32
             + 47
             + 11
-            + 3,
+            + 3
+            + 48,
         "the export's items and the stand-ins"
     );
 }
@@ -3326,7 +3440,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // the Upper City's first 9 boss and add kits (I53.10), 8 of its other 10 bosses (I53.11), 8 of Lower
 // Blackrock Spire's first 9 kits (issue #54, I54.2; the Scarshield Worg holds none), 9 of its 10
 // Smolderthorn, Vosh'gajin and Voone kits (I54.3), 4 of its 8 Firebrand, spider, Scorpid and
-// Smolderweb kits (I54.4: the four Firebrands; the beasts hold none); the exporter
+// Smolderweb kits (I54.4: the four Firebrands; the beasts hold none), 7 of its 11
+// Bloodaxe, Zigris, Halycon, Gizrul and Wyrmthalak kits (I54.5); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3373,6 +3488,7 @@ fn kit_creatures_hold_their_weapons() {
             + 8
             + 9
             + 4
+            + 7
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

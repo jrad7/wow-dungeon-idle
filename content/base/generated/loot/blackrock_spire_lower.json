@@ -2,6 +2,526 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:bloodaxe_evoker",
+      "entries": [
+        {
+          "item": "item:cord_of_elements",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:magisters_bindings",
+          "chance_bp": 125
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        414,
+        2640
+      ],
+      "source": {
+        "vmangos_entry": 9693,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bloodaxe_raider",
+      "entries": [
+        {
+          "item": "item:wind_dancer_boots",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:beaststalkers_belt",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:wildheart_belt",
+          "chance_bp": 125
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        464,
+        1732
+      ],
+      "source": {
+        "vmangos_entry": 9692,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bloodaxe_summoner",
+      "entries": [
+        {
+          "item": "item:devout_belt",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:dreadmist_bracers",
+          "chance_bp": 125
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        387,
+        2104
+      ],
+      "source": {
+        "vmangos_entry": 9717,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bloodaxe_veteran",
+      "entries": [
+        {
+          "item": "item:wind_dancer_boots",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        }
+      ],
+      "coin_copper": [
+        620,
+        2692
+      ],
+      "source": {
+        "vmangos_entry": 9583,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bloodaxe_warmonger",
+      "entries": [
+        {
+          "item": "item:wind_dancer_boots",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowcraft_belt",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:bracers_of_valor",
+          "chance_bp": 125
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        468,
+        2526
+      ],
+      "source": {
+        "vmangos_entry": 9716,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bloodaxe_worg",
+      "entries": [
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30104",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "source": {
+        "vmangos_entry": 9696,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:bloodaxe_worg_pup",
+      "entries": [
+        {
+          "reference": "loot:ref.24028",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30029",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30043",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30044",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30049",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30052",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30053",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 10221,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:firebrand_darkweaver",
       "entries": [
         {
@@ -311,6 +831,32 @@
       }
     },
     {
+      "id": "loot:gizrul_the_slavener",
+      "entries": [
+        {
+          "reference": "loot:ref.30267",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 10268,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:halycon",
+      "entries": [
+        {
+          "reference": "loot:ref.30264",
+          "chance_bp": 10000
+        }
+      ],
+      "source": {
+        "vmangos_entry": 10220,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:highlord_omokk",
       "entries": [
         {
@@ -338,6 +884,209 @@
       "source": {
         "vmangos_entry": 10596,
         "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:overlord_wyrmthalak",
+      "entries": [
+        {
+          "item": "item:mark_of_the_dragon_lord",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.30254",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1124,
+        1966
+      ],
+      "source": {
+        "vmangos_entry": 9568,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:quartermaster_zigris",
+      "entries": [
+        {
+          "item": "item:cord_of_elements",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:beaststalkers_belt",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:magisters_bindings",
+          "chance_bp": 75
+        },
+        {
+          "item": "item:devout_belt",
+          "chance_bp": 50
+        },
+        {
+          "item": "item:dreadmist_bracers",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:shadowcraft_belt",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:wildheart_belt",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:bracers_of_valor",
+          "chance_bp": 150
+        },
+        {
+          "reference": "loot:ref.30257",
+          "chance_bp": 3000
+        }
+      ],
+      "coin_copper": [
+        737,
+        2195
+      ],
+      "source": {
+        "vmangos_entry": 9736,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.24016",
+      "entries": [
+        {
+          "item": "item:arcane_armor",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_leggings",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_robe",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_jerkin",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:travelers_leggings",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:heros_boots",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:heros_band",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:heros_leggings",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:heros_pauldrons",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_plate_leggings",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:dragonscale_band",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_boots",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:elunarian_belt",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_belt",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:indomitable_epaulets",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_gauntlets",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_greaves",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:warleaders_shoulders",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:arcane_star",
+          "chance_bp": 104,
+          "group": 1
+        },
+        {
+          "item": "item:imbued_shield",
+          "chance_bp": 104,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 24016,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.24090",
+      "entries": [
+        {
+          "item": "item:hand_of_edward_the_odd",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cloudkeeper_legplates",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:alcors_sunrazor",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 24090,
+        "vmangos_table": "reference_loot_template"
       }
     },
     {
@@ -509,6 +1258,65 @@
       }
     },
     {
+      "id": "loot:ref.30084",
+      "entries": [
+        {
+          "item": "item:scarlet_kris",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:sword_of_zeal",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:staff_of_hale_magefire",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:mass_of_mcgowan",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:eaglehorn_long_bow",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:direwing_legguards",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:garrett_family_crest",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:magiskull_cuffs",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:feathermoon_headdress",
+          "chance_bp": 0,
+          "group": 4
+        },
+        {
+          "item": "item:dreamwalker_armor",
+          "chance_bp": 0,
+          "group": 4
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30084,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30087",
       "entries": [
         {
@@ -651,6 +1459,127 @@
       ],
       "source": {
         "vmangos_entry": 30248,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30254",
+      "entries": [
+        {
+          "item": "item:chillpike",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:trindlehaven_staff",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:reiver_claws",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:relentless_scythe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heart_of_the_scale",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:beaststalkers_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heart_of_wyrmthalak",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30254,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30257",
+      "entries": [
+        {
+          "item": "item:cloudrunner_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hands_of_power",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30257,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30264",
+      "entries": [
+        {
+          "item": "item:pads_of_the_dread_wolf",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:slashclaw_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:halycons_spiked_collar",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ironweave_bracers",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30264,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30267",
+      "entries": [
+        {
+          "item": "item:rhombeard_protector",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wolfshear_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bleak_howler_armguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wildheart_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30267,
         "vmangos_table": "reference_loot_template"
       }
     },

@@ -395,6 +395,252 @@
         "spell_visual": 854
       },
       "notes": "Spec 14 §17.3: Mother Smolderweb's Mother's Milk (spell 16468, every 7-15 s: a poison on nearby enemies that now and then immobilizes the hero and the allies beside it, until dispelled). Neither a damage-taken nor a slow debuff: here a dispellable poison on every hero that stuns its holder for 1 s every 5 s, `aura:creature.mothers_milk`."
+    },
+    {
+      "id": "ability:creature.snap_kick",
+      "name": "Snap Kick",
+      "icon": "Ability_Kick",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.knockdown"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 5239
+      },
+      "notes": "Spec 14 §17.2: the Bloodaxe Veteran's Snap Kick (spell 15618, every 15 s: 3 damage and a 2 s stun; not an interrupt, as the plan guessed). A light hit plus the shared 2 s `aura:creature.knockdown`. Shared."
+    },
+    {
+      "id": "ability:creature.blast_wave",
+      "name": "Blast Wave",
+      "icon": "Spell_Holy_Excorcism_02",
+      "school": "fire",
+      "cooldown_ticks": 180,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 963
+      },
+      "notes": "Spec 14 §17.2: the Bloodaxe Evoker's Blast Wave (spell 15744, every 15-20 s: 122-141 fire on nearby enemies and a slow). Fire on the whole party in `ability:creature.fire_nova`'s numbers; the slow is left out. Shared."
+    },
+    {
+      "id": "ability:creature.flamecrack",
+      "name": "Flamecrack",
+      "icon": "Spell_Fire_Fire",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 270,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.knockdown"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3781
+      },
+      "notes": "Spec 14 §17.2: the Bloodaxe Evoker's Flamecrack (spell 15743, every 25-30 s: 1250 fire on an area, knocked back and stunned 5 s). Fire on the whole party in `ability:creature.flamestrike`'s numbers and the shared 2 s `aura:creature.knockdown`; vanilla's 5 s on every hero would hold the party too long."
+    },
+    {
+      "id": "ability:creature.stun_bomb",
+      "name": "Stun Bomb",
+      "icon": "Spell_Fire_SelfDestruct",
+      "school": "fire",
+      "cast_ticks": 20,
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.stun_bomb"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_thrown",
+        "spell_visual": 148
+      },
+      "notes": "Spec 14 §17.3: Quartermaster Zigris' Stun Bomb (spell 16497, 2 s cast, every 14 s in AzerothCore's boss_quartermaster_zigris: weapon damage on an area and stunned 5 s). Half a hit on every hero and `aura:creature.stun_bomb`, 2 s."
+    },
+    {
+      "id": "ability:creature.hooked_net",
+      "name": "Hooked Net",
+      "icon": "Ability_Ensnare",
+      "school": "physical",
+      "cast_ticks": 5,
+      "cooldown_ticks": 160,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 40,
+            "coef_bp": 3000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.net"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3519
+      },
+      "notes": "Spec 14 §17.3: Quartermaster Zigris' Hooked Net (spell 15609, every 15-20 s: nearby enemies rooted 10 s and 139 physical damage). A light hit on every hero and the shared `aura:creature.net` (the root as a slowed bar). His flight from a rooted hero is left out."
+    },
+    {
+      "id": "ability:creature.drink_healing_potion",
+      "name": "Drink Healing Potion",
+      "icon": "Spell_Holy_Heal",
+      "school": "holy",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "heal": {
+            "flat": 600,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 147
+      },
+      "notes": "Spec 14 §17.3: Quartermaster Zigris drinks a Healing Potion once below 50 % health (spell 15504, 590-684 health; EventAI 973601 and AzerothCore's boss_quartermaster_zigris). A self heal behind a `self_hp_below_bp` 5000 rule, on a cooldown longer than any fight."
+    },
+    {
+      "id": "ability:creature.infected_bite",
+      "name": "Infected Bite",
+      "icon": "Spell_Nature_NullifyPoison",
+      "school": "nature",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.infected_bite"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 717
+      },
+      "notes": "Spec 14 §17.3: Gizrul the Slavener's Infected Bite (spell 16128, every 10-20 s: nature damage every 10 s and more physical damage taken). A bite and `aura:creature.infected_bite`."
     }
   ]
 }

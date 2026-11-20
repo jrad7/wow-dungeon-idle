@@ -3853,6 +3853,115 @@
         "ability:creature.crystallize"
       ],
       "gambits": "gambit:creature.mother_smolderweb.default"
+    },
+    {
+      "entry": 9583,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.pummel",
+        "ability:creature.snap_kick"
+      ],
+      "gambits": "gambit:creature.bloodaxe_veteran.default"
+    },
+    {
+      "entry": 9692,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sunder_armor",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.bloodaxe_raider.default"
+    },
+    {
+      "entry": 9693,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.flamecrack",
+        "ability:creature.blast_wave",
+        "ability:creature.arcane_bolt"
+      ],
+      "gambits": "gambit:creature.bloodaxe_evoker.default"
+    },
+    {
+      "entry": 9696,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.bloodaxe_worg.default"
+    },
+    {
+      "entry": 9716,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.uppercut"
+      ],
+      "gambits": "gambit:creature.bloodaxe_warmonger.default"
+    },
+    {
+      "entry": 9717,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.arcane_missiles"
+      ],
+      "gambits": "gambit:creature.bloodaxe_summoner.default"
+    },
+    {
+      "entry": 10221,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.bloodaxe_worg_pup.default"
+    },
+    {
+      "entry": 9736,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.drink_healing_potion",
+        "ability:creature.stun_bomb",
+        "ability:creature.hooked_net",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.quartermaster_zigris.default"
+    },
+    {
+      "entry": 10220,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.rend",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.halycon.default"
+    },
+    {
+      "entry": 10268,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.infected_bite",
+        "ability:creature.fatal_bite"
+      ],
+      "gambits": "gambit:creature.gizrul_the_slavener.default"
+    },
+    {
+      "entry": 9568,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.demoralizing_shout",
+        "ability:creature.knock_away",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.overlord_wyrmthalak.default"
     }
   ]
 }

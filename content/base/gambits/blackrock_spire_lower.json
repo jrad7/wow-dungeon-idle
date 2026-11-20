@@ -810,6 +810,300 @@
         }
       ],
       "notes": "Spec 14 §17.3: Mother's Milk 16468 and Crystallize 16104 from her spell list; Summon Spire Spiderling on death (16103) is the 50 % wave wired in I54.6."
+    },
+    {
+      "id": "gambit:creature.bloodaxe_veteran.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.pummel",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.snap_kick",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Pummel 15615 on a casting hero (the shared pummel) and Snap Kick 15618 (a 2 s stun); Dual Wield 674 is passive. Overlord Wyrmthalak's adds in the plan; AzerothCore's summon is a Spirestone Warlord and a Smolderthorn Berserker (§17.3)."
+    },
+    {
+      "id": "gambit:creature.bloodaxe_raider.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: no spell list, but EventAI casts Sunder Armor 15572 (up to five stacks, the shared three-stack sunder_armor) and Cleave 15663 every 7-11 s."
+    },
+    {
+      "id": "gambit:creature.bloodaxe_evoker.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.flamecrack",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.blast_wave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.arcane_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Flamecrack 15743, Blast Wave 15744 and Arcane Bolt 13748 (the shared arcane_bolt); the flight at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.bloodaxe_worg.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: a beast with no spells; melee only."
+    },
+    {
+      "id": "gambit:creature.bloodaxe_warmonger.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.uppercut",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Uppercut 10966 (the shared uppercut) and EventAI's Enrage 8269 below 30 % as the shared enrage."
+    },
+    {
+      "id": "gambit:creature.bloodaxe_summoner.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.frost_nova",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.arcane_missiles",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Frost Nova 15532 (the shared frost_nova) and Arcane Missiles 15790 (the shared arcane_missiles); its Summon 15734 pulls a hero to it, not a unit, and is left out with the flight at 15 %."
+    },
+    {
+      "id": "gambit:creature.bloodaxe_worg_pup.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: a beast with no spells; melee only. Halycon's adds (I54.6)."
+    },
+    {
+      "id": "gambit:creature.quartermaster_zigris.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.drink_healing_potion",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.stun_bomb",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.hooked_net",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: from his spell list and AzerothCore's boss_quartermaster_zigris: Healing Potion 15504 once below 50 %, Stun Bomb 16497, Hooked Net 15609, Shoot 16496 (the shared shoot)."
+    },
+    {
+      "id": "gambit:creature.halycon.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rend",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rend"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: from AzerothCore's boss_halycon: Rend 13738 (the shared rend) and Thrash 3391 (the shared thrash); the plan's Crowd Pummel and Mighty Blow are not hers. Gizrul comes in when she dies (the I54.6 sequence)."
+    },
+    {
+      "id": "gambit:creature.gizrul_the_slavener.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 2000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.infected_bite",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.infected_bite"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.fatal_bite",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: Fatal Bite 16495 (the shared fatal_bite), Infected Bite 16128, and EventAI's Frenzy (Enrage 8269) below 20 % as the shared enrage."
+    },
+    {
+      "id": "gambit:creature.overlord_wyrmthalak.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.demoralizing_shout",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.demoralizing_shout"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: from AzerothCore's boss_overlord_wyrmthalak: Demoralizing Shout 23511, Knock Away 20686 and 11130 (the script names 11130 Blast Wave, but in the dump it is a second Knock Away), Cleave 20691 (the shared ones). His summon at 51 % is I54.6's wave."
     }
   ]
 }
