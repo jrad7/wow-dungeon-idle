@@ -644,7 +644,11 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    "`dungeons.json`"). `entrance` and `entrance_source` come from the dump's `areatrigger_teleport`
    row whose target map is the dungeon (`target_map` = the map id; the row's `target_position_*`
    is the entrance, its name reads "<Dungeon> - Entrance"). `entrance_trigger` is that row's id
-   (SFK: 145). `aliases` is optional. Add `ends` or `bosses` only for a boss with no spawn.
+   (SFK: 145). `aliases` is optional, and each must be unique across every entry: a split part's
+   bare "upper" or "lower" clashes with the other split map's (`path-author`'s
+   `every_content_dungeon_has_an_entry_and_its_trigger`, which only `just check-wenilla` runs,
+   caught Upper Blackrock Spire's "upper" against the Upper City's), so name them `upper_spire`.
+   Add `ends` or `bosses` only for a boss with no spawn.
 2. `just path-author` (needs the client, a release build; check `df -h /mnt/c` and that the target
    is warm). It may split a long approach in `dungeon.json` (accept it) and writes
    `content/base/dungeons/<slug>/path.json` and `tools/path-author/reports/<slug>.md`.

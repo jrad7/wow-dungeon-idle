@@ -221,7 +221,7 @@
       "entrance": [78.3534, -226.841, 49.7662],
       "entrance_source": "vmangos areatrigger_teleport 1468, Blackrock Spire - Entrance",
       "entrance_trigger": 1468,
-      "aliases": ["lbrs", "lower"],
+      "aliases": ["lbrs", "lower_spire"],
       "ends": {},
       "bosses": {},
       "links": [],
@@ -232,7 +232,7 @@
       "entrance": [78.3534, -226.841, 49.7662],
       "entrance_source": "vmangos areatrigger_teleport 1468, Blackrock Spire - Entrance",
       "entrance_trigger": 1468,
-      "aliases": ["ubrs", "upper"],
+      "aliases": ["ubrs", "upper_spire"],
       "ends": {
         "portal_to_dragonspine": [140.0, -318.0, 71.0],
         "rookery": [86.0, -335.0, 92.0],
