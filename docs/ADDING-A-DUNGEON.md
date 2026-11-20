@@ -19,7 +19,10 @@ kits (22 trash, 10 boss and add) and boss nodes (eight), three add waves and the
 then the Temple of Atal'Hakkar (issue #52), twelve boss nodes and an event that summons its boss,
 then Blackrock Depths (issue #53), the first map split into two dungeons (the Detention Block and
 the Upper City), the last cap raise (60), a random champion drawn from an event's outcome table,
-boss sequences of paired bosses, an `optional` boss healer and a boss table built from a chest.
+boss sequences of paired bosses, an `optional` boss healer and a boss table built from a chest,
+then Blackrock Spire (issue #54), the second split map (Lower and Upper Blackrock Spire, split by
+height alone), the first band stopped at the last cap with creatures above it, the first parts
+named by their vanilla names, and two event nodes that bring their bosses.
 What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
@@ -163,6 +166,14 @@ dungeon content:
 A raise inside a dungeon plan puts the cap tasks first, right after the spec task, so the dungeon's
 content lands on the new cap (issue #40: I40.2, I40.3).
 
+**A dungeon above the last cap.** Upper Blackrock Spire's elites and bosses are 58–62, but 60 is
+the last cap, and `[DGN-004]` keeps a `level_range` at or below it. Its band stops at the cap
+(`[58, 60]`, spec 14 §3.2 "Levels", issue #54 D2): generated randoms clamp to 58–60, and the
+creatures export at their dump levels above the band, as BRD's Cronies sit below theirs. No tool
+changed: the exporter's `classlevelstats` rows run to 63, so 61–62 export as any level (I54.7).
+`just levels 60 --strict` exits 0 and nothing is raised; a hero below 60 takes kill XP by the
+creature's level, and a level-60 hero takes none, as before.
+
 The spec edits for a cap raise are spec 08 §3.2/§3.6 (cap, tier, band), spec 04 §4.1 and spec 12
 §3.6. Each spec gets a change-log line naming the issue.
 
@@ -280,7 +291,9 @@ Depths (map 230) became the Detention Block and the Upper City (issue #53, spec 
   same `entrance` and `entrance_trigger`. A part's walk may cross the other part's rooms with
   `encounters: false` on those waypoints (the Upper City's walk crosses the East Garrison).
 - **Each part is a whole dungeon:** its own tier and band, unlock, modifier, prelude, chest,
-  goldens and spec section.
+  goldens and spec section. The slug is `<map name>_<part>` (`blackrock_spire_lower`), and the
+  display name is vanilla's own where vanilla names the part ("Lower Blackrock Spire", issue #54
+  D1), else "<Map>: <Part>".
 - **Plan shape:** one exporter-row task may write both parts' rows and boxes, and the parts' export
   tasks then follow it, each under its own dungeon.
 - **What BRD's split taught** (issue #53). Census the boxes at triage, with `--dungeon` on drafted
@@ -306,6 +319,16 @@ Depths (map 230) became the Detention Block and the Upper City (issue #53, spec 
   `content/base/loot/<slug>.json`; the export stops if the dump already gives the creature one),
   and the chest's Rares go in `extra_items.txt` (I53.11). Read the chest's rows with a throwaway
   query of `gameobject_loot_template` by the chest's `data1` loot id.
+- **A split by height alone** (Blackrock Spire, map 229, issue #54). Lower and Upper Blackrock
+  Spire share one portal and part right after it, so no gate in x and y separates them: UBRS is
+  the floors above the Dragonspine Door (gameobject 164725, z 71). Two 3D boxes per part carry it,
+  cut at z 66 and z 100 where the Bloodaxe side (x ≤ −36, up to z 91) reaches under UBRS's top
+  floors: LBRS `[[-400, -900, -100, 400, 100, 65.99], [-400, -900, 66, 59.99, 100, 99.99]]`,
+  UBRS `[[60, -900, 66, 400, 100, 200], [-400, -900, 100, 59.99, 100, 200]]`. Find the margins
+  in the census, not by eye: the highest LBRS spawn (Wyrmthalak, z 90.75 at x −22.6), the lowest
+  UBRS spawn (z 70.92, x ≥ 85), the highest Scarshield (z 65.46). The triage census
+  (`--dungeon` on the drafted rows: 417 and 182 of 599, none in both, none in neither) held
+  through every export task, and no creature stood in both parts, so no kit was shared.
 
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
@@ -394,7 +417,18 @@ Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<s
    trash, the inner trash, the first nine bosses, then the last six bosses with the event's adds
    (I52.2–I52.5). Blackrock Depths' two parts (62 kits) took six export tasks, three per part:
    trash, then the bosses in two halves of 6–10 kits (I53.5–I53.8, I53.10, I53.11), each part's
-   dungeon task after its last. Shared abilities a later task reuses go in the earlier task's
+   dungeon task after its last. Blackrock Spire's two parts (64 kits) took seven: LBRS's 38 in
+   four trash-and-boss tasks by area (I54.2–I54.5), UBRS's 26 in three (trash, then the bosses
+   in two halves, I54.7–I54.9). Trash with few spawns can stay out: LBRS kitted the 29 trash
+   entries with five or more spawns and left six out (22 spawns, in rooms whose kitted kin fill
+   the packs), and UBRS its two Blackhand Thugs, by the same rule (issue #54 D10). Their spawns
+   stay inside the part's boxes and join "Spawned, no kit". **Read the C++ scripts for the
+   bosses the dump does not script**: AzerothCore's `boss_*.cpp` corrected several of the Spire's
+   spec guesses (Omokk is Frenzy and Knock Away, not War Stomp and Cleave; Wyrmthalak's 51 %
+   summon is a Spirestone Warlord and a Smolderthorn Berserker, not two Bloodaxe Veterans), and
+   the dump's ranks corrected others (the Rookery's Guardian and Hatcher, the Stadium's
+   Dragonspawn and Handler are elite). Fix the spec section in the export task, and say so in
+   the progress comment so the dungeon task sizes its waves on the real ranks. Shared abilities a later task reuses go in the earlier task's
    progress comment, so the next session does not author a second one. A creature fought only in a fixed event node's waves (the Bloodkeeper, the
    Suppressor) has no pack of its own; `tests/kits.rs` counts it as its dungeon's through the event
    (I52.6). A kit has no `notes` field, so a mechanic taken from AzerothCore rather than the dump
@@ -433,6 +467,14 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
   party at `OnCombatStart`, whose `OnEnemyDied` trigger (`once`) runs `Activate { on: all_enemies }`
   (those picks include inactive units). Write `inactive_at_start`, not `optional`, so the fight
   cannot end with her standing.
+- **A boss that wakes after several deaths** (Pyroguard Emberseer after his four Incarcerators,
+  I54.10): a boss sequence cannot open on the Incarcerators, because the validator takes no boss
+  pack without a `Boss` unit, so all five are one pack with Emberseer `inactive_at_start`. The
+  first Incarcerator's opening aura marks the party with a watch aura
+  (`aura:boss.emberseer.watch`); its `on_enemy_died` trigger stacks a hidden counter
+  (`aura:boss.emberseer.count`, `max_stacks` 4, `add_stack`), and the counter's `on_stack_max`
+  runs `Activate`. Drop any flee from the adds that count: a fled unit fires no death trigger,
+  so the boss would sleep through the fight (the Incarcerators' EventAI flight at 15 % went).
 - **Once a fight at some health** (Whitemane's sleep and resurrection below 50 %) needs no
   gambit-swap aura: put `self_hp_below_bp` rules first in the boss's gambit list, each ability on a
   cooldown longer than any fight (18000 ticks). A resurrection is an ability on `dead_ally` with
@@ -541,6 +583,19 @@ boss a `bosses` stand-in at the summon point (step 5). Leave out a fail conditio
 express (a Suppressor reaching the Shade) and say so in the spec section. `content_base.rs`'s
 v1-events check must leave the new event out, as Zul'Farrak's.
 
+**An event and then its boss, twice in one part** (Upper Blackrock Spire, I54.10). The Rookery
+(`event:ubrs.rookery`: two waves of eggs' guardians, or one swarm) brings Solakar Flamewreath, and
+the Stadium (`event:ubrs.stadium`: three waves, or one rush) brings Gyth with Rend on his back.
+Each is the temple's shape: the fixed event node, then the boss's node right after it with an
+`encounters: false` approach of a few ticks, and a `bosses` stand-in for the summoned boss (Father
+Flame for Solakar, the Stadium floor for Gyth) plus an `ends` point at the event. Vanilla's "Gyth
+drops Rend at 20 %" is Gyth's death: `boss: ["pack:ubrs.gyth", "pack:ubrs.rend"]`, a sequence
+with Rend on foot. Size the waves on the dump's ranks, not the spec's guess (the Rookery's and
+the Stadium's adds are elite). A boss whose adds spawn on her death (Smolderweb's Spiderlings)
+gets them as a 50 % wave (`inactive_at_start`, `optional`), since adds after the boss would hold
+the fight open. A boss sequence's node is placed at its first pack's spawn, so Gizrul (no spawn
+row, after Halycon) needs no stand-in.
+
 **A vanilla gate of several bosses** fought one at a time (the temple's six balcony defenders) can
 be one boss node of up to three packs with no restore (Zul'Farrak's shape) or one boss node per
 boss. The owner chose one node each for the defenders (issue #52 D3 (b)): each alone in his pack,
@@ -638,6 +693,16 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    report's arenas against the line, not only the segment count. `--orders` picks among the orders
    the scripted gates allow; the Upper City kept rank 2 of 362 880 (28 yards longer) to keep the
    spec's order (`[DGN-078]`). Each part came out at 20 segments (3664 and 3213 ticks).
+   **Doors.** Blackrock Spire's walks crossed every door with no `links` (I54.6, I54.10): the
+   Dragonspine Door and Emberseer's two doors are `gameobject`s, which the nav grid built from the
+   WMO does not hold, so the walk passes them as open. UBRS's walk climbs from the shared portal
+   (z 50) through LBRS's lower halls, so its first segment has an `ends` point past the Dragonspine
+   Door (`portal_to_dragonspine`), or its first trash arenas stand in LBRS's box; LBRS's walk
+   stays under UBRS's boxes (its top, z 90.7) with no `ends` at all. Read each door's
+   `gameobject` point from the dump and put it in the spec section, so the owner can check in the
+   client that the walk goes through it. LBRS: the sketch's order tied for the shortest of
+   `--orders`' 720 (18 segments, 4313 ticks); UBRS: the shortest of 120, within AzerothCore's
+   `instance_blackrock_spire.cpp` gates (16 segments, 2063 ticks).
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -729,6 +794,8 @@ These name dungeons by design. Add the new one to each:
   Blackrock Depths' two parts are two dungeons here too, three runs each (seed 43: the Detention
   Block clears its first and third, the Upper City only its second, I53.13); a tune moves those
   outcomes, so the balance task re-probes them, a part with one clear first.
+  Blackrock Spire kept seed 43 with four LBRS runs (it clears the fourth) and five UBRS runs (the
+  fifth), 66 runs in all, and every dungeon cleared, so `whole.rs` kept its full assert (I54.11).
   Probe how many a seed needs before sweeping for another; `check.rs` and `whole.rs` count from the
   script, but the seed notes in `whole.rs`, `script.rs` and the README name the run counts.
 - `crates/idle-app/src/scene/mod.rs`'s `the_paths_are_read_and_a_bad_one_is_reported` expects one
@@ -840,7 +907,15 @@ These name dungeons by design. Add the new one to each:
    still moved: the temple's ×1.6–1.79 for 40–54 had left a near-flat step into 55, so 40–54
    became a geometric ramp (375 000 to 640 000, strictly rising, which the validator requires) and
    55–59 ×0.6. Expect the same when a later map is split: plan the career misses as recordable, and
-   run `just career` with enough hours (220 for cap 60). `fresh_dps_parity` has grown at
+   run `just career` with enough hours (220 for cap 60). Blackrock Spire, the next split, did as
+   that said (I54.12): the career first clears LBRS at 116.2 h p50 and UBRS
+   at 136.0 h, and reaches the cap at 154.6 h; its parts' levels (53–60) sit above the missed rows,
+   so 40–50 kept issue #53's misses and nothing new slipped. With no cap raise the career rows did
+   not move and `xp_to_next` was left alone (issue #54 D9: retune only on a miss). The 59
+   `bracket_blue` tier is two items (Timbermaw Brawlers, Golden Mantle of the Dawn): required level
+   59 holds only six Rares in the dump, all reputation rewards, and no spec wears the other four.
+   At the top of the ladder, expect `bracket_blue` tiers to be thin and the rough tune from the
+   dungeon task to hold: no scale or aura moved in I54.12. `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -906,8 +981,8 @@ Put these in the plan's hand-off section and the final summary comment:
 ## Every file adding a dungeon touched
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
-Razorfen Downs, Uldaman, Zul'Farrak, Maraudon, the Temple of Atal'Hakkar and Blackrock Depths' two
-parts (each `<slug>` and `<tag>` twice), for a check against a plan or a branch
+Razorfen Downs, Uldaman, Zul'Farrak, Maraudon, the Temple of Atal'Hakkar, Blackrock Depths' two
+parts and Blackrock Spire's two (each `<slug>` and `<tag>` twice), for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,

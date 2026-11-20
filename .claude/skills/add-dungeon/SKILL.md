@@ -69,6 +69,12 @@ It reads only (about 6 s) and prints Markdown:
   with under-levelled heroes (the career player takes the highest open tier), so plan the career
   rows between the parts' levels as possible recorded misses (issue #53: `career_level_40`–`_50`).
   BRD's two parts were 62 kits in six export tasks, three per part.
+  Where the parts share the portal and part right after it (Blackrock Spire, map 229, issue #54),
+  the line can be height alone: UBRS is everything above the Dragonspine Door (z 71), two 3D boxes
+  a part. Quote the census margins (the highest spawn of the lower part, the lowest of the upper)
+  so the boxes are proven, not guessed. Offer vanilla's display names for the parts where vanilla
+  has them ("Lower Blackrock Spire", issue #54 D1). The Spire's 64 kits took seven export tasks.
+  Offer leaving out trash with few spawns (fewer than five) as an owner decision (issue #54 D10).
 - **Creatures another dungeon already kits.** A later wing often spawns earlier wings' trash (the
   Cathedral: the Armory's Myrmidon and Defender, the Library's Monk and Chaplain). The exporter
   allows one kit per entry, so plan those packs to use the existing creatures as they are (spec 14
@@ -221,6 +227,17 @@ interior"):
   `optional` frees only a unit that never woke, so plan her to flee when left alone
   (`ability:common.flee`). Check that each zone's pack weights in the section sum to 100.
   A vanilla immunity that would make some comps unable to win becomes a damage reduction (Theka).
+  A boss freed when several adds die (Emberseer after his Incarcerators) cannot follow a
+  sequence's trash pack (the validator wants a `Boss` in every boss pack): plan one pack, the boss
+  `inactive_at_start`, a party watch aura stacking a counter on each enemy death, and
+  `on_stack_max` → `Activate`; drop the adds' flee, as a fled unit fires no death trigger
+  (issue #54 I54.10). An event that brings its boss may come twice in a part (the Rookery and
+  Solakar, the Stadium and Gyth): each is an event node, then the boss's node with a stand-in.
+  "Gyth drops Rend at 20 %" is a two-pack sequence, Rend on foot. Adds vanilla spawns on a
+  boss's death (Smolderweb's Spiderlings) become a wave at 50 %.
+  For the C++-scripted bosses, read AzerothCore's `boss_*.cpp` at triage when you can: in issue
+  #54 the export tasks found the plan's guesses wrong for several (Omokk, Wyrmthalak's summons,
+  the Rookery's and Stadium's ranks), and marked each fix in the spec section.
   A once-a-fight buff needs its own fight-long ability when the shared one is shorter than its
   cooldown (Grimlok's Bloodlust): a `self_hp_below_bp` rule recasts it otherwise.
 - **Talent tier on a raise.** Source the new tier from each spec's unused talents, then the
@@ -231,7 +248,9 @@ interior"):
   threat, and the class's other trees; plan spec suffixes for same-name auras (ten at 55). A gear
   band at 50 has few real items (five; twelve stand-ins), and at 55 seven real and ten stand-ins:
   plan stand-ins for the missing slots. 60 is the last cap (issue #53; its `[60, 64]` band is all
-  stand-ins), so no later dungeon plans a raise. A raise turns the old cap's career band into
+  stand-ins), so no later dungeon plans a raise. A dungeon whose creatures pass 60 (Upper
+  Blackrock Spire, 58–62) gets a band that stops at 60 and keeps its creatures' dump levels; the
+  exporter takes up to 63 (issue #54 D2). Its `bracket_blue` tier at 59 is thin (two worn Rares). A raise turns the old cap's career band into
   a fixed `career_level_<old cap>` row.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
   spawn count.
