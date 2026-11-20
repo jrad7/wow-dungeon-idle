@@ -3774,6 +3774,85 @@
         "ability:creature.uppercut"
       ],
       "gambits": "gambit:creature.war_master_voone.default"
+    },
+    {
+      "entry": 9259,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.mark_of_flames",
+        "ability:creature.mortal_strike"
+      ],
+      "gambits": "gambit:creature.firebrand_grunt.default"
+    },
+    {
+      "entry": 9261,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.curse_of_the_firebrand",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.mark_of_flames",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.firebrand_darkweaver.default"
+    },
+    {
+      "entry": 9262,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.flamestrike",
+        "ability:creature.mark_of_flames",
+        "ability:creature.fireball"
+      ],
+      "gambits": "gambit:creature.firebrand_invoker.default"
+    },
+    {
+      "entry": 9263,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.curse_of_the_firebrand",
+        "ability:creature.plague_cloud",
+        "ability:creature.mark_of_flames"
+      ],
+      "gambits": "gambit:creature.firebrand_dreadweaver.default"
+    },
+    {
+      "entry": 10374,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.crystallize"
+      ],
+      "gambits": "gambit:creature.spire_spider.default"
+    },
+    {
+      "entry": 10375,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.spire_spiderling.default"
+    },
+    {
+      "entry": 9701,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.spire_scorpid.default"
+    },
+    {
+      "entry": 10596,
+      "dungeon": "blackrock_spire_lower",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.mothers_milk",
+        "ability:creature.crystallize"
+      ],
+      "gambits": "gambit:creature.mother_smolderweb.default"
     }
   ]
 }

@@ -57,7 +57,8 @@ fn every_kit_matches_its_creature_def() {
     // bosses and Bael'Gar's Spawn (I53.8), 9 for the Upper City's first bosses and their
     // Cronies (I53.10), 10 for its other bosses (I53.11), 9 for Lower Blackrock Spire's
     // Scarshield halls, Spirestone ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn
-    // trolls, Vosh'gajin and Voone (I54.3).
+    // trolls, Vosh'gajin and Voone (I54.3), 8 for its Firebrands, spiders, Scorpid and
+    // Smolderweb (I54.4).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -87,6 +88,7 @@ fn every_kit_matches_its_creature_def() {
             + 10
             + 9
             + 10
+            + 8
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
@@ -117,7 +119,8 @@ fn every_kit_matches_its_creature_def() {
             + 9
             + 10
             + 9
-            + 10,
+            + 10
+            + 8,
         "an entry is listed twice"
     );
 
@@ -172,7 +175,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // its other bosses and Bael'Gar's Spawn (I53.8), + 9 for the Upper City's first bosses and
     // their Cronies (I53.10), + 10 for its other bosses (I53.11).
     // + 9 for Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk (issue #54,
-    // I54.2), + 10 for its Smolderthorn trolls, Vosh'gajin and Voone (I54.3).
+    // I54.2), + 10 for its Smolderthorn trolls, Vosh'gajin and Voone (I54.3), + 8 for its
+    // Firebrands, spiders, Scorpid and Smolderweb (I54.4).
     assert_eq!(
         checked,
         53 + 26
@@ -202,6 +206,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 10
             + 9
             + 10
+            + 8
     );
 }
 

@@ -17,6 +17,106 @@
         }
       ],
       "notes": "Spec 14 §17.2: the Smolderthorn Seer's Shrink (spell 15802): the hero deals 20 % less damage for 30 s (vanilla's lasts 2 min). LBRS's modifier theme (issue #54 D6)."
+    },
+    {
+      "id": "aura:creature.mark_of_flames",
+      "name": "Mark of Flames",
+      "icon": "Spell_Fire_Fireball",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "fire",
+            "bp": 2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §17.2: Mark of Flames (spell 15128): fire damage taken +20 % for 60 s (vanilla: +999 per hit for 2 min). Another Firebrand's mark refreshes it."
+    },
+    {
+      "id": "aura:creature.curse_of_the_firebrand",
+      "name": "Curse of the Firebrand",
+      "icon": "Spell_Fire_LavaSpawn",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 180,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "fire",
+              "kind": "spell",
+              "coef_bp": 1500,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 §17.2: Curse of the Firebrand (spell 16071): fire every 3 s for 18 s, `aura:creature.curse_of_agony`'s numbers; vanilla's one tick a minute for 5 min would land after most fights."
+    },
+    {
+      "id": "aura:creature.crystallize",
+      "name": "Crystallize",
+      "icon": "Spell_Shadow_Teleport",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §17.2: Crystallize (spell 16104), stunned for 3 s (vanilla 8 s, every 15 s, would hold the tank half the fight)."
+    },
+    {
+      "id": "aura:creature.mothers_milk",
+      "name": "Mother's Milk",
+      "icon": "Spell_Nature_Acid_01",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 50,
+        "effects": [
+          {
+            "apply_aura": {
+              "aura": "aura:creature.mothers_milk_stun"
+            }
+          }
+        ]
+      },
+      "notes": "Spec 14 §17.3: Mother's Milk (spell 16468, until dispelled in vanilla): for 30 s, every 5 s the holder is held 1 s (`aura:creature.mothers_milk_stun`). Vanilla's hold also catches the allies beside it; here each hero carries its own poison."
+    },
+    {
+      "id": "aura:creature.mothers_milk_stun",
+      "name": "Immobilized",
+      "icon": "Spell_Nature_Acid_01",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 10,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 §17.3: Mother's Milk's hold, 1 s of no turns."
     }
   ]
 }

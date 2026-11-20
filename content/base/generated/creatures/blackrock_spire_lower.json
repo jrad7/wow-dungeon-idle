@@ -2,6 +2,167 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:firebrand_darkweaver",
+      "name": "Firebrand Darkweaver",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10022,
+        "resource_max": 2241,
+        "attack_power": 214,
+        "spell_power": 214,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_the_firebrand",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.mark_of_flames",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.firebrand_darkweaver.default",
+      "loot": "loot:firebrand_darkweaver",
+      "display": {
+        "display_id": 9644,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19557
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9261,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:firebrand_dreadweaver",
+      "name": "Firebrand Dreadweaver",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10337,
+        "resource_max": 2289,
+        "attack_power": 219,
+        "spell_power": 219,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_the_firebrand",
+        "ability:creature.plague_cloud",
+        "ability:creature.mark_of_flames"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.firebrand_dreadweaver.default",
+      "loot": "loot:firebrand_dreadweaver",
+      "display": {
+        "display_id": 9652,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21251
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9263,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:firebrand_grunt",
+      "name": "Firebrand Grunt",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12528,
+        "resource_max": 0,
+        "attack_power": 569,
+        "spell_power": 569,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.mark_of_flames",
+        "ability:creature.mortal_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.firebrand_grunt.default",
+      "loot": "loot:firebrand_grunt",
+      "display": {
+        "display_id": 9664,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22645
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9259,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:firebrand_invoker",
+      "name": "Firebrand Invoker",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10022,
+        "resource_max": 3362,
+        "attack_power": 214,
+        "spell_power": 214,
+        "armor": 2664,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fire_nova",
+        "ability:creature.flamestrike",
+        "ability:creature.mark_of_flames",
+        "ability:creature.fireball"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.firebrand_invoker.default",
+      "loot": "loot:firebrand_invoker",
+      "display": {
+        "display_id": 9648,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 12236
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 9262,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:highlord_omokk",
       "name": "Highlord Omokk",
       "level": [
@@ -36,6 +197,41 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 9196,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:mother_smolderweb",
+      "name": "Mother Smolderweb",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "beast",
+      "stats": {
+        "health": 35532,
+        "resource_max": 0,
+        "attack_power": 917,
+        "spell_power": 917,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mothers_milk",
+        "ability:creature.crystallize"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mother_smolderweb.default",
+      "loot": "loot:mother_smolderweb",
+      "display": {
+        "display_id": 9929,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10596,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     },
@@ -611,6 +807,104 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 9266,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spire_scorpid",
+      "name": "Spire Scorpid",
+      "level": [
+        58,
+        58
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 5814,
+        "resource_max": 0,
+        "attack_power": 157,
+        "spell_power": 157,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spire_scorpid.default",
+      "loot": "loot:spire_scorpid",
+      "display": {
+        "display_id": 2864,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 0,
+      "source": {
+        "vmangos_entry": 9701,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spire_spider",
+      "name": "Spire Spider",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "beast",
+      "stats": {
+        "health": 12920,
+        "resource_max": 0,
+        "attack_power": 585,
+        "spell_power": 585,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.crystallize"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spire_spider.default",
+      "loot": "loot:spire_spider",
+      "display": {
+        "display_id": 9755,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10374,
+        "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spire_spiderling",
+      "name": "Spire Spiderling",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "normal",
+      "kind": "beast",
+      "stats": {
+        "health": 4049,
+        "resource_max": 0,
+        "attack_power": 221,
+        "spell_power": 221,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spire_spiderling.default",
+      "loot": "loot:spire_spiderling",
+      "display": {
+        "display_id": 9756,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10375,
         "notes": "dungeon scale: health 15000 bp, damage 9000 bp, armor 10000 bp"
       }
     },

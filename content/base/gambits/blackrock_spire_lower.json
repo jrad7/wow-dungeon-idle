@@ -576,6 +576,240 @@
         }
       ],
       "notes": "Spec 14 §17.3: from AzerothCore's boss_warmaster_voone, three phases by health: above 65 % Throw Axe 16075 and Thrash 3391; 65-40 % Mortal Strike 16856 and Cleave 15284; below 40 % Pummel 15615 and Uppercut 10966 (Snap Kick 15618 left out, Pummel's shape)."
+    },
+    {
+      "id": "gambit:creature.firebrand_grunt.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mark_of_flames",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.mark_of_flames"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Mortal Strike 13737, Mark of Flames 15128, and EventAI's Enrage 8269 below 30 % as the shared enrage (the Smolderthorn Berserker's)."
+    },
+    {
+      "id": "gambit:creature.firebrand_darkweaver.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_the_firebrand",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_the_firebrand"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt_volley",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mark_of_flames",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.mark_of_flames"
+            }
+          }
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Curse of the Firebrand 16071, Shadow Bolt Volley 14887, Mark of Flames 15128, Shadow Bolt 12471; Dispel Magic 15090 and the flight at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.firebrand_invoker.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fire_nova",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.flamestrike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mark_of_flames",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.mark_of_flames"
+            }
+          }
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.fireball",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: EventAI's Fire Nova 12470 (the shared fire_nova), Flamestrike 12468, Mark of Flames 15128, Fireball 15242; the flight at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.firebrand_dreadweaver.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_the_firebrand",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_the_firebrand"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.plague_cloud",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.plague_cloud"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mark_of_flames",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.mark_of_flames"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Curse of the Firebrand 16071, Plague Cloud 15728 (Strength, Agility and Intellect down, the shared plague_cloud; not a damage-over-time), Mark of Flames 15128; the flight at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.spire_spider.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.crystallize",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: Crystallize 16104 every 15 s; Summon Spire Spiderling on death (16103) left out."
+    },
+    {
+      "id": "gambit:creature.spire_spiderling.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: a beast with no spells; melee only. Mother Smolderweb's wave (I54.6)."
+    },
+    {
+      "id": "gambit:creature.spire_scorpid.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.2: a beast with no spells; melee only."
+    },
+    {
+      "id": "gambit:creature.mother_smolderweb.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mothers_milk",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.mothers_milk"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.crystallize",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §17.3: Mother's Milk 16468 and Crystallize 16104 from her spell list; Summon Spire Spiderling on death (16103) is the 50 % wave wired in I54.6."
     }
   ]
 }

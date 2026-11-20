@@ -926,6 +926,23 @@
       }
     },
     {
+      "id": "item:smolderwebs_eye",
+      "name": "Smolderweb's Eye",
+      "icon": "INV_Misc_Gem_Pearl_01",
+      "display_id": 16209,
+      "quality": "rare",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 55,
+      "item_level": 60,
+      "sell_price_copper": 9633,
+      "buy_price_copper": 38533,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13213
+      }
+    },
+    {
       "id": "item:spaulders_of_the_unseen",
       "name": "Spaulders of the Unseen",
       "icon": "INV_Shoulder_18",
@@ -1053,6 +1070,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13255
+      }
+    },
+    {
+      "id": "item:venomspitter",
+      "name": "Venomspitter",
+      "icon": "INV_Wand_10",
+      "display_id": 24740,
+      "quality": "rare",
+      "slot_kind": "one_hand",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "dps_x100": 3947,
+        "speed_ms": 1900
+      },
+      "sell_price_copper": 51771,
+      "buy_price_copper": 258857,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13183
       }
     },
     {
@@ -1280,6 +1319,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 16716
+      }
+    },
+    {
+      "id": "item:wildheart_boots",
+      "name": "Wildheart Boots",
+      "icon": "INV_Boots_08",
+      "display_id": 29981,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 10,
+        "intellect": 9,
+        "spirit": 17,
+        "armor": 115
+      },
+      "sell_price_copper": 17766,
+      "buy_price_copper": 88833,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16715
       }
     },
     {

@@ -2402,6 +2402,112 @@ fn lbrs_trolls_follow_spec_14() {
     assert!(gated("ability:creature.uppercut", &below_40));
 }
 
+// [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Firebrands, the spider nest, the
+// Spire Scorpid and Mother Smolderweb are exported at their dump levels, elite, normal or boss as
+// the spec ranks them; Mark of Flames raises fire damage taken, Crystallize stuns the target and
+// the next two heroes, and Mother's Milk is a poison that holds its hero now and then (issue #54,
+// I54.4).
+#[test]
+fn lbrs_hordemar_follows_spec_14() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::common::School;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("firebrand_grunt", Classification::Elite, [56, 57]),
+        ("firebrand_darkweaver", Classification::Elite, [56, 57]),
+        ("firebrand_invoker", Classification::Elite, [56, 57]),
+        ("firebrand_dreadweaver", Classification::Elite, [57, 58]),
+        ("spire_spider", Classification::Elite, [57, 58]),
+        ("spire_spiderling", Classification::Normal, [55, 56]),
+        ("spire_scorpid", Classification::Normal, [58, 58]),
+        ("mother_smolderweb", Classification::Boss, [59, 59]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let uses = |slug: &str, ability: &str| {
+        db.by_id(&creature(slug).gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for slug in [
+        "firebrand_grunt",
+        "firebrand_darkweaver",
+        "firebrand_invoker",
+        "firebrand_dreadweaver",
+    ] {
+        assert!(uses(slug, "ability:creature.mark_of_flames"), "{slug}");
+    }
+    for (slug, ability) in [
+        (
+            "firebrand_darkweaver",
+            "ability:creature.curse_of_the_firebrand",
+        ),
+        (
+            "firebrand_dreadweaver",
+            "ability:creature.curse_of_the_firebrand",
+        ),
+        ("firebrand_dreadweaver", "ability:creature.plague_cloud"),
+        ("firebrand_invoker", "ability:creature.fire_nova"),
+        ("spire_spider", "ability:creature.crystallize"),
+        ("mother_smolderweb", "ability:creature.crystallize"),
+        ("mother_smolderweb", "ability:creature.mothers_milk"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let aura = |id: &str| db.by_id(&AuraId::new(id).unwrap()).unwrap();
+    let stuns = |id: &str| {
+        aura(id).modifiers.iter().any(|m| {
+            matches!(
+                m,
+                Modifier::Flag {
+                    flag: UnitFlag::Stunned
+                }
+            )
+        })
+    };
+    assert!(
+        aura("aura:creature.mark_of_flames")
+            .modifiers
+            .iter()
+            .any(|m| matches!(
+                m,
+                Modifier::DamageTaken {
+                    school: Some(School::Fire),
+                    bp
+                } if *bp > 0
+            )),
+        "Mark of Flames does not raise fire damage taken"
+    );
+    assert!(stuns("aura:creature.crystallize"));
+    let crystallize = db
+        .by_id(&AbilityId::new("ability:creature.crystallize").unwrap())
+        .unwrap();
+    assert!(matches!(
+        crystallize.targeting,
+        Targeting::PrimaryPlusAdjacent { n: 2, .. }
+    ));
+    let milk = aura("aura:creature.mothers_milk");
+    assert!(
+        milk.dispellable,
+        "Mother's Milk is a poison a healer can cure"
+    );
+    let holds = milk.periodic.iter().flat_map(|p| &p.effects).any(
+        |e| matches!(e, Effect::ApplyAura { aura, .. } if aura.as_str() == "aura:creature.mothers_milk_stun"),
+    );
+    assert!(holds, "Mother's Milk does not hold its hero");
+    assert!(stuns("aura:creature.mothers_milk_stun"));
+}
+
 // [DGN-001] Spec 14 §12.3: Zul'Farrak's thirteen boss units on seven nodes (Bly's crew among
 // them, the owner's D4) are `boss` at their dump levels, Antu'sul and Chief Ukorz the top at
 // 48; the wave creatures exist (the Servant of Antu'sul is the creature vanilla's spell 11894
@@ -3039,7 +3145,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Spawn (I53.8), 9 for the Upper City's first bosses and their Cronies (I53.10), 10 for
     // its other bosses (I53.11), 9 for Lower Blackrock Spire's Scarshield halls, Spirestone
     // ogres and Omokk (issue #54, I54.2), 10 for its Smolderthorn trolls, Vosh'gajin and Voone
-    // (I54.3):
+    // (I54.3), 8 for its Firebrands, spiders, Scorpid and Smolderweb (I54.4):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -3070,6 +3176,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 10
             + 9
             + 10
+            + 8
     );
 }
 
@@ -3134,7 +3241,8 @@ fn every_wearable_item_has_a_display_id() {
     // their Cronies' 15. I53.11: its other bosses' 25 (with six of the Chest of the Seven's
     // Rares from extra_items.txt). I53.14: bracket_blue's level-55 and level-58 tiers, 32.
     // Issue #54, I54.2: Lower Blackrock Spire's Scarshield halls, Spirestone ogres and Omokk, 47.
-    // I54.3: its Smolderthorn trolls, Vosh'gajin and Voone, 11.
+    // I54.3: its Smolderthorn trolls, Vosh'gajin and Voone, 11. I54.4: its Firebrands, spiders,
+    // Scorpid and Smolderweb, 3.
     assert_eq!(
         worn,
         636 + 29
@@ -3178,7 +3286,8 @@ fn every_wearable_item_has_a_display_id() {
             + 25
             + 32
             + 47
-            + 11,
+            + 11
+            + 3,
         "the export's items and the stand-ins"
     );
 }
@@ -3216,7 +3325,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Detention Block's first 10 bosses (I53.7), 2 of its other 6 boss and add kits (I53.8), 8 of
 // the Upper City's first 9 boss and add kits (I53.10), 8 of its other 10 bosses (I53.11), 8 of Lower
 // Blackrock Spire's first 9 kits (issue #54, I54.2; the Scarshield Worg holds none), 9 of its 10
-// Smolderthorn, Vosh'gajin and Voone kits (I54.3); the exporter
+// Smolderthorn, Vosh'gajin and Voone kits (I54.3), 4 of its 8 Firebrand, spider, Scorpid and
+// Smolderweb kits (I54.4: the four Firebrands; the beasts hold none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -3262,6 +3372,7 @@ fn kit_creatures_hold_their_weapons() {
             + 8
             + 8
             + 9
+            + 4
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

@@ -279,6 +279,122 @@
         "spell_visual": 1023
       },
       "notes": "Spec 14 §17.3: Pummel (spell 15615: 45 damage and an interrupt), War Master Voone's every 16 s and later the Bloodaxe Veteran's. `ability:creature.kick`'s shape, a little harder. Shared."
+    },
+    {
+      "id": "ability:creature.mark_of_flames",
+      "name": "Mark of Flames",
+      "icon": "Spell_Fire_Fireball",
+      "school": "fire",
+      "cast_ticks": 10,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.mark_of_flames"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3479
+      },
+      "notes": "Spec 14 §17.2: the four Firebrands' Mark of Flames (spell 15128, 1 s cast, every 30 s: the target takes 999 more fire damage per hit for 2 min). A flat bonus that large outweighs a level-56 fireball, so `aura:creature.mark_of_flames` is a fire `damage_taken` +20 % instead. Shared."
+    },
+    {
+      "id": "ability:creature.curse_of_the_firebrand",
+      "name": "Curse of the Firebrand",
+      "icon": "Spell_Fire_LavaSpawn",
+      "school": "fire",
+      "cooldown_ticks": 130,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.curse_of_the_firebrand"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3959
+      },
+      "notes": "Spec 14 §17.2: the Firebrand Darkweaver's and Dreadweaver's curse (spell 16071, every 12-15 s: 656-843 fire every 60 s for 5 min). `ability:creature.curse_of_agony`'s shape in fire, so the damage lands inside a fight: `aura:creature.curse_of_the_firebrand`. Shared."
+    },
+    {
+      "id": "ability:creature.crystallize",
+      "name": "Crystallize",
+      "icon": "Spell_Shadow_Teleport",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "primary_plus_adjacent": {
+          "side": "enemies",
+          "n": 2
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.crystallize"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 4001
+      },
+      "notes": "Spec 14 §17.2/§17.3: the Spire Spider's and Mother Smolderweb's Crystallize (spell 16104, every 15 s: a cone in front stunned for 8 s). The cone is the target and the next two heroes; the stun is 3 s here, `aura:creature.crystallize`. Shared by both."
+    },
+    {
+      "id": "ability:creature.mothers_milk",
+      "name": "Mother's Milk",
+      "icon": "Spell_Nature_Acid_01",
+      "school": "nature",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.mothers_milk"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 854
+      },
+      "notes": "Spec 14 §17.3: Mother Smolderweb's Mother's Milk (spell 16468, every 7-15 s: a poison on nearby enemies that now and then immobilizes the hero and the allies beside it, until dispelled). Neither a damage-taken nor a slow debuff: here a dispellable poison on every hero that stuns its holder for 1 s every 5 s, `aura:creature.mothers_milk`."
     }
   ]
 }
