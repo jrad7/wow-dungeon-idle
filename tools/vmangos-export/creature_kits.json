@@ -4559,6 +4559,94 @@
         "ability:creature.trample"
       ],
       "gambits": "gambit:creature.tendris_warpwood.default"
+    },
+    {
+      "entry": 11469,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.crimson_fury",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.eldreth_seether.default"
+    },
+    {
+      "entry": 11470,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.polymorph",
+        "ability:creature.chain_lightning",
+        "ability:creature.starshards"
+      ],
+      "gambits": "gambit:creature.eldreth_sorcerer.default"
+    },
+    {
+      "entry": 11473,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.dark_offering"
+      ],
+      "gambits": "gambit:creature.eldreth_spectre.default"
+    },
+    {
+      "entry": 11471,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_armor",
+        "ability:creature.cone_of_cold",
+        "ability:creature.chains_of_ice",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.eldreth_apparition.default"
+    },
+    {
+      "entry": 11472,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.psychic_scream",
+        "ability:creature.ribbon_of_souls"
+      ],
+      "gambits": "gambit:creature.eldreth_spirit.default"
+    },
+    {
+      "entry": 11475,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shrink",
+        "ability:creature.call_of_the_grave"
+      ],
+      "gambits": "gambit:creature.eldreth_phantasm.default"
+    },
+    {
+      "entry": 14398,
+      "dungeon": "dire_maul_west",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.mana_burn"
+      ],
+      "gambits": "gambit:creature.eldreth_darter.default"
+    },
+    {
+      "entry": 11476,
+      "dungeon": "dire_maul_west",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.skeletal_highborne.default"
+    },
+    {
+      "entry": 11477,
+      "dungeon": "dire_maul_west",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.rotting_highborne.default"
     }
   ]
 }

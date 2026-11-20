@@ -184,6 +184,162 @@
         "spell_visual": 838
       },
       "notes": "Spec 14 §20.3: Tendris Warpwood's Grasping Vines (spell 22924, 1 s cast, 524-675 round him and a root; his spell list, every 17-22 s). A party nature hit; the root is left out, as Entangle already holds one hero."
+    },
+    {
+      "id": "ability:creature.crimson_fury",
+      "name": "Crimson Fury",
+      "icon": "Spell_Fire_Incinerate",
+      "school": "fire",
+      "cooldown_ticks": 200,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.crimson_fury",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 46
+      },
+      "notes": "Spec 14 §20.2: the Eldreth Seether's Crimson Fury (spell 16843, fire: extra attacks and a 50-fire proc 16844 on its hits; its spell list, every 17-22 s). A self `damage_done` buff."
+    },
+    {
+      "id": "ability:creature.starshards",
+      "name": "Starshards",
+      "icon": "Spell_Arcane_StarFire",
+      "school": "arcane",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4821
+      },
+      "notes": "Spec 14 §20.2: the Eldreth Sorcerer's Starshards (spell 22823, arcane damage over 6 s; its spell list, every 7-13 s). One arcane hit, `arcane_bolt`'s size."
+    },
+    {
+      "id": "ability:creature.cone_of_cold",
+      "name": "Cone of Cold",
+      "icon": "Spell_Frost_Glacier",
+      "school": "frost",
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.frostbolt_chill"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 1007
+      },
+      "notes": "Spec 14 §20.2: the Eldreth Apparition's Cone of Cold (spell 15244, frost, 132-168 in a cone and a slow; its spell list, every 20-30 s). A party frost hit with the shared Frostbolt chill."
+    },
+    {
+      "id": "ability:creature.ribbon_of_souls",
+      "name": "Ribbon of Souls",
+      "icon": "Spell_Nature_Lightning",
+      "school": "shadow",
+      "cooldown_ticks": 70,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4341
+      },
+      "notes": "Spec 14 §20.2: the Eldreth Spirit's Ribbon of Souls (spell 22743, shadow, 128-172; EventAI, every 4.9-8.8 s). One shadow hit."
+    },
+    {
+      "id": "ability:creature.call_of_the_grave",
+      "name": "Call of the Grave",
+      "icon": "Spell_Shadow_ChillTouch",
+      "school": "shadow",
+      "cooldown_ticks": 180,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.call_of_the_grave"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 183
+      },
+      "notes": "Spec 14 §20.2: the Eldreth Phantasm's Call of the Grave (spell 17831, a shadow curse that strikes after 60 s; EventAI, every 15-20 s). A shadow damage-over-time for 18 s."
     }
   ]
 }

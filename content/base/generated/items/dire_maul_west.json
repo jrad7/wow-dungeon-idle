@@ -2,6 +2,47 @@
   "kind": "item",
   "items": [
     {
+      "id": "item:eidolon_cloak",
+      "name": "Eidolon Cloak",
+      "icon": "INV_Misc_Cape_21",
+      "display_id": 30703,
+      "quality": "uncommon",
+      "slot_kind": "back",
+      "armor_type": "cloth",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 5,
+        "armor": 38
+      },
+      "sell_price_copper": 11370,
+      "buy_price_copper": 56853,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18339
+      }
+    },
+    {
+      "id": "item:eidolon_talisman",
+      "name": "Eidolon Talisman",
+      "icon": "INV_Jewelry_Talisman_14",
+      "display_id": 30696,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 9
+      },
+      "sell_price_copper": 28853,
+      "buy_price_copper": 115412,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18340
+      }
+    },
+    {
       "id": "item:orphic_bracers",
       "name": "Orphic Bracers",
       "icon": "INV_Bracer_09",

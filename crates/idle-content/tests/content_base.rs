@@ -2520,6 +2520,73 @@ fn dmw_gardens_follow_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §20.2: Dire Maul: West's Highborne court (the Eldreth ghosts and the
+// Highborne dead) is exported at its dump levels, elite or normal as the spec ranks it, and
+// each kit uses the abilities §20.2 gives it: the casters' spells, the Spectre's heal and the
+// Darter's shield on a wounded ally, the Seether's Crimson Fury and its Enrage once below 30 %
+// health (issue #55, I55.6).
+#[test]
+fn dmw_court_follows_spec_14() {
+    use idle_content::combat::Condition;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, class, level) in [
+        ("eldreth_seether", Classification::Elite, [58, 59]),
+        ("eldreth_sorcerer", Classification::Elite, [58, 59]),
+        ("eldreth_spectre", Classification::Elite, [58, 59]),
+        ("eldreth_apparition", Classification::Elite, [57, 58]),
+        ("eldreth_spirit", Classification::Elite, [57, 58]),
+        ("eldreth_phantasm", Classification::Elite, [58, 59]),
+        ("eldreth_darter", Classification::Elite, [58, 59]),
+        ("skeletal_highborne", Classification::Normal, [57, 58]),
+        ("rotting_highborne", Classification::Normal, [58, 59]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, class, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let uses = |slug: &str, ability: &str| {
+        db.by_id(&creature(slug).gambits)
+            .unwrap()
+            .gambits
+            .iter()
+            .any(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+    };
+    for (slug, ability) in [
+        ("eldreth_seether", "ability:creature.crimson_fury"),
+        ("eldreth_sorcerer", "ability:creature.polymorph"),
+        ("eldreth_sorcerer", "ability:creature.starshards"),
+        ("eldreth_sorcerer", "ability:creature.chain_lightning"),
+        ("eldreth_spectre", "ability:creature.dark_offering"),
+        ("eldreth_apparition", "ability:creature.cone_of_cold"),
+        ("eldreth_apparition", "ability:creature.chains_of_ice"),
+        ("eldreth_apparition", "ability:creature.frostbolt"),
+        ("eldreth_apparition", "ability:creature.frost_armor"),
+        ("eldreth_spirit", "ability:creature.ribbon_of_souls"),
+        ("eldreth_spirit", "ability:creature.psychic_scream"),
+        ("eldreth_phantasm", "ability:creature.shrink"),
+        ("eldreth_phantasm", "ability:creature.call_of_the_grave"),
+        ("eldreth_darter", "ability:creature.mana_burn"),
+        ("eldreth_darter", "ability:creature.power_word_shield"),
+        ("skeletal_highborne", "ability:creature.sunder_armor"),
+    ] {
+        assert!(uses(slug, ability), "{slug} does not use {ability}");
+    }
+    let seether = db.by_id(&creature("eldreth_seether").gambits).unwrap();
+    assert!(
+        seether.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::SelfHpBelowBp { bp: 3000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.enrage")),
+        "the Eldreth Seether does not enrage at 30 %"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -3893,7 +3960,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
     // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
     // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
-    // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5):
+    // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5),
+    // 9 for its Highborne court (I55.6):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -3931,6 +3999,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 8
             + 11
             + 11
+            + 9
             + 9
     );
 }
@@ -4003,7 +4072,7 @@ fn every_wearable_item_has_a_display_id() {
     // Gyth, Rend, The Beast, Drakkisath and his guards, 33. I54.12: bracket_blue's level-59 tier, 2.
     // Issue #55, I55.2: Dire Maul: East's Warpwood, Pusillin and Alzzin, 9. I55.3: its
     // Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib, 15. I55.5: Dire Maul: West's gardens,
-    // prison elementals and Tendris Warpwood, 8.
+    // prison elementals and Tendris Warpwood, 8. I55.6: its Highborne court, 2.
     assert_eq!(
         worn,
         636 + 29
@@ -4056,7 +4125,8 @@ fn every_wearable_item_has_a_display_id() {
             + 2
             + 9
             + 15
-            + 8,
+            + 8
+            + 2,
         "the export's items and the stand-ins"
     );
 }
@@ -4103,7 +4173,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Maul: East's 11 Warpwood, Pusillin and Alzzin kits (issue #55, I55.2), 5 of its 11 Wildspawn,
 // Zevrim, Hydrospawn, Lethtendris and Pimgib kits (I55.3: the Satyr, Betrayer, Rogue,
 // Shadowstalker and Lethtendris), none of Dire Maul: West's 9 gardens, prison elemental and
-// Tendris Warpwood kits (I55.5); the exporter
+// Tendris Warpwood kits (I55.5), 2 of its 9 Highborne court kits (I55.6: the Eldreth Seether and
+// Sorcerer); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4155,6 +4226,7 @@ fn kit_creatures_hold_their_weapons() {
             + 5
             + 5
             + 5
+            + 2
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

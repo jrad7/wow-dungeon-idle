@@ -108,6 +108,264 @@
       }
     },
     {
+      "id": "creature:eldreth_apparition",
+      "name": "Eldreth Apparition",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 6891,
+        "resource_max": 6867,
+        "attack_power": 369,
+        "spell_power": 369,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_armor",
+        "ability:creature.cone_of_cold",
+        "ability:creature.chains_of_ice",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eldreth_apparition.default",
+      "loot": "loot:eldreth_apparition",
+      "display": {
+        "display_id": 14365,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11471,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:eldreth_darter",
+      "name": "Eldreth Darter",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "dragonkin",
+      "resource": "mana",
+      "stats": {
+        "health": 7107,
+        "resource_max": 7107,
+        "attack_power": 377,
+        "spell_power": 377,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.mana_burn"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eldreth_darter.default",
+      "loot": "loot:eldreth_darter",
+      "display": {
+        "display_id": 8471,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 14398,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:eldreth_phantasm",
+      "name": "Eldreth Phantasm",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 8883,
+        "resource_max": 0,
+        "attack_power": 480,
+        "spell_power": 480,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shrink",
+        "ability:creature.call_of_the_grave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eldreth_phantasm.default",
+      "loot": "loot:eldreth_phantasm",
+      "display": {
+        "display_id": 14368,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11475,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:eldreth_seether",
+      "name": "Eldreth Seether",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 8883,
+        "resource_max": 0,
+        "attack_power": 546,
+        "spell_power": 546,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.crimson_fury",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eldreth_seether.default",
+      "loot": "loot:eldreth_seether",
+      "display": {
+        "display_id": 11213,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7483,
+          "off_hand": 7485
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11469,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:eldreth_sorcerer",
+      "name": "Eldreth Sorcerer",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 7107,
+        "resource_max": 7107,
+        "attack_power": 377,
+        "spell_power": 377,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.polymorph",
+        "ability:creature.chain_lightning",
+        "ability:creature.starshards"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eldreth_sorcerer.default",
+      "loot": "loot:eldreth_sorcerer",
+      "display": {
+        "display_id": 11205,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21376
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11470,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:eldreth_spectre",
+      "name": "Eldreth Spectre",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 7107,
+        "resource_max": 7107,
+        "attack_power": 367,
+        "spell_power": 367,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.dark_offering"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eldreth_spectre.default",
+      "loot": "loot:eldreth_spectre",
+      "display": {
+        "display_id": 14366,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11473,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:eldreth_spirit",
+      "name": "Eldreth Spirit",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 8613,
+        "resource_max": 0,
+        "attack_power": 313,
+        "spell_power": 313,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.psychic_scream",
+        "ability:creature.ribbon_of_souls"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.eldreth_spirit.default",
+      "loot": "loot:eldreth_spirit",
+      "display": {
+        "display_id": 10751,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11472,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:ironbark_protector",
       "name": "Ironbark Protector",
       "level": [
@@ -280,6 +538,72 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11484,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rotting_highborne",
+      "name": "Rotting Highborne",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 3849,
+        "resource_max": 0,
+        "attack_power": 107,
+        "spell_power": 107,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rotting_highborne.default",
+      "loot": "loot:rotting_highborne",
+      "display": {
+        "display_id": 14391,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11477,
+        "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:skeletal_highborne",
+      "name": "Skeletal Highborne",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 3732,
+        "resource_max": 0,
+        "attack_power": 104,
+        "spell_power": 104,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skeletal_highborne.default",
+      "loot": "loot:skeletal_highborne",
+      "display": {
+        "display_id": 11078,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11476,
         "notes": "dungeon scale: health 10000 bp, damage 6000 bp, armor 10000 bp"
       }
     },

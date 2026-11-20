@@ -238,6 +238,238 @@
         }
       ],
       "notes": "Spec 14 §20.3: Grasping Vines 22924, Entangle 22994, Uppercut 22916 and Trample 5568 (his spell list); his Ancient Equine Spirit on death left out."
+    },
+    {
+      "id": "gambit:creature.eldreth_seether.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.crimson_fury",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.crimson_fury",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Crimson Fury 16843 (its spell list) when missing; Enrage 8269 once below 30 % (EventAI) as the shared `enrage`; Fire Shield on spawn left out."
+    },
+    {
+      "id": "gambit:creature.eldreth_sorcerer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.polymorph",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.chain_lightning",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.starshards",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Polymorph 13323, Chain Lightning 16006 and Starshards 22823 (its spell list), the first two as the shared `polymorph` and `chain_lightning`."
+    },
+    {
+      "id": "gambit:creature.eldreth_spectre.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.dark_offering",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Dark Offering 7154 on wounded allies (EventAI, at health deficits) as the shared `dark_offering` on the most wounded ally below 60 %; Greater Invisibility and Dispel Magic left out."
+    },
+    {
+      "id": "gambit:creature.eldreth_apparition.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.frost_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.frost_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.cone_of_cold",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.chains_of_ice",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Frost Armor 18100 on spawn (EventAI) as the shared `frost_armor`; Cone of Cold 15244, Chains of Ice 22744 and Frostbolt 16799 (its spell list), the last two shared."
+    },
+    {
+      "id": "gambit:creature.eldreth_spirit.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.psychic_scream",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.ribbon_of_souls",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Banshee Shriek 16838 (a fear round it; EventAI) as the shared `psychic_scream`; Ribbon of Souls 22743 (EventAI)."
+    },
+    {
+      "id": "gambit:creature.eldreth_phantasm.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shrink",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.call_of_the_grave",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Shrink 15802 (its spell list) as the shared `shrink`; Call of the Grave 17831 (EventAI)."
+    },
+    {
+      "id": "gambit:creature.eldreth_darter.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Power Word: Shield 17139 on an ally and Mana Burn 22947 (its spell list), as the shared `power_word_shield` and `mana_burn`."
+    },
+    {
+      "id": "gambit:creature.skeletal_highborne.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: Sunder Armor 21081 (EventAI, every 5-9 s, to five stacks) as the shared `sunder_armor` (three stacks)."
+    },
+    {
+      "id": "gambit:creature.rotting_highborne.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 §20.2: melee only; its Summon Cadaverous Worm 22825 on death left out."
     }
   ]
 }

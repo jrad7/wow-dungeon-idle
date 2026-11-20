@@ -63,7 +63,8 @@ fn every_kit_matches_its_creature_def() {
     // Rookery, Solakar and Goraluk (I54.8), 8 for the Stadium waves, Gyth, Rend, The Beast,
     // Drakkisath and his guards (I54.9), 11 for Dire Maul: East's Warpwood, Pusillin and Alzzin
     // (issue #55, I55.2), 11 for its Wildspawn, Zevrim, Hydrospawn, Lethtendris and Pimgib
-    // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5).
+    // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5),
+    // 9 for its Highborne court (I55.6).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -100,6 +101,7 @@ fn every_kit_matches_its_creature_def() {
             + 8
             + 11
             + 11
+            + 9
             + 9
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
@@ -139,6 +141,7 @@ fn every_kit_matches_its_creature_def() {
             + 8
             + 11
             + 11
+            + 9
             + 9,
         "an entry is listed twice"
     );
@@ -201,7 +204,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // Stadium waves, Gyth, Rend, The Beast, Drakkisath and his guards (I54.9), + 11 for Dire
     // Maul: East's Warpwood, Pusillin and Alzzin (issue #55, I55.2), + 11 for its Wildspawn,
     // Zevrim, Hydrospawn, Lethtendris and Pimgib (I55.3), + 9 for Dire Maul: West's gardens,
-    // prison elementals and Tendris Warpwood (I55.5).
+    // prison elementals and Tendris Warpwood (I55.5), + 9 for its Highborne court (I55.6).
     assert_eq!(
         checked,
         53 + 26
@@ -238,6 +241,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 8
             + 11
             + 11
+            + 9
             + 9
     );
 }
