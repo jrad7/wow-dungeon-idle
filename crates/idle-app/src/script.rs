@@ -39,7 +39,7 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// `scripts/check.json`: each dungeon in turn, at 4x in real time, for `--check` on a real renderer
 /// (task 4.4.1). Since issue #42 it farms as a player does: Ragefire Chasm twice and each other
 /// dungeon three times, a wipe allowed, as randoms are one tank, one healer and DPS. The Library's,
-/// the Armory's, the Cathedral's, Razorfen Downs', Uldaman's, Zul'Farrak's, Maraudon's, the Temple of Atal'Hakkar's, both Blackrock Depths parts', both Blackrock Spire parts', Dire Maul's three wings' and Scholomance's runs (issues #43-#56) take no guild member: five
+/// the Armory's, the Cathedral's, Razorfen Downs', Uldaman's, Zul'Farrak's, Maraudon's, the Temple of Atal'Hakkar's, both Blackrock Depths parts', both Blackrock Spire parts', Dire Maul's three wings', Scholomance's and both Stratholme parts' runs (issues #43-#57) take no guild member: five
 /// randoms at the dungeon's level, as the hero comes to them well under 33. Each dungeon unlocks the next, so its
 /// seed is one with a clear among each dungeon's runs: 43 (issue #44; 76, used from issue #43, wipes
 /// its three Armory runs on Herod; 90 wipes in Razorfen Kraul; 25 wipes its Library runs). Since
@@ -68,7 +68,10 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// and North on the first and second (the third wipes at Kromcrush). Rough-tuned at I55.4, I55.8 and
 /// I55.11; I55.13 balances them. Scholomance follows with three runs (issue #56, five randoms at its
 /// floor of 57): seed 43 clears the first and second (the third wipes at the Scholomance Handler).
-/// Rough-tuned at I56.6; I56.8 balances it.
+/// Rough-tuned at I56.6; I56.8 balances it. Stratholme follows (issue #57, five randoms at each
+/// part's floor, 55 and 57): three Main Gate runs, which seed 43 clears on the second (the first and third wipe
+/// at the Plague Ghouls), then three Service Entrance runs, which it clears on the first (the second
+/// and third wipe at Ramstein the Gorger). Rough-tuned at I57.5 and I57.9; I57.11 balances them.
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
 /// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
@@ -94,14 +97,15 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// `scripts/whole.json`: the whole game once (task 4.9.3): a hero made on screen, `check`'s farming runs
 /// at 4x, a save to a slot and that slot loaded from the menu, an export copied and imported into another
 /// slot and played from there, and 8 h away, into the offline report and on. Real time, for `--check` on a
-/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears all twenty-two
+/// real renderer; `just smoke` runs it on the stub with `--ticks-per-frame`. Seed 43 clears all twenty-four
 /// among its runs, Razorfen Downs on the eleventh of its eleven, Uldaman on the fifth of its five,
 /// Zul'Farrak on the first of its three, Maraudon on the first of its three, the Temple of
 /// Atal'Hakkar on the first of its three, the Detention Block on the first of its three, the Upper
 /// City on the second of its three, Lower Blackrock Spire on the fourth of its four and Upper
 /// Blackrock Spire on the fifth of its five, Dire Maul: East on the twelfth of its twelve, and West
-/// and North each on the first of their three, and Scholomance on the first of its three (issue #56,
-/// as `check`; it cleared all twenty-one from issue #55; it cleared all eighteen from
+/// and North each on the first of their three, Scholomance on the first of its three, and
+/// Stratholme's Main Gate on the second and Service Entrance on the first of their three (issue #57,
+/// as `check`; it cleared all twenty-two from issue #56; it cleared all twenty-one from issue #55; it cleared all eighteen from
 /// issue #54; it cleared all sixteen from issue
 /// #53; it cleared all fourteen from issue #52;
 /// it cleared all thirteen from issue #49;

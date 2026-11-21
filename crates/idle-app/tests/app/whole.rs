@@ -83,5 +83,7 @@ fn the_whole_game_clears_every_dungeon_saves_imports_and_comes_back() {
     // clears the fourth and the fifth. Issue #55 I55.12: Dire Maul's East, West and North follow
     // with twelve, three and three runs; seed 43 clears East on the twelfth and West and North on
     // the first. Issue #56 I56.7: Scholomance follows with three runs; seed 43 clears the first.
+    // Issue #57 I57.10: Stratholme's Main Gate and Service Entrance follow with three runs each;
+    // seed 43 clears the Main Gate on the second and the Service Entrance on the first.
     assert_eq!(cleared.len(), dungeons.len(), "{cleared:?} of {dungeons:?}");
 }

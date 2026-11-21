@@ -448,6 +448,14 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:scholomance".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:stratholme_main_gate".to_owned())
+    ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:stratholme_service_entrance".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
@@ -471,6 +479,8 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Locked: clear Dire Maul: East first",
         "Locked: clear Dire Maul: West first",
         "Locked: clear Dire Maul: North first",
+        "Locked: clear Scholomance first",
+        "Locked: clear Stratholme: Main Gate first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -499,6 +509,8 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Unlocked by clearing Dire Maul: West",
         "Unlocked by clearing Dire Maul: North",
         "Unlocked by clearing Scholomance",
+        "Unlocked by clearing Stratholme: Main Gate",
+        "Unlocked by clearing Stratholme: Service Entrance",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -529,6 +541,8 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:arcane_surge", true),
         ("modifier:gordok_brew", true),
         ("modifier:bonechill", true),
+        ("modifier:scarlet_fervor", true),
+        ("modifier:barons_clock", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }
