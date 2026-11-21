@@ -429,6 +429,159 @@
         }
       ],
       "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_maleki_the_pallid`): Ice Tomb 16869 (new), Drain Life 17238 below 60 % health (new), and Frostbolt 17503 (every 3.5-4.5 s) as the shared `frostbolt` with its numbers. Drain Mana 17243 (on a mana target) is left out: no primitive drains mana."
+    },
+    {
+      "id": "gambit:creature.venom_belcher.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.venom_spit",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.slowing_poison",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.slowing_poison"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 104170's Venom Spit 16866 (new) and Slowing Poison 7992 (new) on a hero without it."
+    },
+    {
+      "id": "gambit:creature.bile_spewer.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.bile_slime",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 104160's Thrash 3391 as the shared `thrash`, and Spawn Bile Slime 16809 folded into the new `bile_slime` hit. The slimes on its death are left out."
+    },
+    {
+      "id": "gambit:creature.ramstein_the_gorger.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.knockout",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_ramstein_the_gorger`): Knockout 17307 (new: a hit, a 3 s stun and the victim's threat wiped) and Trample 5568 (every 7 s) as the shared `trample`. His template aura Flurry 15088 (attacks faster after a crit) is left out."
+    },
+    {
+      "id": "gambit:creature.black_guard_sentry.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 103940's Shadow Shock 17439 (every 6 s) and Cleave 15623 (every 5-8 s) as the shared `shadow_shock` and `cleave` with their numbers."
+    },
+    {
+      "id": "gambit:creature.baron_rivendare.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.unholy_aura",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.unholy_aura",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mortal_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3: his template aura Unholy Aura 17467 (new, cast at the pull), and list 104400's Mortal Strike 15708 (every 10-25 s), Cleave 15754 (every 7-17 s) and Shadow Bolt 17393 (every 10 s, a random hero) as the shared `mortal_strike`, `cleave` and `shadow_bolt` with their numbers. Raise Dead 17473 is the Mindless Skeleton wave (I57.9); Death Pact (the skeletons sacrificed to heal him) is left out."
+    },
+    {
+      "id": "gambit:creature.mindless_skeleton.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: Baron Rivendare's Raise Dead skeleton (11197, no spell list): melee only. Its Death Pact is left out."
     }
   ]
 }

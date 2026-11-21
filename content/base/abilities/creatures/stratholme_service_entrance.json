@@ -741,6 +741,205 @@
         "anim": "attack_1h"
       },
       "notes": "The basic attack of a creature whose melee is shadow (`damage_school` 5 in `basic_attacks.json`), `ability:creature.frost_melee`'s shape. Baroness Anastari is the first (issue #57, I57.7)."
+    },
+    {
+      "id": "ability:creature.venom_spit",
+      "name": "Venom Spit",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cast_ticks": 30,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 5000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.venom_spit"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 4419
+      },
+      "notes": "Spec 14 \u00a724.2: the Venom Belcher's Venom Spit (16866, list 104170 every 15 s: 78-104 nature to nearby enemies, then 23 every 5 s for 10 s, a 3 s cast). A party nature hit and `aura:creature.venom_spit` (a nature DoT) on every hero."
+    },
+    {
+      "id": "ability:creature.slowing_poison",
+      "name": "Slowing Poison",
+      "icon": "Spell_Nature_SlowPoison",
+      "school": "nature",
+      "cast_ticks": 5,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.slowing_poison"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 845
+      },
+      "notes": "Spec 14 \u00a724.2: the Venom Belcher's Slowing Poison (7992, list 104170 every 30 s: attacks 25 % slower and movement 30 % slower for 25 s, a 0.5 s cast). `aura:creature.slowing_poison` (attack speed -25 %); the slow to movement is left out."
+    },
+    {
+      "id": "ability:creature.bile_slime",
+      "name": "Spawn Bile Slime",
+      "icon": "Spell_Shadow_AbominationExplosion",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 4339
+      },
+      "notes": "Spec 14 \u00a724.2: the Bile Spewer's Spawn Bile Slime (16809, list 104160 every 15 s: one Bile Slime 10697). The slime folded into a physical hit every 15 s, as `ability:creature.skeletal_servant`; the five slimes on its death (16865) are left out."
+    },
+    {
+      "id": "ability:creature.knockout",
+      "name": "Knockout",
+      "icon": "INV_Gauntlets_05",
+      "school": "physical",
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.knockout"
+          }
+        },
+        {
+          "modify_threat": {
+            "on": "target",
+            "op": {
+              "set": 0
+            }
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_2h",
+        "spell_visual": 1187
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_ramstein_the_gorger`): Knockout 17307 every 10 s, first at 12 s, on his victim (normal damage + 301, a knock back and a 6 s stun), then that victim's threat cut by 100 %. A melee hit, `aura:creature.knockout` (a 3 s `stunned`) and the threat set to 0 (`modify_threat`, as `ability:creature.burning_winds`), so the tank has to take him back; the knock back is left out."
+    },
+    {
+      "id": "ability:creature.unholy_aura",
+      "name": "Unholy Aura",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "school": "shadow",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.unholy_aura",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 682
+      },
+      "notes": "Spec 14 \u00a724.3: Baron Rivendare's Unholy Aura (17467, his template aura, held while he lives: 151 shadow to everyone within 10 yards every 2 s, spell 17466). Cast at the pull, held for the fight, `ability:creature.disease_cloud_aura`'s shape: `aura:creature.unholy_aura` fires `ability:creature.unholy_aura_pulse` on the party every 2 s."
+    },
+    {
+      "id": "ability:creature.unholy_aura_pulse",
+      "name": "Unholy Aura",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "school": "shadow",
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 2000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "spell_visual": 4322
+      },
+      "notes": "Spec 14 \u00a724.3: Unholy Aura's tick (17466: 151 shadow to everyone within 10 yards), fired by `aura:creature.unholy_aura` every 2 s, never cast. Rough: I57.11 tunes the fight."
     }
   ]
 }

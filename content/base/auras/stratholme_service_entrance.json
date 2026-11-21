@@ -158,6 +158,96 @@
         }
       ],
       "notes": "Spec 14 \u00a724.3: Maleki the Pallid's Ice Tomb (16869, a 10 s stun) as a 3 s `stunned`."
+    },
+    {
+      "id": "aura:creature.venom_spit",
+      "name": "Venom Spit",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 50,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 800,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 \u00a724.2: Venom Spit's poison (16866: 23 nature every 5 s for 10 s) as a nature DoT ticking every 5 s for 10 s."
+    },
+    {
+      "id": "aura:creature.slowing_poison",
+      "name": "Slowing Poison",
+      "icon": "Spell_Nature_SlowPoison",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 250,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -2500
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: Slowing Poison (7992: attacks 25 % slower for 25 s) as attack speed -25 % for 25 s; the movement slow is left out."
+    },
+    {
+      "id": "aura:creature.knockout",
+      "name": "Knockout",
+      "icon": "INV_Gauntlets_05",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3: Ramstein the Gorger's Knockout (17307, a 6 s stun) as a 3 s `stunned`, as `aura:creature.ice_tomb`."
+    },
+    {
+      "id": "aura:creature.unholy_aura",
+      "name": "Unholy Aura",
+      "icon": "Spell_Shadow_UnholyStrength",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": false,
+      "triggers": [
+        {
+          "on": {
+            "on_tick": {
+              "every_ticks": 20
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.unholy_aura_pulse",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3: Unholy Aura (17467) as `aura:creature.disease_cloud`'s shape: `ability:creature.unholy_aura_pulse` (17466) on the whole party every 2 s for the rest of the fight."
     }
   ]
 }

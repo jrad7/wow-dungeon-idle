@@ -1,0 +1,18 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:black_guard_sentry",
+      "entries": [],
+      "coin_copper": [
+        152,
+        2416
+      ],
+      "source": {
+        "vmangos_entry": 10394,
+        "vmangos_table": "creature_loot_template"
+      },
+      "notes": "Issue #57 I57.8, spec 14 \u00a724.4: the Black Guard Sentries (10394, no spawn row) come only as Ramstein the Gorger's wave. Their world-drop table reaches the world reference loot:ref.24016 that Ramstein's table holds too, so 20 of his one-pick items (the Dungeon Set and world blues) would drop from his own adds (`wave_adds_never_carry_their_boss_picks`). The Sentries keep only the dump's coin, as Maraudon's Spawn of Noxxion."
+    }
+  ]
+}

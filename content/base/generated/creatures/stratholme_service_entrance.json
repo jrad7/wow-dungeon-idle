@@ -2,6 +2,47 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:baron_rivendare",
+      "name": "Baron Rivendare",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 65268,
+        "resource_max": 12840,
+        "attack_power": 1149,
+        "spell_power": 1149,
+        "armor": 2879,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.unholy_aura",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.baron_rivendare.default",
+      "loot": "loot:baron_rivendare",
+      "display": {
+        "display_id": 10729,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7489
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10440,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:baroness_anastari",
       "name": "Baroness Anastari",
       "level": [
@@ -36,6 +77,80 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 10436,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:bile_spewer",
+      "name": "Bile Spewer",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 21364,
+        "resource_max": 0,
+        "attack_power": 892,
+        "spell_power": 892,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.bile_slime"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.bile_spewer.default",
+      "loot": "loot:bile_spewer",
+      "display": {
+        "display_id": 9760,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10416,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:black_guard_sentry",
+      "name": "Black Guard Sentry",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 9950,
+        "resource_max": 4738,
+        "attack_power": 542,
+        "spell_power": 542,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_shock",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.black_guard_sentry.default",
+      "loot": "loot:black_guard_sentry",
+      "display": {
+        "display_id": 775,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22492
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10394,
         "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
       }
     },
@@ -257,6 +372,37 @@
       }
     },
     {
+      "id": "creature:mindless_skeleton",
+      "name": "Mindless Skeleton",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 470,
+        "resource_max": 0,
+        "attack_power": 149,
+        "spell_power": 149,
+        "armor": 3293,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mindless_skeleton.default",
+      "display": {
+        "display_id": 9784,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11197,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:nerubenkan",
       "name": "Nerub'enkan",
       "level": [
@@ -289,6 +435,41 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 10437,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ramstein_the_gorger",
+      "name": "Ramstein the Gorger",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 39614,
+        "resource_max": 0,
+        "attack_power": 1334,
+        "spell_power": 1334,
+        "armor": 3697,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.knockout",
+        "ability:creature.trample"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ramstein_the_gorger.default",
+      "loot": "loot:ramstein_the_gorger",
+      "display": {
+        "display_id": 12818,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10439,
         "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
       }
     },
@@ -510,6 +691,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10398,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:venom_belcher",
+      "name": "Venom Belcher",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 22008,
+        "resource_max": 0,
+        "attack_power": 924,
+        "spell_power": 924,
+        "armor": 3521,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.venom_spit",
+        "ability:creature.slowing_poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.venom_belcher.default",
+      "loot": "loot:venom_belcher",
+      "display": {
+        "display_id": 12819,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10417,
         "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
       }
     },

@@ -5629,6 +5629,65 @@
         "ability:creature.frostbolt"
       ],
       "gambits": "gambit:creature.maleki_the_pallid.default"
+    },
+    {
+      "entry": 10417,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.venom_spit",
+        "ability:creature.slowing_poison"
+      ],
+      "gambits": "gambit:creature.venom_belcher.default"
+    },
+    {
+      "entry": 10416,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.thrash",
+        "ability:creature.bile_slime"
+      ],
+      "gambits": "gambit:creature.bile_spewer.default"
+    },
+    {
+      "entry": 10439,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.knockout",
+        "ability:creature.trample"
+      ],
+      "gambits": "gambit:creature.ramstein_the_gorger.default"
+    },
+    {
+      "entry": 10394,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_shock",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.black_guard_sentry.default"
+    },
+    {
+      "entry": 10440,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.unholy_aura",
+        "ability:creature.mortal_strike",
+        "ability:creature.cleave",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.baron_rivendare.default"
+    },
+    {
+      "entry": 11197,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.mindless_skeleton.default"
     }
   ]
 }

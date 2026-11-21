@@ -3930,6 +3930,174 @@ fn stratse_ziggurats_follow_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §24.2, §24.3, §24.4: Stratholme: Service Entrance's Slaughterhouse
+// abominations (the Venom Belcher and Bile Spewer, elite), Ramstein the Gorger and Baron Rivendare
+// (boss), and their wave adds, the Black Guard Sentry (elite) and the Mindless Skeleton (normal, no
+// loot), are exported at their dump levels with the abilities §24.2-§24.3 give them; Venom Spit
+// reaches every hero, Ramstein's Knockout stuns and wipes his victim's threat, Rivendare raises his
+// Unholy Aura at the pull and it pulses on the party every 2 s, and the Black Guard's table, coin
+// only by `overrides/loot/stratholme_service_entrance.json`, reaches none of Ramstein's picks
+// (issue #57, I57.8).
+#[test]
+fn stratse_slaughterhouse_follows_spec_14() {
+    use idle_content::abilities::{ThreatOp, TriggerEvent, UnitFlag};
+    use idle_content::combat::ConditionWho;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level, abilities) in [
+        (
+            "venom_belcher",
+            Classification::Elite,
+            [60, 61],
+            &["venom_spit", "slowing_poison"][..],
+        ),
+        (
+            "bile_spewer",
+            Classification::Elite,
+            [59, 60],
+            &["thrash", "bile_slime"][..],
+        ),
+        (
+            "ramstein_the_gorger",
+            Classification::Boss,
+            [61, 61],
+            &["knockout", "trample"][..],
+        ),
+        (
+            "black_guard_sentry",
+            Classification::Elite,
+            [58, 59],
+            &["shadow_shock", "cleave"][..],
+        ),
+        (
+            "baron_rivendare",
+            Classification::Boss,
+            [62, 62],
+            &["unholy_aura", "mortal_strike", "cleave", "shadow_bolt"][..],
+        ),
+        (
+            "mindless_skeleton",
+            Classification::Normal,
+            [60, 60],
+            &[][..],
+        ),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+        let list = db.by_id(&c.gambits).unwrap();
+        for a in abilities {
+            let id = format!("ability:creature.{a}");
+            assert!(
+                list.gambits
+                    .iter()
+                    .any(|g| matches!(&g.ability, AbilityRef::Ability(x) if x.as_str() == id)),
+                "{slug} does not use {id}"
+            );
+        }
+        assert!(
+            matches!(
+                list.gambits.last().unwrap().ability,
+                AbilityRef::BasicAttack
+            ),
+            "{slug} ends on its basic attack"
+        );
+    }
+    let ability = |a: &str| {
+        db.by_id(&AbilityId::new(&format!("ability:creature.{a}")).unwrap())
+            .unwrap_or_else(|| panic!("no ability:creature.{a}"))
+    };
+    assert!(
+        matches!(
+            ability("venom_spit").targeting,
+            Targeting::Side {
+                side: Side::Enemies,
+                max: 0
+            }
+        ),
+        "Venom Spit hits every hero"
+    );
+    let knockout = ability("knockout");
+    assert!(
+        knockout.effects.iter().any(|e| matches!(
+            e,
+            Effect::ModifyThreat {
+                op: ThreatOp::Set(0),
+                ..
+            }
+        )),
+        "Knockout wipes its victim's threat"
+    );
+    let aura = |id: &str| {
+        db.by_id(&AuraId::new(&format!("aura:creature.{id}")).unwrap())
+            .unwrap_or_else(|| panic!("no aura:creature.{id}"))
+    };
+    assert!(
+        aura("knockout").modifiers.iter().any(|m| matches!(
+            m,
+            Modifier::Flag {
+                flag: UnitFlag::Stunned
+            }
+        )),
+        "Knockout stuns"
+    );
+    assert!(
+        aura("unholy_aura").triggers.iter().any(|t| {
+            matches!(t.on, TriggerEvent::OnTick { every_ticks: 20 })
+                && t.effects.iter().any(|e| {
+                    matches!(
+                        e,
+                        Effect::TriggerAbility { ability, on: Who::AllEnemies, .. }
+                            if ability.as_str() == "ability:creature.unholy_aura_pulse"
+                    )
+                })
+        }),
+        "Unholy Aura does not pulse on the party every 2 s"
+    );
+    let rivendare = db.by_id(&creature("baron_rivendare").gambits).unwrap();
+    assert!(
+        rivendare.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::AuraMissingOn {
+                who: ConditionWho::SelfUnit,
+                ..
+            }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.unholy_aura")),
+        "Rivendare raises his Unholy Aura when he lacks it"
+    );
+    assert!(
+        creature("mindless_skeleton").loot.is_none(),
+        "the Mindless Skeleton drops nothing"
+    );
+    let mut guards = BTreeSet::new();
+    reached_items(
+        &db,
+        creature("black_guard_sentry").loot.as_ref().unwrap(),
+        false,
+        &mut guards,
+    );
+    assert!(
+        guards.is_empty(),
+        "the Black Guard reaches items: {guards:?}"
+    );
+    let mut ramsteins = BTreeSet::new();
+    reached_items(
+        &db,
+        creature("ramstein_the_gorger").loot.as_ref().unwrap(),
+        true,
+        &mut ramsteins,
+    );
+    assert!(
+        ramsteins.contains("item:band_of_flesh"),
+        "Ramstein keeps his items: {ramsteins:?}"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -5312,7 +5480,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2), 9 for its
     // Scarlet Bastion trash, Malor and Galford (I57.3), 4 for Willey, his Crimson Rifleman,
     // Dathrohan and Balnazzar (I57.4), 9 for Stratholme: Service Entrance's Gauntlet and
-    // Barthilas (I57.6), 6 for its Thuzadin, Anastari, Nerub'enkan and Maleki (I57.7):
+    // Barthilas (I57.6), 6 for its Thuzadin, Anastari, Nerub'enkan and Maleki (I57.7), 6 for its
+    // abominations, Ramstein, the Black Guard, Rivendare and his skeletons (I57.8):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -5363,6 +5532,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 4
             + 9
+            + 6
             + 6
     );
 }
@@ -5446,7 +5616,8 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #57, I57.2: Stratholme: Main Gate's streets, Hearthsinger, The Unforgiven and Timmy, 16.
     // I57.3: its Scarlet Bastion trash, Malor and Galford, 6. I57.4: Willey, Dathrohan and
     // Balnazzar, 16. I57.6: Stratholme: Service Entrance's Gauntlet and Barthilas, 5. I57.7: its
-    // Thuzadin, Anastari, Nerub'enkan and Maleki, 24.
+    // Thuzadin, Anastari, Nerub'enkan and Maleki, 24. I57.8: its Slaughterhouse, Ramstein and
+    // Rivendare, 25.
     assert_eq!(
         worn,
         636 + 29
@@ -5514,7 +5685,8 @@ fn every_wearable_item_has_a_display_id() {
             + 6
             + 16
             + 5
-            + 24,
+            + 24
+            + 25,
         "the export's items and the stand-ins"
     );
 }
@@ -5574,7 +5746,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Hearthsinger Forresten), all 9 of its Scarlet Bastion, Malor and Galford kits (I57.3), 3 of its
 // 4 Crusade kits (I57.4: Balnazzar, a dreadlord, holds none), none of Stratholme: Service
 // Entrance's 9 Gauntlet kits (I57.6), 4 of its 6 ziggurat kits (I57.7: the three Thuzadin and
-// Maleki; Anastari and Nerub'enkan hold none); the exporter
+// Maleki; Anastari and Nerub'enkan hold none), 2 of its 6 Slaughterhouse kits (I57.8: the Black
+// Guard Sentry and Baron Rivendare); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -5638,6 +5811,7 @@ fn kit_creatures_hold_their_weapons() {
             + 9
             + 3
             + 4
+            + 2
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

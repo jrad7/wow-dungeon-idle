@@ -73,7 +73,8 @@ fn every_kit_matches_its_creature_def() {
     // Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2), 9 for its Scarlet Bastion trash,
     // Malor and Galford (I57.3), 4 for Willey, his Crimson Rifleman, Dathrohan and Balnazzar
     // (I57.4), 9 for Stratholme: Service Entrance's Gauntlet and Barthilas (I57.6), 6 for its
-    // Thuzadin, Anastari, Nerub'enkan and Maleki (I57.7).
+    // Thuzadin, Anastari, Nerub'enkan and Maleki (I57.7), 6 for its Slaughterhouse, Ramstein,
+    // the Black Guard, Rivendare and his skeletons (I57.8).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -123,6 +124,7 @@ fn every_kit_matches_its_creature_def() {
             + 9
             + 4
             + 9
+            + 6
             + 6
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
@@ -175,6 +177,7 @@ fn every_kit_matches_its_creature_def() {
             + 9
             + 4
             + 9
+            + 6
             + 6,
         "an entry is listed twice"
     );
@@ -246,7 +249,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // I57.2), + 9 for its Scarlet Bastion trash, Malor and Galford (I57.3), + 4 for Willey, his
     // Crimson Rifleman, Dathrohan and Balnazzar (I57.4), + 9 for Stratholme: Service Entrance's
     // Gauntlet and Barthilas (I57.6), + 6 for its Thuzadin, Anastari, Nerub'enkan and Maleki
-    // (I57.7).
+    // (I57.7), + 6 for its Slaughterhouse, Ramstein, the Black Guard, Rivendare and his
+    // skeletons (I57.8).
     assert_eq!(
         checked,
         53 + 26
@@ -296,6 +300,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 9
             + 4
             + 9
+            + 6
             + 6
     );
 }
