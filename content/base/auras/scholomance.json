@@ -100,6 +100,50 @@
         }
       ],
       "notes": "Spec 14 \u00a722.3: Defiling Aura's pulse (17697: shadow resistance \u2212100) as shadow damage taken +15 % for 3 s, renewed every 2 s while Marduk stands."
+    },
+    {
+      "id": "aura:boss.jandice.illusions",
+      "name": "Illusion",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3 (`[DGN-103]`): Jandice's three Illusions wake together at 50 % health (her Illusion 17773, vmangos `boss_jandice_barov`, simplified to one wave). `Activate` wakes every inactive ally at once."
+    },
+    {
+      "id": "aura:boss.gandling.shadow_portal",
+      "name": "Shadow Portal",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3 (`[DGN-103]`): Gandling's three Risen Guardians wake together at 50 % health (his Shadow Portal, which sends a hero into a room of risen dead every 16-35 s in vanilla, simplified to one wave). `Activate` wakes every inactive ally at once."
     }
   ]
 }

@@ -629,6 +629,23 @@
         }
       ],
       "notes": "Spec 14 §21.6: damage done +10 % and damage taken +15 %, on the party."
+    },
+    {
+      "id": "aura:modifier.bonechill",
+      "name": "Bonechill",
+      "icon": "Spell_Frost_FrostArmor02",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 §22.6: armor -20 %, on the party."
     }
   ]
 }

@@ -289,6 +289,36 @@
       "links": [],
       "open_sky_below_zero": true,
       "notes": "Issue #55 I55.11. Entrance 6, North's only door, beside Guard Mol'dar. open_sky_below_zero as East and West. The order is the plan's and --orders' shortest of 120 with the king last (1743.2 yd). The ends pin where each trash segment hands over to its boss's approach, each on a waypoint of the first walk (Kromcrush's on the straight to his room): without them the proportional cuts moved 10-30 ticks on every run and never settled. Every waypoint stays in North's box (x >= 240, y >= -144.99): the lowest x is 254.8 and the lowest y -21.7. The interior is shared with East and West."
+    },
+    {
+      "dungeon": "scholomance",
+      "entrance": [190.819, 126.329, 137.227],
+      "entrance_source": "vmangos areatrigger_teleport 2567, Scholomance - Entrance",
+      "entrance_trigger": 2567,
+      "aliases": ["scholo", "sch"],
+      "ends": {
+        "entrance": [200.64, 108.81, 128.6],
+        "upper_halls": [262.14, 124.81, 110.0],
+        "the_reliquary": [259.14, 161.81, 95.9],
+        "kirtonos_brazier_passage": [271.14, 120.31, 110.0],
+        "chamber_of_summoning": [95.14, 152.31, 109.5],
+        "rattlegore_chamber_passage": [72.14, 177.31, 102.1],
+        "viewing_hall": [199.64, 105.81, 104.8],
+        "viewing_room_passage": [154.14, 76.31, 103.0],
+        "west_halls": [60.14, 142.81, 83.5],
+        "ossuary_west": [147.64, -0.69, 89.0],
+        "ossuary_south": [181.64, -35.69, 89.0],
+        "ossuary_east": [215.14, 0.31, 89.0],
+        "illucia_room_passage": [188.64, -0.19, 75.6],
+        "lower_ossuary_south": [181.14, -47.19, 75.4],
+        "lower_ossuary_west": [164.64, -2.69, 75.6]
+      },
+      "bosses": {
+        "kirtonos_brazier": [325.1, 93.6, 101.6],
+        "gandling_centre": [180.771, -5.4286, 75.5702]
+      },
+      "links": [],
+      "notes": "Issue #56 I56.6. Areatrigger 2567, the only door in (the Balcony Exits 2547-2549 are not used). The tiled SchoolofNecromancy.wdt's four middle tiles place ruinedkeep_crypt_instance.wmo; the walk climbs from the door (z 137) down through four floors to the Ossuary (z 75) with no links. Two stand-ins for bosses with no spawn row: kirtonos_brazier on the Brazier of the Herald (gameobject 175564; AzerothCore's KirtonosSpawn, 315.0, 70.5, 102.15, where he lands from the air, snaps to no floor), and gandling_centre at AzerothCore's Darkmaster Gandling spawn in the Ossuary's centre (creature 247104; vmangos has no row and no C++ for him). The order is --orders' shortest that keeps Jandice before Kirtonos (3438.1 yd, rank 1339 of 39916800 with Gandling last; every shorter order puts Kirtonos first): the Ossuary's upper rooms (Malicia, Krastinov, Polkelt), then the lower (Illucia, Alexei, The Ravenian). The ends pin each trash cut on a waypoint of the first walk, as North's, so the cuts settle; ossuary_west runs on to the end of the split malicia_room_passage, which had no clear arena."
     }
   ]
 }

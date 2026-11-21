@@ -225,6 +225,15 @@
       "reward_mult_bp": 11500,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §21.6: heroes deal +10 % damage and take +15 %, from the Gordok Green Grog; the first two-sided modifier. Unlocked by Dire Maul: North (issue #55 D5 (a))."
+    },
+    {
+      "id": "modifier:bonechill",
+      "name": "Bonechill",
+      "icon": "Spell_Frost_FrostArmor02",
+      "on_party": "aura:modifier.bonechill",
+      "reward_mult_bp": 11000,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §22.6: heroes' armor -20 %, from Ras Frostwhisper's cold through the crypt; the first modifier that cuts armor. Unlocked by Scholomance (issue #56 D5 (a))."
     }
   ]
 }

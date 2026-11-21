@@ -1,0 +1,394 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:scholo.boss_drops",
+      "entries": [
+        {
+          "item": "item:ancient_bone_bow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:barovian_family_sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:beaststalkers_cap",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:belt_of_the_ordained",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bindings_of_elements",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_hauberk",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_legguards",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bone_golem_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonebrace_hauberk",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonechill_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonecreeper_stylus",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:boots_of_the_shrieker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:burial_shawl",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_armor",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:clutch_of_andros",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:coif_of_elements",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dark_advisors_pendant",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:death_knight_sabatons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_chestplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_sabatons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deaths_clutch",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:devout_crown",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:don_mauricios_band_of_domination",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreadmist_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreadmist_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreadmist_mask",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreadmist_wraps",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ebon_hilt_of_marduk",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:freezing_lich_robes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:frightalon",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:frightskull_shaft",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:frostbite_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gargoyle_slashers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ghostloom_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gravestone_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heart_of_the_fiend",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:iceblade_hacker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:icy_tomb_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:intricately_runed_shield",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:libram_of_divinity",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lightforge_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lightforge_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:loomguard_armbraces",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magisters_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_cuffs",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_robe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rattlecage_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:royal_cap_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowcraft_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowcraft_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowy_mail_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shivery_handwraps",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silent_fang",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:spellbound_tome",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:staff_of_metanoia",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stoneform_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tombstone_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:totem_of_sustaining",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wildheart_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wildheart_cowl",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windreaver_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:witchblade",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "Spec 14 §22.4: Scholomance exports no Uncommon, so the clear-chest pool is every Rare it exports (the bosses' own picks and reference 30289's sets), one pick, Shadowfang Keep's `boss_drops` shape; the two Epics (Alanna's Embrace, Headmaster's Charge) and the Rock Mace (Common) left out. Also the dungeon's `boss_loot_floor`."
+    },
+    {
+      "id": "loot:chest.scholomance",
+      "entries": [
+        {
+          "reference": "loot:scholo.boss_drops",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:scholo.boss_drops",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        175000,
+        185000
+      ],
+      "notes": "Spec 14 §22.4: one guaranteed pick of the pool, a 35 % second, 17.5-18.5 gold, a step above Dire Maul: North's."
+    }
+  ]
+}

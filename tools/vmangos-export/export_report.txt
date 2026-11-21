@@ -119,7 +119,7 @@ Creature scale by dungeon, over tuning:stat_conversion:
   dire_maul_east: health 15000 bp, damage 9500 bp, armor 10000 bp
   dire_maul_west: health 13500 bp, damage 8500 bp, armor 10000 bp
   dire_maul_north: health 14000 bp, damage 9700 bp, armor 10000 bp
-  scholomance: health 14000 bp, damage 9700 bp, armor 10000 bp
+  scholomance: health 14000 bp, damage 8200 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 22
   Classification differs from vmangos rank: 178

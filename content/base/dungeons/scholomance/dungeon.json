@@ -1,0 +1,422 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:scholomance",
+      "name": "Scholomance",
+      "tier": 22,
+      "level_range": [
+        57,
+        60
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/md_ruinedkeep/ruinedkeep_crypt_instance.wmo",
+        "map_id": 289
+      },
+      "zones": [
+        "upper_halls",
+        "the_reliquary",
+        "chamber_of_summoning",
+        "great_ossuary"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 170,
+        "max_steps_between_fights": 320
+      },
+      "pack_table": [
+        {
+          "pack": "pack:scholo.students",
+          "weight": 20,
+          "zones": [
+            "upper_halls"
+          ]
+        },
+        {
+          "pack": "pack:scholo.adepts",
+          "weight": 20,
+          "zones": [
+            "upper_halls"
+          ]
+        },
+        {
+          "pack": "pack:scholo.necromancers",
+          "weight": 20,
+          "zones": [
+            "upper_halls"
+          ]
+        },
+        {
+          "pack": "pack:scholo.summoners",
+          "weight": 15,
+          "zones": [
+            "upper_halls"
+          ]
+        },
+        {
+          "pack": "pack:scholo.spectres",
+          "weight": 15,
+          "zones": [
+            "upper_halls"
+          ]
+        },
+        {
+          "pack": "pack:scholo.researchers",
+          "weight": 10,
+          "zones": [
+            "upper_halls"
+          ]
+        },
+        {
+          "pack": "pack:scholo.aberrations",
+          "weight": 40,
+          "zones": [
+            "the_reliquary"
+          ]
+        },
+        {
+          "pack": "pack:scholo.ghouls",
+          "weight": 30,
+          "zones": [
+            "the_reliquary"
+          ]
+        },
+        {
+          "pack": "pack:scholo.corpses",
+          "weight": 30,
+          "zones": [
+            "the_reliquary"
+          ]
+        },
+        {
+          "pack": "pack:scholo.hatchlings",
+          "weight": 40,
+          "zones": [
+            "chamber_of_summoning"
+          ]
+        },
+        {
+          "pack": "pack:scholo.constructs",
+          "weight": 35,
+          "zones": [
+            "chamber_of_summoning"
+          ]
+        },
+        {
+          "pack": "pack:scholo.handlers",
+          "weight": 25,
+          "zones": [
+            "chamber_of_summoning"
+          ]
+        },
+        {
+          "pack": "pack:scholo.unstable",
+          "weight": 40,
+          "zones": [
+            "great_ossuary"
+          ]
+        },
+        {
+          "pack": "pack:scholo.occultists",
+          "weight": 35,
+          "zones": [
+            "great_ossuary"
+          ]
+        },
+        {
+          "pack": "pack:scholo.bones",
+          "weight": 25,
+          "zones": [
+            "great_ossuary"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.eva_sarkhoff",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance",
+          "zone": "upper_halls",
+          "length_ticks": 32,
+          "encounters": false
+        },
+        {
+          "id": "upper_halls",
+          "zone": "upper_halls",
+          "length_ticks": 252
+        },
+        {
+          "id": "the_reliquary",
+          "zone": "the_reliquary",
+          "length_ticks": 218
+        },
+        {
+          "id": "jandice_vault",
+          "zone": "the_reliquary",
+          "length_ticks": 134,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.jandice"
+          }
+        },
+        {
+          "id": "kirtonos_brazier_passage",
+          "zone": "the_reliquary",
+          "length_ticks": 358
+        },
+        {
+          "id": "kirtonos_brazier",
+          "zone": "the_reliquary",
+          "length_ticks": 90,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.kirtonos"
+          }
+        },
+        {
+          "id": "chamber_of_summoning",
+          "zone": "chamber_of_summoning",
+          "length_ticks": 329
+        },
+        {
+          "id": "rattlegore_chamber_passage",
+          "zone": "chamber_of_summoning",
+          "length_ticks": 69
+        },
+        {
+          "id": "rattlegore_chamber",
+          "zone": "chamber_of_summoning",
+          "length_ticks": 89,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.rattlegore"
+          }
+        },
+        {
+          "id": "viewing_hall",
+          "zone": "upper_halls",
+          "length_ticks": 327
+        },
+        {
+          "id": "viewing_room_passage",
+          "zone": "upper_halls",
+          "length_ticks": 76
+        },
+        {
+          "id": "viewing_room",
+          "zone": "upper_halls",
+          "length_ticks": 84,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:scholo.marduk",
+              "pack:scholo.vectus"
+            ]
+          }
+        },
+        {
+          "id": "west_halls",
+          "zone": "upper_halls",
+          "length_ticks": 157
+        },
+        {
+          "id": "ras_laboratory",
+          "zone": "upper_halls",
+          "length_ticks": 106,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.ras"
+          }
+        },
+        {
+          "id": "ossuary_west",
+          "zone": "great_ossuary",
+          "length_ticks": 403
+        },
+        {
+          "id": "malicia_room",
+          "zone": "great_ossuary",
+          "length_ticks": 84,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.malicia"
+          }
+        },
+        {
+          "id": "ossuary_south",
+          "zone": "great_ossuary",
+          "length_ticks": 159
+        },
+        {
+          "id": "krastinov_room",
+          "zone": "great_ossuary",
+          "length_ticks": 84,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.krastinov"
+          }
+        },
+        {
+          "id": "ossuary_east",
+          "zone": "great_ossuary",
+          "length_ticks": 161
+        },
+        {
+          "id": "polkelt_room",
+          "zone": "great_ossuary",
+          "length_ticks": 82,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.polkelt"
+          }
+        },
+        {
+          "id": "illucia_room_passage",
+          "zone": "great_ossuary",
+          "length_ticks": 189
+        },
+        {
+          "id": "illucia_room",
+          "zone": "great_ossuary",
+          "length_ticks": 98,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.illucia"
+          }
+        },
+        {
+          "id": "lower_ossuary_south",
+          "zone": "great_ossuary",
+          "length_ticks": 152
+        },
+        {
+          "id": "alexei_room",
+          "zone": "great_ossuary",
+          "length_ticks": 62,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.alexei"
+          }
+        },
+        {
+          "id": "lower_ossuary_west",
+          "zone": "great_ossuary",
+          "length_ticks": 125
+        },
+        {
+          "id": "ravenian_room",
+          "zone": "great_ossuary",
+          "length_ticks": 77,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.ravenian"
+          }
+        },
+        {
+          "id": "gandling_centre",
+          "zone": "great_ossuary",
+          "length_ticks": 98,
+          "encounters": false,
+          "node": {
+            "boss": "pack:scholo.gandling"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "great_ossuary",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.scholomance",
+      "boss_loot_floor": "loot:scholo.boss_drops",
+      "clear_xp": 4300,
+      "clear_guild_xp": 1075,
+      "wipe_guild_xp": 225,
+      "clear_at_node": 26,
+      "recommended_item_level": 67,
+      "unlock_requires": [
+        "dungeon:dire_maul_north"
+      ],
+      "unlocks_modifiers": [
+        "modifier:bonechill"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenScholomance.blp",
+      "source": {
+        "notes": "Spec 14 §22. The Barovs' crypt school under Caer Darrow (map 289, its own map, tiled SchoolofNecromancy.wdt whose four middle tiles place ruinedkeep_crypt_instance.wmo, issue #56): entered by areatrigger 2567 (Scholomance - Entrance). Twelve boss nodes: Jandice Barov with three Illusions at 50 %, Kirtonos the Herald (no spawn row: a stand-in at AzerothCore's KirtonosSpawn by the Brazier of the Herald), Rattlegore, Marduk Blackpool then Vectus with no restore, Ras Frostwhisper, the Ossuary's six one node each, and Darkmaster Gandling (no spawn row in vmangos: a stand-in at AzerothCore's spawn in the Ossuary's centre) with three Risen Guardians at 50 %, the clear. Hall view: a first guess outside exit 2568 looking at the crypt door on Caer Darrow; frame it with `just hall-view scholomance`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/md_ruinedkeep/ruinedkeep_crypt.wmo",
+        "camera": {
+          "pos_milli": [
+            1273910,
+            -2568090,
+            93800
+          ],
+          "look_at_milli": [
+            1273910,
+            -2553090,
+            92800
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

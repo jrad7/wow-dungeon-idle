@@ -34,6 +34,7 @@ mod prepare;
 mod rfd;
 mod rfk;
 mod rolls;
+mod scholo;
 mod sfk;
 mod sma;
 mod smc;

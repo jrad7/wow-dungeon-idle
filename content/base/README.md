@@ -439,6 +439,18 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `loot/dire_maul_north.json` holds the chest: the ten Uncommons the wing exports. Its own
   prelude is `event:prelude.knot_thimblejack`; clearing it unlocks Gordok Brew (heroes +10 %
   damage done and +15 % damage taken).
+- **Scholomance** (spec 14 §22, issue #56): the Barovs' crypt school under Caer Darrow, map 289
+  of its own. Its creatures are exported into `generated/*/scholomance.json` (I56.2–I56.5).
+  `dungeons/scholomance/` (I56.6) walks twelve boss nodes over four floors: Jandice Barov,
+  Kirtonos the Herald (no spawn row: a stand-in by the Brazier of the Herald), Rattlegore,
+  Marduk Blackpool then Vectus (one node, no restore), Ras Frostwhisper, the Great Ossuary's
+  six one node each, and Darkmaster Gandling (a stand-in in the Ossuary's centre, the clear
+  node). Four zones and 15 trash packs. In `auras/scholomance.json` Jandice's and Gandling's
+  opening auras wake three Illusions and three Risen Guardians at 50 % health
+  (`inactive_at_start`, `optional`). Scholomance exports no Uncommon, so
+  `loot/scholomance.json`'s chest draws from its Rares (`loot:scholo.boss_drops`). Its own
+  prelude is `event:prelude.eva_sarkhoff`; clearing it unlocks Bonechill (heroes' armor
+  −20 %).
 
 ## What is real and what is authored
 

@@ -1842,6 +1842,47 @@
         }
       ],
       "notes": "Spec 14 §21.7, issue #55 D6 (a): Dire Maul: North's own prelude, Old Ironbark's shape."
+    },
+    {
+      "id": "event:prelude.eva_sarkhoff",
+      "name": "Eva Sarkhoff",
+      "text": "Caer Darrow is quiet under its mist, and the dead walk its lawns. In the ruined house by the jetty a pale woman waits beside her husband's ghost. \"I am Eva Sarkhoff. We taught in that school once, before the Barovs sold it to the Cult of the Damned,\" she says. \"Its students learn one craft: shadow, and the death it brings. Let me lay a ward on you before you go down. It is little enough, but it will turn the worst of their spells.\"",
+      "options": [
+        {
+          "label": "Accept her ward",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.eva_sarkhoff",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Thank her and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §22.7, issue #56 D6 (a): Scholomance's own prelude, Old Ironbark's shape."
     }
   ]
 }

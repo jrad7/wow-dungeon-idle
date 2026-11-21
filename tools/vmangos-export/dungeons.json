@@ -178,7 +178,7 @@
       "slug": "scholomance",
       "map_id": 289,
       "health_scale_bp": 14000,
-      "damage_scale_bp": 9700,
+      "damage_scale_bp": 8200,
       "armor_scale_bp": 10000
     }
   ]

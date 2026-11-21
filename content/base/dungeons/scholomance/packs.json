@@ -1,0 +1,452 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:scholo.students",
+      "name": "Scholomance Students",
+      "units": [
+        {
+          "creature": "creature:scholomance_neophyte",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scholomance_neophyte",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scholomance_acolyte",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `upper_halls`."
+    },
+    {
+      "id": "pack:scholo.adepts",
+      "name": "Scholomance Adepts",
+      "units": [
+        {
+          "creature": "creature:scholomance_adept",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scholomance_adept",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scholomance_necrolyte",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `upper_halls`."
+    },
+    {
+      "id": "pack:scholo.necromancers",
+      "name": "Scholomance Necromancer",
+      "units": [
+        {
+          "creature": "creature:risen_guard"
+        },
+        {
+          "creature": "creature:risen_guard"
+        },
+        {
+          "creature": "creature:scholomance_necromancer",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `upper_halls`."
+    },
+    {
+      "id": "pack:scholo.summoners",
+      "name": "Scholomance Summoners",
+      "units": [
+        {
+          "creature": "creature:scholomance_dark_summoner",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scholomance_necromancer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scholomance_necrolyte",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `upper_halls`."
+    },
+    {
+      "id": "pack:scholo.spectres",
+      "name": "Spectral Tutors",
+      "units": [
+        {
+          "creature": "creature:spectral_tutor",
+          "row": "back"
+        },
+        {
+          "creature": "creature:spectral_tutor",
+          "row": "back"
+        },
+        {
+          "creature": "creature:spectral_researcher",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `upper_halls`."
+    },
+    {
+      "id": "pack:scholo.researchers",
+      "name": "Spectral Researchers",
+      "units": [
+        {
+          "creature": "creature:spectral_researcher",
+          "row": "back"
+        },
+        {
+          "creature": "creature:spectral_researcher",
+          "row": "back"
+        },
+        {
+          "creature": "creature:scholomance_adept",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `upper_halls`."
+    },
+    {
+      "id": "pack:scholo.aberrations",
+      "name": "Risen Aberrations",
+      "units": [
+        {
+          "creature": "creature:risen_aberration"
+        },
+        {
+          "creature": "creature:risen_aberration"
+        },
+        {
+          "creature": "creature:risen_aberration"
+        },
+        {
+          "creature": "creature:risen_aberration"
+        },
+        {
+          "creature": "creature:risen_aberration"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `the_reliquary`."
+    },
+    {
+      "id": "pack:scholo.ghouls",
+      "name": "Diseased Ghouls",
+      "units": [
+        {
+          "creature": "creature:diseased_ghoul"
+        },
+        {
+          "creature": "creature:diseased_ghoul"
+        },
+        {
+          "creature": "creature:diseased_ghoul"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `the_reliquary`."
+    },
+    {
+      "id": "pack:scholo.corpses",
+      "name": "Reanimated Corpses",
+      "units": [
+        {
+          "creature": "creature:reanimated_corpse"
+        },
+        {
+          "creature": "creature:reanimated_corpse"
+        },
+        {
+          "creature": "creature:reanimated_corpse"
+        },
+        {
+          "creature": "creature:reanimated_corpse"
+        },
+        {
+          "creature": "creature:diseased_ghoul"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `the_reliquary`."
+    },
+    {
+      "id": "pack:scholo.hatchlings",
+      "name": "Plagued Hatchlings",
+      "units": [
+        {
+          "creature": "creature:plagued_hatchling"
+        },
+        {
+          "creature": "creature:plagued_hatchling"
+        },
+        {
+          "creature": "creature:plagued_hatchling"
+        },
+        {
+          "creature": "creature:plagued_hatchling"
+        },
+        {
+          "creature": "creature:scholomance_handler"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `chamber_of_summoning`."
+    },
+    {
+      "id": "pack:scholo.constructs",
+      "name": "Risen Constructs",
+      "units": [
+        {
+          "creature": "creature:risen_construct"
+        },
+        {
+          "creature": "creature:risen_construct"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `chamber_of_summoning`."
+    },
+    {
+      "id": "pack:scholo.handlers",
+      "name": "Scholomance Handler",
+      "units": [
+        {
+          "creature": "creature:scholomance_handler"
+        },
+        {
+          "creature": "creature:risen_construct"
+        },
+        {
+          "creature": "creature:plagued_hatchling"
+        },
+        {
+          "creature": "creature:plagued_hatchling"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `chamber_of_summoning`."
+    },
+    {
+      "id": "pack:scholo.unstable",
+      "name": "Unstable Corpses",
+      "units": [
+        {
+          "creature": "creature:unstable_corpse"
+        },
+        {
+          "creature": "creature:unstable_corpse"
+        },
+        {
+          "creature": "creature:unstable_corpse"
+        },
+        {
+          "creature": "creature:unstable_corpse"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `great_ossuary`."
+    },
+    {
+      "id": "pack:scholo.occultists",
+      "name": "Scholomance Occultist",
+      "units": [
+        {
+          "creature": "creature:splintered_skeleton"
+        },
+        {
+          "creature": "creature:splintered_skeleton"
+        },
+        {
+          "creature": "creature:scholomance_occultist",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `great_ossuary`."
+    },
+    {
+      "id": "pack:scholo.bones",
+      "name": "Splintered Skeletons",
+      "units": [
+        {
+          "creature": "creature:splintered_skeleton"
+        },
+        {
+          "creature": "creature:splintered_skeleton"
+        },
+        {
+          "creature": "creature:unstable_corpse"
+        },
+        {
+          "creature": "creature:unstable_corpse"
+        }
+      ],
+      "notes": "Spec 14 §22.2: zone `great_ossuary`."
+    },
+    {
+      "id": "pack:scholo.jandice",
+      "name": "Jandice Barov",
+      "units": [
+        {
+          "creature": "creature:jandice_barov"
+        },
+        {
+          "creature": "creature:illusion_of_jandice_barov",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:illusion_of_jandice_barov",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:illusion_of_jandice_barov",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.jandice.illusions"
+      ],
+      "notes": "Spec 14 §22.3 (`[DGN-103]`): three Illusions of Jandice Barov wait, inactive and `optional`, until she falls below 50 % (her Illusion 17773, simplified to one wave)."
+    },
+    {
+      "id": "pack:scholo.kirtonos",
+      "name": "Kirtonos the Herald",
+      "units": [
+        {
+          "creature": "creature:kirtonos_the_herald"
+        }
+      ],
+      "notes": "Spec 14 §22.3 (`[DGN-103]`): alone, fought at the walk's stand-in where the Brazier of the Herald summons him."
+    },
+    {
+      "id": "pack:scholo.rattlegore",
+      "name": "Rattlegore",
+      "units": [
+        {
+          "creature": "creature:rattlegore"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in the Chamber of Summoning."
+    },
+    {
+      "id": "pack:scholo.marduk",
+      "name": "Marduk Blackpool",
+      "units": [
+        {
+          "creature": "creature:marduk_blackpool"
+        }
+      ],
+      "notes": "Spec 14 §22.3 (`[DGN-102]`): the Viewing Room's first pack; Vectus follows with no restore."
+    },
+    {
+      "id": "pack:scholo.vectus",
+      "name": "Vectus",
+      "units": [
+        {
+          "creature": "creature:vectus"
+        }
+      ],
+      "notes": "Spec 14 §22.3 (`[DGN-102]`): the Viewing Room's second pack, right after Marduk."
+    },
+    {
+      "id": "pack:scholo.ras",
+      "name": "Ras Frostwhisper",
+      "units": [
+        {
+          "creature": "creature:ras_frostwhisper"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in the Laboratory."
+    },
+    {
+      "id": "pack:scholo.malicia",
+      "name": "Instructor Malicia",
+      "units": [
+        {
+          "creature": "creature:instructor_malicia"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in her Ossuary room."
+    },
+    {
+      "id": "pack:scholo.ravenian",
+      "name": "The Ravenian",
+      "units": [
+        {
+          "creature": "creature:the_ravenian"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in his Ossuary room."
+    },
+    {
+      "id": "pack:scholo.polkelt",
+      "name": "Lorekeeper Polkelt",
+      "units": [
+        {
+          "creature": "creature:lorekeeper_polkelt"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in his Ossuary room."
+    },
+    {
+      "id": "pack:scholo.krastinov",
+      "name": "Doctor Theolen Krastinov",
+      "units": [
+        {
+          "creature": "creature:doctor_theolen_krastinov"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in his Ossuary room."
+    },
+    {
+      "id": "pack:scholo.illucia",
+      "name": "Lady Illucia Barov",
+      "units": [
+        {
+          "creature": "creature:lady_illucia_barov"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in her Ossuary room."
+    },
+    {
+      "id": "pack:scholo.alexei",
+      "name": "Lord Alexei Barov",
+      "units": [
+        {
+          "creature": "creature:lord_alexei_barov"
+        }
+      ],
+      "notes": "Spec 14 §22.3: alone, in his Ossuary room."
+    },
+    {
+      "id": "pack:scholo.gandling",
+      "name": "Darkmaster Gandling",
+      "units": [
+        {
+          "creature": "creature:darkmaster_gandling"
+        },
+        {
+          "creature": "creature:risen_guardian",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:risen_guardian",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:risen_guardian",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.gandling.shadow_portal"
+      ],
+      "notes": "Spec 14 §22.3 (`[DGN-103]`): at the walk's stand-in in the Ossuary's centre; three Risen Guardians wait, inactive and `optional`, until he falls below 50 % (his Shadow Portal, simplified to one wave)."
+    }
+  ]
+}

@@ -677,6 +677,22 @@
         }
       ],
       "notes": "Spec 14 §21.7: haste +5 % for the run."
+    },
+    {
+      "id": "aura:prelude.eva_sarkhoff",
+      "name": "Sarkhoff's Ward",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "buff",
+      "scope": "run",
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 §22.7: shadow damage taken -10 % for the run."
     }
   ]
 }

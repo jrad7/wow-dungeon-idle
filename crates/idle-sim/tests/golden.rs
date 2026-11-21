@@ -162,6 +162,14 @@ const GOLDENS: &[(&str, &str)] = &[
         "dmn_seed1958_party57",
         include_str!("golden/dmn_seed1958_party57.json"),
     ),
+    (
+        "scholo_seed1958",
+        include_str!("golden/scholo_seed1958.json"),
+    ),
+    (
+        "scholo_seed1958_party57",
+        include_str!("golden/scholo_seed1958_party57.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -274,7 +282,11 @@ const GOLDENS: &[(&str, &str)] = &[
 /// `dmw_seed1958` past its West clear with the same level-57 party, each run started the tick
 /// after the last one's `RunFinished`: its first run clears (`dmn_seed1958`), so the wipe golden
 /// `dmn_seed1958_party57` plays one more run after that clear, which wipes on a pack of Gordok
-/// Mage-Lords, and ends after its `RunFinished`.
+/// Mage-Lords, and ends after its `RunFinished`. Scholomance (issue #56 I56.6) extends
+/// `dmn_seed1958` past its North clear with the same level-57 party, each run started the tick
+/// after the last one's `RunFinished`: `scholo_seed1958_party57` is the first run, which wipes on
+/// a pack of Diseased Ghouls and ends after that run's `RunFinished`, and `scholo_seed1958`
+/// retries until a run clears (the second, at 27 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -319,6 +331,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("dmw_seed1958_party57", "wiped", Some(DMW)),
     ("dmn_seed1958", "cleared", Some(DMN)),
     ("dmn_seed1958_party57", "wiped", Some(DMN)),
+    ("scholo_seed1958", "cleared", Some(SCHOLO)),
+    ("scholo_seed1958_party57", "wiped", Some(SCHOLO)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -345,6 +359,7 @@ const UBRS: &str = "dungeon:blackrock_spire_upper";
 const DME: &str = "dungeon:dire_maul_east";
 const DMW: &str = "dungeon:dire_maul_west";
 const DMN: &str = "dungeon:dire_maul_north";
+const SCHOLO: &str = "dungeon:scholomance";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]
