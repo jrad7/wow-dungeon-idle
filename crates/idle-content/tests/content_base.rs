@@ -3584,6 +3584,89 @@ fn stratmg_bastion_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §23.3, §23.4: Stratholme: Main Gate's last bosses, Cannon Master Willey with
+// his Crimson Rifleman (normal, no loot), Grand Crusader Dathrohan and Balnazzar, are exported at
+// their dump levels with the abilities §23.3 gives them (Willey's and Dathrohan's from vmangos'
+// C++), and Dathrohan's table, coin only by `overrides/loot/stratholme_main_gate.json`, reaches
+// none of Balnazzar's items, so the one boss node pays table 10813 once (issue #57 D4, I57.4).
+#[test]
+fn stratmg_crusade_follows_spec_14() {
+    use idle_content::id::{CreatureId, LootId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level) in [
+        ("cannon_master_willey", Classification::Boss, [60, 60]),
+        ("crimson_rifleman", Classification::Normal, [60, 60]),
+        ("grand_crusader_dathrohan", Classification::Boss, [62, 62]),
+        ("balnazzar", Classification::Boss, [62, 62]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    for (slug, abilities) in [
+        ("cannon_master_willey", &["pummel", "knock_away"][..]),
+        ("crimson_rifleman", &["shoot"][..]),
+        (
+            "grand_crusader_dathrohan",
+            &[
+                "crusaders_hammer",
+                "crusader_strike",
+                "holy_strike",
+                "mind_blast",
+            ][..],
+        ),
+        (
+            "balnazzar",
+            &[
+                "dominate_mind",
+                "psychic_scream",
+                "mind_blast",
+                "shadow_shock",
+            ][..],
+        ),
+    ] {
+        for a in abilities {
+            let ability = format!("ability:creature.{a}");
+            assert!(
+                gambits(slug)
+                    .gambits
+                    .iter()
+                    .any(|g| matches!(&g.ability, AbilityRef::Ability(x) if x.as_str() == ability)),
+                "{slug} does not use {ability}"
+            );
+        }
+    }
+    assert!(
+        creature("crimson_rifleman").loot.is_none(),
+        "the Crimson Rifleman drops nothing"
+    );
+    let dathrohan = creature("grand_crusader_dathrohan");
+    assert_eq!(
+        dathrohan.loot.as_ref().map(|l| l.as_str()),
+        Some("loot:grand_crusader_dathrohan")
+    );
+    let mut his = BTreeSet::new();
+    reached_items(&db, dathrohan.loot.as_ref().unwrap(), false, &mut his);
+    assert!(his.is_empty(), "Dathrohan's table reaches items: {his:?}");
+    let mut balnazzars = BTreeSet::new();
+    reached_items(
+        &db,
+        &LootId::new("loot:balnazzar").unwrap(),
+        true,
+        &mut balnazzars,
+    );
+    assert!(
+        balnazzars.contains("item:crown_of_tyranny"),
+        "Balnazzar keeps the Grand Crusader's items: {balnazzars:?}"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -4964,7 +5047,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // halls (issue #56, I56.2), 9 for its lower halls (I56.3), 7 for its first bosses (I56.4),
     // 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5), 10 for Stratholme: Main
     // Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2), 9 for its
-    // Scarlet Bastion trash, Malor and Galford (I57.3):
+    // Scarlet Bastion trash, Malor and Galford (I57.3), 4 for Willey, his Crimson Rifleman,
+    // Dathrohan and Balnazzar (I57.4):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -5013,6 +5097,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 8
             + 10
             + 9
+            + 4
     );
 }
 
@@ -5093,7 +5178,8 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #56, I56.2: Scholomance's upper halls, 4. I56.3: its lower halls, 4. I56.4: its first
     // bosses, 30. I56.5: the Ossuary's six and Gandling, 38.
     // Issue #57, I57.2: Stratholme: Main Gate's streets, Hearthsinger, The Unforgiven and Timmy, 16.
-    // I57.3: its Scarlet Bastion trash, Malor and Galford, 6.
+    // I57.3: its Scarlet Bastion trash, Malor and Galford, 6. I57.4: Willey, Dathrohan and
+    // Balnazzar, 16.
     assert_eq!(
         worn,
         636 + 29
@@ -5158,7 +5244,8 @@ fn every_wearable_item_has_a_display_id() {
             + 30
             + 38
             + 16
-            + 6,
+            + 6
+            + 16,
         "the export's items and the stand-ins"
     );
 }
@@ -5215,7 +5302,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Kirtonos and Marduk; Rattlegore, Vectus and Ras hold none), 6 of its 8 Ossuary and Gandling
 // kits (I56.5: The Ravenian and the Risen Guardian hold none), 3 of Stratholme: Main Gate's 10
 // street and first-boss kits (issue #57, I57.2: the Skeletal Guardian and Berserker and
-// Hearthsinger Forresten), all 9 of its Scarlet Bastion, Malor and Galford kits (I57.3); the exporter
+// Hearthsinger Forresten), all 9 of its Scarlet Bastion, Malor and Galford kits (I57.3), 3 of its
+// 4 Crusade kits (I57.4: Balnazzar, a dreadlord, holds none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -5277,6 +5365,7 @@ fn kit_creatures_hold_their_weapons() {
             + 6
             + 3
             + 9
+            + 3
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

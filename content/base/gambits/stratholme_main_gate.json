@@ -617,6 +617,120 @@
         }
       ],
       "notes": "Spec 14 \u00a723.3, from the dump (list 108110, EventAI 10811xx): Pyroblast 17274 once at the pull as the new `pyroblast`, Burning Winds 17293 on his target as the new `burning_winds` (a fire hit, a 2 s `stunned`, the target's threat set to 0), Fire Nova 17366 as the shared `fire_nova`."
+    },
+    {
+      "id": "gambit:creature.cannon_master_willey.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.pummel",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3, from vmangos' C++ (`boss_cannon_master_willey`): Pummel 15615 on his target (every 12 s) as the shared `pummel` (a hit and an `interrupt`), Knock Away 10101 (every 15-20 s) as the shared `knock_away`, a heavy hit with no knockback. His Shoot 20463 is left out: the script fires it only while his target stands 8-27 yards off, and the tank holds him in melee. His Crimson Riflemen (summoned three at a time every 10 s in vmangos) are one wave of three that his pack wakes at 75 % (I57.5)."
+    },
+    {
+      "id": "gambit:creature.crimson_rifleman.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3: Willey's Crimson Rifleman, from the dump (spell list 110540): Shoot 17353 on its target as the shared `shoot`. No spawn row and no loot (loot_id 0). Its EventAI's death to the Scarlet Cannon's fire (17278) is left out: no cannon to use."
+    },
+    {
+      "id": "gambit:creature.grand_crusader_dathrohan.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.crusaders_hammer",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.crusader_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.holy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3, from vmangos' C++ (`boss_dathrohan_balnazzar`, before the change): Crusader's Hammer 17286 (every 12 s) as the new `crusaders_hammer`, a 2 s party `stunned`; Crusader Strike 17281 (physical, every 15 s; its holy-taken stack is left out) as the shared `crusader_strike`; Holy Strike 17284 (holy, every 15 s) as the shared `holy_strike`; Mind Blast 17287 (every 15-20 s) as the shared `mind_blast`. Below 40 % he becomes Balnazzar at full health; here that is the node's second pack (I57.5). The skeletons he raises on death are left out."
+    },
+    {
+      "id": "gambit:creature.balnazzar.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.dominate_mind",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.psychic_scream",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.shadow_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3, from the dump (spell list 108130) and vmangos' C++: Domination 17405 on a random hero but his target as the shared `dominate_mind` (a 3 s `stunned`, no charm primitive); Psychic Scream 13704 as the shared `psychic_scream`; Mind Blast 17287 and Shadow Shock 17399 on his target as the shared two. Sleep 12098 is left out: four mechanics already, and his Mind Blast would wake an `asleep` hero. No spawn row: he is Dathrohan changed."
     }
   ]
 }

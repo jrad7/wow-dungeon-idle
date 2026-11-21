@@ -5431,6 +5431,49 @@
         "ability:creature.fire_nova"
       ],
       "gambits": "gambit:creature.archivist_galford.default"
+    },
+    {
+      "entry": 10997,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.pummel",
+        "ability:creature.knock_away"
+      ],
+      "gambits": "gambit:creature.cannon_master_willey.default"
+    },
+    {
+      "entry": 11054,
+      "dungeon": "stratholme_main_gate",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.crimson_rifleman.default"
+    },
+    {
+      "entry": 10812,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.crusaders_hammer",
+        "ability:creature.crusader_strike",
+        "ability:creature.holy_strike",
+        "ability:creature.mind_blast"
+      ],
+      "gambits": "gambit:creature.grand_crusader_dathrohan.default"
+    },
+    {
+      "entry": 10813,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.mind_blast",
+        "ability:creature.shadow_shock",
+        "ability:creature.psychic_scream",
+        "ability:creature.dominate_mind"
+      ],
+      "gambits": "gambit:creature.balnazzar.default"
     }
   ]
 }

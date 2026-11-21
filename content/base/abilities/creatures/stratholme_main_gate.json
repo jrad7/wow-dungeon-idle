@@ -413,6 +413,35 @@
         "spell_visual": 2253
       },
       "notes": "Spec 14 \u00a723.3: Archivist Galford's Pyroblast (17274, EventAI on aggro: 637-740 fire and a burn). Once a fight, at the pull, a big fire hit on his first target; the burn is left out. Shared."
+    },
+    {
+      "id": "ability:creature.crusaders_hammer",
+      "name": "Crusader's Hammer",
+      "icon": "Spell_Holy_SealOfMight",
+      "school": "holy",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.crusaders_hammer"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 322
+      },
+      "notes": "Spec 14 \u00a723.3: Grand Crusader Dathrohan's Crusader's Hammer (17286, holy, instant, vmangos `boss_dathrohan_balnazzar`: first at 8 s, then every 12 s): every hero near him stunned. A 2 s `stunned` on the whole party, no damage, on its 12 s cooldown."
     }
   ]
 }

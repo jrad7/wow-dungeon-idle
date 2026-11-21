@@ -27,6 +27,53 @@
       }
     },
     {
+      "id": "loot:balnazzar",
+      "entries": [
+        {
+          "reference": "loot:ref.10813",
+          "chance_bp": 10000,
+          "count": [
+            1,
+            2
+          ]
+        },
+        {
+          "item": "item:book_of_the_dead",
+          "chance_bp": 137
+        }
+      ],
+      "coin_copper": [
+        461,
+        3148
+      ],
+      "source": {
+        "vmangos_entry": 10813,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:cannon_master_willey",
+      "entries": [
+        {
+          "reference": "loot:ref.30305",
+          "chance_bp": 10000
+        },
+        {
+          "item": "item:red_winter_hat",
+          "chance_bp": 10000,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        1629,
+        2132
+      ],
+      "source": {
+        "vmangos_entry": 10997,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:crimson_battle_mage",
       "entries": [
         {
@@ -802,6 +849,31 @@
       }
     },
     {
+      "id": "loot:grand_crusader_dathrohan",
+      "entries": [
+        {
+          "reference": "loot:ref.10813",
+          "chance_bp": 10000,
+          "count": [
+            1,
+            2
+          ]
+        },
+        {
+          "item": "item:book_of_the_dead",
+          "chance_bp": 137
+        }
+      ],
+      "coin_copper": [
+        461,
+        2307
+      ],
+      "source": {
+        "vmangos_entry": 10813,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:hearthsinger_forresten",
       "entries": [
         {
@@ -1167,6 +1239,65 @@
       }
     },
     {
+      "id": "loot:ref.10813",
+      "entries": [
+        {
+          "item": "item:star_of_mystaria",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:demonshear",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wyrmtongue_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crown_of_tyranny",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gift_of_the_elven_magi",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fire_striders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lightforge_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:hammer_of_the_grand_crusader",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grand_crusaders_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shroud_of_the_nathrezim",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 10813,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30295",
       "entries": [
         {
@@ -1284,6 +1415,65 @@
       ],
       "source": {
         "vmangos_entry": 30301,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30305",
+      "entries": [
+        {
+          "item": "item:willeys_portable_howitzer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:master_cannoneer_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cannonball_runner",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowcraft_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:barrage_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dianas_pearl_necklace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:willeys_back_scratcher",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mantle_of_the_scarlet_crusade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:redemption",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:helm_of_the_new_moon",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30305,
         "vmangos_table": "reference_loot_template"
       }
     },

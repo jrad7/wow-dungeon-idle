@@ -1,0 +1,18 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:grand_crusader_dathrohan",
+      "entries": [],
+      "coin_copper": [
+        461,
+        2307
+      ],
+      "source": {
+        "vmangos_entry": 10813,
+        "vmangos_table": "creature_loot_template"
+      },
+      "notes": "Issue #57 D4, spec 14 \u00a723.4: vmangos gives Grand Crusader Dathrohan (10812) Balnazzar's own table 10813 (loot:ref.10813, Book of the Dead), because in vanilla he becomes Balnazzar and dies once. Here they are one boss node of two packs, so the node would pay that table twice. Dathrohan keeps only the dump's coin; the Grand Crusader's items come only from loot:balnazzar."
+    }
+  ]
+}

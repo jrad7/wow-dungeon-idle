@@ -122,6 +122,24 @@
         }
       ],
       "notes": "Spec 14 \u00a723.3: Burning Winds' stun (17293, 10 s with fire each second) as a 2 s `stunned`; its fire is the ability's hit."
+    },
+    {
+      "id": "aura:creature.crusaders_hammer",
+      "name": "Crusader's Hammer",
+      "icon": "Spell_Holy_SealOfMight",
+      "kind": "debuff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3: Crusader's Hammer's stun (17286, magic, dispellable) as a 2 s `stunned`."
     }
   ]
 }

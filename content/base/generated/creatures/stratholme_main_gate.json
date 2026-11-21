@@ -42,6 +42,84 @@
       }
     },
     {
+      "id": "creature:balnazzar",
+      "name": "Balnazzar",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "demon",
+      "resource": "mana",
+      "stats": {
+        "health": 43512,
+        "resource_max": 15408,
+        "attack_power": 2222,
+        "spell_power": 2222,
+        "armor": 2879,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mind_blast",
+        "ability:creature.shadow_shock",
+        "ability:creature.psychic_scream",
+        "ability:creature.dominate_mind"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.balnazzar.default",
+      "loot": "loot:balnazzar",
+      "display": {
+        "display_id": 10691,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10813,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:cannon_master_willey",
+      "name": "Cannon Master Willey",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 51274,
+        "resource_max": 0,
+        "attack_power": 1041,
+        "spell_power": 1041,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.pummel",
+        "ability:creature.knock_away"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.cannon_master_willey.default",
+      "loot": "loot:cannon_master_willey",
+      "display": {
+        "display_id": 10674,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19132,
+          "off_hand": 19132,
+          "ranged": 20726
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10997,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:crimson_battle_mage",
       "name": "Crimson Battle Mage",
       "level": [
@@ -325,6 +403,43 @@
       }
     },
     {
+      "id": "creature:crimson_rifleman",
+      "name": "Crimson Rifleman",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4273,
+        "resource_max": 0,
+        "attack_power": 149,
+        "spell_power": 149,
+        "armor": 3466,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_rifleman.default",
+      "display": {
+        "display_id": 10820,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19132,
+          "ranged": 6593
+        }
+      },
+      "xp_mult_bp": 0,
+      "source": {
+        "vmangos_entry": 11054,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:ghostly_citizen",
       "name": "Ghostly Citizen",
       "level": [
@@ -355,6 +470,47 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10385,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:grand_crusader_dathrohan",
+      "name": "Grand Crusader Dathrohan",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 36260,
+        "resource_max": 7704,
+        "attack_power": 1235,
+        "spell_power": 1235,
+        "armor": 2879,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.crusaders_hammer",
+        "ability:creature.crusader_strike",
+        "ability:creature.holy_strike",
+        "ability:creature.mind_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.grand_crusader_dathrohan.default",
+      "loot": "loot:grand_crusader_dathrohan",
+      "display": {
+        "display_id": 10545,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23508
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10812,
         "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
       }
     },

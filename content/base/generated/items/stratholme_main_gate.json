@@ -24,6 +24,112 @@
       }
     },
     {
+      "id": "item:barrage_girdle",
+      "name": "Barrage Girdle",
+      "icon": "INV_Belt_18",
+      "display_id": 31171,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "mail",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 6,
+        "intellect": 6,
+        "spirit": 6,
+        "armor": 202
+      },
+      "sell_price_copper": 14944,
+      "buy_price_copper": 74724,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18721
+      }
+    },
+    {
+      "id": "item:book_of_the_dead",
+      "name": "Book of the Dead",
+      "icon": "INV_Misc_Book_06",
+      "display_id": 24039,
+      "quality": "epic",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "sta": 8,
+        "intellect": 15,
+        "spirit": 10
+      },
+      "sell_price_copper": 10452,
+      "buy_price_copper": 41810,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13353
+      }
+    },
+    {
+      "id": "item:cannonball_runner",
+      "name": "Cannonball Runner",
+      "icon": "INV_Misc_Bomb_04",
+      "display_id": 7888,
+      "quality": "rare",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "required_level": 56,
+      "item_level": 61,
+      "sell_price_copper": 10850,
+      "buy_price_copper": 43400,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13382
+      }
+    },
+    {
+      "id": "item:crown_of_tyranny",
+      "name": "Crown of Tyranny",
+      "icon": "INV_Helmet_03",
+      "display_id": 24045,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "mail",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "sta": 20,
+        "spirit": -10,
+        "armor": 301
+      },
+      "sell_price_copper": 25336,
+      "buy_price_copper": 126683,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13359
+      }
+    },
+    {
+      "id": "item:demonshear",
+      "name": "Demonshear",
+      "icon": "INV_Sword_14",
+      "display_id": 24049,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "sword_2h",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "dps_x100": 5382,
+        "speed_ms": 3800
+      },
+      "sell_price_copper": 72770,
+      "buy_price_copper": 363850,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13348
+      }
+    },
+    {
       "id": "item:devout_bracers",
       "name": "Devout Bracers",
       "icon": "INV_Belt_31",
@@ -70,6 +176,48 @@
       }
     },
     {
+      "id": "item:dianas_pearl_necklace",
+      "name": "Diana's Pearl Necklace",
+      "icon": "INV_Jewelry_Necklace_10",
+      "display_id": 9858,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 8,
+        "intellect": 8
+      },
+      "sell_price_copper": 41953,
+      "buy_price_copper": 167814,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 22403
+      }
+    },
+    {
+      "id": "item:fire_striders",
+      "name": "Fire Striders",
+      "icon": "INV_Boots_05",
+      "display_id": 24054,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "cloth",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "spirit": 5,
+        "armor": 61
+      },
+      "sell_price_copper": 17526,
+      "buy_price_copper": 87634,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13369
+      }
+    },
+    {
       "id": "item:gracious_cape",
       "name": "Gracious Cape",
       "icon": "INV_Misc_Cape_18",
@@ -88,6 +236,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 18743
+      }
+    },
+    {
+      "id": "item:grand_crusaders_helm",
+      "name": "Grand Crusader's Helm",
+      "icon": "INV_Helmet_10",
+      "display_id": 31167,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "plate",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "str": 16,
+        "sta": 16,
+        "spirit": 12,
+        "armor": 584
+      },
+      "sell_price_copper": 16580,
+      "buy_price_copper": 82901,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18718
       }
     },
     {
@@ -111,6 +282,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13403
+      }
+    },
+    {
+      "id": "item:helm_of_the_new_moon",
+      "name": "Helm of the New Moon",
+      "icon": "INV_Helmet_41",
+      "display_id": 34898,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "leather",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 14,
+        "intellect": 13,
+        "spirit": 12,
+        "armor": 139
+      },
+      "sell_price_copper": 18681,
+      "buy_price_copper": 93405,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 22407
       }
     },
     {
@@ -160,6 +354,29 @@
       }
     },
     {
+      "id": "item:lightforge_boots",
+      "name": "Lightforge Boots",
+      "icon": "INV_Boots_Plate_03",
+      "display_id": 29967,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "plate",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "str": 8,
+        "sta": 18,
+        "spirit": 9,
+        "armor": 424
+      },
+      "sell_price_copper": 13688,
+      "buy_price_copper": 68444,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16725
+      }
+    },
+    {
       "id": "item:lightforge_gauntlets",
       "name": "Lightforge Gauntlets",
       "icon": "INV_Gauntlets_19",
@@ -203,6 +420,29 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 16682
+      }
+    },
+    {
+      "id": "item:mantle_of_the_scarlet_crusade",
+      "name": "Mantle of the Scarlet Crusade",
+      "icon": "INV_Shoulder_02",
+      "display_id": 34897,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "sta": 11,
+        "intellect": 11,
+        "spirit": 12,
+        "armor": 65
+      },
+      "sell_price_copper": 14944,
+      "buy_price_copper": 74724,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 22405
       }
     },
     {
@@ -314,6 +554,73 @@
       }
     },
     {
+      "id": "item:redemption",
+      "name": "Redemption",
+      "icon": "INV_Staff_23",
+      "display_id": 20384,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "staff",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "spirit": 12,
+        "dps_x100": 5214,
+        "speed_ms": 2100
+      },
+      "sell_price_copper": 62270,
+      "buy_price_copper": 311350,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 22406
+      }
+    },
+    {
+      "id": "item:shadowcraft_spaulders",
+      "name": "Shadowcraft Spaulders",
+      "icon": "INV_Shoulder_07",
+      "display_id": 28179,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "agi": 22,
+        "sta": 9,
+        "armor": 127
+      },
+      "sell_price_copper": 18175,
+      "buy_price_copper": 90878,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16708
+      }
+    },
+    {
+      "id": "item:shroud_of_the_nathrezim",
+      "name": "Shroud of the Nathrezim",
+      "icon": "INV_Shoulder_23",
+      "display_id": 13672,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "cloth",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "intellect": 16,
+        "spirit": 10,
+        "armor": 67
+      },
+      "sell_price_copper": 16706,
+      "buy_price_copper": 83532,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18720
+      }
+    },
+    {
       "id": "item:soul_breaker",
       "name": "Soul Breaker",
       "icon": "INV_Weapon_Halberd_05",
@@ -333,6 +640,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13408
+      }
+    },
+    {
+      "id": "item:star_of_mystaria",
+      "name": "Star of Mystaria",
+      "icon": "INV_Jewelry_Talisman_08",
+      "display_id": 23717,
+      "quality": "rare",
+      "slot_kind": "neck",
+      "armor_type": "none",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "sta": 9,
+        "intellect": 9,
+        "spirit": 8
+      },
+      "sell_price_copper": 12157,
+      "buy_price_copper": 48630,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12103
       }
     },
     {
@@ -490,6 +819,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13383
+      }
+    },
+    {
+      "id": "item:wyrmtongue_shoulders",
+      "name": "Wyrmtongue Shoulders",
+      "icon": "INV_Shoulder_24",
+      "display_id": 18971,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "agi": 23,
+        "sta": 10,
+        "armor": 132
+      },
+      "sell_price_copper": 21036,
+      "buy_price_copper": 105181,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13358
       }
     }
   ]
