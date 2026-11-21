@@ -64,6 +64,31 @@
         "spell_visual": 4341
       },
       "notes": "Spec 14 \u00a722.2: the Spectral Researcher's Wail of Souls (spell 17631, shadow: 128-172 to everyone within 10 yards, a knock back and 150 mana burned; its spell list, every 9-15 s). A party shadow hit a little above `shadow_bolt_volley`'s and 150 mana from each hero who has mana; the knock back is left out."
+    },
+    {
+      "id": "ability:creature.disease_cloud_aura",
+      "name": "Disease Cloud",
+      "icon": "Spell_Nature_AbolishMagic",
+      "school": "nature",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.disease_cloud",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 1712
+      },
+      "notes": "Spec 14 \u00a722.2: the Diseased Ghoul's Disease Cloud (spell 12627, EventAI, cast on spawn: 16-20 nature to everyone within 8 yards every 3 s, spell 12626). Cast at the pull, held for the fight: `aura:creature.disease_cloud` fires the shared `ability:creature.disease_cloud` tick (Glutton's numbers) on the party every 3 s. Shared."
     }
   ]
 }

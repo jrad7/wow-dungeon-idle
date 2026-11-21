@@ -24,6 +24,29 @@
       }
     },
     {
+      "id": "item:bindings_of_elements",
+      "name": "Bindings of Elements",
+      "icon": "INV_Bracer_02",
+      "display_id": 31411,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "mail",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "sta": 7,
+        "intellect": 10,
+        "spirit": 10,
+        "armor": 148
+      },
+      "sell_price_copper": 12586,
+      "buy_price_copper": 62932,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16671
+      }
+    },
+    {
       "id": "item:bonebrace_hauberk",
       "name": "Bonebrace Hauberk",
       "icon": "INV_Chest_Chain_14",
@@ -88,6 +111,72 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 18699
+      }
+    },
+    {
+      "id": "item:rock_mace",
+      "name": "Rock Mace",
+      "icon": "INV_Mace_07",
+      "display_id": 19636,
+      "quality": "common",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "mace",
+      "required_level": 0,
+      "item_level": 5,
+      "raw": {
+        "dps_x100": 184,
+        "speed_ms": 1900
+      },
+      "sell_price_copper": 24,
+      "buy_price_copper": 122,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 1382
+      }
+    },
+    {
+      "id": "item:shadowcraft_bracers",
+      "name": "Shadowcraft Bracers",
+      "icon": "INV_Bracer_07",
+      "display_id": 24190,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "leather",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "agi": 15,
+        "sta": 7,
+        "armor": 71
+      },
+      "sell_price_copper": 10446,
+      "buy_price_copper": 52230,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16710
+      }
+    },
+    {
+      "id": "item:wildheart_bracers",
+      "name": "Wildheart Bracers",
+      "icon": "INV_Bracer_09",
+      "display_id": 29977,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "leather",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "str": 7,
+        "intellect": 15,
+        "armor": 71
+      },
+      "sell_price_copper": 10602,
+      "buy_price_copper": 53012,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16714
       }
     }
   ]

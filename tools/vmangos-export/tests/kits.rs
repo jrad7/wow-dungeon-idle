@@ -67,7 +67,7 @@ fn every_kit_matches_its_creature_def() {
     // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7),
     // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
     // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
-    // halls (issue #56, I56.2).
+    // halls (issue #56, I56.2), 9 for its lower halls (I56.3).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -109,6 +109,7 @@ fn every_kit_matches_its_creature_def() {
             + 6
             + 9
             + 5
+            + 9
             + 9
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
@@ -153,6 +154,7 @@ fn every_kit_matches_its_creature_def() {
             + 6
             + 9
             + 5
+            + 9
             + 9,
         "an entry is listed twice"
     );
@@ -218,7 +220,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // prison elementals and Tendris Warpwood (I55.5), + 9 for its Highborne court (I55.6), + 6 for its bosses, Ferra and
     // the Eyes of Immol'thar (I55.7), + 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9),
     // + 5 for its Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), + 9 for
-    // Scholomance's upper halls (issue #56, I56.2).
+    // Scholomance's upper halls (issue #56, I56.2), + 9 for its lower halls (I56.3).
     assert_eq!(
         checked,
         53 + 26
@@ -260,6 +262,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 6
             + 9
             + 5
+            + 9
             + 9
     );
 }

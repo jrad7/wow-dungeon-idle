@@ -2996,6 +2996,107 @@ fn scholo_upper_halls_follow_spec_14() {
     }
 }
 
+// [DGN-001] Spec 14 §22.2: Scholomance's lower halls (the Reliquary's Risen Aberrations,
+// Diseased Ghouls and Reanimated Corpses, the Ossuary's Unstable Corpses, Occultists and
+// Splintered Skeletons, the Chamber of Summoning's Plagued Hatchlings, Handlers and Risen
+// Constructs) are exported at their dump levels and ranks; each kit uses the abilities §22.2
+// gives it, the Ghoul's Disease Cloud and the Occultist's Bone Armor go up at the pull, the
+// Construct enrages and the Occultist volleys below 30 %, and the Skeleton only swings (issue
+// #56, I56.3).
+#[test]
+fn scholo_lower_halls_follow_spec_14() {
+    use idle_content::combat::ConditionWho;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level) in [
+        ("risen_aberration", Classification::Normal, [57, 58]),
+        ("diseased_ghoul", Classification::Elite, [58, 59]),
+        ("reanimated_corpse", Classification::Normal, [58, 59]),
+        ("unstable_corpse", Classification::Normal, [58, 59]),
+        ("plagued_hatchling", Classification::Normal, [57, 59]),
+        ("scholomance_handler", Classification::Elite, [59, 60]),
+        ("risen_construct", Classification::Elite, [58, 61]),
+        ("scholomance_occultist", Classification::Elite, [58, 59]),
+        ("splintered_skeleton", Classification::Elite, [59, 60]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    let rule = |slug: &str, ability: &str| {
+        let ability = format!("ability:creature.{ability}");
+        gambits(slug)
+            .gambits
+            .iter()
+            .find(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+            .unwrap_or_else(|| panic!("{slug} does not use {ability}"))
+    };
+    for (slug, abilities) in [
+        ("risen_aberration", &["bloodlust"][..]),
+        (
+            "diseased_ghoul",
+            &["disease_cloud_aura", "infected_wound"][..],
+        ),
+        ("reanimated_corpse", &["fevered_plague"][..]),
+        ("unstable_corpse", &["fevered_plague"][..]),
+        ("plagued_hatchling", &["acid_spit"][..]),
+        (
+            "scholomance_handler",
+            &["blast_wave", "cone_of_cold", "knock_away"][..],
+        ),
+        ("risen_construct", &["enrage", "arcing_smash", "thrash"][..]),
+        (
+            "scholomance_occultist",
+            &["bone_armor", "shadow_bolt_volley", "counterspell"][..],
+        ),
+    ] {
+        for a in abilities {
+            rule(slug, a);
+        }
+    }
+    for (slug, ability) in [
+        ("risen_construct", "enrage"),
+        ("scholomance_occultist", "shadow_bolt_volley"),
+    ] {
+        assert!(
+            matches!(
+                rule(slug, ability).condition,
+                Condition::SelfHpBelowBp { bp: 3000 }
+            ),
+            "{slug} casts {ability} below 30 %"
+        );
+    }
+    for (slug, ability) in [
+        ("diseased_ghoul", "disease_cloud_aura"),
+        ("scholomance_occultist", "bone_armor"),
+    ] {
+        assert!(
+            matches!(
+                rule(slug, ability).condition,
+                Condition::AuraMissingOn {
+                    who: ConditionWho::SelfUnit,
+                    ..
+                }
+            ),
+            "{slug} casts {ability} on itself when it lacks it"
+        );
+    }
+    let skeleton = gambits("splintered_skeleton");
+    assert!(
+        skeleton
+            .gambits
+            .iter()
+            .all(|g| matches!(g.ability, AbilityRef::BasicAttack)),
+        "the Splintered Skeleton has no spell"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -4373,7 +4474,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7),
     // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
     // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
-    // halls (issue #56, I56.2):
+    // halls (issue #56, I56.2), 9 for its lower halls (I56.3):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4416,6 +4517,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 6
             + 9
             + 5
+            + 9
             + 9
     );
 }
@@ -4494,7 +4596,7 @@ fn every_wearable_item_has_a_display_id() {
     // I55.13: bracket_blue's level-57 tier, 34 exported Rares (12 more already in the pack), and
     // 3 of the level-58 tier's extra items gone, outworn by it (Heartseeker, Wyrmtongue
     // Shoulders, Grand Crusader's Helm).
-    // Issue #56, I56.2: Scholomance's upper halls, 4.
+    // Issue #56, I56.2: Scholomance's upper halls, 4. I56.3: its lower halls, 4.
     assert_eq!(
         worn,
         636 + 29
@@ -4554,6 +4656,7 @@ fn every_wearable_item_has_a_display_id() {
             + 15
             + 34
             - 3
+            + 4
             + 4,
         "the export's items and the stand-ins"
     );
@@ -4606,7 +4709,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Maul: North's 9 Gordok, Mol'dar and Kreeg kits (I55.9: the Brute, Reaver, Captain, Guard
 // Mol'dar and Stomper Kreeg), all 5 of its Fengus, Slip'kik, Kromcrush, Cho'Rush and King
 // Gordok kits (I55.10), 6 of Scholomance's 9 upper-hall kits (issue #56, I56.2: the Spectral
-// Tutor and Researcher and the Dark Summoner hold none); the exporter
+// Tutor and Researcher and the Dark Summoner hold none), 2 of its 9 lower-hall kits (I56.3: the
+// Scholomance Handler and Occultist); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4663,6 +4767,7 @@ fn kit_creatures_hold_their_weapons() {
             + 5
             + 5
             + 6
+            + 2
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

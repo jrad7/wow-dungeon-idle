@@ -4972,6 +4972,92 @@
         "ability:creature.sunder_armor"
       ],
       "gambits": "gambit:creature.risen_guard.default"
+    },
+    {
+      "entry": 10485,
+      "dungeon": "scholomance",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.bloodlust"
+      ],
+      "gambits": "gambit:creature.risen_aberration.default"
+    },
+    {
+      "entry": 10495,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.disease_cloud_aura",
+        "ability:creature.infected_wound"
+      ],
+      "gambits": "gambit:creature.diseased_ghoul.default"
+    },
+    {
+      "entry": 10481,
+      "dungeon": "scholomance",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.fevered_plague"
+      ],
+      "gambits": "gambit:creature.reanimated_corpse.default"
+    },
+    {
+      "entry": 10480,
+      "dungeon": "scholomance",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.fevered_plague"
+      ],
+      "gambits": "gambit:creature.unstable_corpse.default"
+    },
+    {
+      "entry": 10678,
+      "dungeon": "scholomance",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.acid_spit"
+      ],
+      "gambits": "gambit:creature.plagued_hatchling.default"
+    },
+    {
+      "entry": 11257,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.blast_wave",
+        "ability:creature.cone_of_cold",
+        "ability:creature.knock_away"
+      ],
+      "gambits": "gambit:creature.scholomance_handler.default"
+    },
+    {
+      "entry": 10488,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.arcing_smash",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.risen_construct.default"
+    },
+    {
+      "entry": 10472,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.bone_armor",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.counterspell"
+      ],
+      "gambits": "gambit:creature.scholomance_occultist.default"
+    },
+    {
+      "entry": 10478,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [],
+      "gambits": "gambit:creature.splintered_skeleton.default"
     }
   ]
 }

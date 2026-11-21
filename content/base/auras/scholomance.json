@@ -25,6 +25,34 @@
         }
       ],
       "notes": "Spec 14 \u00a722.2: Shadowform (spell 16592) as shadow damage done +20 % and physical damage taken \u221220 % for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.disease_cloud",
+      "name": "Disease Cloud",
+      "icon": "Spell_Nature_AbolishMagic",
+      "kind": "buff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": false,
+      "triggers": [
+        {
+          "on": {
+            "on_tick": {
+              "every_ticks": 30
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.disease_cloud",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Disease Cloud (spell 12627) as `aura:boss.glutton.disease_cloud`'s shape on a creature: the shared nature tick (12626) on the whole party every 3 s for the rest of the fight."
     }
   ]
 }

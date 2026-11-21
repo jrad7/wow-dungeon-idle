@@ -89,6 +89,7 @@
     "ability:creature.devotion_aura": { "spell": 8258 },
     "ability:creature.disarm": { "spell": 6713 },
     "ability:creature.disease_cloud": { "notes": "The tick of Glutton's Disease Cloud (12627/12626), fired by his opening aura; the aura is the visual, no cast of its own." },
+    "ability:creature.disease_cloud_aura": { "spell": 12627 },
     "ability:creature.diseased_shot": { "spell": 11397 },
     "ability:creature.distracting_pain": { "spell": 3603 },
     "ability:creature.diving_sweep": { "spell": 7145 },

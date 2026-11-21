@@ -2,6 +2,466 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:diseased_ghoul",
+      "entries": [
+        {
+          "item": "item:bonebrace_hauberk",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wildheart_bracers",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:coldstone_slippers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:tattered_leather_hood",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:icy_tomb_spaulders",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:malefic_bracers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:innervating_band",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:belt_of_the_ordained",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30022",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        }
+      ],
+      "coin_copper": [
+        535,
+        2844
+      ],
+      "source": {
+        "vmangos_entry": 10495,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:plagued_hatchling",
+      "entries": [
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 50,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 1,
+          "group": 4
+        }
+      ],
+      "coin_copper": [
+        133,
+        916
+      ],
+      "source": {
+        "vmangos_entry": 10678,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:reanimated_corpse",
+      "entries": [
+        {
+          "item": "item:innervating_band",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 50,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 1,
+          "group": 4
+        }
+      ],
+      "coin_copper": [
+        145,
+        954
+      ],
+      "source": {
+        "vmangos_entry": 10481,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:risen_aberration",
+      "entries": [
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30037",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 50,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        132,
+        916
+      ],
+      "source": {
+        "vmangos_entry": 10485,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:risen_construct",
+      "entries": [
+        {
+          "item": "item:bonebrace_hauberk",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:the_lion_horn_of_stormwind",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:lady_mayes_pendant",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:shadowcraft_bracers",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:coldstone_slippers",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:tattered_leather_hood",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:icy_tomb_spaulders",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:malefic_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:innervating_band",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:belt_of_the_ordained",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30211",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30089",
+          "chance_bp": 100,
+          "group": 5
+        }
+      ],
+      "coin_copper": [
+        664,
+        2707
+      ],
+      "source": {
+        "vmangos_entry": 10488,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:risen_guard",
       "entries": [
         {
@@ -421,6 +881,118 @@
       }
     },
     {
+      "id": "loot:scholomance_handler",
+      "entries": [
+        {
+          "item": "item:bonebrace_hauberk",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:wildheart_belt",
+          "chance_bp": 200
+        },
+        {
+          "item": "item:coldstone_slippers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tattered_leather_hood",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:icy_tomb_spaulders",
+          "chance_bp": 5
+        },
+        {
+          "item": "item:malefic_bracers",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:innervating_band",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:belt_of_the_ordained",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30045",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30211",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        }
+      ],
+      "coin_copper": [
+        420,
+        2895
+      ],
+      "source": {
+        "vmangos_entry": 11257,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:scholomance_necrolyte",
       "entries": [
         {
@@ -723,6 +1295,43 @@
       }
     },
     {
+      "id": "loot:scholomance_occultist",
+      "entries": [
+        {
+          "item": "item:shadowcraft_bracers",
+          "chance_bp": 225
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        }
+      ],
+      "coin_copper": [
+        423,
+        557
+      ],
+      "source": {
+        "vmangos_entry": 10472,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:spectral_researcher",
       "entries": [
         {
@@ -927,6 +1536,191 @@
       ],
       "source": {
         "vmangos_entry": 10498,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:splintered_skeleton",
+      "entries": [
+        {
+          "item": "item:rock_mace",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bonebrace_hauberk",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:bindings_of_elements",
+          "chance_bp": 150
+        },
+        {
+          "item": "item:coldstone_slippers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:tattered_leather_hood",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:icy_tomb_spaulders",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:malefic_bracers",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:innervating_band",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:belt_of_the_ordained",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30211",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        488,
+        2653
+      ],
+      "source": {
+        "vmangos_entry": 10478,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:unstable_corpse",
+      "entries": [
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 50,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 1,
+          "group": 4
+        }
+      ],
+      "coin_copper": [
+        141,
+        940
+      ],
+      "source": {
+        "vmangos_entry": 10480,
         "vmangos_table": "creature_loot_template"
       }
     }

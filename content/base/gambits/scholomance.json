@@ -272,6 +272,222 @@
         }
       ],
       "notes": "Spec 14 \u00a722.2: Shield Slam 15655 and Sunder Armor 15572 (EventAI) as the shared two."
+    },
+    {
+      "id": "gambit:creature.risen_aberration.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.bloodlust",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Fixate 12021 (its spell list, every 17-33 s: its target fixed on it and its attacks 50 % faster for 10 s) as the shared `bloodlust` (attacks 30 % faster for 15 s); the fixate itself is left out (no taunt on a hero)."
+    },
+    {
+      "id": "gambit:creature.diseased_ghoul.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.disease_cloud",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.disease_cloud_aura",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.infected_wound",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Disease Cloud 12627 at the pull (EventAI, on spawn) as the new shared `disease_cloud_aura`; Wandering Plague 3436 (its spell list, every 12-40 s: physical damage taken up, stamina down, spreading on hits) as the shared `infected_wound` (physical damage taken +5 % a stack); the spread, the stamina loss and Cloud of Disease 17742 on its death are left out."
+    },
+    {
+      "id": "gambit:creature.reanimated_corpse.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fevered_plague",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Dark Plague 12038 (vmangos C++ `npc_reanimated_corpse`, scholo_trash.cpp: on aggro, a proc aura whose hits cast 18270, 250 nature and a nature tick every 5 s) as the shared `fevered_plague` on its target; its one feign death and Full Heal 17683 after 10 s is left out (no revive primitive)."
+    },
+    {
+      "id": "gambit:creature.unstable_corpse.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fevered_plague",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Dark Plague 12038 (vmangos C++ `npc_unstable_corpse`, scholo_trash.cpp: on aggro) as the shared `fevered_plague`; its Explosion 17689 on death (750 nature within 8 yards) is left out: no trigger fires on a unit's own death."
+    },
+    {
+      "id": "gambit:creature.plagued_hatchling.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.acid_spit",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Diseased Spit 17745 (its spell list, every 4-9 s: 84-114 nature and stamina down) as the shared `acid_spit` (a nature hit on one hero); the stamina loss is left out."
+    },
+    {
+      "id": "gambit:creature.scholomance_handler.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.blast_wave",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cone_of_cold",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Its spell list: Blast Wave 17145 (fire on nearby heroes and a slow) as the shared `blast_wave`, Cone of Cold 15244 as the shared `cone_of_cold` (the same spell), and Arcane Blast 10833 (a melee hit and a knock back) as the shared `knock_away`."
+    },
+    {
+      "id": "gambit:creature.risen_construct.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.arcing_smash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Its spell list: Arcing Smash 16169 and Thrash 3391 as the shared two; Enrage 8269 at 30 % (EventAI, once) as the shared `enrage` (`self_hp_below_bp` 3000)."
+    },
+    {
+      "id": "gambit:creature.scholomance_occultist.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.bone_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.bone_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.shadow_bolt_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.counterspell",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: EventAI: Bone Armor 16431 as the shared `bone_armor` at the pull; Counterspell 15122 on a casting hero as the shared `counterspell`; below 30 % it turns into a Dark Shade casting Shadow Bolt Volley 17228: the form change is left out, the volley (the shared `shadow_bolt_volley`) cast below 30 %."
+    },
+    {
+      "id": "gambit:creature.splintered_skeleton.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: No spell list, no EventAI: a fast melee (1.0 s attacks), basic attack only."
     }
   ]
 }

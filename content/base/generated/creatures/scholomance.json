@@ -2,6 +2,179 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:diseased_ghoul",
+      "name": "Diseased Ghoul",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12436,
+        "resource_max": 0,
+        "attack_power": 677,
+        "spell_power": 677,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.disease_cloud_aura",
+        "ability:creature.infected_wound"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.diseased_ghoul.default",
+      "loot": "loot:diseased_ghoul",
+      "display": {
+        "display_id": 519,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10495,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:plagued_hatchling",
+      "name": "Plagued Hatchling",
+      "level": [
+        57,
+        59
+      ],
+      "classification": "normal",
+      "kind": "dragonkin",
+      "stats": {
+        "health": 5596,
+        "resource_max": 0,
+        "attack_power": 672,
+        "spell_power": 672,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.acid_spit"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.plagued_hatchling.default",
+      "loot": "loot:plagued_hatchling",
+      "display": {
+        "display_id": 10007,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10678,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:reanimated_corpse",
+      "name": "Reanimated Corpse",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 2073,
+        "resource_max": 0,
+        "attack_power": 172,
+        "spell_power": 172,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fevered_plague"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.reanimated_corpse.default",
+      "loot": "loot:reanimated_corpse",
+      "display": {
+        "display_id": 10975,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10481,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:risen_aberration",
+      "name": "Risen Aberration",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 3015,
+        "resource_max": 0,
+        "attack_power": 414,
+        "spell_power": 414,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.bloodlust"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.risen_aberration.default",
+      "loot": "loot:risen_aberration",
+      "display": {
+        "display_id": 9786,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10485,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:risen_construct",
+      "name": "Risen Construct",
+      "level": [
+        58,
+        61
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 22008,
+        "resource_max": 0,
+        "attack_power": 1344,
+        "spell_power": 1344,
+        "armor": 3697,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.arcing_smash",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.risen_construct.default",
+      "loot": "loot:risen_construct",
+      "display": {
+        "display_id": 12074,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10488,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:risen_guard",
       "name": "Risen Guard",
       "level": [
@@ -159,6 +332,46 @@
       }
     },
     {
+      "id": "creature:scholomance_handler",
+      "name": "Scholomance Handler",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10256,
+        "resource_max": 4868,
+        "attack_power": 655,
+        "spell_power": 655,
+        "armor": 2931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.blast_wave",
+        "ability:creature.cone_of_cold",
+        "ability:creature.knock_away"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_handler.default",
+      "loot": "loot:scholomance_handler",
+      "display": {
+        "display_id": 11161,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5098
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11257,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:scholomance_necrolyte",
       "name": "Scholomance Necrolyte",
       "level": [
@@ -277,6 +490,46 @@
       }
     },
     {
+      "id": "creature:scholomance_occultist",
+      "name": "Scholomance Occultist",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9950,
+        "resource_max": 7107,
+        "attack_power": 625,
+        "spell_power": 625,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.bone_armor",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.counterspell"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_occultist.default",
+      "loot": "loot:scholomance_occultist",
+      "display": {
+        "display_id": 11157,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 6469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10472,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:spectral_researcher",
       "name": "Spectral Researcher",
       "level": [
@@ -345,6 +598,72 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10498,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:splintered_skeleton",
+      "name": "Splintered Skeleton",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12818,
+        "resource_max": 0,
+        "attack_power": 1407,
+        "spell_power": 1407,
+        "armor": 3639,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.splintered_skeleton.default",
+      "loot": "loot:splintered_skeleton",
+      "display": {
+        "display_id": 11401,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10478,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:unstable_corpse",
+      "name": "Unstable Corpse",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 5596,
+        "resource_max": 0,
+        "attack_power": 86,
+        "spell_power": 86,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fevered_plague"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.unstable_corpse.default",
+      "loot": "loot:unstable_corpse",
+      "display": {
+        "display_id": 10978,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10480,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     }
