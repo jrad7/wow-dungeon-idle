@@ -1,0 +1,133 @@
+{
+  "generated": "2026-11-21T00:01:42Z",
+  "content": {
+    "pack": "base",
+    "version": 4,
+    "hash": "blake3:55262bf56f286d5ad3cfeea082dbd94cdb576d1896a767b5f49ad882ffe5061b"
+  },
+  "dungeon": "dungeon:dire_maul_east",
+  "party_spec": "party_spec:geared_bracket_max",
+  "party_spec_hash": "blake3:9582c182fa4640811e831364f7aa0de30975e5653cc1e31f8b9d22b1528c9230",
+  "runs": 10000,
+  "seed_base": 1,
+  "clear_rate_bp": 10000,
+  "outcomes": {
+    "abandoned": 0,
+    "cleared": 10000,
+    "wiped": 0
+  },
+  "wipe_by_node": {},
+  "run_ticks": {
+    "p10": 5456,
+    "p50": 5698,
+    "p90": 5988,
+    "mean": 5718.866
+  },
+  "walk_ticks": {
+    "p10": 3902,
+    "p50": 3902,
+    "p90": 3902,
+    "mean": 3902.0
+  },
+  "fight_ticks": {
+    "trash": {
+      "p10": 66,
+      "p50": 115,
+      "p90": 154,
+      "mean": 113.979
+    },
+    "boss": {
+      "p10": 107,
+      "p50": 146,
+      "p90": 209,
+      "mean": 153.478
+    },
+    "max": 829,
+    "at_cap": 0
+  },
+  "fights_per_run": {
+    "trash": {
+      "p10": 8,
+      "p50": 8,
+      "p90": 9,
+      "mean": 8.438
+    },
+    "boss": {
+      "p10": 5,
+      "p50": 5,
+      "p90": 5,
+      "mean": 5.0
+    }
+  },
+  "damage_share_bp": {
+    "by_role": {
+      "dps": 8505,
+      "healer": 547,
+      "tank": 947
+    },
+    "by_spec": {
+      "spec:druid.balance": 1366,
+      "spec:druid.feral": 335,
+      "spec:druid.restoration": 246,
+      "spec:hunter.marksmanship": 920,
+      "spec:mage.fire": 1128,
+      "spec:priest.holy": 40,
+      "spec:priest.shadow": 1144,
+      "spec:rogue.combat": 976,
+      "spec:shaman.enhancement": 978,
+      "spec:shaman.restoration": 260,
+      "spec:warlock.affliction": 834,
+      "spec:warrior.fury": 1157,
+      "spec:warrior.protection": 611
+    }
+  },
+  "healing_share_bp": {
+    "by_spec": {
+      "spec:druid.feral": 2,
+      "spec:druid.restoration": 2760,
+      "spec:priest.holy": 2716,
+      "spec:priest.shadow": 1698,
+      "spec:shaman.restoration": 2650,
+      "spec:warlock.affliction": 171
+    }
+  },
+  "deaths_per_run": {
+    "by_role": {
+      "dps": 0.033,
+      "healer": 0.0,
+      "tank": 0.0
+    }
+  },
+  "boon_pick_bp": {
+    "boon:blessing_of_kings": 3319,
+    "boon:blessing_of_might": 8536,
+    "boon:elixir_of_healing_power": 1533,
+    "boon:elixir_of_the_mongoose": 7695,
+    "boon:flask_of_distilled_wisdom": 5758,
+    "boon:fortune_of_sayge": 179,
+    "boon:greater_arcane_elixir": 8504,
+    "boon:greater_stoneshield": 3357,
+    "boon:light_of_elune": 5746,
+    "boon:mana_spring": 3699,
+    "boon:mark_of_the_wild": 5358,
+    "boon:rallying_cry_of_the_dragonslayer": 7614,
+    "boon:shadow_protection": 329,
+    "boon:songflower_serenade": 8494,
+    "boon:spirit_of_zandalar": 1460,
+    "boon:treasure_map": 153,
+    "boon:warchiefs_blessing": 7645,
+    "boon:well_rested": 863
+  },
+  "loot_per_run": {
+    "items_mean": 9.99,
+    "gold_copper_mean": 166097.463,
+    "by_quality": {
+      "epic": 0.008,
+      "poor": 1.263,
+      "rare": 3.756,
+      "uncommon": 4.963
+    }
+  },
+  "xp_per_run_mean": 176165.495,
+  "elapsed_wall_ms": 65594
+}

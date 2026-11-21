@@ -594,6 +594,30 @@
       }
     },
     {
+      "id": "item:eaglehorn_long_bow",
+      "name": "Eaglehorn Long Bow",
+      "icon": "INV_Weapon_Bow_11",
+      "display_id": 25606,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "bow",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "agi": 10,
+        "sta": 4,
+        "dps_x100": 3222,
+        "speed_ms": 1800
+      },
+      "sell_price_copper": 42703,
+      "buy_price_copper": 213515,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13023
+      }
+    },
+    {
       "id": "item:earthborn_kilt",
       "name": "Earthborn Kilt",
       "icon": "INV_Pants_12",

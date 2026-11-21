@@ -243,6 +243,29 @@
       }
     },
     {
+      "id": "item:dalrends_sacred_charge",
+      "name": "Dal'Rend's Sacred Charge",
+      "icon": "INV_Sword_43",
+      "display_id": 25648,
+      "quality": "rare",
+      "slot_kind": "main_hand_only",
+      "armor_type": "none",
+      "weapon_type": "sword",
+      "required_level": 58,
+      "item_level": 63,
+      "raw": {
+        "str": 4,
+        "dps_x100": 4143,
+        "speed_ms": 2800
+      },
+      "sell_price_copper": 54812,
+      "buy_price_copper": 274063,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 12940
+      }
+    },
+    {
       "id": "item:demonic_bone_ring",
       "name": "Demonic Bone Ring",
       "icon": "INV_Jewelry_Ring_01",

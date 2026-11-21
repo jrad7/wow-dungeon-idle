@@ -784,6 +784,72 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-092] spec 14 §19.5, Dire Maul: East (issue #55 I55.13).
+        (
+            "target:dme_fresh_clear",
+            "dungeon:dire_maul_east",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:dme_run_duration",
+            "dungeon:dire_maul_east",
+            "run_ticks.p50",
+            4000,
+            7000,
+        ),
+        (
+            "target:dme_trash_fight",
+            "dungeon:dire_maul_east",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
+        // [DGN-096] spec 14 §20.5, Dire Maul: West (issue #55 I55.13).
+        (
+            "target:dmw_fresh_clear",
+            "dungeon:dire_maul_west",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:dmw_run_duration",
+            "dungeon:dire_maul_west",
+            "run_ticks.p50",
+            3000,
+            6000,
+        ),
+        (
+            "target:dmw_trash_fight",
+            "dungeon:dire_maul_west",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
+        // [DGN-100] spec 14 §21.5, Dire Maul: North (issue #55 I55.13).
+        (
+            "target:dmn_fresh_clear",
+            "dungeon:dire_maul_north",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:dmn_run_duration",
+            "dungeon:dire_maul_north",
+            "run_ticks.p50",
+            2000,
+            5000,
+        ),
+        (
+            "target:dmn_trash_fight",
+            "dungeon:dire_maul_north",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),

@@ -4390,6 +4390,9 @@ fn every_wearable_item_has_a_display_id() {
     // prison elementals and Tendris Warpwood, 8. I55.6: its Highborne court, 2. I55.7: its bosses, 28.
     // I55.9: Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg, 15.
     // I55.10: its Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok, 15.
+    // I55.13: bracket_blue's level-57 tier, 34 exported Rares (12 more already in the pack), and
+    // 3 of the level-58 tier's extra items gone, outworn by it (Heartseeker, Wyrmtongue
+    // Shoulders, Grand Crusader's Helm).
     assert_eq!(
         worn,
         636 + 29
@@ -4446,7 +4449,9 @@ fn every_wearable_item_has_a_display_id() {
             + 2
             + 28
             + 15
-            + 15,
+            + 15
+            + 34
+            - 3,
         "the export's items and the stand-ins"
     );
 }

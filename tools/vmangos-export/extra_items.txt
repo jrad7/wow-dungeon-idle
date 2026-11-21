@@ -527,16 +527,12 @@
 18728 ragefire_chasm  # Anastari Heirloom: bracket_blue l55
 5267 ragefire_chasm  # Scarlet Kris: bracket_blue l58
 12619 ragefire_chasm  # Enchanted Thorium Leggings: bracket_blue l58
-12783 ragefire_chasm  # Heartseeker: bracket_blue l58
 12939 ragefire_chasm  # Dal'Rend's Tribal Guardian: bracket_blue l58
-12940 ragefire_chasm  # Dal'Rend's Sacred Charge: bracket_blue l58
 12967 ragefire_chasm  # Bloodmoon Cloak: bracket_blue l58
 12970 ragefire_chasm  # General's Ceremonial Plate: bracket_blue l58
-13023 ragefire_chasm  # Eaglehorn Long Bow: bracket_blue l58
 13141 ragefire_chasm  # Tooth of Gnarr: bracket_blue l58
 13142 ragefire_chasm  # Brigam Girdle: bracket_blue l58
 13345 ragefire_chasm  # Seal of Rivendare: bracket_blue l58
-13358 ragefire_chasm  # Wyrmtongue Shoulders: bracket_blue l58
 13360 ragefire_chasm  # Gift of the Elven Magi: bracket_blue l58
 13502 ragefire_chasm  # Handcrafted Mastersmith Girdle: bracket_blue l58
 16688 ragefire_chasm  # Magister's Robes: bracket_blue l58
@@ -544,7 +540,6 @@
 18522 ragefire_chasm  # Band of the Ogre King: bracket_blue l58
 18533 ragefire_chasm  # Gordok Bracers of Power: bracket_blue l58
 18717 ragefire_chasm  # Hammer of the Grand Crusader: bracket_blue l58
-18718 ragefire_chasm  # Grand Crusader's Helm: bracket_blue l58
 
 # The Chest of the Seven (gameobject loot 12260), Doom'rel's authored loot:doomrel (issue #53,
 # I53.11): no creature table reaches these. Blood-etched Blade 11922 and Ghostshroud 11925 are
@@ -562,3 +557,41 @@
 # neither Spire part drops one. Only items some spec wears: 2 of the 6.
 19049 ragefire_chasm  # Timbermaw Brawlers: bracket_blue l59
 19058 ragefire_chasm  # Golden Mantle of the Dawn: bracket_blue l59
+
+# bracket_blue tier at required level 57 (issue #55, I55.13, D8): Dire Maul: East's max 58 less
+# level_jitter. Rares of required level 56-57 (no trinket, relic, random-suffix, PvP, profession,
+# deprecated or class-locked item); only items some spec wears.
+12620 ragefire_chasm  # Enchanted Thorium Helm: bracket_blue l57
+14539 ragefire_chasm  # Bone Ring Helm: bracket_blue l57
+16686 ragefire_chasm  # Magister's Crown: bracket_blue l57
+16707 ragefire_chasm  # Shadowcraft Cap: bracket_blue l57
+16731 ragefire_chasm  # Helm of Valor: bracket_blue l57
+14538 ragefire_chasm  # Deadwalker Mantle: bracket_blue l57
+18504 ragefire_chasm  # Girdle of Insight: bracket_blue l57
+14522 ragefire_chasm  # Maelstrom Leggings: bracket_blue l57
+14577 ragefire_chasm  # Skullsmoke Pants: bracket_blue l57
+14623 ragefire_chasm  # Deathbone Legguards: bracket_blue l57
+16709 ragefire_chasm  # Shadowcraft Pants: bracket_blue l57
+18682 ragefire_chasm  # Ghoul Skin Leggings: bracket_blue l57
+18690 ragefire_chasm  # Wraithplate Leggings: bracket_blue l57
+13381 ragefire_chasm  # Master Cannoneer Boots: bracket_blue l57
+14537 ragefire_chasm  # Corpselight Greaves: bracket_blue l57
+14641 ragefire_chasm  # Cadaverous Walkers: bracket_blue l57
+22472 ragefire_chasm  # Boots of Ferocity: bracket_blue l57
+13951 ragefire_chasm  # Vigorsteel Vambraces: bracket_blue l57
+18754 ragefire_chasm  # Fel Hardened Bracers: bracket_blue l57
+14525 ragefire_chasm  # Boneclenched Gauntlets: bracket_blue l57
+18409 ragefire_chasm  # Mooncloth Gloves: bracket_blue l57
+23128 ragefire_chasm  # The Shadow's Grasp: bracket_blue l57
+22331 ragefire_chasm  # Band of the Steadfast Hero: bracket_blue l57
+18683 ragefire_chasm  # Hammer of the Vesper: bracket_blue l57
+18737 ragefire_chasm  # Bone Slicing Hatchet: bracket_blue l57
+20666 ragefire_chasm  # Hardened Steel Warhammer: bracket_blue l57
+23132 ragefire_chasm  # Lord Blackwood's Blade: bracket_blue l57
+13397 ragefire_chasm  # Stoneskin Gargoyle Cape: bracket_blue l57
+18689 ragefire_chasm  # Phantasmal Cloak: bracket_blue l57
+18486 ragefire_chasm  # Mooncloth Robe: bracket_blue l57
+22404 ragefire_chasm  # Willey's Back Scratcher: bracket_blue l57
+13380 ragefire_chasm  # Willey's Portable Howitzer: bracket_blue l57
+18738 ragefire_chasm  # Carapace Spine Crossbow: bracket_blue l57
+18761 ragefire_chasm  # Oblivion's Touch: bracket_blue l57
