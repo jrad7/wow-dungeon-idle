@@ -22,7 +22,9 @@ the Upper City), the last cap raise (60), a random champion drawn from an event'
 boss sequences of paired bosses, an `optional` boss healer and a boss table built from a chest,
 then Blackrock Spire (issue #54), the second split map (Lower and Upper Blackrock Spire, split by
 height alone), the first band stopped at the last cap with creatures above it, the first parts
-named by their vanilla names, and two event nodes that bring their bosses.
+named by their vanilla names, and two event nodes that bring their bosses, then Dire Maul
+(issue #55), three dungeons in one issue (East, West and North, one per vanilla wing) on a map
+whose wings share one interior WMO, all three past the last cap.
 What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
@@ -264,6 +266,23 @@ which leaves x ≥ 1400 free for the Graveyard. Critters inside the box (its fou
 they have no kit and only join the report's "Spawned, no kit" list. After the export, check the
 other wings' `generated/spawns/*.json` did not change.
 
+**Wings that share one interior WMO** (Dire Maul, map 429, issue #55). Scarlet Monastery's wings are
+apart on a tiled map; Dire Maul's three are one WMO, `kl_diremaul/kl_diremaul_instance.wmo`, which
+every wing's `interior.wmo` names (spec 14 §3.2). The boxes keep the spawns apart, not the scene:
+each run loads the whole interior, and only the box decides which spawns are its creatures. So a
+wing's walk must stay in its own box (step 5), and the app frees the shared model once per run
+(step 8's `models_freed` test per wing). The hall view is shared too (`kl_diremaul.wmo` on map 1),
+but each wing has its own camera at its own exit; `content_base.rs`
+`two_dungeons_may_share_an_interior` allows a shared hall view only for one-portal parts, so wings
+that start apart get their own (I55.8). **Census three wings at triage.** Draft all three rows'
+boxes and run `dump_facts.py --dungeon` on each: Dire Maul's 2D boxes (East `[-400, -1000, 400,
+-145]`, West `[-400, 150, 239.99, 1200]`, North `[240, -144.99, 1200, 1200]`, West and North 0.01
+apart) held 279, 318 and 265 of the map's 862 spawns, none in two and none in none, and no export
+task moved them. Write all three rows in the first export task, so the report's "held by no
+dungeon" list is empty for the map from the start. One `areatrigger_teleport` entrance per wing
+(East has three, West two): pick the one whose walk is shorter (West's 3187, 2455 yards against
+3186's 2480), not by the row's number.
+
 **A map split into several dungeons.** One large map may become several dungeons, as Blackrock
 Depths (map 230) became the Detention Block and the Upper City (issue #53, spec 14 §3.2
 `[DGN-072]`). The same `spawn_bounds` carry it, as a list of boxes:
@@ -427,7 +446,14 @@ Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<s
    spec guesses (Omokk is Frenzy and Knock Away, not War Stomp and Cleave; Wyrmthalak's 51 %
    summon is a Spirestone Warlord and a Smolderthorn Berserker, not two Bloodaxe Veterans), and
    the dump's ranks corrected others (the Rookery's Guardian and Hatcher, the Stadium's
-   Dragonspawn and Handler are elite). Fix the spec section in the export task, and say so in
+   Dragonspawn and Handler are elite). Dire Maul's three wings (60 kits) took seven export tasks of
+   5–11 kits, by wing in ladder order (East 2, West 3, North 2, I55.2–I55.3, I55.5–I55.7,
+   I55.9–I55.10), each wing's dungeon task right after its last export, so a wing is whole before
+   the next starts. The first export task also wrote all three exporter rows (step 1). Where the
+   C++ lives varies by boss: Alzzin is AzerothCore `smart_scripts`, not a `boss_*.cpp`, and North's
+   five scripted bosses are only in vmangos' C++ (`instance_dire_maul.cpp`, `boss_gordok_king.cpp`;
+   AzerothCore has loot only). Dire Maul added two melee schools to `basic_attacks.json` (frost for
+   Hydrospawn, arcane for the prison's elementals). Fix the spec section in the export task, and say so in
    the progress comment so the dungeon task sizes its waves on the real ranks. Shared abilities a later task reuses go in the earlier task's
    progress comment, so the next session does not author a second one. A creature fought only in a fixed event node's waves (the Bloodkeeper, the
    Suppressor) has no pack of its own; `tests/kits.rs` counts it as its dungeon's through the event
@@ -707,6 +733,20 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    client that the walk goes through it. LBRS: the sketch's order tied for the shortest of
    `--orders`' 720 (18 segments, 4313 ticks); UBRS: the shortest of 120, within AzerothCore's
    `instance_blackrock_spire.cpp` gates (16 segments, 2063 ticks).
+   **Three wings in one interior** (Dire Maul, I55.4, I55.8, I55.11). The nav grid is built from
+   the whole shared WMO, so nothing stops a walk crossing into another wing's rooms: read every
+   waypoint in `tools/path-author/reports/<slug>.md` against the wing's box (East's highest
+   waypoint is its entrance, y −153.9, inside y ≤ −145) and write that in the entry's `notes`.
+   Dire Maul's courtyards are open sky below z 0, which the grid did not link before issue #55
+   (headroom wrapped negative; East's entrance reached 3274 nodes and no boss), so path-author
+   gained the opt-in `open_sky_below_zero` (a one-time tool change; on for every walk it would
+   have moved Maraudon's), set for each Dire Maul wing. Pools and steps the grid drops down but
+   cannot climb still need help: Hydrospawn is fought from a `bosses` stand-in beside his pool,
+   and one `links` pair climbs the 1.3-yard step round Immol'thar's floor. North's proportional
+   cuts never settled (each run moved a trash/approach hand-over by 10–30 ticks), so six `ends`
+   pin those cuts on waypoints of the first walk. `--orders` picked East's order (3237 against the
+   sketch's 3867 yards); West and North kept the plan's, which were already the shortest that
+   keep the final boss last. 12, 12 and 14 segments (3902, 2990 and 2122 ticks).
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -919,7 +959,18 @@ These name dungeons by design. Add the new one to each:
    `bracket_blue` tier is two items (Timbermaw Brawlers, Golden Mantle of the Dawn): required level
    59 holds only six Rares in the dump, all reputation rewards, and no spec wears the other four.
    At the top of the ladder, expect `bracket_blue` tiers to be thin and the rough tune from the
-   dungeon task to hold: no scale or aura moved in I54.12. `fresh_dps_parity` has grown at
+   dungeon task to hold: no scale or aura moved in I54.12. **Three wings past the last tier**
+   (Dire Maul, I55.13) did the same to the career: it reaches East right after UBRS's first clear
+   and first clears East, West and North at 136.2, 138.6 and 139.7 h p50; the cap came at 159.5 h,
+   in band, and `xp_to_next` stayed as it was. The wings' own tune held too, save North's trash
+   p50 (252 over 250, fixed by the scales). The run-duration bands had to be measured
+   (East 4000–7000, West 3000–6000, North 2000–5000), since the plan's 6000–9000 guess was long.
+   The level-57 `bracket_blue` tier kept 46 of 233 candidates and outwore five of the 58 tier,
+   which left the set. An item that was only in the pack through `extra_items.txt` then goes back
+   to its own dungeon's `generated/items/<slug>.json` (Dal'Rend's Sacred Charge to UBRS's). Re-run
+   the geared reports of every dungeon whose parties wore the changed items (the Upper City and
+   both Spire parts). The app's seed 43 cleared East only on its twelfth run, so the scripts kept
+   twelve East runs (step 8). `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -986,7 +1037,8 @@ Put these in the plan's hand-off section and the final summary comment:
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
 Razorfen Downs, Uldaman, Zul'Farrak, Maraudon, the Temple of Atal'Hakkar, Blackrock Depths' two
-parts and Blackrock Spire's two (each `<slug>` and `<tag>` twice), for a check against a plan or a branch
+parts, Blackrock Spire's two and Dire Maul's three wings (each `<slug>` and `<tag>` two or three
+times), for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
 - Exporter: `tools/vmangos-export/dungeons.json`, `creature_kits.json`, `ability_spells.json`,
@@ -994,7 +1046,8 @@ parts and Blackrock Spire's two (each `<slug>` and `<tag>` twice), for a check a
   step 2), `export_report.txt` (gen),
   `content/base/generated/{creatures,items,loot,spawns}/<slug>.json` (gen),
   `content/base/generated/items/ragefire_chasm.json` (gen; new `extra_items.txt` rows such as a
-  `bracket_blue` tier), `tools/vmangos-export/tests/kits.rs` (pinned counts). The Library's
+  `bracket_blue` tier; an older dungeon's `generated/items/<slug>.json` when a tier change drops an
+  item from `extra_items.txt` and its own loot places it back, I55.13), `tools/vmangos-export/tests/kits.rs` (pinned counts). The Library's
   `spawn_bounds` (I43.2) was a one-time exporter change: `tools/vmangos-export/src/{inputs,spawns,creatures}.rs`,
   `tests/creatures.rs`, `README.md`; the Armory (I44.2) let boxed rows share a map:
   `src/inputs.rs`, `README.md`; Blackrock Depths made `spawn_bounds` a list of 2D/3D boxes with the
@@ -1016,7 +1069,9 @@ parts and Blackrock Spire's two (each `<slug>` and `<tag>` twice), for a check a
   `crates/idle-sim/src/progression/talent_tests.rs`, `crates/idle-sim/src/combat/tests/kits.rs`,
   `crates/idle-sim/tests/packs/gear/tuning/loot.json` (the gear test pack's bands).
 - Walk and view: `tools/path-author/dungeons.json`, `tools/path-author/reports/<slug>.md` (gen),
-  `tools/path-author/README.md` (only if a field gains a new use, as `bosses` did for BFD).
+  `tools/path-author/README.md` (only if a field gains a new use, as `bosses` did for BFD). Dire
+  Maul's `open_sky_below_zero` was a one-time path-author change: `tools/path-author/src/{nav,lib,author}.rs`,
+  `tests/fixture_wmo.rs`, `README.md` (I55.4).
 - Assets: `tools/asset-manifest/files.txt`, `tools/asset-manifest/preload.txt` (gen).
 - App: `crates/idle-app/scripts/{check,whole,varied,career}.json` (`career.json` only for a seed
   move), `crates/idle-app/tests/app/summary.rs` (its seed, when the XP curve moves), `crates/idle-app/tests/app/models_freed.rs`,

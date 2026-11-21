@@ -55,6 +55,15 @@ It reads only (about 6 s) and prints Markdown:
   tiles: the Cathedral's spawns straddle two, so its box is `[533.33, 1066.67, 1400, 1600]`
   (issue #45), and x ≥ 1400 is left for the Graveyard. Once a row exists, `--dungeon <slug>`
   prints only the spawns its boxes hold (the exporter's rule), so census each wing with it.
+  Wings may share one interior WMO, not only a map (Dire Maul, map 429, issue #55: every wing's
+  `interior.wmo` is `kl_diremaul_instance.wmo`). The boxes then keep the spawns apart but not the
+  scene, so plan each walk's check that every waypoint stays in its wing's box, give each wing its
+  own hall-view camera at its own exit, and plan a `models_freed` app test per wing. Plan all the
+  wings' exporter rows and boxes in the first export task and census them at triage with
+  `--dungeon` (Dire Maul: 279 + 318 + 265 = 862, none unheld). An issue that adds several wings
+  (Dire Maul's three, 60 kits) plans them in ladder order, each wing's export tasks (about nine
+  kits each; seven in all) then its dungeon task, then one app task and one balance task for all.
+  A courtyard open to the sky below z 0 needs path-author's `open_sky_below_zero` on the entry.
 - **One dungeon or several.** A very large map with one entrance (Blackrock Depths, map 230, 1095
   spawns, levels 48–59) may be split into several dungeons (issue #53, spec 14 §3.2 `[DGN-072]`;
   the doc's step 1, "A map split into several dungeons"). Offer it as an owner decision, with the
@@ -250,7 +259,12 @@ interior"):
   plan stand-ins for the missing slots. 60 is the last cap (issue #53; its `[60, 64]` band is all
   stand-ins), so no later dungeon plans a raise. A dungeon whose creatures pass 60 (Upper
   Blackrock Spire, 58–62) gets a band that stops at 60 and keeps its creatures' dump levels; the
-  exporter takes up to 63 (issue #54 D2). Its `bracket_blue` tier at 59 is thin (two worn Rares). A raise turns the old cap's career band into
+  exporter takes up to 63 (issue #54 D2). Its `bracket_blue` tier at 59 is thin (two worn Rares). Dire Maul's three
+  wings past the cap (issue #55) moved no career row: the career clears them right after UBRS
+  (about 136–140 h) and the cap stays in band. Leave `xp_to_next` alone unless a row misses, and
+  plan the run-duration bands as measured in the balance task (Dire Maul's first guess was long).
+  A new `bracket_blue` tier that outwears higher items re-dresses older dungeons' geared parties:
+  plan their geared reports re-run. A raise turns the old cap's career band into
   a fixed `career_level_<old cap>` row.
 - **Trash.** Group the spawns into 3–4 zones and packs of 2–5 (spec 13 §3.2), weighted by
   spawn count.
