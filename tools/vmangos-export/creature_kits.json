@@ -5566,6 +5566,69 @@
         "ability:creature.mighty_blow"
       ],
       "gambits": "gambit:creature.magistrate_barthilas.default"
+    },
+    {
+      "entry": 10398,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.cripple",
+        "ability:creature.piercing_shadow"
+      ],
+      "gambits": "gambit:creature.thuzadin_shadowcaster.default"
+    },
+    {
+      "entry": 10399,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "normal",
+      "abilities": [],
+      "gambits": "gambit:creature.thuzadin_acolyte.default"
+    },
+    {
+      "entry": 10400,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.bone_armor",
+        "ability:creature.soul_tap",
+        "ability:creature.skeletal_servant"
+      ],
+      "gambits": "gambit:creature.thuzadin_necromancer.default"
+    },
+    {
+      "entry": 10436,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.possess",
+        "ability:creature.anastari_silence",
+        "ability:creature.banshee_curse",
+        "ability:creature.banshee_wail"
+      ],
+      "gambits": "gambit:creature.baroness_anastari.default"
+    },
+    {
+      "entry": 10437,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.encasing_webs",
+        "ability:creature.pierce_armor",
+        "ability:creature.crypt_scarabs"
+      ],
+      "gambits": "gambit:creature.nerubenkan.default"
+    },
+    {
+      "entry": 10438,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.ice_tomb",
+        "ability:creature.drain_life",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.maleki_the_pallid.default"
     }
   ]
 }

@@ -103,6 +103,61 @@
         }
       ],
       "notes": "Spec 14 \u00a724.3: Magistrate Barthilas' Furious Anger (16791, 60 s, to 25 stacks: +15 damage and +5 % attack speed a stack) as +3 % damage done and +3 % action speed a stack, to 10."
+    },
+    {
+      "id": "aura:creature.piercing_shadow",
+      "name": "Piercing Shadow",
+      "icon": "Spell_Shadow_ChillTouch",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": 1000
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: Piercing Shadow (16429, shadow resistance -100 for 30 min) as shadow damage taken +10 % for 30 s."
+    },
+    {
+      "id": "aura:creature.possess",
+      "name": "Possess",
+      "icon": "Spell_Shadow_Charm",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3: Baroness Anastari's Possess (17244) as a 4 s `stunned`, as `aura:creature.dominate_mind`."
+    },
+    {
+      "id": "aura:creature.ice_tomb",
+      "name": "Ice Tomb",
+      "icon": "Spell_Frost_Glacier",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3: Maleki the Pallid's Ice Tomb (16869, a 10 s stun) as a 3 s `stunned`."
     }
   ]
 }

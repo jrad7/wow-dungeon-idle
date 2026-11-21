@@ -427,6 +427,320 @@
         "spell_visual": 2817
       },
       "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_magistrate_barthilas`): Furious Anger 16791 on himself every 4 s, up to 25 stacks (each +15 damage, +5 % attack speed). `aura:creature.furious_anger` every 4 s, to 10 stacks."
+    },
+    {
+      "id": "ability:creature.piercing_shadow",
+      "name": "Piercing Shadow",
+      "icon": "Spell_Shadow_ChillTouch",
+      "school": "shadow",
+      "cooldown_ticks": 175,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.piercing_shadow"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4084
+      },
+      "notes": "Spec 14 \u00a724.2: the Thuzadin Shadowcaster's Piercing Shadow (16429, list 103980 every 15-20 s: shadow resistance -100 for 30 min). No resistances here: shadow damage taken +10 % for 30 s."
+    },
+    {
+      "id": "ability:creature.soul_tap",
+      "name": "Soul Tap",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "cast_ticks": 20,
+      "cooldown_ticks": 175,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:creature.soul_tap_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_channel_directed",
+        "spell_visual": 4085
+      },
+      "notes": "Spec 14 \u00a724.2: the Thuzadin Necromancer's Soul Tap (16430, list 104000 every 15-20 s: a 12 s channel stealing 351 health and 351 mana every 2 s). A shadow spell hit and `ability:creature.soul_tap_heal` on the caster, `ability:creature.soul_drain`'s shape; the mana half is left out."
+    },
+    {
+      "id": "ability:creature.soul_tap_heal",
+      "name": "Soul Tap",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 6000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Triggered by Soul Tap on its caster: the healing half, `ability:creature.soul_drain_heal`'s shape; one spell in the client."
+    },
+    {
+      "id": "ability:creature.skeletal_servant",
+      "name": "Skeletal Servant",
+      "icon": "Spell_Shadow_RaiseDead",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 8000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 634
+      },
+      "notes": "Spec 14 \u00a724.2: the Thuzadin Necromancer's Summon Skeletal Servant (12420, EventAI 1040002 on spawn: one Skeletal Servant). The servant folded into a physical hit every 12 s."
+    },
+    {
+      "id": "ability:creature.anastari_silence",
+      "name": "Silence",
+      "icon": "Spell_Holy_Silence",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 3000,
+            "scaling": "spell_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 179
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_baroness_anastari`): Silence 18327 every 13-18 s (nearby enemies silenced 10 s, a 1.5 s cast, nature). No silence flag: a small party nature hit plus an `interrupt`, `ability:creature.deafening_screech`'s shape."
+    },
+    {
+      "id": "ability:creature.possess",
+      "name": "Possess",
+      "icon": "Spell_Shadow_Charm",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.possess"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4580
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_baroness_anastari`): Possess 17244 every 13-18 s, first at 20 s, on a hero above 30 % health (she controls him until he drops below 25 %, immune meanwhile). A possess has no primitive: a 4 s `stunned` on a random hero, as `ability:creature.dominate_mind`; her immunity is left out."
+    },
+    {
+      "id": "ability:creature.drain_life",
+      "name": "Drain Life",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:creature.drain_life_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_channel_directed",
+        "spell_visual": 177
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_maleki_the_pallid`): Drain Life 17238 every 12-18 s once he is below 60 % health (97 shadow a second for 5 s, to the caster). A shadow spell hit and `ability:creature.drain_life_heal` on the caster, `ability:creature.soul_drain`'s shape. Shared."
+    },
+    {
+      "id": "ability:creature.drain_life_heal",
+      "name": "Drain Life",
+      "icon": "Spell_Shadow_LifeDrain02",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 6000,
+            "scaling": "spell_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Triggered by Drain Life on its caster: the healing half, `ability:creature.soul_drain_heal`'s shape; one spell in the client."
+    },
+    {
+      "id": "ability:creature.ice_tomb",
+      "name": "Ice Tomb",
+      "icon": "Spell_Frost_Glacier",
+      "school": "frost",
+      "cast_ticks": 15,
+      "cooldown_ticks": 225,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.ice_tomb"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4340
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_maleki_the_pallid`): Ice Tomb 16869 every 20-25 s, first at 12 s, on a random hero (a 10 s stun, a 1.5 s cast). A 3 s `stunned`, as `ability:creature.encasing_webs`. Shared."
+    },
+    {
+      "id": "ability:creature.shadow_melee",
+      "name": "Attack",
+      "icon": "INV_Sword_04",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "melee",
+            "coef_bp": 10000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "basic_attack",
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h"
+      },
+      "notes": "The basic attack of a creature whose melee is shadow (`damage_school` 5 in `basic_attacks.json`), `ability:creature.frost_melee`'s shape. Baroness Anastari is the first (issue #57, I57.7)."
     }
   ]
 }

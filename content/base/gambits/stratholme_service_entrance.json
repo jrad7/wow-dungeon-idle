@@ -240,6 +240,195 @@
         }
       ],
       "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_magistrate_barthilas`): Draining Blow 16793, Crowd Pummel 10887 and Mighty Blow 14099, and his Furious Anger 16791 stacking on himself every 4 s. His run to the gate and the human form at death are left out."
+    },
+    {
+      "id": "gambit:creature.thuzadin_shadowcaster.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.cripple",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.cripple"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.piercing_shadow",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.piercing_shadow"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 103980's Cripple 11443 as the shared `cripple`, Piercing Shadow 16429 (new), and Shadow Bolt 15232 (every 2 s, 193-259 shadow, a 3 s cast) as the shared `shadow_bolt` with its numbers."
+    },
+    {
+      "id": "gambit:creature.thuzadin_acolyte.default",
+      "gambits": [
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: the dump gives the Acolyte (class warrior, normal) no spell list and no attack spell: melee only. Its channel on the ziggurat crystal (Upgrade Ziggurat 17224, cancelled on aggro) is left out."
+    },
+    {
+      "id": "gambit:creature.thuzadin_necromancer.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.bone_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.bone_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.soul_tap",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.skeletal_servant",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: EventAI 1040001's Bone Armor 16431 on aggro as the shared `bone_armor`, list 104000's Soul Tap 16430 (new), and EventAI 1040002's Summon Skeletal Servant 12420 folded into the new `skeletal_servant` hit."
+    },
+    {
+      "id": "gambit:creature.baroness_anastari.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.possess",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.anastari_silence",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.banshee_curse",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.banshee_curse"
+            }
+          }
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.banshee_wail",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_baroness_anastari`): Possess 17244, Silence 18327, Banshee Curse 16867 (every 18 s; nearby enemies there, here the shared single-target `banshee_curse` on a hero without it) and Banshee Wail 16565 (every 4 s) as the shared `banshee_wail` with its numbers."
+    },
+    {
+      "id": "gambit:creature.nerubenkan.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.encasing_webs",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.pierce_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.crypt_scarabs",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_nerubenkan`): Encasing Webs 4962 (every 10-15 s, a random hero) as the shared `encasing_webs`, Pierce Armor 6016 (every 15-20 s) as the shared `pierce_armor`, and his scarabs (every 6-10 s: four, six or eight Crypt Scarabs 10577, or one Undead Scarab 10876) folded into the shared `crypt_scarabs` hit."
+    },
+    {
+      "id": "gambit:creature.maleki_the_pallid.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.ice_tomb",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 6000
+            }
+          },
+          "ability": "ability:creature.drain_life",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_maleki_the_pallid`): Ice Tomb 16869 (new), Drain Life 17238 below 60 % health (new), and Frostbolt 17503 (every 3.5-4.5 s) as the shared `frostbolt` with its numbers. Drain Mana 17243 (on a mana target) is left out: no primitive drains mana."
     }
   ]
 }

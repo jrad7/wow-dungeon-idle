@@ -152,8 +152,10 @@ mod tests {
         // Rage, whose spell 22835 has no visual (I55.9), and Captain Kromcrush's Retaliation
         // counterattack, fired by his aura (I55.10), and Marduk Blackpool's Defiling Aura pulse,
         // fired by his opening aura (issue #56, I56.4), and Magistrate Barthilas' Draining Blow
-        // heal, triggered by the blow (issue #57, I57.6).
-        assert_eq!(schools, 41, "{rows} with a row");
+        // heal, triggered by the blow (issue #57, I57.6), and the Service Entrance's two triggered
+        // drain heals, Soul Tap's and Drain Life's, and the shadow auto attack Baroness Anastari
+        // swings (I57.7).
+        assert_eq!(schools, 44, "{rows} with a row");
         for (_, aura) in content.table::<kind::Aura>().iter() {
             assert!(visuals.aura(aura.id.as_str()).is_some(), "{}", aura.id);
         }

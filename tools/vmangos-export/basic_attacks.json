@@ -4,6 +4,7 @@
     "2": "ability:creature.fire_melee",
     "3": "ability:creature.nature_melee",
     "4": "ability:creature.frost_melee",
+    "5": "ability:creature.shadow_melee",
     "6": "ability:creature.arcane_melee"
   }
 }

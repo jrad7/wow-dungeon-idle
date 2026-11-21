@@ -3793,6 +3793,143 @@ fn stratse_gauntlet_follows_spec_14() {
     assert_eq!(anger.max_stacks, 10, "Furious Anger stacks to 10");
 }
 
+// [DGN-001] Spec 14 §24.2, §24.3: Stratholme: Service Entrance's Thuzadin (the Shadowcaster and
+// Necromancer elite, the Acolyte normal, as the dump ranks them) and the three ziggurat bosses,
+// Baroness Anastari, Nerub'enkan and Maleki the Pallid, are exported at their dump levels with the
+// abilities §24.2-§24.3 give them; Anastari's Silence reaches the whole party and she swings
+// shadow, her Possess and Maleki's Ice Tomb are `stunned`, and Maleki drains life only below 60 %
+// health, healing himself (issue #57, I57.7).
+#[test]
+fn stratse_ziggurats_follow_spec_14() {
+    use idle_content::abilities::UnitFlag;
+    use idle_content::combat::Condition;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level, abilities) in [
+        (
+            "thuzadin_shadowcaster",
+            Classification::Elite,
+            [58, 59],
+            &["cripple", "piercing_shadow", "shadow_bolt"][..],
+        ),
+        (
+            "thuzadin_acolyte",
+            Classification::Normal,
+            [59, 60],
+            &[][..],
+        ),
+        (
+            "thuzadin_necromancer",
+            Classification::Elite,
+            [60, 61],
+            &["bone_armor", "soul_tap", "skeletal_servant"][..],
+        ),
+        (
+            "baroness_anastari",
+            Classification::Boss,
+            [59, 59],
+            &[
+                "possess",
+                "anastari_silence",
+                "banshee_curse",
+                "banshee_wail",
+            ][..],
+        ),
+        (
+            "nerubenkan",
+            Classification::Boss,
+            [60, 60],
+            &["encasing_webs", "pierce_armor", "crypt_scarabs"][..],
+        ),
+        (
+            "maleki_the_pallid",
+            Classification::Boss,
+            [61, 61],
+            &["ice_tomb", "drain_life", "frostbolt"][..],
+        ),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+        let list = db.by_id(&c.gambits).unwrap();
+        for a in abilities {
+            let id = format!("ability:creature.{a}");
+            assert!(
+                list.gambits
+                    .iter()
+                    .any(|g| matches!(&g.ability, AbilityRef::Ability(x) if x.as_str() == id)),
+                "{slug} does not use {id}"
+            );
+        }
+        assert!(
+            matches!(
+                list.gambits.last().unwrap().ability,
+                AbilityRef::BasicAttack
+            ),
+            "{slug} ends on its basic attack"
+        );
+    }
+    assert_eq!(
+        creature("baroness_anastari").basic_attack.as_str(),
+        "ability:creature.shadow_melee",
+        "Anastari's melee is shadow"
+    );
+    let ability = |a: &str| {
+        db.by_id(&AbilityId::new(&format!("ability:creature.{a}")).unwrap())
+            .unwrap_or_else(|| panic!("no ability:creature.{a}"))
+    };
+    assert!(
+        matches!(
+            ability("anastari_silence").targeting,
+            Targeting::Side {
+                side: Side::Enemies,
+                max: 0
+            }
+        ),
+        "Anastari's Silence hits every hero"
+    );
+    for (a, aura) in [("possess", "possess"), ("ice_tomb", "ice_tomb")] {
+        let def = db
+            .by_id(&AuraId::new(&format!("aura:creature.{aura}")).unwrap())
+            .unwrap();
+        assert!(
+            def.modifiers.iter().any(|m| matches!(
+                m,
+                Modifier::Flag {
+                    flag: UnitFlag::Stunned
+                }
+            )),
+            "{a} stuns"
+        );
+    }
+    for (drain, heal) in [
+        ("drain_life", "drain_life_heal"),
+        ("soul_tap", "soul_tap_heal"),
+    ] {
+        assert!(
+            ability(drain).effects.iter().any(|e| matches!(
+                e,
+                Effect::TriggerAbility { ability, on: Who::Caster, .. }
+                    if ability.as_str() == format!("ability:creature.{heal}")
+            )),
+            "{drain} heals its caster"
+        );
+    }
+    let maleki = db.by_id(&creature("maleki_the_pallid").gambits).unwrap();
+    assert!(
+        maleki.gambits.iter().any(|g| matches!(
+            g.condition,
+            Condition::SelfHpBelowBp { bp: 6000 }
+        ) && matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == "ability:creature.drain_life")),
+        "Maleki drains life below 60 %"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -5175,7 +5312,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2), 9 for its
     // Scarlet Bastion trash, Malor and Galford (I57.3), 4 for Willey, his Crimson Rifleman,
     // Dathrohan and Balnazzar (I57.4), 9 for Stratholme: Service Entrance's Gauntlet and
-    // Barthilas (I57.6):
+    // Barthilas (I57.6), 6 for its Thuzadin, Anastari, Nerub'enkan and Maleki (I57.7):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -5226,6 +5363,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 4
             + 9
+            + 6
     );
 }
 
@@ -5307,7 +5445,8 @@ fn every_wearable_item_has_a_display_id() {
     // bosses, 30. I56.5: the Ossuary's six and Gandling, 38.
     // Issue #57, I57.2: Stratholme: Main Gate's streets, Hearthsinger, The Unforgiven and Timmy, 16.
     // I57.3: its Scarlet Bastion trash, Malor and Galford, 6. I57.4: Willey, Dathrohan and
-    // Balnazzar, 16. I57.6: Stratholme: Service Entrance's Gauntlet and Barthilas, 5.
+    // Balnazzar, 16. I57.6: Stratholme: Service Entrance's Gauntlet and Barthilas, 5. I57.7: its
+    // Thuzadin, Anastari, Nerub'enkan and Maleki, 24.
     assert_eq!(
         worn,
         636 + 29
@@ -5374,7 +5513,8 @@ fn every_wearable_item_has_a_display_id() {
             + 16
             + 6
             + 16
-            + 5,
+            + 5
+            + 24,
         "the export's items and the stand-ins"
     );
 }
@@ -5432,7 +5572,9 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // kits (I56.5: The Ravenian and the Risen Guardian hold none), 3 of Stratholme: Main Gate's 10
 // street and first-boss kits (issue #57, I57.2: the Skeletal Guardian and Berserker and
 // Hearthsinger Forresten), all 9 of its Scarlet Bastion, Malor and Galford kits (I57.3), 3 of its
-// 4 Crusade kits (I57.4: Balnazzar, a dreadlord, holds none); the exporter
+// 4 Crusade kits (I57.4: Balnazzar, a dreadlord, holds none), none of Stratholme: Service
+// Entrance's 9 Gauntlet kits (I57.6), 4 of its 6 ziggurat kits (I57.7: the three Thuzadin and
+// Maleki; Anastari and Nerub'enkan hold none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -5495,6 +5637,7 @@ fn kit_creatures_hold_their_weapons() {
             + 3
             + 9
             + 3
+            + 4
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

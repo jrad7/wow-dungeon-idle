@@ -2,6 +2,44 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:baroness_anastari",
+      "name": "Baroness Anastari",
+      "level": [
+        59,
+        59
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 49749,
+        "resource_max": 9476,
+        "attack_power": 1036,
+        "spell_power": 1036,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.possess",
+        "ability:creature.anastari_silence",
+        "ability:creature.banshee_curse",
+        "ability:creature.banshee_wail"
+      ],
+      "basic_attack": "ability:creature.shadow_melee",
+      "gambits": "gambit:creature.baroness_anastari.default",
+      "loot": "loot:baroness_anastari",
+      "display": {
+        "display_id": 10698,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10436,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:crypt_beast",
       "name": "Crypt Beast",
       "level": [
@@ -179,6 +217,82 @@
       }
     },
     {
+      "id": "creature:maleki_the_pallid",
+      "name": "Maleki the Pallid",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 30814,
+        "resource_max": 8813,
+        "attack_power": 665,
+        "spell_power": 665,
+        "armor": 2060,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ice_tomb",
+        "ability:creature.drain_life",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.maleki_the_pallid.default",
+      "loot": "loot:maleki_the_pallid",
+      "display": {
+        "display_id": 10546,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23539
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10438,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:nerubenkan",
+      "name": "Nerub'enkan",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 42728,
+        "resource_max": 0,
+        "attack_power": 1123,
+        "spell_power": 1123,
+        "armor": 4679,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.encasing_webs",
+        "ability:creature.pierce_armor",
+        "ability:creature.crypt_scarabs"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.nerubenkan.default",
+      "loot": "loot:nerubenkan",
+      "display": {
+        "display_id": 9793,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10437,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:rockwing_gargoyle",
       "name": "Rockwing Gargoyle",
       "level": [
@@ -280,6 +394,122 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10463,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:thuzadin_acolyte",
+      "name": "Thuzadin Acolyte",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "normal",
+      "kind": "humanoid",
+      "stats": {
+        "health": 4273,
+        "resource_max": 0,
+        "attack_power": 149,
+        "spell_power": 149,
+        "armor": 3466,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.thuzadin_acolyte.default",
+      "loot": "loot:thuzadin_acolyte",
+      "display": {
+        "display_id": 10535,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22367
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10399,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:thuzadin_necromancer",
+      "name": "Thuzadin Necromancer",
+      "level": [
+        60,
+        61
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9244,
+        "resource_max": 11750,
+        "attack_power": 451,
+        "spell_power": 451,
+        "armor": 1791,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.bone_armor",
+        "ability:creature.soul_tap",
+        "ability:creature.skeletal_servant"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.thuzadin_necromancer.default",
+      "loot": "loot:thuzadin_necromancer",
+      "display": {
+        "display_id": 10539,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10400,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:thuzadin_shadowcaster",
+      "name": "Thuzadin Shadowcaster",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8707,
+        "resource_max": 11196,
+        "attack_power": 413,
+        "spell_power": 413,
+        "armor": 1735,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt",
+        "ability:creature.cripple",
+        "ability:creature.piercing_shadow"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.thuzadin_shadowcaster.default",
+      "loot": "loot:thuzadin_shadowcaster",
+      "display": {
+        "display_id": 10631,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19555,
+          "off_hand": 23175
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10398,
         "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
       }
     },
