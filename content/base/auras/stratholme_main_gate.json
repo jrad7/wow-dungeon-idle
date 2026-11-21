@@ -1,0 +1,76 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.cadaver_worms",
+      "name": "Cadaver Worms",
+      "icon": "Spell_Shadow_CreepingPlague",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "periodic": {
+        "every_ticks": 100,
+        "effects": [
+          {
+            "damage": {
+              "school": "shadow",
+              "kind": "spell",
+              "flat": 20,
+              "coef_bp": 2000,
+              "scaling": "spell_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "modifiers": [
+        {
+          "healing_taken": {
+            "bp": -1000
+          }
+        }
+      ],
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 \u00a723.2: Cadaver Worms (16143, a disease: shadow every 10 s for 30 s, health regeneration -100 %) as shadow every 10 s for 30 s and healing taken -10 %."
+    },
+    {
+      "id": "aura:creature.ghoul_plague",
+      "name": "Ghoul Plague",
+      "icon": "Spell_Nature_NatureTouchDecay",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2: Ghoul Plague (16458, a disease: slowed, damage dealt -26 for 30 s) as damage done -10 % for 30 s."
+    },
+    {
+      "id": "aura:creature.enchanting_lullaby",
+      "name": "Enchanting Lullaby",
+      "icon": "Spell_Shadow_SoothingKiss",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3: Enchanting Lullaby (16798, a sleep) as a 3 s `stunned`: his Multi-Shot would break an `asleep`."
+    }
+  ]
+}

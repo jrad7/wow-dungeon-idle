@@ -1,0 +1,371 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:ghostly_citizen",
+      "name": "Ghostly Citizen",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 7795,
+        "resource_max": 0,
+        "attack_power": 504,
+        "spell_power": 504,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.haunting_spirits"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ghostly_citizen.default",
+      "loot": "loot:ghostly_citizen",
+      "display": {
+        "display_id": 10478,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10385,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:hearthsinger_forresten",
+      "name": "Hearthsinger Forresten",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 9744,
+        "resource_max": 0,
+        "attack_power": 546,
+        "spell_power": 546,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enchanting_lullaby",
+        "ability:creature.multi_shot",
+        "ability:creature.demoralizing_shout",
+        "ability:creature.shoot"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.hearthsinger_forresten.default",
+      "loot": "loot:hearthsinger_forresten",
+      "display": {
+        "display_id": 10482,
+        "scale_bp": 10000,
+        "held": {
+          "ranged": 6232
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10558,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:mangled_cadaver",
+      "name": "Mangled Cadaver",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 11336,
+        "resource_max": 0,
+        "attack_power": 501,
+        "spell_power": 501,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cadaver_worms"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.mangled_cadaver.default",
+      "loot": "loot:mangled_cadaver",
+      "display": {
+        "display_id": 10972,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10382,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:plague_ghoul",
+      "name": "Plague Ghoul",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12058,
+        "resource_max": 0,
+        "attack_power": 682,
+        "spell_power": 682,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.ghoul_plague",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.plague_ghoul.default",
+      "loot": "loot:plague_ghoul",
+      "display": {
+        "display_id": 559,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10405,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ravaged_cadaver",
+      "name": "Ravaged Cadaver",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 11693,
+        "resource_max": 0,
+        "attack_power": 504,
+        "spell_power": 504,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cadaver_worms",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ravaged_cadaver.default",
+      "loot": "loot:ravaged_cadaver",
+      "display": {
+        "display_id": 10974,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10381,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:skeletal_berserker",
+      "name": "Skeletal Berserker",
+      "level": [
+        56,
+        57
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 3898,
+        "resource_max": 0,
+        "attack_power": 238,
+        "spell_power": 238,
+        "armor": 3308,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.demoralizing_shout",
+        "ability:creature.hamstring",
+        "ability:creature.cleave",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skeletal_berserker.default",
+      "loot": "loot:skeletal_berserker",
+      "display": {
+        "display_id": 9784,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7428,
+          "off_hand": 7428
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10391,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:skeletal_guardian",
+      "name": "Skeletal Guardian",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 4081,
+        "resource_max": 2163,
+        "attack_power": 223,
+        "spell_power": 223,
+        "armor": 2620,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.demon_armor",
+        "ability:creature.arcane_explosion",
+        "ability:creature.arcane_bolt",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.skeletal_guardian.default",
+      "loot": "loot:skeletal_guardian",
+      "display": {
+        "display_id": 9789,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10390,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spectral_citizen",
+      "name": "Spectral Citizen",
+      "level": [
+        55,
+        56
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 7557,
+        "resource_max": 0,
+        "attack_power": 487,
+        "spell_power": 487,
+        "armor": 3256,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.haunting_spirits"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spectral_citizen.default",
+      "loot": "loot:spectral_citizen",
+      "display": {
+        "display_id": 10483,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10384,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:the_unforgiven",
+      "name": "The Unforgiven",
+      "level": [
+        57,
+        57
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 15590,
+        "resource_max": 0,
+        "attack_power": 511,
+        "spell_power": 511,
+        "armor": 4135,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.frost_armor",
+        "ability:creature.heavy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.the_unforgiven.default",
+      "loot": "loot:the_unforgiven",
+      "display": {
+        "display_id": 10771,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10516,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:timmy_the_cruel",
+      "name": "Timmy the Cruel",
+      "level": [
+        58,
+        58
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 32155,
+        "resource_max": 0,
+        "attack_power": 1876,
+        "spell_power": 1876,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ravenous_claw",
+        "ability:creature.enrage"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.timmy_the_cruel.default",
+      "loot": "loot:timmy_the_cruel",
+      "display": {
+        "display_id": 571,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10808,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

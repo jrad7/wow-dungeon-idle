@@ -1,0 +1,91 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.cadaver_worms",
+      "name": "Cadaver Worms",
+      "icon": "Spell_Shadow_CreepingPlague",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.cadaver_worms"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 2257
+      },
+      "notes": "Spec 14 \u00a723.2: the Mangled and Ravaged Cadavers' Cadaver Worms (16142, a passive aura whose melee hits pass on 16143: 150 shadow every 10 s and health regeneration stopped). An active worm bite every 15 s instead of a proc: `aura:creature.cadaver_worms` on the target, a shadow DoT with healing taken -10 % for the regeneration. Shared (the Service Entrance's Elders' Square reuses both cadavers)."
+    },
+    {
+      "id": "ability:creature.ghoul_plague",
+      "name": "Ghoul Plague",
+      "icon": "Spell_Nature_NatureTouchDecay",
+      "school": "physical",
+      "cooldown_ticks": 300,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.ghoul_plague"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 139
+      },
+      "notes": "Spec 14 \u00a723.2: the Plague Ghoul's Ghoul Plague (16458, its spell list, on a random hero every 25-35 s: movement slowed and all damage dealt -26 for 30 s). `aura:creature.ghoul_plague`, the target's damage done -10 % for 30 s; the slow is left out. Shared."
+    },
+    {
+      "id": "ability:creature.enchanting_lullaby",
+      "name": "Enchanting Lullaby",
+      "icon": "Spell_Shadow_SoothingKiss",
+      "school": "shadow",
+      "cast_ticks": 10,
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.enchanting_lullaby"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2576
+      },
+      "notes": "Spec 14 \u00a723.3: Hearthsinger Forresten's Enchanting Lullaby (16798, shadow, 1 s cast, a sleep on a random hero every 20-25 s). His own Multi-Shot would wake an `asleep` hero at once, so the sleep is `aura:creature.enchanting_lullaby`, a 3 s `stunned` (the Eranikus case, I52.5), on a 20 s cooldown."
+    }
+  ]
+}

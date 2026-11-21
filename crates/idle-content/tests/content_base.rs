@@ -2313,6 +2313,45 @@ fn dire_maul_wings_split_map_429() {
     }
 }
 
+// [DGN-072] [DGN-107] Spec 14 §3.2, §23-§24: map 329's spawns split between Stratholme's two
+// parts by their 2D boxes (the Main Gate's one, the Service Entrance's two: Elders' Square and
+// everything east of x 3770). The two generated spawns files share no spawn id, and every boss
+// with a spawn row is in its own part's file only (issue #57, I57.2).
+#[test]
+fn stratholme_parts_split_map_329() {
+    let parts = [
+        (
+            "stratholme_main_gate",
+            // Hearthsinger (four rows), Malor, Willey, Galford, Dathrohan. The Unforgiven, Timmy,
+            // Balnazzar and the Crimson Riflemen have no spawn row.
+            vec![10558, 11032, 10997, 10811, 10812],
+        ),
+        (
+            "stratholme_service_entrance",
+            // Barthilas, Anastari, Nerub'enkan, Maleki, Rivendare. Ramstein has no spawn row.
+            vec![10435, 10436, 10437, 10438, 10440],
+        ),
+    ];
+    let files: Vec<_> = parts
+        .iter()
+        .map(|(slug, _)| generated_spawns(slug))
+        .collect();
+    assert!(!files[0].is_empty() && !files[1].is_empty());
+    let shared: Vec<&String> = files[0]
+        .keys()
+        .filter(|id| files[1].contains_key(*id))
+        .collect();
+    assert!(shared.is_empty(), "spawns in both parts: {shared:?}");
+    for (i, (slug, bosses)) in parts.iter().enumerate() {
+        for entry in bosses {
+            for (j, file) in files.iter().enumerate() {
+                let held = file.values().any(|creatures| creatures.contains(entry));
+                assert_eq!(held, i == j, "{entry} of {slug} in {}: {held}", parts[j].0);
+            }
+        }
+    }
+}
+
 // [DGN-001] Spec 14 §19.2, §19.3: Dire Maul: East's Warpwood plants (8 trash creatures), the
 // Wildspawn Imp, Pusillin and Alzzin the Wildshaper are exported at their dump levels, elite,
 // normal or boss as the spec ranks them; the new shared abilities are on their kits, and Alzzin
@@ -3303,6 +3342,115 @@ fn scholo_bosses_follow_spec_14() {
             )),
         "Defiling Aura does not raise shadow damage taken"
     );
+}
+
+// [DGN-001] Spec 14 §23.2, §23.3: Stratholme: Main Gate's street undead (the Skeletal Guardian
+// and Berserker normal, as the dump ranks them; the cadavers, Plague Ghoul and citizens elite)
+// and its first three bosses, Hearthsinger Forresten, The Unforgiven and Timmy the Cruel, are
+// exported at their dump levels; each kit uses the abilities §23.2-§23.3 give it, the Plague
+// Ghoul enrages below 30 % and Timmy below 10 %, and the Guardian and The Unforgiven put their
+// armour on at the pull (issue #57, I57.2).
+#[test]
+fn stratmg_streets_follow_spec_14() {
+    use idle_content::combat::ConditionWho;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level) in [
+        ("skeletal_guardian", Classification::Normal, [55, 56]),
+        ("skeletal_berserker", Classification::Normal, [56, 57]),
+        ("mangled_cadaver", Classification::Elite, [55, 56]),
+        ("ravaged_cadaver", Classification::Elite, [56, 57]),
+        ("plague_ghoul", Classification::Elite, [57, 58]),
+        ("spectral_citizen", Classification::Elite, [55, 56]),
+        ("ghostly_citizen", Classification::Elite, [56, 57]),
+        ("hearthsinger_forresten", Classification::Boss, [57, 57]),
+        ("the_unforgiven", Classification::Boss, [57, 57]),
+        ("timmy_the_cruel", Classification::Boss, [58, 58]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    let rule = |slug: &str, ability: &str| {
+        let ability = format!("ability:creature.{ability}");
+        gambits(slug)
+            .gambits
+            .iter()
+            .find(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+            .unwrap_or_else(|| panic!("{slug} does not use {ability}"))
+    };
+    for (slug, abilities) in [
+        (
+            "skeletal_guardian",
+            &[
+                "demon_armor",
+                "arcane_explosion",
+                "arcane_bolt",
+                "shadow_bolt",
+            ][..],
+        ),
+        (
+            "skeletal_berserker",
+            &["demoralizing_shout", "hamstring", "cleave", "strike"][..],
+        ),
+        ("mangled_cadaver", &["cadaver_worms"][..]),
+        ("ravaged_cadaver", &["cadaver_worms", "strike"][..]),
+        ("plague_ghoul", &["enrage", "ghoul_plague", "cleave"][..]),
+        ("spectral_citizen", &["haunting_spirits"][..]),
+        ("ghostly_citizen", &["haunting_spirits"][..]),
+        (
+            "hearthsinger_forresten",
+            &[
+                "enchanting_lullaby",
+                "multi_shot",
+                "demoralizing_shout",
+                "shoot",
+            ][..],
+        ),
+        (
+            "the_unforgiven",
+            &["frost_nova", "frost_armor", "heavy_strike"][..],
+        ),
+        ("timmy_the_cruel", &["ravenous_claw", "enrage"][..]),
+    ] {
+        for a in abilities {
+            rule(slug, a);
+        }
+    }
+    assert!(matches!(
+        rule("plague_ghoul", "enrage").condition,
+        Condition::SelfHpBelowBp { bp: 3000 }
+    ));
+    assert!(matches!(
+        rule("timmy_the_cruel", "enrage").condition,
+        Condition::SelfHpBelowBp { bp: 1000 }
+    ));
+    for (slug, ability) in [
+        ("skeletal_guardian", "demon_armor"),
+        ("the_unforgiven", "frost_armor"),
+    ] {
+        assert!(
+            matches!(
+                rule(slug, ability).condition,
+                Condition::AuraMissingOn {
+                    who: ConditionWho::SelfUnit,
+                    ..
+                }
+            ),
+            "{slug} casts {ability} on itself when it lacks it"
+        );
+    }
+    // Hearthsinger's signature comes first (spec 13 §3.2).
+    assert!(matches!(
+        &gambits("hearthsinger_forresten").gambits[0].ability,
+        AbilityRef::Ability(a) if a.as_str() == "ability:creature.enchanting_lullaby"
+    ));
 }
 
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
@@ -4683,7 +4831,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
     // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
     // halls (issue #56, I56.2), 9 for its lower halls (I56.3), 7 for its first bosses (I56.4),
-    // 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5):
+    // 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5), 10 for Stratholme: Main
+    // Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4730,6 +4879,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 7
             + 8
+            + 10
     );
 }
 
@@ -4809,6 +4959,7 @@ fn every_wearable_item_has_a_display_id() {
     // Shoulders, Grand Crusader's Helm).
     // Issue #56, I56.2: Scholomance's upper halls, 4. I56.3: its lower halls, 4. I56.4: its first
     // bosses, 30. I56.5: the Ossuary's six and Gandling, 38.
+    // Issue #57, I57.2: Stratholme: Main Gate's streets, Hearthsinger, The Unforgiven and Timmy, 16.
     assert_eq!(
         worn,
         636 + 29
@@ -4871,7 +5022,8 @@ fn every_wearable_item_has_a_display_id() {
             + 4
             + 4
             + 30
-            + 38,
+            + 38
+            + 16,
         "the export's items and the stand-ins"
     );
 }
@@ -4926,7 +5078,9 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Tutor and Researcher and the Dark Summoner hold none), 2 of its 9 lower-hall kits (I56.3: the
 // Scholomance Handler and Occultist), 4 of its 7 first-boss kits (I56.4: Jandice, her Illusion,
 // Kirtonos and Marduk; Rattlegore, Vectus and Ras hold none), 6 of its 8 Ossuary and Gandling
-// kits (I56.5: The Ravenian and the Risen Guardian hold none); the exporter
+// kits (I56.5: The Ravenian and the Risen Guardian hold none), 3 of Stratholme: Main Gate's 10
+// street and first-boss kits (issue #57, I57.2: the Skeletal Guardian and Berserker and
+// Hearthsinger Forresten); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4986,6 +5140,7 @@ fn kit_creatures_hold_their_weapons() {
             + 2
             + 4
             + 6
+            + 3
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

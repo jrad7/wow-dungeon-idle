@@ -1,0 +1,313 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.skeletal_guardian.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.demon_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.demon_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.arcane_explosion",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.arcane_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2: Demon Armor 13787 at the pull (EventAI 1039001), then its spell list 103900's Arcane Explosion 11975, Arcane Bolt 13901 and Shadow Bolt 9613 as the shared four. The list's Frostbolt 9672 is left out: the shared frostbolt has no cooldown and would crowd out the Shadow Bolt."
+    },
+    {
+      "id": "gambit:creature.skeletal_berserker.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.demoralizing_shout",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.hamstring",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2: its spell list 103910's Demoralizing Shout 13730 and Cleave 15496, EventAI's Hamstring 9080 and Strike 11976, as the shared four. Dual Wield 674 is left out."
+    },
+    {
+      "id": "gambit:creature.mangled_cadaver.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.cadaver_worms",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.cadaver_worms"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2: Cadaver Worms 16142 (EventAI 1038201, its passive aura) as `cadaver_worms`, on a hero without it."
+    },
+    {
+      "id": "gambit:creature.ravaged_cadaver.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.cadaver_worms",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.cadaver_worms"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2: Cadaver Worms 16142 (EventAI 1038101) and Strike 13446 (EventAI 1038102) as `cadaver_worms` and the shared `strike`. The Broken Cadaver it raises as it dies (16324) is left out: no trigger on a unit's own death."
+    },
+    {
+      "id": "gambit:creature.plague_ghoul.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.ghoul_plague",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.ghoul_plague"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2: Enrage 8599 below 30 % (EventAI 1040501) as the shared `enrage`, its spell list 104050's Ghoul Plague 16458 and Cleave 15613. Its passive Flurry 15088 and Enrage 15097 are left out."
+    },
+    {
+      "id": "gambit:creature.spectral_citizen.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.haunting_spirits",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.haunting_spirits"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2, from vmangos' C++ (`mobs_spectral_ghostly_citizen`, stratholme.cpp): Haunting Phantoms 16336 every 20 s (a shadow curse that now and then calls a phantom) as the shared `haunting_spirits` shadow DoT. Slap only answers a rude emote; Incorporeal Defense 16331 (a passive dodge) is left out."
+    },
+    {
+      "id": "gambit:creature.ghostly_citizen.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.haunting_spirits",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.haunting_spirits"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2, from vmangos' C++ (`mobs_spectral_ghostly_citizen`, the Spectral Citizen's script): Haunting Phantoms 16336 as the shared `haunting_spirits`. Incorporeal Defense 16331 is left out."
+    },
+    {
+      "id": "gambit:creature.hearthsinger_forresten.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.enchanting_lullaby",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.multi_shot",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.demoralizing_shout",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.shoot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3, from the dump (list 105580): Enchanting Lullaby 16798 as `enchanting_lullaby`, Multi-Shot 14443 (arcane), Demoralizing Shout 16244 and Shoot 16100 as the shared three. His flee at 15 % (EventAI 1055801) is left out: a fled boss is no kill."
+    },
+    {
+      "id": "gambit:creature.the_unforgiven.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.frost_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.frost_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.frost_nova",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.heavy_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3, from the dump (list 105160): Frost Nova 14907 as the shared `frost_nova` (a party frost hit, the root a 2 s `stunned`), his template's Frost Armor 12556 at the pull as the shared `frost_armor`, and the shared `heavy_strike`. The Market Row ghosts he comes with are left out."
+    },
+    {
+      "id": "gambit:creature.timmy_the_cruel.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 1000
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.ravenous_claw",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3, from vmangos' C++ (`boss_timmy_the_cruel`): Ravenous Claw 17470 every 12 s (a drain of about 1000 health) as the shared `ravenous_claw`, the heal folded into the blow, and Enrage 8599 once below 10 % as the shared `enrage`. AzerothCore has the same two."
+    }
+  ]
+}

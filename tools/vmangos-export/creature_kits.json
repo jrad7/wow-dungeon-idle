@@ -5226,6 +5226,111 @@
         "ability:creature.shadow_shock"
       ],
       "gambits": "gambit:creature.risen_guardian.default"
+    },
+    {
+      "entry": 10390,
+      "dungeon": "stratholme_main_gate",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.demon_armor",
+        "ability:creature.arcane_explosion",
+        "ability:creature.arcane_bolt",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.skeletal_guardian.default"
+    },
+    {
+      "entry": 10391,
+      "dungeon": "stratholme_main_gate",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.demoralizing_shout",
+        "ability:creature.hamstring",
+        "ability:creature.cleave",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.skeletal_berserker.default"
+    },
+    {
+      "entry": 10382,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cadaver_worms"
+      ],
+      "gambits": "gambit:creature.mangled_cadaver.default"
+    },
+    {
+      "entry": 10381,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.cadaver_worms",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.ravaged_cadaver.default"
+    },
+    {
+      "entry": 10405,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.ghoul_plague",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.plague_ghoul.default"
+    },
+    {
+      "entry": 10384,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.haunting_spirits"
+      ],
+      "gambits": "gambit:creature.spectral_citizen.default"
+    },
+    {
+      "entry": 10385,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.haunting_spirits"
+      ],
+      "gambits": "gambit:creature.ghostly_citizen.default"
+    },
+    {
+      "entry": 10558,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enchanting_lullaby",
+        "ability:creature.multi_shot",
+        "ability:creature.demoralizing_shout",
+        "ability:creature.shoot"
+      ],
+      "gambits": "gambit:creature.hearthsinger_forresten.default"
+    },
+    {
+      "entry": 10516,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.frost_armor",
+        "ability:creature.heavy_strike"
+      ],
+      "gambits": "gambit:creature.the_unforgiven.default"
+    },
+    {
+      "entry": 10808,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.ravenous_claw",
+        "ability:creature.enrage"
+      ],
+      "gambits": "gambit:creature.timmy_the_cruel.default"
     }
   ]
 }
