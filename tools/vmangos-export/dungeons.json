@@ -194,7 +194,7 @@
       "map_id": 329,
       "spawn_bounds": [[3560, -3800, 4200, -3560], [3770, -3559.99, 4200, -3250]],
       "health_scale_bp": 14000,
-      "damage_scale_bp": 8200,
+      "damage_scale_bp": 5500,
       "armor_scale_bp": 10000
     }
   ]

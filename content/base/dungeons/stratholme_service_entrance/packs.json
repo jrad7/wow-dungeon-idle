@@ -1,0 +1,334 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:stratse.skeletons",
+      "name": "Skeletal Patrol",
+      "units": [
+        {
+          "creature": "creature:skeletal_berserker"
+        },
+        {
+          "creature": "creature:skeletal_berserker"
+        },
+        {
+          "creature": "creature:skeletal_guardian",
+          "row": "back"
+        },
+        {
+          "creature": "creature:skeletal_guardian",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `elders_square`. The Main Gate's kits, reused (§3.2)."
+    },
+    {
+      "id": "pack:stratse.cadavers",
+      "name": "Cadavers",
+      "units": [
+        {
+          "creature": "creature:mangled_cadaver"
+        },
+        {
+          "creature": "creature:ravaged_cadaver"
+        },
+        {
+          "creature": "creature:plague_ghoul"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `elders_square`. The Main Gate's kits, reused (§3.2)."
+    },
+    {
+      "id": "pack:stratse.plague_ghouls",
+      "name": "Plague Ghouls",
+      "units": [
+        {
+          "creature": "creature:plague_ghoul"
+        },
+        {
+          "creature": "creature:plague_ghoul"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `elders_square`. The Main Gate's kit, reused (§3.2)."
+    },
+    {
+      "id": "pack:stratse.ghouls",
+      "name": "Ghoul Pack",
+      "units": [
+        {
+          "creature": "creature:ghoul_ravener"
+        },
+        {
+          "creature": "creature:ghoul_ravener"
+        },
+        {
+          "creature": "creature:fleshflayer_ghoul"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `the_gauntlet`."
+    },
+    {
+      "id": "pack:stratse.gargoyles",
+      "name": "Rockwing Gargoyles",
+      "units": [
+        {
+          "creature": "creature:rockwing_gargoyle"
+        },
+        {
+          "creature": "creature:rockwing_gargoyle"
+        },
+        {
+          "creature": "creature:rockwing_screecher"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `the_gauntlet`."
+    },
+    {
+      "id": "pack:stratse.banshees",
+      "name": "Banshees",
+      "units": [
+        {
+          "creature": "creature:wailing_banshee"
+        },
+        {
+          "creature": "creature:shrieking_banshee",
+          "row": "back"
+        },
+        {
+          "creature": "creature:shrieking_banshee",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `the_gauntlet`."
+    },
+    {
+      "id": "pack:stratse.crypt",
+      "name": "Crypt Beasts",
+      "units": [
+        {
+          "creature": "creature:crypt_crawler"
+        },
+        {
+          "creature": "creature:crypt_crawler"
+        },
+        {
+          "creature": "creature:crypt_beast"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `the_gauntlet`."
+    },
+    {
+      "id": "pack:stratse.gauntlet_mix",
+      "name": "Gauntlet Stragglers",
+      "units": [
+        {
+          "creature": "creature:fleshflayer_ghoul"
+        },
+        {
+          "creature": "creature:wailing_banshee"
+        },
+        {
+          "creature": "creature:rockwing_screecher"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `the_gauntlet`."
+    },
+    {
+      "id": "pack:stratse.shadowcasters",
+      "name": "Thuzadin Shadowcasters",
+      "units": [
+        {
+          "creature": "creature:thuzadin_shadowcaster",
+          "row": "back"
+        },
+        {
+          "creature": "creature:thuzadin_shadowcaster",
+          "row": "back"
+        },
+        {
+          "creature": "creature:thuzadin_necromancer",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `ziggurats`."
+    },
+    {
+      "id": "pack:stratse.acolytes",
+      "name": "Thuzadin Acolytes",
+      "units": [
+        {
+          "creature": "creature:thuzadin_acolyte"
+        },
+        {
+          "creature": "creature:thuzadin_acolyte"
+        },
+        {
+          "creature": "creature:thuzadin_acolyte"
+        },
+        {
+          "creature": "creature:thuzadin_shadowcaster",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `ziggurats`."
+    },
+    {
+      "id": "pack:stratse.necromancers",
+      "name": "Thuzadin Necromancers",
+      "units": [
+        {
+          "creature": "creature:thuzadin_acolyte"
+        },
+        {
+          "creature": "creature:thuzadin_necromancer",
+          "row": "back"
+        },
+        {
+          "creature": "creature:thuzadin_necromancer",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `ziggurats`."
+    },
+    {
+      "id": "pack:stratse.belchers",
+      "name": "Venom Belchers",
+      "units": [
+        {
+          "creature": "creature:venom_belcher"
+        },
+        {
+          "creature": "creature:venom_belcher"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `slaughterhouse`."
+    },
+    {
+      "id": "pack:stratse.abominations",
+      "name": "Abominations",
+      "units": [
+        {
+          "creature": "creature:bile_spewer"
+        },
+        {
+          "creature": "creature:venom_belcher"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `slaughterhouse`."
+    },
+    {
+      "id": "pack:stratse.spewers",
+      "name": "Bile Spewers",
+      "units": [
+        {
+          "creature": "creature:bile_spewer"
+        },
+        {
+          "creature": "creature:bile_spewer"
+        }
+      ],
+      "notes": "Spec 14 §24.2: zone `slaughterhouse`."
+    },
+    {
+      "id": "pack:stratse.barthilas",
+      "name": "Magistrate Barthilas",
+      "units": [
+        {
+          "creature": "creature:magistrate_barthilas"
+        }
+      ],
+      "notes": "Spec 14 §24.3 (`[DGN-110]`): alone, in Elders' Square."
+    },
+    {
+      "id": "pack:stratse.anastari",
+      "name": "Baroness Anastari",
+      "units": [
+        {
+          "creature": "creature:baroness_anastari"
+        }
+      ],
+      "notes": "Spec 14 §24.3 (`[DGN-110]`): alone, in the south ziggurat."
+    },
+    {
+      "id": "pack:stratse.nerubenkan",
+      "name": "Nerub'enkan",
+      "units": [
+        {
+          "creature": "creature:nerubenkan"
+        }
+      ],
+      "notes": "Spec 14 §24.3 (`[DGN-110]`): alone, in the north ziggurat."
+    },
+    {
+      "id": "pack:stratse.maleki",
+      "name": "Maleki the Pallid",
+      "units": [
+        {
+          "creature": "creature:maleki_the_pallid"
+        }
+      ],
+      "notes": "Spec 14 §24.3 (`[DGN-110]`): alone, in the east ziggurat."
+    },
+    {
+      "id": "pack:stratse.ramstein",
+      "name": "Ramstein the Gorger",
+      "units": [
+        {
+          "creature": "creature:ramstein_the_gorger"
+        },
+        {
+          "creature": "creature:black_guard_sentry",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:black_guard_sentry",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:black_guard_sentry",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:black_guard_sentry",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "notes": "Spec 14 §24.3 (`[DGN-110]`): four Black Guard Sentries wait, inactive and `optional`, until Ramstein falls below 25 % (vmangos sends five as he dies; one wave of four here, issue #57 D4 (a)). Their loot is coin only (`overrides/loot/stratholme_service_entrance.json`).",
+      "opening_auras": [
+        "aura:boss.ramstein.black_guard"
+      ]
+    },
+    {
+      "id": "pack:stratse.rivendare",
+      "name": "Baron Rivendare",
+      "units": [
+        {
+          "creature": "creature:baron_rivendare"
+        },
+        {
+          "creature": "creature:mindless_skeleton",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:mindless_skeleton",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:mindless_skeleton",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "notes": "Spec 14 §24.3 (`[DGN-110]`): three Mindless Skeletons wait, inactive and `optional`, until Rivendare falls below 50 % (his Raise Dead 17473; Death Pact left out). The clear node.",
+      "opening_auras": [
+        "aura:boss.rivendare.raise_dead"
+      ]
+    }
+  ]
+}

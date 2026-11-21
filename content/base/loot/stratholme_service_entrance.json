@@ -1,0 +1,89 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:stratse.chest_greens",
+      "entries": [
+        {
+          "item": "item:acid_etched_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:banshees_touch",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:chillhide_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:coldtouch_phantom_wraps",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crypt_stalker_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:darkbind_fingers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:darkspinner_claws",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fangdrip_runners",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:flamescarred_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lavawalker_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:twilight_void_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windshrieker_pauldrons",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "Spec 14 §24.4: every Uncommon the Service Entrance exports (required level 55–57, all worn), one pick. Also the dungeon's `boss_loot_floor`."
+    },
+    {
+      "id": "loot:chest.stratholme_service_entrance",
+      "entries": [
+        {
+          "reference": "loot:stratse.chest_greens",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:stratse.chest_greens",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        185000,
+        195000
+      ],
+      "notes": "Spec 14 §24.4: one guaranteed Uncommon, a 35 % second, 18.5–19.5 gold, a step above the Main Gate's."
+    }
+  ]
+}

@@ -342,6 +342,27 @@
       },
       "links": [],
       "notes": "Issue #57 I57.5. Entrance 2217 (Stratholme - Left Entrance), chosen over 2216 (Right Entrance, 3392.92, -3395.03, 143.135), 31 yards apart at the same gate: --orders gives 1671.5 yd from 2217 against 1675.2 from 2216 for the shortest order, and 1683.8 against 1687.7 for the plan's. The tiled Stratholme.wdt's city tiles make a 1.3 M-node grid (120 MB, 2 s); the walk needs no links. Two stand-ins for bosses with no spawn row: unforgiven_market at vmangos' summon point in Market Row (instance_stratholme.cpp, SummonCreature(NPC_THE_UNFORGIVEN, 3719.82, -3426.25, 131.844) when a player comes within 10 yards of (3712.6, -3429.3, 131.0); AzerothCore has no Unforgiven script), and timmy_square at vmangos' Timmy summon point in Crusaders' Square (boss_timmy_the_cruel.cpp, when Crimson Guardsman guid 54070 dies). The order is --orders' shortest of 720 with Dathrohan last (1671.5 yd): The Unforgiven before Hearthsinger Forresten (the plan's, Hearthsinger first, is rank 2, 12.3 yards longer); the walk takes Hearthsinger's Market Row row (3692.9, -3363.2). No gate is known among the streets' three or the Bastion's three. The ends pin each trash cut on a waypoint of the first walk, as North's and Scholomance's, so the cuts settle. Every waypoint stays in the Main Gate's box (x <= 3769.99, y >= -3559.99): the highest x is 3719.6 and the lowest y -3426.4. The scene (every tile of the map) is shared with the Service Entrance."
+    },
+    {
+      "dungeon": "stratholme_service_entrance",
+      "entrance": [3590.87, -3643.22, 138.491],
+      "entrance_source": "vmangos areatrigger_teleport 2214, Stratholme - Back Entrance",
+      "entrance_trigger": 2214,
+      "aliases": ["stratse", "strat_dead"],
+      "ends": {
+        "entrance": [3601.12, -3654.12, 138.6],
+        "elders_square": [3645.12, -3627.12, 138.0],
+        "square_gate": [3778.62, -3585.62, 143.2],
+        "the_gauntlet": [3843.62, -3589.62, 143.5],
+        "ziggurat_road": [3839.62, -3664.62, 144.6],
+        "gauntlet_east": [3978.12, -3638.62, 131.5],
+        "slaughterhouse": [4036.12, -3480.12, 121.8]
+      },
+      "bosses": {
+        "ramstein_door": [4033.009, -3404.329, 115.355]
+      },
+      "links": [],
+      "notes": "Issue #57 I57.9. Areatrigger 2214 (Stratholme - Back Entrance), the edge of Elders' Square; the scene (every tile of the map, a 1.5 M-node grid) is shared with the Main Gate, and the walk needs no links. One stand-in for a boss with no spawn row: ramstein_door at vmangos' home point for Ramstein (instance_stratholme.cpp SummonRamstein: summoned at (4032.35, -3380.57, 119.74) inside the Slaughterhouse door, he walks out to and homes at (4033.009, -3404.329, 115.355)). --orders knows only Rivendare last; of its 120 orders the shortest, 1182.3 yd (Barthilas, Nerub'enkan, Anastari, Maleki, Ramstein, Rivendare), already keeps the gates (Barthilas first, the three ziggurats before Ramstein), so it is rank 1; the plan's (Anastari first) is rank 2, 13.7 yards longer. Doors (gameobjects, not on the nav grid, passed as open): the Gauntlet Gates 175357 (3727.3, -3599.1) and 175356 (3782.6, -3590.5) between waypoints 9 and 11; each ziggurat boss is fought within 7 yards of his door (175379 (3851.7, -3523.0), 175380 (3853.5, -3722.9), 175381 (4038.1, -3649.9)); the Slaughterhouse door 175405 (4032.9, -3388.8) and Rivendare's 175796 (4032.7, -3364.5) lie on the walk. The ends pin each trash cut on a waypoint of the first walk, as the Main Gate's; square_gate runs from Barthilas to just past the second Gauntlet Gate, so Elders' Square has trash after him. Every waypoint stays in the Service Entrance's boxes: the lowest x is the entrance's 3590.6 (y -3643.1, south of the portcullises), and north of y -3560 the lowest x is 3855.1. Nerub'enkan's and Anastari's approaches have no clear arena (the party stages where it stands)."
     }
   ]
 }

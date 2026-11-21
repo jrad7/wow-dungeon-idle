@@ -1924,6 +1924,47 @@
         }
       ],
       "notes": "Spec 14 §23.7, issue #57 D6 (a): the Main Gate's own prelude (\"Of Love and Family\"), Eva Sarkhoff's shape."
+    },
+    {
+      "id": "event:prelude.aurius",
+      "name": "Aurius",
+      "text": "Past the service gate, in the shadow of Elders' Square, a lone man in a plain tabard steps out to meet you. \"Aurius. I served the Silver Hand, and I have watched this square for longer than I care to count,\" he says. \"The Baron sits in his Slaughterhouse past the ziggurats, and every hour he holds Stratholme is an hour too long. I cannot face him alone, but I can stand with you when you do. Let me swear it, and my blade will find the gaps in their bone.\"",
+      "options": [
+        {
+          "label": "Take his oath",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.aurius",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Thank him and go on alone",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §24.7, issue #57 D6 (a): the Service Entrance's own prelude, Tirion Fordring's shape."
     }
   ]
 }

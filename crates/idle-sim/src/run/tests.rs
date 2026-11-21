@@ -42,6 +42,7 @@ mod sml;
 mod st;
 mod stalemate;
 mod stratmg;
+mod stratse;
 mod ubrs;
 mod uld;
 mod v1;

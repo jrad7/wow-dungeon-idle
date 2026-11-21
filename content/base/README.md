@@ -467,6 +467,20 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   Uncommon, so `loot/stratholme_main_gate.json`'s chest draws from its Rares
   (`loot:stratmg.boss_drops`). Its own prelude is `event:prelude.tirion_fordring`; clearing it
   unlocks Scarlet Fervor (enemies +30 % holy damage).
+- **Stratholme: Service Entrance** (spec 14 §24, issue #57): the dead side, entered by the
+  service entrance, with the same city as its scene. Its creatures are exported into
+  `generated/*/stratholme_service_entrance.json` (I57.6–I57.8); Elders' Square's packs reuse the
+  Main Gate's street undead kits as they are. `dungeons/stratholme_service_entrance/` (I57.9) walks
+  six boss nodes: Magistrate Barthilas in Elders' Square, the three ziggurat bosses (Baroness
+  Anastari, Nerub'enkan, Maleki the Pallid), Ramstein the Gorger (no spawn row: a stand-in at
+  vmangos' home point inside the Slaughterhouse door) and Baron Rivendare, the clear node. Four
+  zones and 14 trash packs. In `auras/stratholme_service_entrance.json` Ramstein's opening aura
+  wakes four Black Guard Sentries at 25 % and Rivendare's three Mindless Skeletons at 50 %
+  (`inactive_at_start`, `optional`); the Sentries' loot is coin only
+  (`overrides/loot/stratholme_service_entrance.json`). `loot/stratholme_service_entrance.json`'s
+  chest draws from its twelve Uncommons (`loot:stratse.chest_greens`). Its own prelude is
+  `event:prelude.aurius`; clearing it unlocks The Baron's Clock (heroes +10 % haste, +15 % damage
+  taken).
 
 ## What is real and what is authored
 

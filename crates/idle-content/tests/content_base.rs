@@ -4098,6 +4098,56 @@ fn stratse_slaughterhouse_follows_spec_14() {
     );
 }
 
+// [DGN-111] Spec 14 §24, §24.1: the Service Entrance's walk starts at
+// trigger 2214's target (3590.87, −3643.22), within a yard as the walk snaps
+// it to the nav grid, and every waypoint stays inside the part's two boxes
+// (`[[3560, -3800, 4200, -3560], [3770, -3559.99, 4200, -3250]]`), so it
+// never goes west of Elders' Square's portcullises into the Main Gate.
+#[test]
+fn stratse_walk_starts_at_its_door_and_stays_in_its_boxes() {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../content/base/dungeons/stratholme_service_entrance/path.json");
+    let text = std::fs::read_to_string(file).expect("path.json");
+    let path: serde_json::Value = serde_json::from_str(&text).expect("path.json parses");
+    // A coordinate in hundredths of a yard, read from the number's text
+    // (path.json writes two decimals; no floats here, [ARCH-060]).
+    let centi = |v: &serde_json::Value| -> i64 {
+        let text = v.to_string();
+        let (neg, text) = match text.strip_prefix('-') {
+            Some(t) => (true, t.to_owned()),
+            None => (false, text),
+        };
+        let (whole, frac) = text.split_once('.').unwrap_or((text.as_str(), ""));
+        let frac = format!("{frac:0<2}");
+        let n = whole.parse::<i64>().unwrap() * 100 + frac[..2].parse::<i64>().unwrap();
+        if neg { -n } else { n }
+    };
+    let waypoints: Vec<(i64, i64)> = path["items"][0]["waypoints"]
+        .as_array()
+        .expect("waypoints")
+        .iter()
+        .map(|w| (centi(&w["pos"][0]), centi(&w["pos"][1])))
+        .collect();
+    let (x, y) = waypoints[0];
+    let (dx, dy) = (x - 359_087, y + 364_322);
+    assert!(
+        dx * dx + dy * dy <= 100 * 100,
+        "the walk starts at ({x}, {y}) hundredths, not at trigger 2214's target"
+    );
+    let boxes: [[i64; 4]; 2] = [
+        [356_000, -380_000, 420_000, -356_000],
+        [377_000, -355_999, 420_000, -325_000],
+    ];
+    for (i, (x, y)) in waypoints.iter().enumerate() {
+        assert!(
+            boxes
+                .iter()
+                .any(|b| (b[0]..=b[2]).contains(x) && (b[1]..=b[3]).contains(y)),
+            "waypoint {i} ({x}, {y}) hundredths is outside the Service Entrance's boxes"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once

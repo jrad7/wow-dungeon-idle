@@ -663,6 +663,28 @@
         }
       ],
       "notes": "Spec 14 §23.6: holy damage done +30 %, on the enemies."
+    },
+    {
+      "id": "aura:modifier.barons_clock",
+      "name": "The Baron's Clock",
+      "icon": "INV_Misc_PocketWatch_01",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_add": {
+            "stat": "haste_bp",
+            "amount": 1000
+          }
+        },
+        {
+          "damage_taken": {
+            "bp": 1500
+          }
+        }
+      ],
+      "notes": "Spec 14 §24.6: haste +10 % and damage taken +15 %, on the party."
     }
   ]
 }

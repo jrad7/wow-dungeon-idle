@@ -1,0 +1,318 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:stratholme_service_entrance",
+      "name": "Stratholme: Service Entrance",
+      "tier": 24,
+      "level_range": [
+        57,
+        60
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/ld_stratholme/stratholme_b.wmo",
+        "map_id": 329
+      },
+      "zones": [
+        "elders_square",
+        "the_gauntlet",
+        "ziggurats",
+        "slaughterhouse"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 60,
+        "max_steps_between_fights": 110
+      },
+      "pack_table": [
+        {
+          "pack": "pack:stratse.skeletons",
+          "weight": 40,
+          "zones": [
+            "elders_square"
+          ]
+        },
+        {
+          "pack": "pack:stratse.cadavers",
+          "weight": 35,
+          "zones": [
+            "elders_square"
+          ]
+        },
+        {
+          "pack": "pack:stratse.plague_ghouls",
+          "weight": 25,
+          "zones": [
+            "elders_square"
+          ]
+        },
+        {
+          "pack": "pack:stratse.ghouls",
+          "weight": 20,
+          "zones": [
+            "the_gauntlet"
+          ]
+        },
+        {
+          "pack": "pack:stratse.gargoyles",
+          "weight": 20,
+          "zones": [
+            "the_gauntlet"
+          ]
+        },
+        {
+          "pack": "pack:stratse.banshees",
+          "weight": 20,
+          "zones": [
+            "the_gauntlet"
+          ]
+        },
+        {
+          "pack": "pack:stratse.crypt",
+          "weight": 20,
+          "zones": [
+            "the_gauntlet"
+          ]
+        },
+        {
+          "pack": "pack:stratse.gauntlet_mix",
+          "weight": 20,
+          "zones": [
+            "the_gauntlet"
+          ]
+        },
+        {
+          "pack": "pack:stratse.shadowcasters",
+          "weight": 35,
+          "zones": [
+            "ziggurats"
+          ]
+        },
+        {
+          "pack": "pack:stratse.acolytes",
+          "weight": 30,
+          "zones": [
+            "ziggurats"
+          ]
+        },
+        {
+          "pack": "pack:stratse.necromancers",
+          "weight": 35,
+          "zones": [
+            "ziggurats"
+          ]
+        },
+        {
+          "pack": "pack:stratse.belchers",
+          "weight": 45,
+          "zones": [
+            "slaughterhouse"
+          ]
+        },
+        {
+          "pack": "pack:stratse.abominations",
+          "weight": 35,
+          "zones": [
+            "slaughterhouse"
+          ]
+        },
+        {
+          "pack": "pack:stratse.spewers",
+          "weight": 20,
+          "zones": [
+            "slaughterhouse"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.aurius",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance",
+          "zone": "elders_square",
+          "length_ticks": 19,
+          "encounters": false
+        },
+        {
+          "id": "elders_square",
+          "zone": "elders_square",
+          "length_ticks": 65
+        },
+        {
+          "id": "barthilas_square",
+          "zone": "elders_square",
+          "length_ticks": 25,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratse.barthilas"
+          }
+        },
+        {
+          "id": "square_gate",
+          "zone": "elders_square",
+          "length_ticks": 153
+        },
+        {
+          "id": "the_gauntlet",
+          "zone": "the_gauntlet",
+          "length_ticks": 108
+        },
+        {
+          "id": "nerubenkan_ziggurat",
+          "zone": "ziggurats",
+          "length_ticks": 86,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratse.nerubenkan"
+          }
+        },
+        {
+          "id": "ziggurat_road",
+          "zone": "ziggurats",
+          "length_ticks": 180
+        },
+        {
+          "id": "anastari_ziggurat",
+          "zone": "ziggurats",
+          "length_ticks": 70,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratse.anastari"
+          }
+        },
+        {
+          "id": "gauntlet_east",
+          "zone": "ziggurats",
+          "length_ticks": 193
+        },
+        {
+          "id": "maleki_ziggurat",
+          "zone": "ziggurats",
+          "length_ticks": 78,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratse.maleki"
+          }
+        },
+        {
+          "id": "slaughterhouse",
+          "zone": "slaughterhouse",
+          "length_ticks": 231
+        },
+        {
+          "id": "ramstein_door",
+          "zone": "slaughterhouse",
+          "length_ticks": 96,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratse.ramstein"
+          }
+        },
+        {
+          "id": "rivendare_hall",
+          "zone": "slaughterhouse",
+          "length_ticks": 96,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratse.rivendare"
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "slaughterhouse",
+          "length_ticks": 15,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.stratholme_service_entrance",
+      "boss_loot_floor": "loot:stratse.chest_greens",
+      "clear_xp": 4600,
+      "clear_guild_xp": 1150,
+      "wipe_guild_xp": 240,
+      "clear_at_node": 12,
+      "recommended_item_level": 68,
+      "unlock_requires": [
+        "dungeon:stratholme_main_gate"
+      ],
+      "unlocks_modifiers": [
+        "modifier:barons_clock"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenStrathome.blp",
+      "source": {
+        "notes": "Spec 14 §24. The dead side of Stratholme (map 329, tiled Stratholme.wdt whose six city tiles place stratholme_b.wmo, shared with the Main Gate, §23; one map split in two by spawn_bounds, issue #57): entered by the service entrance (areatrigger 2214). Six boss nodes: Magistrate Barthilas in Elders' Square, the three ziggurat bosses (Baroness Anastari, Nerub'enkan, Maleki the Pallid), Ramstein the Gorger (no spawn row: a stand-in at vmangos' home point inside the Slaughterhouse door) with four Black Guard Sentries at 25 %, and Baron Rivendare with three Mindless Skeletons at 50 %, the clear. Hall view: a first guess near exit 2221 looking at stratholme_c.wmo; frame it with `just hall-view stratholme_service_entrance`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/ld_stratholme/stratholme_c.wmo",
+        "camera": {
+          "pos_milli": [
+            3243100,
+            -4058300,
+            116400
+          ],
+          "look_at_milli": [
+            3190100,
+            -4039200,
+            112000
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

@@ -248,6 +248,72 @@
         }
       ],
       "notes": "Spec 14 \u00a724.3: Unholy Aura (17467) as `aura:creature.disease_cloud`'s shape: `ability:creature.unholy_aura_pulse` (17466) on the whole party every 2 s for the rest of the fight."
+    },
+    {
+      "id": "aura:boss.ramstein.black_guard",
+      "name": "Black Guard",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            },
+            {
+              "apply_aura": {
+                "aura": "aura:boss.ramstein.black_guard_tuning",
+                "on": "all_allies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3 (`[DGN-110]`): Ramstein's four Black Guard Sentries wake together at 25 % health (vmangos' instance_stratholme.cpp sends five from the Slaughterhouse as he dies; one wave of four here, so they do not hold the fight open after him). `Activate` wakes every inactive ally at once. It also lays `aura:boss.ramstein.black_guard_tuning` on every ally as they wake."
+    },
+    {
+      "id": "aura:boss.rivendare.raise_dead",
+      "name": "Raise Dead",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3 (`[DGN-110]`): Rivendare's three Mindless Skeletons (Raise Dead 17473) wake together at 50 % health. Death Pact, which sacrifices them to heal him, is left out."
+    },
+    {
+      "id": "aura:boss.ramstein.black_guard_tuning",
+      "name": "Tuning",
+      "kind": "hidden",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": -4000
+          }
+        }
+      ],
+      "notes": "Issue #57 I57.9 (spec 14 \u00a724.5): the Black Guard Sentries (and Ramstein) at 60 % of their exported attack power once the wave wakes, laid on every ally by `aura:boss.ramstein.black_guard`. Four elite Sentries joining at 25 % took about half of every fresh wipe at the dungeon's first scale; a rough tune for task I57.11."
     }
   ]
 }
