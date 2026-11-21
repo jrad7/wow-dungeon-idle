@@ -84,6 +84,12 @@ It reads only (about 6 s) and prints Markdown:
   so the boxes are proven, not guessed. Offer vanilla's display names for the parts where vanilla
   has them ("Lower Blackrock Spire", issue #54 D1). The Spire's 64 kits took seven export tasks.
   Offer leaving out trash with few spawns (fewer than five) as an owner decision (issue #54 D10).
+  Where each part has its own portal on one open-sky map (Stratholme, map 329, issue #57: Main
+  Gate 2216/2217, Service Entrance 2214), draw the line at the city's gates from their
+  `gameobject` rows (Elders' Square's two portcullises, the Gauntlet Gates); 2D boxes are enough
+  under open sky. Where a part has two entrance rows at one gate, plan the walk task to take the
+  shorter walk. Street creatures standing on both sides are kitted once, in the part most of them
+  stand in, and the other part's packs reuse them. Stratholme's 44 kits took six export tasks.
 - **Creatures another dungeon already kits.** A later wing often spawns earlier wings' trash (the
   Cathedral: the Armory's Myrmidon and Defender, the Library's Monk and Chaplain). The exporter
   allows one kit per entry, so plan those packs to use the existing creatures as they are (spec 14
@@ -136,7 +142,12 @@ It reads only (about 6 s) and prints Markdown:
   AzerothCore's, and mark them as from there. Follow a summon spell in `spell_template` to the
   creature it summons (Antu'sul's Minion is the Servant of Antu'sul, not the Broodling standing
   near him; issue #48), and read a debuff's effect before calling it damage (Scarab Plague is a
-  stat drain). `dump_facts.py`'s row parser takes `spell_template`'s exponent numbers. A throwaway
+  stat drain). `dump_facts.py`'s row parser takes `spell_template`'s exponent numbers. Read
+  each boss's `creature_template` auras too (Rivendare's Unholy Aura, a party shadow pulse, is
+  only there), and search vmangos' C++ for adds as well as bosses (the Crimson Guardsman is in
+  `boss_timmy_the_cruel.cpp`; summon points are in `instance_<name>.cpp`; issue #57). A trash
+  table that shares a world reference with a boss's can reach his picks (Stratholme's Black Guard
+  Sentry and Ramstein): plan a `content/base/overrides/loot/<slug>.json` for it. A throwaway
   read of the `creature` rows' positions must count `id2`..`id5` as `dump_facts.py` does, or
   creatures that share a row go missing (issue #52's triage tripped on that).
 - **Scripted gates.** Where bosses open one another's way, the order is in the instance scripts:
@@ -187,7 +198,9 @@ interior"):
   neighbour's) names the outside WMO. RFK: exit (-4463.3, -1664.3) -> `kalimdor_35_40.adt` ->
   `kl_razorfen/razorfenkraul.wmo`.
 - **Loading screen.** Read `Interface/Glues/LoadingScreens/LoadScreen<Name>.blp` with `mpqx` to
-  confirm the real name (SFK's guess `LoadScreenShadowfang.blp` was wrong; the file is
+  confirm the real name, taking `<Name>` from `LoadingScreens.dbc`'s row for the instance,
+  not from the map's name (Stratholme's row `InstanceStratholme` names the misspelt
+  `LoadScreenStrathome.blp`; `LoadScreenStratholme.blp` does not exist, issue #57) (SFK's guess `LoadScreenShadowfang.blp` was wrong; the file is
   `LoadScreenShadowfangKeep.blp`; BFD's `LoadScreenBlackfathomDeeps.blp` was right; RFK's is
   `LoadScreenRazorfenKraul.blp`, and `LoadScreenRazorfen.blp` does not exist). Mark it **unconfirmed** only if the client
   could not be read; `just asset-derive` checks it again in the plan's assets task.

@@ -207,7 +207,11 @@ A map that holds one dungeon needs no `spawn_bounds`, however many spawns it has
 (vanilla's spelling), but the WMO folder is `kl_maraudon/` and the loading screen
 `LoadScreenMaraudon.blp`. Read every client path from the client; don't derive one from another.
 The slug, the path-author entry and the aliases follow the dungeon's name (`maraudon`, aliases
-`mara`, `mar`), never the folder's misspelling (issue #49).
+`mara`, `mar`), never the folder's misspelling (issue #49). A loading screen can be misspelt
+even where the folder is not: Stratholme's is `LoadScreenStrathome.blp` (patch.MPQ), and
+`LoadScreenStratholme.blp` does not exist. Take the name from `LoadingScreens.dbc` (its
+`InstanceStratholme` row names the file) and confirm it with `mpqx`, rather than trying spellings
+(issue #57).
 
 **Vanilla wings in one run.** Maraudon is three vanilla wings (purple, orange, the inner Earth Song
 Falls) on one map with two entrances and two exits, played here as one dungeon (the owner's
@@ -350,6 +354,21 @@ Depths (map 230) became the Detention Block and the Upper City (issue #53, spec 
   UBRS spawn (z 70.92, x ≥ 85), the highest Scarshield (z 65.46). The triage census
   (`--dungeon` on the drafted rows: 417 and 182 of 599, none in both, none in neither) held
   through every export task, and no creature stood in both parts, so no kit was shared.
+- **A portal per part, split at the city's gates** (Stratholme, map 329, issue #57). Each part
+  has its own `areatrigger_teleport` entrance, as Dire Maul's wings, but the map is one city of 20
+  open-sky tiles. The Main Gate has two rows 31 yards apart at the same gate (2216 "Right
+  Entrance", 2217 "Left Entrance") and no exit row of its own: take the one whose walk is shorter
+  (`--orders`: 2217 by 3.7 yards). The Service Entrance is 2214, "Back Entrance". The line is the
+  city's own gates: Elders' Square, where the back entrance comes in, is closed off from the
+  streets by two portcullises (`gameobject` 175377, 175372), and the Gauntlet Gates (175357,
+  175356) lead on east. Read the gates' points from the map's `gameobject` rows, then draw the
+  boxes round them. Under open sky one height is enough, so the boxes are 2D (Main Gate
+  `[3300, -3559.99, 3769.99, -2850]`; the Service Entrance is Elders' Square plus everything east
+  of x 3770). The triage census (319 and 168, none in both, none in neither) held through all six
+  export tasks. Quote the margins: the Main Gate's southernmost spawn (y −3536.6, two Ghostly
+  Citizens just north of the portcullises) and its easternmost (x 3737.0). Elders' Square holds
+  street undead the Main Gate has more of (Skeletal Guardian: 56 and 11), so they are Main Gate
+  kits, and the Service Entrance's square packs reuse them as they are (step 2).
 
 **A boss with several spawn points.** Vanilla's random spawns (BFD's Lorgus Jett has three) export
 as several rows in `generated/spawns/<slug>.json`. path-author takes the one nearest the walk; say
@@ -380,7 +399,13 @@ Broodling that stands near him (I48.3). Read a debuff's effect too: Zul'Farrak's
 cloud is a stat drain, not a damage cloud (I48.2). `dump_facts.py` parses `spell_template`'s
 exponent numbers (`-1e17`) since I48.7, so a throwaway reader can reuse its row parser. Confirm a boss's spell ids and health marks against a public `smart_scripts` table such as
 AzerothCore's (I47.5: Ironaya's and Archaedas'), and keep the spec section's simplification where
-its timers differ.
+its timers differ. Read each boss's `creature_template` aura too: Baron Rivendare's
+Unholy Aura (17467, a party shadow pulse every 2 s) is there, not in any script, and the plan's
+sketch missed it (I57.8). vmangos' C++ holds more than its bosses: the Crimson Guardsman's
+abilities are in `boss_timmy_the_cruel.cpp`, and the summon points of The Unforgiven and Ramstein
+in `instance_stratholme.cpp` (I57.2, I57.5, I57.9). Stratholme's C++ corrected several sketch
+guesses (the Thuzadin Acolyte is melee; Maleki's Drain Life is a drain that heals him), so the
+export tasks fix the spec section as they go.
 
 **Scripted gates.** A dungeon whose bosses open one another's way keeps that order in its instance
 script, not in the dump: read vmangos' `instance_<name>.cpp`, cmangos' `<name>{.h,.cpp}` and
@@ -407,7 +432,13 @@ so its chest and floor are `loot:<prefix>.boss_drops`, every exported Rare, as S
 (I56.6). **Wave adds' loot.** Check each wave add's exported table: it must not reach its boss's
 one-pick items (`wave_adds_never_carry_their_boss_picks`). vmangos gives Noxxion's Spawn his three
 Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<slug>.json`, with
-`notes` saying why, so `generated/` stays the dump's (issue #51).
+`notes` saying why, so `generated/` stays the dump's (issue #51). The file is
+`content/base/overrides/loot/<slug>.json` (the loader's path, not under `tools/`). Trash can reach
+a boss's picks the same way through a shared world reference: Stratholme's Black Guard Sentry's
+world-drop table shares reference 24016 with Ramstein's and reached 20 of his picks, so its
+override makes it coin only (I57.8). Check every creature of a boss's waves, not only the adds
+the script names. A boss may export no item of his own (Malor the Zealous: two 0.02 % world greens
+and world references); say so in the section.
 
 ### 2. Export the creatures [I31.8]
 
@@ -475,7 +506,15 @@ Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<s
    **A creature melee school with no basic attack.** The exporter maps a creature's melee school
    to a basic attack in `tools/vmangos-export/basic_attacks.json`. Noxxion hits in nature (school
    3), the first kit creature to, so that file gained `"3"` → `ability:creature.nature_melee`, a new
-   shared ability (I49.6).
+   shared ability (I49.6). Baroness Anastari's shadow melee added school 5,
+   `ability:creature.shadow_melee` (I57.7).
+   **Stratholme's two parts** (44 kits: Main Gate 23, Service Entrance 21) took six export tasks of
+   4–10 kits, three per part, by area (streets, Bastion, Willey and Dathrohan; Gauntlet,
+   ziggurats, Slaughterhouse; I57.2–I57.4, I57.6–I57.8). The street undead that stand in both
+   parts are kitted once, in the Main Gate's first task, so the Service Entrance's Elders' Square
+   packs name them as they are and its own tasks count only its new creatures. Name the shared
+   abilities each task adds in its progress comment (I57.6 wrote `banshee_wail`,
+   `banshee_curse`, `crypt_scarabs`, `encasing_webs` for I57.7's bosses).
 4. `just export` again. That writes `content/base/generated/{creatures,items,loot,spawns}/<slug>.json`
    and the report. `just export-check` must show 0 differences.
 5. Pinned counts move with the new kits and items: `tools/vmangos-export/tests/kits.rs` (two
@@ -637,7 +676,11 @@ with Rend on foot. Size the waves on the dump's ranks, not the spec's guess (the
 the Stadium's adds are elite). A boss whose adds spawn on her death (Smolderweb's Spiderlings)
 gets them as a 50 % wave (`inactive_at_start`, `optional`), since adds after the boss would hold
 the fight open. A boss sequence's node is placed at its first pack's spawn, so Gizrul (no spawn
-row, after Halycon) needs no stand-in.
+row, after Halycon) needs no stand-in. A boss's after-death adds may be fewer than vanilla's:
+vmangos sends five Black Guard Sentries when Ramstein dies; the Service Entrance keeps the plan's
+four as a 25 % wave with a tuning aura when they wake (I57.9). An awake `optional` add still holds
+the field (`holds_field` in `death.rs`), so the party has to kill a woken wave; spec 14's wording
+reads wider than the code, and no dungeon's test covers the awake case.
 
 **A vanilla gate of several bosses** fought one at a time (the temple's six balcony defenders) can
 be one boss node of up to three packs with no restore (Zul'Farrak's shape) or one boss node per
@@ -774,6 +817,19 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    candidate in as the plan's order and compare: every order shorter than Scholomance's chosen one
    (3438 yards, rank 1339 of 39 916 800) put Kirtonos first. Write the rank and the gate in the
    entry's `notes` and the spec section. 28 segments, 4110 ticks.
+   **A city under open sky, a portal each** (Stratholme, I57.5, I57.9). Both parts load every
+   tile of the map (a 1.3–1.5 M-node grid, 2 s) and neither walk needed `links` or
+   `open_sky_below_zero`. Three bosses have no spawn row; each stand-in is vmangos' own point (The
+   Unforgiven's and Ramstein's from `instance_stratholme.cpp`, Timmy's from
+   `boss_timmy_the_cruel.cpp`), named in the entry's `notes`. The walks share the scene, so read
+   every waypoint against the part's boxes, as Dire Maul's, and list the doors the walk passes
+   (`gameobject`s, passed as open) in the notes and the spec section. Where the gates fix most of
+   the order, `--orders`' shortest may already keep them (the Service Entrance's rank 1 of 120);
+   both parts took the shortest over the plan's rank 2 (12–14 yards longer) and rewrote the
+   `[DGN-…]` order line. `ends` pin the trash cuts (8 and 7); the Service Entrance needed one more
+   trash segment (`square_gate`) so Elders' Square has trash after Barthilas. 16 segments, 1981
+   ticks, and 14, 1415: short walks, so pacing came down (Main Gate 90–170, Service Entrance
+   60–110) to keep about 8.5 trash fights a run.
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -827,7 +883,12 @@ one of the hall view's map-0 tiles places (I53.13): a tile brings every WMO it n
 an icon) is a typo to fix; older absent ones are known. An absent texture that comes from the
 dungeon's own vanilla data is not a typo: BFD added three, a creature display's skins (2890) and an
 item display's sleeve (25801). Name them in the commit (Scholomance: one, item display 24760's
-sleeve). **Stale release tools.** The `just` recipes `cargo run --release` the tools, which
+sleeve). Stratholme's 20 tiles added 476 files (22 312 in all, 1557 MiB), one
+absent: a citizen's body texture, `humanmalecitizenlow.blp` (display 10458). Read the display id
+from `asset-derive`'s note, not from the export task's guess (I57.2 said 10478). **Export from the
+branch's list.** `just asset-export` reads `files.txt` in the main checkout, which stays old
+until the merge, so a task's `data/client` export passes the worktree's lists
+(`--manifest`, `--preload`), or the app tests miss the new map (I57.10). **Stale release tools.** The `just` recipes `cargo run --release` the tools, which
 rebuilds them, but a worktree's `target/` is cold, so a task may run the binary straight from the
 main checkout's `target/release` to skip a long build. That binary can predate its source: main's
 `path-author` lacked `open_sky_below_zero`, and its `asset-manifest` was days old, when Scholomance's
@@ -1000,7 +1061,14 @@ These name dungeons by design. Add the new one to each:
    to its own dungeon's `generated/items/<slug>.json` (Dal'Rend's Sacred Charge to UBRS's). Re-run
    the geared reports of every dungeon whose parties wore the changed items (the Upper City and
    both Spire parts). The app's seed 43 cleared East only on its twelfth run, so the scripts kept
-   twelve East runs (step 8). `fresh_dps_parity` has grown at
+   twelve East runs (step 8). **A party-wide aura on the last boss** (Stratholme's Service
+   Entrance, I57.11): Rivendare's Unholy Aura hits the whole party every 2 s all fight, so the fight
+   is a damage race and a four-DPS party out-races a tanked, healed one. `healer_matters` (371)
+   and `tank_matters` (−1859) missed while every fresh and geared row passed; reshaping his fight
+   is later balance work, so both are recorded known misses (spec 14 §24.5). Read the wipe spread
+   by boss (Rivendare took 84 % of the standard comp's wipes) before tuning the dungeon's scales
+   for a miss one fight causes. The career reached both parts with no `xp_to_next` change (first
+   clears at about 141 and 143 h p50). `fresh_dps_parity` has grown at
    each dungeon (RFK 1097, Library 1705, Rogue 35 % of the damage): that is class scaling, not the
    dungeon's, and is left for a real balance pass. Never test a party that obviously cannot win
    (level-18 heroes in a level-33 dungeon); a wipe golden uses the dungeon's own floor, such as the
@@ -1067,7 +1135,7 @@ Put these in the plan's hand-off section and the final summary comment:
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
 Razorfen Downs, Uldaman, Zul'Farrak, Maraudon, the Temple of Atal'Hakkar, Blackrock Depths' two
-parts, Blackrock Spire's two, Dire Maul's three wings and Scholomance (each `<slug>` and `<tag>` two or three
+parts, Blackrock Spire's two, Dire Maul's three wings, Scholomance and Stratholme's two (each `<slug>` and `<tag>` two or three
 times), for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 
@@ -1084,6 +1152,7 @@ times), for a check against a plan or a branch
   "held by no dungeon" report and gave a kit an optional `loot` (I53.2, I53.11: `src/{inputs,creatures}.rs`,
   `tests/creatures.rs`, `README.md`; `dump_facts.py --dungeon`).
 - Content: `content/base/dungeons/<slug>/{dungeon,packs,path}.json` (`path.json` gen),
+  `content/base/overrides/loot/<slug>.json` (a dump table replaced, step 1 "Wave adds' loot"),
   `content/base/abilities/creatures/<slug>.json`, `content/base/abilities/common.json` (a
   modifier's own ability), `content/base/auras/<slug>.json`,
   `content/base/gambits/<slug>.json`, `content/base/loot/<slug>.json`, `content/base/events.json`,
