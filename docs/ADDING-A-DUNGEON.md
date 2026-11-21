@@ -24,7 +24,9 @@ then Blackrock Spire (issue #54), the second split map (Lower and Upper Blackroc
 height alone), the first band stopped at the last cap with creatures above it, the first parts
 named by their vanilla names, and two event nodes that bring their bosses, then Dire Maul
 (issue #55), three dungeons in one issue (East, West and North, one per vanilla wing) on a map
-whose wings share one interior WMO, all three past the last cap.
+whose wings share one interior WMO, all three past the last cap, then Scholomance (issue #56), a
+tiled map whose tiles place one WMO, four floors in one walk, two summoned bosses with stand-ins
+from two sources, and a scripted gate kept against `--orders`' shortest.
 What each taught is folded into the steps. The design rules come from spec 14 §3
 (`../planning/specs/14-dungeons.md`). This file is the procedure. The `/add-dungeon` project skill
 (`.claude/skills/add-dungeon/SKILL.md`) pulls the facts from the dump, then drafts the spec-14
@@ -360,7 +362,14 @@ patch 10). Both still get a kit: the exporter accepts an entry with no spawn row
 creature, and so do a boss's summoned adds (Amnennar's Frost Spectres). Read the map's `gameobject`
 rows for the summoning object (the gong, 148917) and note each such boss for the walk's stand-in
 (step 5). Also check the left-out list against `pool_creature` (a rare such as Ragglesnout sits in a
-pool) and `patch_min` (Lady Falther'ess's row starts at patch 9, later Scourge content).
+pool) and `patch_min` (Lady Falther'ess's row starts at patch 9, later Scourge content). A spawn row
+held by a `game_event_creature` row is an event spawn: leave it out, as Scholomance's Lord Blackwood
+(the Scourge Invasion). The exporter still writes his row to `generated/spawns/<slug>.json`, unkitted;
+say so in the spec section (issue #56). Scholomance's two summoned bosses took two kinds of
+stand-in (I56.6): Kirtonos the Herald lands from the air, and AzerothCore's `KirtonosSpawn` point
+snaps to no floor, so he is fought on what summons him (the Brazier of the Herald, `gameobject`
+175564); Darkmaster Gandling has no vmangos row and no vmangos C++, so his stand-in is AzerothCore's
+`creature` row for him (247104). Name the source of each point in the walk entry's `notes`.
 
 **Boss scripts.** The dump holds spells and loot, and EventAI scripts for the creatures that use
 them (`creature_ai_events` and `creature_ai_scripts`: Zul'Farrak's Theka, Antu'sul and Zum'rah,
@@ -392,7 +401,10 @@ missing from it (the temple's triage tripped on that).
 rule, so a boss whose whole table is such items drops no gear of his own (Revelosh, I47.5); check
 the `--loot` output for it before the section promises his drops. Such a boss still gives one item:
 the boss loot floor (`[PROG-062]`, issue #50) rolls the dungeon's `boss_loot_floor` table for every
-`Boss` kill whose own table gave no Uncommon+ equipment, so name it in step 4. **Wave adds' loot.** Check each wave add's exported table: it must not reach its boss's
+`Boss` kill whose own table gave no Uncommon+ equipment, so name it in step 4. Count the export's
+Uncommons before the section names `chest_greens`: Scholomance exports none (73 Rares, 2 Epics),
+so its chest and floor are `loot:<prefix>.boss_drops`, every exported Rare, as Shadowfang Keep's
+(I56.6). **Wave adds' loot.** Check each wave add's exported table: it must not reach its boss's
 one-pick items (`wave_adds_never_carry_their_boss_picks`). vmangos gives Noxxion's Spawn his three
 Rares at 80 %; fix a dump row like that with a whole table in `overrides/loot/<slug>.json`, with
 `notes` saying why, so `generated/` stays the dump's (issue #51).
@@ -529,6 +541,11 @@ basic attack last (spec 13 §3.2), and every boss has two mechanics (spec 13 §7
   here, so a melee-heavy party can still finish him (I48.3).
 - A boss's sleep that his own party-wide hits would break at once (Eranikus' Deep Slumber against
   his Acid Breath) is a `stunned` aura, not the shared `sleep`'s `asleep` (I52.5).
+- **No trigger on a unit's own death.** A creature that explodes or casts as it dies (Scholomance's
+  Unstable Corpse) loses that part; say so in the spec section (I56.3).
+- **Check what a vanilla aura does before naming it.** Marduk's Defiling Aura lowers shadow
+  resistance (17697), so `ability:creature.defiling_aura` is a party shadow-damage-taken debuff,
+  not a damage pulse (I56.4).
 - There is no silence flag: a vanilla silence (Putrid Stench, the Frozen Souls) is a hit plus an
   `interrupt`, `ability:creature.silence`'s shape.
 - A buff or effect on another unit of the pack is a gambit, not an opening aura.
@@ -747,6 +764,16 @@ just simulate dungeon:<slug> fresh_min_level 1000     # completes; no tuning yet
    pin those cuts on waypoints of the first walk. `--orders` picked East's order (3237 against the
    sketch's 3867 yards); West and North kept the plan's, which were already the shortest that
    keep the final boss last. 12, 12 and 14 segments (3902, 2990 and 2122 ticks).
+   **Four floors on a tiled map** (Scholomance, I56.6). `SchoolofNecromancy.wdt` is tiled, but its
+   four middle tiles all place one WMO (`ruinedkeep_crypt_instance.wmo`), so `interior` names that
+   WMO, as a one-WMO map's. The walk goes down from the door (z 137) through four floors to the
+   Ossuary (z 75) with no `links` and no `open_sky_below_zero`; sixteen `ends` pin the trash cuts
+   on the first walk's waypoints, as North's, so the cuts settle. **Gates in `--orders`.** The tool
+   knows one rule, the last boss last; it does not know a gate such as Jandice before Kirtonos (her
+   Blood of Innocents summons him). It prints the plan's own order with its rank, so put the gated
+   candidate in as the plan's order and compare: every order shorter than Scholomance's chosen one
+   (3438 yards, rank 1339 of 39 916 800) put Kirtonos first. Write the rank and the gate in the
+   entry's `notes` and the spec section. 28 segments, 4110 ticks.
 4. Copy each segment's `length_ticks at speed` from the report into `dungeon.json` and re-run until
    `just path-author-check` is clean. path-author may also split a boss's approach in two (RFK's
    Aggem and Agathelos: 17 segments in all; Uldaman's two longest passages).
@@ -799,7 +826,13 @@ parts added 1350 files (the shared interior is listed once), 307 of them `stormw
 one of the hall view's map-0 tiles places (I53.13): a tile brings every WMO it names. It notes absent client files. An absent name the new dungeon's content wrote (`art`, a WMO,
 an icon) is a typo to fix; older absent ones are known. An absent texture that comes from the
 dungeon's own vanilla data is not a typo: BFD added three, a creature display's skins (2890) and an
-item display's sleeve (25801). Name them in the commit. Run `just check-wenilla` after this step: the wenilla examples and
+item display's sleeve (25801). Name them in the commit (Scholomance: one, item display 24760's
+sleeve). **Stale release tools.** The `just` recipes `cargo run --release` the tools, which
+rebuilds them, but a worktree's `target/` is cold, so a task may run the binary straight from the
+main checkout's `target/release` to skip a long build. That binary can predate its source: main's
+`path-author` lacked `open_sky_below_zero`, and its `asset-manifest` was days old, when Scholomance's
+tasks ran (I56.6, I56.7). Before running one that way, compare its date with the last commit to its
+crate, and rebuild it on main (`cargo build --release -p <tool>`) if it is older. Run `just check-wenilla` after this step: the wenilla examples and
 `crates/idle-render-wenilla/tests/client_tables.rs` look the new map up in the client.
 
 ### 8. The per-dungeon places that stay on purpose [I31.10]
@@ -1034,7 +1067,7 @@ Put these in the plan's hand-off section and the final summary comment:
 
 From Shadowfang Keep, Blackfathom Deeps, Razorfen Kraul, the Library, the Armory, the Cathedral,
 Razorfen Downs, Uldaman, Zul'Farrak, Maraudon, the Temple of Atal'Hakkar, Blackrock Depths' two
-parts, Blackrock Spire's two and Dire Maul's three wings (each `<slug>` and `<tag>` two or three
+parts, Blackrock Spire's two, Dire Maul's three wings and Scholomance (each `<slug>` and `<tag>` two or three
 times), for a check against a plan or a branch
 (`git diff --name-only main...HEAD`). Generated or tool-written files are marked (gen).
 

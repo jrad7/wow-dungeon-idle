@@ -95,7 +95,12 @@ It reads only (about 6 s) and prints Markdown:
   plan a kit (the exporter accepts no spawn row) and a walk stand-in: the summoning `gameobject`'s
   point, else a floor point in the boss's room proven by another spawn (issue #46). Summoned adds
   (Amnennar's Frost Spectres) are kits with no spawn row too. Check left-out candidates against
-  `pool_creature` (rares) and `patch_min` (later-patch content).
+  `pool_creature` (rares), `patch_min` (later-patch content) and `game_event_creature`: a spawn
+  row held by an event row is an event spawn, left out (Scholomance's Lord Blackwood, the Scourge
+  Invasion; his row stays unkitted in the spawns file). A boss summoned in the air (Kirtonos the
+  Herald: AzerothCore's `KirtonosSpawn` snaps to no floor) gets his stand-in on what summons him
+  (the Brazier of the Herald); one vmangos neither spawns nor scripts (Darkmaster Gandling) takes
+  AzerothCore's `creature` row for him (issue #56).
 - **Many kits.** Over about 15 kits, plan the trash and the bosses as two export tasks (issue #46:
   16 trash, 6 boss and add kits), with the boss packs' opening auras in the dungeon task.
   Uldaman's 18 trash and 11 boss and statue kits split the same way (issue #47).
@@ -115,7 +120,9 @@ It reads only (about 6 s) and prints Markdown:
 - **Loot and scripts.** A boss whose loot is all random-property items has no gear of his own (the
   exporter skips them; Uldaman's Revelosh): say so instead of listing his drops. He still gives
   one item from the dungeon's `boss_loot_floor` (`[PROG-062]`), which the dungeon task must name
-  (the chest's one-pick pool). Check each wave add's table too: it must not reach its boss's
+  (the chest's one-pick pool). Count the export's Uncommons before naming `chest_greens`: a
+  dungeon that exports none (Scholomance: 73 Rares, 2 Epics) uses `boss_drops`, every exported
+  Rare (issue #56). Check each wave add's table too: it must not reach its boss's
   one-pick items (`wave_adds_never_carry_their_boss_picks`; vmangos gives Noxxion's Spawn his
   Rares at 80 %); plan a whole table in `overrides/loot/<slug>.json` for such a row (issue #51).
   A boss whose reward is a chest (Doom'rel's Chest of the Seven) has no creature table: the
@@ -138,7 +145,10 @@ It reads only (about 6 s) and prints Markdown:
   drop the forcefield round Jammal'an and Ogom; Jammal'an's death brings Dreamscythe and Weaver
   down and frees Eranikus; Atal'alarion and the Avatar gate nothing (issue #52). The gates set the
   boss order. A boss hidden until a gate opens is fought where he walks in, not at his spawn row:
-  plan a `bosses` stand-in there. Current wiki pages describe later patches (the temple's: 4.0.3,
+  plan a `bosses` stand-in there. path-author's `--orders` keeps only the last boss last and
+  knows no other gate, so plan the walk task to score the gated candidates as the plan's own
+  order and quote the rank (Scholomance: Jandice before Kirtonos, rank 1339; every shorter order
+  put Kirtonos first). Current wiki pages describe later patches (the temple's: 4.0.3,
   no basement), so trust the scripts and the dump over them.
 
 Then run it again with `--loot <boss entry>,<boss entry>,...` for the bosses' drops (reference tables
