@@ -37,6 +37,165 @@
       }
     },
     {
+      "id": "creature:illusion_of_jandice_barov",
+      "name": "Illusion of Jandice Barov",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "stats": {
+        "health": 4402,
+        "resource_max": 0,
+        "attack_power": 90,
+        "spell_power": 90,
+        "armor": 3521,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.illusion_of_jandice_barov.default",
+      "display": {
+        "display_id": 11073,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23594
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11439,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:jandice_barov",
+      "name": "Jandice Barov",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 42252,
+        "resource_max": 7458,
+        "attack_power": 833,
+        "spell_power": 833,
+        "armor": 2835,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.banish"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.jandice_barov.default",
+      "loot": "loot:jandice_barov",
+      "display": {
+        "display_id": 11073,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23323
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10503,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:kirtonos_the_herald",
+      "name": "Kirtonos the Herald",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 41026,
+        "resource_max": 7302,
+        "attack_power": 1309,
+        "spell_power": 1309,
+        "armor": 2512,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.dominate_mind",
+        "ability:creature.wing_flap",
+        "ability:creature.disarm",
+        "ability:creature.pierce_armor",
+        "ability:creature.curse_of_tongues"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.kirtonos_the_herald.default",
+      "loot": "loot:kirtonos_the_herald",
+      "display": {
+        "display_id": 7534,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21341
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10506,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:marduk_blackpool",
+      "name": "Marduk Blackpool",
+      "level": [
+        58,
+        58
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 32158,
+        "resource_max": 4578,
+        "attack_power": 785,
+        "spell_power": 785,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.defiling_aura",
+        "ability:creature.power_word_shield",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.marduk_blackpool.default",
+      "loot": "loot:marduk_blackpool",
+      "display": {
+        "display_id": 10248,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23405
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10433,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:plagued_hatchling",
       "name": "Plagued Hatchling",
       "level": [
@@ -67,6 +226,83 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10678,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ras_frostwhisper",
+      "name": "Ras Frostwhisper",
+      "level": [
+        62,
+        62
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 47138,
+        "resource_max": 15408,
+        "attack_power": 679,
+        "spell_power": 679,
+        "armor": 2879,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_armor",
+        "ability:creature.terrify",
+        "ability:creature.freeze_solid",
+        "ability:creature.frostbolt_volley",
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ras_frostwhisper.default",
+      "loot": "loot:ras_frostwhisper",
+      "display": {
+        "display_id": 7919,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10508,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rattlegore",
+      "name": "Rattlegore",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 42252,
+        "resource_max": 7458,
+        "attack_power": 1166,
+        "spell_power": 1166,
+        "armor": 2835,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.knock_away",
+        "ability:creature.strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rattlegore.default",
+      "loot": "loot:rattlegore",
+      "display": {
+        "display_id": 12073,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11622,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     },
@@ -664,6 +900,43 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10480,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:vectus",
+      "name": "Vectus",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 34188,
+        "resource_max": 4868,
+        "attack_power": 769,
+        "spell_power": 769,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.flamestrike",
+        "ability:creature.blast_wave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.vectus.default",
+      "loot": "loot:vectus",
+      "display": {
+        "display_id": 2606,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10432,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     }

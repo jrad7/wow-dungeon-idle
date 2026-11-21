@@ -3097,6 +3097,151 @@ fn scholo_lower_halls_follow_spec_14() {
     );
 }
 
+// [DGN-102] Spec 14 §22.3: Scholomance's first bosses. Jandice Barov, Kirtonos the Herald,
+// Rattlegore, Marduk Blackpool, Vectus and Ras Frostwhisper are `boss` at their dump levels (Ras
+// 62, above the band) and drop their own tables; Jandice's Illusion is a normal add with no loot.
+// Each kit uses the abilities §22.3 gives it; Marduk's Defiling Aura and Shadow Shield and Ras'
+// Ice Armor go up when they are down, Vectus enrages once below 25 %, and the Defiling Aura puts
+// a shadow-damage-taken debuff on the whole party every 2 s (issue #56, I56.4).
+#[test]
+fn scholo_bosses_follow_spec_14() {
+    use idle_content::abilities::TriggerEvent;
+    use idle_content::combat::ConditionWho;
+    use idle_content::common::School;
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level) in [
+        ("jandice_barov", Classification::Boss, [61, 61]),
+        (
+            "illusion_of_jandice_barov",
+            Classification::Normal,
+            [61, 61],
+        ),
+        ("kirtonos_the_herald", Classification::Boss, [60, 60]),
+        ("rattlegore", Classification::Boss, [61, 61]),
+        ("marduk_blackpool", Classification::Boss, [58, 58]),
+        ("vectus", Classification::Boss, [60, 60]),
+        ("ras_frostwhisper", Classification::Boss, [62, 62]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+        assert_eq!(
+            c.loot.is_some(),
+            rank == Classification::Boss,
+            "{slug}: bosses drop their own table, the Illusion nothing"
+        );
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    let rule = |slug: &str, ability: &str| {
+        let ability = format!("ability:creature.{ability}");
+        gambits(slug)
+            .gambits
+            .iter()
+            .find(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+            .unwrap_or_else(|| panic!("{slug} does not use {ability}"))
+    };
+    for (slug, abilities) in [
+        ("jandice_barov", &["curse_of_blood", "banish"][..]),
+        ("illusion_of_jandice_barov", &["cleave"][..]),
+        (
+            "kirtonos_the_herald",
+            &[
+                "shadow_bolt_volley",
+                "dominate_mind",
+                "wing_flap",
+                "disarm",
+                "pierce_armor",
+                "curse_of_tongues",
+            ][..],
+        ),
+        ("rattlegore", &["war_stomp", "knock_away", "strike"][..]),
+        (
+            "marduk_blackpool",
+            &[
+                "defiling_aura",
+                "power_word_shield",
+                "shadow_bolt_volley",
+                "cleave",
+            ][..],
+        ),
+        ("vectus", &["enrage", "flamestrike", "blast_wave"][..]),
+        (
+            "ras_frostwhisper",
+            &[
+                "frost_armor",
+                "terrify",
+                "freeze_solid",
+                "frostbolt_volley",
+                "frost_nova",
+                "frostbolt",
+            ][..],
+        ),
+    ] {
+        for a in abilities {
+            rule(slug, a);
+        }
+    }
+    assert!(
+        matches!(
+            rule("vectus", "enrage").condition,
+            Condition::SelfHpBelowBp { bp: 2500 }
+        ),
+        "Vectus enrages below 25 %"
+    );
+    for (slug, ability) in [
+        ("marduk_blackpool", "defiling_aura"),
+        ("marduk_blackpool", "power_word_shield"),
+        ("ras_frostwhisper", "frost_armor"),
+    ] {
+        assert!(
+            matches!(
+                rule(slug, ability).condition,
+                Condition::AuraMissingOn {
+                    who: ConditionWho::SelfUnit,
+                    ..
+                }
+            ),
+            "{slug} casts {ability} on itself when it lacks it"
+        );
+    }
+    let aura = |id: &str| db.by_id(&AuraId::new(id).unwrap()).unwrap();
+    let defiling = aura("aura:creature.defiling_aura");
+    assert!(
+        defiling.triggers.iter().any(|t| {
+            matches!(t.on, TriggerEvent::OnTick { every_ticks: 20 })
+                && t.effects.iter().any(|e| {
+                    matches!(
+                        e,
+                        Effect::TriggerAbility {
+                            on: Who::AllEnemies,
+                            ..
+                        }
+                    )
+                })
+        }),
+        "Defiling Aura does not pulse on the party every 2 s"
+    );
+    assert!(
+        aura("aura:creature.defiling_aura_debuff")
+            .modifiers
+            .iter()
+            .any(|m| matches!(
+                m,
+                Modifier::DamageTaken {
+                    school: Some(School::Shadow),
+                    bp
+                } if *bp > 0
+            )),
+        "Defiling Aura does not raise shadow damage taken"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -4474,7 +4619,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7),
     // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
     // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
-    // halls (issue #56, I56.2), 9 for its lower halls (I56.3):
+    // halls (issue #56, I56.2), 9 for its lower halls (I56.3), 7 for its first bosses (I56.4):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4519,6 +4664,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 5
             + 9
             + 9
+            + 7
     );
 }
 
@@ -4596,7 +4742,8 @@ fn every_wearable_item_has_a_display_id() {
     // I55.13: bracket_blue's level-57 tier, 34 exported Rares (12 more already in the pack), and
     // 3 of the level-58 tier's extra items gone, outworn by it (Heartseeker, Wyrmtongue
     // Shoulders, Grand Crusader's Helm).
-    // Issue #56, I56.2: Scholomance's upper halls, 4. I56.3: its lower halls, 4.
+    // Issue #56, I56.2: Scholomance's upper halls, 4. I56.3: its lower halls, 4. I56.4: its first
+    // bosses, 30.
     assert_eq!(
         worn,
         636 + 29
@@ -4657,7 +4804,8 @@ fn every_wearable_item_has_a_display_id() {
             + 34
             - 3
             + 4
-            + 4,
+            + 4
+            + 30,
         "the export's items and the stand-ins"
     );
 }
@@ -4710,7 +4858,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Mol'dar and Stomper Kreeg), all 5 of its Fengus, Slip'kik, Kromcrush, Cho'Rush and King
 // Gordok kits (I55.10), 6 of Scholomance's 9 upper-hall kits (issue #56, I56.2: the Spectral
 // Tutor and Researcher and the Dark Summoner hold none), 2 of its 9 lower-hall kits (I56.3: the
-// Scholomance Handler and Occultist); the exporter
+// Scholomance Handler and Occultist), 4 of its 7 first-boss kits (I56.4: Jandice, her Illusion,
+// Kirtonos and Marduk; Rattlegore, Vectus and Ras hold none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4768,6 +4917,7 @@ fn kit_creatures_hold_their_weapons() {
             + 5
             + 6
             + 2
+            + 4
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

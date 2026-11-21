@@ -83,6 +83,8 @@
     "ability:creature.deep_sleep": { "spell": 9256 },
     "ability:creature.deep_slumber": { "spell": 12890 },
     "ability:creature.defensive_stance": { "spell": 7164 },
+    "ability:creature.defiling_aura": { "spell": 17695 },
+    "ability:creature.defiling_aura_pulse": { "notes": "The pulse of Marduk Blackpool's Defiling Aura (17695/17697), fired by his opening aura; the aura is the visual, no cast of its own." },
     "ability:creature.demon_armor": { "spell": 13787 },
     "ability:creature.demoralizing_shout": { "spell": 13730 },
     "ability:creature.detonation": { "spell": 9435 },

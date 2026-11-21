@@ -488,6 +488,275 @@
         }
       ],
       "notes": "Spec 14 \u00a722.2: No spell list, no EventAI: a fast melee (1.0 s attacks), basic attack only."
+    },
+    {
+      "id": "gambit:creature.jandice_barov.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_blood",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_blood"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.banish",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_jandice_barov): Curse of Blood 16098 every 30 s as the shared `curse_of_blood`; Banish 8994 (in the script's spell list, not cast there) as the shared `banish` on a random hero. Her Illusion 17773 (vanish, ten Illusions every 25 s) is the wave of three Illusions at 50 % (I56.6); the vanish is left out."
+    },
+    {
+      "id": "gambit:creature.illusion_of_jandice_barov.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (mob_illusionofjandicebarov): Cleave 15584 every 5-15 s as the shared `cleave`; its immunity to magic damage is left out."
+    },
+    {
+      "id": "gambit:creature.kirtonos_the_herald.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.dominate_mind",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.wing_flap",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.disarm",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.disarm"
+            }
+          }
+        },
+        {
+          "priority": 50,
+          "condition": "always",
+          "ability": "ability:creature.pierce_armor",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.pierce_armor"
+            }
+          }
+        },
+        {
+          "priority": 60,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_tongues",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_tongues"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from the dump (list 105060): Shadow Bolt Volley 17228, Dominate Mind 14515, Wing Flap 12882, Disarm 8379, Pierce Armor 6016 and Curse of Tongues 12889 as the shared six. Swoop 18144 (a frontal hit and stun) and his form change every 16-22 s (EventAI 1050604) are left out."
+    },
+    {
+      "id": "gambit:creature.rattlegore.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.war_stomp",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from the dump (list 116220): War Stomp 16727, Knock Away 10101 and Strike 18368 as the shared three."
+    },
+    {
+      "id": "gambit:creature.marduk_blackpool.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.defiling_aura",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.defiling_aura",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.power_word_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from the dump (EventAI and list 104330): Defiling Aura 17695 at the pull as the new shared `defiling_aura`; Shadow Shield 12040 (a 200 absorb on himself every few seconds) as the shared `power_word_shield` on himself whenever it is down, as Gerstahn's; Shadow Bolt Volley 17228 and Cleave 15754 as the shared two."
+    },
+    {
+      "id": "gambit:creature.vectus.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 2500
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.flamestrike",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.blast_wave",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_vectus): Flamestrike 18399 every 30 s and Blast Wave 16046 every 12 s as the shared two. His Frenzy below 25 % (28371, commented out in vmangos as unconfirmed) as the shared `enrage`, once (`self_hp_below_bp` 2500). Dawn's Gambit (the students turned to skeletons) is left out."
+    },
+    {
+      "id": "gambit:creature.ras_frostwhisper.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.frost_armor",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.frost_armor",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.terrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.freeze_solid",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.frost_nova",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 50,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_boss_ras_frostwhisper): Ice Armor 18100 at the pull as the shared `frost_armor`; Fear 26070 as the shared `terrify`; Freeze 18763 (a stun with frost damage every 3 s) as the shared `freeze_solid`; Frostbolt Volley 8398 (the same spell) as the shared `frostbolt_volley`; Chill Nova 18099 (a party frost hit and slow) as the shared `frost_nova`; Frostbolt 21369 on a random hero as the shared `frostbolt`."
     }
   ]
 }

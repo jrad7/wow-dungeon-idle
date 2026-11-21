@@ -89,6 +89,54 @@
         "spell_visual": 1712
       },
       "notes": "Spec 14 \u00a722.2: the Diseased Ghoul's Disease Cloud (spell 12627, EventAI, cast on spawn: 16-20 nature to everyone within 8 yards every 3 s, spell 12626). Cast at the pull, held for the fight: `aura:creature.disease_cloud` fires the shared `ability:creature.disease_cloud` tick (Glutton's numbers) on the party every 3 s. Shared."
+    },
+    {
+      "id": "ability:creature.defiling_aura",
+      "name": "Defiling Aura",
+      "icon": "Spell_Shadow_AntiShadow",
+      "school": "shadow",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.defiling_aura",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 682
+      },
+      "notes": "Spec 14 \u00a722.3: Marduk Blackpool's Defiling Aura (spell 17695, EventAI 1043302, cast on aggro: every 2 s, spell 17697, shadow resistance \u2212100 on everyone near him). Cast at the pull, held for the fight: `aura:creature.defiling_aura` fires `ability:creature.defiling_aura_pulse` on the party every 2 s, which keeps `aura:creature.defiling_aura_debuff` (shadow damage taken +15 %) on them. Shared."
+    },
+    {
+      "id": "ability:creature.defiling_aura_pulse",
+      "name": "Defiling Aura",
+      "icon": "Spell_Shadow_AntiShadow",
+      "school": "shadow",
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.defiling_aura_debuff"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "notes": "Spec 14 \u00a722.3: the pulse of Marduk's Defiling Aura (17697), fired by `aura:creature.defiling_aura`, never cast."
     }
   ]
 }

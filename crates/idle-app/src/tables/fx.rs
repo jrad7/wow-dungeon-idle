@@ -150,8 +150,9 @@ mod tests {
         // frost auto attack Hydrospawn and his Hydrolings swing (issue #55, I55.3), and the arcane
         // auto attack Dire Maul: West's arcane elementals swing (I55.5), and Stomper Kreeg's Drunken
         // Rage, whose spell 22835 has no visual (I55.9), and Captain Kromcrush's Retaliation
-        // counterattack, fired by his aura (I55.10).
-        assert_eq!(schools, 39, "{rows} with a row");
+        // counterattack, fired by his aura (I55.10), and Marduk Blackpool's Defiling Aura pulse,
+        // fired by his opening aura (issue #56, I56.4).
+        assert_eq!(schools, 40, "{rows} with a row");
         for (_, aura) in content.table::<kind::Aura>().iter() {
             assert!(visuals.aura(aura.id.as_str()).is_some(), "{}", aura.id);
         }

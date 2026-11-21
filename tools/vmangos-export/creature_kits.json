@@ -5058,6 +5058,87 @@
       "classification": "elite",
       "abilities": [],
       "gambits": "gambit:creature.splintered_skeleton.default"
+    },
+    {
+      "entry": 10503,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.banish"
+      ],
+      "gambits": "gambit:creature.jandice_barov.default"
+    },
+    {
+      "entry": 11439,
+      "dungeon": "scholomance",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.illusion_of_jandice_barov.default"
+    },
+    {
+      "entry": 10506,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.dominate_mind",
+        "ability:creature.wing_flap",
+        "ability:creature.disarm",
+        "ability:creature.pierce_armor",
+        "ability:creature.curse_of_tongues"
+      ],
+      "gambits": "gambit:creature.kirtonos_the_herald.default"
+    },
+    {
+      "entry": 11622,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.war_stomp",
+        "ability:creature.knock_away",
+        "ability:creature.strike"
+      ],
+      "gambits": "gambit:creature.rattlegore.default"
+    },
+    {
+      "entry": 10433,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.defiling_aura",
+        "ability:creature.power_word_shield",
+        "ability:creature.shadow_bolt_volley",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.marduk_blackpool.default"
+    },
+    {
+      "entry": 10432,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.flamestrike",
+        "ability:creature.blast_wave"
+      ],
+      "gambits": "gambit:creature.vectus.default"
+    },
+    {
+      "entry": 10508,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.frost_armor",
+        "ability:creature.terrify",
+        "ability:creature.freeze_solid",
+        "ability:creature.frostbolt_volley",
+        "ability:creature.frost_nova",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.ras_frostwhisper.default"
     }
   ]
 }

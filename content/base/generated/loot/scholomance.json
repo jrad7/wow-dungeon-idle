@@ -114,6 +114,61 @@
       }
     },
     {
+      "id": "loot:jandice_barov",
+      "entries": [
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30290",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1376,
+        1801
+      ],
+      "source": {
+        "vmangos_entry": 10503,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:kirtonos_the_herald",
+      "entries": [
+        {
+          "reference": "loot:ref.30292",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        168,
+        838
+      ],
+      "source": {
+        "vmangos_entry": 10506,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:marduk_blackpool",
+      "entries": [
+        {
+          "reference": "loot:ref.30278",
+          "chance_bp": 1300
+        }
+      ],
+      "coin_copper": [
+        1073,
+        1406
+      ],
+      "source": {
+        "vmangos_entry": 10433,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:plagued_hatchling",
       "entries": [
         {
@@ -186,6 +241,48 @@
       ],
       "source": {
         "vmangos_entry": 10678,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ras_frostwhisper",
+      "entries": [
+        {
+          "item": "item:alannas_embrace",
+          "chance_bp": 200
+        },
+        {
+          "reference": "loot:ref.30293",
+          "chance_bp": 10000,
+          "count": [
+            1,
+            2
+          ]
+        }
+      ],
+      "coin_copper": [
+        1505,
+        3291
+      ],
+      "source": {
+        "vmangos_entry": 10508,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:rattlegore",
+      "entries": [
+        {
+          "reference": "loot:ref.30333",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1376,
+        1801
+      ],
+      "source": {
+        "vmangos_entry": 11622,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -263,6 +360,255 @@
       "source": {
         "vmangos_entry": 10481,
         "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30277",
+      "entries": [
+        {
+          "item": "item:skullsmoke_pants",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dark_advisors_pendant",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30277,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30278",
+      "entries": [
+        {
+          "item": "item:ebon_hilt_of_marduk",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:death_knight_sabatons",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30278,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30290",
+      "entries": [
+        {
+          "item": "item:barovian_family_sword",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:ghostloom_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:royal_cap_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreadmist_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:phantasmal_cloak",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wraithplate_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:staff_of_metanoia",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30290,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30292",
+      "entries": [
+        {
+          "item": "item:stoneform_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:clutch_of_andros",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gargoyle_slashers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:heart_of_the_fiend",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:windreaver_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:loomguard_armbraces",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gravestone_war_axe",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:frightalon",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:boots_of_valor",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30292,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30293",
+      "entries": [
+        {
+          "item": "item:iceblade_hacker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:freezing_lich_robes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonechill_hammer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:frostbite_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deaths_clutch",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:maelstrom_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:boneclenched_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magisters_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shivery_handwraps",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowy_mail_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:spellbound_tome",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:intricately_runed_shield",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30293,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30333",
+      "entries": [
+        {
+          "item": "item:rattlecage_buckler",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:frightskull_shaft",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:corpselight_greaves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:deadwalker_mantle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bone_ring_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowcraft_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bone_golem_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30333,
+        "vmangos_table": "reference_loot_template"
       }
     },
     {
@@ -1721,6 +2067,23 @@
       ],
       "source": {
         "vmangos_entry": 10480,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:vectus",
+      "entries": [
+        {
+          "reference": "loot:ref.30277",
+          "chance_bp": 1400
+        }
+      ],
+      "coin_copper": [
+        1162,
+        1522
+      ],
+      "source": {
+        "vmangos_entry": 10432,
         "vmangos_table": "creature_loot_template"
       }
     }

@@ -53,6 +53,53 @@
         }
       ],
       "notes": "Spec 14 \u00a722.2: Disease Cloud (spell 12627) as `aura:boss.glutton.disease_cloud`'s shape on a creature: the shared nature tick (12626) on the whole party every 3 s for the rest of the fight."
+    },
+    {
+      "id": "aura:creature.defiling_aura",
+      "name": "Defiling Aura",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": false,
+      "triggers": [
+        {
+          "on": {
+            "on_tick": {
+              "every_ticks": 20
+            }
+          },
+          "effects": [
+            {
+              "trigger_ability": {
+                "ability": "ability:creature.defiling_aura_pulse",
+                "on": "all_enemies"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3: Marduk's Defiling Aura (17695) held for the fight: every 2 s it puts `aura:creature.defiling_aura_debuff` on the whole party, in `aura:creature.disease_cloud`'s shape."
+    },
+    {
+      "id": "aura:creature.defiling_aura_debuff",
+      "name": "Defiling Aura",
+      "icon": "Spell_Shadow_AntiShadow",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": false,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "school": "shadow",
+            "bp": 1500
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3: Defiling Aura's pulse (17697: shadow resistance \u2212100) as shadow damage taken +15 % for 3 s, renewed every 2 s while Marduk stands."
     }
   ]
 }
