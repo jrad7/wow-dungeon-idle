@@ -444,6 +444,10 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         &mut app,
         &HallButton::Dungeon("dungeon:dire_maul_north".to_owned())
     ));
+    assert!(disabled(
+        &mut app,
+        &HallButton::Dungeon("dungeon:scholomance".to_owned())
+    ));
     let shown = texts(&mut app);
     for line in [
         "Locked: clear Ragefire Chasm first",
@@ -466,6 +470,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Locked: clear Upper Blackrock Spire first",
         "Locked: clear Dire Maul: East first",
         "Locked: clear Dire Maul: West first",
+        "Locked: clear Dire Maul: North first",
         "Not cleared yet",
     ] {
         assert!(shown.iter().any(|t| t == line), "{line:?} in {shown:#?}");
@@ -493,6 +498,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         "Unlocked by clearing Dire Maul: East",
         "Unlocked by clearing Dire Maul: West",
         "Unlocked by clearing Dire Maul: North",
+        "Unlocked by clearing Scholomance",
     ] {
         assert!(tips.iter().any(|t| t == line), "{line:?} in {tips:#?}");
     }
@@ -522,6 +528,7 @@ fn locks_are_shown_not_hidden_and_start_runs_the_picks() {
         ("modifier:felvine_rot", true),
         ("modifier:arcane_surge", true),
         ("modifier:gordok_brew", true),
+        ("modifier:bonechill", true),
     ] {
         assert_eq!(disabled(&mut app, &modifier(id)), shut, "{id}");
     }
