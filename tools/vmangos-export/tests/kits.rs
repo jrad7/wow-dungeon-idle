@@ -68,7 +68,8 @@ fn every_kit_matches_its_creature_def() {
     // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
     // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
     // halls (issue #56, I56.2), 9 for its lower halls (I56.3), 7 for its first bosses, Jandice's
-    // Illusion, Kirtonos, Rattlegore, Marduk, Vectus and Ras (I56.4).
+    // Illusion, Kirtonos, Rattlegore, Marduk, Vectus and Ras (I56.4), 8 for the Ossuary's six,
+    // Darkmaster Gandling and his Risen Guardian (I56.5).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -113,6 +114,7 @@ fn every_kit_matches_its_creature_def() {
             + 9
             + 9
             + 7
+            + 8
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
@@ -158,7 +160,8 @@ fn every_kit_matches_its_creature_def() {
             + 5
             + 9
             + 9
-            + 7,
+            + 7
+            + 8,
         "an entry is listed twice"
     );
 
@@ -224,7 +227,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // the Eyes of Immol'thar (I55.7), + 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9),
     // + 5 for its Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), + 9 for
     // Scholomance's upper halls (issue #56, I56.2), + 9 for its lower halls (I56.3), + 7 for its
-    // first bosses (I56.4).
+    // first bosses (I56.4), + 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5).
     assert_eq!(
         checked,
         53 + 26
@@ -269,6 +272,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 9
             + 9
             + 7
+            + 8
     );
 }
 

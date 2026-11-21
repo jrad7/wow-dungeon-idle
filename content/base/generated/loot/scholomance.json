@@ -2,6 +2,36 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:darkmaster_gandling",
+      "entries": [
+        {
+          "item": "item:headmasters_charge",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30109",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30110",
+          "chance_bp": 10000
+        },
+        {
+          "item": "item:green_winter_hat",
+          "chance_bp": 10000,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        503,
+        2625
+      ],
+      "source": {
+        "vmangos_entry": 1853,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:diseased_ghoul",
       "entries": [
         {
@@ -114,6 +144,49 @@
       }
     },
     {
+      "id": "loot:doctor_theolen_krastinov",
+      "entries": [
+        {
+          "reference": "loot:ref.30289",
+          "chance_bp": 3000
+        },
+        {
+          "item": "item:magisters_gloves",
+          "chance_bp": 1400,
+          "group": 1
+        }
+      ],
+      "coin_copper": [
+        1374,
+        2253
+      ],
+      "source": {
+        "vmangos_entry": 11261,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:instructor_malicia",
+      "entries": [
+        {
+          "item": "item:shadowcraft_bracers",
+          "chance_bp": 350
+        },
+        {
+          "reference": "loot:ref.30289",
+          "chance_bp": 3000
+        }
+      ],
+      "coin_copper": [
+        1544,
+        2122
+      ],
+      "source": {
+        "vmangos_entry": 10505,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:jandice_barov",
       "entries": [
         {
@@ -148,6 +221,69 @@
       ],
       "source": {
         "vmangos_entry": 10506,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lady_illucia_barov",
+      "entries": [
+        {
+          "reference": "loot:ref.30289",
+          "chance_bp": 3000
+        }
+      ],
+      "coin_copper": [
+        1247,
+        3038
+      ],
+      "source": {
+        "vmangos_entry": 10502,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lord_alexei_barov",
+      "entries": [
+        {
+          "item": "item:lightforge_bracers",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30289",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        1247,
+        2572
+      ],
+      "source": {
+        "vmangos_entry": 10504,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:lorekeeper_polkelt",
+      "entries": [
+        {
+          "item": "item:dreadmist_wraps",
+          "chance_bp": 1700
+        },
+        {
+          "item": "item:bouquet_of_red_roses",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30289",
+          "chance_bp": 3000
+        }
+      ],
+      "coin_copper": [
+        1247,
+        1862
+      ],
+      "source": {
+        "vmangos_entry": 10901,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -363,6 +499,104 @@
       }
     },
     {
+      "id": "loot:ref.30109",
+      "entries": [
+        {
+          "item": "item:boots_of_the_shrieker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:bonecreeper_stylus",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tombstone_breastplate",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vigorsteel_vambraces",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:silent_fang",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:witchblade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:don_mauricios_band_of_domination",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30109,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30110",
+      "entries": [
+        {
+          "item": "item:coif_of_elements",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:beaststalkers_cap",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magisters_crown",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:devout_crown",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dreadmist_mask",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowcraft_cap",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wildheart_cowl",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lightforge_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:helm_of_valor",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30110,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
       "id": "loot:ref.30277",
       "entries": [
         {
@@ -397,6 +631,145 @@
       ],
       "source": {
         "vmangos_entry": 30278,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30289",
+      "entries": [
+        {
+          "item": "item:bloodmail_hauberk",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_legguards",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_belt",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_gauntlets",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:bloodmail_boots",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_girdle",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_sabatons",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_gauntlets",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_legguards",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:deathbone_chestplate",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_robe",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_cuffs",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_boots",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_leggings",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:necropile_mantle",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_belt",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_armor",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_leggings",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_gloves",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:cadaverous_walkers",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:ancient_bone_bow",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:burial_shawl",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:ghoul_skin_leggings",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:hammer_of_the_vesper",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:totem_of_sustaining",
+          "chance_bp": 370,
+          "group": 1
+        },
+        {
+          "item": "item:libram_of_divinity",
+          "chance_bp": 370,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30289,
         "vmangos_table": "reference_loot_template"
       }
     },
@@ -916,6 +1289,76 @@
       ],
       "source": {
         "vmangos_entry": 10489,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:risen_guardian",
+      "entries": [
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 250
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 50
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 1,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 50,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 1,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30089",
+          "chance_bp": 50,
+          "group": 5
+        },
+        {
+          "reference": "loot:ref.30090",
+          "chance_bp": 250,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        65,
+        866
+      ],
+      "source": {
+        "vmangos_entry": 11598,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -1991,6 +2434,27 @@
       ],
       "source": {
         "vmangos_entry": 10478,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:the_ravenian",
+      "entries": [
+        {
+          "item": "item:wildheart_belt",
+          "chance_bp": 350
+        },
+        {
+          "reference": "loot:ref.30289",
+          "chance_bp": 3000
+        }
+      ],
+      "coin_copper": [
+        470,
+        2132
+      ],
+      "source": {
+        "vmangos_entry": 10507,
         "vmangos_table": "creature_loot_template"
       }
     },

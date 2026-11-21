@@ -3102,7 +3102,11 @@ fn scholo_lower_halls_follow_spec_14() {
 // 62, above the band) and drop their own tables; Jandice's Illusion is a normal add with no loot.
 // Each kit uses the abilities §22.3 gives it; Marduk's Defiling Aura and Shadow Shield and Ras'
 // Ice Armor go up when they are down, Vectus enrages once below 25 %, and the Defiling Aura puts
-// a shadow-damage-taken debuff on the whole party every 2 s (issue #56, I56.4).
+// a shadow-damage-taken debuff on the whole party every 2 s (issue #56, I56.4). The Ossuary's six
+// and Darkmaster Gandling are `boss` too, each of the six with two mechanics none of the others
+// uses; Malicia heals herself when hurt, Krastinov enrages once below 26 %, Gandling keeps his
+// Shadow Shield up; Gandling's Risen Guardian is a normal add that never reaches his picks
+// (I56.5).
 #[test]
 fn scholo_bosses_follow_spec_14() {
     use idle_content::abilities::TriggerEvent;
@@ -3194,10 +3198,69 @@ fn scholo_bosses_follow_spec_14() {
         ),
         "Vectus enrages below 25 %"
     );
+    // I56.5: the Ossuary's six, Gandling and his Risen Guardian.
+    let ossuary: [(&str, &[&str]); 6] = [
+        (
+            "instructor_malicia",
+            &["call_of_the_grave", "corruption", "healing_touch", "renew"],
+        ),
+        (
+            "the_ravenian",
+            &["trample", "knock_away", "sunder_armor", "cleave"],
+        ),
+        ("lorekeeper_polkelt", &["fevered_plague", "acid_splash"]),
+        ("doctor_theolen_krastinov", &["enrage", "backhand", "rend"]),
+        (
+            "lady_illucia_barov",
+            &["terrify", "silence", "curse_of_agony", "shadow_shock"],
+        ),
+        ("lord_alexei_barov", &["veil_of_shadow", "immolate"]),
+    ];
+    let mut seen = BTreeSet::new();
+    for (slug, abilities) in ossuary {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Boss, "{slug}");
+        assert_eq!(c.level, [60, 60], "{slug}");
+        assert!(c.loot.is_some(), "{slug} drops its own table");
+        assert!(abilities.len() >= 2, "{slug} has two mechanics");
+        for a in abilities {
+            rule(slug, a);
+            assert!(seen.insert(*a), "{a} is used by two of the Ossuary's six");
+        }
+    }
+    let gandling = creature("darkmaster_gandling");
+    assert_eq!(gandling.classification, Classification::Boss);
+    assert_eq!(gandling.level, [61, 61]);
+    for a in ["power_word_shield", "curse_of_weakness", "arcane_missiles"] {
+        rule("darkmaster_gandling", a);
+    }
+    let guardian = creature("risen_guardian");
+    assert_eq!(guardian.classification, Classification::Normal);
+    rule("risen_guardian", "shadow_shock");
+    let mut picks = BTreeSet::new();
+    reached_items(&db, gandling.loot.as_ref().unwrap(), true, &mut picks);
+    let mut reached = BTreeSet::new();
+    if let Some(loot) = &guardian.loot {
+        reached_items(&db, loot, false, &mut reached);
+    }
+    assert!(
+        reached.is_disjoint(&picks),
+        "the Risen Guardian reaches Gandling's picks"
+    );
+    for (slug, ability, bp) in [
+        ("doctor_theolen_krastinov", "enrage", 2600),
+        ("instructor_malicia", "healing_touch", 5000),
+    ] {
+        assert!(
+            matches!(rule(slug, ability).condition, Condition::SelfHpBelowBp { bp: b } if b == bp),
+            "{slug} uses {ability} below {bp} bp"
+        );
+    }
     for (slug, ability) in [
         ("marduk_blackpool", "defiling_aura"),
         ("marduk_blackpool", "power_word_shield"),
         ("ras_frostwhisper", "frost_armor"),
+        ("darkmaster_gandling", "power_word_shield"),
     ] {
         assert!(
             matches!(
@@ -4619,7 +4682,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7),
     // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
     // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
-    // halls (issue #56, I56.2), 9 for its lower halls (I56.3), 7 for its first bosses (I56.4):
+    // halls (issue #56, I56.2), 9 for its lower halls (I56.3), 7 for its first bosses (I56.4),
+    // 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4665,6 +4729,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 9
             + 9
             + 7
+            + 8
     );
 }
 
@@ -4743,7 +4808,7 @@ fn every_wearable_item_has_a_display_id() {
     // 3 of the level-58 tier's extra items gone, outworn by it (Heartseeker, Wyrmtongue
     // Shoulders, Grand Crusader's Helm).
     // Issue #56, I56.2: Scholomance's upper halls, 4. I56.3: its lower halls, 4. I56.4: its first
-    // bosses, 30.
+    // bosses, 30. I56.5: the Ossuary's six and Gandling, 38.
     assert_eq!(
         worn,
         636 + 29
@@ -4805,7 +4870,8 @@ fn every_wearable_item_has_a_display_id() {
             - 3
             + 4
             + 4
-            + 30,
+            + 30
+            + 38,
         "the export's items and the stand-ins"
     );
 }
@@ -4859,7 +4925,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Gordok kits (I55.10), 6 of Scholomance's 9 upper-hall kits (issue #56, I56.2: the Spectral
 // Tutor and Researcher and the Dark Summoner hold none), 2 of its 9 lower-hall kits (I56.3: the
 // Scholomance Handler and Occultist), 4 of its 7 first-boss kits (I56.4: Jandice, her Illusion,
-// Kirtonos and Marduk; Rattlegore, Vectus and Ras hold none); the exporter
+// Kirtonos and Marduk; Rattlegore, Vectus and Ras hold none), 6 of its 8 Ossuary and Gandling
+// kits (I56.5: The Ravenian and the Risen Guardian hold none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4918,6 +4985,7 @@ fn kit_creatures_hold_their_weapons() {
             + 6
             + 2
             + 4
+            + 6
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

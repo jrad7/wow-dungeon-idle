@@ -757,6 +757,269 @@
         }
       ],
       "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_boss_ras_frostwhisper): Ice Armor 18100 at the pull as the shared `frost_armor`; Fear 26070 as the shared `terrify`; Freeze 18763 (a stun with frost damage every 3 s) as the shared `freeze_solid`; Frostbolt Volley 8398 (the same spell) as the shared `frostbolt_volley`; Chill Nova 18099 (a party frost hit and slow) as the shared `frost_nova`; Frostbolt 21369 on a random hero as the shared `frostbolt`."
+    },
+    {
+      "id": "gambit:creature.instructor_malicia.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.call_of_the_grave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.corruption",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.corruption"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.healing_touch",
+          "target": "self"
+        },
+        {
+          "priority": 40,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 8000
+            }
+          },
+          "ability": "ability:creature.renew",
+          "target": "self"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_instructor_malicia): Call of the Grave 17831 every 65 s on her target (the same spell as the Eldreth Phantasm's) as the shared `call_of_the_grave`; Corruption 11672 on a random hero as the shared `corruption`; Renew 10929 on herself every 10 s as the shared `renew` below 80 %; her Healing Touch 9889 (and Flash Heal 10917, folded in) on herself as the shared `healing_touch` below 50 %."
+    },
+    {
+      "id": "gambit:creature.the_ravenian.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.trample",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.knock_away",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.cleave",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_the_ravenian): Trample 15550 every 10 s as the shared `trample`; Knock Away 10101 every 12 s as the shared `knock_away`; Sundering Cleave 25174 (a cleave that cuts armor) as the shared `sunder_armor`; Cleave 20691 every 7 s as the shared `cleave`."
+    },
+    {
+      "id": "gambit:creature.lorekeeper_polkelt.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.fevered_plague",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.acid_splash",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_lorekeeper_polkelt): Dark Plague 12038 (on his hits, 18270: 250 nature then a nature tick) as the shared `fevered_plague` on his target; Volatile Infection 24928 (the infected hero hurts those near him with nature damage every 5 s) as the shared `acid_splash` on the party. Corrosive Acid 8245 (armor \u221218) and Noxious Catalyst 18151 (nature resistance \u22128) are too small to matter and left out."
+    },
+    {
+      "id": "gambit:creature.doctor_theolen_krastinov.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 2600
+            }
+          },
+          "ability": "ability:creature.enrage",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.backhand",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.rend",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_doctor_theolen_krastinov): Rend 16509 and Backhand 18103 (a stun) every 10 s as the shared `rend` and `backhand`; Frenzy 8269 below 26 % as the shared `enrage`, once (`self_hp_below_bp` 2600)."
+    },
+    {
+      "id": "gambit:creature.lady_illucia_barov.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.terrify",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.silence",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_agony",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_agony"
+            }
+          }
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.shadow_shock",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_illucia_barov): Fear 6215 every 30 s as the shared `terrify`; Silence 15487 every 14 s as the shared `silence` (a hit plus an interrupt), on a random hero rather than her target so it can catch a caster; Curse of Agony 18671 (a party curse in vanilla) as the shared `curse_of_agony`, spread one hero at a time; Shadow Shock 20603 (a party hit) as the shared `shadow_shock` on a random hero."
+    },
+    {
+      "id": "gambit:creature.lord_alexei_barov.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.veil_of_shadow",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.immolate",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from vmangos C++ (boss_lord_alexei_barov): Veil of Shadow 17820 (healing taken \u221275 %) every 20 s on his target as the shared `veil_of_shadow`; Immolate 15570 every 12 s on a random hero as the shared `immolate`. vmangos gives him no Unholy Aura, so \u00a722.3's guessed opening aura is dropped."
+    },
+    {
+      "id": "gambit:creature.darkmaster_gandling.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.power_word_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_weakness",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_weakness"
+            }
+          }
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.arcane_missiles",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from the dump (list 18530): Shadow Shield 12040 every 14-28 s as the shared `power_word_shield` on himself whenever it is down, as Marduk's; Curse of the Darkmaster 18702 (Strength and Stamina \u221252, physical) as the shared `curse_of_weakness`; Arcane Missiles 15790 on his target as the shared `arcane_missiles`. His Shadow Portal (EventAI) is the wave of three Risen Guardians at 50 % (I56.6)."
+    },
+    {
+      "id": "gambit:creature.risen_guardian.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.3, from the dump (EventAI 1159801-1159809): Shadow Shock as the shared `shadow_shock`. Its random phases' Veil of Shadow, Shrink, Cripple and Wither Touch are left out: it is a wave add."
     }
   ]
 }

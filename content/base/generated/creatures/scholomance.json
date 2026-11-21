@@ -2,6 +2,46 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:darkmaster_gandling",
+      "name": "Darkmaster Gandling",
+      "level": [
+        61,
+        61
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 70420,
+        "resource_max": 7458,
+        "attack_power": 416,
+        "spell_power": 416,
+        "armor": 2835,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.arcane_missiles"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.darkmaster_gandling.default",
+      "loot": "loot:darkmaster_gandling",
+      "display": {
+        "display_id": 11070,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 24343
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 1853,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:diseased_ghoul",
       "name": "Diseased Ghoul",
       "level": [
@@ -33,6 +73,46 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10495,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:doctor_theolen_krastinov",
+      "name": "Doctor Theolen Krastinov",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "stats": {
+        "health": 42728,
+        "resource_max": 0,
+        "attack_power": 1900,
+        "spell_power": 1900,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.backhand",
+        "ability:creature.rend"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.doctor_theolen_krastinov.default",
+      "loot": "loot:doctor_theolen_krastinov",
+      "display": {
+        "display_id": 10901,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7431,
+          "off_hand": 7431
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11261,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     },
@@ -69,6 +149,47 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 11439,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:instructor_malicia",
+      "name": "Instructor Malicia",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 47863,
+        "resource_max": 7302,
+        "attack_power": 818,
+        "spell_power": 818,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.call_of_the_grave",
+        "ability:creature.corruption",
+        "ability:creature.healing_touch",
+        "ability:creature.renew"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.instructor_malicia.default",
+      "loot": "loot:instructor_malicia",
+      "display": {
+        "display_id": 11069,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10505,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     },
@@ -151,6 +272,123 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 10506,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lady_illucia_barov",
+      "name": "Lady Illucia Barov",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 37607,
+        "resource_max": 7302,
+        "attack_power": 1064,
+        "spell_power": 1064,
+        "armor": 2791,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.terrify",
+        "ability:creature.silence",
+        "ability:creature.curse_of_agony",
+        "ability:creature.shadow_shock"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lady_illucia_barov.default",
+      "loot": "loot:lady_illucia_barov",
+      "display": {
+        "display_id": 11835,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23919
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10502,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lord_alexei_barov",
+      "name": "Lord Alexei Barov",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 38455,
+        "resource_max": 0,
+        "attack_power": 1056,
+        "spell_power": 1056,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.veil_of_shadow",
+        "ability:creature.immolate"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lord_alexei_barov.default",
+      "loot": "loot:lord_alexei_barov",
+      "display": {
+        "display_id": 11072,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 24342
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10504,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:lorekeeper_polkelt",
+      "name": "Lorekeeper Polkelt",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 38455,
+        "resource_max": 0,
+        "attack_power": 704,
+        "spell_power": 704,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.fevered_plague",
+        "ability:creature.acid_splash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.lorekeeper_polkelt.default",
+      "loot": "loot:lorekeeper_polkelt",
+      "display": {
+        "display_id": 11492,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 21362
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10901,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     },
@@ -446,6 +684,41 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10489,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:risen_guardian",
+      "name": "Risen Guardian",
+      "level": [
+        59,
+        61
+      ],
+      "classification": "normal",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 1056,
+        "resource_max": 2486,
+        "attack_power": 49,
+        "spell_power": 49,
+        "armor": 3119,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadow_shock"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.risen_guardian.default",
+      "loot": "loot:risen_guardian",
+      "display": {
+        "display_id": 775,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11598,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     },
@@ -866,6 +1139,43 @@
       "xp_mult_bp": 10000,
       "source": {
         "vmangos_entry": 10478,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:the_ravenian",
+      "name": "The Ravenian",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 51274,
+        "resource_max": 0,
+        "attack_power": 1231,
+        "spell_power": 1231,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.knock_away",
+        "ability:creature.sunder_armor",
+        "ability:creature.cleave"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.the_ravenian.default",
+      "loot": "loot:the_ravenian",
+      "display": {
+        "display_id": 10433,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10507,
         "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
       }
     },

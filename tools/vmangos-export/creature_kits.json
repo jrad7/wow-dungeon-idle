@@ -5139,6 +5139,93 @@
         "ability:creature.frostbolt"
       ],
       "gambits": "gambit:creature.ras_frostwhisper.default"
+    },
+    {
+      "entry": 10505,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.call_of_the_grave",
+        "ability:creature.corruption",
+        "ability:creature.healing_touch",
+        "ability:creature.renew"
+      ],
+      "gambits": "gambit:creature.instructor_malicia.default"
+    },
+    {
+      "entry": 10507,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.trample",
+        "ability:creature.knock_away",
+        "ability:creature.sunder_armor",
+        "ability:creature.cleave"
+      ],
+      "gambits": "gambit:creature.the_ravenian.default"
+    },
+    {
+      "entry": 10901,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.fevered_plague",
+        "ability:creature.acid_splash"
+      ],
+      "gambits": "gambit:creature.lorekeeper_polkelt.default"
+    },
+    {
+      "entry": 11261,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.enrage",
+        "ability:creature.backhand",
+        "ability:creature.rend"
+      ],
+      "gambits": "gambit:creature.doctor_theolen_krastinov.default"
+    },
+    {
+      "entry": 10502,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.terrify",
+        "ability:creature.silence",
+        "ability:creature.curse_of_agony",
+        "ability:creature.shadow_shock"
+      ],
+      "gambits": "gambit:creature.lady_illucia_barov.default"
+    },
+    {
+      "entry": 10504,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.veil_of_shadow",
+        "ability:creature.immolate"
+      ],
+      "gambits": "gambit:creature.lord_alexei_barov.default"
+    },
+    {
+      "entry": 1853,
+      "dungeon": "scholomance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.curse_of_weakness",
+        "ability:creature.arcane_missiles"
+      ],
+      "gambits": "gambit:creature.darkmaster_gandling.default"
+    },
+    {
+      "entry": 11598,
+      "dungeon": "scholomance",
+      "classification": "normal",
+      "abilities": [
+        "ability:creature.shadow_shock"
+      ],
+      "gambits": "gambit:creature.risen_guardian.default"
     }
   ]
 }
