@@ -1,10 +1,10 @@
 {
   "kind": "career_report",
-  "generated": "2026-11-21T06:28:10Z",
+  "generated": "2026-11-21T18:05:48Z",
   "content": {
     "pack": "base",
     "version": 4,
-    "hash": "blake3:12eb8d82264ce560475c0278fb6eef955f92634c106419c551f5658e9316ab80"
+    "hash": "blake3:0de73c81ce6fbd209efc94467f7adb068b5d2f9b32ab62cbdb549ba531297143"
   },
   "hours": 220,
   "seeds": 200,
@@ -284,9 +284,9 @@
         "p50": 4.0,
         "p90": 30.0
       },
-      "runs_mean": 451.05,
-      "clears_mean": 222.07,
-      "wipes_mean": 228.13
+      "runs_mean": 6.745,
+      "clears_mean": 0.925,
+      "wipes_mean": 5.82
     },
     "dungeon:shadowfang_keep": {
       "reached_bp": 10000,
@@ -303,6 +303,38 @@
       "runs_mean": 3.345,
       "clears_mean": 1.0,
       "wipes_mean": 2.345
+    },
+    "dungeon:stratholme_main_gate": {
+      "reached_bp": 9250,
+      "first_clear_hours": {
+        "p10": 87.13,
+        "p50": 140.95,
+        "p90": 204.27
+      },
+      "first_clear_runs": {
+        "p10": 1.0,
+        "p50": 4.0,
+        "p90": 51.0
+      },
+      "runs_mean": 9.255,
+      "clears_mean": 0.925,
+      "wipes_mean": 8.33
+    },
+    "dungeon:stratholme_service_entrance": {
+      "reached_bp": 9200,
+      "first_clear_hours": {
+        "p10": 87.84,
+        "p50": 142.84,
+        "p90": 206.08
+      },
+      "first_clear_runs": {
+        "p10": 1.0,
+        "p50": 4.0,
+        "p90": 61.0
+      },
+      "runs_mean": 519.91,
+      "clears_mean": 345.31,
+      "wipes_mean": 173.815
     },
     "dungeon:sunken_temple": {
       "reached_bp": 10000,
@@ -371,11 +403,11 @@
   },
   "level_cap": {
     "level": 60,
-    "reached_bp": 9300,
+    "reached_bp": 9450,
     "hours": {
-      "p10": 110.58,
-      "p50": 158.21,
-      "p90": 210.64
+      "p10": 106.96,
+      "p50": 155.08,
+      "p90": 205.09
     }
   },
   "levels": {
@@ -464,18 +496,18 @@
       "level": 55,
       "reached_bp": 9950,
       "hours": {
-        "p10": 91.56,
-        "p50": 131.81,
+        "p10": 90.25,
+        "p50": 131.41,
         "p90": 178.64
       }
     },
     "60": {
       "level": 60,
-      "reached_bp": 9300,
+      "reached_bp": 9450,
       "hours": {
-        "p10": 110.58,
-        "p50": 158.21,
-        "p90": 210.64
+        "p10": 106.96,
+        "p50": 155.08,
+        "p90": 205.09
       }
     }
   },
@@ -783,9 +815,9 @@
         "p10": 60.0,
         "p50": 60.0,
         "p90": 60.0,
-        "mean": 59.835
+        "mean": 59.85
       },
-      "roster_level_mean": 59.859,
+      "roster_level_mean": 59.87,
       "roster": {
         "p10": 5.0,
         "p50": 5.0,
@@ -805,23 +837,23 @@
         "mean": 24.0
       },
       "gold_copper": {
-        "p10": 21820627.0,
-        "p50": 67168153.0,
-        "p90": 138222388.0,
-        "mean": 73848219.07
+        "p10": 22219895.0,
+        "p50": 88090084.0,
+        "p90": 238430919.0,
+        "mean": 106915749.67
       },
-      "runs_mean": 2185.9,
-      "clears_mean": 242.73,
-      "wipes_mean": 1942.25,
+      "runs_mean": 2270.76,
+      "clears_mean": 367.82,
+      "wipes_mean": 1902.085,
       "items_mean": {
-        "common": 44.69,
-        "epic": 16.625,
-        "poor": 1775.38,
-        "rare": 5804.91,
-        "uncommon": 1632.665
+        "common": 44.64,
+        "epic": 15.365,
+        "poor": 2310.115,
+        "rare": 5701.93,
+        "uncommon": 2978.655
       }
     }
   },
   "stalled": 0,
-  "elapsed_wall_ms": 266380
+  "elapsed_wall_ms": 481964
 }

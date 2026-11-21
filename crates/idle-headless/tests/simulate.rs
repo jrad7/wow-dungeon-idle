@@ -872,6 +872,50 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-108] spec 14 §23.5, Stratholme: Main Gate (issue #57 I57.11).
+        (
+            "target:stratmg_fresh_clear",
+            "dungeon:stratholme_main_gate",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:stratmg_run_duration",
+            "dungeon:stratholme_main_gate",
+            "run_ticks.p50",
+            2000,
+            5000,
+        ),
+        (
+            "target:stratmg_trash_fight",
+            "dungeon:stratholme_main_gate",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
+        // [DGN-112] spec 14 §24.5, Stratholme: Service Entrance (issue #57 I57.11).
+        (
+            "target:stratse_fresh_clear",
+            "dungeon:stratholme_service_entrance",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:stratse_run_duration",
+            "dungeon:stratholme_service_entrance",
+            "run_ticks.p50",
+            2000,
+            5000,
+        ),
+        (
+            "target:stratse_trash_fight",
+            "dungeon:stratholme_service_entrance",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),
