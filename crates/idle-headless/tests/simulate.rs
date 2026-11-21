@@ -850,6 +850,28 @@ fn targets_file_holds_the_v1_bands() {
             120,
             250,
         ),
+        // [DGN-104] spec 14 §22.5, Scholomance (issue #56 I56.8).
+        (
+            "target:scholo_fresh_clear",
+            "dungeon:scholomance",
+            "clear_rate_bp",
+            2500,
+            4000,
+        ),
+        (
+            "target:scholo_run_duration",
+            "dungeon:scholomance",
+            "run_ticks.p50",
+            2000,
+            5000,
+        ),
+        (
+            "target:scholo_trash_fight",
+            "dungeon:scholomance",
+            "fight_ticks.trash.p50",
+            120,
+            250,
+        ),
     ] {
         assert_eq!(
             target_row(&targets, id),
