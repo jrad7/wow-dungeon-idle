@@ -1,0 +1,69 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.shadowform",
+      "name": "Shadowform",
+      "icon": "Spell_Shadow_Shadowform",
+      "school": "shadow",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.shadowform",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3619
+      },
+      "notes": "Spec 14 \u00a722.2: the Scholomance Acolyte's Shadowform (spell 16592: physical damage taken \u221220 %, shadow damage done +20 %; EventAI, cast on spawn). Cast at the pull, held for the fight. Shared."
+    },
+    {
+      "id": "ability:creature.wail_of_souls",
+      "name": "Wail of Souls",
+      "icon": "Spell_Shadow_DeathScream",
+      "school": "shadow",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "modify_resource": {
+            "resource": "mana",
+            "flat": -150
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 4341
+      },
+      "notes": "Spec 14 \u00a722.2: the Spectral Researcher's Wail of Souls (spell 17631, shadow: 128-172 to everyone within 10 yards, a knock back and 150 mana burned; its spell list, every 9-15 s). A party shadow hit a little above `shadow_bolt_volley`'s and 150 mana from each hero who has mana; the knock back is left out."
+    }
+  ]
+}

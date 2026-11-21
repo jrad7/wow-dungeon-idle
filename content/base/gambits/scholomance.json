@@ -1,0 +1,277 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.scholomance_neophyte.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.mind_flay",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Mind Flay 17165 and Shadow Bolt 12739 (its spell list) as the shared two."
+    },
+    {
+      "id": "gambit:creature.scholomance_acolyte.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.shadowform",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.shadowform",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.whitemane_heal",
+          "target": "lowest_hp_ally"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.cripple",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.cripple"
+            }
+          }
+        },
+        {
+          "priority": 40,
+          "condition": "always",
+          "ability": "ability:creature.mind_flay",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Shadowform 16592 at the pull (EventAI, on spawn) as the new shared `shadowform`; Dark Mending 17613 (a 590 heal on a wounded ally) as the shared `whitemane_heal` with its numbers; Mana Burn 17615, Cripple 11443 and Mind Flay 17165 (its spell list) as the shared three."
+    },
+    {
+      "id": "gambit:creature.scholomance_adept.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.frost_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.cone_of_cold",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.frostbolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Frost Shock 15499, Cone of Cold 15244 and Frostbolt 15043 (its spell list) as the shared three; its flee at 15 % (EventAI) left out."
+    },
+    {
+      "id": "gambit:creature.scholomance_necromancer.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:creature.call_of_the_grave",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt_volley",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Shadow Bolt Volley 14887 (its spell list) as the shared `shadow_bolt_volley`; Call of the Grave 12020 below 30 %, every 18 s (EventAI), as the shared `call_of_the_grave`; Corpse Explosion 17616 on a player kill and its flee at 15 % left out."
+    },
+    {
+      "id": "gambit:creature.scholomance_necrolyte.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:creature.power_word_shield",
+              "who": "self"
+            }
+          },
+          "ability": "ability:creature.power_word_shield",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shadow_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Shadow Barrier 17151 (a self shield, every 22-35 s) as the shared `power_word_shield` on itself; Shadow Shock 17234 and Shadow Bolt 12739 (its spell list) as the shared two."
+    },
+    {
+      "id": "gambit:creature.scholomance_dark_summoner.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.curse_of_blood",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.curse_of_blood"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.shadow_bolt",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Curse of Blood 12279 (its spell list) as the shared `curse_of_blood`; Summon Risen Lackey 17618 becomes the shared `shadow_bolt`, the Lackeys' damage, as there are no summons."
+    },
+    {
+      "id": "gambit:creature.spectral_tutor.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.silence",
+          "target": "casting_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Silence 12528 and Mana Burn 17630 (EventAI) as the shared two; Image Projection 17651/17652 (it vanishes, then strikes everyone near) and its Spectral Projections left out."
+    },
+    {
+      "id": "gambit:creature.spectral_researcher.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.wail_of_souls",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.mana_burn",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Wail of Souls 17631 (its spell list) as the new shared `wail_of_souls`; Mana Burn 17630 (EventAI) as the shared `mana_burn`."
+    },
+    {
+      "id": "gambit:creature.risen_guard.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.shield_slam",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Shield Slam 15655 and Sunder Armor 15572 (EventAI) as the shared two."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:belt_of_the_ordained",
+      "name": "Belt of the Ordained",
+      "icon": "INV_Belt_28",
+      "display_id": 31143,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "plate",
+      "required_level": 55,
+      "item_level": 60,
+      "raw": {
+        "sta": 9,
+        "intellect": 8,
+        "armor": 353
+      },
+      "sell_price_copper": 9695,
+      "buy_price_copper": 48478,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18702
+      }
+    },
+    {
+      "id": "item:bonebrace_hauberk",
+      "name": "Bonebrace Hauberk",
+      "icon": "INV_Chest_Chain_14",
+      "display_id": 25157,
+      "quality": "rare",
+      "slot_kind": "chest",
+      "armor_type": "mail",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "intellect": 13,
+        "spirit": 4,
+        "armor": 360
+      },
+      "sell_price_copper": 32271,
+      "buy_price_copper": 161356,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 14536
+      }
+    },
+    {
+      "id": "item:dreadmist_belt",
+      "name": "Dreadmist Belt",
+      "icon": "INV_Belt_12",
+      "display_id": 29793,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "cloth",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "sta": 10,
+        "intellect": 17,
+        "spirit": 9,
+        "armor": 46
+      },
+      "sell_price_copper": 8592,
+      "buy_price_copper": 42964,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16702
+      }
+    },
+    {
+      "id": "item:icy_tomb_spaulders",
+      "name": "Icy Tomb Spaulders",
+      "icon": "INV_Shoulder_27",
+      "display_id": 31142,
+      "quality": "rare",
+      "slot_kind": "shoulder",
+      "armor_type": "leather",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "agi": 11,
+        "sta": 11,
+        "armor": 122
+      },
+      "sell_price_copper": 15380,
+      "buy_price_copper": 76901,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18699
+      }
+    }
+  ]
+}

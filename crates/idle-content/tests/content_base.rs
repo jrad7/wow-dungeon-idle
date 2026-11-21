@@ -2897,6 +2897,105 @@ fn dmn_bosses_follow_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §22.2: Scholomance's upper halls (the Neophytes, Acolytes, Adepts,
+// Necromancers, Necrolytes and Dark Summoners, the Spectral Tutors and Researchers, the Risen
+// Guards) are exported elite at their dump levels; each kit uses the abilities §22.2 gives it,
+// the Acolyte takes Shadowform at the pull and heals a wounded ally below 50 %, the Necrolyte
+// shields itself, and the Necromancer's Call of the Grave waits for 30 % (issue #56, I56.2).
+#[test]
+fn scholo_upper_halls_follow_spec_14() {
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, level) in [
+        ("scholomance_neophyte", [57, 58]),
+        ("scholomance_acolyte", [57, 58]),
+        ("scholomance_adept", [58, 59]),
+        ("scholomance_necromancer", [58, 59]),
+        ("scholomance_necrolyte", [57, 58]),
+        ("scholomance_dark_summoner", [58, 59]),
+        ("spectral_tutor", [58, 60]),
+        ("spectral_researcher", [58, 60]),
+        ("risen_guard", [57, 59]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, Classification::Elite, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    let rule = |slug: &str, ability: &str| {
+        let ability = format!("ability:creature.{ability}");
+        gambits(slug)
+            .gambits
+            .iter()
+            .find(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+            .unwrap_or_else(|| panic!("{slug} does not use {ability}"))
+    };
+    for (slug, abilities) in [
+        ("scholomance_neophyte", &["mind_flay", "shadow_bolt"][..]),
+        (
+            "scholomance_acolyte",
+            &[
+                "shadowform",
+                "whitemane_heal",
+                "mana_burn",
+                "mind_flay",
+                "cripple",
+            ][..],
+        ),
+        (
+            "scholomance_adept",
+            &["frost_shock", "cone_of_cold", "frostbolt"][..],
+        ),
+        (
+            "scholomance_necromancer",
+            &["call_of_the_grave", "shadow_bolt_volley"][..],
+        ),
+        (
+            "scholomance_necrolyte",
+            &["power_word_shield", "shadow_shock", "shadow_bolt"][..],
+        ),
+        (
+            "scholomance_dark_summoner",
+            &["curse_of_blood", "shadow_bolt"][..],
+        ),
+        ("spectral_tutor", &["silence", "mana_burn"][..]),
+        ("spectral_researcher", &["wail_of_souls", "mana_burn"][..]),
+        ("risen_guard", &["shield_slam", "sunder_armor"][..]),
+    ] {
+        for a in abilities {
+            rule(slug, a);
+        }
+    }
+    assert!(matches!(
+        rule("scholomance_necromancer", "call_of_the_grave").condition,
+        Condition::SelfHpBelowBp { bp: 3000 }
+    ));
+    assert!(matches!(
+        rule("scholomance_acolyte", "whitemane_heal").condition,
+        Condition::AllyHpBelowBp { bp: 5000, .. }
+    ));
+    for (slug, ability) in [
+        ("scholomance_acolyte", "shadowform"),
+        ("scholomance_necrolyte", "power_word_shield"),
+    ] {
+        assert!(
+            matches!(
+                rule(slug, ability).condition,
+                Condition::AuraMissingOn {
+                    who: idle_content::combat::ConditionWho::SelfUnit,
+                    ..
+                }
+            ),
+            "{slug} casts {ability} on itself when it lacks it"
+        );
+    }
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -4273,7 +4372,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // (I55.3), 9 for Dire Maul: West's gardens, prison elementals and Tendris Warpwood (I55.5),
     // 9 for its Highborne court (I55.6), 6 for its bosses, Ferra and the Eyes of Immol'thar (I55.7),
     // 9 for Dire Maul: North's Gordok, Guard Mol'dar and Stomper Kreeg (I55.9), 5 for its
-    // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10):
+    // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
+    // halls (issue #56, I56.2):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4316,6 +4416,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 6
             + 9
             + 5
+            + 9
     );
 }
 
@@ -4393,6 +4494,7 @@ fn every_wearable_item_has_a_display_id() {
     // I55.13: bracket_blue's level-57 tier, 34 exported Rares (12 more already in the pack), and
     // 3 of the level-58 tier's extra items gone, outworn by it (Heartseeker, Wyrmtongue
     // Shoulders, Grand Crusader's Helm).
+    // Issue #56, I56.2: Scholomance's upper halls, 4.
     assert_eq!(
         worn,
         636 + 29
@@ -4451,7 +4553,8 @@ fn every_wearable_item_has_a_display_id() {
             + 15
             + 15
             + 34
-            - 3,
+            - 3
+            + 4,
         "the export's items and the stand-ins"
     );
 }
@@ -4502,7 +4605,8 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Sorcerer), 2 of its 6 boss kits (I55.7: Illyanna Ravenoak and Prince Tortheldrin), 5 of Dire
 // Maul: North's 9 Gordok, Mol'dar and Kreeg kits (I55.9: the Brute, Reaver, Captain, Guard
 // Mol'dar and Stomper Kreeg), all 5 of its Fengus, Slip'kik, Kromcrush, Cho'Rush and King
-// Gordok kits (I55.10); the exporter
+// Gordok kits (I55.10), 6 of Scholomance's 9 upper-hall kits (issue #56, I56.2: the Spectral
+// Tutor and Researcher and the Dark Summoner hold none); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -4558,6 +4662,7 @@ fn kit_creatures_hold_their_weapons() {
             + 2
             + 5
             + 5
+            + 6
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(

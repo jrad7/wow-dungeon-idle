@@ -1,0 +1,30 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.shadowform",
+      "name": "Shadowform",
+      "icon": "Spell_Shadow_Shadowform",
+      "kind": "buff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "dispellable": false,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "shadow",
+            "bp": 2000
+          }
+        },
+        {
+          "damage_taken": {
+            "school": "physical",
+            "bp": -2000
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a722.2: Shadowform (spell 16592) as shadow damage done +20 % and physical damage taken \u221220 % for the rest of the fight."
+    }
+  ]
+}

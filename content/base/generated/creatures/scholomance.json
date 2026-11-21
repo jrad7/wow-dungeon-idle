@@ -1,0 +1,352 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:risen_guard",
+      "name": "Risen Guard",
+      "level": [
+        57,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12436,
+        "resource_max": 0,
+        "attack_power": 594,
+        "spell_power": 594,
+        "armor": 5121,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_slam",
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.risen_guard.default",
+      "loot": "loot:risen_guard",
+      "display": {
+        "display_id": 7848,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 8090,
+          "off_hand": 1706
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10489,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scholomance_acolyte",
+      "name": "Scholomance Acolyte",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9647,
+        "resource_max": 6867,
+        "attack_power": 597,
+        "spell_power": 597,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shadowform",
+        "ability:creature.whitemane_heal",
+        "ability:creature.mana_burn",
+        "ability:creature.mind_flay",
+        "ability:creature.cripple"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_acolyte.default",
+      "loot": "loot:scholomance_acolyte",
+      "display": {
+        "display_id": 11157,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 10654
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10471,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scholomance_adept",
+      "name": "Scholomance Adept",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9950,
+        "resource_max": 7107,
+        "attack_power": 625,
+        "spell_power": 625,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_shock",
+        "ability:creature.cone_of_cold",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_adept.default",
+      "loot": "loot:scholomance_adept",
+      "display": {
+        "display_id": 11161,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 2469
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10469,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scholomance_dark_summoner",
+      "name": "Scholomance Dark Summoner",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9950,
+        "resource_max": 7107,
+        "attack_power": 609,
+        "spell_power": 609,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_dark_summoner.default",
+      "loot": "loot:scholomance_dark_summoner",
+      "display": {
+        "display_id": 11163,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 11582,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scholomance_necrolyte",
+      "name": "Scholomance Necrolyte",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9647,
+        "resource_max": 6867,
+        "attack_power": 597,
+        "spell_power": 597,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.shadow_shock",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_necrolyte.default",
+      "loot": "loot:scholomance_necrolyte",
+      "display": {
+        "display_id": 11161,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 1927
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10476,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scholomance_necromancer",
+      "name": "Scholomance Necromancer",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9950,
+        "resource_max": 7107,
+        "attack_power": 593,
+        "spell_power": 593,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.call_of_the_grave",
+        "ability:creature.shadow_bolt_volley"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_necromancer.default",
+      "loot": "loot:scholomance_necromancer",
+      "display": {
+        "display_id": 11163,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 19556
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10477,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:scholomance_neophyte",
+      "name": "Scholomance Neophyte",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8442,
+        "resource_max": 16383,
+        "attack_power": 467,
+        "spell_power": 467,
+        "armor": 1708,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.mind_flay",
+        "ability:creature.shadow_bolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.scholomance_neophyte.default",
+      "loot": "loot:scholomance_neophyte",
+      "display": {
+        "display_id": 11164,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 5542
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10470,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spectral_researcher",
+      "name": "Spectral Researcher",
+      "level": [
+        58,
+        60
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 10256,
+        "resource_max": 7302,
+        "attack_power": 638,
+        "spell_power": 638,
+        "armor": 2931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.wail_of_souls",
+        "ability:creature.mana_burn"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spectral_researcher.default",
+      "loot": "loot:spectral_researcher",
+      "display": {
+        "display_id": 3942,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10499,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:spectral_tutor",
+      "name": "Spectral Tutor",
+      "level": [
+        58,
+        60
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "resource": "mana",
+      "stats": {
+        "health": 10256,
+        "resource_max": 7302,
+        "attack_power": 655,
+        "spell_power": 655,
+        "armor": 2931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.silence",
+        "ability:creature.mana_burn"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.spectral_tutor.default",
+      "loot": "loot:spectral_tutor",
+      "display": {
+        "display_id": 3942,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10498,
+        "notes": "dungeon scale: health 14000 bp, damage 9700 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

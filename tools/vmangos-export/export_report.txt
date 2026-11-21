@@ -25,6 +25,7 @@ Items exported:
   creatures/scarlet_monastery_armory.json: 8
   creatures/scarlet_monastery_cathedral.json: 8
   creatures/scarlet_monastery_library.json: 9
+  creatures/scholomance.json: 9
   creatures/shadowfang_keep.json: 26
   creatures/sunken_temple.json: 36
   creatures/uldaman.json: 29
@@ -46,6 +47,7 @@ Items exported:
   items/scarlet_monastery_armory.json: 40
   items/scarlet_monastery_cathedral.json: 68
   items/scarlet_monastery_library.json: 94
+  items/scholomance.json: 4
   items/shadowfang_keep.json: 79
   items/sunken_temple.json: 78
   items/uldaman.json: 166
@@ -67,6 +69,7 @@ Items exported:
   loot/scarlet_monastery_armory.json: 12
   loot/scarlet_monastery_cathedral.json: 14
   loot/scarlet_monastery_library.json: 15
+  loot/scholomance.json: 9
   loot/shadowfang_keep.json: 34
   loot/sunken_temple.json: 44
   loot/uldaman.json: 45
@@ -88,6 +91,7 @@ Items exported:
   spawns/scarlet_monastery_armory.json: 67
   spawns/scarlet_monastery_cathedral.json: 100
   spawns/scarlet_monastery_library.json: 78
+  spawns/scholomance.json: 407
   spawns/shadowfang_keep.json: 148
   spawns/sunken_temple.json: 316
   spawns/uldaman.json: 326
@@ -115,29 +119,30 @@ Creature scale by dungeon, over tuning:stat_conversion:
   dire_maul_east: health 15000 bp, damage 9500 bp, armor 10000 bp
   dire_maul_west: health 13500 bp, damage 8500 bp, armor 10000 bp
   dire_maul_north: health 14000 bp, damage 9700 bp, armor 10000 bp
+  scholomance: health 14000 bp, damage 9700 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 21
   Classification differs from vmangos rank: 164
-  Creature display data dropped: 210
-  Creature pickpocket or skinning table skipped: 328
-  Creature resistance or immunity dropped: 596
-  Creature spells and scripts not imported: 775
+  Creature display data dropped: 228
+  Creature pickpocket or skinning table skipped: 335
+  Creature resistance or immunity dropped: 599
+  Creature spells and scripts not imported: 789
   Item carry limit dropped: 105
-  Item equip spell unmapped: 400
+  Item equip spell unmapped: 402
   Item race limit dropped: 9
-  Item set dropped: 70
-  Item skipped: 2346
+  Item set dropped: 71
+  Item skipped: 2354
   Item spell not exported: 136
   Item stack size dropped: 2
-  Item stat dropped: 274
+  Item stat dropped: 276
   Loot chance raised to 1 bp: 108
   Loot group made explicit: 47
   Loot quest row skipped: 298
   Loot reference dropped: 62
-  Loot row condition not applied: 360
+  Loot row condition not applied: 387
   Loot table pruned: 31
   On a shared map, held by no dungeon: 110
-  Spawned, no kit, not exported: 145
+  Spawned, no kit, not exported: 179
 
 Ability with no spell (21):
   ability:common.flee: A creature's flight is movement, not a cast.
@@ -326,7 +331,7 @@ Classification differs from vmangos rank (164):
   creature:zevrim_thornhoof (11490): rank 1, authored boss
   creature:zolo (5712): rank 1, authored boss
   creature:zullor (5716): rank 1, authored boss
-Creature display data dropped (210):
+Creature display data dropped (228):
   creature:anvilrage_reservist (8901): display_id2 9288
   creature:anvilrage_reservist (8901): display_id3 9289
   creature:anvilrage_reservist (8901): display_id4 9290
@@ -473,6 +478,24 @@ Creature display data dropped (210):
   creature:scarshield_warlock (9257): display_id2 9610
   creature:scarshield_warlock (9257): display_id3 9865
   creature:scarshield_warlock (9257): display_id4 9866
+  creature:scholomance_acolyte (10471): display_id2 11145
+  creature:scholomance_acolyte (10471): display_id3 11146
+  creature:scholomance_acolyte (10471): display_id4 11173
+  creature:scholomance_adept (10469): display_id2 11148
+  creature:scholomance_adept (10469): display_id3 11149
+  creature:scholomance_adept (10469): display_id4 11150
+  creature:scholomance_dark_summoner (11582): display_id2 11128
+  creature:scholomance_dark_summoner (11582): display_id3 11129
+  creature:scholomance_dark_summoner (11582): display_id4 11177
+  creature:scholomance_necrolyte (10476): display_id2 11151
+  creature:scholomance_necrolyte (10476): display_id3 11152
+  creature:scholomance_necrolyte (10476): display_id4 11175
+  creature:scholomance_necromancer (10477): display_id2 11154
+  creature:scholomance_necromancer (10477): display_id3 11155
+  creature:scholomance_necromancer (10477): display_id4 11156
+  creature:scholomance_neophyte (10470): display_id2 11131
+  creature:scholomance_neophyte (10470): display_id3 11132
+  creature:scholomance_neophyte (10470): display_id4 11133
   creature:searing_blade_cultist (11322): display_id2 11436
   creature:searing_blade_cultist (11322): display_id3 11435
   creature:searing_blade_cultist (11322): display_id4 11437
@@ -537,7 +560,7 @@ Creature display data dropped (210):
   creature:whip_lasher (13022): display_id2 12963
   creature:zulfarrak_dead_hero (7276): display_id2 6437
   creature:zulfarrak_zombie (7286): display_id2 6418
-Creature pickpocket or skinning table skipped (328):
+Creature pickpocket or skinning table skipped (335):
   creature:agamar (4511): skinning_loot_id 4511
   creature:agathelos_the_raging (4422): skinning_loot_id 4422
   creature:aggem_thorncurse (4424): pickpocket_loot_id 4424
@@ -747,6 +770,7 @@ Creature pickpocket or skinning table skipped (328):
   creature:rethilgore (3914): skinning_loot_id 3914
   creature:revelosh (6910): pickpocket_loot_id 6910
   creature:rhahkzor (644): pickpocket_loot_id 644
+  creature:risen_guard (10489): pickpocket_loot_id 10489
   creature:rookery_guardian (10258): skinning_loot_id 10258
   creature:rookery_hatcher (10683): skinning_loot_id 10683
   creature:rotgrip (13596): skinning_loot_id 13596
@@ -785,6 +809,12 @@ Creature pickpocket or skinning table skipped (328):
   creature:scarshield_spellbinder (9098): pickpocket_loot_id 9098
   creature:scarshield_warlock (9257): pickpocket_loot_id 9257
   creature:scarshield_worg (9416): skinning_loot_id 9416
+  creature:scholomance_acolyte (10471): pickpocket_loot_id 10471
+  creature:scholomance_adept (10469): pickpocket_loot_id 10469
+  creature:scholomance_dark_summoner (11582): pickpocket_loot_id 11582
+  creature:scholomance_necrolyte (10476): pickpocket_loot_id 10476
+  creature:scholomance_necromancer (10477): pickpocket_loot_id 10477
+  creature:scholomance_neophyte (10470): pickpocket_loot_id 10470
   creature:searing_blade_cultist (11322): pickpocket_loot_id 11322
   creature:searing_blade_enforcer (11323): pickpocket_loot_id 11323
   creature:searing_blade_warlock (11324): pickpocket_loot_id 11324
@@ -866,7 +896,7 @@ Creature pickpocket or skinning table skipped (328):
   creature:wolfguard_worg (5058): skinning_loot_id 5058
   creature:zolo (5712): pickpocket_loot_id 5712
   creature:zullor (5716): pickpocket_loot_id 5716
-Creature resistance or immunity dropped (596):
+Creature resistance or immunity dropped (599):
   creature:agathelos_the_raging (4422): mechanic_immune_mask 608910931
   creature:aggem_thorncurse (4424): mechanic_immune_mask 608907859
   creature:akumai (4829): immunity_flags 2
@@ -1330,6 +1360,7 @@ Creature resistance or immunity dropped (596):
   creature:revelosh (6910): mechanic_immune_mask 8389648
   creature:rhahkzor (644): mechanic_immune_mask 608908883
   creature:ribbly_screwspigot (9543): mechanic_immune_mask 613102539
+  creature:risen_guard (10489): mechanic_immune_mask 8602129
   creature:roogug (6168): mechanic_immune_mask 608908883
   creature:rookery_guardian (10258): fire_res 177
   creature:rookery_hatcher (10683): fire_res 177
@@ -1366,6 +1397,8 @@ Creature resistance or immunity dropped (596):
   creature:spawn_of_baelgar (9436): immunity_flags 32
   creature:spawn_of_baelgar (9436): mechanic_immune_mask 16384
   creature:spawn_of_baelgar (9436): school_immune_mask 4
+  creature:spectral_researcher (10499): mechanic_immune_mask 8405008
+  creature:spectral_tutor (10498): mechanic_immune_mask 8405008
   creature:splinterbone_centurion (7346): mechanic_immune_mask 8602131
   creature:splinterbone_skeleton (7343): mechanic_immune_mask 8602131
   creature:splinterbone_warrior (7344): mechanic_immune_mask 8602131
@@ -1463,7 +1496,7 @@ Creature resistance or immunity dropped (596):
   creature:zulfarrak_dead_hero (7276): mechanic_immune_mask 8388624
   creature:zulfarrak_zombie (7286): mechanic_immune_mask 8388608
   creature:zullor (5716): mechanic_immune_mask 8388624
-Creature spells and scripts not imported (775):
+Creature spells and scripts not imported (789):
   creature:agamar (4511): ai_name EventAI
   creature:agathelos_the_raging (4422): ai_name EventAI
   creature:agathelos_the_raging (4422): spell_list_id 44220
@@ -1967,6 +2000,7 @@ Creature spells and scripts not imported (775):
   creature:ribbly_screwspigot (9543): spell_list_id 95430
   creature:ribblys_crony (10043): auras 13299
   creature:ribblys_crony (10043): spell_list_id 100430
+  creature:risen_guard (10489): ai_name EventAI
   creature:roogug (6168): ai_name EventAI
   creature:roogug (6168): spell_list_id 61680
   creature:rookery_guardian (10258): ai_name EventAI
@@ -2046,6 +2080,16 @@ Creature spells and scripts not imported (775):
   creature:scarshield_spellbinder (9098): spell_list_id 90980
   creature:scarshield_warlock (9257): ai_name EventAI
   creature:scarshield_warlock (9257): spell_list_id 92570
+  creature:scholomance_acolyte (10471): ai_name EventAI
+  creature:scholomance_acolyte (10471): spell_list_id 104710
+  creature:scholomance_adept (10469): ai_name EventAI
+  creature:scholomance_adept (10469): spell_list_id 104690
+  creature:scholomance_dark_summoner (11582): ai_name EventAI
+  creature:scholomance_dark_summoner (11582): spell_list_id 115820
+  creature:scholomance_necrolyte (10476): spell_list_id 104760
+  creature:scholomance_necromancer (10477): ai_name EventAI
+  creature:scholomance_necromancer (10477): spell_list_id 104770
+  creature:scholomance_neophyte (10470): spell_list_id 104700
   creature:searing_blade_cultist (11322): spell_list_id 113220
   creature:searing_blade_enforcer (11323): spell_list_id 113230
   creature:searing_blade_warlock (11324): ai_name EventAI
@@ -2109,6 +2153,9 @@ Creature spells and scripts not imported (775):
   creature:solakar_flamewreath (10264): spell_list_id 102640
   creature:son_of_arugal (2529): spell_list_id 25290
   creature:spawn_of_baelgar (9436): auras 15650
+  creature:spectral_researcher (10499): ai_name EventAI
+  creature:spectral_researcher (10499): spell_list_id 104990
+  creature:spectral_tutor (10498): ai_name EventAI
   creature:spire_spider (10374): ai_name EventAI
   creature:spire_spider (10374): spell_list_id 103740
   creature:spirestone_ogre_magus (9201): spell_list_id 92010
@@ -2345,7 +2392,7 @@ Item carry limit dropped (105):
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
   9467 Gahz'rilla Fang: 1
-Item equip spell unmapped (400):
+Item equip spell unmapped (402):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -2506,6 +2553,7 @@ Item equip spell unmapped (400):
   14141 Ghostweave Vest: spell 18378
   14522 Maelstrom Leggings: spell 7680
   14525 Boneclenched Gauntlets: spell 13385
+  14536 Bonebrace Hauberk: spell 15814
   14538 Deadwalker Mantle: spell 9413
   14549 Boots of Avoidance: spell 13670
   14551 Edgemaster's Handguards: spell 15874
@@ -2636,6 +2684,7 @@ Item equip spell unmapped (400):
   18690 Wraithplate Leggings: spell 13665
   18697 Coldstone Slippers: spell 21618
   18698 Tattered Leather Hood: spell 15464
+  18702 Belt of the Ordained: spell 18032
   18717 Hammer of the Grand Crusader: spell 9408
   18728 Anastari Heirloom: spell 9413
   18745 Sacred Cloth Leggings: spell 9343
@@ -2756,7 +2805,7 @@ Item race limit dropped (9):
   20092 Highlander's Chain Greaves
   23177 Lady Falther'ess' Finger
   9484 Spellshock Leggings
-Item set dropped (70):
+Item set dropped (71):
   10328 Scarlet Chestpiece: set 163
   10329 Scarlet Belt: set 163
   10330 Scarlet Leggings: set 163
@@ -2804,6 +2853,7 @@ Item set dropped (70):
   16695 Devout Mantle: set 182
   16696 Devout Belt: set 182
   16700 Dreadmist Robe: set 183
+  16702 Dreadmist Belt: set 183
   16703 Dreadmist Bracers: set 183
   16706 Wildheart Vest: set 185
   16707 Shadowcraft Cap: set 184
@@ -2827,7 +2877,7 @@ Item set dropped (70):
   22311 Ironweave Boots: set 520
   22313 Ironweave Bracers: set 520
   6473 Armor of the Fang: set 162
-Item skipped (2346):
+Item skipped (2354):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -4473,6 +4523,14 @@ Item skipped (2346):
   scarlet_monastery_library: 9902 Jazeraint Helm: random_property 674
   scarlet_monastery_library: 9904 Jazeraint Pauldrons: random_property 1178
   scarlet_monastery_library: 9929 Brigade Cloak: random_property 1010
+  scholomance: 12841 Invader's Scourgestone: inventory_type 0
+  scholomance: 15773 Pattern: Wicked Leather Armor: inventory_type 0
+  scholomance: 15776 Pattern: Runic Leather Armor: inventory_type 0
+  scholomance: 16254 Formula: Enchant Weapon - Lifestealing: inventory_type 0
+  scholomance: 16255 Formula: Enchant 2H Weapon - Major Spirit: inventory_type 0
+  scholomance: 20520 Dark Rune: inventory_type 0
+  scholomance: 24281 Carved Ivory Bone: inventory_type 0
+  scholomance: 9179 Elixir of Greater Intellect: inventory_type 0
   shadowfang_keep: 1015 Lean Wolf Flank: inventory_type 0
   shadowfang_keep: 10287 Greenweave Mantle: random_property 1131
   shadowfang_keep: 11390 Broken Bat Fang: inventory_type 0
@@ -5314,7 +5372,7 @@ Item spell not exported (136):
 Item stack size dropped (2):
   13173 Flightblade Throwing Axe
   9333 Tarnished Silver Necklace
-Item stat dropped (274):
+Item stat dropped (276):
   10571 Ebony Boneclub: shadow_res 5
   10572 Freezing Shard: dmg_type1 4
   10763 Icemetal Barbute: frost_res 10
@@ -5484,6 +5542,8 @@ Item stat dropped (274):
   18483 Mana Channeling Wand: dmg_type1 4
   18485 Observer's Shield: block 38
   18673 Avalanchion's Stony Hide: block 37
+  18699 Icy Tomb Spaulders: frost_res 10
+  18699 Icy Tomb Spaulders: shadow_res 10
   18744 Plaguebat Fur Gloves: shadow_res 10
   18761 Oblivion's Touch: dmg_type1 5
   1979 Wall of the Dead: block 34
@@ -6108,7 +6168,7 @@ Loot reference dropped (62):
   creature 9543: loot:ref.30253 group 0
   loot:ref.30322: loot:ref.30318 group 0
   loot:ref.30326: loot:ref.30318 group 0
-Loot row condition not applied (360):
+Loot row condition not applied (387):
   creature 10043: item 11446: 16
   creature 10043: item 20400: 108
   creature 10043: item 4500: 109
@@ -6139,6 +6199,30 @@ Loot row condition not applied (360):
   creature 10442: item 4500: 109
   creature 10447: item 20400: 108
   creature 10447: item 4500: 109
+  creature 10469: item 12841: 17
+  creature 10469: item 20400: 108
+  creature 10469: item 4500: 109
+  creature 10470: item 12841: 17
+  creature 10470: item 20400: 108
+  creature 10470: item 4500: 109
+  creature 10471: item 12841: 17
+  creature 10471: item 20400: 108
+  creature 10471: item 4500: 109
+  creature 10476: item 12841: 17
+  creature 10476: item 20400: 108
+  creature 10476: item 4500: 109
+  creature 10477: item 12841: 17
+  creature 10477: item 20400: 108
+  creature 10477: item 4500: 109
+  creature 10489: item 12841: 17
+  creature 10489: item 20400: 108
+  creature 10489: item 4500: 109
+  creature 10498: item 12841: 17
+  creature 10498: item 20400: 108
+  creature 10498: item 4500: 109
+  creature 10499: item 12841: 17
+  creature 10499: item 20400: 108
+  creature 10499: item 4500: 109
   creature 10683: item 20400: 108
   creature 10683: item 4500: 109
   creature 10742: item 20400: 108
@@ -6202,6 +6286,9 @@ Loot row condition not applied (360):
   creature 11484: item 4500: 109
   creature 11486: item 21525: 110
   creature 11488: item 22206: 440
+  creature 11582: item 12841: 17
+  creature 11582: item 20400: 108
+  creature 11582: item 4500: 109
   creature 11789: item 8029: 4
   creature 11791: item 8029: 4
   creature 12206: item 8029: 4
@@ -6612,7 +6699,7 @@ On a shared map, held by no dungeon (110):
   map 189: spawn:39942 4308 Unfettered Spirit (1850.04, 1404.56, 21.6877)
   map 189: spawn:39943 4308 Unfettered Spirit (1848.72, 1402.95, 21.6375)
   map 189: spawn:39944 6426 Anguished Dead (1810.06, 1416.72, -9.42267)
-Spawned, no kit, not exported (145):
+Spawned, no kit, not exported (179):
   blackfathom_deeps: 4787 Argent Guard Thaelrid
   blackrock_depths_detention_block: 10116 Slave
   blackrock_depths_detention_block: 10117 Tortured Slave
@@ -6723,6 +6810,40 @@ Spawned, no kit, not exported (145):
   razorfen_kraul: 4625 Death's Head Ward Keeper
   razorfen_kraul: 4842 Earthcaller Halmgar
   scarlet_monastery_cathedral: 721 Rabbit
+  scholomance: 10432 Vectus
+  scholomance: 10433 Marduk Blackpool
+  scholomance: 10472 Scholomance Occultist
+  scholomance: 10475 Scholomance Student
+  scholomance: 10478 Splintered Skeleton
+  scholomance: 10480 Unstable Corpse
+  scholomance: 10481 Reanimated Corpse
+  scholomance: 10482 Risen Lackey
+  scholomance: 10485 Risen Aberration
+  scholomance: 10486 Risen Warrior
+  scholomance: 10487 Risen Protector
+  scholomance: 10488 Risen Construct
+  scholomance: 10491 Risen Bonewarder
+  scholomance: 10495 Diseased Ghoul
+  scholomance: 10500 Spectral Teacher
+  scholomance: 10502 Lady Illucia Barov
+  scholomance: 10503 Jandice Barov
+  scholomance: 10504 Lord Alexei Barov
+  scholomance: 10505 Instructor Malicia
+  scholomance: 10507 The Ravenian
+  scholomance: 10508 Ras Frostwhisper
+  scholomance: 10678 Plagued Hatchling
+  scholomance: 10901 Lorekeeper Polkelt
+  scholomance: 11257 Scholomance Handler
+  scholomance: 11258 Frail Skeleton
+  scholomance: 11261 Doctor Theolen Krastinov
+  scholomance: 11551 Necrofiend
+  scholomance: 11622 Rattlegore
+  scholomance: 14695 Lord Blackwood
+  scholomance: 14861 Blood Steward of Kirtonos
+  scholomance: 16047 Kormok Trigger
+  scholomance: 16118 Kormok
+  scholomance: 2110 Black Rat
+  scholomance: 4075 Rat
   shadowfang_keep: 10000 Arugal
   shadowfang_keep: 14682 Sever
   shadowfang_keep: 2110 Black Rat

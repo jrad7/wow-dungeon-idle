@@ -4877,6 +4877,101 @@
         "ability:creature.war_stomp"
       ],
       "gambits": "gambit:creature.king_gordok.default"
+    },
+    {
+      "entry": 10470,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.mind_flay",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.scholomance_neophyte.default"
+    },
+    {
+      "entry": 10471,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shadowform",
+        "ability:creature.whitemane_heal",
+        "ability:creature.mana_burn",
+        "ability:creature.mind_flay",
+        "ability:creature.cripple"
+      ],
+      "gambits": "gambit:creature.scholomance_acolyte.default"
+    },
+    {
+      "entry": 10469,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_shock",
+        "ability:creature.cone_of_cold",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.scholomance_adept.default"
+    },
+    {
+      "entry": 10477,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.call_of_the_grave",
+        "ability:creature.shadow_bolt_volley"
+      ],
+      "gambits": "gambit:creature.scholomance_necromancer.default"
+    },
+    {
+      "entry": 10476,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.power_word_shield",
+        "ability:creature.shadow_shock",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.scholomance_necrolyte.default"
+    },
+    {
+      "entry": 11582,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.curse_of_blood",
+        "ability:creature.shadow_bolt"
+      ],
+      "gambits": "gambit:creature.scholomance_dark_summoner.default"
+    },
+    {
+      "entry": 10498,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.silence",
+        "ability:creature.mana_burn"
+      ],
+      "gambits": "gambit:creature.spectral_tutor.default"
+    },
+    {
+      "entry": 10499,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.wail_of_souls",
+        "ability:creature.mana_burn"
+      ],
+      "gambits": "gambit:creature.spectral_researcher.default"
+    },
+    {
+      "entry": 10489,
+      "dungeon": "scholomance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_slam",
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.risen_guard.default"
     }
   ]
 }
