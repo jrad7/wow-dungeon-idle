@@ -27,7 +27,7 @@ Items exported:
   creatures/scarlet_monastery_library.json: 9
   creatures/scholomance.json: 33
   creatures/shadowfang_keep.json: 26
-  creatures/stratholme_main_gate.json: 10
+  creatures/stratholme_main_gate.json: 19
   creatures/sunken_temple.json: 36
   creatures/uldaman.json: 29
   creatures/wailing_caverns.json: 19
@@ -50,7 +50,7 @@ Items exported:
   items/scarlet_monastery_library.json: 94
   items/scholomance.json: 76
   items/shadowfang_keep.json: 79
-  items/stratholme_main_gate.json: 16
+  items/stratholme_main_gate.json: 22
   items/sunken_temple.json: 78
   items/uldaman.json: 166
   items/wailing_caverns.json: 173
@@ -73,7 +73,7 @@ Items exported:
   loot/scarlet_monastery_library.json: 15
   loot/scholomance.json: 41
   loot/shadowfang_keep.json: 34
-  loot/stratholme_main_gate.json: 13
+  loot/stratholme_main_gate.json: 23
   loot/sunken_temple.json: 44
   loot/uldaman.json: 45
   loot/wailing_caverns.json: 35
@@ -129,27 +129,27 @@ Creature scale by dungeon, over tuning:stat_conversion:
   stratholme_service_entrance: health 14000 bp, damage 8200 bp, armor 10000 bp
 Left out or not mapped:
   Ability with no spell: 22
-  Classification differs from vmangos rank: 181
-  Creature display data dropped: 259
-  Creature pickpocket or skinning table skipped: 351
-  Creature resistance or immunity dropped: 677
-  Creature spells and scripts not imported: 841
+  Classification differs from vmangos rank: 183
+  Creature display data dropped: 280
+  Creature pickpocket or skinning table skipped: 360
+  Creature resistance or immunity dropped: 680
+  Creature spells and scripts not imported: 860
   Item carry limit dropped: 108
-  Item equip spell unmapped: 446
+  Item equip spell unmapped: 448
   Item race limit dropped: 9
-  Item set dropped: 106
-  Item skipped: 2372
+  Item set dropped: 109
+  Item skipped: 2377
   Item spell not exported: 147
   Item stack size dropped: 2
   Item stat dropped: 285
   Loot chance raised to 1 bp: 136
-  Loot group made explicit: 49
+  Loot group made explicit: 50
   Loot quest row skipped: 308
   Loot reference dropped: 62
-  Loot row condition not applied: 456
+  Loot row condition not applied: 473
   Loot table pruned: 32
   On a shared map, held by no dungeon: 110
-  Spawned, no kit, not exported: 206
+  Spawned, no kit, not exported: 197
 
 Ability with no spell (22):
   ability:common.flee: A creature's flight is movement, not a cast.
@@ -174,7 +174,7 @@ Ability with no spell (22):
   ability:paladin.holy_shield_burn: The burn of ability:paladin.holy_shield's aura, which has the visual; no row of its own.
   ability:priest.devouring_plague_heal: The healing half of ability:priest.devouring_plague, one spell in the client.
   ability:warlock.drain_life_heal: The healing half of ability:warlock.drain_life, one spell in the client.
-Classification differs from vmangos rank (181):
+Classification differs from vmangos rank (183):
   creature:agathelos_the_raging (4422): rank 1, authored boss
   creature:aggem_thorncurse (4424): rank 1, authored boss
   creature:akumai (4829): rank 1, authored boss
@@ -187,6 +187,7 @@ Classification differs from vmangos rank (181):
   creature:anubshiah (9031): rank 1, authored boss
   creature:arcanist_doan (6487): rank 1, authored boss
   creature:archaedas (2748): rank 1, authored boss
+  creature:archivist_galford (10811): rank 1, authored boss
   creature:archmage_arugal (4275): rank 1, authored boss
   creature:atalalarion (8580): rank 1, authored boss
   creature:avatar_of_hakkar (8443): rank 1, authored boss
@@ -282,6 +283,7 @@ Classification differs from vmangos rank (181):
   creature:loro (5714): rank 1, authored boss
   creature:magister_kalendris (11487): rank 1, authored boss
   creature:magmus (9938): rank 1, authored boss
+  creature:malor_the_zealous (11032): rank 1, authored boss
   creature:marduk_blackpool (10433): rank 1, authored boss
   creature:mijan (5717): rank 1, authored boss
   creature:mordresh_fire_eye (7357): rank 1, authored boss
@@ -356,7 +358,7 @@ Classification differs from vmangos rank (181):
   creature:zevrim_thornhoof (11490): rank 1, authored boss
   creature:zolo (5712): rank 1, authored boss
   creature:zullor (5716): rank 1, authored boss
-Creature display data dropped (259):
+Creature display data dropped (280):
   creature:anvilrage_reservist (8901): display_id2 9288
   creature:anvilrage_reservist (8901): display_id3 9289
   creature:anvilrage_reservist (8901): display_id4 9290
@@ -410,6 +412,27 @@ Creature display data dropped (259):
   creature:cave_creeper (8933): display_id3 821
   creature:cave_creeper (8933): display_id4 520
   creature:chorush_the_observer (14324): equipment row 14618 0 0, probability 2
+  creature:crimson_battle_mage (10425): display_id2 10531
+  creature:crimson_battle_mage (10425): display_id3 10530
+  creature:crimson_battle_mage (10425): display_id4 10532
+  creature:crimson_conjuror (10419): display_id2 10489
+  creature:crimson_conjuror (10419): display_id3 10490
+  creature:crimson_conjuror (10419): display_id4 10491
+  creature:crimson_defender (10421): display_id2 10502
+  creature:crimson_defender (10421): display_id3 10501
+  creature:crimson_defender (10421): display_id4 10503
+  creature:crimson_gallant (10424): display_id2 10513
+  creature:crimson_gallant (10424): display_id3 10514
+  creature:crimson_gallant (10424): display_id4 10515
+  creature:crimson_guardsman (10418): display_id2 10494
+  creature:crimson_guardsman (10418): display_id3 10493
+  creature:crimson_guardsman (10418): display_id4 10495
+  creature:crimson_initiate (10420): display_id2 10497
+  creature:crimson_initiate (10420): display_id3 10498
+  creature:crimson_initiate (10420): display_id4 10499
+  creature:crimson_priest (10423): display_id2 10510
+  creature:crimson_priest (10423): display_id3 10509
+  creature:crimson_priest (10423): display_id4 10511
   creature:deep_borer (11789): display_id2 13211
   creature:deep_borer (11789): display_id3 9032
   creature:deep_borer (11789): display_id4 13212
@@ -616,7 +639,7 @@ Creature display data dropped (259):
   creature:whip_lasher (13022): display_id2 12963
   creature:zulfarrak_dead_hero (7276): display_id2 6437
   creature:zulfarrak_zombie (7286): display_id2 6418
-Creature pickpocket or skinning table skipped (351):
+Creature pickpocket or skinning table skipped (360):
   creature:agamar (4511): skinning_loot_id 4511
   creature:agathelos_the_raging (4422): skinning_loot_id 4422
   creature:aggem_thorncurse (4424): pickpocket_loot_id 4424
@@ -633,6 +656,7 @@ Creature pickpocket or skinning table skipped (351):
   creature:anvilrage_soldier (8893): pickpocket_loot_id 8893
   creature:anvilrage_warden (8890): pickpocket_loot_id 8890
   creature:arcanist_doan (6487): pickpocket_loot_id 6487
+  creature:archivist_galford (10811): pickpocket_loot_id 10811
   creature:archmage_arugal (4275): pickpocket_loot_id 4275
   creature:atalai_corpse_eater (5270): pickpocket_loot_id 5270
   creature:atalai_deathwalker (5271): pickpocket_loot_id 5271
@@ -675,6 +699,13 @@ Creature pickpocket or skinning table skipped (351):
   creature:cleft_scorpid (7078): skinning_loot_id 7078
   creature:cookie (645): pickpocket_loot_id 645
   creature:creeping_sludge (12222): pickpocket_loot_id 12222
+  creature:crimson_battle_mage (10425): pickpocket_loot_id 10425
+  creature:crimson_conjuror (10419): pickpocket_loot_id 10419
+  creature:crimson_defender (10421): pickpocket_loot_id 10421
+  creature:crimson_gallant (10424): pickpocket_loot_id 10424
+  creature:crimson_guardsman (10418): pickpocket_loot_id 10418
+  creature:crimson_initiate (10420): pickpocket_loot_id 10420
+  creature:crimson_priest (10423): pickpocket_loot_id 10423
   creature:deadly_cleft_scorpid (7405): skinning_loot_id 7405
   creature:death_speaker_jargba (4428): pickpocket_loot_id 4428
   creature:deaths_head_acolyte (4515): pickpocket_loot_id 4515
@@ -778,6 +809,7 @@ Creature pickpocket or skinning table skipped (351):
   creature:lorekeeper_polkelt (10901): pickpocket_loot_id 10901
   creature:lorgus_jett (12902): pickpocket_loot_id 12902
   creature:loro (5714): pickpocket_loot_id 5714
+  creature:malor_the_zealous (11032): pickpocket_loot_id 11032
   creature:mangled_cadaver (10382): pickpocket_loot_id 10382
   creature:mijan (5717): pickpocket_loot_id 5717
   creature:mordresh_fire_eye (7357): pickpocket_loot_id 7357
@@ -968,7 +1000,7 @@ Creature pickpocket or skinning table skipped (351):
   creature:wolfguard_worg (5058): skinning_loot_id 5058
   creature:zolo (5712): pickpocket_loot_id 5712
   creature:zullor (5716): pickpocket_loot_id 5716
-Creature resistance or immunity dropped (677):
+Creature resistance or immunity dropped (680):
   creature:agathelos_the_raging (4422): mechanic_immune_mask 608910931
   creature:aggem_thorncurse (4424): mechanic_immune_mask 608907859
   creature:akumai (4829): immunity_flags 2
@@ -1016,6 +1048,8 @@ Creature resistance or immunity dropped (677):
   creature:arcanist_doan (6487): mechanic_immune_mask 617299931
   creature:archaedas (2748): immunity_flags 4
   creature:archaedas (2748): mechanic_immune_mask 8407056
+  creature:archivist_galford (10811): immunity_flags 8
+  creature:archivist_galford (10811): mechanic_immune_mask 650854363
   creature:archmage_arugal (4275): mechanic_immune_mask 608910931
   creature:atalai_corpse_eater (5270): arcane_res 70
   creature:atalai_corpse_eater (5270): mechanic_immune_mask 8388624
@@ -1345,6 +1379,7 @@ Creature resistance or immunity dropped (677):
   creature:magister_kalendris (11487): shadow_res 5
   creature:magmus (9938): mechanic_immune_mask 613122011
   creature:magmus (9938): school_immune_mask 4
+  creature:malor_the_zealous (11032): mechanic_immune_mask 617297883
   creature:mana_remnant (11483): immunity_flags 32
   creature:mana_remnant (11483): mechanic_immune_mask 16384
   creature:mana_remnant (11483): school_immune_mask 64
@@ -1646,7 +1681,7 @@ Creature resistance or immunity dropped (677):
   creature:zulfarrak_dead_hero (7276): mechanic_immune_mask 8388624
   creature:zulfarrak_zombie (7286): mechanic_immune_mask 8388608
   creature:zullor (5716): mechanic_immune_mask 8388624
-Creature spells and scripts not imported (841):
+Creature spells and scripts not imported (860):
   creature:agamar (4511): ai_name EventAI
   creature:agathelos_the_raging (4422): ai_name EventAI
   creature:agathelos_the_raging (4422): spell_list_id 44220
@@ -1689,6 +1724,8 @@ Creature spells and scripts not imported (841):
   creature:arcane_torrent (14399): spell_list_id 143990
   creature:arcanist_doan (6487): script_name boss_arcanist_doan
   creature:archaedas (2748): script_name boss_archaedas
+  creature:archivist_galford (10811): ai_name EventAI
+  creature:archivist_galford (10811): spell_list_id 108110
   creature:archmage_arugal (4275): ai_name EventAI
   creature:archmage_arugal (4275): spell_list_id 42750
   creature:atalai_corpse_eater (5270): ai_name EventAI
@@ -1778,6 +1815,21 @@ Creature spells and scripts not imported (841):
   creature:corruptor (12217): ai_name EventAI
   creature:creeping_sludge (12222): ai_name EventAI
   creature:creeping_sludge (12222): auras 22638
+  creature:crimson_battle_mage (10425): ai_name EventAI
+  creature:crimson_battle_mage (10425): auras 8990
+  creature:crimson_battle_mage (10425): spell_list_id 104250
+  creature:crimson_conjuror (10419): ai_name EventAI
+  creature:crimson_conjuror (10419): spell_list_id 104190
+  creature:crimson_defender (10421): ai_name EventAI
+  creature:crimson_defender (10421): spell_list_id 104210
+  creature:crimson_gallant (10424): ai_name EventAI
+  creature:crimson_gallant (10424): auras 8990
+  creature:crimson_gallant (10424): spell_list_id 104240
+  creature:crimson_guardsman (10418): script_name npc_crimson_guardsman
+  creature:crimson_initiate (10420): ai_name EventAI
+  creature:crimson_initiate (10420): spell_list_id 104200
+  creature:crimson_priest (10423): ai_name EventAI
+  creature:crimson_priest (10423): spell_list_id 104230
   creature:darkmaster_gandling (1853): ai_name EventAI
   creature:darkmaster_gandling (1853): spell_list_id 18530
   creature:deadly_cleft_scorpid (7405): ai_name EventAI
@@ -2040,6 +2092,8 @@ Creature spells and scripts not imported (841):
   creature:lupine_horror (3863): spell_list_id 38630
   creature:magister_kalendris (11487): script_name boss_magister_kalendris
   creature:magmus (9938): script_name boss_magmus
+  creature:malor_the_zealous (11032): ai_name EventAI
+  creature:malor_the_zealous (11032): spell_list_id 110320
   creature:mana_remnant (11483): script_name npc_reste_mana
   creature:mangled_cadaver (10382): ai_name EventAI
   creature:mangled_cadaver (10382): auras 18950
@@ -2597,7 +2651,7 @@ Item carry limit dropped (108):
   9386 Excavator's Brand: 1
   9465 Digmaster 5000: 1
   9467 Gahz'rilla Fang: 1
-Item equip spell unmapped (446):
+Item equip spell unmapped (448):
   10018 Red Mageweave Gloves: spell 9416
   10020 Stormcloth Vest: spell 9316
   10567 Quillshooter: spell 29634
@@ -2928,8 +2982,10 @@ Item equip spell unmapped (446):
   18697 Coldstone Slippers: spell 21618
   18698 Tattered Leather Hood: spell 15464
   18702 Belt of the Ordained: spell 18032
+  18716 Ash Covered Boots: spell 13669
   18717 Hammer of the Grand Crusader: spell 9408
   18728 Anastari Heirloom: spell 9413
+  18736 Plaguehound Leggings: spell 15464
   18743 Gracious Cape: spell 21627
   18745 Sacred Cloth Leggings: spell 9343
   18754 Fel Hardened Bracers: spell 7516
@@ -3054,7 +3110,7 @@ Item race limit dropped (9):
   20092 Highlander's Chain Greaves
   23177 Lady Falther'ess' Finger
   9484 Spellshock Leggings
-Item set dropped (106):
+Item set dropped (109):
   10328 Scarlet Chestpiece: set 163
   10329 Scarlet Belt: set 163
   10330 Scarlet Leggings: set 163
@@ -3122,9 +3178,11 @@ Item set dropped (106):
   16688 Magister's Robes: set 181
   16689 Magister's Mantle: set 181
   16690 Devout Robe: set 182
+  16692 Devout Gloves: set 182
   16693 Devout Crown: set 182
   16695 Devout Mantle: set 182
   16696 Devout Belt: set 182
+  16697 Devout Bracers: set 182
   16698 Dreadmist Mask: set 183
   16700 Dreadmist Robe: set 183
   16701 Dreadmist Mantle: set 183
@@ -3146,6 +3204,7 @@ Item set dropped (106):
   16720 Wildheart Cowl: set 185
   16721 Shadowcraft Tunic: set 184
   16722 Lightforge Bracers: set 188
+  16723 Lightforge Belt: set 188
   16724 Lightforge Gauntlets: set 188
   16726 Lightforge Breastplate: set 188
   16727 Lightforge Helm: set 188
@@ -3161,7 +3220,7 @@ Item set dropped (106):
   22311 Ironweave Boots: set 520
   22313 Ironweave Bracers: set 520
   6473 Armor of the Fang: set 162
-Item skipped (2372):
+Item skipped (2377):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -4956,11 +5015,16 @@ Item skipped (2372):
   shadowfang_keep: 9829 Scaled Leather Bracers: random_property 1069
   shadowfang_keep: 9831 Scaled Cloak: random_property 985
   shadowfang_keep: 9838 Banded Cloak: random_property 1006
+  stratholme_main_gate: 12811 Righteous Orb: inventory_type 0
   stratholme_main_gate: 12827 Plans: Serenity: inventory_type 0
   stratholme_main_gate: 13362 Letter from the Front: inventory_type 0
   stratholme_main_gate: 13364 Fras Siabi's Advertisement: inventory_type 0
+  stratholme_main_gate: 13386 Archivist Cape: random_property 975
+  stratholme_main_gate: 13387 Foresight Girdle: random_property 933
   stratholme_main_gate: 13409 Tearfall Bracers: random_property 1059
   stratholme_main_gate: 14495 Pattern: Ghostweave Pants: inventory_type 0
+  stratholme_main_gate: 15777 Pattern: Runic Leather Shoulders: inventory_type 0
+  stratholme_main_gate: 22897 Tome of Conjure Food VII: inventory_type 0
   sunken_temple: 10148 Mighty Cloak: random_property 995
   sunken_temple: 10454 Essence of Eranikus: inventory_type 0
   sunken_temple: 10460 Hakkari Blood: inventory_type 0
@@ -6108,7 +6172,7 @@ Loot chance raised to 1 bp (136):
   creature 9696: loot:ref.30104
   creature 9701: loot:ref.30086
   creature 9701: loot:ref.30087
-Loot group made explicit (49):
+Loot group made explicit (50):
   loot:ref.24016: group 1: 20 of 96 equal rows, at 104 bp
   loot:ref.30009: group 1: 18 of 58 equal rows, at 172 bp
   loot:ref.30011: group 1: 18 of 62 equal rows, at 161 bp
@@ -6154,6 +6218,7 @@ Loot group made explicit (49):
   loot:ref.30269: group 1: 1 of 5 equal rows, at 2000 bp
   loot:ref.30289: group 1: 26 of 27 equal rows, at 370 bp
   loot:ref.30295: group 1: 4 of 5 equal rows, at 2000 bp
+  loot:ref.30301: group 1: 3 of 5 equal rows, at 2000 bp
   loot:ref.30303: group 1: 4 of 7 equal rows, at 1428 bp
   loot:ref.30315: group 1: 9 of 10 equal rows, at 1000 bp
   loot:ref.30323: group 1: 4 of 5 equal rows, at 2000 bp
@@ -6530,7 +6595,7 @@ Loot reference dropped (62):
   creature 9543: loot:ref.30253 group 0
   loot:ref.30322: loot:ref.30318 group 0
   loot:ref.30326: loot:ref.30318 group 0
-Loot row condition not applied (456):
+Loot row condition not applied (473):
   creature 10043: item 11446: 16
   creature 10043: item 20400: 108
   creature 10043: item 4500: 109
@@ -6576,6 +6641,20 @@ Loot row condition not applied (456):
   creature 10405: item 12841: 17
   creature 10405: item 20400: 108
   creature 10405: item 4500: 109
+  creature 10418: item 20400: 108
+  creature 10418: item 4500: 109
+  creature 10419: item 20400: 108
+  creature 10419: item 4500: 109
+  creature 10420: item 20400: 108
+  creature 10420: item 4500: 109
+  creature 10421: item 20400: 108
+  creature 10421: item 4500: 109
+  creature 10423: item 20400: 108
+  creature 10423: item 4500: 109
+  creature 10424: item 20400: 108
+  creature 10424: item 4500: 109
+  creature 10425: item 20400: 108
+  creature 10425: item 4500: 109
   creature 10432: item 12843: 17
   creature 10433: item 12843: 17
   creature 10442: item 20400: 108
@@ -6643,11 +6722,14 @@ Loot row condition not applied (456):
   creature 10742: item 20400: 108
   creature 10742: item 4500: 109
   creature 10808: item 12843: 17
+  creature 10811: item 22206: 440
   creature 10814: item 20400: 108
   creature 10814: item 4500: 109
   creature 10899: item 21525: 110
   creature 10901: item 12841: 17
   creature 10901: item 22206: 440
+  creature 11032: item 20400: 108
+  creature 11032: item 4500: 109
   creature 11257: item 12841: 17
   creature 11257: item 20400: 108
   creature 11257: item 4500: 109
@@ -7131,7 +7213,7 @@ On a shared map, held by no dungeon (110):
   map 189: spawn:39942 4308 Unfettered Spirit (1850.04, 1404.56, 21.6877)
   map 189: spawn:39943 4308 Unfettered Spirit (1848.72, 1402.95, 21.6375)
   map 189: spawn:39944 6426 Anguished Dead (1810.06, 1416.72, -9.42267)
-Spawned, no kit, not exported (206):
+Spawned, no kit, not exported (197):
   blackfathom_deeps: 4787 Argent Guard Thaelrid
   blackrock_depths_detention_block: 10116 Slave
   blackrock_depths_detention_block: 10117 Tortured Slave
@@ -7266,19 +7348,10 @@ Spawned, no kit, not exported (206):
   stratholme_main_gate: 10393 Skul
   stratholme_main_gate: 10411 Eye of Naxxramas
   stratholme_main_gate: 10414 Patchwork Horror
-  stratholme_main_gate: 10418 Crimson Guardsman
-  stratholme_main_gate: 10419 Crimson Conjuror
-  stratholme_main_gate: 10420 Crimson Initiate
-  stratholme_main_gate: 10421 Crimson Defender
   stratholme_main_gate: 10422 Crimson Sorcerer
-  stratholme_main_gate: 10423 Crimson Priest
-  stratholme_main_gate: 10424 Crimson Gallant
-  stratholme_main_gate: 10425 Crimson Battle Mage
   stratholme_main_gate: 10426 Crimson Inquisitor
-  stratholme_main_gate: 10811 Archivist Galford
   stratholme_main_gate: 10812 Grand Crusader Dathrohan
   stratholme_main_gate: 10997 Cannon Master Willey
-  stratholme_main_gate: 11032 Malor the Zealous
   stratholme_main_gate: 11043 Crimson Monk
   stratholme_main_gate: 11082 Stratholme Courier
   stratholme_main_gate: 14646 Stratholme Trigger

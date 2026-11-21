@@ -2,6 +2,329 @@
   "kind": "creature",
   "items": [
     {
+      "id": "creature:archivist_galford",
+      "name": "Archivist Galford",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 27350,
+        "resource_max": 7302,
+        "attack_power": 906,
+        "spell_power": 906,
+        "armor": 2791,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.pyroblast",
+        "ability:creature.burning_winds",
+        "ability:creature.fire_nova"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.archivist_galford.default",
+      "loot": "loot:archivist_galford",
+      "display": {
+        "display_id": 10544,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23171
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10811,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crimson_battle_mage",
+      "name": "Crimson Battle Mage",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8971,
+        "resource_max": 11502,
+        "attack_power": 433,
+        "spell_power": 433,
+        "armor": 1851,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.blast_wave",
+        "ability:creature.arcane_explosion"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_battle_mage.default",
+      "loot": "loot:crimson_battle_mage",
+      "display": {
+        "display_id": 10529,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23798,
+          "off_hand": 23797
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10425,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crimson_conjuror",
+      "name": "Crimson Conjuror",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8442,
+        "resource_max": 10922,
+        "attack_power": 395,
+        "spell_power": 395,
+        "armor": 1708,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.summoned_water_elemental",
+        "ability:creature.scorch",
+        "ability:creature.frostbolt"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_conjuror.default",
+      "loot": "loot:crimson_conjuror",
+      "display": {
+        "display_id": 10488,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 8043
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10419,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crimson_defender",
+      "name": "Crimson Defender",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9950,
+        "resource_max": 4738,
+        "attack_power": 501,
+        "spell_power": 501,
+        "armor": 2749,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.devotion_aura",
+        "ability:creature.divine_shield",
+        "ability:creature.hammer_of_justice"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_defender.default",
+      "loot": "loot:crimson_defender",
+      "display": {
+        "display_id": 10500,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23448,
+          "off_hand": 23447
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10421,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crimson_gallant",
+      "name": "Crimson Gallant",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 10256,
+        "resource_max": 4868,
+        "attack_power": 553,
+        "spell_power": 553,
+        "armor": 2931,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.crusader_strike",
+        "ability:creature.holy_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_gallant.default",
+      "loot": "loot:crimson_gallant",
+      "display": {
+        "display_id": 10512,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 22492
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10424,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crimson_guardsman",
+      "name": "Crimson Guardsman",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "stats": {
+        "health": 12058,
+        "resource_max": 0,
+        "attack_power": 500,
+        "spell_power": 500,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.shield_charge",
+        "ability:creature.shield_bash",
+        "ability:creature.disarm"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_guardsman.default",
+      "loot": "loot:crimson_guardsman",
+      "display": {
+        "display_id": 10492,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7477,
+          "off_hand": 23446
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10418,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crimson_initiate",
+      "name": "Crimson Initiate",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 9647,
+        "resource_max": 4578,
+        "attack_power": 505,
+        "spell_power": 505,
+        "armor": 2706,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.flash_heal",
+        "ability:creature.renew",
+        "ability:creature.mind_blast"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_initiate.default",
+      "loot": "loot:crimson_initiate",
+      "display": {
+        "display_id": 10496,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23324
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10420,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crimson_priest",
+      "name": "Crimson Priest",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 8707,
+        "resource_max": 11196,
+        "attack_power": 424,
+        "spell_power": 424,
+        "armor": 1735,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.holy_fire",
+        "ability:creature.holy_smite"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crimson_priest.default",
+      "loot": "loot:crimson_priest",
+      "display": {
+        "display_id": 10508,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 7438,
+          "off_hand": 23497
+        }
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10423,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
       "id": "creature:ghostly_citizen",
       "name": "Ghostly Citizen",
       "level": [
@@ -72,6 +395,47 @@
       "xp_mult_bp": 20000,
       "source": {
         "vmangos_entry": 10558,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:malor_the_zealous",
+      "name": "Malor the Zealous",
+      "level": [
+        60,
+        60
+      ],
+      "classification": "boss",
+      "kind": "humanoid",
+      "resource": "mana",
+      "stats": {
+        "health": 23932,
+        "resource_max": 4868,
+        "attack_power": 934,
+        "spell_power": 934,
+        "armor": 3070,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.lay_on_hands",
+        "ability:creature.holy_light",
+        "ability:creature.ground_smash",
+        "ability:creature.head_crack"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.malor_the_zealous.default",
+      "loot": "loot:malor_the_zealous",
+      "display": {
+        "display_id": 10458,
+        "scale_bp": 10000,
+        "held": {
+          "main_hand": 23509
+        }
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 11032,
         "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
       }
     },

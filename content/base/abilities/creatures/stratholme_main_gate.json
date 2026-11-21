@@ -86,6 +86,333 @@
         "spell_visual": 2576
       },
       "notes": "Spec 14 \u00a723.3: Hearthsinger Forresten's Enchanting Lullaby (16798, shadow, 1 s cast, a sleep on a random hero every 20-25 s). His own Multi-Shot would wake an `asleep` hero at once, so the sleep is `aura:creature.enchanting_lullaby`, a 3 s `stunned` (the Eranikus case, I52.5), on a 20 s cooldown."
+    },
+    {
+      "id": "ability:creature.summoned_water_elemental",
+      "name": "Summon Water Elemental",
+      "icon": "Spell_Frost_SummonWaterElemental",
+      "school": "frost",
+      "cooldown_ticks": 230,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 1929
+      },
+      "notes": "Spec 14 \u00a723.2: the Crimson Conjuror's Summon Water Elemental (17162, its spell list, every 21-25 s: a Crimson Conjuror's elemental, 10955). The summon of a small add folded into a frost hit on a random hero, the elemental's Water Bolts, on its cooldown."
+    },
+    {
+      "id": "ability:creature.scorch",
+      "name": "Scorch",
+      "icon": "Spell_Fire_SoulBurn",
+      "school": "fire",
+      "cast_ticks": 15,
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 7000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 945
+      },
+      "notes": "Spec 14 \u00a723.2: the Crimson Conjuror's Scorch (17195, fire, 1.5 s cast, 115-ish, its spell list every 5-12 s). A small fire hit. Shared."
+    },
+    {
+      "id": "ability:creature.flash_heal",
+      "name": "Flash Heal",
+      "icon": "Spell_Holy_FlashHeal",
+      "school": "holy",
+      "cast_ticks": 15,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 100,
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3077
+      },
+      "notes": "Spec 14 \u00a723.2: the Crimson Initiate's Flash Heal (17138, holy, 1.5 s cast, 584-712 in vanilla, its spell list every 17-21 s on a wounded ally). A quick heal on the most wounded ally. Shared."
+    },
+    {
+      "id": "ability:creature.heal",
+      "name": "Heal",
+      "icon": "Spell_Holy_Heal",
+      "school": "holy",
+      "cast_ticks": 30,
+      "cooldown_ticks": 180,
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 150,
+            "coef_bp": 12000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 135
+      },
+      "notes": "Spec 14 \u00a723.2: the Crimson Priest's Heal (15586, holy, 3 s cast, 879-1021 in vanilla; EventAI at 50 %). A slow big heal on the most wounded ally below half health. Shared."
+    },
+    {
+      "id": "ability:creature.holy_fire",
+      "name": "Holy Fire",
+      "icon": "Spell_Holy_SearingLight",
+      "school": "fire",
+      "cast_ticks": 25,
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 30,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3400
+      },
+      "notes": "Spec 14 \u00a723.2: the Crimson Priest's Holy Fire (17142, fire as spell_template has it, 304-387 and a small burn, its spell list every 15 s). One fire hit; the 20-a-tick burn is left out. Shared."
+    },
+    {
+      "id": "ability:creature.divine_shield",
+      "name": "Divine Shield",
+      "icon": "Spell_Holy_DivineIntervention",
+      "school": "holy",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.divine_shield",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 154
+      },
+      "notes": "Spec 14 \u00a723.2: the Crimson Defender's Divine Shield (13874, EventAI 17-25 s in: immune to all damage for 10 s, its attack speed halved). Once a fight below 50 % health, `aura:creature.divine_shield`: damage taken -75 % for 10 s, not an immunity (no primitive; the `shield_wall` shape). Shared."
+    },
+    {
+      "id": "ability:creature.ground_smash",
+      "name": "Ground Smash",
+      "icon": "Spell_Holy_FistOfJustice",
+      "school": "physical",
+      "cooldown_ticks": 120,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 5000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.ground_smash"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2643
+      },
+      "notes": "Spec 14 \u00a723.3: Malor the Zealous's Ground Smash (12734, EventAI every 9-14 s in melee range: 96-128 physical to everyone near and a 3 s stun). A party physical hit and `aura:creature.ground_smash`, a 2 s `stunned`. Shared."
+    },
+    {
+      "id": "ability:creature.lay_on_hands",
+      "name": "Lay on Hands",
+      "icon": "Spell_Holy_LayOnHands",
+      "school": "holy",
+      "cooldown_ticks": 18000,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "heal": {
+            "flat": 1500,
+            "coef_bp": 20000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 132
+      },
+      "notes": "Spec 14 \u00a723.3: Malor the Zealous's Lay on Hands (10310, his spell list, once an hour: a heal for his whole health). Once a fight below 10 % health, a large self heal rather than a full one. Shared."
+    },
+    {
+      "id": "ability:creature.burning_winds",
+      "name": "Burning Winds",
+      "icon": "Spell_Nature_Cyclone",
+      "school": "fire",
+      "cast_ticks": 10,
+      "cooldown_ticks": 160,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 60,
+            "coef_bp": 9000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:creature.burning_winds"
+          }
+        },
+        {
+          "modify_threat": {
+            "on": "target",
+            "op": {
+              "set": 0
+            }
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4486
+      },
+      "notes": "Spec 14 \u00a723.3: Archivist Galford's Burning Winds (17293, EventAI every 15-18 s on his target: a 10 s stun with 200 fire a second, then his target's threat wiped). A fire hit, `aura:creature.burning_winds` (a 2 s `stunned`) and the threat set to 0 (`modify_threat`), so the tank has to take him back."
+    },
+    {
+      "id": "ability:creature.pyroblast",
+      "name": "Pyroblast",
+      "icon": "Spell_Fire_Fireball02",
+      "school": "fire",
+      "cast_ticks": 30,
+      "cooldown_ticks": 18000,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 120,
+            "coef_bp": 20000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 2253
+      },
+      "notes": "Spec 14 \u00a723.3: Archivist Galford's Pyroblast (17274, EventAI on aggro: 637-740 fire and a burn). Once a fight, at the pull, a big fire hit on his first target; the burn is left out. Shared."
     }
   ]
 }

@@ -71,6 +71,57 @@
         }
       ],
       "notes": "Spec 14 \u00a723.3: Enchanting Lullaby (16798, a sleep) as a 3 s `stunned`: his Multi-Shot would break an `asleep`."
+    },
+    {
+      "id": "aura:creature.divine_shield",
+      "name": "Divine Shield",
+      "icon": "Spell_Holy_DivineIntervention",
+      "kind": "buff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 100,
+      "modifiers": [
+        {
+          "damage_taken": {
+            "bp": -7500
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a723.2: Divine Shield (13874, an immunity for 10 s) as damage taken -75 % for 10 s."
+    },
+    {
+      "id": "aura:creature.ground_smash",
+      "name": "Ground Smash",
+      "icon": "Spell_Holy_FistOfJustice",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3: Ground Smash's stun (12734, 3 s) as a 2 s `stunned`."
+    },
+    {
+      "id": "aura:creature.burning_winds",
+      "name": "Burning Winds",
+      "icon": "Spell_Nature_Cyclone",
+      "kind": "debuff",
+      "school": "fire",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3: Burning Winds' stun (17293, 10 s with fire each second) as a 2 s `stunned`; its fire is the ability's hit."
     }
   ]
 }

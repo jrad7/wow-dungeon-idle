@@ -5331,6 +5331,106 @@
         "ability:creature.enrage"
       ],
       "gambits": "gambit:creature.timmy_the_cruel.default"
+    },
+    {
+      "entry": 10418,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.shield_charge",
+        "ability:creature.shield_bash",
+        "ability:creature.disarm"
+      ],
+      "gambits": "gambit:creature.crimson_guardsman.default"
+    },
+    {
+      "entry": 10419,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.frost_nova",
+        "ability:creature.summoned_water_elemental",
+        "ability:creature.scorch",
+        "ability:creature.frostbolt"
+      ],
+      "gambits": "gambit:creature.crimson_conjuror.default"
+    },
+    {
+      "entry": 10420,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.flash_heal",
+        "ability:creature.renew",
+        "ability:creature.mind_blast"
+      ],
+      "gambits": "gambit:creature.crimson_initiate.default"
+    },
+    {
+      "entry": 10424,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.crusader_strike",
+        "ability:creature.holy_strike"
+      ],
+      "gambits": "gambit:creature.crimson_gallant.default"
+    },
+    {
+      "entry": 10421,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.devotion_aura",
+        "ability:creature.divine_shield",
+        "ability:creature.hammer_of_justice"
+      ],
+      "gambits": "gambit:creature.crimson_defender.default"
+    },
+    {
+      "entry": 10425,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.blast_wave",
+        "ability:creature.arcane_explosion"
+      ],
+      "gambits": "gambit:creature.crimson_battle_mage.default"
+    },
+    {
+      "entry": 10423,
+      "dungeon": "stratholme_main_gate",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.heal",
+        "ability:creature.power_word_shield",
+        "ability:creature.holy_fire",
+        "ability:creature.holy_smite"
+      ],
+      "gambits": "gambit:creature.crimson_priest.default"
+    },
+    {
+      "entry": 11032,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.lay_on_hands",
+        "ability:creature.holy_light",
+        "ability:creature.ground_smash",
+        "ability:creature.head_crack"
+      ],
+      "gambits": "gambit:creature.malor_the_zealous.default"
+    },
+    {
+      "entry": 10811,
+      "dungeon": "stratholme_main_gate",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.pyroblast",
+        "ability:creature.burning_winds",
+        "ability:creature.fire_nova"
+      ],
+      "gambits": "gambit:creature.archivist_galford.default"
     }
   ]
 }

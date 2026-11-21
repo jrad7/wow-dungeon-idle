@@ -2,6 +2,727 @@
   "kind": "loot",
   "items": [
     {
+      "id": "loot:archivist_galford",
+      "entries": [
+        {
+          "item": "item:tapered_greatsword",
+          "chance_bp": 2500
+        },
+        {
+          "item": "item:bouquet_of_red_roses",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:ref.30301",
+          "chance_bp": 10000
+        }
+      ],
+      "coin_copper": [
+        907,
+        2609
+      ],
+      "source": {
+        "vmangos_entry": 10811,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:crimson_battle_mage",
+      "entries": [
+        {
+          "item": "item:magisters_belt",
+          "chance_bp": 300
+        },
+        {
+          "item": "item:plaguehound_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:morlunes_bracer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:gracious_cape",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:plaguebat_fur_gloves",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30211",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        382,
+        2054
+      ],
+      "source": {
+        "vmangos_entry": 10425,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:crimson_conjuror",
+      "entries": [
+        {
+          "item": "item:magisters_belt",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:devout_bracers",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:dreadmist_belt",
+          "chance_bp": 100
+        },
+        {
+          "item": "item:junos_shadow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:morlunes_bracer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:gracious_cape",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plaguebat_fur_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sacred_cloth_leggings",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        362,
+        2525
+      ],
+      "source": {
+        "vmangos_entry": 10419,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:crimson_defender",
+      "entries": [
+        {
+          "item": "item:beaststalkers_bindings",
+          "chance_bp": 175
+        },
+        {
+          "item": "item:morlunes_bracer",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plaguebat_fur_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sacred_cloth_leggings",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        402,
+        2844
+      ],
+      "source": {
+        "vmangos_entry": 10421,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:crimson_gallant",
+      "entries": [
+        {
+          "item": "item:lightforge_belt",
+          "chance_bp": 175
+        },
+        {
+          "item": "item:junos_shadow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plaguehound_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:morlunes_bracer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:gracious_cape",
+          "chance_bp": 3
+        },
+        {
+          "item": "item:plaguebat_fur_gloves",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sacred_cloth_leggings",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24090",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30211",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30085",
+          "chance_bp": 3,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        438,
+        2897
+      ],
+      "source": {
+        "vmangos_entry": 10424,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:crimson_guardsman",
+      "entries": [
+        {
+          "item": "item:lightforge_belt",
+          "chance_bp": 175
+        },
+        {
+          "item": "item:junos_shadow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:morlunes_bracer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:gracious_cape",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:plaguebat_fur_gloves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:sacred_cloth_leggings",
+          "chance_bp": 6
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        393,
+        2709
+      ],
+      "source": {
+        "vmangos_entry": 10418,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:crimson_initiate",
+      "entries": [
+        {
+          "item": "item:devout_bracers",
+          "chance_bp": 200
+        },
+        {
+          "item": "item:junos_shadow",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:morlunes_bracer",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:gracious_cape",
+          "chance_bp": 1
+        },
+        {
+          "item": "item:plaguebat_fur_gloves",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:sacred_cloth_leggings",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30046",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30047",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30082",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30103",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        }
+      ],
+      "coin_copper": [
+        460,
+        2637
+      ],
+      "source": {
+        "vmangos_entry": 10420,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:crimson_priest",
+      "entries": [
+        {
+          "item": "item:devout_bracers",
+          "chance_bp": 400
+        },
+        {
+          "item": "item:plaguehound_leggings",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 4
+        },
+        {
+          "item": "item:gracious_cape",
+          "chance_bp": 6
+        },
+        {
+          "item": "item:sacred_cloth_leggings",
+          "chance_bp": 8
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.24032",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30080",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30086",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30087",
+          "chance_bp": 1
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30104",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        368,
+        2296
+      ],
+      "source": {
+        "vmangos_entry": 10423,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
       "id": "loot:ghostly_citizen",
       "entries": [
         {
@@ -94,6 +815,71 @@
       ],
       "source": {
         "vmangos_entry": 10558,
+        "vmangos_table": "creature_loot_template"
+      }
+    },
+    {
+      "id": "loot:malor_the_zealous",
+      "entries": [
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 2
+        },
+        {
+          "item": "item:sacred_cloth_leggings",
+          "chance_bp": 2
+        },
+        {
+          "reference": "loot:ref.24016",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.24024",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30048",
+          "chance_bp": 500
+        },
+        {
+          "reference": "loot:ref.30081",
+          "chance_bp": 100
+        },
+        {
+          "reference": "loot:ref.30088",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30211",
+          "chance_bp": 3
+        },
+        {
+          "reference": "loot:ref.30079",
+          "chance_bp": 3,
+          "group": 2
+        },
+        {
+          "reference": "loot:ref.30083",
+          "chance_bp": 100,
+          "group": 3
+        },
+        {
+          "reference": "loot:ref.30084",
+          "chance_bp": 3,
+          "group": 4
+        },
+        {
+          "reference": "loot:ref.30183",
+          "chance_bp": 1,
+          "group": 10
+        }
+      ],
+      "coin_copper": [
+        822,
+        2726
+      ],
+      "source": {
+        "vmangos_entry": 11032,
         "vmangos_table": "creature_loot_template"
       }
     },
@@ -474,6 +1260,30 @@
       ],
       "source": {
         "vmangos_entry": 30299,
+        "vmangos_table": "reference_loot_template"
+      }
+    },
+    {
+      "id": "loot:ref.30301",
+      "entries": [
+        {
+          "item": "item:tome_of_knowledge",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:devout_gloves",
+          "chance_bp": 2000,
+          "group": 1
+        },
+        {
+          "item": "item:ash_covered_boots",
+          "chance_bp": 2000,
+          "group": 1
+        }
+      ],
+      "source": {
+        "vmangos_entry": 30301,
         "vmangos_table": "reference_loot_template"
       }
     },

@@ -2,6 +2,74 @@
   "kind": "item",
   "items": [
     {
+      "id": "item:ash_covered_boots",
+      "name": "Ash Covered Boots",
+      "icon": "INV_Boots_08",
+      "display_id": 31166,
+      "quality": "rare",
+      "slot_kind": "feet",
+      "armor_type": "leather",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "agi": 13,
+        "sta": 13,
+        "armor": 118
+      },
+      "sell_price_copper": 18655,
+      "buy_price_copper": 93277,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18716
+      }
+    },
+    {
+      "id": "item:devout_bracers",
+      "name": "Devout Bracers",
+      "icon": "INV_Belt_31",
+      "display_id": 30426,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "cloth",
+      "required_level": 52,
+      "item_level": 57,
+      "raw": {
+        "sta": 7,
+        "intellect": 10,
+        "spirit": 10,
+        "armor": 35
+      },
+      "sell_price_copper": 8577,
+      "buy_price_copper": 42886,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16697
+      }
+    },
+    {
+      "id": "item:devout_gloves",
+      "name": "Devout Gloves",
+      "icon": "INV_Gauntlets_14",
+      "display_id": 30427,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "cloth",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 9,
+        "intellect": 10,
+        "spirit": 17,
+        "armor": 52
+      },
+      "sell_price_copper": 9372,
+      "buy_price_copper": 46861,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16692
+      }
+    },
+    {
       "id": "item:gracious_cape",
       "name": "Gracious Cape",
       "icon": "INV_Misc_Cape_18",
@@ -65,6 +133,30 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 17061
+      }
+    },
+    {
+      "id": "item:lightforge_belt",
+      "name": "Lightforge Belt",
+      "icon": "INV_Belt_11",
+      "display_id": 29966,
+      "quality": "rare",
+      "slot_kind": "waist",
+      "armor_type": "plate",
+      "required_level": 53,
+      "item_level": 58,
+      "raw": {
+        "str": 10,
+        "sta": 9,
+        "intellect": 15,
+        "spirit": 6,
+        "armor": 341
+      },
+      "sell_price_copper": 8625,
+      "buy_price_copper": 43127,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 16723
       }
     },
     {
@@ -172,6 +264,28 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13379
+      }
+    },
+    {
+      "id": "item:plaguehound_leggings",
+      "name": "Plaguehound Leggings",
+      "icon": "INV_Pants_12",
+      "display_id": 16133,
+      "quality": "rare",
+      "slot_kind": "legs",
+      "armor_type": "leather",
+      "required_level": 57,
+      "item_level": 62,
+      "raw": {
+        "agi": 30,
+        "sta": 6,
+        "armor": 152
+      },
+      "sell_price_copper": 26112,
+      "buy_price_copper": 130561,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18736
       }
     },
     {
@@ -286,6 +400,30 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 13402
+      }
+    },
+    {
+      "id": "item:tome_of_knowledge",
+      "name": "Tome of Knowledge",
+      "icon": "INV_Misc_Book_05",
+      "display_id": 24072,
+      "quality": "rare",
+      "slot_kind": "off_hand",
+      "armor_type": "none",
+      "required_level": 56,
+      "item_level": 61,
+      "raw": {
+        "str": 8,
+        "agi": 8,
+        "sta": 8,
+        "intellect": 8,
+        "spirit": 8
+      },
+      "sell_price_copper": 13237,
+      "buy_price_copper": 52950,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 13385
       }
     },
     {

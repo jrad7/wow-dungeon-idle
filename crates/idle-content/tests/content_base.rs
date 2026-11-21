@@ -3453,6 +3453,137 @@ fn stratmg_streets_follow_spec_14() {
     ));
 }
 
+// [DGN-001] Spec 14 §23.2, §23.3: Stratholme: Main Gate's Scarlet Bastion (seven Crimson trash
+// kits, elite) and its bosses Malor the Zealous and Archivist Galford are exported at their dump
+// levels with the abilities §23.2-§23.3 give them; the Initiate and the Priest heal the most
+// wounded ally, Malor heals himself below 20 % and lays on hands once below 10 %, Galford opens
+// with one Pyroblast, and his Burning Winds wipes his target's threat (issue #57, I57.3).
+#[test]
+fn stratmg_bastion_follows_spec_14() {
+    use idle_content::combat::TargetSelector;
+    use idle_content::id::CreatureId;
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level) in [
+        ("crimson_guardsman", Classification::Elite, [57, 58]),
+        ("crimson_conjuror", Classification::Elite, [57, 58]),
+        ("crimson_initiate", Classification::Elite, [57, 58]),
+        ("crimson_gallant", Classification::Elite, [59, 60]),
+        ("crimson_defender", Classification::Elite, [58, 59]),
+        ("crimson_battle_mage", Classification::Elite, [59, 60]),
+        ("crimson_priest", Classification::Elite, [58, 59]),
+        ("malor_the_zealous", Classification::Boss, [60, 60]),
+        ("archivist_galford", Classification::Boss, [60, 60]),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+    }
+    let gambits = |slug: &str| db.by_id(&creature(slug).gambits).unwrap();
+    let rule = |slug: &str, ability: &str| {
+        let ability = format!("ability:creature.{ability}");
+        gambits(slug)
+            .gambits
+            .iter()
+            .find(|g| matches!(&g.ability, AbilityRef::Ability(a) if a.as_str() == ability))
+            .unwrap_or_else(|| panic!("{slug} does not use {ability}"))
+    };
+    for (slug, abilities) in [
+        (
+            "crimson_guardsman",
+            &["shield_charge", "shield_bash", "disarm"][..],
+        ),
+        (
+            "crimson_conjuror",
+            &[
+                "frost_nova",
+                "summoned_water_elemental",
+                "scorch",
+                "frostbolt",
+            ][..],
+        ),
+        (
+            "crimson_initiate",
+            &["flash_heal", "renew", "mind_blast"][..],
+        ),
+        ("crimson_gallant", &["crusader_strike", "holy_strike"][..]),
+        (
+            "crimson_defender",
+            &["devotion_aura", "divine_shield", "hammer_of_justice"][..],
+        ),
+        (
+            "crimson_battle_mage",
+            &["blast_wave", "arcane_explosion"][..],
+        ),
+        (
+            "crimson_priest",
+            &["heal", "power_word_shield", "holy_fire", "holy_smite"][..],
+        ),
+        (
+            "malor_the_zealous",
+            &["lay_on_hands", "holy_light", "ground_smash", "head_crack"][..],
+        ),
+        (
+            "archivist_galford",
+            &["pyroblast", "burning_winds", "fire_nova"][..],
+        ),
+    ] {
+        for a in abilities {
+            rule(slug, a);
+        }
+    }
+    for (slug, ability) in [
+        ("crimson_initiate", "flash_heal"),
+        ("crimson_priest", "heal"),
+    ] {
+        assert!(
+            matches!(rule(slug, ability).target, TargetSelector::LowestHpAlly),
+            "{slug} does not heal the most wounded ally"
+        );
+    }
+    assert!(matches!(
+        rule("malor_the_zealous", "holy_light").condition,
+        Condition::SelfHpBelowBp { bp: 2000 }
+    ));
+    assert!(matches!(
+        rule("malor_the_zealous", "lay_on_hands").condition,
+        Condition::SelfHpBelowBp { bp: 1000 }
+    ));
+    for ability in [
+        "ability:creature.lay_on_hands",
+        "ability:creature.pyroblast",
+        "ability:creature.divine_shield",
+    ] {
+        let cd = db
+            .by_id(&AbilityId::new(ability).unwrap())
+            .unwrap()
+            .cooldown_ticks;
+        assert!(cd >= 18000, "{ability} recasts in a fight ({cd} ticks)");
+    }
+    // Galford's Pyroblast is his opener (spec 13 §3.2).
+    assert!(matches!(
+        &gambits("archivist_galford").gambits[0].ability,
+        AbilityRef::Ability(a) if a.as_str() == "ability:creature.pyroblast"
+    ));
+    let winds = db
+        .by_id(&AbilityId::new("ability:creature.burning_winds").unwrap())
+        .unwrap();
+    assert!(
+        winds.effects.iter().any(|e| matches!(
+            e,
+            Effect::ModifyThreat {
+                op: idle_content::abilities::ThreatOp::Set(0),
+                ..
+            }
+        )),
+        "Burning Winds does not wipe its target's threat"
+    );
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -4832,7 +4963,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // Fengus, Slip'kik, Kromcrush, Cho'Rush and King Gordok (I55.10), 9 for Scholomance's upper
     // halls (issue #56, I56.2), 9 for its lower halls (I56.3), 7 for its first bosses (I56.4),
     // 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5), 10 for Stratholme: Main
-    // Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2):
+    // Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2), 9 for its
+    // Scarlet Bastion trash, Malor and Galford (I57.3):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -4880,6 +5012,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 7
             + 8
             + 10
+            + 9
     );
 }
 
@@ -4960,6 +5093,7 @@ fn every_wearable_item_has_a_display_id() {
     // Issue #56, I56.2: Scholomance's upper halls, 4. I56.3: its lower halls, 4. I56.4: its first
     // bosses, 30. I56.5: the Ossuary's six and Gandling, 38.
     // Issue #57, I57.2: Stratholme: Main Gate's streets, Hearthsinger, The Unforgiven and Timmy, 16.
+    // I57.3: its Scarlet Bastion trash, Malor and Galford, 6.
     assert_eq!(
         worn,
         636 + 29
@@ -5023,7 +5157,8 @@ fn every_wearable_item_has_a_display_id() {
             + 4
             + 30
             + 38
-            + 16,
+            + 16
+            + 6,
         "the export's items and the stand-ins"
     );
 }
@@ -5080,7 +5215,7 @@ fn every_weapon_has_a_speed_and_nothing_else_does() {
 // Kirtonos and Marduk; Rattlegore, Vectus and Ras hold none), 6 of its 8 Ossuary and Gandling
 // kits (I56.5: The Ravenian and the Risen Guardian hold none), 3 of Stratholme: Main Gate's 10
 // street and first-boss kits (issue #57, I57.2: the Skeletal Guardian and Berserker and
-// Hearthsinger Forresten); the exporter
+// Hearthsinger Forresten), all 9 of its Scarlet Bastion, Malor and Galford kits (I57.3); the exporter
 // stops on one that does not resolve). The hands are the
 // right way round, read from the worked cases in the dump.
 #[test]
@@ -5141,6 +5276,7 @@ fn kit_creatures_hold_their_weapons() {
             + 4
             + 6
             + 3
+            + 9
     );
     // Scimitar and falchion: two weapons.
     assert_eq!(
