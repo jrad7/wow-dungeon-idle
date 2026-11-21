@@ -451,6 +451,22 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   `loot/scholomance.json`'s chest draws from its Rares (`loot:scholo.boss_drops`). Its own
   prelude is `event:prelude.eva_sarkhoff`; clearing it unlocks Bonechill (heroes' armor
   −20 %).
+- **Stratholme: Main Gate** (spec 14 §23, issue #57): Stratholme is one map (329) split in two
+  by `spawn_bounds` boxes, as Blackrock Depths and Blackrock Spire are, but with a door each:
+  the Main Gate (§23, the "live" side: the streets and the Scarlet Bastion) and the Service
+  Entrance (§24, the "dead" side: Elders' Square, the Gauntlet and Baron Rivendare). Both share
+  the whole city as their scene. The Main Gate's creatures are exported into
+  `generated/*/stratholme_main_gate.json` (I57.2–I57.4). `dungeons/stratholme_main_gate/`
+  (I57.5) walks seven boss nodes from the main gate's left entrance: The Unforgiven and Timmy
+  the Cruel (no spawn rows: stand-ins at vmangos' summon points), Hearthsinger Forresten,
+  Malor the Zealous, Cannon Master Willey, Archivist Galford, and Grand Crusader Dathrohan then
+  Balnazzar (one node, no restore, the clear node). Three zones and 14 trash packs. In
+  `auras/stratholme_main_gate.json` Willey's opening aura wakes three Crimson Riflemen at 75 %
+  health (`inactive_at_start`, `optional`), and Dathrohan's loot is coin only
+  (`overrides/loot/stratholme_main_gate.json`), so the node pays once. The Main Gate exports no
+  Uncommon, so `loot/stratholme_main_gate.json`'s chest draws from its Rares
+  (`loot:stratmg.boss_drops`). Its own prelude is `event:prelude.tirion_fordring`; clearing it
+  unlocks Scarlet Fervor (enemies +30 % holy damage).
 
 ## What is real and what is authored
 

@@ -170,6 +170,14 @@ const GOLDENS: &[(&str, &str)] = &[
         "scholo_seed1958_party57",
         include_str!("golden/scholo_seed1958_party57.json"),
     ),
+    (
+        "stratmg_seed1958",
+        include_str!("golden/stratmg_seed1958.json"),
+    ),
+    (
+        "stratmg_seed1958_party55",
+        include_str!("golden/stratmg_seed1958_party55.json"),
+    ),
     // An RFC clear, then one hour offline (six more clears since issue #42, each queueing
     // a candidate; nobody joins, ADR-0024 (7)).
     (
@@ -286,7 +294,12 @@ const GOLDENS: &[(&str, &str)] = &[
 /// `dmn_seed1958` past its North clear with the same level-57 party, each run started the tick
 /// after the last one's `RunFinished`: `scholo_seed1958_party57` is the first run, which wipes on
 /// a pack of Diseased Ghouls and ends after that run's `RunFinished`, and `scholo_seed1958`
-/// retries until a run clears (the second, at 27 % fresh clears).
+/// retries until a run clears (the second, at 27 % fresh clears). Stratholme: Main Gate (issue
+/// #57 I57.5) extends `scholo_seed1958` past its Scholomance clear the same way, each run started
+/// the tick after the last one's `RunFinished`, the party now level 55:
+/// `stratmg_seed1958_party55` is the first run, which wipes on Dathrohan and Balnazzar's node and
+/// ends after that run's `RunFinished`, and `stratmg_seed1958` retries until a run clears (the
+/// second, at 34 % fresh clears).
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
@@ -333,6 +346,8 @@ const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("dmn_seed1958_party57", "wiped", Some(DMN)),
     ("scholo_seed1958", "cleared", Some(SCHOLO)),
     ("scholo_seed1958_party57", "wiped", Some(SCHOLO)),
+    ("stratmg_seed1958", "cleared", Some(STRATMG)),
+    ("stratmg_seed1958_party55", "wiped", Some(STRATMG)),
     ("rfc_offline_seed6", "cleared", Some(RFC)),
     ("rfc_invite_seed1", "cleared", Some(RFC)),
     ("rfc_pause_seed1", "none", Some(RFC)),
@@ -360,6 +375,7 @@ const DME: &str = "dungeon:dire_maul_east";
 const DMW: &str = "dungeon:dire_maul_west";
 const DMN: &str = "dungeon:dire_maul_north";
 const SCHOLO: &str = "dungeon:scholomance";
+const STRATMG: &str = "dungeon:stratholme_main_gate";
 
 // [SIM-070] [TEST-030] [TEST-031]
 #[test]

@@ -1,0 +1,214 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:stratmg.boss_drops",
+      "entries": [
+        {
+          "item": "item:ash_covered_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:barrage_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:cannonball_runner",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:crown_of_tyranny",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:demonshear",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:devout_bracers",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:devout_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:dianas_pearl_necklace",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:fire_striders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:gracious_cape",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grand_crusaders_helm",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:grimgore_noose",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:helm_of_the_new_moon",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:junos_shadow",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lightforge_belt",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lightforge_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:lightforge_gauntlets",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:magisters_boots",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mantle_of_the_scarlet_crusade",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:mask_of_the_unforgiven",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:morlunes_bracer",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:piccolo_of_the_flaming_fire",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:plaguehound_leggings",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:rainbow_girdle",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:redemption",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shadowcraft_spaulders",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:shroud_of_the_nathrezim",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:soul_breaker",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:star_of_mystaria",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:stratholme_militia_shoulderguard",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:the_cruel_hand_of_timmy",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:timmys_galoshes",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:tome_of_knowledge",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:vambraces_of_the_sadist",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wildheart_gloves",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:woollies_of_the_prancing_minstrel",
+          "chance_bp": 0,
+          "group": 1
+        },
+        {
+          "item": "item:wyrmtongue_shoulders",
+          "chance_bp": 0,
+          "group": 1
+        }
+      ],
+      "notes": "Spec 14 §23.4 (`[PROG-062]`): the Main Gate exports no Uncommon, so the chest and the boss loot floor draw from its 37 exported Rares, one pick of equal chance (Scholomance's shape)."
+    },
+    {
+      "id": "loot:chest.stratholme_main_gate",
+      "entries": [
+        {
+          "reference": "loot:stratmg.boss_drops",
+          "chance_bp": 10000
+        },
+        {
+          "reference": "loot:stratmg.boss_drops",
+          "chance_bp": 3500
+        }
+      ],
+      "coin_copper": [
+        180000,
+        190000
+      ],
+      "notes": "Spec 14 §23.4: one guaranteed pick of the pool, a 35 % second, 18-19 gold, a step above Scholomance's."
+    }
+  ]
+}

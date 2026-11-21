@@ -319,6 +319,29 @@
       },
       "links": [],
       "notes": "Issue #56 I56.6. Areatrigger 2567, the only door in (the Balcony Exits 2547-2549 are not used). The tiled SchoolofNecromancy.wdt's four middle tiles place ruinedkeep_crypt_instance.wmo; the walk climbs from the door (z 137) down through four floors to the Ossuary (z 75) with no links. Two stand-ins for bosses with no spawn row: kirtonos_brazier on the Brazier of the Herald (gameobject 175564; AzerothCore's KirtonosSpawn, 315.0, 70.5, 102.15, where he lands from the air, snaps to no floor), and gandling_centre at AzerothCore's Darkmaster Gandling spawn in the Ossuary's centre (creature 247104; vmangos has no row and no C++ for him). The order is --orders' shortest that keeps Jandice before Kirtonos (3438.1 yd, rank 1339 of 39916800 with Gandling last; every shorter order puts Kirtonos first): the Ossuary's upper rooms (Malicia, Krastinov, Polkelt), then the lower (Illucia, Alexei, The Ravenian). The ends pin each trash cut on a waypoint of the first walk, as North's, so the cuts settle; ossuary_west runs on to the end of the split malicia_room_passage, which had no clear arena."
+    },
+    {
+      "dungeon": "stratholme_main_gate",
+      "entrance": [3392.84, -3364.44, 142.965],
+      "entrance_source": "vmangos areatrigger_teleport 2217, Stratholme - Left Entrance",
+      "entrance_trigger": 2217,
+      "aliases": ["stratmg", "strat_live"],
+      "ends": {
+        "entrance": [3447.17, -3382.85, 140.7],
+        "kings_square": [3669.17, -3363.35, 126.2],
+        "market_row": [3694.17, -3380.35, 131.1],
+        "crusaders_square": [3667.67, -3208.85, 127.0],
+        "bastion_gate": [3637.17, -3085.35, 134.2],
+        "bastion_court": [3559.17, -2980.35, 125.1],
+        "bastion_halls": [3506.17, -3074.85, 135.0],
+        "bastion_inner": [3422.67, -3059.35, 136.5]
+      },
+      "bosses": {
+        "unforgiven_market": [3719.82, -3426.25, 131.844],
+        "timmy_square": [3614.7, -3187.6, 131.4]
+      },
+      "links": [],
+      "notes": "Issue #57 I57.5. Entrance 2217 (Stratholme - Left Entrance), chosen over 2216 (Right Entrance, 3392.92, -3395.03, 143.135), 31 yards apart at the same gate: --orders gives 1671.5 yd from 2217 against 1675.2 from 2216 for the shortest order, and 1683.8 against 1687.7 for the plan's. The tiled Stratholme.wdt's city tiles make a 1.3 M-node grid (120 MB, 2 s); the walk needs no links. Two stand-ins for bosses with no spawn row: unforgiven_market at vmangos' summon point in Market Row (instance_stratholme.cpp, SummonCreature(NPC_THE_UNFORGIVEN, 3719.82, -3426.25, 131.844) when a player comes within 10 yards of (3712.6, -3429.3, 131.0); AzerothCore has no Unforgiven script), and timmy_square at vmangos' Timmy summon point in Crusaders' Square (boss_timmy_the_cruel.cpp, when Crimson Guardsman guid 54070 dies). The order is --orders' shortest of 720 with Dathrohan last (1671.5 yd): The Unforgiven before Hearthsinger Forresten (the plan's, Hearthsinger first, is rank 2, 12.3 yards longer); the walk takes Hearthsinger's Market Row row (3692.9, -3363.2). No gate is known among the streets' three or the Bastion's three. The ends pin each trash cut on a waypoint of the first walk, as North's and Scholomance's, so the cuts settle. Every waypoint stays in the Main Gate's box (x <= 3769.99, y >= -3559.99): the highest x is 3719.6 and the lowest y -3426.4. The scene (every tile of the map) is shared with the Service Entrance."
     }
   ]
 }

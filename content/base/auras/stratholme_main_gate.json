@@ -140,6 +140,28 @@
         }
       ],
       "notes": "Spec 14 \u00a723.3: Crusader's Hammer's stun (17286, magic, dispellable) as a 2 s `stunned`."
+    },
+    {
+      "id": "aura:boss.willey.riflemen",
+      "name": "Crimson Riflemen",
+      "kind": "hidden",
+      "scope": "combat",
+      "triggers": [
+        {
+          "on": {
+            "on_hp_below_bp": {
+              "bp": 7500
+            }
+          },
+          "once": true,
+          "effects": [
+            {
+              "activate": {}
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 \u00a723.3 (`[DGN-106]`): Willey's three Crimson Riflemen wake together at 75 % health (vmangos `boss_cannon_master_willey` summons three every 10 s from 5 s in, simplified to one wave). `Activate` wakes every inactive ally at once."
     }
   ]
 }

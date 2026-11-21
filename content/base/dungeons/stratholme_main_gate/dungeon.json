@@ -1,0 +1,334 @@
+{
+  "kind": "dungeon",
+  "items": [
+    {
+      "id": "dungeon:stratholme_main_gate",
+      "name": "Stratholme: Main Gate",
+      "tier": 23,
+      "level_range": [
+        55,
+        60
+      ],
+      "factions": [
+        "alliance",
+        "horde"
+      ],
+      "interior": {
+        "wmo": "world/wmo/dungeon/ld_stratholme/stratholme_b.wmo",
+        "map_id": 329
+      },
+      "zones": [
+        "kings_square",
+        "crusaders_square",
+        "scarlet_bastion"
+      ],
+      "encounter_pacing": {
+        "min_steps_between_fights": 90,
+        "max_steps_between_fights": 170
+      },
+      "pack_table": [
+        {
+          "pack": "pack:stratmg.skeletons",
+          "weight": 35,
+          "zones": [
+            "kings_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.berserkers",
+          "weight": 20,
+          "zones": [
+            "kings_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.cadavers",
+          "weight": 25,
+          "zones": [
+            "kings_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.street_dead",
+          "weight": 20,
+          "zones": [
+            "kings_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.citizens",
+          "weight": 30,
+          "zones": [
+            "crusaders_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.plague_ghouls",
+          "weight": 30,
+          "zones": [
+            "crusaders_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.restless",
+          "weight": 20,
+          "zones": [
+            "crusaders_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.ravaged",
+          "weight": 20,
+          "zones": [
+            "crusaders_square"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.guardsmen",
+          "weight": 20,
+          "zones": [
+            "scarlet_bastion"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.gallants",
+          "weight": 20,
+          "zones": [
+            "scarlet_bastion"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.conjurors",
+          "weight": 15,
+          "zones": [
+            "scarlet_bastion"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.battle_mages",
+          "weight": 15,
+          "zones": [
+            "scarlet_bastion"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.defenders",
+          "weight": 15,
+          "zones": [
+            "scarlet_bastion"
+          ]
+        },
+        {
+          "pack": "pack:stratmg.patrol",
+          "weight": 15,
+          "zones": [
+            "scarlet_bastion"
+          ]
+        }
+      ],
+      "event_table": [
+        {
+          "event": "event:forgotten_shrine",
+          "weight": 10
+        },
+        {
+          "event": "event:suspicious_chest",
+          "weight": 25
+        },
+        {
+          "event": "event:goblin_vendor",
+          "weight": 15
+        },
+        {
+          "event": "event:wandering_rare",
+          "weight": 10
+        },
+        {
+          "event": "event:pressure_trap",
+          "weight": 15
+        },
+        {
+          "event": "event:lost_adventurer",
+          "weight": 10
+        }
+      ],
+      "prelude_events": [
+        {
+          "event": "event:prelude.meeting_stone",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.pull_plan",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.loot_rules",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.refreshment_table",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.entrance_quest",
+          "weight": 10
+        },
+        {
+          "event": "event:prelude.tirion_fordring",
+          "weight": 15
+        }
+      ],
+      "segments": [
+        {
+          "id": "entrance",
+          "zone": "kings_square",
+          "length_ticks": 75,
+          "encounters": false
+        },
+        {
+          "id": "kings_square",
+          "zone": "kings_square",
+          "length_ticks": 308
+        },
+        {
+          "id": "unforgiven_market",
+          "zone": "kings_square",
+          "length_ticks": 105,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratmg.unforgiven"
+          }
+        },
+        {
+          "id": "market_row",
+          "zone": "kings_square",
+          "length_ticks": 69
+        },
+        {
+          "id": "hearthsinger_street",
+          "zone": "kings_square",
+          "length_ticks": 21,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratmg.hearthsinger"
+          }
+        },
+        {
+          "id": "crusaders_square",
+          "zone": "crusaders_square",
+          "length_ticks": 217
+        },
+        {
+          "id": "timmy_square",
+          "zone": "crusaders_square",
+          "length_ticks": 72,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratmg.timmy"
+          }
+        },
+        {
+          "id": "bastion_gate",
+          "zone": "scarlet_bastion",
+          "length_ticks": 188
+        },
+        {
+          "id": "malor_hall",
+          "zone": "scarlet_bastion",
+          "length_ticks": 72,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratmg.malor"
+          }
+        },
+        {
+          "id": "bastion_court",
+          "zone": "scarlet_bastion",
+          "length_ticks": 243
+        },
+        {
+          "id": "willey_court",
+          "zone": "scarlet_bastion",
+          "length_ticks": 88,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratmg.willey"
+          }
+        },
+        {
+          "id": "bastion_halls",
+          "zone": "scarlet_bastion",
+          "length_ticks": 317
+        },
+        {
+          "id": "galford_archive",
+          "zone": "scarlet_bastion",
+          "length_ticks": 103,
+          "encounters": false,
+          "node": {
+            "boss": "pack:stratmg.galford"
+          }
+        },
+        {
+          "id": "bastion_inner",
+          "zone": "scarlet_bastion",
+          "length_ticks": 70
+        },
+        {
+          "id": "dathrohan_hall",
+          "zone": "scarlet_bastion",
+          "length_ticks": 21,
+          "encounters": false,
+          "node": {
+            "boss": [
+              "pack:stratmg.dathrohan",
+              "pack:stratmg.balnazzar"
+            ]
+          }
+        },
+        {
+          "id": "exit",
+          "zone": "scarlet_bastion",
+          "length_ticks": 12,
+          "encounters": false,
+          "node": "exit"
+        }
+      ],
+      "clear_loot": "loot:chest.stratholme_main_gate",
+      "boss_loot_floor": "loot:stratmg.boss_drops",
+      "clear_xp": 4400,
+      "clear_guild_xp": 1100,
+      "wipe_guild_xp": 230,
+      "clear_at_node": 14,
+      "recommended_item_level": 67,
+      "unlock_requires": [
+        "dungeon:scholomance"
+      ],
+      "unlocks_modifiers": [
+        "modifier:scarlet_fervor"
+      ],
+      "path": "path.json",
+      "art": "Interface/Glues/LoadingScreens/LoadScreenStrathome.blp",
+      "source": {
+        "notes": "Spec 14 §23. The live side of Stratholme (map 329, tiled Stratholme.wdt whose six city tiles place stratholme_b.wmo; one map split in two with the Service Entrance, §24, by spawn_bounds, issue #57): entered by the main gate. Seven boss nodes: Hearthsinger Forresten, The Unforgiven (no spawn row: a stand-in at vmangos' summon point in Market Row), Timmy the Cruel (no spawn row: a stand-in at vmangos' summon point in Crusaders' Square), the Scarlet Bastion's Malor the Zealous, Cannon Master Willey with three Crimson Riflemen at 75 %, Archivist Galford, and Grand Crusader Dathrohan then Balnazzar with no restore, the clear. Hall view: a first guess west of stratholme_a.wmo's placement looking east at the gate (the dump has no main-gate exit row); frame it with `just hall-view stratholme_main_gate`."
+      },
+      "hall_view": {
+        "map_id": 0,
+        "wmo": "world/wmo/dungeon/ld_stratholme/stratholme_a.wmo",
+        "camera": {
+          "pos_milli": [
+            3389700,
+            -3379700,
+            152400
+          ],
+          "look_at_milli": [
+            3449700,
+            -3379700,
+            148400
+          ],
+          "fov_deg": 60
+        }
+      }
+    }
+  ]
+}

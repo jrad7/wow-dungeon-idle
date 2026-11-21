@@ -234,6 +234,15 @@
       "reward_mult_bp": 11000,
       "unlock": "dungeon_clear",
       "notes": "Spec 14 §22.6: heroes' armor -20 %, from Ras Frostwhisper's cold through the crypt; the first modifier that cuts armor. Unlocked by Scholomance (issue #56 D5 (a))."
+    },
+    {
+      "id": "modifier:scarlet_fervor",
+      "name": "Scarlet Fervor",
+      "icon": "Spell_Holy_SealOfWrath",
+      "on_enemies": "aura:modifier.scarlet_fervor",
+      "reward_mult_bp": 11500,
+      "unlock": "dungeon_clear",
+      "notes": "Spec 14 §23.6: enemies' holy damage done +30 %, from the Crusade's zeal; the first modifier on holy damage. Unlocked by Stratholme: Main Gate (issue #57 D5 (a))."
     }
   ]
 }

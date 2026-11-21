@@ -646,6 +646,23 @@
         }
       ],
       "notes": "Spec 14 §22.6: armor -20 %, on the party."
+    },
+    {
+      "id": "aura:modifier.scarlet_fervor",
+      "name": "Scarlet Fervor",
+      "icon": "Spell_Holy_SealOfWrath",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 18000,
+      "modifiers": [
+        {
+          "damage_done": {
+            "school": "holy",
+            "bp": 3000
+          }
+        }
+      ],
+      "notes": "Spec 14 §23.6: holy damage done +30 %, on the enemies."
     }
   ]
 }

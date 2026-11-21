@@ -1,0 +1,349 @@
+{
+  "kind": "pack",
+  "items": [
+    {
+      "id": "pack:stratmg.skeletons",
+      "name": "Skeletal Patrol",
+      "units": [
+        {
+          "creature": "creature:skeletal_berserker"
+        },
+        {
+          "creature": "creature:skeletal_berserker"
+        },
+        {
+          "creature": "creature:skeletal_guardian",
+          "row": "back"
+        },
+        {
+          "creature": "creature:skeletal_guardian",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `kings_square`."
+    },
+    {
+      "id": "pack:stratmg.berserkers",
+      "name": "Skeletal Berserkers",
+      "units": [
+        {
+          "creature": "creature:skeletal_berserker"
+        },
+        {
+          "creature": "creature:skeletal_berserker"
+        },
+        {
+          "creature": "creature:skeletal_berserker"
+        },
+        {
+          "creature": "creature:skeletal_guardian",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `kings_square`."
+    },
+    {
+      "id": "pack:stratmg.cadavers",
+      "name": "Cadavers",
+      "units": [
+        {
+          "creature": "creature:mangled_cadaver"
+        },
+        {
+          "creature": "creature:mangled_cadaver"
+        },
+        {
+          "creature": "creature:ravaged_cadaver"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `kings_square`."
+    },
+    {
+      "id": "pack:stratmg.street_dead",
+      "name": "Street Dead",
+      "units": [
+        {
+          "creature": "creature:ravaged_cadaver"
+        },
+        {
+          "creature": "creature:skeletal_guardian",
+          "row": "back"
+        },
+        {
+          "creature": "creature:skeletal_guardian",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `kings_square`."
+    },
+    {
+      "id": "pack:stratmg.citizens",
+      "name": "Restless Citizens",
+      "units": [
+        {
+          "creature": "creature:spectral_citizen"
+        },
+        {
+          "creature": "creature:spectral_citizen"
+        },
+        {
+          "creature": "creature:ghostly_citizen"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `crusaders_square`."
+    },
+    {
+      "id": "pack:stratmg.plague_ghouls",
+      "name": "Plague Ghouls",
+      "units": [
+        {
+          "creature": "creature:plague_ghoul"
+        },
+        {
+          "creature": "creature:plague_ghoul"
+        },
+        {
+          "creature": "creature:plague_ghoul"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `crusaders_square`."
+    },
+    {
+      "id": "pack:stratmg.restless",
+      "name": "Restless Dead",
+      "units": [
+        {
+          "creature": "creature:ghostly_citizen"
+        },
+        {
+          "creature": "creature:plague_ghoul"
+        },
+        {
+          "creature": "creature:mangled_cadaver"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `crusaders_square`."
+    },
+    {
+      "id": "pack:stratmg.ravaged",
+      "name": "Ravaged Dead",
+      "units": [
+        {
+          "creature": "creature:ravaged_cadaver"
+        },
+        {
+          "creature": "creature:ravaged_cadaver"
+        },
+        {
+          "creature": "creature:plague_ghoul"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `crusaders_square`."
+    },
+    {
+      "id": "pack:stratmg.guardsmen",
+      "name": "Crimson Guardsmen",
+      "units": [
+        {
+          "creature": "creature:crimson_guardsman"
+        },
+        {
+          "creature": "creature:crimson_guardsman"
+        },
+        {
+          "creature": "creature:crimson_priest",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `scarlet_bastion`."
+    },
+    {
+      "id": "pack:stratmg.gallants",
+      "name": "Crimson Gallants",
+      "units": [
+        {
+          "creature": "creature:crimson_gallant"
+        },
+        {
+          "creature": "creature:crimson_gallant"
+        },
+        {
+          "creature": "creature:crimson_initiate",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `scarlet_bastion`."
+    },
+    {
+      "id": "pack:stratmg.conjurors",
+      "name": "Crimson Conjurors",
+      "units": [
+        {
+          "creature": "creature:crimson_defender"
+        },
+        {
+          "creature": "creature:crimson_conjuror",
+          "row": "back"
+        },
+        {
+          "creature": "creature:crimson_conjuror",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `scarlet_bastion`."
+    },
+    {
+      "id": "pack:stratmg.battle_mages",
+      "name": "Crimson Battle Mage",
+      "units": [
+        {
+          "creature": "creature:crimson_gallant"
+        },
+        {
+          "creature": "creature:crimson_battle_mage",
+          "row": "back"
+        },
+        {
+          "creature": "creature:crimson_priest",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `scarlet_bastion`."
+    },
+    {
+      "id": "pack:stratmg.defenders",
+      "name": "Crimson Defenders",
+      "units": [
+        {
+          "creature": "creature:crimson_defender"
+        },
+        {
+          "creature": "creature:crimson_defender"
+        },
+        {
+          "creature": "creature:crimson_initiate",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `scarlet_bastion`."
+    },
+    {
+      "id": "pack:stratmg.patrol",
+      "name": "Crimson Patrol",
+      "units": [
+        {
+          "creature": "creature:crimson_guardsman"
+        },
+        {
+          "creature": "creature:crimson_gallant"
+        },
+        {
+          "creature": "creature:crimson_conjuror",
+          "row": "back"
+        }
+      ],
+      "notes": "Spec 14 §23.2: zone `scarlet_bastion`."
+    },
+    {
+      "id": "pack:stratmg.hearthsinger",
+      "name": "Hearthsinger Forresten",
+      "units": [
+        {
+          "creature": "creature:hearthsinger_forresten"
+        }
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): alone, at the nearest of his four spawn rows; his flee at 15 % is left out."
+    },
+    {
+      "id": "pack:stratmg.unforgiven",
+      "name": "The Unforgiven",
+      "units": [
+        {
+          "creature": "creature:the_unforgiven"
+        }
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): alone, at the walk's stand-in in Market Row (vmangos' summon point); the five Vengeful Phantoms he comes with are left out."
+    },
+    {
+      "id": "pack:stratmg.timmy",
+      "name": "Timmy the Cruel",
+      "units": [
+        {
+          "creature": "creature:timmy_the_cruel"
+        }
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): alone, at the walk's stand-in in Crusaders' Square (vmangos' summon point)."
+    },
+    {
+      "id": "pack:stratmg.malor",
+      "name": "Malor the Zealous",
+      "units": [
+        {
+          "creature": "creature:malor_the_zealous"
+        }
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): alone; he drops no item of his own, so the boss loot floor pays for him."
+    },
+    {
+      "id": "pack:stratmg.willey",
+      "name": "Cannon Master Willey",
+      "units": [
+        {
+          "creature": "creature:cannon_master_willey"
+        },
+        {
+          "creature": "creature:crimson_rifleman",
+          "row": "back",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:crimson_rifleman",
+          "row": "back",
+          "inactive_at_start": true,
+          "optional": true
+        },
+        {
+          "creature": "creature:crimson_rifleman",
+          "row": "back",
+          "inactive_at_start": true,
+          "optional": true
+        }
+      ],
+      "opening_auras": [
+        "aura:boss.willey.riflemen"
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): three Crimson Riflemen wait, inactive and `optional`, until Willey falls below 75 % (vmangos sends three every 10 s; one wave here)."
+    },
+    {
+      "id": "pack:stratmg.galford",
+      "name": "Archivist Galford",
+      "units": [
+        {
+          "creature": "creature:archivist_galford"
+        }
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): alone."
+    },
+    {
+      "id": "pack:stratmg.dathrohan",
+      "name": "Grand Crusader Dathrohan",
+      "units": [
+        {
+          "creature": "creature:grand_crusader_dathrohan"
+        }
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): the node's first pack; Balnazzar follows with no restore (vmangos turns him into Balnazzar at 40 %). His loot is coin only (`overrides/loot/stratholme_main_gate.json`)."
+    },
+    {
+      "id": "pack:stratmg.balnazzar",
+      "name": "Balnazzar",
+      "units": [
+        {
+          "creature": "creature:balnazzar"
+        }
+      ],
+      "notes": "Spec 14 §23.3 (`[DGN-106]`): the node's second pack, right after Dathrohan; his death clears the dungeon."
+    }
+  ]
+}

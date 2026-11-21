@@ -1883,6 +1883,47 @@
         }
       ],
       "notes": "Spec 14 §22.7, issue #56 D6 (a): Scholomance's own prelude, Old Ironbark's shape."
+    },
+    {
+      "id": "event:prelude.tirion_fordring",
+      "name": "Tirion Fordring",
+      "text": "On the road to the burned city an old man in plain clothes waits by a cart. \"I am Tirion Fordring. I was a paladin of the Silver Hand once, and Stratholme was the jewel of Lordaeron,\" he says. \"The Scarlet Crusade has walled itself up in the Bastion, and among the things they hoard is a painting of my family, all I have left of them. Bring it back to me if you can. Take the Light's blessing with you: it will turn the blows that come.\"",
+      "options": [
+        {
+          "label": "Accept his blessing",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": [
+                {
+                  "apply_aura": {
+                    "aura": "aura:prelude.tirion_fordring",
+                    "scope": "run"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Wish him well and go on",
+          "risk": "none",
+          "tags": [
+            "safe"
+          ],
+          "outcomes": [
+            {
+              "weight": 100,
+              "do": []
+            }
+          ]
+        }
+      ],
+      "notes": "Spec 14 §23.7, issue #57 D6 (a): the Main Gate's own prelude (\"Of Love and Family\"), Eva Sarkhoff's shape."
     }
   ]
 }
