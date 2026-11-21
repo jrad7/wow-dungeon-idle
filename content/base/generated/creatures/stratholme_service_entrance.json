@@ -1,0 +1,322 @@
+{
+  "kind": "creature",
+  "items": [
+    {
+      "id": "creature:crypt_beast",
+      "name": "Crypt Beast",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12818,
+        "resource_max": 0,
+        "attack_power": 595,
+        "spell_power": 595,
+        "armor": 3639,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.encasing_webs",
+        "ability:creature.virulent_poison"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crypt_beast.default",
+      "loot": "loot:crypt_beast",
+      "display": {
+        "display_id": 9758,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10413,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:crypt_crawler",
+      "name": "Crypt Crawler",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12436,
+        "resource_max": 0,
+        "attack_power": 568,
+        "spell_power": 568,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.enveloping_web",
+        "ability:creature.crypt_scarabs"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.crypt_crawler.default",
+      "loot": "loot:crypt_crawler",
+      "display": {
+        "display_id": 6841,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10412,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:fleshflayer_ghoul",
+      "name": "Fleshflayer Ghoul",
+      "level": [
+        59,
+        60
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12818,
+        "resource_max": 0,
+        "attack_power": 744,
+        "spell_power": 744,
+        "armor": 3813,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.rend",
+        "ability:creature.thrash"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.fleshflayer_ghoul.default",
+      "loot": "loot:fleshflayer_ghoul",
+      "display": {
+        "display_id": 414,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10407,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:ghoul_ravener",
+      "name": "Ghoul Ravener",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12436,
+        "resource_max": 0,
+        "attack_power": 718,
+        "spell_power": 718,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.ravenous_claw",
+        "ability:creature.head_crack"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.ghoul_ravener.default",
+      "loot": "loot:ghoul_ravener",
+      "display": {
+        "display_id": 10626,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10406,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:magistrate_barthilas",
+      "name": "Magistrate Barthilas",
+      "level": [
+        58,
+        58
+      ],
+      "classification": "boss",
+      "kind": "undead",
+      "stats": {
+        "health": 40194,
+        "resource_max": 0,
+        "attack_power": 1071,
+        "spell_power": 1071,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.furious_anger",
+        "ability:creature.draining_blow",
+        "ability:creature.crowd_pummel",
+        "ability:creature.mighty_blow"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.magistrate_barthilas.default",
+      "loot": "loot:magistrate_barthilas",
+      "display": {
+        "display_id": 10433,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 20000,
+      "source": {
+        "vmangos_entry": 10435,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rockwing_gargoyle",
+      "name": "Rockwing Gargoyle",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12058,
+        "resource_max": 0,
+        "attack_power": 535,
+        "spell_power": 535,
+        "armor": 4201,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rockwing_gargoyle.default",
+      "loot": "loot:rockwing_gargoyle",
+      "display": {
+        "display_id": 7533,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10408,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:rockwing_screecher",
+      "name": "Rockwing Screecher",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12436,
+        "resource_max": 0,
+        "attack_power": 628,
+        "spell_power": 628,
+        "armor": 4268,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.terrifying_howl",
+        "ability:creature.demoralizing_shout",
+        "ability:creature.gargoyle_strike"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.rockwing_screecher.default",
+      "loot": "loot:rockwing_screecher",
+      "display": {
+        "display_id": 11071,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10409,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:shrieking_banshee",
+      "name": "Shrieking Banshee",
+      "level": [
+        57,
+        58
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12058,
+        "resource_max": 0,
+        "attack_power": 500,
+        "spell_power": 500,
+        "armor": 3361,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.deafening_screech",
+        "ability:creature.banshee_wail"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.shrieking_banshee.default",
+      "loot": "loot:shrieking_banshee",
+      "display": {
+        "display_id": 10728,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10463,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    },
+    {
+      "id": "creature:wailing_banshee",
+      "name": "Wailing Banshee",
+      "level": [
+        58,
+        59
+      ],
+      "classification": "elite",
+      "kind": "undead",
+      "stats": {
+        "health": 12436,
+        "resource_max": 0,
+        "attack_power": 568,
+        "spell_power": 568,
+        "armor": 3414,
+        "haste_bp": 0,
+        "crit_bp": 0
+      },
+      "abilities": [
+        "ability:creature.anti_magic_shield",
+        "ability:creature.banshee_curse"
+      ],
+      "basic_attack": "ability:creature.melee",
+      "gambits": "gambit:creature.wailing_banshee.default",
+      "loot": "loot:wailing_banshee",
+      "display": {
+        "display_id": 8782,
+        "scale_bp": 10000
+      },
+      "xp_mult_bp": 10000,
+      "source": {
+        "vmangos_entry": 10464,
+        "notes": "dungeon scale: health 14000 bp, damage 8200 bp, armor 10000 bp"
+      }
+    }
+  ]
+}

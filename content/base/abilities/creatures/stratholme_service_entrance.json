@@ -1,0 +1,432 @@
+{
+  "kind": "ability",
+  "items": [
+    {
+      "id": "ability:creature.gargoyle_strike",
+      "name": "Gargoyle Strike",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "nature",
+      "cast_ticks": 15,
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4379
+      },
+      "notes": "Spec 14 \u00a724.2: the Rockwing Screecher's Gargoyle Strike (16997, EventAI 1040902 every 7-11 s: 129-173 nature, a 1.5 s cast). A 1.5 s nature spell hit."
+    },
+    {
+      "id": "ability:creature.terrifying_howl",
+      "name": "Terrifying Howl",
+      "icon": "Ability_Devour",
+      "school": "physical",
+      "cooldown_ticks": 140,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.terrify"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 247
+      },
+      "notes": "Spec 14 \u00a724.2: the Rockwing Screecher's Terrifying Howl (8715, EventAI 1040903 every 12-16 s: nearby enemies flee for 3 s). The shared `aura:creature.terrify` on every hero."
+    },
+    {
+      "id": "ability:creature.deafening_screech",
+      "name": "Deafening Screech",
+      "icon": "Spell_Shadow_AuraOfDarkness",
+      "school": "shadow",
+      "cooldown_ticks": 180,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 3000,
+            "scaling": "spell_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 798
+      },
+      "notes": "Spec 14 \u00a724.2: the Shrieking Banshee's Deafening Screech (3589, list 104630 every 15-21 s: nearby enemies silenced). No silence flag: a small party shadow hit plus an `interrupt`, `ability:creature.silence`'s shape on every hero. Shared."
+    },
+    {
+      "id": "ability:creature.banshee_wail",
+      "name": "Banshee Wail",
+      "icon": "Spell_Shadow_ShadowBolt",
+      "school": "shadow",
+      "cast_ticks": 15,
+      "cooldown_ticks": 30,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 4208
+      },
+      "notes": "Spec 14 \u00a724.2: the Shrieking Banshee's Banshee Wail (16868, list 104630 every 3 s: 129-173 shadow, a 1.5 s cast), its nuke. A 1.5 s shadow spell hit, with a cooldown so the Screech still comes round. Shared."
+    },
+    {
+      "id": "ability:creature.banshee_curse",
+      "name": "Banshee Curse",
+      "icon": "Spell_Nature_Drowsy",
+      "school": "shadow",
+      "cooldown_ticks": 130,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.banshee_curse"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "curse"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 183
+      },
+      "notes": "Spec 14 \u00a724.2: the Wailing Banshee's Banshee Curse (17105, EventAI 1046401 every 12-15 s: chance to hit -10 % for 12 s). `aura:creature.banshee_curse`; no hit chance, so damage done -10 % (Booze Spit's shape). Shared."
+    },
+    {
+      "id": "ability:creature.crypt_scarabs",
+      "name": "Crypt Scarabs",
+      "icon": "Spell_Shadow_CarrionSwarm",
+      "school": "physical",
+      "cooldown_ticks": 220,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 15000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 4082
+      },
+      "notes": "Spec 14 \u00a724.2: the Crypt Crawler's Crypt Scarabs (16418, list 104120 every 21-26 s: 7 Crypt Scarabs 10577 for a while). Totem-like adds have no units: the scarabs folded into one heavy physical hit on the target. Shared."
+    },
+    {
+      "id": "ability:creature.enveloping_web",
+      "name": "Enveloping Web",
+      "icon": "Spell_Nature_EarthBind",
+      "school": "physical",
+      "cooldown_ticks": 140,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.enveloping_web"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 684
+      },
+      "notes": "Spec 14 \u00a724.2: the Crypt Crawler's Enveloping Web (15471, EventAI 1041201 every 12-16 s: rooted, attacks slowed 100 % and silenced for 8 s). `aura:creature.enveloping_web`, a 2 s `stunned`."
+    },
+    {
+      "id": "ability:creature.encasing_webs",
+      "name": "Encasing Webs",
+      "icon": "Spell_Nature_EarthBind",
+      "school": "physical",
+      "cooldown_ticks": 130,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.encasing_webs"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 684
+      },
+      "notes": "Spec 14 \u00a724.2: the Crypt Beast's Encasing Webs (4962, EventAI 1041301 every 11-15 s: rooted and attacks slowed 100 % for 6 s). `aura:creature.encasing_webs`, a 3 s `stunned`. Shared."
+    },
+    {
+      "id": "ability:creature.virulent_poison",
+      "name": "Virulent Poison",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "school": "nature",
+      "cooldown_ticks": 80,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.virulent_poison"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 19
+      },
+      "notes": "Spec 14 \u00a724.2: the Crypt Beast's Virulent Poison (passive 16428: a 25 % melee proc of 16427, 37 nature every 3 s for 30 s, stacking to 3). An active bite every 8 s instead of a proc: `aura:creature.virulent_poison`, stacking to 3."
+    },
+    {
+      "id": "ability:creature.draining_blow",
+      "name": "Draining Blow",
+      "icon": "Spell_Shadow_ChillTouch",
+      "school": "shadow",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "trigger_ability": {
+            "ability": "ability:creature.draining_blow_heal",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 4322
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_magistrate_barthilas`): Draining Blow 16793 every 15 s (a shadow drain of 251, school read in spell_template; not a healing-taken debuff as the sketch had it). A shadow melee hit on his target, and `ability:creature.draining_blow_heal` on himself, `ability:creature.soul_drain`'s shape."
+    },
+    {
+      "id": "ability:creature.draining_blow_heal",
+      "name": "Draining Blow",
+      "icon": "Spell_Shadow_ChillTouch",
+      "school": "shadow",
+      "targeting": {
+        "single": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "coef_bp": 6000,
+            "scaling": "attack_power",
+            "crit_bonus_bp": -100000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni"
+      },
+      "notes": "Triggered by Draining Blow on its caster: the healing half, `ability:creature.soul_drain_heal`'s shape; one spell in the client."
+    },
+    {
+      "id": "ability:creature.crowd_pummel",
+      "name": "Crowd Pummel",
+      "icon": "INV_Gauntlets_04",
+      "school": "physical",
+      "cooldown_ticks": 150,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        },
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 1023
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_magistrate_barthilas`): Crowd Pummel 10887 every 15 s (nearby enemies hit for weapon damage plus 11, casts interrupted 75 % of the time). A party physical hit and an `interrupt`."
+    },
+    {
+      "id": "ability:creature.mighty_blow",
+      "name": "Mighty Blow",
+      "icon": "INV_Gauntlets_05",
+      "school": "physical",
+      "cooldown_ticks": 200,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 20000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_unarmed",
+        "spell_visual": 2069
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_magistrate_barthilas`): Mighty Blow 14099 every 20 s (weapon damage plus 26 and a knockback). A heavy hit on his target; the knockback left out."
+    },
+    {
+      "id": "ability:creature.furious_anger",
+      "name": "Furious Anger",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "school": "physical",
+      "cooldown_ticks": 40,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:creature.furious_anger",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 2817
+      },
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_magistrate_barthilas`): Furious Anger 16791 on himself every 4 s, up to 25 stacks (each +15 damage, +5 % attack speed). `aura:creature.furious_anger` every 4 s, to 10 stacks."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "kind": "aura",
+  "items": [
+    {
+      "id": "aura:creature.banshee_curse",
+      "name": "Banshee Curse",
+      "icon": "Spell_Nature_Drowsy",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 120,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: Banshee Curse (17105, chance to hit -10 % for 12 s) as damage done -10 % for 12 s."
+    },
+    {
+      "id": "aura:creature.enveloping_web",
+      "name": "Enveloping Web",
+      "icon": "Spell_Nature_EarthBind",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 20,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: Enveloping Web's root, slow and silence (15471, 8 s) as a 2 s `stunned`."
+    },
+    {
+      "id": "aura:creature.encasing_webs",
+      "name": "Encasing Webs",
+      "icon": "Spell_Nature_EarthBind",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: Encasing Webs' root and slow (4962, 6 s) as a 3 s `stunned`."
+    },
+    {
+      "id": "aura:creature.virulent_poison",
+      "name": "Virulent Poison",
+      "icon": "Spell_Nature_CorrosiveBreath",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "max_stacks": 3,
+      "stack_rule": "add_stack_refresh",
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "nature",
+              "kind": "spell",
+              "coef_bp": 800,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ],
+      "notes": "Spec 14 \u00a724.2: Virulent Poison (16427: nature every 3 s for 30 s, to 3 stacks)."
+    },
+    {
+      "id": "aura:creature.furious_anger",
+      "name": "Furious Anger",
+      "icon": "Spell_Shadow_UnholyFrenzy",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 600,
+      "max_stacks": 10,
+      "stack_rule": "add_stack_refresh",
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": 300
+          }
+        },
+        {
+          "atb_rate": {
+            "bp": 300
+          }
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3: Magistrate Barthilas' Furious Anger (16791, 60 s, to 25 stacks: +15 damage and +5 % attack speed a stack) as +3 % damage done and +3 % action speed a stack, to 10."
+    }
+  ]
+}

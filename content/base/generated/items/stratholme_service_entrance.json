@@ -1,0 +1,110 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:crimson_felt_hat",
+      "name": "Crimson Felt Hat",
+      "icon": "INV_Helmet_51",
+      "display_id": 31177,
+      "quality": "rare",
+      "slot_kind": "head",
+      "armor_type": "cloth",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 8,
+        "intellect": 8,
+        "spirit": 8,
+        "armor": 68
+      },
+      "sell_price_copper": 14487,
+      "buy_price_copper": 72438,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18727
+      }
+    },
+    {
+      "id": "item:death_grips",
+      "name": "Death Grips",
+      "icon": "INV_Gauntlets_13",
+      "display_id": 31173,
+      "quality": "rare",
+      "slot_kind": "hands",
+      "armor_type": "plate",
+      "required_level": 57,
+      "item_level": 62,
+      "raw": {
+        "str": 22,
+        "armor": 404
+      },
+      "sell_price_copper": 10688,
+      "buy_price_copper": 53442,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18722
+      }
+    },
+    {
+      "id": "item:idol_of_brutality",
+      "name": "Idol of Brutality",
+      "icon": "INV_Relics_IdolofFerocity",
+      "display_id": 34955,
+      "quality": "rare",
+      "slot_kind": "ranged",
+      "armor_type": "none",
+      "weapon_type": "misc",
+      "required_level": 60,
+      "item_level": 65,
+      "sell_price_copper": 18165,
+      "buy_price_copper": 90827,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 23198
+      }
+    },
+    {
+      "id": "item:magistrates_cuffs",
+      "name": "Magistrate's Cuffs",
+      "icon": "INV_Bracer_11",
+      "display_id": 31175,
+      "quality": "rare",
+      "slot_kind": "wrist",
+      "armor_type": "leather",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "sta": 15,
+        "armor": 73
+      },
+      "sell_price_copper": 11296,
+      "buy_price_copper": 56480,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18726
+      }
+    },
+    {
+      "id": "item:peacemaker",
+      "name": "Peacemaker",
+      "icon": "INV_Spear_07",
+      "display_id": 31174,
+      "quality": "rare",
+      "slot_kind": "two_hand",
+      "armor_type": "none",
+      "weapon_type": "polearm",
+      "required_level": 54,
+      "item_level": 59,
+      "raw": {
+        "dps_x100": 5044,
+        "speed_ms": 3400
+      },
+      "sell_price_copper": 59927,
+      "buy_price_copper": 299636,
+      "max_stack": 1,
+      "source": {
+        "vmangos_entry": 18725
+      }
+    }
+  ]
+}

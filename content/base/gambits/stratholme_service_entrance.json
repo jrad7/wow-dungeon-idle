@@ -1,0 +1,245 @@
+{
+  "kind": "gambit",
+  "items": [
+    {
+      "id": "gambit:creature.ghoul_ravener.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.ravenous_claw",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.head_crack",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 104060's Ravenous Claw 16553 (a drain) as the shared `ravenous_claw`, the heal folded into the blow, and EventAI 1040602's Head Crack 16172 as the shared `head_crack`. The passive stealth detection is left out."
+    },
+    {
+      "id": "gambit:creature.fleshflayer_ghoul.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.rend",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.rend"
+            }
+          }
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.thrash",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 104070's Rend 13738 as the shared `rend`, and its passive Thrash 8876 (extra attacks) as the shared `thrash`."
+    },
+    {
+      "id": "gambit:creature.rockwing_gargoyle.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.sunder_armor",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: EventAI 1040801's Sunder Armor 13444 as the shared `sunder_armor`."
+    },
+    {
+      "id": "gambit:creature.rockwing_screecher.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.terrifying_howl",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.demoralizing_shout",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.gargoyle_strike",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: EventAI 1040903's Terrifying Howl 8715 (new), list 104090's Demoralizing Shout 13730 as the shared `demoralizing_shout`, and EventAI 1040902's Gargoyle Strike 16997 (new)."
+    },
+    {
+      "id": "gambit:creature.shrieking_banshee.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.deafening_screech",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.banshee_wail",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 104630's Deafening Screech 3589 and Banshee Wail 16868, both new and shared."
+    },
+    {
+      "id": "gambit:creature.wailing_banshee.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 5000
+            }
+          },
+          "ability": "ability:creature.anti_magic_shield",
+          "target": "self"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.banshee_curse",
+          "target": {
+            "aura_missing_enemy": {
+              "aura": "aura:creature.banshee_curse"
+            }
+          }
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: list 104640's Anti-Magic Shield 19645 as the shared `anti_magic_shield` (below half health, so it is not spent at the pull), and EventAI 1046401's Banshee Curse 17105 (new, shared). The dump gives it melee, not spells: the sketch's caster role was wrong."
+    },
+    {
+      "id": "gambit:creature.crypt_crawler.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.enveloping_web",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.crypt_scarabs",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: EventAI 1041201's Enveloping Web 15471 (new) and list 104120's Crypt Scarabs 16418 (new, shared). Web on a random hero."
+    },
+    {
+      "id": "gambit:creature.crypt_beast.default",
+      "gambits": [
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.encasing_webs",
+          "target": "random_enemy"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.virulent_poison",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.2: EventAI 1041301's Encasing Webs 4962 (new, shared) on a random hero, and its passive Virulent Poison proc 16428 as the new `virulent_poison`, a bite that stacks."
+    },
+    {
+      "id": "gambit:creature.magistrate_barthilas.default",
+      "gambits": [
+        {
+          "priority": 5,
+          "condition": "always",
+          "ability": "ability:creature.furious_anger",
+          "target": "self"
+        },
+        {
+          "priority": 10,
+          "condition": "always",
+          "ability": "ability:creature.draining_blow",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 20,
+          "condition": "always",
+          "ability": "ability:creature.crowd_pummel",
+          "target": "all_enemies"
+        },
+        {
+          "priority": 30,
+          "condition": "always",
+          "ability": "ability:creature.mighty_blow",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 90,
+          "condition": "always",
+          "ability": "basic_attack",
+          "target": "highest_threat_enemy"
+        }
+      ],
+      "notes": "Spec 14 \u00a724.3, from vmangos' C++ (`boss_magistrate_barthilas`): Draining Blow 16793, Crowd Pummel 10887 and Mighty Blow 14099, and his Furious Anger 16791 stacking on himself every 4 s. His run to the gate and the human form at death are left out."
+    }
+  ]
+}

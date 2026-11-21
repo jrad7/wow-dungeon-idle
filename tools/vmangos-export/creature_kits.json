@@ -5474,6 +5474,98 @@
         "ability:creature.dominate_mind"
       ],
       "gambits": "gambit:creature.balnazzar.default"
+    },
+    {
+      "entry": 10406,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.ravenous_claw",
+        "ability:creature.head_crack"
+      ],
+      "gambits": "gambit:creature.ghoul_ravener.default"
+    },
+    {
+      "entry": 10407,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.rend",
+        "ability:creature.thrash"
+      ],
+      "gambits": "gambit:creature.fleshflayer_ghoul.default"
+    },
+    {
+      "entry": 10408,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.sunder_armor"
+      ],
+      "gambits": "gambit:creature.rockwing_gargoyle.default"
+    },
+    {
+      "entry": 10409,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.terrifying_howl",
+        "ability:creature.demoralizing_shout",
+        "ability:creature.gargoyle_strike"
+      ],
+      "gambits": "gambit:creature.rockwing_screecher.default"
+    },
+    {
+      "entry": 10463,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.deafening_screech",
+        "ability:creature.banshee_wail"
+      ],
+      "gambits": "gambit:creature.shrieking_banshee.default"
+    },
+    {
+      "entry": 10464,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.anti_magic_shield",
+        "ability:creature.banshee_curse"
+      ],
+      "gambits": "gambit:creature.wailing_banshee.default"
+    },
+    {
+      "entry": 10412,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.enveloping_web",
+        "ability:creature.crypt_scarabs"
+      ],
+      "gambits": "gambit:creature.crypt_crawler.default"
+    },
+    {
+      "entry": 10413,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "elite",
+      "abilities": [
+        "ability:creature.encasing_webs",
+        "ability:creature.virulent_poison"
+      ],
+      "gambits": "gambit:creature.crypt_beast.default"
+    },
+    {
+      "entry": 10435,
+      "dungeon": "stratholme_service_entrance",
+      "classification": "boss",
+      "abilities": [
+        "ability:creature.furious_anger",
+        "ability:creature.draining_blow",
+        "ability:creature.crowd_pummel",
+        "ability:creature.mighty_blow"
+      ],
+      "gambits": "gambit:creature.magistrate_barthilas.default"
     }
   ]
 }

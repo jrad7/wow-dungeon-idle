@@ -72,7 +72,7 @@ fn every_kit_matches_its_creature_def() {
     // Darkmaster Gandling and his Risen Guardian (I56.5), 10 for Stratholme: Main Gate's streets,
     // Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2), 9 for its Scarlet Bastion trash,
     // Malor and Galford (I57.3), 4 for Willey, his Crimson Rifleman, Dathrohan and Balnazzar
-    // (I57.4).
+    // (I57.4), 9 for Stratholme: Service Entrance's Gauntlet and Barthilas (I57.6).
     assert_eq!(
         kits.len(),
         53 + 26
@@ -121,6 +121,7 @@ fn every_kit_matches_its_creature_def() {
             + 10
             + 9
             + 4
+            + 9
     );
     let entries: BTreeSet<i64> = kits.iter().map(|kit| kit.entry).collect();
     assert_eq!(
@@ -170,7 +171,8 @@ fn every_kit_matches_its_creature_def() {
             + 8
             + 10
             + 9
-            + 4,
+            + 4
+            + 9,
         "an entry is listed twice"
     );
 
@@ -239,7 +241,8 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
     // first bosses (I56.4), + 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5),
     // + 10 for Stratholme: Main Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57,
     // I57.2), + 9 for its Scarlet Bastion trash, Malor and Galford (I57.3), + 4 for Willey, his
-    // Crimson Rifleman, Dathrohan and Balnazzar (I57.4).
+    // Crimson Rifleman, Dathrohan and Balnazzar (I57.4), + 9 for Stratholme: Service Entrance's
+    // Gauntlet and Barthilas (I57.6).
     assert_eq!(
         checked,
         53 + 26
@@ -288,6 +291,7 @@ fn every_kit_creature_runs_the_gambit_list_named_for_it() {
             + 10
             + 9
             + 4
+            + 9
     );
 }
 

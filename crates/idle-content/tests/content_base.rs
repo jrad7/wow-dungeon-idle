@@ -3667,6 +3667,132 @@ fn stratmg_crusade_follows_spec_14() {
     );
 }
 
+// [DGN-001] Spec 14 §24.2, §24.3: Stratholme: Service Entrance's Gauntlet (eight trash kits,
+// elite as the dump ranks them) and Magistrate Barthilas are exported at their dump levels with
+// the abilities §24.2-§24.3 give them; the Screecher's howl and the Banshee's screech reach the
+// whole party, Barthilas' Draining Blow heals him and his Furious Anger stacks to 10 (issue #57,
+// I57.6).
+#[test]
+fn stratse_gauntlet_follows_spec_14() {
+    use idle_content::id::{AuraId, CreatureId};
+    use idle_content::run::Classification;
+    let db = base();
+    let creature = |slug: &str| {
+        db.by_id(&CreatureId::new(&format!("creature:{slug}")).unwrap())
+            .unwrap_or_else(|| panic!("no creature:{slug}"))
+    };
+    for (slug, rank, level, abilities) in [
+        (
+            "ghoul_ravener",
+            Classification::Elite,
+            [58, 59],
+            &["ravenous_claw", "head_crack"][..],
+        ),
+        (
+            "fleshflayer_ghoul",
+            Classification::Elite,
+            [59, 60],
+            &["rend", "thrash"][..],
+        ),
+        (
+            "rockwing_gargoyle",
+            Classification::Elite,
+            [57, 58],
+            &["sunder_armor"][..],
+        ),
+        (
+            "rockwing_screecher",
+            Classification::Elite,
+            [58, 59],
+            &["terrifying_howl", "demoralizing_shout", "gargoyle_strike"][..],
+        ),
+        (
+            "shrieking_banshee",
+            Classification::Elite,
+            [57, 58],
+            &["deafening_screech", "banshee_wail"][..],
+        ),
+        (
+            "wailing_banshee",
+            Classification::Elite,
+            [58, 59],
+            &["anti_magic_shield", "banshee_curse"][..],
+        ),
+        (
+            "crypt_crawler",
+            Classification::Elite,
+            [58, 59],
+            &["enveloping_web", "crypt_scarabs"][..],
+        ),
+        (
+            "crypt_beast",
+            Classification::Elite,
+            [59, 60],
+            &["encasing_webs", "virulent_poison"][..],
+        ),
+        (
+            "magistrate_barthilas",
+            Classification::Boss,
+            [58, 58],
+            &[
+                "furious_anger",
+                "draining_blow",
+                "crowd_pummel",
+                "mighty_blow",
+            ][..],
+        ),
+    ] {
+        let c = creature(slug);
+        assert_eq!(c.classification, rank, "{slug}");
+        assert_eq!(c.level, level, "{slug}");
+        let list = db.by_id(&c.gambits).unwrap();
+        for a in abilities {
+            let id = format!("ability:creature.{a}");
+            assert!(
+                list.gambits
+                    .iter()
+                    .any(|g| matches!(&g.ability, AbilityRef::Ability(x) if x.as_str() == id)),
+                "{slug} does not use {id}"
+            );
+        }
+        assert!(
+            matches!(
+                list.gambits.last().unwrap().ability,
+                AbilityRef::BasicAttack
+            ),
+            "{slug} ends on its basic attack"
+        );
+    }
+    let ability = |a: &str| {
+        db.by_id(&AbilityId::new(&format!("ability:creature.{a}")).unwrap())
+            .unwrap_or_else(|| panic!("no ability:creature.{a}"))
+    };
+    for party_wide in ["terrifying_howl", "deafening_screech", "crowd_pummel"] {
+        assert!(
+            matches!(
+                ability(party_wide).targeting,
+                Targeting::Side {
+                    side: Side::Enemies,
+                    max: 0
+                }
+            ),
+            "{party_wide} hits every hero"
+        );
+    }
+    assert!(
+        ability("draining_blow").effects.iter().any(|e| matches!(
+            e,
+            Effect::TriggerAbility { ability, on: Who::Caster, .. }
+                if ability.as_str() == "ability:creature.draining_blow_heal"
+        )),
+        "Draining Blow heals Barthilas"
+    );
+    let anger = db
+        .by_id(&AuraId::new("aura:creature.furious_anger").unwrap())
+        .unwrap();
+    assert_eq!(anger.max_stacks, 10, "Furious Anger stacks to 10");
+}
+
 // [DGN-001] Spec 14 §17.2, §17.3: Lower Blackrock Spire's Scarshield halls and Spirestone ogres
 // (8 trash creatures) and Highlord Omokk are exported at their dump levels, elite, normal or boss
 // as the spec ranks them; the new shared abilities are on their kits, and Omokk enrages once
@@ -5048,7 +5174,8 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
     // 8 for the Ossuary's six, Gandling and his Risen Guardian (I56.5), 10 for Stratholme: Main
     // Gate's streets, Hearthsinger, The Unforgiven and Timmy (issue #57, I57.2), 9 for its
     // Scarlet Bastion trash, Malor and Galford (I57.3), 4 for Willey, his Crimson Rifleman,
-    // Dathrohan and Balnazzar (I57.4):
+    // Dathrohan and Balnazzar (I57.4), 9 for Stratholme: Service Entrance's Gauntlet and
+    // Barthilas (I57.6):
     // `tools/vmangos-export/creature_kits.json`.
     assert_eq!(
         checked,
@@ -5098,6 +5225,7 @@ fn every_pack_creature_has_a_vmangos_entry_and_a_display_id() {
             + 10
             + 9
             + 4
+            + 9
     );
 }
 
@@ -5179,7 +5307,7 @@ fn every_wearable_item_has_a_display_id() {
     // bosses, 30. I56.5: the Ossuary's six and Gandling, 38.
     // Issue #57, I57.2: Stratholme: Main Gate's streets, Hearthsinger, The Unforgiven and Timmy, 16.
     // I57.3: its Scarlet Bastion trash, Malor and Galford, 6. I57.4: Willey, Dathrohan and
-    // Balnazzar, 16.
+    // Balnazzar, 16. I57.6: Stratholme: Service Entrance's Gauntlet and Barthilas, 5.
     assert_eq!(
         worn,
         636 + 29
@@ -5245,7 +5373,8 @@ fn every_wearable_item_has_a_display_id() {
             + 38
             + 16
             + 6
-            + 16,
+            + 16
+            + 5,
         "the export's items and the stand-ins"
     );
 }
