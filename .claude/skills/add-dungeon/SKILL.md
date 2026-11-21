@@ -58,7 +58,7 @@ It reads only (about 6 s) and prints Markdown:
   Wings may share one interior WMO, not only a map (Dire Maul, map 429, issue #55: every wing's
   `interior.wmo` is `kl_diremaul_instance.wmo`). The boxes then keep the spawns apart but not the
   scene, so plan each walk's check that every waypoint stays in its wing's box, give each wing its
-  own hall-view camera at its own exit, and plan a `models_freed` app test per wing. Plan all the
+  own hall-view camera at its own exit (`models_freed.rs` covers every wing's run with no new test). Plan all the
   wings' exporter rows and boxes in the first export task and census them at triage with
   `--dungeon` (Dire Maul: 279 + 318 + 265 = 862, none unheld). An issue that adds several wings
   (Dire Maul's three, 60 kits) plans them in ladder order, each wing's export tasks (about nine

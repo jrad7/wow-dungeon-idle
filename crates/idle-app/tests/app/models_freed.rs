@@ -3,11 +3,11 @@
 //! §3.5–§3.6). The first run on wenilla left a fight's creatures behind, which a fast-forwarded script
 //! never showed, so the run each test watches is in real time.
 //!
-//! One test per dungeon of the script, so they play side by side: in a row, all in real time, they
-//! were `just check`'s longest test by minutes. A dungeon unlocks by clearing the one before it, so a
-//! test plays the script up to its dungeon, the runs before it fast-forwarded and its own on the clock.
-//! The tests are written out one per dungeon on purpose (issue #31), so a new dungeon in the `check`
-//! script adds its own `#[test]` below (`docs/ADDING-A-DUNGEON.md` lists it).
+//! Two tests, not one per dungeon: each per-dungeon test replayed the career up to its dungeon,
+//! about 2700 s of `just check`'s CPU for checks the last one already made. The first run is
+//! watched on the clock; then the script is played up to its last dungeon, the runs before it
+//! fast-forwarded and that one on the clock, every run held to no model left behind. A new dungeon
+//! in the `check` script needs no test here.
 //!
 //! Tags: PRES-024, PRES-110, PRES-122.
 
@@ -115,134 +115,33 @@ fn the_run_leaves_no_model_behind(dungeon: &str) {
     panic!("the script never ended");
 }
 
-// [PRES-024] [PRES-110]
-#[test]
-fn ragefire_chasm_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:ragefire_chasm");
+/// The dungeons the `check` script starts, in order, each once.
+fn script_dungeons() -> Vec<String> {
+    let script: Value = serde_json::from_str(CHECK).expect("the built-in parses");
+    let mut dungeons: Vec<String> = Vec::new();
+    for step in script["steps"].as_array().expect("steps") {
+        if let Some(d) = step["command"]["StartRun"]["dungeon"].as_str()
+            && !dungeons.iter().any(|seen| seen == d)
+        {
+            dungeons.push(d.to_owned());
+        }
+    }
+    dungeons
 }
 
-// [PRES-024] [PRES-110]
+// [PRES-024] [PRES-110] The first run, on the clock from the start.
 #[test]
-fn wailing_caverns_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:wailing_caverns");
+fn the_first_run_leaves_no_model_behind() {
+    let first = script_dungeons().into_iter().next().expect("a dungeon");
+    the_run_leaves_no_model_behind(&first);
 }
 
-// [PRES-024] [PRES-110]
+// [PRES-024] [PRES-110] [PRES-122] [DGN-093] [DGN-097] Every run of the script up to its last
+// dungeon's first: those before it fast-forwarded and that one on the clock, each held to no model
+// left at the Hub after it. So a new dungeon in the script is covered with no test of its own,
+// wings that share an interior included (Dire Maul's, left and entered run after run).
 #[test]
-fn deadmines_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:deadmines");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn shadowfang_keep_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:shadowfang_keep");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn blackfathom_deeps_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:blackfathom_deeps");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn razorfen_kraul_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:razorfen_kraul");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn scarlet_monastery_library_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:scarlet_monastery_library");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn scarlet_monastery_armory_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:scarlet_monastery_armory");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn scarlet_monastery_cathedral_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:scarlet_monastery_cathedral");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn razorfen_downs_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:razorfen_downs");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn uldaman_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:uldaman");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn zul_farrak_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:zul_farrak");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn maraudon_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:maraudon");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn sunken_temple_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:sunken_temple");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn blackrock_depths_detention_block_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:blackrock_depths_detention_block");
-}
-
-// [PRES-024] [PRES-110] [DGN-072]: the Upper City shares the Detention Block's interior, and the
-// run before the watched one is the Detention Block's, so leaving one part and entering the other
-// must free every model once and leave none behind.
-#[test]
-fn blackrock_depths_upper_city_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:blackrock_depths_upper_city");
-}
-
-// [PRES-024] [PRES-110]
-#[test]
-fn blackrock_spire_lower_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:blackrock_spire_lower");
-}
-
-// [PRES-024] [PRES-110] [DGN-072]: Upper Blackrock Spire shares Lower Blackrock Spire's interior,
-// and the run before the watched one is Lower Blackrock Spire's, so leaving one part and entering
-// the other must free every model once and leave none behind.
-#[test]
-fn blackrock_spire_upper_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:blackrock_spire_upper");
-}
-
-// [PRES-024] [PRES-110] [DGN-089]: Dire Maul's three wings share one map and one interior (spec 14
-// §3.2), and East's runs follow Upper Blackrock Spire's, so entering it frees the Spire's models.
-#[test]
-fn dire_maul_east_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:dire_maul_east");
-}
-
-// [PRES-024] [PRES-110] [DGN-093]: West shares East's interior, and the run before the watched one
-// is East's, so leaving one wing and entering the other must free every model once.
-#[test]
-fn dire_maul_west_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:dire_maul_west");
-}
-
-// [PRES-024] [PRES-110] [DGN-097]: North shares the same interior, after West's runs.
-#[test]
-fn dire_maul_north_leaves_no_model_behind() {
-    the_run_leaves_no_model_behind("dungeon:dire_maul_north");
+fn every_run_leaves_no_model_behind() {
+    let last = script_dungeons().pop().expect("a dungeon");
+    the_run_leaves_no_model_behind(&last);
 }

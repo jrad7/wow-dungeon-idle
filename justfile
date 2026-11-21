@@ -47,7 +47,8 @@ check:
     if [ $was_clean = 1 ] && clean && [ "$(git rev-parse 'HEAD^{tree}')" = "$tree" ]; then echo "$tree" >> "$stamp"; fi
 
 # What `just check` runs, every time.
-check-all: fmt clippy lint-fence deny test wasm-sim validate golden lint-repo tools-test
+# (`test` already replays the goldens, idle-sim's `golden` test; the `golden` recipe is for CI's log.)
+check-all: fmt clippy lint-fence deny test wasm-sim validate lint-repo tools-test
 
 # Everything CI runs: hard recipes in order, then warn-only recipes.
 ci: fmt clippy lint-fence deny test test-wasm validate golden smoke schema coverage-tags lint-repo tools-test check-wenilla

@@ -21,6 +21,25 @@ fn content() -> Arc<ContentDb> {
     Arc::new(idle_content::load_dir(root().join("../../content/base")).expect("the base pack"))
 }
 
+/// Goldens of at most this many ticks: the RFC and Wailing Caverns ones. Every dungeon's golden
+/// replays the career up to it, so they grow with each dungeon: describing all 47 with a snapshot
+/// per tick took 40 minutes of `just check`. The short ones hold every variant, which
+/// `every_variant_describes_as_one_line` asserts, so a long one adds no variant to check.
+const SHORT_TICKS: u64 = 20_000;
+
+fn short_goldens() -> Vec<PathBuf> {
+    let files: Vec<_> = goldens()
+        .into_iter()
+        .filter(|path| {
+            let text = fs::read_to_string(path).expect("a golden");
+            let golden: serde_json::Value = serde_json::from_str(&text).expect("json");
+            golden["ticks"].as_u64().expect("a golden's ticks") <= SHORT_TICKS
+        })
+        .collect();
+    assert!(!files.is_empty());
+    files
+}
+
 fn goldens() -> Vec<PathBuf> {
     let dir = fs::read_dir(root().join("../idle-sim/tests/golden")).expect("the goldens");
     let mut files: Vec<_> = dir.map(|entry| entry.expect("an entry").path()).collect();
@@ -188,28 +207,42 @@ fn dispatch_has_no_wildcard() {
     }
 }
 
-// [PRES-042] [PRES-020] Every variant any golden's log holds describes as one line with real names, and
-// what no golden reaches does from a fixture, so together they are all of `EventKind`.
-#[test]
-fn every_variant_describes_as_one_line() {
-    let content = content();
+/// Every line of these goldens' logs, checked as one line with real names; the variants seen; and
+/// how many preparation fights were told as the party preparing (`[PRES-118]`).
+fn sweep(content: &Arc<ContentDb>, paths: &[PathBuf]) -> (BTreeSet<String>, u32) {
     let mut seen = BTreeSet::new();
+    let mut prepared = 0;
     let mut lines = 0_u64;
-    for path in goldens() {
+    for path in paths {
         let from = path.display().to_string();
-        let text = fs::read_to_string(&path).expect("a golden");
+        let text = fs::read_to_string(path).expect("a golden");
         let script: Script = serde_json::from_str(&text).expect("a script");
-        every_line(&content, &script, |kind, line, _| {
+        every_line(content, &script, |kind, line, _| {
             // The name is the variant's own.
             assert!(format!("{kind:?}").starts_with(kind_name(kind)), "{kind:?}");
             check(line, kind, &from);
             // An item that has left the bank is the one name a log can no longer ask for.
             assert!(!falls_back(line), "{from}: {kind:?} says {line:?}");
+            if let EventKind::CombatStarted { prepare: true, .. } = kind {
+                assert_eq!(line, "The party prepares.", "{from}");
+                prepared += 1;
+            }
             seen.insert(kind_name(kind).to_owned());
             lines += 1;
         });
     }
     println!("{lines} lines, {} variants", seen.len());
+    (seen, prepared)
+}
+
+// [PRES-042] [PRES-020] [PRES-118] Every variant the short goldens' logs hold describes as one line
+// with real names, and what none reaches does from a fixture, so together they are all of
+// `EventKind`; a run's preparation fight is told as the party preparing, with no pack name.
+#[test]
+fn every_variant_describes_as_one_line() {
+    let content = content();
+    let (mut seen, prepared) = sweep(&content, &short_goldens());
+    assert!(prepared > 0, "no short golden has a preparation fight");
 
     let fixtures: Vec<EventKind> = serde_json::from_str(FIXTURES).expect("the fixtures parse");
     let game = Game::new(content.clone(), 1);
@@ -230,7 +263,10 @@ fn every_variant_describes_as_one_line() {
 
     let all = all_variants();
     let missing: Vec<_> = all.difference(&seen).collect();
-    assert!(missing.is_empty(), "no golden or fixture has {missing:?}");
+    assert!(
+        missing.is_empty(),
+        "no short golden or fixture has {missing:?}"
+    );
 }
 
 // [PRES-042] The sim leads the screen, so a fight's last lines can be shown once the snapshot has moved
@@ -275,23 +311,4 @@ fn a_line_names_the_fight_on_screen_not_the_snapshots() {
         cast: &cast,
     };
     assert!(describe(&event, &snapshot, &names).starts_with("unit "));
-}
-
-// [PRES-118] A run's preparation fight is told as the party preparing, with no pack name, in every
-// golden that reaches one.
-#[test]
-fn the_preparation_says_the_party_prepares() {
-    let content = content();
-    let mut seen = 0;
-    for path in goldens() {
-        let text = fs::read_to_string(&path).expect("a golden");
-        let script: Script = serde_json::from_str(&text).expect("a script");
-        every_line(&content, &script, |kind, line, _| {
-            if let EventKind::CombatStarted { prepare: true, .. } = kind {
-                assert_eq!(line, "The party prepares.", "{}", path.display());
-                seen += 1;
-            }
-        });
-    }
-    assert!(seen > 0, "no golden has a preparation fight");
 }

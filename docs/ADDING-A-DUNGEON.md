@@ -271,7 +271,7 @@ apart on a tiled map; Dire Maul's three are one WMO, `kl_diremaul/kl_diremaul_in
 every wing's `interior.wmo` names (spec 14 §3.2). The boxes keep the spawns apart, not the scene:
 each run loads the whole interior, and only the box decides which spawns are its creatures. So a
 wing's walk must stay in its own box (step 5), and the app frees the shared model once per run
-(step 8's `models_freed` test per wing). The hall view is shared too (`kl_diremaul.wmo` on map 1),
+(`models_freed.rs`'s `every_run_leaves_no_model_behind` holds every run of the `check` script to it). The hall view is shared too (`kl_diremaul.wmo` on map 1),
 but each wing has its own camera at its own exit; `content_base.rs`
 `two_dungeons_may_share_an_interior` allows a shared hall view only for one-portal parts, so wings
 that start apart get their own (I55.8). **Census three wings at triage.** Draft all three rows'
@@ -806,8 +806,6 @@ item display's sleeve (25801). Name them in the commit. Run `just check-wenilla`
 
 These name dungeons by design. Add the new one to each:
 
-- `crates/idle-app/tests/app/models_freed.rs`: one `#[test]` per dungeon of the `check` script,
-  so the long runs go in parallel (`<slug>_leaves_no_model_behind`).
 - `crates/idle-app/scripts/check.json`, `whole.json` and `varied.json`: three `StartRun` blocks for
   the new dungeon after the previous one's. Since issue #42 the scripts farm as a player does (two
   Ragefire Chasm runs, three of each other dungeon, a wipe allowed): randoms are one tank, one healer
@@ -827,8 +825,7 @@ These name dungeons by design. Add the new one to each:
   Downs' level-34 randoms clear about one run in three, and seed 43 wiped ten and cleared the
   eleventh, so the scripts give it eleven runs (I46.6). Uldaman went the same way: seed 43 cleared
   its third run before balance and its fifth after, so the scripts give it five (I47.7, I47.8).
-  Zul'Farrak's three runs were enough (seed 43 cleared its first). Its `models_freed` test is the
-  longest app test (about 121 s). Maraudon's three were enough too (seed 43 wipes the first, at the
+  Zul'Farrak's three runs were enough (seed 43 cleared its first). Maraudon's three were enough too (seed 43 wipes the first, at the
   Thessala Hydras, and clears the second, I49.8). `whole`'s 8 h offline step farms the newest
   dungeon, so it wiped every one of its 151 Maraudon runs before balance; that is the tune's to
   read, not a script fault (Zul'Farrak's I48.5 did the same). The Temple of Atal'Hakkar's three
@@ -1074,7 +1071,7 @@ times), for a check against a plan or a branch
   `tests/fixture_wmo.rs`, `README.md` (I55.4).
 - Assets: `tools/asset-manifest/files.txt`, `tools/asset-manifest/preload.txt` (gen).
 - App: `crates/idle-app/scripts/{check,whole,varied,career}.json` (`career.json` only for a seed
-  move), `crates/idle-app/tests/app/summary.rs` (its seed, when the XP curve moves), `crates/idle-app/tests/app/models_freed.rs`,
+  move), `crates/idle-app/tests/app/summary.rs` (its seed, when the XP curve moves),
   `crates/idle-app/tests/app/hall.rs`, `crates/idle-app/tests/app/whole.rs` (seed notes, or the
   wiped-last-dungeon allowance, step 8), `crates/idle-app/README.md`, `crates/idle-app/src/script.rs`
   (seed notes), `crates/idle-app/src/tables/fx.rs` (abilities with no visual),
