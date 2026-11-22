@@ -92,3 +92,4 @@ pub type EventKey = Key<kind::Event>;
 pub type CreatureKey = Key<kind::Creature>;
 pub type LootTableKey = Key<kind::Loot>;
 pub type ItemKey = Key<kind::Item>;
+pub type MissionDefKey = Key<kind::Mission>;

@@ -26,7 +26,10 @@ errors; partial loads are never returned.
   equal-chance group of Uncommon+ equipment, `[PROG-062]`; `PackDef`, `CreatureDef`,
   `BoonDef`, `EventDef`, `ModifierDef` with its `ModifierEnemies` filter), `guild` (`RaceDef`, `TraitDef`,
   `NamesDef`), `progression` (`ItemDef`, `LootTableDef`, `TalentDef`,
-  `Slot`…), `policy` (`PolicyDef`;
+  `Slot`…), `missions` (`MissionDef`, `MissionRewards`, `MissionGear`,
+  `MissionCategory`: guild missions, kind `mission`, spec 07 §4.9, issue #61;
+  the `[CONTENT-035]` invariants live in `validate`, the board and odds
+  tuning in `GuildTuning.missions`), `policy` (`PolicyDef`;
   `check_rules(kind, rules)` → `RuleProblem`s and `Preference::fits(kind)`,
   shared by the validator and the sim's `SetPolicy`), `tuning` (`TuningDef`, one variant per
   `tuning:*` table), `common` (shared enums, `BaseStats`, `Source`).

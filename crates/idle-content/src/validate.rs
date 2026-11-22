@@ -63,6 +63,10 @@ const AUTOSAVE_TICKS_MIN: u32 = 100;
 const GEAR_SET_STARTER: &str = "starter";
 /// The tag that marks random-starter-gear items (spec 08 §3.6).
 const RANDOM_GEAR_TAG: &str = "random_gear";
+/// `[CONTENT-035]` mission bounds (spec 07 §5.1).
+const MISSION_HEROES_MAX: u8 = 3;
+const MISSION_DURATION_TICKS: std::ops::RangeInclusive<u32> = 600..=36_000;
+const BOARD_REFRESH_TICKS_MIN: u32 = 600;
 
 const ALL_CHOICE_KINDS: [ChoiceKind; 8] = [
     ChoiceKind::BoonPick,
@@ -101,6 +105,7 @@ pub(crate) fn check(t: &Tables, tuning: &PartialTuning, staging: &Staging, d: &m
     v.creatures();
     v.loot();
     v.items();
+    v.missions();
     v.tuning_tables();
     v.tags();
     v.unused();
@@ -1828,6 +1833,81 @@ impl V<'_> {
 
     // --- spec 03 §6 ([SIM-041]) ------------------------------------------
 
+    // --- spec 07 §5.1 missions (`[CONTENT-035]`, issue #61) -------------
+
+    fn missions(&mut self) {
+        let t = self.t;
+        for (k, m) in t.missions.iter() {
+            let id = t.missions.id_of(k);
+            if m.min_heroes == 0 || m.min_heroes > m.max_heroes || m.max_heroes > MISSION_HEROES_MAX
+            {
+                self.err(
+                    id,
+                    f("max_heroes"),
+                    format!("must have 1 <= min_heroes <= max_heroes <= {MISSION_HEROES_MAX}"),
+                );
+            }
+            if !MISSION_DURATION_TICKS.contains(&m.duration_ticks) {
+                self.err(
+                    id,
+                    f("duration_ticks"),
+                    format!(
+                        "must be in {}..={}",
+                        MISSION_DURATION_TICKS.start(),
+                        MISSION_DURATION_TICKS.end()
+                    ),
+                );
+            }
+            if u64::from(m.fail_bp) + u64::from(m.crit_bp) > 10_000 {
+                self.err(id, f("crit_bp"), "fail_bp + crit_bp must be <= 10000");
+            }
+            if m.board_weight == 0 {
+                self.err(id, f("board_weight"), "must be > 0");
+            }
+            let r = &m.rewards;
+            if let Some([lo, hi]) = r.copper_per_level
+                && lo > hi
+            {
+                self.err(id, f("rewards.copper_per_level"), "must have lo <= hi");
+            }
+            if let Some(gear) = &r.gear {
+                if gear.count == 0 {
+                    self.err(id, f("rewards.gear.count"), "must be >= 1");
+                }
+                let fits = t.items.iter().any(|(_, item)| {
+                    item.tags.iter().any(|tag| tag == RANDOM_GEAR_TAG)
+                        && gear.armor_types.contains(&item.armor_type)
+                });
+                if !fits {
+                    self.err(
+                        id,
+                        f("rewards.gear.armor_types"),
+                        format!("no `{RANDOM_GEAR_TAG}` item has one of these armor types"),
+                    );
+                }
+            }
+            if r.is_empty() {
+                self.err(
+                    id,
+                    f("rewards"),
+                    "must give XP, gold, loot, gear or a recruit",
+                );
+            }
+        }
+        if let Some(g) = &self.tuning.guild {
+            let start = g.starting_level;
+            if !t.missions.iter().any(|(_, m)| m.min_level <= start) {
+                let file = self.kind_file(t.missions.ids(), "missions.json");
+                self.err_file(
+                    &file,
+                    format!(
+                        "no mission has min_level <= tuning:guild starting_level ({start}), so a new guild's board is empty (spec 07 §5.1)"
+                    ),
+                );
+            }
+        }
+    }
+
     fn policies(&mut self) {
         let t = self.t;
         let mut by_choice: BTreeMap<ChoiceKind, &str> = BTreeMap::new();
@@ -1988,6 +2068,26 @@ impl V<'_> {
             }
             if g.starter_trait_slate == 0 {
                 self.err(id, f("starter_trait_slate"), "must be >= 1");
+            }
+            // [CONTENT-035] the mission board (spec 07 §3.10, §5.1).
+            let m = &g.missions;
+            if m.board_size == 0 {
+                self.err(id, f("missions.board_size"), "must be >= 1");
+            }
+            if m.board_refresh_ticks < BOARD_REFRESH_TICKS_MIN {
+                self.err(
+                    id,
+                    f("missions.board_refresh_ticks"),
+                    format!("must be >= {BOARD_REFRESH_TICKS_MIN}"),
+                );
+            }
+            for (field, bp) in [
+                ("fail_bp_min", m.fail_bp_min),
+                ("crit_bp_max", m.crit_bp_max),
+            ] {
+                if bp > 10_000 {
+                    self.err(id, f(format!("missions.{field}")), "must be <= 10000");
+                }
             }
             self.rarity_auras(&g.rarity_stat_mult_bp);
         }

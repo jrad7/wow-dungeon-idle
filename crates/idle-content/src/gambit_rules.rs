@@ -118,6 +118,7 @@ impl Tables {
             kind::Creature::PREFIX => self.creatures.contains(id),
             kind::Loot::PREFIX => self.loot.contains(id),
             kind::Item::PREFIX => self.items.contains(id),
+            kind::Mission::PREFIX => self.missions.contains(id),
             _ => false,
         }
     }

@@ -51,7 +51,15 @@
         "min": 3,
         "max": 24
       },
-      "starter_trait_slate": 3
+      "starter_trait_slate": 3,
+      "missions": {
+        "board_size": 5,
+        "board_refresh_ticks": 18000,
+        "fail_bp_per_level_over": 200,
+        "fail_bp_per_extra_hero": 300,
+        "fail_bp_min": 500,
+        "crit_bp_max": 5000
+      }
     }
   ]
 }

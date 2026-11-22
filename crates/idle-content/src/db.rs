@@ -17,6 +17,7 @@ use crate::file::PackManifest;
 use crate::guild::{NamesDef, RaceDef, TraitDef};
 use crate::id::{Id, Kind, kind};
 use crate::key::{ClassKey, Key, SpecKey};
+use crate::missions::MissionDef;
 use crate::policy::PolicyDef;
 use crate::progression::{ItemDef, LootTableDef, TalentDef};
 use crate::refs::HasRefs;
@@ -49,6 +50,7 @@ macro_rules! for_each_table_kind {
             creatures: Creature => CreatureDef;
             loot: Loot => LootTableDef;
             items: Item => ItemDef;
+            missions: Mission => MissionDef;
         }
     };
 }

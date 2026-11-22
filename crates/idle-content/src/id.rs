@@ -71,6 +71,7 @@ pub mod kind {
         Creature => "creature", "CreatureId";
         Loot => "loot", "LootId";
         Item => "item", "ItemId";
+        Mission => "mission", "MissionDefId";
     }
 }
 
@@ -93,6 +94,7 @@ pub type EventId = Id<kind::Event>;
 pub type CreatureId = Id<kind::Creature>;
 pub type LootId = Id<kind::Loot>;
 pub type ItemId = Id<kind::Item>;
+pub type MissionDefId = Id<kind::Mission>;
 
 /// `[DOM-001]` slugs are `[a-z0-9_.]+`.
 pub fn is_valid_slug(slug: &str) -> bool {

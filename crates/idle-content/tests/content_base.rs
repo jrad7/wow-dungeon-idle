@@ -6369,3 +6369,48 @@ fn no_loot_table_reaches_a_winter_veil_hat() {
         .collect();
     assert_eq!(named, Vec::<String>::new());
 }
+
+// [CONTENT-035] [GUILD-048] Issue #61's starter catalogue: ten missions, and
+// the alchemy table they roll, load from content/base.
+#[test]
+fn missions_load_from_base_pack() {
+    use idle_content::missions::MissionCategory;
+    let db = base();
+    let missions = db.table::<kind::Mission>();
+    assert_eq!(
+        missions.ids().collect::<Vec<_>>(),
+        [
+            "mission:alchemy",
+            "mission:blacksmithing",
+            "mission:bounty_board",
+            "mission:escort_caravan",
+            "mission:leatherworking",
+            "mission:quest_chain",
+            "mission:recruitment_drive",
+            "mission:skin_and_sell",
+            "mission:tailoring",
+            "mission:treasure_hunt",
+        ]
+    );
+    let start = db.tuning().guild.starting_level;
+    for (k, m) in missions.iter() {
+        let id = missions.id_of(k);
+        assert!(
+            (6000..=18000).contains(&m.duration_ticks),
+            "{id}: 10-30 min"
+        );
+        if m.category == MissionCategory::Recruit {
+            assert!(m.rewards.recruit, "{id}");
+        }
+    }
+    assert!(missions.iter().any(|(_, m)| m.min_level <= start));
+    let alchemy = missions
+        .by_id(&idle_content::id::MissionDefId::new("mission:alchemy").unwrap())
+        .unwrap();
+    assert_eq!(
+        alchemy.rewards.loot.as_ref().map(|l| l.as_str()),
+        Some("loot:mission.alchemy")
+    );
+    let m = &db.tuning().guild.missions;
+    assert_eq!((m.board_size, m.board_refresh_ticks), (5, 18000));
+}

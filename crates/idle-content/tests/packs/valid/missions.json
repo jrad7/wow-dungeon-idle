@@ -1,0 +1,19 @@
+{
+  "kind": "mission",
+  "items": [
+    {
+      "id": "mission:bounty_board",
+      "name": "Bounty Board",
+      "icon": "INV_Misc_Note_01",
+      "category": "quest",
+      "description": "Work through the town's bounty board.",
+      "min_level": 1,
+      "min_heroes": 1,
+      "max_heroes": 3,
+      "duration_ticks": 6000,
+      "fail_bp": 1000,
+      "crit_bp": 1000,
+      "rewards": { "xp_bp_of_level": 3000 }
+    }
+  ]
+}

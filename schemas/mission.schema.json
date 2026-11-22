@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mission content file",
+  "description": "One content file: a single `kind` and its `items`.",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MissionDef"
+      }
+    },
+    "kind": {
+      "$ref": "#/$defs/Kind_mission"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "items"
+  ],
+  "$defs": {
+    "ArmorType": {
+      "type": "string",
+      "enum": [
+        "none",
+        "cloth",
+        "leather",
+        "mail",
+        "plate",
+        "shield"
+      ]
+    },
+    "Kind_mission": {
+      "type": "string",
+      "const": "mission"
+    },
+    "LootId": {
+      "type": "string",
+      "pattern": "^loot:[a-z0-9_.]+$"
+    },
+    "MissionCategory": {
+      "description": "What a mission is about, for display only: the rewards decide what it\ndoes (spec 07 §4.9).",
+      "type": "string",
+      "enum": [
+        "quest",
+        "gold",
+        "tradeskill",
+        "recruit",
+        "escort",
+        "treasure"
+      ]
+    },
+    "MissionDef": {
+      "description": "A guild mission (spec 07 §4.9). Kind `mission`.",
+      "type": "object",
+      "properties": {
+        "board_weight": {
+          "description": "Weight of the board draw (`[GUILD-048]`).",
+          "type": "integer",
+          "format": "uint32",
+          "default": 100,
+          "minimum": 0
+        },
+        "category": {
+          "$ref": "#/$defs/MissionCategory"
+        },
+        "crit_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "description": {
+          "type": "string"
+        },
+        "duration_ticks": {
+          "description": "Game ticks (spec 07 §3.10 Time).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "fail_bp": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "icon": {
+          "description": "A client icon name (`Interface/Icons/<icon>`).",
+          "type": "string"
+        },
+        "id": {
+          "$ref": "#/$defs/MissionDefId"
+        },
+        "max_heroes": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "min_heroes": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "min_level": {
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rewards": {
+          "$ref": "#/$defs/MissionRewards"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "icon",
+        "category",
+        "description",
+        "min_level",
+        "min_heroes",
+        "max_heroes",
+        "duration_ticks",
+        "fail_bp",
+        "crit_bp",
+        "rewards"
+      ]
+    },
+    "MissionDefId": {
+      "type": "string",
+      "pattern": "^mission:[a-z0-9_.]+$"
+    },
+    "MissionGear": {
+      "description": "A gear reward: the spec 07 §3.10 gear pick over `random_gear` items of\nthese armor types, made `count` times.",
+      "type": "object",
+      "properties": {
+        "armor_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArmorType"
+          }
+        },
+        "count": {
+          "type": "integer",
+          "format": "uint8",
+          "default": 1,
+          "maximum": 255,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "armor_types"
+      ]
+    },
+    "MissionRewards": {
+      "description": "What a mission pays (spec 07 §4.9). XP and gold are scaled by the\noutcome; a failure gives no items and no recruit.",
+      "type": "object",
+      "properties": {
+        "copper_per_level": {
+          "description": "`[lo, hi]` copper per hero, times the hero's level.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "maxItems": 2,
+          "minItems": 2
+        },
+        "crit_reward_bp": {
+          "description": "XP and gold scale on a critical success.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 20000,
+          "minimum": 0
+        },
+        "fail_reward_bp": {
+          "description": "XP and gold scale on a failure.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 2500,
+          "minimum": 0
+        },
+        "gear": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MissionGear"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "loot": {
+          "description": "A loot table rolled with stream `mission` (once, twice on a critical).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LootId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "recruit": {
+          "description": "One candidate on a success or critical (spec 07 §3.10 Recruit).",
+          "type": "boolean",
+          "default": false
+        },
+        "xp_bp_of_level": {
+          "description": "Each hero gains this share (bp) of their own `xp_next`.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 0,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Source": {
+      "description": "Provenance of a definition (`[CONTENT-012]`); the sim ignores it.",
+      "type": "object",
+      "properties": {
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vmangos_entry": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "vmangos_table": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

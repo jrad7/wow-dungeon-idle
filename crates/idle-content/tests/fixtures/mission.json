@@ -1,0 +1,15 @@
+{ "kind": "mission", "items": [
+  { "id": "mission:alchemy", "name": "Alchemy", "icon": "Trade_Alchemy",
+    "category": "tradeskill", "description": "Brew elixirs for the guild.",
+    "min_level": 10, "min_heroes": 1, "max_heroes": 1, "duration_ticks": 12000,
+    "fail_bp": 1000, "crit_bp": 1500,
+    "rewards": { "loot": "loot:mission.alchemy" } },
+  { "id": "mission:treasure_hunt", "name": "Treasure Hunt", "icon": "INV_Misc_Map_01",
+    "category": "treasure", "description": "Follow an old map.",
+    "min_level": 20, "min_heroes": 1, "max_heroes": 3, "duration_ticks": 18000,
+    "fail_bp": 5000, "crit_bp": 1500, "board_weight": 50,
+    "rewards": { "xp_bp_of_level": 1000, "copper_per_level": [50, 100],
+      "gear": { "armor_types": ["cloth", "plate"], "count": 2 }, "recruit": true,
+      "fail_reward_bp": 0, "crit_reward_bp": 30000 },
+    "tags": ["test"], "notes": "every field set" }
+]}

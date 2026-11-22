@@ -124,12 +124,32 @@ pub struct GuildTuning {
     pub guild_name_rules: NameRules,
     /// Traits on the created hero's `StarterTrait` slate (spec 07 §3.2).
     pub starter_trait_slate: u8,
+    /// Guild missions (spec 07 §3.10, §4.6; issue #61).
+    pub missions: MissionTuning,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<Source>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+}
+
+/// `tuning:guild.missions` (spec 07 §3.10, §4.6; issue #61).
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct MissionTuning {
+    /// Offers on the mission board (`[GUILD-048]`).
+    pub board_size: u8,
+    /// Game ticks between board redraws.
+    pub board_refresh_ticks: u32,
+    /// Fail chance off per level the group's mean is above `min_level`.
+    pub fail_bp_per_level_over: u32,
+    /// Fail chance off per hero above `min_heroes`.
+    pub fail_bp_per_extra_hero: u32,
+    /// Floor of the fail chance.
+    pub fail_bp_min: u32,
+    /// Cap of the critical chance.
+    pub crit_bp_max: u32,
 }
 
 /// `tuning:run` (spec 06 §4.6).

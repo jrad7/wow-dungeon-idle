@@ -14,6 +14,7 @@ use crate::abilities::{AbilityDef, AuraDef};
 use crate::classes::ClassDef;
 use crate::combat::GambitListDef;
 use crate::guild::{NamesDef, RaceDef, TraitDef};
+use crate::missions::MissionDef;
 use crate::policy::PolicyDef;
 use crate::progression::{ItemDef, LootTableDef, TalentDef};
 use crate::run::{BoonDef, CreatureDef, DungeonDef, EventDef, ModifierDef, PackDef};
@@ -68,6 +69,7 @@ def_kinds! {
     CreatureDef => "creature";
     LootTableDef => "loot";
     ItemDef => "item";
+    MissionDef => "mission";
 }
 
 impl DefKind for TuningDef {

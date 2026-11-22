@@ -37,6 +37,14 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 - **Boons** (task 1.10.2): 24 vanilla-themed boons, 6 offense, 5 defense,
   5 healing, 4 utility, 4 cursed (each with its curse downside), auras in
   `auras/boons.json`.
+- **Missions** (issue #61, I61.2, spec 07 §3.10, §4.9): the ten starter guild
+  missions in `missions.json` (rough numbers), and `loot/missions.json`'s
+  `loot:mission.alchemy` (1-3 of one elixir of `items/consumables.json`). The
+  board and odds tuning is `tuning/guild.json`'s `missions` block.
+  Blacksmithing and Leatherworking need level 30, where the first
+  `random_gear` mail and leather sit (base has no `random_gear` plate). Icons
+  `Trade_*`, `INV_Misc_Bag_10` and `INV_Misc_GroupNeedMore` are client icon
+  names not used elsewhere yet; a wrong one shows a placeholder.
 - **Events** (task 1.10.2): the six of spec 06 §3.7 (`events.json`), all in
   RFC's event table. Their fights and loot live in `events/` (Mimic,
   Wandering Brute, Lurking Ambushers, placeholder stats near RFC elites);

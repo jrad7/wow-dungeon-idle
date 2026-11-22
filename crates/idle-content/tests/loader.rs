@@ -1185,3 +1185,88 @@ fn boss_loot_floor_must_be_one_equal_chance_group_of_uncommon_equipment() {
         assert!(floor_errs[0].contains("[PROG-062]"), "{name}: {errs:?}");
     }
 }
+
+// [CONTENT-035] a mission's party size is 1 <= min_heroes <= max_heroes <= 3.
+#[test]
+fn mission_with_bad_hero_bounds_is_rejected() {
+    for (min, max) in [(0, 1), (2, 1), (1, 4)] {
+        let mut files = read_pack("valid");
+        with_edit(&mut files, "missions.json", |v| {
+            v["items"][0]["min_heroes"] = serde_json::json!(min);
+            v["items"][0]["max_heroes"] = serde_json::json!(max);
+        });
+        assert_eq!(
+            errors_of(load_files(&files)),
+            [
+                "error: missions.json: mission:bounty_board: max_heroes: must have 1 <= min_heroes <= max_heroes <= 3"
+            ],
+            "min_heroes {min}, max_heroes {max}"
+        );
+    }
+}
+
+// [CONTENT-035] a mission's loot table must resolve.
+#[test]
+fn mission_with_unknown_loot_table_is_rejected() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "missions.json", |v| {
+        v["items"][0]["rewards"]["loot"] = serde_json::json!("loot:mission.nowhere");
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: missions.json: mission:bounty_board: rewards.loot: `loot:mission.nowhere` does not exist"
+        ]
+    );
+}
+
+// [CONTENT-035] a mission must pay something; zero copper counts as none.
+#[test]
+fn mission_with_no_reward_is_rejected() {
+    for rewards in [
+        serde_json::json!({}),
+        serde_json::json!({ "copper_per_level": [0, 0], "fail_reward_bp": 5000 }),
+    ] {
+        let mut files = read_pack("valid");
+        with_edit(&mut files, "missions.json", |v| {
+            v["items"][0]["rewards"] = rewards.clone();
+        });
+        assert_eq!(
+            errors_of(load_files(&files)),
+            [
+                "error: missions.json: mission:bounty_board: rewards: must give XP, gold, loot, gear or a recruit"
+            ],
+            "{rewards}"
+        );
+    }
+}
+
+// [CONTENT-035] a new guild's board is never empty: some mission has
+// min_level <= tuning:guild starting_level.
+#[test]
+fn missions_must_include_one_a_new_guild_can_take() {
+    let mut files = read_pack("valid");
+    with_edit(&mut files, "missions.json", |v| {
+        v["items"][0]["min_level"] = serde_json::json!(14);
+    });
+    assert_eq!(
+        errors_of(load_files(&files)),
+        [
+            "error: missions.json: no mission has min_level <= tuning:guild starting_level (13), so a new guild's board is empty (spec 07 §5.1)"
+        ]
+    );
+}
+
+// [CONTENT-035] the serde defaults of spec 07 §4.9.
+#[test]
+fn mission_defaults_are_the_specs() {
+    let db = valid();
+    let m = db
+        .by_id(&idle_content::id::MissionDefId::new("mission:bounty_board").unwrap())
+        .unwrap();
+    assert_eq!(m.board_weight, 100);
+    assert_eq!(m.rewards.fail_reward_bp, 2500);
+    assert_eq!(m.rewards.crit_reward_bp, 20000);
+    assert!(!m.rewards.recruit);
+    assert_eq!(m.rewards.loot, None);
+}

@@ -22,6 +22,7 @@ use crate::db::{
 use crate::error::{ContentError, Diagnostics, Severity};
 use crate::file::{DefKind, PackManifest};
 use crate::guild::{NamesDef, RaceDef, TraitDef};
+use crate::missions::MissionDef;
 use crate::policy::PolicyDef;
 use crate::progression::{ItemDef, LootTableDef, TalentDef};
 use crate::run::{BoonDef, CreatureDef, DungeonDef, EventDef, ModifierDef, PackDef};

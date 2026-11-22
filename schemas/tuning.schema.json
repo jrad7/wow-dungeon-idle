@@ -187,6 +187,58 @@
       "type": "string",
       "const": "tuning"
     },
+    "MissionTuning": {
+      "description": "`tuning:guild.missions` (spec 07 §3.10, §4.6; issue #61).",
+      "type": "object",
+      "properties": {
+        "board_refresh_ticks": {
+          "description": "Game ticks between board redraws.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "board_size": {
+          "description": "Offers on the mission board (`[GUILD-048]`).",
+          "type": "integer",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
+        "crit_bp_max": {
+          "description": "Cap of the critical chance.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "fail_bp_min": {
+          "description": "Floor of the fail chance.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "fail_bp_per_extra_hero": {
+          "description": "Fail chance off per hero above `min_heroes`.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "fail_bp_per_level_over": {
+          "description": "Fail chance off per level the group's mean is above `min_level`.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "board_size",
+        "board_refresh_ticks",
+        "fail_bp_per_level_over",
+        "fail_bp_per_extra_hero",
+        "fail_bp_min",
+        "crit_bp_max"
+      ]
+    },
     "NameRules": {
       "description": "Name length bounds.",
       "type": "object",
@@ -738,6 +790,10 @@
               "maximum": 255,
               "minimum": 0
             },
+            "missions": {
+              "description": "Guild missions (spec 07 §3.10, §4.6; issue #61).",
+              "$ref": "#/$defs/MissionTuning"
+            },
             "name_rules": {
               "$ref": "#/$defs/NameRules"
             },
@@ -824,7 +880,8 @@
             "history_max",
             "name_rules",
             "guild_name_rules",
-            "starter_trait_slate"
+            "starter_trait_slate",
+            "missions"
           ]
         },
         {

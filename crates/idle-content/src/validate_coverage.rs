@@ -1433,6 +1433,68 @@ const CASES: &[Case] = &[
             "tuning:guild: starter_trait_slate: must be >= 1",
         ],
     },
+    // [CONTENT-035] the mission board tuning (spec 07 §5.1, issue #61).
+    Case {
+        name: "mission tuning bounds",
+        edit: |f| {
+            set(f, GUILD, 0, &["missions", "board_size"], json!(0));
+            set(
+                f,
+                GUILD,
+                0,
+                &["missions", "board_refresh_ticks"],
+                json!(599),
+            );
+            set(f, GUILD, 0, &["missions", "fail_bp_min"], json!(10_001));
+        },
+        want: &[
+            "tuning:guild: missions.board_size: must be >= 1",
+            "tuning:guild: missions.board_refresh_ticks: must be >= 600",
+            "tuning:guild: missions.fail_bp_min: must be <= 10000",
+        ],
+    },
+    // [CONTENT-035] every per-mission invariant (spec 07 §5.1, issue #61).
+    Case {
+        name: "mission bounds",
+        edit: |f| {
+            push_item(
+                f,
+                "missions.json",
+                json!({
+                    "id": "mission:bad", "name": "Bad", "icon": "INV_Misc_Note_01",
+                    "category": "treasure", "description": "Bad.",
+                    "min_level": 1, "min_heroes": 2, "max_heroes": 1,
+                    "duration_ticks": 599, "fail_bp": 9000, "crit_bp": 1001,
+                    "board_weight": 0,
+                    "rewards": {
+                        "copper_per_level": [5, 1],
+                        "gear": { "armor_types": ["plate"], "count": 0 }
+                    }
+                }),
+            )
+        },
+        want: &[
+            "mission:bad: max_heroes: must have 1 <= min_heroes <= max_heroes <= 3",
+            "mission:bad: duration_ticks: must be in 600..=36000",
+            "mission:bad: crit_bp: fail_bp + crit_bp must be <= 10000",
+            "mission:bad: board_weight: must be > 0",
+            "mission:bad: rewards.copper_per_level: must have lo <= hi",
+            "mission:bad: rewards.gear.count: must be >= 1",
+            "mission:bad: rewards.gear.armor_types: no `random_gear` item has one of these armor types",
+        ],
+    },
+    // [CONTENT-035] a mission that pays nothing, and a board a new guild cannot fill.
+    Case {
+        name: "mission with no reward above the starting level",
+        edit: |f| {
+            set(f, "missions.json", 0, &["min_level"], json!(14));
+            set(f, "missions.json", 0, &["rewards"], json!({}));
+        },
+        want: &[
+            "mission:bounty_board: rewards: must give XP, gold, loot, gear or a recruit",
+            "no mission has min_level <= tuning:guild starting_level (13)",
+        ],
+    },
     Case {
         name: "rarity aura missing or wrong",
         edit: |f| {

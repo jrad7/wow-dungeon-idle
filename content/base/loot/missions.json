@@ -1,0 +1,15 @@
+{
+  "kind": "loot",
+  "items": [
+    {
+      "id": "loot:mission.alchemy",
+      "entries": [
+        { "item": "item:elixir_of_minor_fortitude", "chance_bp": 0, "group": 1, "count": [1, 3] },
+        { "item": "item:elixir_of_lions_strength", "chance_bp": 0, "group": 1, "count": [1, 3] },
+        { "item": "item:elixir_of_wisdom", "chance_bp": 0, "group": 1, "count": [1, 3] },
+        { "item": "item:swiftness_potion", "chance_bp": 0, "group": 1, "count": [1, 3] }
+      ],
+      "notes": "Issue #61: what the Alchemy mission brews (`mission:alchemy`). One elixir of items/consumables.json, 1-3 of it, rolled with stream `mission`; the items go to the guild bank."
+    }
+  ]
+}

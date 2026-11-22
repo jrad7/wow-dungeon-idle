@@ -11,6 +11,7 @@ use crate::classes::{ClassDef, SpecDef};
 use crate::combat::{AbilityRef, Condition, Gambit, GambitListDef, TargetSelector};
 use crate::guild::{NamesDef, RaceDef, TraitDef};
 use crate::id::{Id, Kind};
+use crate::missions::MissionDef;
 use crate::policy::PolicyDef;
 use crate::progression::{ItemDef, LootTableDef, TalentDef, TalentGrant};
 use crate::run::{
@@ -281,6 +282,12 @@ impl HasRefs for BoonDef {
     fn refs(&self, r: &mut Refs, base: &str) {
         r.id(at(base, "aura"), &self.aura);
         r.opt(at(base, "downside"), &self.downside);
+    }
+}
+
+impl HasRefs for MissionDef {
+    fn refs(&self, r: &mut Refs, base: &str) {
+        r.opt(at(base, "rewards.loot"), &self.rewards.loot);
     }
 }
 

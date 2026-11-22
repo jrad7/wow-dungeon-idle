@@ -56,6 +56,7 @@ fn every_kind_round_trips() {
     round_trip::<CreatureDef>();
     round_trip::<LootTableDef>();
     round_trip::<ItemDef>();
+    round_trip::<MissionDef>();
 }
 
 // [DOM-030] [CONTENT-022] every file kind has a fixture under tests/fixtures.
@@ -641,6 +642,7 @@ fn every_kind_accepts_source_notes_and_tags() {
     provenance_survives::<CreatureDef>();
     provenance_survives::<LootTableDef>();
     provenance_survives::<ItemDef>();
+    provenance_survives::<MissionDef>();
 }
 
 // spec 11 §4: `tuning/save.json` is a tuning table; the spec's example parses.

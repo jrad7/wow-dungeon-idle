@@ -25,6 +25,7 @@ pub mod guild;
 pub mod id;
 pub mod key;
 pub mod load;
+pub mod missions;
 pub mod policy;
 pub mod progression;
 mod refs;
@@ -47,6 +48,7 @@ pub use guild::{NamesDef, RaceDef, TraitDef};
 pub use id::{Id, IdError, Kind};
 pub use key::*;
 pub use load::{MANIFEST, PackSource, SIM_VERSION, load_bytes, load_dir, load_dirs, load_layers};
+pub use missions::MissionDef;
 pub use policy::PolicyDef;
 pub use progression::{ItemDef, LootTableDef, TalentDef};
 pub use run::{
