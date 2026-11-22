@@ -63,6 +63,16 @@
           "item": "item:fixture_axe",
           "chance_bp": 3333,
           "group": 7
+        },
+        {
+          "item": "item:fixture_ring",
+          "chance_bp": 3333,
+          "group": 8
+        },
+        {
+          "item": "item:fixture_cape",
+          "chance_bp": 3333,
+          "group": 8
         }
       ],
       "source": {

@@ -30,7 +30,8 @@ pub struct TableSpec {
 }
 
 /// Every table the exporter reads. `spell_template` writes nothing: it only checks the
-/// hand-written abilities. The other reference-only tables of spec 09 §6 are for authors
+/// hand-written abilities. `conditions` writes nothing either: it only gates loot rows
+/// ([PROG-031]). The other reference-only tables of spec 09 §6 are for authors
 /// and are not here.
 pub const TABLES: &[TableSpec] = &[
     TableSpec {
@@ -64,6 +65,10 @@ pub const TABLES: &[TableSpec] = &[
     TableSpec {
         name: "reference_loot_template",
         filter: PatchFilter::PatchRange,
+    },
+    TableSpec {
+        name: "conditions",
+        filter: PatchFilter::None,
     },
     TableSpec {
         name: "spell_template",

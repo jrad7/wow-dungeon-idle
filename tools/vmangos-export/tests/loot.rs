@@ -12,8 +12,10 @@ use idle_content::tuning::CreatureConversion;
 use idle_content::{ContentDb, load_dirs};
 use vmangos_export::dump::Dump;
 use vmangos_export::inputs::Inputs;
+use vmangos_export::items::SKIPPED;
 use vmangos_export::loot::{
-    CHANCE_RAISED, CONDITION, GROUP_MADE_EXPLICIT, QUEST_ROW, REFERENCE_DROPPED, TABLE_PRUNED,
+    CHANCE_RAISED, CONDITION, EVENT_ROW, GROUP_MADE_EXPLICIT, QUEST_ROW, REFERENCE_DROPPED,
+    TABLE_PRUNED,
 };
 use vmangos_export::output::{DungeonSlug, GeneratedDir, Section, relative_path};
 use vmangos_export::source::TABLES;
@@ -319,7 +321,7 @@ fn a_condition_is_reported_and_the_row_kept() {
     let export = export_of(&sql()).unwrap();
     assert_eq!(
         export.report.lines(CONDITION),
-        ["creature 642: item 40100: 3"]
+        ["creature 642: item 40100: 3", "loot:ref.40300: item 40013: 109"]
     );
     let def = table(&export, dm(), "loot:sneeds_shredder");
     assert!(
@@ -506,5 +508,65 @@ fn the_pack_validator_rejects_a_reference_cycle_the_export_leaves() {
             .iter()
             .any(|error| error.to_string().contains("loot references form a cycle")),
         "{errors:?}",
+    );
+}
+
+// [PROG-031] issue #58: a row that only rolls during a game event never rolls here. The hat
+// alone in its group leaves the table with its group, is exported nowhere, and is listed
+// as an event row, not as a condition or a skipped item.
+#[test]
+fn an_event_row_is_skipped_and_reported() {
+    let export = export_of(&sql()).unwrap();
+    let def = table(&export, dm(), "loot:sneeds_shredder");
+    assert!(group(&def, 8).is_empty());
+    let rendered = export.plan.render();
+    assert!(
+        !rendered
+            .values()
+            .any(|text| text.contains("fixture_winter_hat")),
+    );
+    assert_eq!(
+        export.report.lines(EVENT_ROW),
+        [
+            "creature 642: item 40107: event 2",
+            "loot:ref.40300: item 40107: event 2",
+        ],
+    );
+    let named = |lines: Vec<&str>| lines.iter().any(|line| line.contains("40107"));
+    assert!(!named(export.report.lines(CONDITION)));
+    assert!(!named(export.report.lines(SKIPPED)));
+}
+
+// [PROG-031] a reversed event condition ("the event is not on") always holds: the row stays.
+#[test]
+fn a_reversed_event_row_is_kept() {
+    let export = export_of(&sql()).unwrap();
+    assert!(
+        group(&fixture_table(), 8)
+            .iter()
+            .any(|(item, _)| *item == "item:fixture_cape"),
+    );
+    assert!(
+        export
+            .report
+            .lines(CONDITION)
+            .contains(&"loot:ref.40300: item 40013: 109"),
+    );
+}
+
+// [PROG-031] [PROG-050] in vanilla the event row's third of the roll came out of the same
+// roll, so the two survivors keep a third each rather than sharing the whole of it.
+#[test]
+fn an_event_row_in_a_group_keeps_its_share() {
+    let export = export_of(&sql()).unwrap();
+    assert_eq!(
+        group(&table(&export, dm(), "loot:ref.40300"), 8),
+        [("item:fixture_ring", 3333), ("item:fixture_cape", 3333)],
+    );
+    assert!(
+        export
+            .report
+            .lines(GROUP_MADE_EXPLICIT)
+            .contains(&"loot:ref.40300: group 8: 2 of 3 equal rows, at 3333 bp"),
     );
 }

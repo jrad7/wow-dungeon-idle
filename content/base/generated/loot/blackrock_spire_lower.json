@@ -2943,11 +2943,6 @@
           "chance_bp": 10000
         },
         {
-          "item": "item:red_winter_hat",
-          "chance_bp": 10000,
-          "group": 2
-        },
-        {
           "item": "item:flightblade_throwing_axe",
           "chance_bp": 10000,
           "group": 3,

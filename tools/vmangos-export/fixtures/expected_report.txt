@@ -1,12 +1,13 @@
 Rows read, and at patch 10:
+  conditions: 3, 3
   creature: 8, 6
   creature_classlevelstats: 5, 5
   creature_equip_template: 3, 2
-  creature_loot_template: 17, 16
+  creature_loot_template: 18, 17
   creature_template: 8, 4
   item_display_info: 10, 10
-  item_template: 66, 64
-  reference_loot_template: 81, 81
+  item_template: 67, 65
+  reference_loot_template: 84, 84
   spell_template: 2, 1
 Items exported:
   creatures/deadmines.json: 1
@@ -38,10 +39,11 @@ Left out or not mapped:
   Item stack size dropped: 1
   Item stat dropped: 10
   Loot chance raised to 1 bp: 1
-  Loot group made explicit: 4
+  Loot event row skipped: 2
+  Loot group made explicit: 5
   Loot quest row skipped: 3
   Loot reference dropped: 6
-  Loot row condition not applied: 1
+  Loot row condition not applied: 2
   Loot table pruned: 3
   Spawned, no kit, not exported: 4
 
@@ -98,11 +100,15 @@ Item stat dropped (10):
   6447 Worn Turtle Shell Shield: block 6
 Loot chance raised to 1 bp (1):
   creature 11517: item 40012
-Loot group made explicit (4):
+Loot event row skipped (2):
+  creature 642: item 40107: event 2
+  loot:ref.40300: item 40107: event 2
+Loot group made explicit (5):
   loot:ref.40300: group 1: 2 of 4 equal rows, at 2500 bp
   loot:ref.40300: group 3: 2 of 2 equal rows, at 3500 bp
   loot:ref.40300: group 5: 2 of 2 equal rows, at 3000 bp
   loot:ref.40300: group 7: 2 of 3 equal rows, at 3333 bp
+  loot:ref.40300: group 8: 2 of 3 equal rows, at 3333 bp
 Loot quest row skipped (3):
   creature 11517: item 14146
   creature 11518: item 40104
@@ -114,8 +120,9 @@ Loot reference dropped (6):
   creature 642: loot:ref.40303 group 0
   creature 642: loot:ref.40304 group 3
   loot:ref.40302: loot:ref.40301 group 0
-Loot row condition not applied (1):
+Loot row condition not applied (2):
   creature 642: item 40100: 3
+  loot:ref.40300: item 40013: 109
 Loot table pruned (3):
   loot:ref.40301
   loot:ref.40302

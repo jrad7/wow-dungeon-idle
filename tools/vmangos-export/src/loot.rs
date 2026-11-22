@@ -1,14 +1,18 @@
 //! `generated/loot/<dungeon>.json`: one `LootTableDef` per kit creature with something
 //! to drop, and one per reference table those reach. Implements spec 08 §3.7, [PROG-030],
-//! [PROG-050], ADR-0019, spec 09 [CONTENT-033].
+//! [PROG-031], [PROG-050], ADR-0019, spec 09 [CONTENT-033].
 //!
 //! - `mincountOrRef` below 0 is a reference, processed `maxcount` times. It rolls on its
 //!   own chance, in any group, so it is never a member of a group.
 //! - A negative chance is a quest row. It is skipped, but in a group it still held its
 //!   share of the roll.
+//! - A row whose condition needs an active game event (`conditions` type 12, not reversed)
+//!   is skipped the same way ([PROG-031], issue #58): the game has no world events, so it
+//!   never rolls. A reference row so gated is dropped. Any other condition is reported and
+//!   the row kept.
 //! - A chance is percent to bp, rounded to nearest. A chance that rounds to 0 is 1 bp,
 //!   because 0 means an equal-chance entry.
-//! - A group that lost rows, to a quest row or a [PROG-030] skip, gives each surviving
+//! - A group that lost rows, to a quest row, an event row or a [PROG-030] skip, gives each surviving
 //!   equal-chance entry an explicit chance at its source share: what the source's
 //!   explicit chances left, split over the source's equal-chance rows, rounded down. Left
 //!   as they were, the survivors would share the lost rows' drop rate.
@@ -37,8 +41,11 @@ use crate::report::Report;
 
 /// Report list: a quest row, which is not a drop (spec 08 §3.7).
 pub const QUEST_ROW: &str = "Loot quest row skipped";
-/// Report list: a row's `condition_id`, which the sim does not have. The row is kept.
+/// Report list: a row's `condition_id` other than an active game event, which the sim
+/// does not have. The row is kept.
 pub const CONDITION: &str = "Loot row condition not applied";
+/// Report list: a row that only rolls during a game event, so never here ([PROG-031]).
+pub const EVENT_ROW: &str = "Loot event row skipped";
 /// Report list: a chance that rounds to 0 bp and became 1 bp.
 pub const CHANCE_RAISED: &str = "Loot chance raised to 1 bp";
 /// Report list: an equal-chance group that became explicit after losing rows.
@@ -49,6 +56,11 @@ pub const REFERENCE_DROPPED: &str = "Loot reference dropped";
 pub const TABLE_PRUNED: &str = "Loot table pruned";
 
 const CHANCE: &str = "ChanceOrQuestChance";
+/// `CONDITION_ACTIVE_GAME_EVENT` in vmangos' `conditions.type`.
+const CONDITION_ACTIVE_GAME_EVENT: i64 = 12;
+/// `CONDITION_FLAG_REVERSE_RESULT` in `conditions.flags`.
+const CONDITION_FLAG_REVERSE: i64 = 1;
+
 /// bp in 100 %.
 const BP: i64 = 10_000;
 /// Places that turn a percent into bp.
@@ -81,6 +93,8 @@ struct CreatureTable {
 /// Every kit creature's table and the reference tables they reach, in item entries.
 pub struct LootTables<'a> {
     rows: LootRows<'a>,
+    /// Event condition ids, to their event ([PROG-031]).
+    events: BTreeMap<i64, i64>,
     creatures: BTreeMap<i64, CreatureTable>,
     references: BTreeMap<i64, Vec<Entry>>,
     /// Where each surviving reference table goes: the first dungeon that reaches it.
@@ -110,6 +124,7 @@ impl<'a> LootTables<'a> {
             Ok(skip_reason(*row)?.is_some())
         };
         let rows = LootRows::read(dump)?;
+        let events = event_conditions(dump)?;
 
         let mut creatures = BTreeMap::new();
         let mut references = BTreeMap::new();
@@ -124,7 +139,7 @@ impl<'a> LootTables<'a> {
             let loot_id = template.int("loot_id")?;
             let label = format!("creature {}", kit.entry);
             let source = rows.creature.get(&loot_id).map_or(&[][..], Vec::as_slice);
-            let entries = translate(source, &label, &is_skipped, report)
+            let entries = translate(source, &label, &is_skipped, &events, report)
                 .with_context(|| format!("{label}'s loot"))?;
             let mut pending: Vec<i64> = entries.iter().filter_map(reference_of).collect();
             while let Some(id) = pending.pop() {
@@ -133,7 +148,7 @@ impl<'a> LootTables<'a> {
                 }
                 let label = reference_id(id);
                 let source = rows.reference.get(&id).map_or(&[][..], Vec::as_slice);
-                let entries = translate(source, &label, &is_skipped, report)
+                let entries = translate(source, &label, &is_skipped, &events, report)
                     .with_context(|| label.clone())?;
                 pending.extend(entries.iter().filter_map(reference_of));
                 references.insert(id, entries);
@@ -153,6 +168,7 @@ impl<'a> LootTables<'a> {
         let (placed, kept_items) = place(&inputs.dungeons, &creatures, &references);
         Ok(Self {
             rows,
+            events,
             creatures,
             references,
             placed,
@@ -171,8 +187,8 @@ impl<'a> LootTables<'a> {
     }
 
     /// Adds every item row the kit's source table reaches through its references, skipped
-    /// ones included, so the item stage can report them. A quest row is not a drop. A loot
-    /// id of 0 has no rows.
+    /// ones included, so the item stage can report them. A quest row is not a drop, nor is
+    /// an event row ([PROG-031]). A loot id of 0 has no rows.
     pub fn reach(&self, loot_id: i64, items: &mut BTreeSet<i64>) -> Result<()> {
         let mut pending: Vec<&Row<'a>> = self
             .rows
@@ -184,6 +200,9 @@ impl<'a> LootTables<'a> {
         // A cycle is the validator's error (ADR-0019); here it only must not hang.
         let mut seen = BTreeSet::new();
         while let Some(row) = pending.pop() {
+            if self.events.contains_key(&row.int("condition_id")?) {
+                continue;
+            }
             let count = row.int("mincountOrRef")?;
             if count < 0 {
                 let reference = -count;
@@ -282,6 +301,20 @@ impl<'a> LootRows<'a> {
     }
 }
 
+/// The `conditions` rows that need an active game event, to that event ([PROG-031]). A
+/// reversed one ("the event is not on") always holds here, so it is not among them.
+fn event_conditions(dump: &Dump) -> Result<BTreeMap<i64, i64>> {
+    let mut events = BTreeMap::new();
+    for row in dump.table("conditions")?.rows() {
+        if row.int("type")? == CONDITION_ACTIVE_GAME_EVENT
+            && row.int("flags")? & CONDITION_FLAG_REVERSE == 0
+        {
+            events.insert(row.int("condition_entry")?, row.int("value1")?);
+        }
+    }
+    Ok(events)
+}
+
 /// `gold_min` and `gold_max` as the table's coin, none when both are 0.
 fn coin_of(template: Row<'_>) -> Result<Option<[i64; 2]>> {
     let coin = [template.int("gold_min")?, template.int("gold_max")?];
@@ -308,6 +341,7 @@ fn translate(
     rows: &[Row<'_>],
     label: &str,
     is_skipped: &dyn Fn(i64) -> Result<bool>,
+    events: &BTreeMap<i64, i64>,
     report: &mut Report,
 ) -> Result<Vec<Entry>> {
     let mut ordered = Vec::with_capacity(rows.len());
@@ -321,7 +355,10 @@ fn translate(
     for (group, item, row) in ordered {
         ensure!((0..=255).contains(&group), "item {item}: group {group}");
         let condition = row.int("condition_id")?;
-        if condition != 0 {
+        let event = events.get(&condition).copied();
+        if let Some(event) = event {
+            report.add(EVENT_ROW, format!("{label}: item {item}: event {event}"));
+        } else if condition != 0 {
             report.add(CONDITION, format!("{label}: item {item}: {condition}"));
         }
         let sign = row.scaled(CHANCE, SIGN_PLACES)?;
@@ -337,6 +374,9 @@ fn translate(
             // ADR-0019: never a member of its group, so it counts for no group's share.
             ensure!(sign > 0, "reference {} has chance {sign}", -min);
             ensure!(max >= 1, "reference {} has maxcount {max}", -min);
+            if event.is_some() {
+                continue;
+            }
             if raised {
                 report.add(CHANCE_RAISED, format!("{label}: {}", reference_id(-min)));
             }
@@ -354,7 +394,7 @@ fn translate(
         if quest {
             report.add(QUEST_ROW, format!("{label}: item {item}"));
         }
-        let lost = quest || is_skipped(item)?;
+        let lost = quest || event.is_some() || is_skipped(item)?;
         let source = groups.entry(group).or_default();
         source.lost |= lost;
         if sign == 0 {

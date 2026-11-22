@@ -40,7 +40,7 @@
           "group": 1
         }
       ],
-      "notes": "Spec 14 §18.4: every Uncommon Upper Blackrock Spire exports that a hero wears (required level 59), one pick; Father Flame and the Green Winter Hat (required level 0, novelties) left out. Also the dungeon's `boss_loot_floor`."
+      "notes": "Spec 14 §18.4: every Uncommon Upper Blackrock Spire exports that a hero wears (required level 59), one pick; Father Flame (required level 0, a novelty) left out. Also the dungeon's `boss_loot_floor`."
     },
     {
       "id": "loot:chest.blackrock_spire_upper",

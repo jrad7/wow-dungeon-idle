@@ -46,23 +46,6 @@
       }
     },
     {
-      "id": "item:bouquet_of_red_roses",
-      "name": "Bouquet of Red Roses",
-      "icon": "INV_RoseBouquet01",
-      "display_id": 34553,
-      "quality": "uncommon",
-      "slot_kind": "off_hand",
-      "armor_type": "none",
-      "required_level": 0,
-      "item_level": 1,
-      "sell_price_copper": 0,
-      "buy_price_copper": 0,
-      "max_stack": 1,
-      "source": {
-        "vmangos_entry": 22206
-      }
-    },
-    {
       "id": "item:burst_of_knowledge",
       "name": "Burst of Knowledge",
       "icon": "INV_Jewelry_Amulet_07",
@@ -765,23 +748,6 @@
       "max_stack": 1,
       "source": {
         "vmangos_entry": 11735
-      }
-    },
-    {
-      "id": "item:red_winter_hat",
-      "name": "Red Winter Hat",
-      "icon": "INV_Helmet_67",
-      "display_id": 33998,
-      "quality": "uncommon",
-      "slot_kind": "head",
-      "armor_type": "none",
-      "required_level": 0,
-      "item_level": 1,
-      "sell_price_copper": 1,
-      "buy_price_copper": 9,
-      "max_stack": 1,
-      "source": {
-        "vmangos_entry": 21524
       }
     },
     {

@@ -9,10 +9,6 @@
           "chance_bp": 2500
         },
         {
-          "item": "item:bouquet_of_red_roses",
-          "chance_bp": 10000
-        },
-        {
           "reference": "loot:ref.30301",
           "chance_bp": 10000
         }
@@ -57,11 +53,6 @@
         {
           "reference": "loot:ref.30305",
           "chance_bp": 10000
-        },
-        {
-          "item": "item:red_winter_hat",
-          "chance_bp": 10000,
-          "group": 3
         }
       ],
       "coin_copper": [

@@ -1,4 +1,5 @@
 Rows read, and at patch 10:
+  conditions: 1882, 1882
   creature: 66243, 66009
   creature_classlevelstats: 189, 189
   creature_equip_template: 5182, 5181
@@ -35,9 +36,9 @@ Items exported:
   creatures/zul_farrak.json: 30
   items/blackfathom_deeps.json: 55
   items/blackrock_depths_detention_block.json: 126
-  items/blackrock_depths_upper_city.json: 53
+  items/blackrock_depths_upper_city.json: 51
   items/blackrock_spire_lower.json: 110
-  items/blackrock_spire_upper.json: 63
+  items/blackrock_spire_upper.json: 62
   items/deadmines.json: 78
   items/dire_maul_east.json: 24
   items/dire_maul_north.json: 30
@@ -137,19 +138,20 @@ Left out or not mapped:
   Creature pickpocket or skinning table skipped: 368
   Creature resistance or immunity dropped: 728
   Creature spells and scripts not imported: 901
-  Item carry limit dropped: 110
+  Item carry limit dropped: 109
   Item equip spell unmapped: 482
   Item race limit dropped: 9
   Item set dropped: 122
-  Item skipped: 2392
-  Item spell not exported: 152
+  Item skipped: 2391
+  Item spell not exported: 151
   Item stack size dropped: 2
   Item stat dropped: 314
   Loot chance raised to 1 bp: 140
+  Loot event row skipped: 173
   Loot group made explicit: 53
   Loot quest row skipped: 322
   Loot reference dropped: 62
-  Loot row condition not applied: 525
+  Loot row condition not applied: 352
   Loot table pruned: 34
   On a shared map, held by no dungeon: 110
   Spawned, no kit, not exported: 177
@@ -2668,7 +2670,7 @@ Creature spells and scripts not imported (901):
   creature:zulfarrak_zombie (7286): ai_name EventAI
   creature:zullor (5716): ai_name EventAI
   creature:zullor (5716): spell_list_id 57160
-Item carry limit dropped (110):
+Item carry limit dropped (109):
   10625 Stealthblade: 1
   10634 Mindseye Circle: 1
   11086 Jang'thraze the Protector: 1
@@ -2729,7 +2731,6 @@ Item carry limit dropped (110):
   20666 Hardened Steel Warhammer: 1
   2163 Shadowblade: 1
   2194 Diamond Hammer: 1
-  22206 Bouquet of Red Roses: 1
   22255 Magma Forged Band: 1
   22257 Bloodclot Band: 1
   22268 Draconic Infused Emblem: 1
@@ -3395,7 +3396,7 @@ Item set dropped (122):
   22311 Ironweave Boots: set 520
   22313 Ironweave Bracers: set 520
   6473 Armor of the Fang: set 162
-Item skipped (2392):
+Item skipped (2391):
   blackfathom_deeps: 10288 Sage's Circlet: random_property 629
   blackfathom_deeps: 10404 Durable Belt: random_property 880
   blackfathom_deeps: 10601 Schematic: Bright-Eye Goggles: inventory_type 0
@@ -5252,7 +5253,6 @@ Item skipped (2392):
   sunken_temple: 16055 Schematic: Arcane Bomb: inventory_type 0
   sunken_temple: 16216 Formula: Enchant Cloak - Greater Resistance: inventory_type 0
   sunken_temple: 16245 Formula: Enchant Boots - Greater Agility: inventory_type 0
-  sunken_temple: 20400 Pumpkin Bag: inventory_type 18
   sunken_temple: 4460 Ripped Wing Webbing: inventory_type 0
   sunken_temple: 4500 Traveler's Backpack: inventory_type 18
   sunken_temple: 4557 Fiery Gland: inventory_type 0
@@ -5788,7 +5788,7 @@ Item skipped (2392):
   zul_farrak: 9955 Chieftain's Shoulders: random_property 1160
   zul_farrak: 9957 Warmonger's Chestpiece: random_property 509
   zul_farrak: 9958 Warmonger's Buckler: random_property 2064
-Item spell not exported (152):
+Item spell not exported (151):
   10623 Winter's Bite: spell 13439 on hit
   10625 Stealthblade: spell 12685 on hit
   10626 Ragehammer: spell 12686 on hit
@@ -5884,7 +5884,6 @@ Item spell not exported (152):
   2163 Shadowblade: spell 18138 on hit
   2164 Gut Ripper: spell 18107 on hit
   2205 Duskbringer: spell 18217 on hit
-  22206 Bouquet of Red Roses: spell 27571 on use
   22268 Draconic Infused Emblem: spell 27675 on use
   2243 Hand of Edward the Odd: spell 18803 on hit
   2256 Skeletal Club: spell 13440 on hit
@@ -6400,6 +6399,180 @@ Loot chance raised to 1 bp (140):
   creature 9696: loot:ref.30104
   creature 9701: loot:ref.30086
   creature 9701: loot:ref.30087
+Loot event row skipped (173):
+  creature 10043: item 20400: event 12
+  creature 10083: item 20400: event 12
+  creature 10221: item 20400: event 12
+  creature 10258: item 20400: event 12
+  creature 10316: item 20400: event 12
+  creature 10317: item 20400: event 12
+  creature 10318: item 20400: event 12
+  creature 10319: item 20400: event 12
+  creature 10366: item 20400: event 12
+  creature 10372: item 20400: event 12
+  creature 10374: item 20400: event 12
+  creature 10375: item 20400: event 12
+  creature 10381: item 20400: event 12
+  creature 10382: item 20400: event 12
+  creature 10384: item 20400: event 12
+  creature 10385: item 20400: event 12
+  creature 10390: item 20400: event 12
+  creature 10391: item 20400: event 12
+  creature 10394: item 20400: event 12
+  creature 10398: item 20400: event 12
+  creature 10399: item 20400: event 12
+  creature 10400: item 20400: event 12
+  creature 10405: item 20400: event 12
+  creature 10406: item 20400: event 12
+  creature 10407: item 20400: event 12
+  creature 10408: item 20400: event 12
+  creature 10409: item 20400: event 12
+  creature 10412: item 20400: event 12
+  creature 10413: item 20400: event 12
+  creature 10416: item 20400: event 12
+  creature 10417: item 20400: event 12
+  creature 10418: item 20400: event 12
+  creature 10419: item 20400: event 12
+  creature 10420: item 20400: event 12
+  creature 10421: item 20400: event 12
+  creature 10423: item 20400: event 12
+  creature 10424: item 20400: event 12
+  creature 10425: item 20400: event 12
+  creature 10435: item 20400: event 12
+  creature 10442: item 20400: event 12
+  creature 10447: item 20400: event 12
+  creature 10463: item 20400: event 12
+  creature 10464: item 20400: event 12
+  creature 10469: item 20400: event 12
+  creature 10470: item 20400: event 12
+  creature 10471: item 20400: event 12
+  creature 10476: item 20400: event 12
+  creature 10477: item 20400: event 12
+  creature 10478: item 20400: event 12
+  creature 10480: item 20400: event 12
+  creature 10481: item 20400: event 12
+  creature 10485: item 20400: event 12
+  creature 10488: item 20400: event 12
+  creature 10489: item 20400: event 12
+  creature 10495: item 20400: event 12
+  creature 10498: item 20400: event 12
+  creature 10499: item 20400: event 12
+  creature 10678: item 20400: event 12
+  creature 10683: item 20400: event 12
+  creature 10742: item 20400: event 12
+  creature 10811: item 22206: event 8
+  creature 10814: item 20400: event 12
+  creature 10899: item 21525: event 2
+  creature 10901: item 22206: event 8
+  creature 10997: item 21524: event 2
+  creature 11032: item 20400: event 12
+  creature 11257: item 20400: event 12
+  creature 11441: item 20400: event 12
+  creature 11444: item 20400: event 12
+  creature 11445: item 20400: event 12
+  creature 11448: item 20400: event 12
+  creature 11450: item 20400: event 12
+  creature 11451: item 20400: event 12
+  creature 11452: item 20400: event 12
+  creature 11454: item 20400: event 12
+  creature 11455: item 20400: event 12
+  creature 11456: item 20400: event 12
+  creature 11457: item 20400: event 12
+  creature 11458: item 20400: event 12
+  creature 11459: item 20400: event 12
+  creature 11461: item 20400: event 12
+  creature 11462: item 20400: event 12
+  creature 11465: item 20400: event 12
+  creature 11469: item 20400: event 12
+  creature 11470: item 20400: event 12
+  creature 11471: item 20400: event 12
+  creature 11472: item 20400: event 12
+  creature 11473: item 20400: event 12
+  creature 11475: item 20400: event 12
+  creature 11476: item 20400: event 12
+  creature 11477: item 20400: event 12
+  creature 11480: item 20400: event 12
+  creature 11483: item 20400: event 12
+  creature 11484: item 20400: event 12
+  creature 11486: item 21525: event 2
+  creature 11488: item 22206: event 8
+  creature 11582: item 20400: event 12
+  creature 11598: item 20400: event 12
+  creature 13021: item 20400: event 12
+  creature 13022: item 20400: event 12
+  creature 13036: item 20400: event 12
+  creature 13160: item 20400: event 12
+  creature 13196: item 20400: event 12
+  creature 13197: item 20400: event 12
+  creature 13276: item 20400: event 12
+  creature 13285: item 20400: event 12
+  creature 14303: item 20400: event 12
+  creature 14398: item 20400: event 12
+  creature 14399: item 20400: event 12
+  creature 14400: item 20400: event 12
+  creature 1853: item 21525: event 2
+  creature 5271: item 20400: event 12
+  creature 5273: item 20400: event 12
+  creature 5277: item 20400: event 12
+  creature 5280: item 20400: event 12
+  creature 8889: item 20400: event 12
+  creature 8890: item 20400: event 12
+  creature 8891: item 20400: event 12
+  creature 8892: item 20400: event 12
+  creature 8893: item 20400: event 12
+  creature 8894: item 20400: event 12
+  creature 8895: item 20400: event 12
+  creature 8898: item 20400: event 12
+  creature 8899: item 20400: event 12
+  creature 8900: item 20400: event 12
+  creature 8904: item 20400: event 12
+  creature 8905: item 20400: event 12
+  creature 8906: item 20400: event 12
+  creature 8907: item 20400: event 12
+  creature 8908: item 20400: event 12
+  creature 8909: item 20400: event 12
+  creature 8910: item 20400: event 12
+  creature 8911: item 20400: event 12
+  creature 8912: item 20400: event 12
+  creature 8913: item 20400: event 12
+  creature 8915: item 20400: event 12
+  creature 8925: item 20400: event 12
+  creature 8929: item 22206: event 8
+  creature 9019: item 21524: event 2
+  creature 9045: item 20400: event 12
+  creature 9096: item 20400: event 12
+  creature 9097: item 20400: event 12
+  creature 9098: item 20400: event 12
+  creature 9201: item 20400: event 12
+  creature 9216: item 20400: event 12
+  creature 9237: item 21524: event 2
+  creature 9239: item 20400: event 12
+  creature 9240: item 20400: event 12
+  creature 9241: item 20400: event 12
+  creature 9257: item 20400: event 12
+  creature 9258: item 20400: event 12
+  creature 9259: item 20400: event 12
+  creature 9261: item 20400: event 12
+  creature 9262: item 20400: event 12
+  creature 9263: item 20400: event 12
+  creature 9265: item 20400: event 12
+  creature 9266: item 20400: event 12
+  creature 9267: item 20400: event 12
+  creature 9268: item 20400: event 12
+  creature 9269: item 20400: event 12
+  creature 9416: item 20400: event 12
+  creature 9541: item 20400: event 12
+  creature 9583: item 20400: event 12
+  creature 9692: item 20400: event 12
+  creature 9693: item 20400: event 12
+  creature 9696: item 20400: event 12
+  creature 9701: item 20400: event 12
+  creature 9716: item 20400: event 12
+  creature 9717: item 20400: event 12
+  creature 9817: item 20400: event 12
+  creature 9818: item 20400: event 12
+  creature 9819: item 20400: event 12
+  creature 9956: item 20400: event 12
 Loot group made explicit (53):
   loot:ref.24016: group 1: 20 of 96 equal rows, at 104 bp
   loot:ref.30009: group 1: 18 of 58 equal rows, at 172 bp
@@ -6840,161 +7013,104 @@ Loot reference dropped (62):
   creature 9543: loot:ref.30253 group 0
   loot:ref.30322: loot:ref.30318 group 0
   loot:ref.30326: loot:ref.30318 group 0
-Loot row condition not applied (525):
+Loot row condition not applied (352):
   creature 10043: item 11446: 16
-  creature 10043: item 20400: 108
   creature 10043: item 4500: 109
-  creature 10083: item 20400: 108
   creature 10083: item 4500: 109
-  creature 10221: item 20400: 108
   creature 10221: item 4500: 109
-  creature 10258: item 20400: 108
   creature 10258: item 4500: 109
-  creature 10316: item 20400: 108
   creature 10316: item 4500: 109
-  creature 10317: item 20400: 108
   creature 10317: item 4500: 109
-  creature 10318: item 20400: 108
   creature 10318: item 4500: 109
-  creature 10319: item 20400: 108
   creature 10319: item 4500: 109
   creature 10363: item 15730: 18
-  creature 10366: item 20400: 108
   creature 10366: item 4500: 109
-  creature 10372: item 20400: 108
   creature 10372: item 4500: 109
-  creature 10374: item 20400: 108
   creature 10374: item 4500: 109
-  creature 10375: item 20400: 108
   creature 10375: item 4500: 109
   creature 10381: item 12841: 17
-  creature 10381: item 20400: 108
   creature 10381: item 4500: 109
   creature 10382: item 12841: 17
-  creature 10382: item 20400: 108
   creature 10382: item 4500: 109
-  creature 10384: item 20400: 108
   creature 10384: item 4500: 109
-  creature 10385: item 20400: 108
   creature 10385: item 4500: 109
   creature 10390: item 12840: 17
-  creature 10390: item 20400: 108
   creature 10390: item 4500: 109
   creature 10391: item 12840: 17
-  creature 10391: item 20400: 108
   creature 10391: item 4500: 109
   creature 10394: item 12841: 17
-  creature 10394: item 20400: 108
   creature 10394: item 4500: 109
   creature 10398: item 12841: 17
-  creature 10398: item 20400: 108
   creature 10398: item 4500: 109
   creature 10399: item 12841: 17
-  creature 10399: item 20400: 108
   creature 10399: item 4500: 109
   creature 10400: item 12841: 17
-  creature 10400: item 20400: 108
   creature 10400: item 4500: 109
   creature 10405: item 12841: 17
-  creature 10405: item 20400: 108
   creature 10405: item 4500: 109
   creature 10406: item 12841: 17
-  creature 10406: item 20400: 108
   creature 10406: item 4500: 109
   creature 10407: item 12841: 17
-  creature 10407: item 20400: 108
   creature 10407: item 4500: 109
   creature 10408: item 12841: 17
-  creature 10408: item 20400: 108
   creature 10408: item 4500: 109
   creature 10409: item 12841: 17
-  creature 10409: item 20400: 108
   creature 10409: item 4500: 109
   creature 10412: item 12841: 17
-  creature 10412: item 20400: 108
   creature 10412: item 4500: 109
   creature 10413: item 12841: 17
-  creature 10413: item 20400: 108
   creature 10413: item 4500: 109
   creature 10416: item 12841: 17
-  creature 10416: item 20400: 108
   creature 10416: item 4500: 109
   creature 10417: item 12841: 17
-  creature 10417: item 20400: 108
   creature 10417: item 4500: 109
-  creature 10418: item 20400: 108
   creature 10418: item 4500: 109
-  creature 10419: item 20400: 108
   creature 10419: item 4500: 109
-  creature 10420: item 20400: 108
   creature 10420: item 4500: 109
-  creature 10421: item 20400: 108
   creature 10421: item 4500: 109
-  creature 10423: item 20400: 108
   creature 10423: item 4500: 109
-  creature 10424: item 20400: 108
   creature 10424: item 4500: 109
-  creature 10425: item 20400: 108
   creature 10425: item 4500: 109
   creature 10432: item 12843: 17
   creature 10433: item 12843: 17
   creature 10435: item 12843: 17
-  creature 10435: item 20400: 108
   creature 10436: item 12843: 17
   creature 10437: item 12843: 17
   creature 10438: item 12843: 17
   creature 10439: item 12843: 17
   creature 10440: item 12843: 17
-  creature 10442: item 20400: 108
   creature 10442: item 4500: 109
-  creature 10447: item 20400: 108
   creature 10447: item 4500: 109
   creature 10463: item 12841: 17
-  creature 10463: item 20400: 108
   creature 10463: item 4500: 109
   creature 10464: item 12841: 17
-  creature 10464: item 20400: 108
   creature 10464: item 4500: 109
   creature 10469: item 12841: 17
-  creature 10469: item 20400: 108
   creature 10469: item 4500: 109
   creature 10470: item 12841: 17
-  creature 10470: item 20400: 108
   creature 10470: item 4500: 109
   creature 10471: item 12841: 17
-  creature 10471: item 20400: 108
   creature 10471: item 4500: 109
   creature 10472: item 12841: 17
   creature 10476: item 12841: 17
-  creature 10476: item 20400: 108
   creature 10476: item 4500: 109
   creature 10477: item 12841: 17
-  creature 10477: item 20400: 108
   creature 10477: item 4500: 109
   creature 10478: item 12841: 17
-  creature 10478: item 20400: 108
   creature 10478: item 4500: 109
-  creature 10480: item 20400: 108
   creature 10480: item 4500: 109
-  creature 10481: item 20400: 108
   creature 10481: item 4500: 109
   creature 10485: item 12840: 17
-  creature 10485: item 20400: 108
   creature 10485: item 4500: 109
   creature 10488: item 12841: 17
-  creature 10488: item 20400: 108
   creature 10488: item 4500: 109
   creature 10489: item 12841: 17
-  creature 10489: item 20400: 108
   creature 10489: item 4500: 109
   creature 10495: item 12841: 17
-  creature 10495: item 20400: 108
   creature 10495: item 4500: 109
   creature 10498: item 12841: 17
-  creature 10498: item 20400: 108
   creature 10498: item 4500: 109
   creature 10499: item 12841: 17
-  creature 10499: item 20400: 108
   creature 10499: item 4500: 109
   creature 10502: item 12843: 17
   creature 10503: item 12843: 17
@@ -7009,89 +7125,48 @@ Loot row condition not applied (525):
   creature 10558: item 12843: 17
   creature 10678: item 12840: 17
   creature 10678: item 13920: 19
-  creature 10678: item 20400: 108
   creature 10678: item 4500: 109
-  creature 10683: item 20400: 108
   creature 10683: item 4500: 109
-  creature 10742: item 20400: 108
   creature 10742: item 4500: 109
   creature 10808: item 12843: 17
-  creature 10811: item 22206: 440
   creature 10812: item 13250: 27
   creature 10813: item 13250: 27
-  creature 10814: item 20400: 108
   creature 10814: item 4500: 109
-  creature 10899: item 21525: 110
   creature 10901: item 12841: 17
-  creature 10901: item 22206: 440
-  creature 10997: item 21524: 110
-  creature 11032: item 20400: 108
   creature 11032: item 4500: 109
   creature 11257: item 12841: 17
-  creature 11257: item 20400: 108
   creature 11257: item 4500: 109
   creature 11261: item 12843: 17
   creature 11261: item 13523: 21
-  creature 11441: item 20400: 108
   creature 11441: item 4500: 109
-  creature 11444: item 20400: 108
   creature 11444: item 4500: 109
-  creature 11445: item 20400: 108
   creature 11445: item 4500: 109
-  creature 11448: item 20400: 108
   creature 11448: item 4500: 109
-  creature 11450: item 20400: 108
   creature 11450: item 4500: 109
-  creature 11451: item 20400: 108
   creature 11451: item 4500: 109
-  creature 11452: item 20400: 108
   creature 11452: item 4500: 109
-  creature 11454: item 20400: 108
   creature 11454: item 4500: 109
-  creature 11455: item 20400: 108
   creature 11455: item 4500: 109
-  creature 11456: item 20400: 108
   creature 11456: item 4500: 109
-  creature 11457: item 20400: 108
   creature 11457: item 4500: 109
-  creature 11458: item 20400: 108
   creature 11458: item 4500: 109
-  creature 11459: item 20400: 108
   creature 11459: item 4500: 109
-  creature 11461: item 20400: 108
   creature 11461: item 4500: 109
-  creature 11462: item 20400: 108
   creature 11462: item 4500: 109
-  creature 11465: item 20400: 108
   creature 11465: item 4500: 109
-  creature 11469: item 20400: 108
   creature 11469: item 4500: 109
-  creature 11470: item 20400: 108
   creature 11470: item 4500: 109
-  creature 11471: item 20400: 108
   creature 11471: item 4500: 109
-  creature 11472: item 20400: 108
   creature 11472: item 4500: 109
-  creature 11473: item 20400: 108
   creature 11473: item 4500: 109
-  creature 11475: item 20400: 108
   creature 11475: item 4500: 109
-  creature 11476: item 20400: 108
   creature 11476: item 4500: 109
-  creature 11477: item 20400: 108
   creature 11477: item 4500: 109
-  creature 11480: item 20400: 108
   creature 11480: item 4500: 109
-  creature 11483: item 20400: 108
   creature 11483: item 4500: 109
-  creature 11484: item 20400: 108
   creature 11484: item 4500: 109
-  creature 11486: item 21525: 110
-  creature 11488: item 22206: 440
   creature 11582: item 12841: 17
-  creature 11582: item 20400: 108
   creature 11582: item 4500: 109
-  creature 11598: item 20400: 108
   creature 11598: item 4500: 109
   creature 11622: item 12841: 17
   creature 11789: item 8029: 4
@@ -7105,36 +7180,23 @@ Loot row condition not applied (525):
   creature 12220: item 8029: 4
   creature 12221: item 8029: 4
   creature 12223: item 8029: 4
-  creature 13021: item 20400: 108
   creature 13021: item 4500: 109
-  creature 13022: item 20400: 108
   creature 13022: item 4500: 109
-  creature 13036: item 20400: 108
   creature 13036: item 4500: 109
   creature 13141: item 8029: 4
   creature 13142: item 8029: 4
-  creature 13160: item 20400: 108
   creature 13160: item 4500: 109
-  creature 13196: item 20400: 108
   creature 13196: item 4500: 109
-  creature 13197: item 20400: 108
   creature 13197: item 4500: 109
-  creature 13276: item 20400: 108
   creature 13276: item 4500: 109
-  creature 13285: item 20400: 108
   creature 13285: item 4500: 109
   creature 13323: item 8029: 4
-  creature 14303: item 20400: 108
   creature 14303: item 4500: 109
-  creature 14398: item 20400: 108
   creature 14398: item 4500: 109
-  creature 14399: item 20400: 108
   creature 14399: item 4500: 109
-  creature 14400: item 20400: 108
   creature 14400: item 4500: 109
   creature 1853: item 12843: 17
   creature 1853: item 13501: 25
-  creature 1853: item 21525: 110
   creature 4286: item 8029: 4
   creature 4290: item 8029: 4
   creature 4294: item 8029: 4
@@ -7155,13 +7217,9 @@ Loot row condition not applied (525):
   creature 5259: item 8029: 4
   creature 5263: item 8029: 4
   creature 5267: item 8029: 4
-  creature 5271: item 20400: 108
   creature 5271: item 4500: 109
-  creature 5273: item 20400: 108
   creature 5273: item 4500: 109
-  creature 5277: item 20400: 108
   creature 5277: item 4500: 109
-  creature 5280: item 20400: 108
   creature 5280: item 4500: 109
   creature 5283: item 8029: 4
   creature 5648: item 8029: 4
@@ -7185,70 +7243,48 @@ Loot row condition not applied (525):
   creature 7797: item 8029: 4
   creature 8095: item 8029: 4
   creature 8318: item 8029: 4
-  creature 8889: item 20400: 108
   creature 8889: item 4500: 109
-  creature 8890: item 20400: 108
   creature 8890: item 4500: 109
   creature 8891: item 11446: 16
-  creature 8891: item 20400: 108
   creature 8891: item 4500: 109
   creature 8892: item 11446: 16
-  creature 8892: item 20400: 108
   creature 8892: item 4500: 109
   creature 8893: item 11446: 16
-  creature 8893: item 20400: 108
   creature 8893: item 4500: 109
   creature 8894: item 11446: 16
-  creature 8894: item 20400: 108
   creature 8894: item 4500: 109
   creature 8895: item 11446: 16
-  creature 8895: item 20400: 108
   creature 8895: item 4500: 109
   creature 8898: item 11446: 16
-  creature 8898: item 20400: 108
   creature 8898: item 4500: 109
   creature 8899: item 11446: 16
-  creature 8899: item 20400: 108
   creature 8899: item 4500: 109
   creature 8900: item 11446: 16
-  creature 8900: item 20400: 108
   creature 8900: item 4500: 109
   creature 8904: item 11446: 16
-  creature 8904: item 20400: 108
   creature 8904: item 4500: 109
   creature 8905: item 11446: 16
-  creature 8905: item 20400: 108
   creature 8905: item 4500: 109
   creature 8906: item 11446: 16
-  creature 8906: item 20400: 108
   creature 8906: item 4500: 109
   creature 8907: item 11446: 16
-  creature 8907: item 20400: 108
   creature 8907: item 4500: 109
   creature 8908: item 11446: 16
-  creature 8908: item 20400: 108
   creature 8908: item 4500: 109
   creature 8909: item 11446: 16
-  creature 8909: item 20400: 108
   creature 8909: item 4500: 109
   creature 8910: item 11446: 16
-  creature 8910: item 20400: 108
   creature 8910: item 4500: 109
   creature 8911: item 11446: 16
-  creature 8911: item 20400: 108
   creature 8911: item 4500: 109
   creature 8912: item 11446: 16
-  creature 8912: item 20400: 108
   creature 8912: item 4500: 109
   creature 8913: item 11446: 16
-  creature 8913: item 20400: 108
   creature 8913: item 4500: 109
   creature 8915: item 11446: 16
-  creature 8915: item 20400: 108
   creature 8915: item 4500: 109
   creature 8921: item 11446: 16
   creature 8925: item 11446: 16
-  creature 8925: item 20400: 108
   creature 8925: item 4500: 109
   creature 8926: item 11446: 16
   creature 8929: item 11078: 952
@@ -7260,7 +7296,6 @@ Loot row condition not applied (525):
   creature 8929: item 12557: 952
   creature 8929: item 14047: 952
   creature 8929: item 18945: 952
-  creature 8929: item 22206: 440
   creature 8929: item 22528: 952
   creature 8933: item 11446: 16
   creature 8983: item 11446: 16
@@ -7268,7 +7303,6 @@ Loot row condition not applied (525):
   creature 9017: item 11446: 16
   creature 9018: item 11446: 16
   creature 9019: item 11446: 16
-  creature 9019: item 21524: 110
   creature 9024: item 11446: 16
   creature 9025: item 11446: 16
   creature 9027: item 11446: 16
@@ -7280,82 +7314,48 @@ Loot row condition not applied (525):
   creature 9033: item 11446: 16
   creature 9041: item 11446: 16
   creature 9042: item 11446: 16
-  creature 9045: item 20400: 108
   creature 9045: item 4500: 109
   creature 9056: item 11446: 16
-  creature 9096: item 20400: 108
   creature 9096: item 4500: 109
-  creature 9097: item 20400: 108
   creature 9097: item 4500: 109
-  creature 9098: item 20400: 108
   creature 9098: item 4500: 109
   creature 9156: item 11446: 16
-  creature 9201: item 20400: 108
   creature 9201: item 4500: 109
-  creature 9216: item 20400: 108
   creature 9216: item 4500: 109
-  creature 9237: item 21524: 110
-  creature 9239: item 20400: 108
   creature 9239: item 4500: 109
-  creature 9240: item 20400: 108
   creature 9240: item 4500: 109
-  creature 9241: item 20400: 108
   creature 9241: item 4500: 109
-  creature 9257: item 20400: 108
   creature 9257: item 4500: 109
-  creature 9258: item 20400: 108
   creature 9258: item 4500: 109
-  creature 9259: item 20400: 108
   creature 9259: item 4500: 109
-  creature 9261: item 20400: 108
   creature 9261: item 4500: 109
-  creature 9262: item 20400: 108
   creature 9262: item 4500: 109
-  creature 9263: item 20400: 108
   creature 9263: item 4500: 109
-  creature 9265: item 20400: 108
   creature 9265: item 4500: 109
-  creature 9266: item 20400: 108
   creature 9266: item 4500: 109
-  creature 9267: item 20400: 108
   creature 9267: item 4500: 109
-  creature 9268: item 20400: 108
   creature 9268: item 4500: 109
-  creature 9269: item 20400: 108
   creature 9269: item 4500: 109
   creature 9319: item 11446: 16
-  creature 9416: item 20400: 108
   creature 9416: item 4500: 109
   creature 9499: item 11446: 16
   creature 9502: item 11446: 16
   creature 9537: item 11446: 16
   creature 9541: item 11446: 16
-  creature 9541: item 20400: 108
   creature 9541: item 4500: 109
   creature 9543: item 11446: 16
   creature 9568: item 12780: 3
-  creature 9583: item 20400: 108
   creature 9583: item 4500: 109
-  creature 9692: item 20400: 108
   creature 9692: item 4500: 109
-  creature 9693: item 20400: 108
   creature 9693: item 4500: 109
-  creature 9696: item 20400: 108
   creature 9696: item 4500: 109
-  creature 9701: item 20400: 108
   creature 9701: item 4500: 109
-  creature 9716: item 20400: 108
   creature 9716: item 4500: 109
-  creature 9717: item 20400: 108
   creature 9717: item 4500: 109
-  creature 9817: item 20400: 108
   creature 9817: item 4500: 109
-  creature 9818: item 20400: 108
   creature 9818: item 4500: 109
-  creature 9819: item 20400: 108
   creature 9819: item 4500: 109
   creature 9938: item 11446: 16
-  creature 9956: item 20400: 108
   creature 9956: item 4500: 109
   loot:ref.30211: item 23199: 2
   loot:ref.30211: item 23203: 3

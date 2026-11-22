@@ -6326,3 +6326,43 @@ fn two_dungeons_may_share_an_interior() {
     assert!(apart.contains(&"dungeon:dire_maul_west"), "{apart:?}");
     assert!(apart.contains(&"dungeon:dire_maul_north"), "{apart:?}");
 }
+
+// [PROG-031] issue #58: vmangos rolls the Winter Veil hats (21524, 21525) and the Love is in
+// the Air bouquet (22206) only during their event, and the game has none, so no loot table
+// names them and they are not in the pack.
+#[test]
+fn no_loot_table_reaches_a_winter_veil_hat() {
+    let db = base();
+    let seasonal = [21524, 21525, 22206];
+    let ids = [
+        "item:red_winter_hat",
+        "item:green_winter_hat",
+        "item:bouquet_of_red_roses",
+    ];
+    let items: Vec<&str> = db
+        .table::<kind::Item>()
+        .iter()
+        .map(|(_, i)| i)
+        .filter(|i| {
+            ids.contains(&i.id.as_str())
+                || i.source
+                    .as_ref()
+                    .and_then(|s| s.vmangos_entry)
+                    .is_some_and(|e| seasonal.contains(&e))
+        })
+        .map(|i| i.id.as_str())
+        .collect();
+    assert_eq!(items, Vec::<&str>::new());
+    let named: Vec<String> = db
+        .table::<kind::Loot>()
+        .iter()
+        .flat_map(|(_, t)| {
+            t.entries
+                .iter()
+                .filter_map(|e| e.item.as_ref())
+                .filter(|i| ids.contains(&i.as_str()))
+                .map(move |i| format!("{}: {}", t.id.as_str(), i.as_str()))
+        })
+        .collect();
+    assert_eq!(named, Vec::<String>::new());
+}

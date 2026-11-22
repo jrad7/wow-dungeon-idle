@@ -723,23 +723,6 @@
       }
     },
     {
-      "id": "item:green_winter_hat",
-      "name": "Green Winter Hat",
-      "icon": "INV_Helmet_68",
-      "display_id": 33999,
-      "quality": "uncommon",
-      "slot_kind": "head",
-      "armor_type": "none",
-      "required_level": 0,
-      "item_level": 1,
-      "sell_price_copper": 1,
-      "buy_price_copper": 9,
-      "max_stack": 1,
-      "source": {
-        "vmangos_entry": 21525
-      }
-    },
-    {
       "id": "item:idol_of_the_moon",
       "name": "Idol of the Moon",
       "icon": "INV_Relics_IdolofRejuvenation",

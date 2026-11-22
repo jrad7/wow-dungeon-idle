@@ -941,11 +941,6 @@
         {
           "reference": "loot:ref.30303",
           "chance_bp": 10000
-        },
-        {
-          "item": "item:green_winter_hat",
-          "chance_bp": 10000,
-          "group": 2
         }
       ],
       "coin_copper": [
