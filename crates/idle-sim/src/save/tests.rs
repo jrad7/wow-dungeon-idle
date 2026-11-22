@@ -8,7 +8,7 @@ use super::*;
 use crate::combat::unit::{GambitSource, Team};
 use crate::commands::Command;
 use crate::events::{Event, EventKind};
-use crate::state::{Appearance, HeroId, ItemInstanceId, Phase, RunOutcome, RunPhase, Tick};
+use crate::state::{Appearance, HeroId, ItemInstanceId, Phase, RunId, RunOutcome, RunPhase, Tick};
 use crate::tests::content;
 
 const RFC: &str = "dungeon:ragefire_chasm";
@@ -366,10 +366,10 @@ fn migration_chain_matches_the_version() {
 #[test]
 fn v1_gains_the_default_offline_plan() {
     let mut v = json!({ "format_version": 1, "game": { "settings": { "auto_pick": true } } });
-    assert_eq!(migrate(&mut v), Ok(12));
+    assert_eq!(migrate(&mut v), Ok(13));
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last", "auto_equip": false }, "progress": no_progress() } })
+        json!({ "format_version": 14, "event_seq": 0, "game": { "settings": { "auto_pick": true, "offline_plan": "repeat_last", "auto_equip": false }, "progress": no_progress() } })
     );
     let mut v = json!({ "format_version": 1, "game": {} });
     assert!(matches!(
@@ -383,10 +383,10 @@ fn v1_gains_the_default_offline_plan() {
 #[test]
 fn v2_gains_event_seq_zero() {
     let mut v = json!({ "format_version": 2, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(11));
+    assert_eq!(migrate(&mut v), Ok(12));
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": { "progress": no_progress() } })
+        json!({ "format_version": 14, "event_seq": 0, "game": { "progress": no_progress() } })
     );
 }
 
@@ -397,12 +397,12 @@ fn v2_gains_event_seq_zero() {
 fn v3_needs_no_carried_rewrite() {
     let game = json!({ "run": { "party": [ { "run_auras": [] } ] } });
     let mut v = json!({ "format_version": 3, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(10));
+    assert_eq!(migrate(&mut v), Ok(11));
     let mut want = game;
     want["progress"] = no_progress();
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": want })
+        json!({ "format_version": 14, "event_seq": 0, "game": want })
     );
 }
 
@@ -414,10 +414,10 @@ fn v3_needs_no_carried_rewrite() {
 fn v6_needs_no_pending_kills_rewrite() {
     let game = json!({ "run": { "sequence_left": ["pack:rfc.oggleflint"] } });
     let mut v = json!({ "format_version": 6, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(7));
+    assert_eq!(migrate(&mut v), Ok(8));
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": game })
+        json!({ "format_version": 14, "event_seq": 0, "game": game })
     );
 }
 
@@ -429,10 +429,10 @@ fn v6_needs_no_pending_kills_rewrite() {
 fn v7_needs_no_frozen_run_aura_rewrite() {
     let game = json!({ "run": { "party": [ { "carried": [ { "aura": "aura:x", "instance": null } ] } ] } });
     let mut v = json!({ "format_version": 7, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(6));
+    assert_eq!(migrate(&mut v), Ok(7));
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": game })
+        json!({ "format_version": 14, "event_seq": 0, "game": game })
     );
 }
 
@@ -443,10 +443,10 @@ fn v7_needs_no_frozen_run_aura_rewrite() {
 fn v8_needs_no_down_since_rewrite() {
     let game = json!({ "run": { "combat": { "units": [ { "state": "dead" } ] } } });
     let mut v = json!({ "format_version": 8, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(5));
+    assert_eq!(migrate(&mut v), Ok(6));
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": game })
+        json!({ "format_version": 14, "event_seq": 0, "game": game })
     );
 }
 
@@ -493,10 +493,10 @@ fn paused_on_a_loot_roll(seed: u64) -> Game {
 fn v11_needs_no_preparation_rewrite() {
     let game = json!({ "run": { "phase": "walking", "combat": { "site": "random" } } });
     let mut v = json!({ "format_version": 11, "event_seq": 0, "game": game.clone() });
-    assert_eq!(migrate(&mut v), Ok(2));
+    assert_eq!(migrate(&mut v), Ok(3));
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": game })
+        json!({ "format_version": 14, "event_seq": 0, "game": game })
     );
 }
 
@@ -507,10 +507,10 @@ fn v11_needs_no_preparation_rewrite() {
 fn v12_save_migrates_with_auto_equip_off() {
     let game = json!({ "settings": { "auto_equip": true, "auto_pick": true } });
     let mut v = json!({ "format_version": 12, "event_seq": 0, "game": game });
-    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(migrate(&mut v), Ok(2));
     assert_eq!(
         v,
-        json!({ "format_version": 13, "event_seq": 0, "game": { "settings": { "auto_equip": false, "auto_pick": true } } })
+        json!({ "format_version": 14, "event_seq": 0, "game": { "settings": { "auto_equip": false, "auto_pick": true } } })
     );
 
     let mut game = populated(6, 1);
@@ -634,7 +634,7 @@ fn v10_gains_the_loot_roll_stream() {
     without.as_object_mut().unwrap().remove("loot_roll");
     let mut v =
         json!({ "format_version": 10, "game": { "master_seed": 5, "rng": without, "run": null } });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(v["game"]["rng"], rng, "as Rng::new(master_seed)");
 
     let mut in_run = Rng::new(5);
@@ -643,7 +643,7 @@ fn v10_gains_the_loot_roll_stream() {
     let mut without = in_run.clone();
     without.as_object_mut().unwrap().remove("loot_roll");
     let mut v = json!({ "format_version": 10, "game": { "master_seed": 5, "rng": without, "run": { "seed": 77 } } });
-    assert_eq!(migrate(&mut v), Ok(3));
+    assert_eq!(migrate(&mut v), Ok(4));
     assert_eq!(v["game"]["rng"], in_run, "as begin_run(run.seed)");
     assert_eq!(
         v["game"]["rng"][Stream::LootRoll.name()],
@@ -651,8 +651,32 @@ fn v10_gains_the_loot_roll_stream() {
     );
 
     let mut v = json!({ "format_version": 10, "game": {} });
-    assert_eq!(migrate(&mut v), Ok(3));
-    assert_eq!(v, json!({ "format_version": 13, "game": {} }));
+    assert_eq!(migrate(&mut v), Ok(4));
+    assert_eq!(v, json!({ "format_version": 14, "game": {} }));
+}
+
+// [SAVE-040] 13 → 14 (issue #61): the `mission` stream is added, seeded as
+// `Rng::new` seeds it from the master seed (it is not per run, so a run under
+// way does not matter); a map already holding it is left alone, and a save
+// with no stream map gets nothing.
+#[test]
+fn v13_gains_the_mission_stream() {
+    use crate::rng::{Rng, Stream};
+    let mut in_run = Rng::new(5);
+    in_run.begin_run(77);
+    let rng = serde_json::to_value(in_run).unwrap();
+    let mut without = rng.clone();
+    without.as_object_mut().unwrap().remove(Stream::Mission.name());
+    let mut v = json!({ "format_version": 13, "game": { "master_seed": 5, "rng": without, "run": { "seed": 77 } } });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(v["game"]["rng"], rng);
+    assert_eq!(
+        v["game"]["rng"][Stream::Mission.name()],
+        serde_json::to_value(crate::rng::fresh_saved(5, Stream::Mission)).unwrap()
+    );
+    let mut v = json!({ "format_version": 13, "game": {} });
+    assert_eq!(migrate(&mut v), Ok(1));
+    assert_eq!(v, json!({ "format_version": 14, "game": {} }));
 }
 
 // [SAVE-001] Task 1.4.11 (ADR-0034): the tick a unit went down is saved with
@@ -767,7 +791,7 @@ fn v4_rebuilds_progress_from_the_history() {
     let run = json!({ "dungeon": wc, "cleared": true, "started_tick": 13_000, "phase": "walking" });
     let mut v = json!({ "format_version": 4, "event_seq": 0,
         "game": { "tick": 15_000, "guild": { "history": history }, "run": run } });
-    assert_eq!(migrate(&mut v), Ok(9));
+    assert_eq!(migrate(&mut v), Ok(10));
     assert_eq!(
         v["game"]["progress"],
         json!({ "cleared": {
@@ -877,7 +901,7 @@ fn v5_other_choices_gain_no_context() {
             "pending_choice": { "id": 3, "kind": kind, "options": [] },
             "run": { "offer": offer },
         } });
-        assert_eq!(migrate(&mut v), Ok(8));
+        assert_eq!(migrate(&mut v), Ok(9));
         assert_eq!(v["game"]["pending_choice"].get("context"), None, "{kind}");
     }
     let mut v = json!({ "format_version": 5 });
@@ -1496,6 +1520,35 @@ fn a_fight_in_progress_goes_back_to_the_default_list() {
     assert_eq!(rules, fresh_rules(&out.game));
 }
 
+/// Adds a gearless roster hero (a copy of the created hero's body) and sends
+/// it on the board's first offer, as `StartMission` would; the run party
+/// does not hold it.
+pub(crate) fn add_mission_scout(game: &mut Game) {
+    let now = game.state.tick;
+    let hero_id = game.state.ids.hero();
+    let mission_id = game.state.ids.mission();
+    let guild = game.state.guild.as_mut().unwrap();
+    let mut scout = guild.heroes[&guild.roster[0]].clone();
+    scout.id = hero_id;
+    scout.name = "Scout".to_owned();
+    scout.origin = crate::state::Origin::Recruited {
+        run: RunId(1),
+        tick: now,
+    };
+    scout.equipment.clear();
+    scout.inventory.clear();
+    guild.roster.push(hero_id);
+    guild.heroes.insert(hero_id, scout);
+    let def = guild.mission_board.offers.remove(0);
+    guild.missions.push(crate::state::ActiveMission {
+        id: mission_id,
+        def,
+        heroes: vec![hero_id],
+        started: now,
+        ends: Tick(now.0 + 6000),
+    });
+}
+
 fn party_name(v: &Value, slot: usize) -> String {
     v["game"]["run"]["party"][slot]["hero"]["name"]
         .as_str()
@@ -1541,6 +1594,9 @@ fn print_fixture() {
     item.bound_to = Some(id);
     let guild = game.state.guild.as_mut().unwrap();
     guild.heroes.get_mut(&id).unwrap().inventory.push(item);
+    // Format 14 (issue #61): a roster hero outside the run party is on a
+    // mission, and the board (drawn on the first tick) holds offers.
+    add_mission_scout(&mut game);
     let bytes = encode(&game, 1_761_868_800, 1_761_872_400, Style::Pretty);
     println!(
         "--- fixture ---\n{}\n--- end ---",

@@ -1648,3 +1648,69 @@ fn nothing_to_run_stops_the_repeat() {
     assert_eq!(view.run, None);
     assert_eq!(view.stop, Some(crate::snapshot::RepeatStop::NothingToRun));
 }
+
+/// Puts `heroes` on a bounty board mission ending `ticks` from now, as
+/// `StartMission` would (spec 07 §3.10).
+fn on_mission(game: &mut Game, heroes: &[HeroId], ticks: u64) {
+    let id = game.state.ids.mission();
+    let now = game.state.tick;
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .missions
+        .push(crate::state::ActiveMission {
+            id,
+            def: idle_content::id::MissionDefId::new("mission:bounty_board").unwrap(),
+            heroes: heroes.to_vec(),
+            started: now,
+            ends: Tick(now.0 + ticks),
+        });
+}
+
+// [GUILD-041] Offline plans never pick a busy hero: `repeat_last` drops a busy
+// member as it drops one off the roster (and falls back when none is left),
+// and `highest_cleared` skips busy heroes when taking its five.
+#[test]
+fn offline_plans_skip_busy_heroes() {
+    let (two, three) = (HeroId(9002), HeroId(9003));
+    let mut game = last_ran(75, &[RFC, WC], RFC);
+    hire(&mut game, two);
+    hire(&mut game, three);
+    ran_with(&mut game, &[two, three]);
+    on_mission(&mut game, &[three], 6000);
+    assert_eq!(
+        plan_command(&game),
+        Some(Command::StartRun {
+            dungeon: dungeon_id(RFC),
+            guild_members: vec![two],
+            modifiers: vec![],
+        })
+    );
+    on_mission(&mut game, &[two], 6000);
+    assert_falls_back(&game, WC);
+    let Some(Command::StartRun { guild_members, .. }) = plan_command(&game) else {
+        panic!("a plan");
+    };
+    assert!(!guild_members.contains(&two) && !guild_members.contains(&three));
+    assert!(guild_members.contains(&HeroId(1)));
+}
+
+// [GUILD-042] [SIM-042] Offline catch-up drives ordinary ticks, so a mission
+// due in the window finishes there and pays its hero.
+#[test]
+fn a_mission_finishes_during_offline_catch_up() {
+    let two = HeroId(9002);
+    let mut game = last_ran(76, &[RFC], RFC);
+    hire(&mut game, two);
+    let before = {
+        let h = &game.state.guild.as_ref().unwrap().heroes[&two];
+        (h.level, h.xp)
+    };
+    on_mission(&mut game, &[two], 6000);
+    simulate(&mut game, SPAN, OfflineConfig::default());
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(guild.missions.is_empty());
+    let h = &guild.heroes[&two];
+    assert!((h.level, h.xp) > before, "{before:?} -> {:?}", (h.level, h.xp));
+}

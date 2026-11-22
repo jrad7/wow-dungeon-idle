@@ -38,6 +38,11 @@
 //!   the save has cleared ([`unlocks`], ADR-0031 (2)): a save from before
 //!   format 5, and an unlock a content update added after the clear.
 //!
+//! - guild missions (issue #61, spec 07 §3.10): a board offer content
+//!   lacks is dropped; an active mission loses heroes not on the roster,
+//!   and is dropped (`MissionDropped`, no reward) when its def is gone or no
+//!   hero is left.
+//!
 //! - `Settings.policy` (task 1.2.8): held to the rules `SetPolicy` holds
 //!   a policy to (`[SIM-003]`, `[SIM-041]`). A repeated kind's later
 //!   entries are dropped; a rule `idle_content::policy::check_rules`
@@ -56,7 +61,7 @@ use super::combat::SavedCombat;
 use crate::combat::unit::{Combat, GambitSource, UnitSource};
 use crate::state::{
     Choice, ChoiceContext, GameState, Hero, HeroId, InviteOption, ItemInstance, ItemInstanceId,
-    Run, RunId, RunOffer, RunPhase, WipeSite,
+    MissionId, Run, RunId, RunOffer, RunPhase, WipeSite,
 };
 
 /// Something reconciliation changed, to show the player once (§3.6).
@@ -133,6 +138,10 @@ pub enum LoadWarning {
     /// The player's policy for `kind` had no rule, or nothing in it
     /// survived: the kind uses its content default again (`[SIM-041]`).
     PolicyReset { kind: ChoiceKind },
+    /// An active mission whose def content lacks, or with no hero left on
+    /// the roster, was dropped: its heroes are free, with no reward (spec 07
+    /// §3.10, issue #61).
+    MissionDropped { mission: MissionId, def: String },
 }
 
 fn has<K: DefOf>(content: &ContentDb, id: &Id<K>) -> bool {
@@ -293,7 +302,33 @@ pub(crate) fn reconcile(
     }
 
     warnings.extend(policy(state));
+    warnings.extend(missions(content, state));
     Ok(warnings)
+}
+
+/// Guild missions and the board (spec 11 §3.6, issue #61): an offer content
+/// lacks leaves the board; a mission hero not on the roster leaves the
+/// mission; a mission whose def content lacks, or with no hero left, is
+/// dropped with no reward.
+fn missions(content: &ContentDb, state: &mut GameState) -> Vec<LoadWarning> {
+    let mut warnings = Vec::new();
+    let Some(guild) = state.guild.as_mut() else {
+        return warnings;
+    };
+    guild.mission_board.offers.retain(|o| has(content, o));
+    let roster = guild.roster.clone();
+    guild.missions.retain_mut(|m| {
+        m.heroes.retain(|h| roster.contains(h));
+        let keep = !m.heroes.is_empty() && has(content, &m.def);
+        if !keep {
+            warnings.push(LoadWarning::MissionDropped {
+                mission: m.id,
+                def: m.def.as_str().to_owned(),
+            });
+        }
+        keep
+    });
+    warnings
 }
 
 /// `Settings.policy` is save data `SetPolicy` may never have checked (an

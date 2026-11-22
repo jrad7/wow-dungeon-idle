@@ -315,8 +315,9 @@ pub(crate) fn repeat_last_in(content: &ContentDb, state: &GameState) -> Option<C
     repeat_last(content, state, state.guild.as_ref()?)
 }
 
-/// The last run again. When that run cannot be played (its dungeon is gone
-/// or locked, or no guild member in it is on the roster, which includes a run
+/// The last run again, without members now on a mission (`[GUILD-041]`).
+/// When that run cannot be played (its dungeon is gone
+/// or locked, or no guild member in it is on the roster and idle, which includes a run
 /// of five randoms), the plan is what [`highest_cleared`] names (ADR-0037
 /// option 1, ADR-0025 (2c), ADR-0042). The setting stays, so the next run's
 /// record is what gets repeated after that.
@@ -330,7 +331,8 @@ fn repeat_last(content: &ContentDb, state: &GameState, guild: &Guild) -> Option<
         .party
         .iter()
         .filter_map(|m| m.hero)
-        .filter(|h| guild.roster.contains(h))
+        // A busy hero is left out like one off the roster (`[GUILD-041]`).
+        .filter(|h| guild.roster.contains(h) && guild.mission_of(*h).is_none())
         .collect();
     // Five randoms never repeat, even when they were the last run (ADR-0042).
     let party_gone = members.is_empty();
@@ -358,7 +360,8 @@ fn repeat_last(content: &ContentDb, state: &GameState, guild: &Guild) -> Option<
 }
 
 /// The highest-tier cleared dungeon the guild may enter, with the roster's
-/// best five by item score and no modifier; `None` if there is no such
+/// best five idle heroes by item score (busy ones skipped, `[GUILD-041]`)
+/// and no modifier; `None` if there is no such
 /// dungeon.
 fn highest_cleared(content: &ContentDb, state: &GameState, guild: &Guild) -> Option<Command> {
     let progress = &state.progress;
@@ -373,6 +376,7 @@ fn highest_cleared(content: &ContentDb, state: &GameState, guild: &Guild) -> Opt
     let mut heroes: Vec<(i64, HeroId)> = guild
         .roster
         .iter()
+        .filter(|&&id| guild.mission_of(id).is_none())
         .filter_map(|id| guild.heroes.get(id))
         .map(|h| (loot::equip::hero_score(content, h), h.id))
         .collect();

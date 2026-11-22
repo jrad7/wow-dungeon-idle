@@ -25,7 +25,7 @@ use crate::combat::unit::{AuraInstance, Combat, Unit, UnitState};
 use crate::events::{CharacterLook, PartyMemberView, UnitSpawn};
 use crate::state::{
     Appearance, Choice, GameState, GuildTotals, Hero, HeroId, HeroStats, ItemInstance,
-    ItemInstanceId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Team, Tick, UnitId,
+    ItemInstanceId, MissionId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Team, Tick, UnitId,
 };
 use crate::stats::{self, StatAdds, StatBlock};
 
@@ -206,6 +206,50 @@ pub struct GuildView {
     pub history: Vec<RunRecordView>,
     /// Over every finished run, those the cap dropped too (spec 07 §3.9).
     pub totals: GuildTotals,
+    /// The mission board (`[GUILD-048]`; spec 10 Missions).
+    pub mission_board: MissionBoardView,
+    /// Active missions, in id order (spec 07 §3.10).
+    pub missions: Vec<MissionView>,
+}
+
+/// The mission board: the offers in draw order and the game ticks to the
+/// next redraw.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct MissionBoardView {
+    pub offers: Vec<MissionOfferView>,
+    pub refreshes: Tick,
+    pub ticks_to_refresh: u64,
+}
+
+/// One offer on the board, with what the Missions tab lists (spec 10
+/// §3.7). Rewards are the def's; the tab works out a summary from content.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct MissionOfferView {
+    /// The def's content id.
+    pub def: String,
+    pub name: String,
+    pub icon: String,
+    pub category: idle_content::missions::MissionCategory,
+    pub description: String,
+    pub min_level: u8,
+    pub min_heroes: u8,
+    pub max_heroes: u8,
+    pub duration_ticks: u32,
+}
+
+/// A mission under way (spec 07 §3.10).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct MissionView {
+    pub id: MissionId,
+    /// The def's content id; `name` is the id when content lacks it.
+    pub def: String,
+    pub name: String,
+    pub icon: String,
+    pub category: Option<idle_content::missions::MissionCategory>,
+    pub heroes: Vec<HeroId>,
+    pub started: Tick,
+    pub ends: Tick,
+    pub ticks_left: u64,
 }
 
 /// One finished run with its display names from content. A name is the id
@@ -261,6 +305,10 @@ pub struct HeroView {
     /// `false` for the created hero (`[GUILD-004]`).
     pub dismissable: bool,
     pub lifetime: HeroStats,
+    /// The mission a roster hero is on: such a hero is busy and cannot join
+    /// a run or be dismissed (`[GUILD-041]`). `None` for a candidate or a
+    /// run copy.
+    pub busy: Option<MissionId>,
 }
 
 /// One picked talent: its tier and content id.
@@ -577,12 +625,59 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .map(|r| run_record_view(content, g, r))
             .collect(),
         totals: g.totals,
+        mission_board: MissionBoardView {
+            offers: g
+                .mission_board
+                .offers
+                .iter()
+                .filter_map(|id| content.by_id(id))
+                .map(|d| MissionOfferView {
+                    def: d.id.as_str().to_owned(),
+                    name: d.name.clone(),
+                    icon: d.icon.clone(),
+                    category: d.category,
+                    description: d.description.clone(),
+                    min_level: d.min_level,
+                    min_heroes: d.min_heroes,
+                    max_heroes: d.max_heroes,
+                    duration_ticks: d.duration_ticks,
+                })
+                .collect(),
+            refreshes: g.mission_board.refreshes,
+            ticks_to_refresh: g.mission_board.refreshes.since(state.tick),
+        },
+        missions: g
+            .missions
+            .iter()
+            .map(|m| {
+                let def = content.by_id(&m.def);
+                MissionView {
+                    id: m.id,
+                    def: m.def.as_str().to_owned(),
+                    name: def.map_or_else(|| m.def.as_str().to_owned(), |d| d.name.clone()),
+                    icon: def.map(|d| d.icon.clone()).unwrap_or_default(),
+                    category: def.map(|d| d.category),
+                    heroes: m.heroes.clone(),
+                    started: m.started,
+                    ends: m.ends,
+                    ticks_left: m.ends.since(state.tick),
+                }
+            })
+            .collect(),
     });
     let roster = state
         .guild
         .iter()
-        .flat_map(|g| g.roster.iter().filter_map(|id| g.heroes.get(id)))
-        .map(|h| hero_view(content, h, state.tick))
+        .flat_map(|g| {
+            g.roster
+                .iter()
+                .filter_map(|id| g.heroes.get(id))
+                .map(move |h| (g, h))
+        })
+        .map(|(g, h)| HeroView {
+            busy: g.mission_of(h.id).map(|m| m.id),
+            ..hero_view(content, h, state.tick)
+        })
         .collect();
     let run = state.run.as_ref().map(|r| RunView {
         id: r.id,
@@ -1121,6 +1216,7 @@ fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
         origin: h.origin,
         dismissable: h.origin != Origin::Created,
         lifetime: h.lifetime,
+        busy: None,
     }
 }
 

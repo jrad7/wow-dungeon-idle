@@ -257,7 +257,7 @@ pub(crate) fn modifier_unlocked(
 /// `unlock_min_guild_level`), more than 5 guild members or more than one
 /// modifier are named, the modifier is `unlock: dungeon_clear` and not in
 /// `Progress.unlocked_modifiers` (`[PROG-061]`), or a named hero is not in
-/// the roster or is named twice, or (online) while `Guild.pending_invites` holds a candidate
+/// the roster or is named twice or is on a mission (`[GUILD-041]`), or (online) while `Guild.pending_invites` holds a candidate
 /// (ADR-0024). Then (`[RUN-002]`) the named heroes take the first slots in the
 /// order given and `generate_heroes` fills the rest (spec 07 §3.4), and
 /// [`start`] begins the run.
@@ -299,6 +299,9 @@ pub(crate) fn start_command(
             .then(|| guild.heroes.get(id))
             .flatten()
             .ok_or(CommandError::NotInRoster(*id))?;
+        if guild.mission_of(*id).is_some() {
+            return Err(CommandError::HeroBusy(*id));
+        }
         chosen.push(hero);
     }
     if modifiers.len() > 1 {

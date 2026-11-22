@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 13;
+pub const CURRENT_FORMAT_VERSION: u32 = 14;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -62,6 +62,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v10_loot_roll_stream,
     v11_preparation,
     v12_personal_inventory,
+    v13_missions,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -308,6 +309,32 @@ fn v12_personal_inventory(value: &mut Value) -> Result<(), MigrationError> {
     // No settings object: nothing to turn off (loading rejects it anyway).
     if let Some(settings) = game.get_mut("settings").and_then(Value::as_object_mut) {
         settings.insert("auto_equip".to_owned(), Value::Bool(false));
+    }
+    Ok(())
+}
+
+/// 13 → 14 (issue #61, spec 07 §3.10): guild missions. Adds the `mission`
+/// stream, seeded as `Rng::new` seeds it (from `master_seed`, counter 0;
+/// it is not per run). The new `Guild.missions`, `Guild.mission_board`,
+/// `IdCounters.mission` and the candidate fields read as their defaults:
+/// no missions, an empty board due at tick 0 (so the first tick draws one).
+fn v13_missions(value: &mut Value) -> Result<(), MigrationError> {
+    let game = value
+        .get_mut("game")
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| MigrationError("no game".to_owned()))?;
+    if !game.get("rng").is_some_and(Value::is_object) {
+        return Ok(());
+    }
+    let root = game
+        .get("master_seed")
+        .and_then(Value::as_u64)
+        .ok_or_else(|| MigrationError("no master_seed to seed mission".to_owned()))?;
+    let stream = crate::rng::Stream::Mission;
+    let saved = serde_json::to_value(crate::rng::fresh_saved(root, stream))
+        .map_err(|e| MigrationError(e.to_string()))?;
+    if let Some(rng) = game.get_mut("rng").and_then(Value::as_object_mut) {
+        rng.entry(stream.name()).or_insert(saved);
     }
     Ok(())
 }

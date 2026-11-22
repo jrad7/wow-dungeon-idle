@@ -176,6 +176,10 @@ impl Router {
             | EventKind::HeroRecruited { .. }
             | EventKind::CandidateQueued { .. }
             | EventKind::CandidateDropped { .. }
+            | EventKind::MissionBoardRefreshed { .. }
+            | EventKind::MissionStarted { .. }
+            | EventKind::MissionFinished { .. }
+            | EventKind::MissionRecalled { .. }
             | EventKind::ItemEquipped { .. }
             | EventKind::ItemUnequipped { .. }
             | EventKind::ItemSold { .. }

@@ -39,7 +39,8 @@ use idle_content::run::BoonCategory;
 use idle_sim::commands::{ChoicePayload, valid_phases};
 use idle_sim::hash::event_hash;
 use idle_sim::state::{
-    Appearance, ChoiceId, HeroId, ItemInstanceId, KindPolicy, OfflinePlan, Policy, Speed,
+    Appearance, ChoiceId, HeroId, ItemInstanceId, KindPolicy, MissionId, OfflinePlan, Policy,
+    Speed,
 };
 use idle_sim::{Command, CommandError, CommandKind, Digest, Event, Game, Phase};
 use proptest::prelude::*;
@@ -238,6 +239,14 @@ enum Gen {
     Rename {
         name: usize,
     },
+    /// A board offer (or one past the board) and roster heroes (issue #61).
+    StartMission {
+        offer: usize,
+        heroes: Vec<usize>,
+    },
+    Recall {
+        mission: usize,
+    },
     Resolve {
         stale: bool,
         option: usize,
@@ -361,6 +370,13 @@ fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
         (1, i().prop_map(|hero| Gen::Dismiss { hero }).boxed()),
         (1, i().prop_map(|name| Gen::Rename { name }).boxed()),
         (
+            2,
+            (i(), prop::collection::vec(i(), 0..5))
+                .prop_map(|(offer, heroes)| Gen::StartMission { offer, heroes })
+                .boxed(),
+        ),
+        (1, i().prop_map(|mission| Gen::Recall { mission }).boxed()),
+        (
             6,
             (
                 one_in(7),
@@ -406,8 +422,8 @@ fn gen_strategy() -> impl Strategy<Value = Gen> {
 fn sweep_strategy() -> impl Strategy<Value = Vec<Gen>> {
     // Indices into `kind_strategies`: hub management, settings, then
     // ResolveChoice, CreateHero, StartRun, AcknowledgeSummary, AbandonRun.
-    const ORDER: [usize; 21] = [
-        2, 3, 4, 5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 10, 0, 1, 12, 11,
+    const ORDER: [usize; 23] = [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 21, 22, 12, 0, 1, 14, 13,
     ];
     let mut kinds: Vec<Option<BoxedStrategy<Gen>>> = kind_strategies()
         .into_iter()
@@ -640,6 +656,32 @@ fn resolve(game: &Game, g: &Gen) -> Command {
         Gen::Rename { name } => Command::RenameGuild {
             name: NAMES[name % NAMES.len()].to_owned(),
         },
+        Gen::StartMission { offer, heroes } => {
+            let offers: Vec<idle_content::id::MissionDefId> = snap
+                .guild
+                .iter()
+                .flat_map(|g| g.mission_board.offers.iter())
+                .map(|o| idle_content::id::Id::new(&o.def).expect("content id"))
+                .collect();
+            Command::StartMission {
+                mission: pick(
+                    &offers,
+                    *offer,
+                    idle_content::id::Id::new("mission:nowhere").expect("id"),
+                ),
+                heroes: heroes.iter().map(|&h| pick(&roster, h, no_hero)).collect(),
+            }
+        }
+        Gen::Recall { mission } => {
+            let active: Vec<MissionId> = snap
+                .guild
+                .iter()
+                .flat_map(|g| g.missions.iter().map(|m| m.id))
+                .collect();
+            Command::RecallMission {
+                mission: pick(&active, *mission, MissionId(9_999)),
+            }
+        }
         Gen::Resolve {
             stale,
             option,

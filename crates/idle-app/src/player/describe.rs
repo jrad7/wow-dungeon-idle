@@ -12,7 +12,8 @@ use idle_content::id::kind;
 use idle_content::run::Node;
 use idle_content::{ContentDb, DefOf};
 use idle_sim::events::{
-    DropReason, LootRollChoice, LootRollEntry, LootSource, ResolvedBy, SettingChange,
+    DropReason, LootRollChoice, LootRollEntry, LootSource, MissionOutcome, ResolvedBy,
+    SettingChange,
 };
 use idle_sim::state::{ChoiceContext, HeroId, ItemInstanceId, RunOutcome, Team, UnitId, WipeSite};
 use idle_sim::{EventKind, Snapshot};
@@ -70,6 +71,7 @@ impl Names<'_> {
             "dungeon" => def::<kind::Dungeon>(db, id).map(|d| d.name.clone()),
             "event" => def::<kind::Event>(db, id).map(|d| d.name.clone()),
             "item" => def::<kind::Item>(db, id).map(|d| d.name.clone()),
+            "mission" => def::<kind::Mission>(db, id).map(|d| d.name.clone()),
             "modifier" => def::<kind::Modifier>(db, id).map(|d| d.name.clone()),
             "pack" => def::<kind::Pack>(db, id).and_then(|d| d.name.clone()),
             "race" => def::<kind::Race>(db, id).map(|d| d.name.clone()),
@@ -373,6 +375,35 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                 DropReason::Rejected => "turned down",
             };
             format!("{} is no longer waiting: {why}", hero(snapshot, *id))
+        }
+        EventKind::MissionBoardRefreshed { offers, .. } => {
+            format!("New missions on the board: {}", offers.len())
+        }
+        EventKind::MissionStarted { def, heroes, .. } => {
+            let who: Vec<_> = heroes.iter().map(|h| hero(snapshot, *h)).collect();
+            format!("{} set out on {}", who.join(", "), names.of(def))
+        }
+        EventKind::MissionFinished {
+            def,
+            outcome,
+            gold_copper,
+            ..
+        } => {
+            let how = match outcome {
+                MissionOutcome::Failed => "failed",
+                MissionOutcome::Success => "succeeded",
+                MissionOutcome::Critical => "was a critical success",
+            };
+            let gold = if *gold_copper > 0 {
+                format!(" ({})", money(*gold_copper))
+            } else {
+                String::new()
+            };
+            format!("{} {how}{gold}", names.of(def))
+        }
+        EventKind::MissionRecalled { heroes, .. } => {
+            let who: Vec<_> = heroes.iter().map(|h| hero(snapshot, *h)).collect();
+            format!("{} called back from a mission", who.join(", "))
         }
         EventKind::CombatStarted { prepare: true, .. } => "The party prepares.".to_owned(),
         EventKind::CombatStarted { pack, units, .. } => {
@@ -735,6 +766,10 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::HeroRecruited { .. } => "HeroRecruited",
         EventKind::CandidateQueued { .. } => "CandidateQueued",
         EventKind::CandidateDropped { .. } => "CandidateDropped",
+        EventKind::MissionBoardRefreshed { .. } => "MissionBoardRefreshed",
+        EventKind::MissionStarted { .. } => "MissionStarted",
+        EventKind::MissionFinished { .. } => "MissionFinished",
+        EventKind::MissionRecalled { .. } => "MissionRecalled",
         EventKind::CombatStarted { .. } => "CombatStarted",
         EventKind::AtbFilled { .. } => "AtbFilled",
         EventKind::CastStarted { .. } => "CastStarted",

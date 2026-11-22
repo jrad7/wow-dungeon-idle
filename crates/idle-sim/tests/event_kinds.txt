@@ -20,6 +20,10 @@ InviteOffered { run: RunId, candidates: Vec<HeroId> }
 HeroRecruited { hero: HeroId, name: String, from_run: RunId }
 CandidateQueued { hero: HeroId, run: RunId }
 CandidateDropped { hero: HeroId, reason: DropReason }
+MissionBoardRefreshed { offers: Vec<String>, refreshes: Tick }
+MissionStarted { mission: MissionId, def: String, heroes: Vec<HeroId>, ends: Tick }
+MissionFinished { mission: MissionId, def: String, heroes: Vec<HeroId>, outcome: MissionOutcome, xp: Vec<MissionXp>, gold_copper: u64, items: Vec<ItemInstanceId>, recruit: Option<HeroId> }
+MissionRecalled { mission: MissionId, heroes: Vec<HeroId> }
 CombatStarted { pack: String, units: Vec<UnitSpawn>, prepare: bool }
 AtbFilled { unit: UnitId }
 CastStarted { unit: UnitId, ability: String, targets: Vec<UnitId>, ends_at: Tick }

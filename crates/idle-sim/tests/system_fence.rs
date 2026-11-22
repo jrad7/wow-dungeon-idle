@@ -29,7 +29,8 @@ const MODULES: &[&str] = &[
 const ALLOWED_EDGES: &[(&str, &[&str])] = &[
     ("abilities", &["combat"]),
     ("combat", &["abilities", "loot", "run"]),
-    ("guild", &["loot", "policy", "run"]),
+    // `progression`: mission XP goes through `progression::gain` (issue #61).
+    ("guild", &["loot", "policy", "progression", "run"]),
     ("loot", &[]),
     ("offline", &["guild", "loot", "policy", "run"]),
     ("policy", &["guild", "progression", "run"]),
@@ -173,6 +174,7 @@ fn a_system_runs_only_from_the_table() {
             "clock",
             "policy::system",
             "run::system",
+            "guild::missions::system",
             "guild::invite::hub",
             "autosave"
         ]

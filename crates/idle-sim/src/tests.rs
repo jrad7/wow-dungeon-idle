@@ -212,6 +212,13 @@ fn sample(kind: CommandKind) -> Command {
         CommandKind::RenameGuild => Command::RenameGuild {
             name: "New Name".into(),
         },
+        CommandKind::StartMission => Command::StartMission {
+            mission: idle_content::id::MissionDefId::new("mission:bounty_board").unwrap(),
+            heroes: vec![HeroId(1)],
+        },
+        CommandKind::RecallMission => Command::RecallMission {
+            mission: crate::state::MissionId(1),
+        },
         CommandKind::ResolveChoice => Command::ResolveChoice {
             choice: ChoiceId(1),
             option: 0,
@@ -255,6 +262,8 @@ fn command_matrix_matches_spec() {
         (CommandKind::ChangeSpec, ".XX......"),
         (CommandKind::DismissHero, ".XX......"),
         (CommandKind::RenameGuild, ".XX......"),
+        (CommandKind::StartMission, ".XX......"),
+        (CommandKind::RecallMission, ".XX......"),
         (CommandKind::ResolveChoice, "..X...X.X"),
         (CommandKind::AbandonRun, "...XXXX.."),
         (CommandKind::AcknowledgeSummary, ".......X."),
@@ -596,7 +605,7 @@ fn tick_is_a_no_op_while_awaiting_input() {
 #[test]
 fn system_order_matches_spec() {
     let names: Vec<&str> = SYSTEMS.iter().map(|(name, _)| *name).collect();
-    assert_eq!(names, ["clock", "policy", "run", "hub", "autosave"]);
+    assert_eq!(names, ["clock", "policy", "run", "missions", "hub", "autosave"]);
     let mut g = game();
     g.tick();
     g.tick();

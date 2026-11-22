@@ -26,6 +26,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (11, include_str!("saves/v11.json")),
     (12, include_str!("saves/v12.json")),
     (13, include_str!("saves/v13.json")),
+    (14, include_str!("saves/v14.json")),
 ];
 
 fn content() -> Arc<ContentDb> {
@@ -70,6 +71,47 @@ fn every_fixture_loads() {
             assert_eq!(again, fixture);
         }
     }
+}
+
+// [SAVE-002] Issue #61: the current fixture holds an active mission, the
+// board and the `mission` stream, so `every_fixture_loads` round-trips format
+// 14's fields; the v13 fixture loads with the stream added and no missions.
+#[test]
+fn the_fixture_holds_a_mission_and_a_board() {
+    let (version, json) = FIXTURES[FIXTURES.len() - 1];
+    assert_eq!(version, 14);
+    let fixture: Value = serde_json::from_str(json).unwrap();
+    let guild = &fixture["game"]["guild"];
+    assert_eq!(guild["missions"].as_array().map(Vec::len), Some(1));
+    assert!(!guild["mission_board"]["offers"].as_array().unwrap().is_empty());
+    assert!(fixture["game"]["rng"]["mission"].is_object());
+    assert_eq!(fixture["game"]["ids"]["next_mission"], 2);
+}
+
+#[test]
+fn v13_loads_into_v14_unchanged() {
+    let (version, json) = FIXTURES[12];
+    assert_eq!(version, 13);
+    let out = decode(content(), json.as_bytes()).unwrap();
+    assert_eq!(out.migrated_from, Some(13));
+    let again: Value =
+        serde_json::from_slice(&encode(&out.game, 0, 0, Style::Compact)).unwrap();
+    let before: Value = serde_json::from_str(json).unwrap();
+    // The stream is added; the board is the default; nothing else moves.
+    assert!(again["game"]["rng"]["mission"].is_object());
+    assert!(again["game"]["guild"].get("missions").is_none());
+    assert_eq!(
+        again["game"]["guild"]["mission_board"],
+        serde_json::json!({ "offers": [], "refreshes": 0 })
+    );
+    let mut a = again["game"].clone();
+    let mut b = before["game"].clone();
+    for v in [&mut a, &mut b] {
+        v["rng"].as_object_mut().unwrap().remove("mission");
+        v["guild"].as_object_mut().unwrap().remove("mission_board");
+        v["ids"].as_object_mut().unwrap().remove("next_mission");
+    }
+    assert_eq!(a, b);
 }
 
 // Task 1.4.11: the current fixture has a unit down, so it holds the field

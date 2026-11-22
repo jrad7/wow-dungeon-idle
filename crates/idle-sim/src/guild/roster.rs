@@ -29,7 +29,8 @@ pub(crate) fn roster_cap(t: &GuildTuning, level: u8) -> u8 {
 
 /// `DismissHero` (spec 07 §3.8). The command matrix already rejects it
 /// during a run (`[GUILD-026]`). Rejected for a hero not in the roster and
-/// for the `Created` hero (`[GUILD-004]`). The hero's equipped items (slot
+/// for the `Created` hero (`[GUILD-004]`), and for a hero on a mission
+/// (`[GUILD-041]`). The hero's equipped items (slot
 /// order), then its inventory, are destroyed, one `ItemDestroyed` each:
 /// bound items cannot go to the bank or another hero (spec 08 §3.8, issue
 /// #33 D3 (b), `[PROG-058]`). Then `HeroDismissed` names them.
@@ -48,6 +49,9 @@ pub(crate) fn dismiss(ctx: &mut Ctx<'_>, hero: HeroId) -> Result<(), CommandErro
         .is_some_and(|h| h.origin == Origin::Created)
     {
         return Err(CommandError::CannotDismissCreated(hero));
+    }
+    if guild.mission_of(hero).is_some() {
+        return Err(CommandError::HeroBusy(hero));
     }
     guild.roster.retain(|&id| id != hero);
     let ids: Vec<_> = guild

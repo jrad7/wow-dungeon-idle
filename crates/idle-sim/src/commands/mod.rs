@@ -6,7 +6,7 @@
 //! `CommandError::NotYetImplemented` naming the backlog task that adds them.
 
 use idle_content::common::ChoiceKind;
-use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId};
+use idle_content::id::{ClassId, DungeonId, MissionDefId, ModifierId, RaceId, SpecId, TalentId};
 use idle_content::progression::Slot;
 use idle_content::tuning::OFFLINE_CAP_HOURS;
 use serde::{Deserialize, Serialize};
@@ -15,7 +15,7 @@ use crate::Ctx;
 use crate::events::{EventKind, ResolvedBy, SettingChange};
 use crate::policy;
 use crate::state::{
-    Appearance, ChoiceId, HeroId, ItemInstanceId, OfflinePlan, Phase, Policy, Speed,
+    Appearance, ChoiceId, HeroId, ItemInstanceId, MissionId, OfflinePlan, Phase, Policy, Speed,
 };
 
 /// Everything a player (or a replay script) can ask of the sim. Plain serde
@@ -65,6 +65,16 @@ pub enum Command {
     },
     RenameGuild {
         name: String,
+    },
+    /// Sends heroes on a mission offered on the board (spec 07 §3.10,
+    /// `[GUILD-040]`).
+    StartMission {
+        mission: MissionDefId,
+        heroes: Vec<HeroId>,
+    },
+    /// Ends a mission at once with no reward (`[GUILD-044]`).
+    RecallMission {
+        mission: MissionId,
     },
     // choices
     ResolveChoice {
@@ -132,6 +142,8 @@ pub enum CommandKind {
     ChangeSpec,
     DismissHero,
     RenameGuild,
+    StartMission,
+    RecallMission,
     ResolveChoice,
     AbandonRun,
     AcknowledgeSummary,
@@ -146,7 +158,7 @@ pub enum CommandKind {
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 21] = [
+    pub const ALL: [CommandKind; 23] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -157,6 +169,8 @@ impl CommandKind {
         CommandKind::ChangeSpec,
         CommandKind::DismissHero,
         CommandKind::RenameGuild,
+        CommandKind::StartMission,
+        CommandKind::RecallMission,
         CommandKind::ResolveChoice,
         CommandKind::AbandonRun,
         CommandKind::AcknowledgeSummary,
@@ -184,6 +198,8 @@ impl Command {
             Command::ChangeSpec { .. } => CommandKind::ChangeSpec,
             Command::DismissHero { .. } => CommandKind::DismissHero,
             Command::RenameGuild { .. } => CommandKind::RenameGuild,
+            Command::StartMission { .. } => CommandKind::StartMission,
+            Command::RecallMission { .. } => CommandKind::RecallMission,
             Command::ResolveChoice { .. } => CommandKind::ResolveChoice,
             Command::AbandonRun => CommandKind::AbandonRun,
             Command::AcknowledgeSummary => CommandKind::AcknowledgeSummary,
@@ -221,7 +237,9 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         | CommandKind::PickTalent
         | CommandKind::ChangeSpec
         | CommandKind::DismissHero
-        | CommandKind::RenameGuild => &[Hub, HubChoice],
+        | CommandKind::RenameGuild
+        | CommandKind::StartMission
+        | CommandKind::RecallMission => &[Hub, HubChoice],
         CommandKind::ResolveChoice => &[HubChoice, AwaitingChoice, FinishedChoice],
         CommandKind::AbandonRun => &[Walking, InCombat, Rewarding, AwaitingChoice],
         CommandKind::AcknowledgeSummary => &[Finished],
@@ -311,6 +329,18 @@ pub enum CommandError {
     SlotEmpty { hero: HeroId, slot: Slot },
     #[error("an offline cap of {hours} hours is outside {min}..={max}")]
     OfflineCapOutOfRange { hours: u16, min: u16, max: u16 },
+    /// A busy hero cannot join a run, a mission, or be dismissed
+    /// (`[GUILD-041]`).
+    #[error("hero {0:?} is on a mission")]
+    HeroBusy(HeroId),
+    #[error("mission {0} is not on the board")]
+    MissionNotOffered(String),
+    #[error("{given} heroes named; this mission takes {min}..={max}")]
+    MissionHeroCount { given: usize, min: u8, max: u8 },
+    #[error("hero {hero:?} is below the mission's level {min_level}")]
+    HeroBelowMissionLevel { hero: HeroId, min_level: u8 },
+    #[error("no active mission {0:?}")]
+    UnknownMission(MissionId),
     #[error("{command:?} is not implemented yet (backlog task {task})")]
     NotYetImplemented {
         command: CommandKind,
@@ -364,6 +394,10 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         } => crate::guild::creation::create_hero(ctx, &name, &race, &class, &spec, appearance),
         Command::DismissHero { hero } => crate::guild::roster::dismiss(ctx, hero),
         Command::RenameGuild { name } => crate::guild::roster::rename(ctx, name),
+        Command::StartMission { mission, heroes } => {
+            crate::guild::missions::start_command(ctx, &mission, &heroes)
+        }
+        Command::RecallMission { mission } => crate::guild::missions::recall_command(ctx, mission),
         Command::StartRun {
             dungeon,
             guild_members,

@@ -16,8 +16,8 @@ use idle_content::run::{HeldWeapons, Row};
 use idle_content::run::Node;
 
 use crate::state::{
-    Appearance, Choice, ChoiceId, HeroId, ItemInstanceId, RunId, RunOutcome, RunRecord, Team, Tick,
-    UnitId,
+    Appearance, Choice, ChoiceId, HeroId, ItemInstanceId, MissionId, RunId, RunOutcome, RunRecord,
+    Team, Tick, UnitId,
 };
 
 /// Why a queued candidate left `Guild.pending_invites` (spec 07 §4.8).
@@ -31,6 +31,24 @@ pub enum DropReason {
     SameRunAccepted,
     /// The player (or policy) rejected it.
     Rejected,
+}
+
+/// How a mission ended (spec 07 §3.10).
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MissionOutcome {
+    Failed,
+    Success,
+    Critical,
+}
+
+/// One hero's XP from a finished mission: the amount that counted and each
+/// level reached, in order.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct MissionXp {
+    pub hero: HeroId,
+    pub amount: u64,
+    pub levels: Vec<u8>,
 }
 
 /// One thing that happened, stamped with its tick and its order within the
@@ -176,6 +194,37 @@ pub enum EventKind {
     CandidateDropped {
         hero: HeroId,
         reason: DropReason,
+    },
+    // guild missions (spec 07 §3.10, issue #61)
+    /// The mission board was redrawn (`[GUILD-048]`): offers (content ids)
+    /// in draw order, and the tick of the next redraw.
+    MissionBoardRefreshed {
+        offers: Vec<String>,
+        refreshes: Tick,
+    },
+    /// Heroes left on a mission (`[GUILD-040]`); `def` is its content id.
+    MissionStarted {
+        mission: MissionId,
+        def: String,
+        heroes: Vec<HeroId>,
+        ends: Tick,
+    },
+    /// A mission ended with its outcome and what it paid (`[GUILD-042]`,
+    /// `[GUILD-043]`). `xp` is per hero in mission order.
+    MissionFinished {
+        mission: MissionId,
+        def: String,
+        heroes: Vec<HeroId>,
+        outcome: MissionOutcome,
+        xp: Vec<MissionXp>,
+        gold_copper: u64,
+        items: Vec<ItemInstanceId>,
+        recruit: Option<HeroId>,
+    },
+    /// A mission was called off with no reward (`[GUILD-044]`).
+    MissionRecalled {
+        mission: MissionId,
+        heroes: Vec<HeroId>,
     },
     // combat: the fight's frame (spec 04 §3.4, §3.11, task 1.4.1)
     /// Ids are content id strings (`[DOM-031]`).

@@ -17,6 +17,8 @@ instance_id! {
     ItemInstanceId(u64);
     RunId(u64);
     ChoiceId(u64);
+    /// An active guild mission (spec 07 §3.10, issue #61).
+    MissionId(u64);
     /// Combat-local; allocated per combat, not by `IdCounters`.
     UnitId(u32);
 }
@@ -28,6 +30,13 @@ pub struct IdCounters {
     pub(crate) next_item: u64,
     pub(crate) next_run: u64,
     pub(crate) next_choice: u64,
+    /// Format 14 (issue #61); an older save starts it at 1.
+    #[serde(default = "first_id")]
+    pub(crate) next_mission: u64,
+}
+
+fn first_id() -> u64 {
+    1
 }
 
 impl Default for IdCounters {
@@ -37,6 +46,7 @@ impl Default for IdCounters {
             next_item: 1,
             next_run: 1,
             next_choice: 1,
+            next_mission: 1,
         }
     }
 }
@@ -69,6 +79,10 @@ impl IdCounters {
 
     pub fn choice(&mut self) -> ChoiceId {
         ChoiceId(take(&mut self.next_choice))
+    }
+
+    pub fn mission(&mut self) -> MissionId {
+        MissionId(take(&mut self.next_mission))
     }
 }
 

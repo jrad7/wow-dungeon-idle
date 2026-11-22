@@ -20,8 +20,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use idle_content::common::{ChoiceKind, Faction, Rarity};
 use idle_content::id::{
-    AuraId, BoonId, CreatureId, DungeonId, EventId, ItemId, LootId, ModifierId, PackId, SpecId,
-    TalentId, TraitId,
+    AuraId, BoonId, CreatureId, DungeonId, EventId, ItemId, LootId, MissionDefId, ModifierId,
+    PackId, SpecId, TalentId, TraitId,
 };
 use idle_content::policy::PolicyRule;
 use idle_content::run::{BoonCategory, Outcome, Risk};
@@ -31,7 +31,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::Rng;
 
 pub use hero::{Hero, HeroStats, Origin, TalentPick};
-pub use ids::{ChoiceId, HeroId, IdCounters, ItemInstanceId, RunId, UnitId};
+pub use ids::{ChoiceId, HeroId, IdCounters, ItemInstanceId, MissionId, RunId, UnitId};
 
 /// Milliseconds of game time per tick (spec 03 §2.1).
 pub const TICK_MS: u64 = 100;
@@ -214,6 +214,35 @@ pub struct Guild {
     /// What the pending hub choice is about (spec 02 §4.12 `context`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) offer: Option<HubOffer>,
+    /// Active guild missions, in `MissionId` order (spec 07 §3.10,
+    /// format 14).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) missions: Vec<ActiveMission>,
+    /// The rotating mission board (`[GUILD-048]`, format 14). The default
+    /// has no offers and is due at tick 0, so the first tick draws one.
+    #[serde(default)]
+    pub(crate) mission_board: MissionBoard,
+}
+
+/// A mission under way (spec 07 §3.10). Its heroes are busy until it
+/// finishes or is recalled; the first is its leader, for display only.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct ActiveMission {
+    pub(crate) id: MissionId,
+    pub(crate) def: MissionDefId,
+    pub(crate) heroes: Vec<HeroId>,
+    pub(crate) started: Tick,
+    pub(crate) ends: Tick,
+}
+
+/// The mission board (`[GUILD-048]`): the offers in draw order, and the
+/// tick of the next redraw.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct MissionBoard {
+    #[serde(default)]
+    pub(crate) offers: Vec<MissionDefId>,
+    #[serde(default)]
+    pub(crate) refreshes: Tick,
 }
 
 /// What a pending hub choice offers, by option index (spec 07 §4.7).
@@ -238,6 +267,12 @@ pub struct Candidate {
 }
 
 impl Guild {
+    /// The active mission naming `hero`, if any: such a hero is busy
+    /// (spec 07 §3.10, `[GUILD-041]`).
+    pub(crate) fn mission_of(&self, hero: HeroId) -> Option<&ActiveMission> {
+        self.missions.iter().find(|m| m.heroes.contains(&hero))
+    }
+
     /// `min(roster_cap_base + level, roster_cap_max)` (`[GUILD-005]`).
     pub(crate) fn roster_cap(&self, t: &GuildTuning) -> u8 {
         crate::guild::roster::roster_cap(t, self.level)
@@ -260,6 +295,8 @@ impl Guild {
             totals: GuildTotals::default(),
             pending_invites: Vec::new(),
             offer: None,
+            missions: Vec::new(),
+            mission_board: MissionBoard::default(),
         }
     }
 }

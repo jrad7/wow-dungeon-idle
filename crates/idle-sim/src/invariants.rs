@@ -53,6 +53,7 @@ pub(crate) fn check(content: &ContentDb, state: &GameState) -> Out {
     terminate(content, state, &mut out);
     party5(state, &mut out);
     ids(state, &mut out);
+    missions(state, &mut out);
     aura(content, state, &mut out);
     choice(state, &mut out);
     out
@@ -253,6 +254,55 @@ fn held(state: &GameState) -> Held {
 
 /// INV-IDS for one state: every id is below its counter (it was handed out
 /// by `IdCounters`, which starts at 1), and no hero or item is held twice.
+/// INV-MISSION (spec 07 §3.10, issue #61): every mission hero is on the
+/// roster, a hero is on at most one mission, no run party member is busy
+/// (`[GUILD-041]`), missions are in id order below the counter.
+fn missions(state: &GameState, out: &mut Out) {
+    let Some(g) = &state.guild else {
+        return;
+    };
+    let mut seen = BTreeSet::new();
+    let mut last = 0;
+    for m in &g.missions {
+        if m.id.0 == 0 || m.id.0 >= state.ids.next_mission || m.id.0 <= last {
+            push(
+                out,
+                "INV-MISSION",
+                format!("mission id {:?} out of order or not below its counter", m.id),
+            );
+        }
+        last = m.id.0;
+        if m.heroes.is_empty() {
+            push(out, "INV-MISSION", format!("mission {:?} has no hero", m.id));
+        }
+        for h in &m.heroes {
+            if !g.roster.contains(h) {
+                push(
+                    out,
+                    "INV-MISSION",
+                    format!("mission {:?} names {h:?}, not on the roster", m.id),
+                );
+            }
+            if !seen.insert(*h) {
+                push(
+                    out,
+                    "INV-MISSION",
+                    format!("hero {h:?} is on two missions"),
+                );
+            }
+        }
+    }
+    if let Some(run) = &state.run {
+        for m in run.party.iter().filter(|m| seen.contains(&m.hero.id)) {
+            push(
+                out,
+                "INV-MISSION",
+                format!("party hero {:?} is on a mission", m.hero.id),
+            );
+        }
+    }
+}
+
 fn ids(state: &GameState, out: &mut Out) {
     let c = &state.ids;
     let Held { heroes, items } = held(state);
@@ -523,6 +573,7 @@ fn ids_step(start: &StepStart, state: &GameState, now: &Held, out: &mut Out) {
         || b.next_item < a.next_item
         || b.next_run < a.next_run
         || b.next_choice < a.next_choice
+        || b.next_mission < a.next_mission
     {
         push(
             out,
@@ -613,6 +664,20 @@ fn refs(kind: &EventKind) -> Refs {
             r.past_items.extend(&report.loot);
         }
         EventKind::InviteOffered { candidates, .. } => r.heroes.extend(candidates),
+        EventKind::MissionBoardRefreshed { .. } => {}
+        EventKind::MissionStarted { heroes, .. } | EventKind::MissionRecalled { heroes, .. } => {
+            r.heroes.extend(heroes);
+        }
+        EventKind::MissionFinished {
+            heroes,
+            items,
+            recruit,
+            ..
+        } => {
+            r.heroes.extend(heroes);
+            r.items.extend(items);
+            r.heroes.extend(*recruit);
+        }
         EventKind::XpGained { hero, .. }
         | EventKind::TalentTierUnlocked { hero, .. }
         | EventKind::PartyHpChanged { hero, .. } => r.heroes.extend(*hero),

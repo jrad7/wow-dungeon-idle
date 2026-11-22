@@ -475,7 +475,13 @@ fn auto_pick_resolves_inside_the_tick() {
     let events: Vec<_> = g
         .drain_events()
         .into_iter()
-        .filter(|e| !matches!(e.kind, EventKind::WalkProgress { .. }))
+        // The mission board's first draw (spec 07 §3.10) is not the walk's.
+        .filter(|e| {
+            !matches!(
+                e.kind,
+                EventKind::WalkProgress { .. } | EventKind::MissionBoardRefreshed { .. }
+            )
+        })
         .collect();
     assert_eq!(events.len(), 1);
     assert_eq!(events[0].tick, Tick(1));

@@ -23,17 +23,19 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, bail};
 use idle_content::common::Rarity;
-use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId, kind};
+use idle_content::id::{
+    ClassId, DungeonId, MissionDefId, ModifierId, RaceId, SpecId, TalentId, kind,
+};
 use idle_content::progression::Slot;
 use idle_content::run::Node;
 use idle_content::{ContentDb, DefOf};
 use idle_sim::commands::ChoicePayload;
-use idle_sim::events::{LootRollChoice, LootSource, ResolvedBy, SettingChange};
+use idle_sim::events::{LootRollChoice, LootSource, MissionOutcome, ResolvedBy, SettingChange};
 use idle_sim::offline::{self, OfflineReport};
 use idle_sim::snapshot::{HeroView, ItemView, LootRollView};
 use idle_sim::state::{
-    Appearance, Choice, ChoiceContext, HeroId, ItemInstanceId, OfflinePlan, RunOutcome, Speed,
-    TICKS_PER_SEC, Team, UnitId, WipeSite,
+    Appearance, Choice, ChoiceContext, HeroId, ItemInstanceId, MissionId, OfflinePlan, RunOutcome,
+    Speed, TICKS_PER_SEC, Team, UnitId, WipeSite,
 };
 use idle_sim::{Command, Event, EventKind, Game, Phase};
 
@@ -45,6 +47,8 @@ const HELP: &str = "commands (ids are the numbers in [brackets]):
              start [DUNGEON] [H...] [mod=MODIFIER]   (default: the first in `dungeons`, whole roster)
              equip ITEM H | unequip H SLOT | sell ITEM | destroy ITEM
              talents H | talent H N | spec H SPEC | dismiss H | rename NAME
+  missions   missions [H...] (the board, odds for H..., active missions)
+             mission N|MISSION H... | recall M | wait DUR (hub game time, e.g. 10m)
   choices    N  or  pick N [dismiss H]   (choice reprints the pending one)
   run        enter/continue (next fight, or close the summary) | abandon
   settings   auto on|off | speed 1|2|4|max | log full|fights|quiet | pause on|off
@@ -260,11 +264,11 @@ impl<W: Write> Session<W> {
                 | Phase::FinishedChoice => true,
                 // An idle hub raises queued recruits (spec 07 §3.7) on its
                 // next tick.
-                Phase::Hub => self
-                    .game
-                    .snapshot()
-                    .guild
-                    .is_some_and(|g| !g.pending_invites.is_empty()),
+                // So does a mission board that is due (spec 07 §3.10), so
+                // `missions` lists offers right after `create`.
+                Phase::Hub => self.game.snapshot().guild.is_some_and(|g| {
+                    !g.pending_invites.is_empty() || g.mission_board.ticks_to_refresh == 0
+                }),
                 Phase::NoGuild | Phase::Finished => false,
             };
             if !moving {
@@ -563,6 +567,28 @@ impl<W: Write> Session<W> {
                 let spec = self.hero_spec(hero, spec)?;
                 self.apply(Command::ChangeSpec { hero, spec })?;
             }
+            ("missions", heroes) => {
+                let heroes = heroes.iter().map(|h| hero_arg(h)).collect::<Result<Vec<_>>>()?;
+                self.missions(&heroes)?;
+            }
+            ("mission", [m, heroes @ ..]) if !heroes.is_empty() => {
+                let mission = self.find_mission(m)?;
+                let heroes = heroes.iter().map(|h| hero_arg(h)).collect::<Result<Vec<_>>>()?;
+                self.apply(Command::StartMission { mission, heroes })?;
+            }
+            ("recall", [m]) => {
+                let id = m
+                    .trim_start_matches(['[', '#', 'm', 'M'])
+                    .trim_end_matches(']')
+                    .parse()
+                    .map(MissionId)
+                    .with_context(|| format!("expected a mission id, got `{m}`"))?;
+                self.apply(Command::RecallMission { mission: id })?;
+            }
+            ("wait", [dur]) => {
+                let secs = crate::parse_duration(dur)?;
+                self.wait(secs.saturating_mul(TICKS_PER_SEC))?;
+            }
             ("dismiss", [h]) => {
                 self.apply(Command::DismissHero { hero: hero_arg(h)? })?;
             }
@@ -636,6 +662,113 @@ impl<W: Write> Session<W> {
             _ => writeln!(self.out, "unknown command `{line}` (try `help`)")?,
         }
         Ok(Flow::Go)
+    }
+
+    /// `missions [H...]`: the board's offers (numbered for `mission N`), with
+    /// the odds for the heroes given, then the active missions.
+    fn missions(&mut self, heroes: &[HeroId]) -> Result<()> {
+        let snap = self.game.snapshot();
+        let Some(g) = snap.guild.as_ref() else {
+            bail!("no guild yet");
+        };
+        writeln!(
+            self.out,
+            "mission board (new offers in {} of game time):",
+            clock(g.mission_board.ticks_to_refresh)
+        )?;
+        if g.mission_board.offers.is_empty() {
+            writeln!(self.out, "  no offers left")?;
+        }
+        for (i, o) in g.mission_board.offers.iter().enumerate() {
+            let odds = MissionDefId::new(&o.def)
+                .ok()
+                .filter(|_| !heroes.is_empty())
+                .and_then(|id| idle_sim::mission_odds(&self.db, self.game.state(), &id, heroes))
+                .map(|o| {
+                    format!(
+                        "  success {}% crit {}% fail {}%",
+                        o.success_bp / 100,
+                        o.crit_bp / 100,
+                        o.fail_bp / 100
+                    )
+                })
+                .unwrap_or_default();
+            writeln!(
+                self.out,
+                "  {}. {} ({}, {:?}) level {}+, {}-{} heroes, {}{odds}",
+                i + 1,
+                o.name,
+                o.def,
+                o.category,
+                o.min_level,
+                o.min_heroes,
+                o.max_heroes,
+                clock(u64::from(o.duration_ticks)),
+            )?;
+        }
+        if g.missions.is_empty() {
+            writeln!(self.out, "no missions under way")?;
+        }
+        for m in &g.missions {
+            let who: Vec<String> = m.heroes.iter().map(|h| format!("[{}]", h.0)).collect();
+            writeln!(
+                self.out,
+                "  m{} {} with {}: {} left",
+                m.id.0,
+                m.name,
+                who.join(" "),
+                clock(m.ticks_left)
+            )?;
+        }
+        Ok(())
+    }
+
+    /// A board offer by its number in `missions`, or a mission by id or name.
+    fn find_mission(&self, text: &str) -> Result<MissionDefId> {
+        let snap = self.game.snapshot();
+        let offers = snap
+            .guild
+            .as_ref()
+            .map(|g| g.mission_board.offers.clone())
+            .unwrap_or_default();
+        if let Ok(n) = text.parse::<usize>() {
+            let o = n
+                .checked_sub(1)
+                .and_then(|i| offers.get(i))
+                .with_context(|| format!("the board has offers 1..{}", offers.len()))?;
+            return MissionDefId::new(&o.def).map_err(|e| anyhow::anyhow!("{e}"));
+        }
+        let found = self
+            .db
+            .table::<kind::Mission>()
+            .iter()
+            .map(|(_, d)| d)
+            .find(|d| matches_text(d.id.as_str(), &d.name, text))
+            .with_context(|| format!("no mission `{text}`"))?;
+        Ok(found.id.clone())
+    }
+
+    /// `wait DUR`: ticks the hub for `ticks` of game time, printing what
+    /// happens (missions finish, the board refreshes). Stops early when a
+    /// choice waits for the player or the game leaves the hub.
+    fn wait(&mut self, ticks: u64) -> Result<()> {
+        if !matches!(self.game.phase(), Phase::Hub) {
+            bail!("wait works in the hub with no choice pending");
+        }
+        for _ in 0..ticks {
+            let before = self.game.now();
+            self.game.tick();
+            for event in self.game.drain_events() {
+                self.show(&event)?;
+            }
+            if self.game.now() == before || self.game.phase() != Phase::Hub {
+                break;
+            }
+        }
+        if self.game.autosave_due() {
+            self.persist()?;
+        }
+        Ok(())
     }
 
     /// Enter: resume after a paused fight, or close the run summary.
@@ -753,6 +886,9 @@ impl<W: Write> Session<W> {
         );
         if !h.pending_talent_tiers.is_empty() {
             line += " — talent to pick";
+        }
+        if let Some(m) = h.busy {
+            line += &format!(" — on mission m{}", m.0);
         }
         line
     }
@@ -1240,6 +1376,7 @@ impl<W: Write> Session<W> {
             "dungeon" => def::<kind::Dungeon>(db, id).map(|d| d.name.clone()),
             "event" => def::<kind::Event>(db, id).map(|d| d.name.clone()),
             "item" => def::<kind::Item>(db, id).map(|d| d.name.clone()),
+            "mission" => def::<kind::Mission>(db, id).map(|d| d.name.clone()),
             "modifier" => def::<kind::Modifier>(db, id).map(|d| d.name.clone()),
             "pack" => def::<kind::Pack>(db, id).and_then(|d| d.name.clone()),
             "race" => def::<kind::Race>(db, id).map(|d| d.name.clone()),
@@ -1695,6 +1832,65 @@ impl<W: Write> Session<W> {
             EventKind::ItemSold { copper, .. } => Some(format!("sold for {}", money(*copper))),
             EventKind::ItemDestroyed { item } => Some(format!("item [{}] destroyed", item.0)),
             EventKind::OfflineSimulated { report } => Some(self.offline_text(report)),
+            EventKind::MissionBoardRefreshed { offers, .. } => Some(format!(
+                "the mission board has {} new offers (`missions`)",
+                offers.len()
+            )),
+            EventKind::MissionStarted {
+                mission,
+                def,
+                heroes,
+                ends,
+            } => {
+                let who: Vec<String> = heroes.iter().map(|h| format!("[{}]", h.0)).collect();
+                Some(format!(
+                    "{} set out on {} (m{}), back in {}",
+                    who.join(" "),
+                    self.name(def),
+                    mission.0,
+                    clock(ends.since(event.tick))
+                ))
+            }
+            EventKind::MissionFinished {
+                mission,
+                def,
+                outcome,
+                xp,
+                gold_copper,
+                items,
+                recruit,
+                ..
+            } => {
+                let how = match outcome {
+                    MissionOutcome::Failed => "failed",
+                    MissionOutcome::Success => "succeeded",
+                    MissionOutcome::Critical => "was a critical success",
+                };
+                let mut parts: Vec<String> = xp
+                    .iter()
+                    .map(|x| match x.levels.last() {
+                        Some(l) => format!("[{}] +{} xp, level {l}!", x.hero.0, x.amount),
+                        None => format!("[{}] +{} xp", x.hero.0, x.amount),
+                    })
+                    .collect();
+                if *gold_copper > 0 {
+                    parts.push(money(*gold_copper));
+                }
+                parts.extend(items.iter().map(|i| format!("{} [{}]", self.item_name(*i), i.0)));
+                if let Some(h) = recruit {
+                    parts.push(format!("recruit [{}] queued", h.0));
+                }
+                Some(format!(
+                    "mission m{} {} {how}: {}",
+                    mission.0,
+                    self.name(def),
+                    list_or_none(&parts)
+                ))
+            }
+            EventKind::MissionRecalled { mission, heroes } => {
+                let who: Vec<String> = heroes.iter().map(|h| format!("[{}]", h.0)).collect();
+                Some(format!("mission m{} recalled: {} are back", mission.0, who.join(" ")))
+            }
             _ => None,
         };
         if let Some(text) = text {

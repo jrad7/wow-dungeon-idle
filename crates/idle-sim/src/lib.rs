@@ -45,6 +45,7 @@ use idle_content::ContentDb;
 pub use commands::{Command, CommandError, CommandKind, EquipRefusal};
 pub use events::{Event, EventBuffer, EventKind};
 pub use hash::Digest;
+pub use guild::missions::{MissionOdds, mission_odds};
 pub use loot::slot_fits;
 pub use snapshot::Snapshot;
 pub use state::{Choice, ChoiceContext, GameState, Phase, Settings, Tick};
@@ -93,9 +94,12 @@ const SYSTEMS: &[(&str, System)] = &[
     ("policy", policy::system),
     // 3. Walk / combat / rewards, by run phase.
     ("run", run::system),
-    // 4. An idle hub puts the next queued recruit up (spec 07 §3.7).
+    // 4. Missions: board redraw, then missions due; before `hub`, so a recruit
+    //    a mission queued can be put up the same tick (spec 07 §3.10).
+    ("missions", guild::missions::system),
+    // 5. An idle hub puts the next queued recruit up (spec 07 §3.7).
     ("hub", guild::invite::hub),
-    // 5. Last, so a save captures the finished tick.
+    // 6. Last, so a save captures the finished tick.
     ("autosave", autosave),
 ];
 
