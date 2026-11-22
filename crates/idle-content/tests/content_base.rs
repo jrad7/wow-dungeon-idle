@@ -5668,6 +5668,8 @@ fn every_wearable_item_has_a_display_id() {
     // Balnazzar, 16. I57.6: Stratholme: Service Entrance's Gauntlet and Barthilas, 5. I57.7: its
     // Thuzadin, Anastari, Nerub'enkan and Maleki, 24. I57.8: its Slaughterhouse, Ramstein and
     // Rivendare, 25.
+    // Issue #58, I58.1: 3 gone, the Red and Green Winter Hats and the Bouquet of Red Roses,
+    // whose loot rows only roll during a game event ([PROG-031]).
     assert_eq!(
         worn,
         636 + 29
@@ -5736,7 +5738,8 @@ fn every_wearable_item_has_a_display_id() {
             + 16
             + 5
             + 24
-            + 25,
+            + 25
+            - 3,
         "the export's items and the stand-ins"
     );
 }

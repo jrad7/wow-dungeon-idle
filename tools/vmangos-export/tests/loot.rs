@@ -321,7 +321,10 @@ fn a_condition_is_reported_and_the_row_kept() {
     let export = export_of(&sql()).unwrap();
     assert_eq!(
         export.report.lines(CONDITION),
-        ["creature 642: item 40100: 3", "loot:ref.40300: item 40013: 109"]
+        [
+            "creature 642: item 40100: 3",
+            "loot:ref.40300: item 40013: 109"
+        ]
     );
     let def = table(&export, dm(), "loot:sneeds_shredder");
     assert!(

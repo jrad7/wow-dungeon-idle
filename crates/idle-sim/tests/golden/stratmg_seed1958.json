@@ -1,6 +1,6 @@
 {
   "name": "stratmg_seed1958",
-  "content_hash": "blake3:0de73c81ce6fbd209efc94467f7adb068b5d2f9b32ab62cbdb549ba531297143",
+  "content_hash": "blake3:c844c6cb671757116fa503551905b3a28ebdc1510db7811b1028ce0e805f5583",
   "seed": 1958,
   "commands": [
     [
@@ -965,8 +965,8 @@
   ],
   "ticks": 312065,
   "expect": {
-    "event_hash": "blake3:91cb326519db049fa22e5d64670462db9a38c52ca6b6829568de7ce18e1c5c63",
-    "state_hash": "blake3:93cc2960713bb70b3dbd44c123a5f5f70fbb6dae12293d37d4dd468f792cdb8d",
+    "event_hash": "blake3:78f715f609075c0677023c521d23dbad711e0ca537396dbc7dba76990bf9b07f",
+    "state_hash": "blake3:bdaaa8ad36d481170f1c5feb27632fc184b90b2f3bad0622bc56d3031e3e1d8e",
     "outcome": "cleared"
   }
 }
