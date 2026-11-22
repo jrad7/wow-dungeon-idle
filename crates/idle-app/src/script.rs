@@ -17,7 +17,7 @@ use crate::choice_ui::{ChoiceAnswer, ChoiceScreen, screen_of};
 use crate::config::RendererChoice;
 use crate::diagnostics::{Diagnostics, ToggleDiagnostics};
 use crate::loot_rolls::{LootPick, LootResultsContinue};
-use crate::menu::MenuButton;
+use crate::menu::{MenuButton, MenuPicked};
 use crate::page::{say, say_err};
 use crate::player::ticker::Ticker;
 use crate::player::{Coverage, Dispatch, Player};
@@ -541,7 +541,17 @@ pub(crate) fn run_script(
                 return;
             }
             Step::Press(label) => {
-                let found = ui.labelled(&label);
+                let mut found = ui.labelled(&label);
+                // The menu's Continue is Enter game since issue #59 (`[PRES-133]`); scripts still say
+                // Continue, and it does what Continue did.
+                if found.is_empty() && label == MENU_CONTINUE {
+                    found.extend(
+                        ui.menus
+                            .iter()
+                            .filter(|(_, button)| **button == MenuButton::Continue)
+                            .map(|(entity, _)| entity),
+                    );
+                }
                 if found.len() > 1 {
                     let failure = format!("{} enabled buttons say {label:?}", found.len());
                     say_err!("script failed: {failure}");
@@ -559,10 +569,12 @@ pub(crate) fn run_script(
                 return;
             }
             Step::PressSave(key) => {
-                let Some(button) = ui.save_button(key) else {
+                let Some((button, last)) = ui.save_button(key) else {
                     return;
                 };
-                runner.next += 1;
+                if last {
+                    runner.next += 1;
+                }
                 runner.settle = SETTLE_FRAMES;
                 ui.clicks.write(Activated(button));
                 return;
@@ -645,6 +657,9 @@ pub(crate) fn run_script(
 /// buttons are there the frame after.
 const SETTLE_FRAMES: u8 = 3;
 
+/// The label a script presses for the main menu's Enter game, as it was called before issue #59.
+const MENU_CONTINUE: &str = "Continue";
+
 /// A button that can be pressed now.
 type Pressable = (With<UiButton>, Without<Disabled>);
 
@@ -661,6 +676,7 @@ pub(crate) struct UiPresses<'w, 's> {
     nested: Query<'w, 's, &'static Children>,
     saves: Query<'w, 's, (Entity, &'static SaveButton), Pressable>,
     menus: Query<'w, 's, (Entity, &'static MenuButton), Pressable>,
+    picked: Option<Res<'w, MenuPicked>>,
     fields: Query<'w, 's, (Entity, &'static TextValue), With<TextField>>,
     focus: ResMut<'w, InputFocus>,
     keys: MessageWriter<'w, KeyboardInput>,
@@ -698,25 +714,35 @@ impl UiPresses<'_, '_> {
         found
     }
 
-    /// The enabled button `key` names, if it is on screen.
-    fn save_button(&self, key: SaveKey) -> Option<Entity> {
+    /// The enabled button `key` names, if it is on screen, and whether pressing it finishes the step. A
+    /// load is two presses (`[PRES-133]`): the slot's row to pick it, then Enter game once it is picked.
+    fn save_button(&self, key: SaveKey) -> Option<(Entity, bool)> {
         let (save, slot) = match key {
             SaveKey::ExportGame => (Some(SaveButton::ExportGame), None),
             SaveKey::SaveTo(n) => (Some(SaveButton::SaveTo(n)), None),
             SaveKey::Load(n) => (None, Some(SaveSlot::Manual(n))),
             SaveKey::LoadAuto => (None, Some(SaveSlot::Auto)),
         };
+        let menu = |wanted: MenuButton| {
+            self.menus
+                .iter()
+                .find(|(_, button)| **button == wanted)
+                .map(|(entity, _)| entity)
+        };
         match (save, slot) {
             (Some(save), _) => self
                 .saves
                 .iter()
                 .find(|(_, button)| **button == save)
-                .map(|(entity, _)| entity),
-            (None, Some(slot)) => self
-                .menus
-                .iter()
-                .find(|(_, button)| **button == MenuButton::Load(slot))
-                .map(|(entity, _)| entity),
+                .map(|(entity, _)| (entity, true)),
+            (None, Some(slot)) => {
+                let row = menu(MenuButton::Select(slot))?;
+                if self.picked.as_ref().is_some_and(|p| p.0 == Some(slot)) {
+                    menu(MenuButton::Continue).map(|enter| (enter, true))
+                } else {
+                    Some((row, false))
+                }
+            }
             (None, None) => None,
         }
     }

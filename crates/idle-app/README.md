@@ -43,7 +43,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
 | `screens` | The handlers between states, the boot and fatal-error lines, `Intent`, and the command path (`[PRES-111]`) |
 | `splash` | The splash overlay at launch and `MenuArt`, the loading screen it and the menu show (`[PRES-132]`) |
-| `menu` | `MainMenu`: the store's slots by `peek`, each with Load; New (asking first over an autosave), Continue, the version |
+| `menu` | `MainMenu` (`[PRES-133]`): the splash's picture behind a Saves window of slot rows read by `peek`, one picked (`MenuPicked`); the pick's Export and Delete; New (asking first over an autosave), Import, Settings; Enter game; the version |
 | `saves` | Save glue (spec 10 §3.9): `Saves` (the store the app picked, and how its writes went), spec 11 §3.3's triggers asking through `SaveAsked`, `autosave` in `Last`, `open` (a corrupt autosave falls back to its backup), and `entry`, the state a game opens into |
 | `saves::store` | Spec 11 §3.2's `SaveSlot`, `SaveStore` and `SlotInfo`; `write_auto` (Auto to AutoBackup first); `NativeSaveStore` (temp file and rename) and `MemorySaveStore`. Nothing else touches storage (`[PRES-070]`) |
 | `creation` | `HeroCreation`: the pickers, the name, the dials, the preview, the starter trait's slate |
@@ -530,14 +530,23 @@ three Ragefire Chasm runs from one Start and stops the fourth with a key (`press
 
 **The splash** (`splash`, `[PRES-132]`, issue #59) is an overlay, not a state: spawned on entering `Boot`, it stays over the menu until a click, any key, or `SPLASH_LINGER_SECS` (3 s) after `MainMenu` is entered, and clears the closing press in `PreUpdate` so nothing under it hears it. It shows `MenuArt`, one of content's `DungeonDef.art` picked by the clock once content is in, through `ArtImages` and `CoverArt` (cropped to cover its node; flat on the stub), with the game's name, the version and "Loading…" / "Click to continue". `SplashWanted::from_config` leaves it out for a script, `--check`, `--shot` and headless runs; `FatalError` removes it.
 
-**`MainMenu`** lists the store's slots (see Saves below), each as its guild, level, heroes, time played (ticks
-at 100 ms) and how long ago it was saved, read by `peek` without loading the game, with a Load button. A slot
-that does not read says so, and one from a newer build lists with Load off (`[SAVE-003]`). Continue goes back
-to the game in memory if there is one (Log out from the hub keeps it, and the menu's Settings act on it),
-else opens the most recently saved slot, and is greyed with neither. New asks first when it would replace an
-autosave, or a game that failed to save. A game left at hero creation by Back has no guild, and the menu
-forgets it on entry. Each card also has Export and Delete, and the row Import (see Saves below); the menu is
-built again when a slot is written or deleted. Settings opens its panel over the menu.
+**`MainMenu`** (`[PRES-133]`, issue #59) wears the splash's `MenuArt` full-window through a `CoverArt` node
+under a veil (`theme::MENU_VEIL`; flat on the stub), the game's name top centre, and on the right a Saves
+`window` listing the store's slots (see Saves below) as `selectable_row_frame` rows (`MenuButton::Select`):
+the guild (or the slot's label), "slot · guild level · heroes", and time played (ticks at 100 ms) and how long
+ago it was saved, read by `peek` without loading the game (`menu::slot_row`). A slot that does not read says
+so, and one from a newer build lists but does not load (`[SAVE-003]`). One row is picked (`MenuPicked`): the
+latest save on entry, none over a game in memory that failed to save. Pressing a row picks it; pressing the
+picked row again enters it. Under the list sit the pick's Export and Delete, which work for a slot that does
+not load too (`[SAVE-070]`), then New game, Import and Settings (its panel over the menu). The big **Enter
+game** button (`MenuButton::Continue`) goes back to the game in memory when the pick is the autosave it writes
+to, or nothing (Log out from the hub keeps the game, and the menu's Settings act on it). Otherwise it opens
+the picked slot, and it is greyed while the pick does not load or there is nothing to enter. New asks first
+when it would replace an autosave, or a game that failed to save. A game left at hero creation by Back has no
+guild, and the menu forgets it on entry. The menu is built again when a slot is written or deleted, or
+another row is picked (the focus stays on the picked row). A script's `press_save: load N` presses the slot's
+row, then Enter game once it is picked, and `press: "Continue"` on the menu presses Enter game (`[PRES-051]`), so scripts did not change. The version sits in the
+bottom-left corner.
 
 **`HeroCreation`** is built from `creation::form::Form`, which offers the factions that have a race, that
 faction's races, the race's `allowed_classes` and the class's specs, all in content order (`[PRES-053]`). A pick
@@ -644,7 +653,7 @@ it hidden from the page.
 `transfer/` (spec 11 §3.3, §3.4, §3.8). Settings' **Saves** rows, in the hub and over the menu alike, have
 *Export* for the game in memory; for each manual slot *Save here* (the game, pretty-printed, spec 11 §3.1),
 *Export* and *Delete*; the same *Export* and *Delete* for the autosave and its backup while they hold
-something; and *Import a save*. The main menu's cards carry Export and Delete too, and its row Import.
+something; and *Import a save*. The main menu carries Export and Delete for its picked row too, and Import.
 Saving over a slot that holds a save, deleting one, and importing over one each ask with a modal first.
 
 - **Export** opens a panel over the screen: `idle_sim::save::export_bytes` of the game or the slot's bytes

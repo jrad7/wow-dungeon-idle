@@ -3,8 +3,10 @@
 //! autosave and keeps the last one as its backup; a store that fails says so and play goes on; a corrupt
 //! autosave falls back to its backup, and a save from a newer build loads nothing and changes nothing.
 //!
-//! Tags: SAVE-003, SAVE-010, SAVE-013, SAVE-020, SAVE-061, PRES-001, PRES-023, PRES-040, PRES-070,
-//! PRES-071.
+//! The main menu lists the slots as rows: a row picks its slot, Enter game opens it (`[PRES-133]`).
+//!
+//! Tags: SAVE-003, SAVE-010, SAVE-013, SAVE-020, SAVE-061, SAVE-070, PRES-001, PRES-023, PRES-040,
+//! PRES-070, PRES-071, PRES-133.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -14,11 +16,13 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hub::HubTab;
 use idle_app::hud::Hud;
+use idle_app::menu::{MenuButton, MenuPicked};
 use idle_app::player::Moves;
 use idle_app::player::frames::Frames;
 use idle_app::saves::{MemorySaveStore, SaveSlot, SaveStore, Saves, StoreError};
 use idle_app::screens::Intent;
-use idle_app::ui::Toast;
+use idle_app::transfer::SaveButton;
+use idle_app::ui::{Disabled, Toast, UiEvent};
 use idle_app::{AppConfig, AppState, RunState, Session, Stage};
 use idle_content::ContentDb;
 use idle_sim::save::Style;
@@ -431,9 +435,8 @@ fn a_corrupt_autosave_opens_its_backup_and_a_newer_one_nothing() {
     assert_eq!(slot(&app, SaveSlot::AutoBackup), Ok(good));
 }
 
-// [SAVE-010] The menu lists each slot with a Load, and Load opens that slot's game, not the latest.
-#[test]
-fn the_menu_loads_the_slot_asked_for() {
+/// Two founded games over the store: the autosave seen moments ago, and slot 2 ("Older") before it.
+fn two_saves() -> MemorySaveStore {
     let content = content();
     let auto = founded(&content, 6);
     let now = idle_app::saves::now_unix();
@@ -441,7 +444,7 @@ fn the_menu_loads_the_slot_asked_for() {
     older
         .apply(command(r#"{ "RenameGuild": { "name": "Older" } }"#))
         .expect("a name");
-    let store = MemorySaveStore::with([
+    MemorySaveStore::with([
         (
             SaveSlot::Auto,
             // Seen moments ago, under the offline minimum, so the slot opens as it is.
@@ -451,23 +454,144 @@ fn the_menu_loads_the_slot_asked_for() {
             SaveSlot::Manual(1),
             idle_sim::save::encode(&older, 1, now - 30, Style::Pretty),
         ),
-    ]);
-    let mut app = app_over(store, Duration::ZERO);
+    ])
+}
+
+/// The menu's button `wanted`, enabled or not, and whether it is enabled.
+fn menu_button(app: &mut App, wanted: MenuButton) -> Option<(Entity, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &MenuButton, Has<Disabled>)>();
+    query
+        .iter(world)
+        .find(|(_, button, _)| **button == wanted)
+        .map(|(entity, _, off)| (entity, !off))
+}
+
+fn press_menu(app: &mut App, wanted: MenuButton) {
+    let (entity, enabled) = menu_button(app, wanted).unwrap_or_else(|| panic!("no {wanted:?}"));
+    assert!(enabled, "{wanted:?} is greyed");
+    app.world_mut().write_message(UiEvent::Pressed(entity));
     app.update();
-    let loads: Vec<_> = {
-        let world = app.world_mut();
-        let mut buttons = world.query::<&idle_app::menu::MenuButton>();
-        buttons.iter(world).copied().collect()
-    };
+    app.update();
+}
+
+fn picked(app: &App) -> Option<SaveSlot> {
+    app.world().resource::<MenuPicked>().0
+}
+
+fn guild_name(app: &App) -> Option<String> {
+    app.world()
+        .resource::<Session>()
+        .snapshot()
+        .guild
+        .map(|g| g.name)
+}
+
+// [SAVE-010] [PRES-133] The menu lists each slot as a row, the latest picked, and Enter game opens it.
+#[test]
+fn the_menu_loads_the_slot_asked_for() {
+    let mut app = app_over(two_saves(), Duration::ZERO);
+    app.update();
     for slot in [SaveSlot::Auto, SaveSlot::Manual(1)] {
         assert!(
-            loads.contains(&idle_app::menu::MenuButton::Load(slot)),
-            "{slot:?} in {loads:?}"
+            menu_button(&mut app, MenuButton::Select(slot)).is_some(),
+            "{slot:?}'s row"
         );
     }
+    assert_eq!(picked(&app), Some(SaveSlot::Auto), "the latest");
     app.world_mut()
         .write_message(Intent::Load(SaveSlot::Manual(1)));
     until(&mut app, "the hub", |app| state(app) == AppState::Hub);
-    let guild = app.world().resource::<Session>().snapshot().guild;
-    assert_eq!(guild.map(|g| g.name), Some("Older".to_owned()));
+    assert_eq!(guild_name(&app), Some("Older".to_owned()));
+}
+
+// [PRES-133] A row picks its slot, and Enter game opens the pick, not the latest.
+#[test]
+fn picking_a_row_then_enter_loads_that_slot() {
+    let mut app = app_over(two_saves(), Duration::ZERO);
+    app.update();
+    press_menu(&mut app, MenuButton::Select(SaveSlot::Manual(1)));
+    assert_eq!(picked(&app), Some(SaveSlot::Manual(1)));
+    assert_eq!(state(&app), AppState::MainMenu, "a pick only picks");
+    press_menu(&mut app, MenuButton::Continue);
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    assert_eq!(guild_name(&app), Some("Older".to_owned()));
+}
+
+// [PRES-133] The picked row pressed again enters, as a double-click.
+#[test]
+fn the_picked_row_pressed_again_enters() {
+    let mut app = app_over(two_saves(), Duration::ZERO);
+    app.update();
+    press_menu(&mut app, MenuButton::Select(SaveSlot::Manual(1)));
+    // The menu was built again for the pick: the row is a new one.
+    press_menu(&mut app, MenuButton::Select(SaveSlot::Manual(1)));
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    assert_eq!(guild_name(&app), Some("Older".to_owned()));
+}
+
+// [PRES-133] Back at the menu from the hub, Enter game on the autosave goes back to the game in memory,
+// not to a load of it.
+#[test]
+fn enter_goes_back_to_the_game_in_memory() {
+    let mut app = app_over(two_saves(), Duration::ZERO);
+    app.update();
+    press_menu(&mut app, MenuButton::Continue);
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    app.world_mut().write_message(Intent::QuitToMenu);
+    until(&mut app, "the menu", |app| state(app) == AppState::MainMenu);
+    app.update();
+    assert_eq!(picked(&app), Some(SaveSlot::Auto));
+    let added = app
+        .world()
+        .get_resource_change_ticks::<Session>()
+        .expect("the game in memory")
+        .added;
+    press_menu(&mut app, MenuButton::Continue);
+    until(&mut app, "the hub again", |app| state(app) == AppState::Hub);
+    let now = app
+        .world()
+        .get_resource_change_ticks::<Session>()
+        .expect("the game")
+        .added;
+    assert_eq!(now, added, "the same game, not a load");
+}
+
+// [SAVE-070] [PRES-133] A slot that does not read can be picked; it keeps Export and Delete, and Enter
+// game is off while it is the pick.
+#[test]
+fn an_unloadable_slot_keeps_export_and_delete() {
+    let content = content();
+    let now = idle_app::saves::now_unix();
+    let store = MemorySaveStore::with([
+        (
+            SaveSlot::Auto,
+            idle_sim::save::encode(&founded(&content, 6), 1, now - 10, Style::Compact),
+        ),
+        (SaveSlot::Manual(0), b"not JSON".to_vec()),
+    ]);
+    let mut app = app_over(store, Duration::ZERO);
+    app.update();
+    assert_eq!(
+        menu_button(&mut app, MenuButton::Continue).map(|b| b.1),
+        Some(true)
+    );
+    press_menu(&mut app, MenuButton::Select(SaveSlot::Manual(0)));
+    assert_eq!(picked(&app), Some(SaveSlot::Manual(0)));
+    assert_eq!(
+        menu_button(&mut app, MenuButton::Continue).map(|b| b.1),
+        Some(false),
+        "Enter game is off"
+    );
+    let actions: Vec<SaveButton> = {
+        let world = app.world_mut();
+        let mut query = world.query_filtered::<&SaveButton, Without<Disabled>>();
+        query.iter(world).cloned().collect()
+    };
+    for wanted in [
+        SaveButton::ExportSlot(SaveSlot::Manual(0)),
+        SaveButton::Delete(SaveSlot::Manual(0)),
+    ] {
+        assert!(actions.contains(&wanted), "{wanted:?} in {actions:?}");
+    }
 }

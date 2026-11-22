@@ -43,6 +43,8 @@ pub const SLOT: Color = rgb8(0x12, 0x11, 0x0F);
 pub const BACKDROP: Color = rgba8(0x00, 0x00, 0x00, 0xB0);
 /// The splash's ground under its picture, and all of it where there is none (`[PRES-132]`).
 pub const SPLASH_GROUND: Color = rgb8(0x00, 0x00, 0x00);
+/// The veil over the main menu's picture, so the save list reads over it (`[PRES-133]`).
+pub const MENU_VEIL: Color = rgba8(0x00, 0x00, 0x00, 0x90);
 pub const FOCUS: Color = rgb8(0xFF, 0xD1, 0x00);
 
 // Text.
@@ -575,6 +577,10 @@ pub const SHEET_STATS_SHARE: f32 = 42.0;
 pub const DUNGEON_BANNER: f32 = 64.0;
 /// A dungeon's row in the Dungeons window: its name and range over its best result.
 pub const DUNGEON_ROW: f32 = 40.0;
+/// A main-menu save row: three lines (`[PRES-133]`).
+pub const SAVE_ROW: f32 = 62.0;
+/// The main menu's Saves window.
+pub const MENU_SAVES_WIDTH: f32 = 440.0;
 /// A level range against the party's level, in the client's quest colours.
 pub const QUEST_TRIVIAL: Color = rgb8(0x80, 0x80, 0x80);
 pub const QUEST_EASY: Color = rgb8(0x40, 0xC0, 0x40);
