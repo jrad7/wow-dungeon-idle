@@ -42,6 +42,7 @@ report. The fatal error is a line of text with its reason, beside the diagnostic
 | `diagnostics` | The `F3` panel (`[PRES-080]`): `Report` and its text, *Copy diagnostics* |
 | `clipboard` | Text to the system's clipboard, with no new crate. A headless run holds it instead |
 | `screens` | The handlers between states, the boot and fatal-error lines, `Intent`, and the command path (`[PRES-111]`) |
+| `splash` | The splash overlay at launch and `MenuArt`, the loading screen it and the menu show (`[PRES-132]`) |
 | `menu` | `MainMenu`: the store's slots by `peek`, each with Load; New (asking first over an autosave), Continue, the version |
 | `saves` | Save glue (spec 10 §3.9): `Saves` (the store the app picked, and how its writes went), spec 11 §3.3's triggers asking through `SaveAsked`, `autosave` in `Last`, `open` (a corrupt autosave falls back to its backup), and `entry`, the state a game opens into |
 | `saves::store` | Spec 11 §3.2's `SaveSlot`, `SaveStore` and `SlotInfo`; `write_auto` (Auto to AutoBackup first); `NativeSaveStore` (temp file and rename) and `MemorySaveStore`. Nothing else touches storage (`[PRES-070]`) |
@@ -526,6 +527,8 @@ that summary; Continue still goes to the hall. `scripts/repeat.json` (`tests/app
 three Ragefire Chasm runs from one Start and stops the fourth with a key (`press_key`, `await_text`).
 
 ## The main menu and hero creation
+
+**The splash** (`splash`, `[PRES-132]`, issue #59) is an overlay, not a state: spawned on entering `Boot`, it stays over the menu until a click, any key, or `SPLASH_LINGER_SECS` (3 s) after `MainMenu` is entered, and clears the closing press in `PreUpdate` so nothing under it hears it. It shows `MenuArt`, one of content's `DungeonDef.art` picked by the clock once content is in, through `ArtImages` and `CoverArt` (cropped to cover its node; flat on the stub), with the game's name, the version and "Loading…" / "Click to continue". `SplashWanted::from_config` leaves it out for a script, `--check`, `--shot` and headless runs; `FatalError` removes it.
 
 **`MainMenu`** lists the store's slots (see Saves below), each as its guild, level, heroes, time played (ticks
 at 100 ms) and how long ago it was saved, read by `peek` without loading the game, with a Load button. A slot

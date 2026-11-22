@@ -67,6 +67,7 @@ pub mod session;
 pub mod settings;
 pub mod sheet;
 pub mod shots;
+pub mod splash;
 pub mod states;
 pub mod summary;
 pub mod tables;
@@ -299,6 +300,7 @@ impl Plugin for GamePlugin {
         ui::plugin(app);
         screens::plugin(app);
         menu::plugin(app);
+        splash::plugin(app);
         creation::plugin(app);
         hub::plugin(app);
         hall::plugin(app);

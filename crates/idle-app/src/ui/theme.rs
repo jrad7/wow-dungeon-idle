@@ -41,6 +41,8 @@ pub const DIVIDER: Color = rgb8(0x8C, 0x76, 0x4E);
 pub const DIVIDER_WIDTH: f32 = 2.0;
 pub const SLOT: Color = rgb8(0x12, 0x11, 0x0F);
 pub const BACKDROP: Color = rgba8(0x00, 0x00, 0x00, 0xB0);
+/// The splash's ground under its picture, and all of it where there is none (`[PRES-132]`).
+pub const SPLASH_GROUND: Color = rgb8(0x00, 0x00, 0x00);
 pub const FOCUS: Color = rgb8(0xFF, 0xD1, 0x00);
 
 // Text.
@@ -691,6 +693,9 @@ pub const Z_TRANSFER: i32 = Z_OVERLAY + 5;
 pub const Z_MODAL: i32 = 100;
 /// Over a modal, as it has to work in every state (`[PRES-080]`).
 pub const Z_DIAGNOSTICS: i32 = 500;
+/// The splash at launch (`[PRES-132]`): over every screen and modal, under the diagnostics, tooltips
+/// and toasts.
+pub const Z_SPLASH: i32 = 400;
 /// A tooltip, over whatever it explains, a modal included.
 pub const Z_TOOLTIP: i32 = 600;
 pub const Z_TOAST: i32 = 1000;

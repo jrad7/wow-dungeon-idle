@@ -10,6 +10,7 @@ use crate::config::AppConfig;
 use crate::player::{Moves, Player};
 use crate::saves::{SaveSlot, Saves};
 use crate::session::{Content, Session};
+use crate::splash::SplashWanted;
 use crate::states::AppState;
 use crate::ui::{ShowToast, UiFonts, theme};
 
@@ -74,9 +75,14 @@ fn line(fonts: &UiFonts, top: f32, text: String) -> impl Bundle {
     )
 }
 
-fn show_app_state(state: AppState) -> impl FnMut(Commands, Res<UiFonts>, Option<Res<FatalReason>>) {
-    move |mut commands, fonts, reason| {
+#[allow(clippy::type_complexity, reason = "a Bevy system's parameters")]
+fn show_app_state(
+    state: AppState,
+) -> impl FnMut(Commands, Res<UiFonts>, Option<Res<FatalReason>>, Option<Res<SplashWanted>>) {
+    move |mut commands, fonts, reason, splash| {
         let text = match state {
+            // The splash says it, where there is one (`[PRES-132]`).
+            AppState::Boot if splash.is_some_and(|s| s.0) => return,
             AppState::Boot => "Loading content".to_owned(),
             // Screens of their own: `menu.rs`, `creation/` and `hall/`.
             AppState::MainMenu | AppState::HeroCreation | AppState::Hub => return,

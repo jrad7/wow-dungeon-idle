@@ -25,6 +25,7 @@ mod sheet;
 mod sim_fence;
 mod skin;
 mod smoke;
+mod splash;
 mod summary;
 mod tabs;
 mod toolkit;
