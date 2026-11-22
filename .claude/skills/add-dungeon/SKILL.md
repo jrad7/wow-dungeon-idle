@@ -128,7 +128,9 @@ It reads only (about 6 s) and prints Markdown:
   one item from the dungeon's `boss_loot_floor` (`[PROG-062]`), which the dungeon task must name
   (the chest's one-pick pool). Count the export's Uncommons before naming `chest_greens`: a
   dungeon that exports none (Scholomance: 73 Rares, 2 Epics) uses `boss_drops`, every exported
-  Rare (issue #56). Check each wave add's table too: it must not reach its boss's
+  Rare (issue #56). Seasonal rows (`CONDITION_ACTIVE_GAME_EVENT`) are dropped by the exporter:
+  check the report's `Loot event row skipped` list for the new dungeon, and treat any novelty that
+  still exports (required level 0, item level 1) as a bug (issue #58). Check each wave add's table too: it must not reach its boss's
   one-pick items (`wave_adds_never_carry_their_boss_picks`; vmangos gives Noxxion's Spawn his
   Rares at 80 %); plan a whole table in `overrides/loot/<slug>.json` for such a row (issue #51).
   A boss whose reward is a chest (Doom'rel's Chest of the Seven) has no creature table: the

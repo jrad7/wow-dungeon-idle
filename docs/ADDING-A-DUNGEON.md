@@ -422,7 +422,10 @@ and the dump, never the other way. A throwaway read of the `creature` rows' posi
 row's `id2`..`id5` entries as `dump_facts.py`'s spawn table does, or creatures that share rows go
 missing from it (the temple's triage tripped on that).
 
-**Loot the exporter skips.** Random-property items are left out by the usual
+**Loot the exporter skips.** Seasonal rows (`CONDITION_ACTIVE_GAME_EVENT` in the dump's
+`conditions`) are dropped by the exporter (`[PROG-031]`, issue #58): check the report's
+`Loot event row skipped` list for the new dungeon, and treat any novelty that still exports
+(required level 0, item level 1, like the Winter Veil hats were) as a bug. Random-property items are left out by the usual
 rule, so a boss whose whole table is such items drops no gear of his own (Revelosh, I47.5); check
 the `--loot` output for it before the section promises his drops. Such a boss still gives one item:
 the boss loot floor (`[PROG-062]`, issue #50) rolls the dungeon's `boss_loot_floor` table for every
