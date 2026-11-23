@@ -16,6 +16,7 @@ use crate::events::{EventKind, ResolvedBy, SettingChange};
 use crate::policy;
 use crate::state::{
     Appearance, ChoiceId, HeroId, ItemInstanceId, MissionId, OfflinePlan, Phase, Policy, Speed,
+    Tick,
 };
 
 /// Everything a player (or a replay script) can ask of the sim. Plain serde
@@ -72,8 +73,13 @@ pub enum Command {
         mission: MissionDefId,
         heroes: Vec<HeroId>,
     },
-    /// Ends a mission at once with no reward (`[GUILD-044]`).
+    /// Ends a running mission at once with no reward (`[GUILD-044]`).
     RecallMission {
+        mission: MissionId,
+    },
+    /// Finishes a ready mission: rolls its outcome and pays it
+    /// (`[GUILD-051]`). Only the player sends it (`[GUILD-052]`).
+    CollectMission {
         mission: MissionId,
     },
     // choices
@@ -144,6 +150,7 @@ pub enum CommandKind {
     RenameGuild,
     StartMission,
     RecallMission,
+    CollectMission,
     ResolveChoice,
     AbandonRun,
     AcknowledgeSummary,
@@ -158,7 +165,7 @@ pub enum CommandKind {
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 23] = [
+    pub const ALL: [CommandKind; 24] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -171,6 +178,7 @@ impl CommandKind {
         CommandKind::RenameGuild,
         CommandKind::StartMission,
         CommandKind::RecallMission,
+        CommandKind::CollectMission,
         CommandKind::ResolveChoice,
         CommandKind::AbandonRun,
         CommandKind::AcknowledgeSummary,
@@ -200,6 +208,7 @@ impl Command {
             Command::RenameGuild { .. } => CommandKind::RenameGuild,
             Command::StartMission { .. } => CommandKind::StartMission,
             Command::RecallMission { .. } => CommandKind::RecallMission,
+            Command::CollectMission { .. } => CommandKind::CollectMission,
             Command::ResolveChoice { .. } => CommandKind::ResolveChoice,
             Command::AbandonRun => CommandKind::AbandonRun,
             Command::AcknowledgeSummary => CommandKind::AcknowledgeSummary,
@@ -239,7 +248,8 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         | CommandKind::DismissHero
         | CommandKind::RenameGuild
         | CommandKind::StartMission
-        | CommandKind::RecallMission => &[Hub, HubChoice],
+        | CommandKind::RecallMission
+        | CommandKind::CollectMission => &[Hub, HubChoice],
         CommandKind::ResolveChoice => &[HubChoice, AwaitingChoice, FinishedChoice],
         CommandKind::AbandonRun => &[Walking, InCombat, Rewarding, AwaitingChoice],
         CommandKind::AcknowledgeSummary => &[Finished],
@@ -341,6 +351,13 @@ pub enum CommandError {
     HeroBelowMissionLevel { hero: HeroId, min_level: u8 },
     #[error("no active mission {0:?}")]
     UnknownMission(MissionId),
+    /// `CollectMission` before the mission's end (`[GUILD-051]`).
+    #[error("the mission is not done until tick {}", ends.0)]
+    MissionNotReady { ends: Tick },
+    /// `RecallMission` on a ready mission: collect it instead
+    /// (`[GUILD-044]`).
+    #[error("mission {0:?} is done: collect it instead")]
+    MissionReady(MissionId),
     #[error("{command:?} is not implemented yet (backlog task {task})")]
     NotYetImplemented {
         command: CommandKind,
@@ -398,6 +415,9 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
             crate::guild::missions::start_command(ctx, &mission, &heroes)
         }
         Command::RecallMission { mission } => crate::guild::missions::recall_command(ctx, mission),
+        Command::CollectMission { mission } => {
+            crate::guild::missions::collect_command(ctx, mission)
+        }
         Command::StartRun {
             dungeon,
             guild_members,

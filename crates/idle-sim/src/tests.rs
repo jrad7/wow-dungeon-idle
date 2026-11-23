@@ -219,6 +219,9 @@ fn sample(kind: CommandKind) -> Command {
         CommandKind::RecallMission => Command::RecallMission {
             mission: crate::state::MissionId(1),
         },
+        CommandKind::CollectMission => Command::CollectMission {
+            mission: crate::state::MissionId(1),
+        },
         CommandKind::ResolveChoice => Command::ResolveChoice {
             choice: ChoiceId(1),
             option: 0,
@@ -264,6 +267,7 @@ fn command_matrix_matches_spec() {
         (CommandKind::RenameGuild, ".XX......"),
         (CommandKind::StartMission, ".XX......"),
         (CommandKind::RecallMission, ".XX......"),
+        (CommandKind::CollectMission, ".XX......"),
         (CommandKind::ResolveChoice, "..X...X.X"),
         (CommandKind::AbandonRun, "...XXXX.."),
         (CommandKind::AcknowledgeSummary, ".......X."),

@@ -246,6 +246,9 @@ enum Gen {
     Recall {
         mission: usize,
     },
+    Collect {
+        mission: usize,
+    },
     Resolve {
         stale: bool,
         option: usize,
@@ -375,6 +378,7 @@ fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
                 .boxed(),
         ),
         (1, i().prop_map(|mission| Gen::Recall { mission }).boxed()),
+        (1, i().prop_map(|mission| Gen::Collect { mission }).boxed()),
         (
             6,
             (
@@ -421,8 +425,8 @@ fn gen_strategy() -> impl Strategy<Value = Gen> {
 fn sweep_strategy() -> impl Strategy<Value = Vec<Gen>> {
     // Indices into `kind_strategies`: hub management, settings, then
     // ResolveChoice, CreateHero, StartRun, AcknowledgeSummary, AbandonRun.
-    const ORDER: [usize; 23] = [
-        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 15, 16, 17, 18, 19, 20, 21, 22, 12, 0, 1, 14, 13,
+    const ORDER: [usize; 24] = [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 13, 0, 1, 15, 14,
     ];
     let mut kinds: Vec<Option<BoxedStrategy<Gen>>> = kind_strategies()
         .into_iter()
@@ -678,6 +682,16 @@ fn resolve(game: &Game, g: &Gen) -> Command {
                 .flat_map(|g| g.missions.iter().map(|m| m.id))
                 .collect();
             Command::RecallMission {
+                mission: pick(&active, *mission, MissionId(9_999)),
+            }
+        }
+        Gen::Collect { mission } => {
+            let active: Vec<MissionId> = snap
+                .guild
+                .iter()
+                .flat_map(|g| g.missions.iter().map(|m| m.id))
+                .collect();
+            Command::CollectMission {
                 mission: pick(&active, *mission, MissionId(9_999)),
             }
         }

@@ -592,13 +592,30 @@ fn start_is_refused_while_a_picked_hero_is_busy() {
     assert!(texts(&mut app).contains(&want), "{want:?} under Start");
 }
 
-// [PRES-135] When a mission ends, a toast names it, its outcome and its rewards.
+/// The first ready mission's id (`ticks_left == 0`), if any.
+fn ready_mission(app: &App) -> Option<idle_sim::state::MissionId> {
+    app.world()
+        .resource::<Session>()
+        .snapshot()
+        .guild
+        .and_then(|g| g.missions.iter().find(|m| m.ticks_left == 0).map(|m| m.id))
+}
+
+// [PRES-135] When a mission is collected, a toast names it, its outcome and
+// its rewards (issue #62: a mission waits, ready, for `CollectMission`).
 #[test]
 fn mission_finished_shows_a_toast() {
     let (game, high, _) = on_a_known_board();
     let mut app = missions_tab(game);
     start(&mut app, "mission:bounty_board", &[high]);
-    until(&mut app, "the mission ends", |app| !busy(app, high));
+    until(&mut app, "the mission is ready", |app| {
+        ready_mission(app).is_some()
+    });
+    assert!(busy(&app, high), "busy until collected");
+    let mission = ready_mission(&app).expect("ready");
+    app.world_mut()
+        .write_message(Intent::Issue(Command::CollectMission { mission }));
+    until(&mut app, "the mission is collected", |app| !busy(app, high));
     settle(&mut app);
     let toasts = toast_texts(&mut app);
     assert!(

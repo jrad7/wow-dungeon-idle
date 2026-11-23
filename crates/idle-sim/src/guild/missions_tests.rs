@@ -1,6 +1,7 @@
-//! Guild mission tests: spec 07 §3.10 (issue #61, tasks I61.3 and I61.4).
-//! The board, `StartMission` / `RecallMission`, the busy rule, finishing
-//! with XP, gold, items and recruits, and the read-only odds.
+//! Guild mission tests: spec 07 §3.10 (issue #61, tasks I61.3 and I61.4;
+//! issue #62, I62.2). The board, `StartMission` / `RecallMission`, the busy
+//! rule, ready missions and `CollectMission`, finishing with XP, gold, items
+//! and recruits, and the read-only odds.
 
 use std::sync::Arc;
 
@@ -79,19 +80,34 @@ fn level(game: &Game, id: HeroId) -> (u8, u64) {
     (h.level, h.xp)
 }
 
-/// Ticks until a `MissionFinished`, returning it and its tick.
+/// The first ready mission (`now >= ends`), if any.
+fn ready(game: &Game) -> Option<MissionId> {
+    let now = game.now();
+    missions(game).iter().find(|m| now >= m.ends).map(|m| m.id)
+}
+
+/// Collects the first ready mission and returns the events it emitted.
+fn collect_ready(game: &mut Game) -> Vec<Event> {
+    let mission = ready(game).expect("a ready mission");
+    game.apply(Command::CollectMission { mission }).unwrap();
+    game.drain_events()
+}
+
+/// Ticks until a mission is ready, collects it, and returns its
+/// `MissionFinished` (`[GUILD-050]`, `[GUILD-051]`).
 fn tick_to_finish(game: &mut Game, limit: u64) -> Event {
     for _ in 0..limit {
         game.tick();
-        if let Some(e) = game
-            .drain_events()
-            .into_iter()
-            .find(|e| matches!(e.kind, EventKind::MissionFinished { .. }))
-        {
-            return e;
+        if ready(game).is_some() {
+            game.drain_events();
+            return collect_ready(game)
+                .into_iter()
+                .find(|e| matches!(e.kind, EventKind::MissionFinished { .. }))
+                .expect("Collect emits MissionFinished");
         }
+        game.drain_events();
     }
-    panic!("no mission finished in {limit} ticks");
+    panic!("no mission ready in {limit} ticks");
 }
 
 /// Base content with the bounty board's odds and the tuning's floors set so
@@ -375,21 +391,23 @@ fn busy_hero_cannot_start_a_run_or_be_dismissed() {
     assert_eq!(snap.guild.as_ref().unwrap().missions[0].ticks_left, 6000);
 }
 
-// [GUILD-042] A mission finishes on the first tick with `now >= ends`, in the
-// hub and during a run, and frees its heroes.
+// [GUILD-042] [GUILD-050] A mission becomes ready on the first tick with
+// `now >= ends`, in the hub and during a run; it stays active, its heroes
+// stay busy, and nothing is drawn or paid until it is collected.
 #[test]
-fn mission_finishes_on_its_end_tick_in_hub_and_during_a_run() {
+fn mission_becomes_ready_on_its_end_tick_in_hub_and_during_a_run() {
     let mut game = hub(16);
     let h = add(&mut game, 20);
     offer(&mut game, "mission:bounty_board");
     start(&mut game, "mission:bounty_board", &[h]).unwrap();
     let ends = missions(&game)[0].ends;
     let e = tick_to_finish(&mut game, 7000);
-    assert_eq!(e.tick, ends);
+    assert_eq!(e.tick, ends, "ready on its end tick, collected there");
     assert!(missions(&game).is_empty());
     assert_eq!(game.state.guild.as_ref().unwrap().mission_of(h), None);
 
-    // During a run: the clock moves the mission on whatever the phase.
+    // During a run: the clock moves the mission on whatever the phase, and
+    // it waits, ready, for the hub.
     let mut game = hub(17);
     let h = add(&mut game, 20);
     game.apply(Command::SetAutoPick { enabled: true }).unwrap();
@@ -413,33 +431,155 @@ fn mission_finishes_on_its_end_tick_in_hub_and_during_a_run() {
         modifiers: vec![],
     })
     .unwrap();
-    let e = tick_to_finish(&mut game, 200);
-    assert_eq!(e.tick, Tick(now.0 + 50));
+    for _ in 0..200 {
+        game.tick();
+        assert!(
+            !game
+                .drain_events()
+                .iter()
+                .any(|e| matches!(e.kind, EventKind::MissionFinished { .. })),
+            "never paid by the clock"
+        );
+    }
     assert!(game.state.run.is_some(), "still in the run");
+    assert_eq!(ready(&game), Some(id));
+    assert_eq!(
+        game.state
+            .guild
+            .as_ref()
+            .unwrap()
+            .mission_of(h)
+            .map(|m| m.id),
+        Some(id)
+    );
     assert!(game.check_invariants().is_empty());
 }
 
-// [GUILD-042] [SIM-021] Finishing a mission draws only the `mission` stream.
+// [GUILD-050] A ready mission pays nothing and draws nothing until
+// collected; its heroes stay busy.
 #[test]
-fn mission_outcome_draws_only_the_mission_stream() {
+fn mission_waits_ready_and_pays_nothing_until_collected() {
+    let mut game = hub(23);
+    let h = add(&mut game, 20);
+    offer(&mut game, "mission:skin_and_sell");
+    start(&mut game, "mission:skin_and_sell", &[h]).unwrap();
+    let ends = missions(&game)[0].ends;
+    while game.now() < ends {
+        game.tick();
+    }
+    game.drain_events();
+    let streams = |g: &Game| serde_json::to_value(&g.state.rng).unwrap();
+    let mission_draws = streams(&game)[Stream::Mission.name()].clone();
+    let snapshot = |g: &Game| {
+        let guild = g.state.guild.as_ref().unwrap();
+        (guild.gold_copper, guild.bank.items.len(), level(g, h))
+    };
+    let before = snapshot(&game);
+    // Short of the next board redraw, so the `mission` stream is quiet.
+    for _ in 0..100 {
+        game.tick();
+    }
+    assert!(
+        !game
+            .drain_events()
+            .iter()
+            .any(|e| matches!(e.kind, EventKind::MissionFinished { .. }))
+    );
+    assert_eq!(ready(&game), Some(MissionId(1)));
+    assert_eq!(snapshot(&game), before);
+    assert_eq!(streams(&game)[Stream::Mission.name()], mission_draws);
+    assert_eq!(
+        game.apply(Command::StartRun {
+            dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+            guild_members: vec![HeroId(1), h],
+            modifiers: vec![],
+        }),
+        Err(CommandError::HeroBusy(h))
+    );
+}
+
+// [GUILD-051] [SIM-003] Collect is refused, changing nothing, for an unknown
+// mission and for one that is not ready yet.
+#[test]
+fn collect_rejects_unknown_and_not_ready() {
+    let mut game = hub(24);
+    let h = add(&mut game, 20);
+    offer(&mut game, "mission:bounty_board");
+    start(&mut game, "mission:bounty_board", &[h]).unwrap();
+    game.drain_events();
+    let ends = missions(&game)[0].ends;
+    let before = game.state_hash();
+    assert_eq!(
+        game.apply(Command::CollectMission {
+            mission: MissionId(9)
+        }),
+        Err(CommandError::UnknownMission(MissionId(9)))
+    );
+    assert_eq!(
+        game.apply(Command::CollectMission {
+            mission: MissionId(1)
+        }),
+        Err(CommandError::MissionNotReady { ends })
+    );
+    assert_eq!(game.state_hash(), before);
+    assert!(game.drain_events().is_empty());
+}
+
+// [GUILD-051] [SIM-021] Collect pays the mission, draws only the `mission`
+// stream, and frees its heroes.
+#[test]
+fn collect_pays_and_frees_the_heroes() {
     let mut game = hub(18);
     let h = add(&mut game, 20);
     offer(&mut game, "mission:escort_caravan");
     let h2 = add(&mut game, 20);
     start(&mut game, "mission:escort_caravan", &[h, h2]).unwrap();
     let ends = missions(&game)[0].ends;
-    while game.now().0 + 1 < ends.0 {
+    while game.now() < ends {
         game.tick();
     }
+    game.drain_events();
     let streams = |g: &Game| serde_json::to_value(&g.state.rng).unwrap();
     let before = streams(&game);
-    game.tick();
-    assert!(missions(&game).is_empty(), "finished this tick");
+    let events = collect_ready(&mut game);
+    assert!(events.iter().any(
+        |e| matches!(e.kind, EventKind::MissionFinished { mission, .. } if mission == MissionId(1))
+    ));
+    assert!(missions(&game).is_empty());
     let after = streams(&game);
     for s in Stream::ALL {
         let same = before[s.name()] == after[s.name()];
         assert_eq!(same, s != Stream::Mission, "{}", s.name());
     }
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        guild_members: vec![h, h2],
+        modifiers: vec![],
+    })
+    .unwrap();
+}
+
+// [GUILD-044] Recall refuses a ready mission, changing nothing.
+#[test]
+fn recall_refuses_a_ready_mission() {
+    let mut game = hub(25);
+    let h = add(&mut game, 20);
+    offer(&mut game, "mission:bounty_board");
+    start(&mut game, "mission:bounty_board", &[h]).unwrap();
+    let ends = missions(&game)[0].ends;
+    while game.now() < ends {
+        game.tick();
+    }
+    game.drain_events();
+    let before = game.state_hash();
+    assert_eq!(
+        game.apply(Command::RecallMission {
+            mission: MissionId(1)
+        }),
+        Err(CommandError::MissionReady(MissionId(1)))
+    );
+    assert_eq!(game.state_hash(), before);
+    assert_eq!(ready(&game), Some(MissionId(1)));
 }
 
 /// Sends `h` on the bounty board in a game on `db`, finishes it, and returns
@@ -791,7 +931,8 @@ fn recruit_drive(levels: &[u8], before: impl FnOnce(&mut Game)) -> (Game, Vec<Ev
     game.state.guild.as_mut().unwrap().missions[0].ends = Tick(now.0 + 1);
     before(&mut game);
     game.tick();
-    let events = game.drain_events();
+    let mut events = game.drain_events();
+    events.extend(collect_ready(&mut game));
     (game, events)
 }
 

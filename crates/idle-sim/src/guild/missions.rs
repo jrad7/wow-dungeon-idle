@@ -1,11 +1,12 @@
-//! Guild missions: spec 07 §3.10 (issue #61). Tags: GUILD-040..GUILD-048.
+//! Guild missions: spec 07 §3.10 (issues #61, #62). Tags: GUILD-040..GUILD-052.
 //!
-//! The mission board is redrawn on a game-time timer; `StartMission` takes an
-//! offer and sends roster heroes, who are busy until the mission ends;
-//! [`system`] finishes missions on their end tick with one outcome roll on
-//! stream `mission`, then pays XP, gold, items into the guild bank and a
-//! recruit into the candidate queue; `RecallMission` ends one with no
-//! reward.
+//! The mission board is redrawn on a game-time timer by [`system`];
+//! `StartMission` takes an offer and sends roster heroes, who are busy until
+//! the mission is collected. A mission past its end tick is *ready* and pays
+//! nothing (`[GUILD-050]`); only the player's `CollectMission` finishes it
+//! (`[GUILD-051]`, `[GUILD-052]`), with one outcome roll on stream `mission`,
+//! then XP, gold, items into the guild bank and a recruit into the candidate
+//! queue. `RecallMission` ends a running one with no reward.
 //!
 //! Every draw is on [`Stream::Mission`], which is not per run, so a mission
 //! that ends during a run does not disturb the run's streams.
@@ -173,9 +174,11 @@ pub(crate) fn start_command(
     Ok(())
 }
 
-/// `RecallMission` (`[GUILD-044]`): removes the mission with no draw and no
-/// reward; the offer does not come back.
+/// `RecallMission` (`[GUILD-044]`): removes a running mission with no draw
+/// and no reward; the offer does not come back. A ready mission is refused
+/// with `MissionReady`, so its rewards cannot be thrown away.
 pub(crate) fn recall_command(ctx: &mut Ctx<'_>, mission: MissionId) -> Result<(), CommandError> {
+    let now = ctx.state.tick;
     let guild = ctx
         .state
         .guild
@@ -186,6 +189,9 @@ pub(crate) fn recall_command(ctx: &mut Ctx<'_>, mission: MissionId) -> Result<()
         .iter()
         .position(|m| m.id == mission)
         .ok_or(CommandError::UnknownMission(mission))?;
+    if now >= guild.missions[i].ends {
+        return Err(CommandError::MissionReady(mission));
+    }
     let m = guild.missions.remove(i);
     ctx.events.emit(
         ctx.state.tick,
@@ -197,33 +203,39 @@ pub(crate) fn recall_command(ctx: &mut Ctx<'_>, mission: MissionId) -> Result<()
     Ok(())
 }
 
+/// `CollectMission` (`[GUILD-051]`): finishes a ready mission (spec 07
+/// §3.10 Finishing, steps 1-7), with its draws at command time on stream
+/// `mission`. Errors, in order: `UnknownMission`, `MissionNotReady`.
+pub(crate) fn collect_command(ctx: &mut Ctx<'_>, mission: MissionId) -> Result<(), CommandError> {
+    let now = ctx.state.tick;
+    let guild = ctx
+        .state
+        .guild
+        .as_mut()
+        .expect("CollectMission is valid in the hub only");
+    let i = guild
+        .missions
+        .iter()
+        .position(|m| m.id == mission)
+        .ok_or(CommandError::UnknownMission(mission))?;
+    let ends = guild.missions[i].ends;
+    if now < ends {
+        return Err(CommandError::MissionNotReady { ends });
+    }
+    let m = guild.missions.remove(i);
+    finish(ctx, m);
+    Ok(())
+}
+
 /// The `missions` tick system (spec 03 §3 step 4): redraw the board when
-/// due (`[GUILD-048]`), then finish every mission whose end has come, in
-/// `MissionId` order (`[GUILD-042]`).
+/// due (`[GUILD-048]`). It finishes nothing: a mission past its end waits,
+/// ready, for `CollectMission` (`[GUILD-042]`, `[GUILD-050]`).
 pub(crate) fn system(ctx: &mut Ctx<'_>) {
     let Some(guild) = ctx.state.guild.as_ref() else {
         return;
     };
-    let now = ctx.state.tick;
-    if now >= guild.mission_board.refreshes {
+    if ctx.state.tick >= guild.mission_board.refreshes {
         redraw_board(ctx);
-    }
-    loop {
-        let Some(guild) = ctx.state.guild.as_ref() else {
-            return;
-        };
-        // `missions` is kept in id order, so the first due one is next.
-        let Some(i) = guild.missions.iter().position(|m| now >= m.ends) else {
-            return;
-        };
-        let m = ctx
-            .state
-            .guild
-            .as_mut()
-            .expect("checked above")
-            .missions
-            .remove(i);
-        finish(ctx, m);
     }
 }
 

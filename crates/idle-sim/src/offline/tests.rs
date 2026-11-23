@@ -1697,10 +1697,11 @@ fn offline_plans_skip_busy_heroes() {
     assert!(guild_members.contains(&HeroId(1)));
 }
 
-// [GUILD-042] [SIM-042] Offline catch-up drives ordinary ticks, so a mission
-// due in the window finishes there and pays its hero.
+// [GUILD-050] [GUILD-052] [SIM-042] Offline catch-up drives ordinary ticks,
+// so a mission due in the window becomes ready there; nothing offline
+// collects it, so it pays nothing and its hero stays busy.
 #[test]
-fn a_mission_finishes_during_offline_catch_up() {
+fn a_mission_waits_ready_after_offline_catch_up() {
     let two = HeroId(9002);
     let mut game = last_ran(76, &[RFC], RFC);
     hire(&mut game, two);
@@ -1709,13 +1710,19 @@ fn a_mission_finishes_during_offline_catch_up() {
         (h.level, h.xp)
     };
     on_mission(&mut game, &[two], 6000);
+    game.drain_events();
     simulate(&mut game, SPAN, OfflineConfig::default());
-    let guild = game.state.guild.as_ref().unwrap();
-    assert!(guild.missions.is_empty());
-    let h = &guild.heroes[&two];
     assert!(
-        (h.level, h.xp) > before,
-        "{before:?} -> {:?}",
-        (h.level, h.xp)
+        !game
+            .drain_events()
+            .iter()
+            .any(|e| matches!(e.kind, crate::EventKind::MissionFinished { .. })),
+        "never collected offline"
     );
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.missions.len(), 1);
+    assert!(game.state.tick >= guild.missions[0].ends, "ready");
+    assert!(guild.mission_of(two).is_some(), "still busy");
+    let h = &guild.heroes[&two];
+    assert_eq!((h.level, h.xp), before);
 }

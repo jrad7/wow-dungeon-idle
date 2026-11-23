@@ -48,7 +48,8 @@ const HELP: &str = "commands (ids are the numbers in [brackets]):
              equip ITEM H | unequip H SLOT | sell ITEM | destroy ITEM
              talents H | talent H N | spec H SPEC | dismiss H | rename NAME
   missions   missions [H...] (the board, odds for H..., active missions)
-             mission N|MISSION H... | recall M | wait DUR (hub game time, e.g. 10m)
+             mission N|MISSION H... | recall M | collect M (a ready mission)
+             wait DUR (hub game time, e.g. 10m)
   choices    N  or  pick N [dismiss H]   (choice reprints the pending one)
   run        enter/continue (next fight, or close the summary) | abandon
   settings   auto on|off | speed 1|2|4|max | log full|fights|quiet | pause on|off
@@ -583,13 +584,12 @@ impl<W: Write> Session<W> {
                 self.apply(Command::StartMission { mission, heroes })?;
             }
             ("recall", [m]) => {
-                let id = m
-                    .trim_start_matches(['[', '#', 'm', 'M'])
-                    .trim_end_matches(']')
-                    .parse()
-                    .map(MissionId)
-                    .with_context(|| format!("expected a mission id, got `{m}`"))?;
+                let id = mission_arg(m)?;
                 self.apply(Command::RecallMission { mission: id })?;
+            }
+            ("collect", [m]) => {
+                let id = mission_arg(m)?;
+                self.apply(Command::CollectMission { mission: id })?;
             }
             ("wait", [dur]) => {
                 let secs = crate::parse_duration(dur)?;
@@ -717,14 +717,25 @@ impl<W: Write> Session<W> {
         }
         for m in &g.missions {
             let who: Vec<String> = m.heroes.iter().map(|h| format!("[{}]", h.0)).collect();
-            writeln!(
-                self.out,
-                "  m{} {} with {}: {} left",
-                m.id.0,
-                m.name,
-                who.join(" "),
-                clock(m.ticks_left)
-            )?;
+            if m.ticks_left == 0 {
+                writeln!(
+                    self.out,
+                    "  m{} {} with {}: ready: collect with `collect m{}`",
+                    m.id.0,
+                    m.name,
+                    who.join(" "),
+                    m.id.0
+                )?;
+            } else {
+                writeln!(
+                    self.out,
+                    "  m{} {} with {}: {} left",
+                    m.id.0,
+                    m.name,
+                    who.join(" "),
+                    clock(m.ticks_left)
+                )?;
+            }
         }
         Ok(())
     }
@@ -2032,6 +2043,15 @@ fn choice_title(choice: &Choice) -> &'static str {
         K::TalentPick => "pick a talent",
         K::LootRoll => "boss loot: need, greed or pass?",
     }
+}
+
+/// A mission id as `m3`, `[3]`, `#3` or `3`.
+fn mission_arg(text: &str) -> Result<MissionId> {
+    text.trim_start_matches(['[', '#', 'm', 'M'])
+        .trim_end_matches(']')
+        .parse()
+        .map(MissionId)
+        .with_context(|| format!("expected a mission id, got `{text}`"))
 }
 
 fn hero_arg(text: &str) -> Result<HeroId> {
