@@ -27,7 +27,6 @@ use idle_app::ui::{
     PortraitTint, RollButton, RollFace, Tooltip, UiButton, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
-use idle_content::common::ChoiceKind;
 use idle_content::progression::Quality;
 use idle_render::IconRef;
 use idle_sim::state::{HeroId, ItemInstanceId, Speed};
@@ -135,12 +134,10 @@ pub(crate) fn with_a_queue() -> Game {
     );
     game.apply(Command::SetAutoPick { enabled: false })
         .expect("auto-pick off");
-    // The hour may end mid-run: play it out, answering its choices, until the hub asks about a recruit.
+    // The hour may end mid-run: play it out, answering its choices, back to the hub. Nothing is asked
+    // about the queue (issue #65, `[GUILD-054]`).
     for _ in 0..100_000 {
         if let Some(choice) = game.pending_choice() {
-            if choice.kind == ChoiceKind::OfflineRecruit {
-                break;
-            }
             let option = choice.options.iter().position(|o| o.enabled).unwrap_or(0);
             let id = choice.id;
             game.apply(Command::ResolveChoice {
@@ -154,13 +151,14 @@ pub(crate) fn with_a_queue() -> Game {
         if game.phase() == Phase::Finished {
             game.apply(Command::AcknowledgeSummary).expect("ack");
         }
+        if game.phase() == Phase::Hub {
+            break;
+        }
         game.tick();
     }
-    assert_eq!(
-        game.pending_choice().map(|c| c.kind),
-        Some(ChoiceKind::OfflineRecruit),
-        "the hub asks"
-    );
+    assert_eq!(game.phase(), Phase::Hub, "back in the hub");
+    game.tick();
+    assert!(game.pending_choice().is_none(), "the hub asks nothing");
     assert!(
         game.snapshot()
             .guild
@@ -1123,9 +1121,29 @@ fn an_unknown_item_reads_unknown_in_the_bank() {
     );
 }
 
-// [PRES-051] [GUILD-020] [GUILD-023] ADR-0024 (1), (2): the hall's line sends the player to Candidates,
-// which shows every queued recruit and asks about the oldest by its card: Reject, then Accept, each by
-// its button. An accept takes the run's other candidates with it.
+/// The queue's buttons on screen: each one's entity, candidate, accept, and whether it is greyed.
+fn candidate_buttons(app: &mut App) -> Vec<(Entity, HeroId, bool, bool)> {
+    answers(app)
+        .into_iter()
+        .filter_map(|(e, a, off)| match a {
+            ChoiceAnswer::Candidate { hero, accept, .. } => Some((e, hero, accept, off)),
+            ChoiceAnswer::Option { .. } => None,
+        })
+        .collect()
+}
+
+/// The enabled button on `hero`'s card that accepts (`accept`) or rejects it.
+fn card_button(app: &mut App, hero: HeroId, accept: bool) -> Entity {
+    candidate_buttons(app)
+        .into_iter()
+        .find(|(_, h, a, off)| *h == hero && *a == accept && !off)
+        .map(|(e, ..)| e)
+        .expect("the card's button")
+}
+
+// [PRES-051] [GUILD-020] [GUILD-023] [GUILD-054]: the hall's Candidates button opens the tab, which
+// shows every queued recruit with its own Accept and Reject, answered in any order: Reject the second,
+// then Accept the oldest. An accept takes the run's other candidates with it.
 #[test]
 fn candidates_are_answered_by_their_cards() {
     let mut app = hub(with_a_queue());
@@ -1138,14 +1156,9 @@ fn candidates_are_answered_by_their_cards() {
             .map(|(e, _)| e)
             .expect("the hall points to Candidates")
     };
-    assert!(
-        texts(&mut app)
-            .iter()
-            .any(|t| t.contains("answer them on the Candidates tab"))
-    );
     click(&mut app, link);
     assert_eq!(*app.world().resource::<HubTab>(), HubTab::Candidates);
-    until(&mut app, "the hub asks", |app| !answers(app).is_empty());
+    until(&mut app, "the cards", |app| !answers(app).is_empty());
     let queue = snapshot(&app).guild.expect("a guild").pending_invites;
     let shown = texts(&mut app);
     for candidate in &queue {
@@ -1155,93 +1168,77 @@ fn candidates_are_answered_by_their_cards() {
             candidate.hero.name
         );
     }
-    assert_eq!(
-        shown.iter().filter(|t| *t == "Waits its turn").count(),
-        queue.len() - 1
+    assert!(!shown.iter().any(|t| t == "Waits its turn"));
+    assert!(
+        app.world().resource::<Session>().pending_choice().is_none(),
+        "no choice is pending"
     );
+    let buttons = candidate_buttons(&mut app);
+    for candidate in &queue {
+        let id = candidate.hero.id;
+        assert!(buttons.iter().any(|(_, h, a, _)| *h == id && *a), "Accept");
+        assert!(buttons.iter().any(|(_, h, a, _)| *h == id && !*a), "Reject");
+    }
 
-    // Reject the oldest.
-    let pending = app
-        .world()
-        .resource::<Session>()
-        .pending_choice()
-        .cloned()
-        .expect("an OfflineRecruit");
-    assert_eq!(pending.kind, ChoiceKind::OfflineRecruit);
-    let buttons = answers(&mut app);
-    assert!(buttons.iter().all(|(_, a, _)| a.choice == pending.id));
-    let reject = buttons
-        .iter()
-        .find(|(e, _, _)| label(&mut app, *e) == "Reject")
-        .map(|(e, _, _)| *e)
-        .expect("Reject");
+    // Reject the second, out of order.
+    let reject = card_button(&mut app, queue[1].hero.id, false);
+    assert_eq!(label(&mut app, reject), "Reject");
     click(&mut app, reject);
     let left = snapshot(&app).guild.expect("a guild").pending_invites;
     assert_eq!(left.len(), queue.len() - 1);
-    assert!(!left.iter().any(|c| c.hero.id == queue[0].hero.id));
+    assert!(!left.iter().any(|c| c.hero.id == queue[1].hero.id));
 
-    // Accept the next, asked once the hub ticks.
-    until(&mut app, "the next question", |app| {
-        answers(app).iter().any(|(_, a, _)| a.choice != pending.id)
+    // Accept the oldest, once the tab has rebuilt.
+    let oldest = queue[0].clone();
+    until(&mut app, "the rebuilt tab", |app| {
+        !candidate_buttons(app)
+            .iter()
+            .any(|(_, h, ..)| *h == queue[1].hero.id)
     });
     let roster = snapshot(&app).roster.len();
-    let accept = answers(&mut app)
-        .into_iter()
-        .find(|(e, _, off)| !off && label(&mut app, *e) == "Accept")
-        .map(|(e, _, _)| e)
-        .expect("Accept");
+    let accept = card_button(&mut app, oldest.hero.id, true);
+    assert_eq!(label(&mut app, accept), "Accept");
     click(&mut app, accept);
     let after = snapshot(&app);
     assert_eq!(after.roster.len(), roster + 1);
-    assert!(after.roster.iter().any(|h| h.id == left[0].hero.id));
-    let gone = &left[0];
+    assert!(after.roster.iter().any(|h| h.id == oldest.hero.id));
     assert!(
         !after
             .guild
             .expect("a guild")
             .pending_invites
             .iter()
-            .any(|c| c.source_run == gone.source_run),
+            .any(|c| c.source_run == oldest.source_run),
         "one accept per run"
     );
     assert!(refused(&app).is_empty(), "{:?}", refused(&app));
 }
 
-// [SIM-042] ADR-0025 (1c): an offline session starting withdraws the question; its buttons go with the
-// next rebuild, the candidate still in the queue, and back online the hub asks again with a new choice.
+// [SIM-042] [GUILD-054] ADR-0025 (1c): an offline session starting has no question to withdraw: the
+// cards keep their buttons and the queue its candidates, still answered by them.
 #[test]
-fn a_withdrawn_question_drops_its_buttons() {
+fn an_offline_session_keeps_the_cards_buttons() {
     let mut app = hub(with_a_queue());
     open_tab(&mut app, HubTab::Candidates);
-    until(&mut app, "the hub asks", |app| !answers(app).is_empty());
-    let asked = app
-        .world()
-        .resource::<Session>()
-        .pending_choice()
-        .map(|c| c.id)
-        .expect("asked");
-    let waiting = snapshot(&app).guild.expect("a guild").pending_invites.len();
+    until(&mut app, "the cards", |app| !answers(app).is_empty());
+    let waiting = snapshot(&app).guild.expect("a guild").pending_invites;
     app.world_mut()
         .resource_mut::<Session>()
         .simulate_offline(0);
-    assert!(
-        app.world().resource::<Session>().pending_choice().is_none(),
-        "withdrawn, not decided"
-    );
     assert_eq!(
         snapshot(&app).guild.expect("a guild").pending_invites.len(),
-        waiting,
-        "the candidate waits"
+        waiting.len(),
+        "the candidates wait"
     );
     app.update();
     app.update();
-    assert!(
-        !answers(&mut app).iter().any(|(_, a, _)| a.choice == asked),
-        "no button answers the withdrawn choice"
+    let reject = card_button(&mut app, waiting[0].hero.id, false);
+    click(&mut app, reject);
+    assert_eq!(
+        snapshot(&app).guild.expect("a guild").pending_invites.len(),
+        waiting.len() - 1
     );
-    until(&mut app, "asked again", |app| {
-        answers(app).iter().any(|(_, a, _)| a.choice != asked)
-    });
+    assert!(refused(&app).is_empty(), "{:?}", refused(&app));
 }
 
 // spec 07 §3.9, spec 10 §3.7: History has the totals and the run, by dungeon and outcome.

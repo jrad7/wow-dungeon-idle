@@ -118,9 +118,13 @@ fn answer_button(app: &mut App) -> Option<Entity> {
     let mut answers = world.query_filtered::<(Entity, &ChoiceAnswer), Without<Disabled>>();
     answers
         .iter(world)
-        .filter(|(_, a)| a.choice == id)
-        .min_by_key(|(_, a)| a.option)
-        .map(|(entity, _)| entity)
+        .filter_map(|(entity, a)| {
+            a.option()
+                .filter(|(of, _)| *of == id)
+                .map(|(_, option)| (option, entity))
+        })
+        .min()
+        .map(|(_, entity)| entity)
 }
 
 fn continue_enabled(app: &mut App) -> bool {
@@ -238,8 +242,8 @@ fn game_over_with_a_recruit_queued() -> Game {
             .is_empty()
     };
     assert!(queued(&game), "the catch-up queued a recruit");
-    // The catch-up ends inside a run (an offline session keeps starting runs with candidates queued;
-    // online, `StartRun` refuses them), and that run plays on online. Auto-pick answers its boons; the
+    // The catch-up ends inside a run (an offline session keeps starting runs with candidates queued),
+    // and that run plays on online. Auto-pick answers its boons; the
     // run-end panels wait for the app.
     assert!(game.snapshot().run.is_some(), "the catch-up ends in a run");
     game.apply(Command::SetAutoPick { enabled: true })
@@ -257,6 +261,17 @@ fn game_over_with_a_recruit_queued() -> Game {
     panic!("the run never ended: {:?}", game.phase());
 }
 
+/// A queued recruit's enabled Reject on the Candidates tab (`[GUILD-054]`).
+fn reject_button(app: &mut App) -> Option<Entity> {
+    let world = app.world_mut();
+    let mut answers = world.query_filtered::<(Entity, &ChoiceAnswer), Without<Disabled>>();
+    answers
+        .iter(world)
+        .filter(|(_, a)| matches!(a, ChoiceAnswer::Candidate { accept: false, .. }))
+        .map(|(entity, _)| entity)
+        .min()
+}
+
 /// The enabled button of the pending choice's Decline option, else its lowest one.
 fn decline_button(app: &mut App) -> Option<Entity> {
     let choice = app.world().resource::<Session>().pending_choice()?.clone();
@@ -268,14 +283,18 @@ fn decline_button(app: &mut App) -> Option<Entity> {
     let mut answers = world.query_filtered::<(Entity, &ChoiceAnswer), Without<Disabled>>();
     answers
         .iter(world)
-        .filter(|(_, a)| a.choice == choice.id)
-        .min_by_key(|(_, a)| (Some(usize::from(a.option)) != decline, a.option))
+        .filter_map(|(entity, a)| {
+            a.option()
+                .filter(|(of, _)| *of == choice.id)
+                .map(|(_, option)| (entity, option))
+        })
+        .min_by_key(|(_, option)| (Some(usize::from(*option)) != decline, *option))
         .map(|(entity, _)| entity)
 }
 
-// [PRES-001] [PRES-051] Issue #14: a recruit queued offline comes up as `OfflineRecruit` in the tick
-// after `AcknowledgeSummary` (the phase is `HubChoice`, not `Hub`). The summary still leaves for the
-// hall, which shows the recruit; it does not sit on a greyed-out Continue.
+// [PRES-001] [PRES-051] [GUILD-054] Issue #14: with a recruit queued offline, Continue leaves the
+// summary for the hall; it does not sit on a greyed-out Continue. Since issue #65 nothing is asked
+// about the recruit: it waits on the Candidates tab, answered by its card.
 #[test]
 fn continue_reaches_the_hall_with_a_recruit_waiting() {
     let mut app = app();
@@ -324,18 +343,17 @@ fn continue_reaches_the_hall_with_a_recruit_waiting() {
     );
     assert_eq!(
         pending_kind(&app),
-        Some(ChoiceKind::OfflineRecruit),
-        "the queued recruit is up"
+        None,
+        "nothing is asked about the recruit"
     );
     until(&mut app, "the hall", |app| {
         *app.world().resource::<State<AppState>>().get() == AppState::Hub
     });
     // The hall's Candidates tab holds the recruit, as after an offline report.
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Candidates;
-    until(&mut app, "the recruit's button", |app| {
-        decline_button(app).is_some()
+    until(&mut app, "the recruit's Reject", |app| {
+        reject_button(app).is_some()
     });
-    assert_eq!(pending_kind(&app), Some(ChoiceKind::OfflineRecruit));
     let failures = &app.world().resource::<CommandFailures>().0;
     assert!(failures.is_empty(), "{failures:?}");
     let waiting = |app: &App| {
@@ -348,7 +366,7 @@ fn continue_reaches_the_hall_with_a_recruit_waiting() {
             .len()
     };
     let before = waiting(&app);
-    let reject = decline_button(&mut app).expect("Reject");
+    let reject = reject_button(&mut app).expect("Reject");
     press(&mut app, reject);
     assert_eq!(waiting(&app), before - 1, "Reject answered the recruit");
     let failures = &app.world().resource::<CommandFailures>().0;

@@ -1016,17 +1016,33 @@ fn the_dungeons_window_divides_and_the_columns_are_titled() {
     );
 }
 
-// [PRES-121] [GUILD-004] ADR-0024 (1): while recruits wait, Start is disabled and the line under it
-// says why, with the way to the Candidates tab.
+// [PRES-121] [GUILD-054] Issue #65: queued recruits do not block Start; a note says how many wait,
+// with the way to the Candidates tab.
 #[test]
-fn start_is_refused_while_recruits_wait() {
-    let mut app = hall(crate::tabs::with_a_queue());
-    assert!(disabled(&mut app, &HallButton::Start));
+fn start_is_not_blocked_by_queued_candidates() {
+    let game = crate::tabs::with_a_queue();
+    let waiting = game
+        .snapshot()
+        .guild
+        .expect("a guild")
+        .pending_invites
+        .len();
+    let mut app = hall(game);
     assert!(
-        texts(&mut app)
+        !disabled(&mut app, &HallButton::Start),
+        "Start can be pressed"
+    );
+    let shown = texts(&mut app);
+    assert!(
+        shown
             .iter()
-            .any(|t| t == "Recruits are waiting: answer them on the Candidates tab."),
-        "the problem line"
+            .any(|t| *t == format!("{waiting} recruits waiting")),
+        "the note: {shown:?}"
+    );
+    assert!(
+        !shown
+            .iter()
+            .any(|t| t.contains("answer them on the Candidates tab"))
     );
     enabled(&mut app, &HallButton::Candidates);
 }

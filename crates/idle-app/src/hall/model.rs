@@ -337,13 +337,10 @@ pub fn start_problem(snapshot: &Snapshot, picks: &Picks) -> Option<String> {
     if picks.dungeon.is_none() {
         return Some("Pick a dungeon to run.".to_owned());
     }
-    // ADR-0024 (1): queued recruits are answered before the next run.
-    let waiting = snapshot
-        .guild
-        .as_ref()
-        .map_or(0, |g| g.pending_invites.len());
-    if waiting > 0 || snapshot.pending_choice.is_some() {
-        return Some("Recruits are waiting: answer them on the Candidates tab.".to_owned());
+    // Queued recruits never block a run (issue #65, spec 07 `[GUILD-054]`); a hub choice still does,
+    // as `StartRun` is not valid while one waits (spec 03 §5).
+    if snapshot.pending_choice.is_some() {
+        return Some("A choice is waiting to be answered.".to_owned());
     }
     // A hero picked before they set out on a mission (`[GUILD-041]`, `[PRES-135]`).
     let busy = picks

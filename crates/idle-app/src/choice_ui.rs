@@ -22,7 +22,7 @@ use idle_render::IconRef;
 use idle_sim::commands::ChoicePayload;
 use idle_sim::events::BoonOfferView;
 use idle_sim::snapshot::{CandidateView, HeroView, RunView, aura_lines};
-use idle_sim::state::{ChoiceId, OptionAction};
+use idle_sim::state::{ChoiceId, HeroId, OptionAction};
 use idle_sim::{Choice, ChoiceContext, Command, EventKind};
 
 use crate::player::Moves;
@@ -78,21 +78,55 @@ impl ChoiceOverlay {
     }
 }
 
-/// An option's button: what pressing it answers.
+/// A button's answer: what pressing it sends.
 #[derive(Component, Clone, Debug, PartialEq, Eq)]
-pub struct ChoiceAnswer {
-    pub choice: ChoiceId,
-    pub option: u8,
-    /// Whom an invite into a full roster dismisses (spec 07 §3.6, `[GUILD-022]`).
-    pub payload: Option<ChoicePayload>,
+pub enum ChoiceAnswer {
+    /// An option of a pending choice.
+    Option {
+        choice: ChoiceId,
+        option: u8,
+        /// Whom an invite into a full roster dismisses (spec 07 §3.6, `[GUILD-022]`).
+        payload: Option<ChoicePayload>,
+    },
+    /// A queued candidate, answered from Candidates whenever the player likes (spec 07 §3.7,
+    /// `[GUILD-054]`): no choice is pending for it.
+    Candidate {
+        hero: HeroId,
+        accept: bool,
+        /// Whom accepting into a full roster dismisses (`[GUILD-022]`).
+        dismiss: Option<HeroId>,
+    },
 }
 
 impl ChoiceAnswer {
     pub fn command(&self) -> Command {
-        Command::ResolveChoice {
-            choice: self.choice,
-            option: self.option,
-            payload: self.payload.clone(),
+        match self {
+            Self::Option {
+                choice,
+                option,
+                payload,
+            } => Command::ResolveChoice {
+                choice: *choice,
+                option: *option,
+                payload: payload.clone(),
+            },
+            Self::Candidate {
+                hero,
+                accept,
+                dismiss,
+            } => Command::AnswerCandidate {
+                hero: *hero,
+                accept: *accept,
+                dismiss: *dismiss,
+            },
+        }
+    }
+
+    /// The choice and option this answers, if it answers a choice.
+    pub const fn option(&self) -> Option<(ChoiceId, u8)> {
+        match self {
+            Self::Option { choice, option, .. } => Some((*choice, *option)),
+            Self::Candidate { .. } => None,
         }
     }
 }
@@ -149,7 +183,8 @@ pub struct Facts<'a> {
     pub roster: &'a [HeroView],
     pub run: Option<&'a RunView>,
     pub notes: &'a ChoiceNotes,
-    /// The guild's queue, oldest first: an `OfflineRecruit` is about the first (ADR-0024 (1)).
+    /// The guild's queue, oldest first: an `OfflineRecruit` (auto-pick's, or an old save's) is about the
+    /// first.
     pub pending_invites: &'a [CandidateView],
 }
 
@@ -293,7 +328,7 @@ fn answer(choice: &Choice, at: u8, label: impl Into<String>) -> Answer {
     Answer {
         label: label.into(),
         enabled: choice.options[usize::from(at)].enabled,
-        answer: ChoiceAnswer {
+        answer: ChoiceAnswer::Option {
             choice: choice.id,
             option: at,
             payload: None,
@@ -599,11 +634,12 @@ fn candidate_card(choice: &Choice, at: u8, hero: &HeroView, facts: Facts<'_>, ve
         let mut answers: Vec<Answer> = facts
             .roster
             .iter()
-            .filter(|h| h.dismissable)
+            // `DismissHero`'s rules: not the created hero, not on a mission (`[GUILD-041]`).
+            .filter(|h| h.dismissable && h.busy.is_none())
             .map(|h| Answer {
                 label: format!("{verb}, dismissing {}", h.name),
                 enabled: option.enabled,
-                answer: ChoiceAnswer {
+                answer: ChoiceAnswer::Option {
                     choice: choice.id,
                     option: at,
                     payload: Some(ChoicePayload::Dismiss(h.id)),
@@ -971,7 +1007,13 @@ mod tests {
             let card = entry.card.as_ref().expect("a card");
             assert_eq!(card.title, option.label);
             assert_eq!(entry.answers.len(), 1);
-            assert_eq!(usize::from(entry.answers[0].answer.option), at);
+            assert_eq!(
+                entry.answers[0]
+                    .answer
+                    .option()
+                    .map(|(_, o)| usize::from(o)),
+                Some(at)
+            );
             assert_eq!(entry.answers[0].label, format!("Choose {}", option.label));
         }
         assert!(
@@ -1068,7 +1110,7 @@ mod tests {
         let options: Vec<u8> = shown
             .entries
             .iter()
-            .map(|e| e.answers[0].answer.option)
+            .filter_map(|e| e.answers[0].answer.option().map(|(_, o)| o))
             .collect();
         assert_eq!(options, [0, 1, 2]);
 
@@ -1173,7 +1215,10 @@ mod tests {
                 payload: Some(ChoicePayload::Dismiss(HeroId(9))),
             }
         );
-        assert_eq!(shown.entries[1].answers[0].answer.payload, None);
+        assert!(matches!(
+            shown.entries[1].answers[0].answer,
+            ChoiceAnswer::Option { payload: None, .. }
+        ));
     }
 
     /// A run view to build on, from a real run.

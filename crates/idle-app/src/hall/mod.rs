@@ -12,8 +12,8 @@
 //! entities already there. The screen is rebuilt only when the snapshot is ([`Session::view_builds`]),
 //! or after a modal's answer.
 //!
-//! A recruit waiting in the hub (`OfflineRecruit`, ADR-0024 (1)) blocks Start, and the line saying so
-//! has a button to the Candidates tab, where it is answered (`candidates.rs`).
+//! Recruits waiting in the queue never block Start (issue #65, spec 07 `[GUILD-054]`): a note under it
+//! says how many wait, with a button to the Candidates tab, where they are answered (`candidates.rs`).
 
 pub mod model;
 pub mod stage;
@@ -1255,7 +1255,7 @@ fn spawn_dungeons(
         built.push((meaning, icon.id()));
     }
 
-    // Start, why it cannot be pressed, and the way to the recruits that stop it.
+    // Start, why it cannot be pressed, and the way to the recruits waiting.
     let foot = commands
         .spawn((
             ChildOf(frame),
@@ -1278,11 +1278,17 @@ fn spawn_dungeons(
         small(fonts, String::new(), theme::DOWNSIDE),
         Visibility::Hidden,
     ));
-    if snapshot
+    let waiting = snapshot
         .guild
         .as_ref()
-        .is_some_and(|g| !g.pending_invites.is_empty())
-    {
+        .map_or(0, |g| g.pending_invites.len());
+    if waiting > 0 {
+        let note = if waiting == 1 {
+            "1 recruit waiting".to_owned()
+        } else {
+            format!("{waiting} recruits waiting")
+        };
+        commands.spawn((ChildOf(foot), small(fonts, note, theme::TEXT_DIM)));
         hall_button(
             commands,
             foot,

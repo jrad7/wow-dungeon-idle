@@ -274,7 +274,7 @@ fn a_hero_is_made_on_screen_and_the_slate_answered() {
     let answer = {
         let world = app.world_mut();
         let mut answers = world.query_filtered::<(Entity, &ChoiceAnswer), Without<Disabled>>();
-        let mut found: Vec<_> = answers.iter(world).map(|(e, a)| (a.option, e)).collect();
+        let mut found: Vec<_> = answers.iter(world).map(|(e, a)| (a.option(), e)).collect();
         found.sort();
         assert_eq!(found.len(), 3, "three traits");
         found[1].1

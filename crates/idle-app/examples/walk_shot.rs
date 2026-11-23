@@ -192,10 +192,6 @@ fn play(
             Target::Run(RunState::Choice) => !in_run,
             Target::Run(RunState::Summary) => screen_of(choice.kind) != ChoiceScreen::Summary,
             Target::Slate => false,
-            // `--candidates` shows the recruit question with its buttons.
-            Target::Hall { .. } if options.tab == Some(HubTab::Candidates) => {
-                choice.kind != idle_content::common::ChoiceKind::OfflineRecruit
-            }
             _ => true,
         })
     {

@@ -149,8 +149,8 @@ impl Session {
     }
 
     /// Whether the next tick answers a pending choice by policy, not holding for the player
-    /// (`[SIM-002]`). The sim says, not the setting: a choice the policy leaves to the player, such as
-    /// a mission recruit's `OfflineRecruit` (spec 07 `[GUILD-053]`), is not hidden with auto-pick on.
+    /// (`[SIM-002]`). The sim says, not the setting: a choice the policy leaves to the player is not
+    /// hidden with auto-pick on.
     pub fn auto_pick_pending(&self) -> bool {
         self.game.auto_answers_choice()
     }

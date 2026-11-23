@@ -225,8 +225,8 @@ pub struct Script {
     #[serde(default)]
     pub answer_choices: bool,
     /// The same, but by pressing the first enabled option's button on the overlay, the summary or hero
-    /// creation, through the UI's own events, once it is on screen. `OfflineRecruit`, on the Candidates
-    /// tab a script need not have open, is answered by command; `tests/tabs.rs` presses its buttons.
+    /// creation, through the UI's own events, once it is on screen. Queued recruits are no choice (issue
+    /// #65) and wait on the Candidates tab; `tests/tabs.rs` presses their cards' buttons.
     #[serde(default)]
     pub answer_with_ui: bool,
     /// Give up after this many frames, so a stuck script fails rather than hanging CI.
@@ -813,9 +813,14 @@ impl UiPresses<'_, '_> {
     fn first_answer(&self, choice: ChoiceId) -> Option<Entity> {
         self.answers
             .iter()
-            .filter(|(_, answer)| answer.choice == choice)
-            .min_by_key(|(entity, answer)| (answer.option, *entity))
-            .map(|(entity, _)| entity)
+            .filter_map(|(entity, answer)| {
+                answer
+                    .option()
+                    .filter(|(of, _)| *of == choice)
+                    .map(|(_, option)| (option, entity))
+            })
+            .min()
+            .map(|(_, entity)| entity)
     }
 }
 

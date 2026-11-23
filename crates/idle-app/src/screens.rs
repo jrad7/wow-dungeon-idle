@@ -305,8 +305,7 @@ fn leave_to_hall(
 }
 
 /// `Run::Summary` ends when the sim has taken `AcknowledgeSummary` (spec 10 §3.2): the run is gone.
-/// A hub choice the next tick raised (a recruit queued offline, `OfflineRecruit`) is the hall's to
-/// show, so `HubChoice` leaves too (issue #14).
+/// A hub choice the next tick raised is the hall's to show, so `HubChoice` leaves too (issue #14).
 pub(crate) fn run_summary(session: Res<Session>, mut next: ResMut<NextState<AppState>>) {
     if matches!(session.phase(), Phase::Hub | Phase::HubChoice) {
         next.set(AppState::Hub);
