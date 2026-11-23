@@ -358,7 +358,8 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
     assert!(r.cleared);
     // ADR-0021 reading 2 (review 1.5.6): the epilogue wipe keeps
     // `clear_guild_xp` and the streak +1, the chest rolled at VanCleef is
-    // in the bank, and there is no invite.
+    // kept (counted in the record; a party of randoms keeps it, never the
+    // bank, issue #63), and there is no invite.
     assert_eq!(r.guild_xp, u64::from(dm.clear_guild_xp));
     assert_eq!(guild.xp, u64::from(dm.clear_guild_xp));
     assert_eq!(guild.streaks[&DungeonId::new(DM).unwrap()], 1);
@@ -375,11 +376,8 @@ fn deadmines_sneed_sequence_and_cookie_epilogue() {
         })
         .collect();
     assert!(!chest.is_empty(), "the clear chest dropped something");
-    assert!(
-        chest
-            .iter()
-            .all(|c| guild.bank.items.iter().any(|i| i.id == *c))
-    );
+    assert!(guild.bank.items.is_empty());
+    assert!(usize::from(r.loot_count) >= chest.len());
 }
 
 /// The target lists of each Oggleflint Cleave in the fight in progress,

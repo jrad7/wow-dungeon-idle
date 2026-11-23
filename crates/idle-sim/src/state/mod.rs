@@ -732,7 +732,8 @@ pub struct RunRecord {
     pub party: Vec<PartyMemberRecord>,
     pub kills: u32,
     pub fights: u16,
-    /// Item stacks moved to the bank.
+    /// Item stacks in the run's bag at its end (handed to guild heroes, or
+    /// left with the randoms; issue #63).
     pub loot_count: u16,
     /// Coin moved to the guild.
     pub gold_copper: u64,

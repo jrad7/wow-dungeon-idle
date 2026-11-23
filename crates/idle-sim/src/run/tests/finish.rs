@@ -104,13 +104,13 @@ fn wipe_keeps_xp_and_loot_loses_chest_and_invite() {
         .map(|m| (m.hero.level, m.hero.xp))
         .collect();
     assert_eq!(after, levels);
-    // Loot and coin in the guild; the run's bag is empty.
+    // Coin in the guild; the run's bag is empty. With no guild hero in
+    // this party the randoms keep the loot: none enters the bank (issue
+    // #63), and the record counts the bag.
     let guild = game.state.guild.as_ref().unwrap();
     assert!(run.loot_bag.is_empty() && run.gold_copper == 0);
-    assert_eq!(
-        guild.bank.items.iter().map(|i| i.id).collect::<Vec<_>>(),
-        bag
-    );
+    assert!(guild.bank.items.is_empty());
+    assert_eq!(usize::from(guild.history[0].loot_count), bag.len());
     assert_eq!(guild.gold_copper, coin);
     // No clear chest, no clear bonus, streak reset, no invite.
     let chest = rfc_def(&game).clear_loot.as_str().to_owned();
@@ -155,7 +155,8 @@ fn wipe_keeps_xp_and_loot_loses_chest_and_invite() {
 // Done (1.5.4): [RUN-016] [PROG-051] [RUN-008] A cleared run: passing the
 // clear node pays `clear_xp` then the clear chest (`DungeonCleared`, XP →
 // loot → gold), `Exit` settles `Cleared` with `clear_guild_xp` and the
-// streak +1, every drop of the run is in the bank, and the summary waits
+// streak +1, every drop of the run is counted in the record (the randoms keep
+// it, issue #63: none is in the bank), and the summary waits
 // for `AcknowledgeSummary`, which ends the run.
 #[test]
 fn clear_rolls_chest_and_pays_clear_bonuses() {
@@ -215,12 +216,9 @@ fn clear_rolls_chest_and_pays_clear_bonuses() {
     let guild = game.state.guild.as_ref().unwrap();
     assert_eq!(guild.xp, u64::from(def.clear_guild_xp));
     assert_eq!(guild.streaks[&rfc], 3);
-    let mut bank: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
-    let mut kept = kept_drops(&events);
-    bank.sort_unstable();
-    kept.sort_unstable();
-    assert_eq!(bank, kept);
+    assert!(guild.bank.items.is_empty());
     let r = &guild.history[0];
+    assert_eq!(usize::from(r.loot_count), kept_drops(&events).len());
     assert!(r.cleared && r.outcome == RunOutcome::Cleared);
     assert_eq!(finished(&events), vec![r]);
     assert_eq!(guild.totals.clears, 1);
@@ -251,7 +249,8 @@ fn clear_rolls_chest_and_pays_clear_bonuses() {
 
 // Done (1.5.4): [RUN-019] [RUN-015] Abandoning mid-fight ends the fight
 // at once as a wipe (`CombatEnded { victory: false }`), then the run
-// settles `Abandoned` like a wipe: loot banked, `wipe_guild_xp`, streak 0.
+// settles `Abandoned` like a wipe: loot kept (by the randoms here, never the
+// bank, issue #63), `wipe_guild_xp`, streak 0.
 #[test]
 fn abandon_in_combat_ends_the_fight_as_a_wipe() {
     let mut game = started(7, 13);
@@ -298,10 +297,8 @@ fn abandon_in_combat_ends_the_fight_as_a_wipe() {
     let run = game.state.run.as_ref().unwrap();
     assert!(run.combat.is_none());
     let guild = game.state.guild.as_ref().unwrap();
-    assert_eq!(
-        guild.bank.items.iter().map(|i| i.id).collect::<Vec<_>>(),
-        bag
-    );
+    assert!(guild.bank.items.is_empty());
+    assert_eq!(usize::from(guild.history[0].loot_count), bag.len());
     assert_eq!(guild.xp, u64::from(rfc_def(&game).wipe_guild_xp));
     assert_eq!(guild.streaks[&rfc], 0);
     assert_eq!(guild.totals.abandons, 1);
@@ -363,9 +360,10 @@ fn ending_after_the_clear_node_keeps_the_clear() {
     assert!(r.cleared);
     assert_eq!(guild.xp, u64::from(rfc_def(&game).clear_guild_xp));
     assert_eq!(guild.streaks[&rfc], 1);
-    // The chest rolled at the clear node reaches the bank; no invite.
-    let bank: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
-    assert!(drops.iter().all(|d| bank.contains(d)));
+    // The chest rolled at the clear node is kept (by the randoms here,
+    // issue #63: not the bank); no invite.
+    assert!(guild.bank.items.is_empty());
+    assert!(usize::from(r.loot_count) >= drops.len());
     assert!(
         game.pending_choice().is_none(),
         "no invite after an abandon"
@@ -828,7 +826,7 @@ fn a_consumable_from_a_kill_is_used_through_the_reward_step() {
 
 // [RUN-015] ADR-0036 (z), spec 08 reading (1): a sequence's earlier kills paid
 // at a wipe use their consumable like any other. No fight is left, and the
-// bank gets nothing for it.
+// bank gets nothing for it (nor anything else: issue #63).
 #[test]
 fn a_consumable_paid_at_a_wipe_is_lost_not_banked() {
     let mut game = in_sequence(always_elixir(&["loot:oggleflint"]));
@@ -846,7 +844,11 @@ fn a_consumable_paid_at_a_wipe_is_lost_not_banked() {
     );
     assert_never_an_item(&game, &events);
     let guild = game.state.guild.as_ref().unwrap();
-    assert_eq!(guild.bank.items.len(), guild.history[0].loot_count as usize);
+    assert!(guild.bank.items.is_empty());
+    assert_eq!(
+        kept_drops(&events).len(),
+        guild.history[0].loot_count as usize
+    );
 }
 
 // [PROG-050] ADR-0036 (z), spec 08 reading (1): the clear chest of a run that
@@ -1003,4 +1005,25 @@ fn assignment_is_deterministic_for_a_seed() {
     assert!(!assigned(&ea).is_empty());
     assert_eq!(assigned(&ea), assigned(&eb));
     assert_eq!(held(&a), held(&b));
+}
+
+// [PROG-058] [PROG-059] issue #63: a run with no guild hero (every hero on a
+// mission, or five randoms picked by hand) leaves its loot with the randoms:
+// nothing enters the guild bank, and the record still counts the bag.
+#[test]
+fn a_run_with_no_guild_hero_leaves_its_loot_out_of_the_bank() {
+    let mut game = started(5, 13);
+    let events = walk_until(&mut game, |_| false);
+    assert_eq!(phase(&game), RunPhase::Finished(RunOutcome::Cleared));
+    let kept = kept_drops(&events);
+    assert!(!kept.is_empty(), "the run dropped loot");
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(guild.bank.items.is_empty(), "nothing in the bank");
+    assert!(held(&game).is_empty(), "no hero holds it");
+    assert!(game.state.run.as_ref().unwrap().loot_bag.is_empty());
+    assert_eq!(usize::from(guild.history[0].loot_count), kept.len());
+    assert!(
+        assigned(&events).is_empty(),
+        "no quiet roll without a guild hero"
+    );
 }

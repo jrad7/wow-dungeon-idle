@@ -450,8 +450,10 @@ fn a_tie_goes_to_the_earlier_slot() {
 }
 
 // [PROG-055] A random's win leaves the run: neither bag nor bank after the
-// run settles. A guild win is banked. With every member a guild hero and a
-// Pass, no one rolls and the item goes to the bag.
+// run settles. A guild win goes to the bag (and from there to its hero; these
+// harness heroes are not in the roster, so it leaves with the run, never the
+// bank, issue #63). With every member a guild hero and a Pass, no one rolls
+// and the item goes to the bag.
 #[test]
 fn where_the_item_goes() {
     // All randoms: Need and Greed are disabled, so the answer is Pass; a random wins.
@@ -464,7 +466,7 @@ fn where_the_item_goes() {
     crate::run::finish::abandon(&mut game.ctx());
     assert!(!bank(&game).contains(&blade));
 
-    // All guild, Need: a guild hero wins, and it is banked.
+    // All guild, Need: a guild hero wins, and it goes to the bag.
     let (mut game, _) = boss_killed(3, 15, &[0, 1, 2, 3, 4]);
     let blade = held_blade(&game);
     let rolled = roll_all(&mut game, NEED);
@@ -472,7 +474,7 @@ fn where_the_item_goes() {
     assert!(winner.is_some() && to_bag);
     assert!(bag(&game).contains(&blade));
     crate::run::finish::abandon(&mut game.ctx());
-    assert!(bank(&game).contains(&blade));
+    assert!(!bank(&game).contains(&blade));
 
     // All guild, Pass: no roller, to the bag.
     let (mut game, _) = boss_killed(3, 15, &[0, 1, 2, 3, 4]);
@@ -483,9 +485,11 @@ fn where_the_item_goes() {
     assert!(bag(&game).contains(&blade));
 }
 
-// [PROG-056] Abandoning with a roll pending banks every held item.
+// [PROG-056] Abandoning with a roll pending keeps every held item: each goes
+// back to the bag and is settled with it (counted in the record; these
+// harness heroes are not in the roster, so none enters the bank, issue #63).
 #[test]
-fn abandoning_with_a_roll_pending_banks_the_held_items() {
+fn abandoning_with_a_roll_pending_keeps_the_held_items() {
     let (mut game, _) = boss_killed(5, 15, &[0]);
     let held: Vec<_> = game
         .state
@@ -497,12 +501,13 @@ fn abandoning_with_a_roll_pending_banks_the_held_items() {
         .map(|i| i.id)
         .collect();
     assert!(!held.is_empty());
-    game.state.guild.as_mut().unwrap().bank.items.clear();
+    let before = bag(&game).len();
     crate::run::finish::abandon(&mut game.ctx());
-    let bank = bank(&game);
-    assert!(
-        held.iter().all(|i| bank.contains(i)),
-        "{held:?} in {bank:?}"
+    assert!(bank(&game).is_empty());
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(
+        usize::from(guild.history.last().unwrap().loot_count),
+        before + held.len()
     );
     assert!(game.pending_choice().is_none());
 }

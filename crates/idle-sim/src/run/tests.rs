@@ -1242,14 +1242,19 @@ fn rewards_match_the_run_over_real_runs() {
             );
         }
         let mut dropped = kept_drops(&events);
-        // [PROG-051] The bag went to the bank at run end.
+        // [PROG-051] The bag was settled at run end: a party of randoms
+        // keeps it (issue #63), so the record counts it and the bank stays
+        // empty.
         assert!(run.loot_bag.is_empty());
         let guild = game.state.guild.as_ref().unwrap();
-        let mut bag: Vec<_> = guild.bank.items.iter().map(|i| i.id).collect();
+        assert!(guild.bank.items.is_empty(), "seed {seed}");
         dropped.sort_unstable();
-        bag.sort_unstable();
-        assert_eq!(dropped, bag, "seed {seed}");
-        any_loot |= !bag.is_empty();
+        assert_eq!(
+            dropped.len(),
+            usize::from(guild.history[0].loot_count),
+            "seed {seed}"
+        );
+        any_loot |= !dropped.is_empty();
         let gold: i64 = events
             .iter()
             .filter_map(|e| match e.kind {

@@ -214,14 +214,14 @@ pub(crate) fn acknowledge(ctx: &mut Ctx<'_>) {
 /// ([`super::rewards::pay`]); whatever else was still in flight is
 /// dropped (offer, queued outcome, bonus loot, sequence, a
 /// pending run choice), the last fight's totals counted; then, in order,
-/// the loot bag to the bank and coin to the guild (always, `[RUN-015]`,
-/// `[PROG-051]`), guild XP (`clear_guild_xp` if the run passed its clear,
+/// coin to the guild (always, `[RUN-015]`, `[PROG-051]`), guild XP (`clear_guild_xp` if the run passed its clear,
 /// else `wipe_guild_xp`, × the modifier's `reward_mult_bp`,
 /// `[GUILD-006]`), the streak (+1 on a clear, else 0), the `RunRecord`
 /// (`[RUN-020]`, `[GUILD-030]`), each guild member's level, XP and
 /// talents written back to its roster hero with the run added to its
 /// lifetime stats, the loot bag assigned (`[PROG-059]`) and handed to each
-/// item's bound hero (`[PROG-058]`), auto-equip from each hero's inventory
+/// item's bound hero (`[PROG-058]`; an item with no roster hero to hold it
+/// leaves with the randoms, never the bank), auto-equip from each hero's inventory
 /// when `Settings.auto_equip` is on (spec 08 §3.6, `[PROG-041]`), and
 /// `RunFinished`; then [`summary_next`] asks the
 /// run-end `TalentPick`s and, on a `Cleared` run, the `Invite` (spec 07
@@ -333,16 +333,17 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
             }
         }
         // Bind on Pickup: each item lands in its bound hero's inventory
-        // (`[PROG-058]`). Only an item bound to no roster hero (a harness
-        // with no guild member) falls back to the legacy bank.
+        // (`[PROG-058]`). An item with no roster hero to hold it (the run
+        // had no guild hero, or its hero left the roster) leaves with the
+        // randoms, like a random's roll win (`[PROG-055]`): run loot never
+        // enters the guild bank (issue #63).
         for item in items {
             let holder = item
                 .bound_to
                 .filter(|h| guild.roster.contains(h))
                 .and_then(|h| guild.heroes.get_mut(&h));
-            match holder {
-                Some(h) => h.inventory.push(item),
-                None => guild.bank.items.push(item),
+            if let Some(h) = holder {
+                h.inventory.push(item);
             }
         }
         guild.gold_copper = guild.gold_copper.saturating_add(coin);
