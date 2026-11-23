@@ -38,6 +38,7 @@ use idle_sim::state::{HeroId, MissionId, TICKS_PER_SEC};
 use crate::hall::hero_row;
 use crate::hall::model::race_portrait;
 use crate::hub::{HubBody, HubTab};
+use crate::player::describe::coin_words;
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
@@ -166,7 +167,11 @@ pub fn reward_summary(db: &ContentDb, def: &str) -> String {
     if let Some([lo, hi]) = rewards.copper_per_level
         && hi > 0
     {
-        parts.push(format!("{lo}-{hi} copper per level"));
+        parts.push(format!(
+            "{}-{} per level",
+            coin_words(lo.into()),
+            coin_words(hi.into())
+        ));
     }
     if rewards.loot.is_some() {
         parts.push("an item".to_owned());
@@ -1101,6 +1106,29 @@ fn show_time(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn db() -> ContentDb {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+        idle_content::load_dir(path).expect("the base pack")
+    }
+
+    // [PRES-134] Coin words keep only the coins that are not zero (issue #62 /fix).
+    #[test]
+    fn coin_words_drop_empty_coins() {
+        assert_eq!(coin_words(0), "0c");
+        assert_eq!(coin_words(600), "6s");
+        assert_eq!(coin_words(10_000), "1g");
+        assert_eq!(coin_words(15_000), "1g 50s");
+        assert_eq!(coin_words(12_345), "1g 23s 45c");
+    }
+
+    // [PRES-134] A gold mission's reward summary is written in coins, not copper.
+    #[test]
+    fn reward_summary_says_coins() {
+        let summary = reward_summary(&db(), "mission:treasure_hunt");
+        assert!(summary.contains("10s-20s per level"), "{summary}");
+        assert!(!summary.contains("copper"), "{summary}");
+    }
 
     // [PRES-134] Minutes round up, so a mission with a tick left never says 0.
     #[test]

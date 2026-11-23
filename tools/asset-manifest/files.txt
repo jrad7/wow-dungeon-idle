@@ -6770,6 +6770,7 @@ interface/icons/inv_misc_monsterclaw_03.blp
 interface/icons/inv_misc_monsterclaw_04.blp
 interface/icons/inv_misc_monsterfang_01.blp
 interface/icons/inv_misc_monsterscales_03.blp
+interface/icons/inv_misc_note_01.blp
 interface/icons/inv_misc_note_02.blp
 interface/icons/inv_misc_orb_01.blp
 interface/icons/inv_misc_orb_02.blp
@@ -7255,7 +7256,11 @@ interface/icons/spell_shadow_unholystrength.blp
 interface/icons/spell_shadow_unsummonbuilding.blp
 interface/icons/spell_shadow_vampiricaura.blp
 interface/icons/spell_totem_wardofdraining.blp
+interface/icons/trade_alchemy.blp
+interface/icons/trade_blacksmithing.blp
 interface/icons/trade_engineering.blp
+interface/icons/trade_leatherworking.blp
+interface/icons/trade_tailoring.blp
 interface/merchantframe/ui-merchant-labelslots.blp
 interface/minimap/minimap-trackingborder.blp
 interface/moneyframe/ui-moneyicons.blp

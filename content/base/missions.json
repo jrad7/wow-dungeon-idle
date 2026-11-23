@@ -43,8 +43,8 @@
       "duration_ticks": 9000,
       "fail_bp": 1000,
       "crit_bp": 1000,
-      "rewards": { "copper_per_level": [30, 60] },
-      "notes": "15 min of game time; copper per hero, times the hero's level."
+      "rewards": { "copper_per_level": [600, 1200] },
+      "notes": "15 min of game time; copper per hero, times the hero's level. Rough tune, issue #62 /fix (x20, pays silver to gold)."
     },
     {
       "id": "mission:escort_caravan",
@@ -58,8 +58,8 @@
       "duration_ticks": 12000,
       "fail_bp": 2500,
       "crit_bp": 1000,
-      "rewards": { "xp_bp_of_level": 4000, "copper_per_level": [40, 80] },
-      "notes": "20 min of game time."
+      "rewards": { "xp_bp_of_level": 4000, "copper_per_level": [800, 1600] },
+      "notes": "20 min of game time. Rough tune, issue #62 /fix (copper x20)."
     },
     {
       "id": "mission:alchemy",
@@ -124,7 +124,7 @@
     {
       "id": "mission:recruitment_drive",
       "name": "Recruitment Drive",
-      "icon": "INV_Misc_GroupNeedMore",
+      "icon": "INV_Banner_01",
       "category": "recruit",
       "description": "Talk up the guild in town and bring back a likely recruit.",
       "min_level": 10,
@@ -151,9 +151,9 @@
       "crit_bp": 1500,
       "rewards": {
         "gear": { "armor_types": ["none", "cloth", "leather", "mail", "plate", "shield"] },
-        "copper_per_level": [50, 100]
+        "copper_per_level": [1000, 2000]
       },
-      "notes": "30 min of game time."
+      "notes": "30 min of game time. Rough tune, issue #62 /fix (copper x20)."
     }
   ]
 }

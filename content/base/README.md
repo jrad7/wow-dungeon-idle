@@ -43,8 +43,10 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
   board and odds tuning is `tuning/guild.json`'s `missions` block.
   Blacksmithing and Leatherworking need level 30, where the first
   `random_gear` mail and leather sit (base has no `random_gear` plate). Icons
-  `Trade_*`, `INV_Misc_Bag_10` and `INV_Misc_GroupNeedMore` are client icon
-  names not used elsewhere yet; a wrong one shows a placeholder.
+  are client icon names; each must be a file in the 1.12 client and on the
+  asset list (`just asset-derive` after a change), or it shows a placeholder.
+  Recruitment Drive uses `INV_Banner_01` (1.12 has no `INV_Misc_GroupNeedMore`,
+  issue #62 /fix). Gold missions pay silver to gold per hero level (rough tune).
 - **Events** (task 1.10.2): the six of spec 06 §3.7 (`events.json`), all in
   RFC's event table. Their fights and loot live in `events/` (Mimic,
   Wandering Brute, Lurking Ambushers, placeholder stats near RFC elites);

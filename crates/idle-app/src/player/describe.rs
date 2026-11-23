@@ -188,6 +188,26 @@ pub fn money(copper: u64) -> String {
     words.join(" ")
 }
 
+/// A sum in the coins that are not zero: `6s`, `1g`, `1g 50s`, `1g 23s 45c`; `0c` for nothing. The
+/// Missions board writes a reward range with it (issue #62 /fix), where [`money`]'s `6s 0c` reads
+/// as noise.
+pub fn coin_words(copper: u64) -> String {
+    if copper == 0 {
+        return "0c".to_owned();
+    }
+    let coins = [
+        (copper / 10_000, 'g'),
+        (copper / 100 % 100, 's'),
+        (copper % 100, 'c'),
+    ];
+    let words: Vec<String> = coins
+        .into_iter()
+        .filter(|(count, _)| *count > 0)
+        .map(|(count, letter)| format!("{count}{letter}"))
+        .collect();
+    words.join(" ")
+}
+
 /// The same sum as [`money`], as coins (issue #19): gold and silver only once there are any, copper
 /// always. `ui::coins` draws it with the client's coin icons.
 pub fn money_coins(copper: u64) -> Vec<(u64, Coin)> {

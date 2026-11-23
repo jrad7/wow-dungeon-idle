@@ -47,7 +47,7 @@ use crate::ui::{
 };
 
 /// The coin icon the gold tile shows.
-pub const GOLD_ICON: &str = "INV_Misc_Coin_01";
+pub const GOLD_ICON: &str = "INV_Misc_Coin_02";
 
 /// The fields of one `MissionFinished`, as the pop-up reads them.
 #[derive(Clone, Debug, PartialEq, Eq)]
