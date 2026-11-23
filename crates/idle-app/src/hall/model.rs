@@ -86,6 +86,8 @@ impl Picks {
     pub fn toggle(&mut self, db: &ContentDb, hero: &HeroView) {
         if self.in_party(hero.id) {
             self.take_out(hero.id);
+        } else if hero.busy.is_some() {
+            // On a mission: they cannot join (`[GUILD-041]`, `[PRES-135]`).
         } else if let Some(role) = role_of(db, hero) {
             self.put_in(hero.id, role);
         }
@@ -342,6 +344,14 @@ pub fn start_problem(snapshot: &Snapshot, picks: &Picks) -> Option<String> {
         .map_or(0, |g| g.pending_invites.len());
     if waiting > 0 || snapshot.pending_choice.is_some() {
         return Some("Recruits are waiting: answer them on the Candidates tab.".to_owned());
+    }
+    // A hero picked before they set out on a mission (`[GUILD-041]`, `[PRES-135]`).
+    let busy = picks
+        .members()
+        .filter_map(|id| snapshot.roster.iter().find(|h| h.id == id))
+        .find(|h| h.busy.is_some());
+    if let Some(hero) = busy {
+        return Some(format!("{} is on a mission.", hero.name));
     }
     None
 }

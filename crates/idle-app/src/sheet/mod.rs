@@ -38,6 +38,7 @@ use crate::bank::{sale_square, sell_all_ask, sell_one_ask};
 use crate::choice_ui::name_of;
 use crate::hall::{hero_line, hero_row};
 use crate::hub::{HubBody, HubTab, SheetHero};
+use crate::missions::BusyText;
 use crate::player::describe::{money, money_coins};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
@@ -677,6 +678,16 @@ fn spawn_sheet(
     let names = Roster {
         heroes: &snapshot.roster,
     };
+    // Away on a mission: a line over the page, "On a mission: <name>, N min left", which
+    // `missions::show_busy` keeps to the game clock (`[PRES-135]`).
+    if hero.busy.is_some() {
+        commands.spawn((
+            ChildOf(frame),
+            BusyText(hero.id),
+            small(fonts, String::new(), theme::DOWNSIDE),
+            TextLayout::new_with_no_wrap(),
+        ));
+    }
     match page {
         SheetPage::Character => {
             let upgrades = class_of(db, hero)

@@ -2,7 +2,7 @@
 //! #61): the board lists its offers, Send takes a group and shows it active, Recall frees the heroes,
 //! and busy or under-level heroes cannot be picked.
 //!
-//! Tags: PRES-134, PRES-050, GUILD-040, GUILD-041, GUILD-044, GUILD-048.
+//! Tags: PRES-134, PRES-135, PRES-050, GUILD-040, GUILD-041, GUILD-044, GUILD-048.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,10 +12,11 @@ use bevy::input::keyboard::{Key, KeyboardInput};
 use bevy::input_focus::InputFocus;
 use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
-use idle_app::hub::{HubTab, HubTabs};
-use idle_app::missions::{MissionButton, MissionPicks, MissionTimeLeft};
+use idle_app::hall::{BusyRow, BusyTag, HallButton, HallPicks};
+use idle_app::hub::{HubTab, HubTabs, SheetHero};
+use idle_app::missions::{BusyText, MissionButton, MissionPicks, MissionTimeLeft};
 use idle_app::screens::Intent;
-use idle_app::ui::{Disabled, ModalAnswer, Tooltip, UiButton};
+use idle_app::ui::{Disabled, ModalAnswer, Toast, Tooltip, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_sim::state::{HeroId, Speed};
@@ -441,5 +442,169 @@ fn busy_and_low_level_heroes_cannot_be_picked() {
         tip(&app, row).contains("is on a mission"),
         "{}",
         tip(&app, row)
+    );
+}
+
+/// Starts `def` with `heroes` through the session, as the Send button does.
+fn start(app: &mut App, def: &str, heroes: &[HeroId]) {
+    app.world_mut()
+        .resource_mut::<Session>()
+        .apply(Command::StartMission {
+            mission: idle_content::id::MissionDefId::new(def).expect("an id"),
+            heroes: heroes.to_vec(),
+        })
+        .expect("the mission starts");
+    settle(app);
+}
+
+fn to_tab(app: &mut App, tab: HubTab) {
+    *app.world_mut().resource_mut::<HubTab>() = tab;
+    settle(app);
+}
+
+/// The hall's roster row for `hero`: the entity, and whether it is enabled.
+fn hall_row(app: &mut App, hero: HeroId) -> (Entity, bool) {
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &HallButton, Has<Disabled>)>();
+    let found: Vec<(Entity, bool)> = query
+        .iter(world)
+        .filter(|(_, b, _)| **b == HallButton::Hero(hero))
+        .map(|(e, _, off)| (e, !off))
+        .collect();
+    assert_eq!(found.len(), 1, "one row for {hero:?}");
+    found[0]
+}
+
+fn start_enabled(app: &mut App) -> bool {
+    let world = app.world_mut();
+    let mut query = world.query::<(&HallButton, Has<Disabled>)>();
+    query
+        .iter(world)
+        .find(|(b, _)| **b == HallButton::Start)
+        .map(|(_, off)| !off)
+        .expect("Start")
+}
+
+/// The texts of the toasts on screen.
+fn toast_texts(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut toasts = world.query_filtered::<Entity, With<Toast>>();
+    let roots: Vec<Entity> = toasts.iter(world).collect();
+    let mut found = Vec::new();
+    let mut stack = roots;
+    while let Some(at) = stack.pop() {
+        if let Some(text) = world.get::<Text>(at) {
+            found.push(text.0.clone());
+        }
+        if let Some(children) = world.get::<Children>(at) {
+            stack.extend(children.iter());
+        }
+    }
+    found
+}
+
+// [PRES-135] [GUILD-041] A hero away on a mission shows in the Guild Hall dimmed, tagged Busy, with
+// no dismiss icon and with where and how long on hover, and a click on the row leaves the party as it
+// was. The Heroes tab tags the row too and says the same over the hero's sheet.
+#[test]
+fn busy_hero_row_is_dimmed_and_cannot_join_the_party() {
+    let (game, high, low) = on_a_known_board();
+    let mut app = missions_tab(game);
+    to_tab(&mut app, HubTab::Hall);
+    assert_eq!(dismisses(&mut app, low), 1, "the recruit can be dismissed");
+    start(&mut app, "mission:bounty_board", &[low]);
+    let (row, enabled) = hall_row(&mut app, low);
+    assert!(!enabled, "a busy row is disabled");
+    assert!(app.world().get::<BusyRow>(row).is_some(), "marked busy");
+    assert_eq!(busy_tags(&mut app), 1, "the Busy tag");
+    assert_eq!(dismisses(&mut app, low), 0, "no dismiss while away");
+    let hover = tip(&app, row);
+    assert!(
+        hover.contains("On a mission: Bounty Board, 10 min left (game time)"),
+        "{hover}"
+    );
+    click(&mut app, row);
+    assert!(
+        !app.world().resource::<HallPicks>().0.in_party(low),
+        "a click puts no busy hero in the party"
+    );
+    let (other, enabled) = hall_row(&mut app, high);
+    assert!(enabled, "an idle hero's row still works");
+    assert!(!tip(&app, other).contains("On a mission"));
+
+    app.world_mut().resource_mut::<SheetHero>().0 = Some(low);
+    to_tab(&mut app, HubTab::Heroes);
+    assert_eq!(busy_tags(&mut app), 1, "the Heroes tab tags the row");
+    let line = {
+        let world = app.world_mut();
+        let mut query = world.query_filtered::<&Text, With<BusyText>>();
+        query.iter(world).map(|t| t.0.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(line, ["On a mission: Bounty Board, 10 min left"]);
+}
+
+fn busy_tags(app: &mut App) -> usize {
+    let world = app.world_mut();
+    let mut query = world.query_filtered::<(), With<BusyTag>>();
+    query.iter(world).count()
+}
+
+fn dismisses(app: &mut App, hero: HeroId) -> usize {
+    let world = app.world_mut();
+    let mut query = world.query::<&HallButton>();
+    query
+        .iter(world)
+        .filter(|b| **b == HallButton::Dismiss(hero))
+        .count()
+}
+
+// [PRES-135] [GUILD-041] A hero picked for the party who then sets out on a mission keeps the place,
+// but Start is refused with the reason under it.
+#[test]
+fn start_is_refused_while_a_picked_hero_is_busy() {
+    let (game, high, _) = on_a_known_board();
+    let mut app = missions_tab(game);
+    to_tab(&mut app, HubTab::Hall);
+    let (row, _) = hall_row(&mut app, high);
+    click(&mut app, row);
+    assert!(
+        app.world().resource::<HallPicks>().0.in_party(high),
+        "picked"
+    );
+    let name = app
+        .world()
+        .resource::<Session>()
+        .snapshot()
+        .roster
+        .iter()
+        .find(|h| h.id == high)
+        .expect("the hero")
+        .name
+        .clone();
+    assert!(start_enabled(&mut app), "Start takes the pick");
+    start(&mut app, "mission:bounty_board", &[high]);
+    assert!(
+        app.world().resource::<HallPicks>().0.in_party(high),
+        "the place is kept"
+    );
+    assert!(!start_enabled(&mut app), "Start is refused");
+    let want = format!("{name} is on a mission.");
+    assert!(texts(&mut app).contains(&want), "{want:?} under Start");
+}
+
+// [PRES-135] When a mission ends, a toast names it, its outcome and its rewards.
+#[test]
+fn mission_finished_shows_a_toast() {
+    let (game, high, _) = on_a_known_board();
+    let mut app = missions_tab(game);
+    start(&mut app, "mission:bounty_board", &[high]);
+    until(&mut app, "the mission ends", |app| !busy(app, high));
+    settle(&mut app);
+    let toasts = toast_texts(&mut app);
+    assert!(
+        toasts.iter().any(|t| t.starts_with("Bounty Board: ")
+            && (t.contains("Success") || t.contains("Failure"))
+            && t.contains(" xp")),
+        "the toast: {toasts:?}"
     );
 }

@@ -445,6 +445,7 @@ impl Plugin for GamePlugin {
                     ),
                     player::advance_sim.run_if(has_game()),
                     summary::note_run.run_if(has_game()),
+                    missions::toast_finished.run_if(has_game()),
                     loot_rolls::collect_results.run_if(in_state(AppState::Run)),
                     (
                         // Heads and chests are read before the frame's events move anyone; the swirl shows the fight

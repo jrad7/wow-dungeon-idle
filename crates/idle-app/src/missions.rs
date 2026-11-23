@@ -26,19 +26,22 @@ use idle_content::progression::ArmorType;
 use idle_render::IconRef;
 use idle_sim::Command;
 use idle_sim::MissionOdds;
+use idle_sim::events::{EventKind, MissionOutcome, MissionXp};
 use idle_sim::snapshot::{HeroView, MissionOfferView, MissionView, Snapshot};
-use idle_sim::state::{HeroId, MissionId, TICKS_PER_SEC};
+use idle_sim::state::{HeroId, ItemInstanceId, MissionId, TICKS_PER_SEC};
 
 use crate::hall::hero_row;
 use crate::hall::model::race_portrait;
 use crate::hub::{HubBody, HubTab};
+use crate::player::Dispatch;
+use crate::player::describe::money;
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Bar, BarKind, Disabled, ModalSpec, PortraitSource, TipLine, TipTone, Tooltip, UiButton,
-    UiEvent, UiFonts, bar, button, modal, scroll_body, selectable_row_frame, slot_frame, theme,
-    window,
+    Bar, BarKind, Disabled, ModalSpec, PortraitSource, ShowToast, TipLine, TipTone, Tooltip,
+    UiButton, UiEvent, UiFonts, bar, button, modal, scroll_body, selectable_row_frame, slot_frame,
+    theme, window,
 };
 
 /// What a press on the tab means.
@@ -98,7 +101,13 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(OnEnter(AppState::HeroCreation), forget_picks)
         .add_systems(
             Update,
-            (read_missions, build_missions, show_picks, show_time)
+            (
+                read_missions,
+                build_missions,
+                show_picks,
+                show_time,
+                show_busy,
+            )
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
@@ -776,6 +785,143 @@ pub fn progress(mission: &MissionView, now: u64) -> f32 {
 
 fn time_left_line(mission: &MissionView, now: u64) -> String {
     format!("{} min left", minutes(mission.ends.0.saturating_sub(now)))
+}
+
+/// "On a mission: <name>, N min left" for a busy roster hero at game tick `now`, the Guild Hall's
+/// hover and the hero sheet's header (`[PRES-135]`, `[GUILD-041]`). `None` for an idle hero.
+pub fn busy_line(snapshot: &Snapshot, hero: &HeroView, now: u64) -> Option<String> {
+    let id = hero.busy?;
+    let mission = snapshot
+        .guild
+        .as_ref()?
+        .missions
+        .iter()
+        .find(|m| m.id == id)?;
+    Some(format!(
+        "On a mission: {}, {}",
+        mission.name,
+        time_left_line(mission, now)
+    ))
+}
+
+/// A text showing [`busy_line`] for a hero, kept to the game clock every frame (the hero sheet's
+/// header, `[PRES-135]`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BusyText(pub HeroId);
+
+/// A finished mission in one line, the toast's (`[PRES-135]`): "<Mission>: Success", the outcome's
+/// word, then the rewards. Item names come from `snapshot`, which holds the bank they went to.
+pub fn finished_line(snapshot: &Snapshot, name: &str, finished: &Finished) -> String {
+    let how = match finished.outcome {
+        MissionOutcome::Failed => "Failure",
+        MissionOutcome::Success => "Success",
+        MissionOutcome::Critical => "Critical success",
+    };
+    let mut parts = Vec::new();
+    let total: u64 = finished.xp.iter().map(|x| x.amount).sum();
+    if total > 0 {
+        parts.push(format!("+{total} xp"));
+    }
+    if finished.gold_copper > 0 {
+        parts.push(money(finished.gold_copper));
+    }
+    for item in &finished.items {
+        let named = snapshot
+            .inventory
+            .items
+            .iter()
+            .find(|i| i.id == *item)
+            .and_then(|i| i.name.clone());
+        parts.push(named.unwrap_or_else(|| "an item".to_owned()));
+    }
+    if finished.recruit.is_some() {
+        parts.push("a recruit on the Candidates tab".to_owned());
+    }
+    if parts.is_empty() {
+        format!("{name}: {how}")
+    } else {
+        format!("{name}: {how}. {}", parts.join(", "))
+    }
+}
+
+/// What a `MissionFinished` says, for [`finished_line`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Finished {
+    pub outcome: MissionOutcome,
+    pub xp: Vec<MissionXp>,
+    pub gold_copper: u64,
+    pub items: Vec<ItemInstanceId>,
+    pub recruit: Option<HeroId>,
+}
+
+/// A toast for each mission that finished this frame, in any state with a game: missions run during
+/// runs too (spec 07 §3.10, `[PRES-135]`). A failure is a warning.
+pub(crate) fn toast_finished(
+    dispatch: Res<Dispatch>,
+    content: Res<Content>,
+    mut session: ResMut<Session>,
+    mut toasts: MessageWriter<ShowToast>,
+) {
+    let finished: Vec<(String, Finished)> = dispatch
+        .released()
+        .iter()
+        .filter_map(|event| match &event.kind {
+            EventKind::MissionFinished {
+                def,
+                outcome,
+                xp,
+                gold_copper,
+                items,
+                recruit,
+                ..
+            } => Some((
+                def.clone(),
+                Finished {
+                    outcome: *outcome,
+                    xp: xp.clone(),
+                    gold_copper: *gold_copper,
+                    items: items.clone(),
+                    recruit: *recruit,
+                },
+            )),
+            _ => None,
+        })
+        .collect();
+    if finished.is_empty() {
+        return;
+    }
+    let snapshot = session.view();
+    for (def, done) in finished {
+        let name = MissionDefId::new(&def)
+            .ok()
+            .and_then(|id| content.0.by_id(&id))
+            .map_or_else(|| def.clone(), |d| d.name.clone());
+        let line = finished_line(snapshot, &name, &done);
+        toasts.write(match done.outcome {
+            MissionOutcome::Failed => ShowToast::warning(line),
+            MissionOutcome::Success | MissionOutcome::Critical => ShowToast::info(line),
+        });
+    }
+}
+
+/// The [`BusyText`] lines, by the game's clock.
+fn show_busy(mut session: ResMut<Session>, mut texts: Query<(&BusyText, &mut Text)>) {
+    if texts.is_empty() {
+        return;
+    }
+    let now = session.now().0;
+    let snapshot = session.view();
+    for (of, mut text) in &mut texts {
+        let want = snapshot
+            .roster
+            .iter()
+            .find(|h| h.id == of.0)
+            .and_then(|h| busy_line(snapshot, h, now))
+            .unwrap_or_default();
+        if text.0 != want {
+            text.0 = want;
+        }
+    }
 }
 
 fn spawn_active(

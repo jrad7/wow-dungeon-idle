@@ -25,10 +25,11 @@ use idle_content::id::kind;
 use idle_render::IconRef;
 use idle_sim::Command;
 use idle_sim::snapshot::{ClearView, DungeonStatusView, HeroView, Snapshot};
-use idle_sim::state::HeroId;
+use idle_sim::state::{HeroId, TICKS_PER_SEC};
 
 use crate::choice_ui::name_of;
 use crate::hub::{HubBody, HubTab};
+use crate::missions::busy_line;
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
@@ -134,6 +135,14 @@ pub struct RosterTip {
     pub base: Vec<TipLine>,
 }
 
+/// A roster row whose hero is away on a mission: dimmed and not pressable (`[PRES-135]`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BusyRow(pub HeroId);
+
+/// A roster row's "Busy" tag, in every list built by [`hero_row`] (`[PRES-135]`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BusyTag;
+
 /// The gold dot on a roster row's spec icon: a talent waits to be picked (issue #21, D5 (b)).
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct TalentDot;
@@ -160,6 +169,8 @@ struct HallState {
     stale: bool,
     /// The picks are on the screen built last.
     synced: bool,
+    /// The game minute of the last sync: a busy hero's "N min left" follows it (`[PRES-135]`).
+    minute: Option<u64>,
 }
 
 pub(crate) fn plugin(app: &mut App) {
@@ -427,13 +438,16 @@ fn sync_picks(
         (With<EmptyBacking>, Without<Portrait>, Without<StartProblem>),
     >,
 ) {
-    if state.synced && !picks.is_changed() {
+    let now = session.now().0;
+    let minute = now / (60 * TICKS_PER_SEC);
+    if state.synced && !picks.is_changed() && state.minute == Some(minute) {
         return;
     }
     if state.built_from.is_none() {
         return;
     }
     state.synced = true;
+    state.minute = Some(minute);
     let db = &content.0;
     let snapshot = session.view();
     let picks = &picks.0;
@@ -454,15 +468,20 @@ fn sync_picks(
     }
 
     for (parts, row, mut tip) in &mut tips {
-        // A roster row's hover says when the hero's role is full (D9 (a)).
+        // A roster row's hover says when the hero is away on a mission (`[PRES-135]`), or when
+        // their role is full (D9 (a)).
         if let Some(row) = row {
-            let blocked = snapshot
-                .roster
-                .iter()
-                .find(|h| h.id == row.hero)
-                .and_then(|hero| picks.blocked(db, hero));
+            let hero = snapshot.roster.iter().find(|h| h.id == row.hero);
+            let busy = hero.and_then(|hero| busy_line(snapshot, hero, now));
+            let blocked = hero.and_then(|hero| picks.blocked(db, hero));
             let mut want = row.base.clone();
-            if let Some(role) = blocked {
+            if let Some(busy) = busy {
+                want.push(TipLine::new(format!("{busy} (game time)"), TipTone::Bad));
+                want.push(TipLine::new(
+                    "Cannot join a run until they are back",
+                    TipTone::Dim,
+                ));
+            } else if let Some(role) = blocked {
                 want.push(TipLine::new(blocked_line(role), TipTone::Bad));
             }
             if tip.0 != want {
@@ -668,10 +687,15 @@ fn roster_row(
         },
     ));
     built.push((meaning, row));
+    // Away on a mission: a click does nothing and there is no dismiss icon; the hover says where
+    // and for how long (`[PRES-135]`, `[GUILD-041]`). `hero_row` dims it and tags it "Busy".
+    if hero.busy.is_some() {
+        commands.entity(row).insert((Disabled, BusyRow(hero.id)));
+    }
     commands.spawn((ChildOf(row), gold_edge(), PartyEdge(hero.id)));
     // Dismiss, as a small cancel icon at the row's far right (issue #23, `[PRES-120]`). The X is a
     // button over the row, so a press on it stops there and never toggles the hero.
-    if hero.dismissable {
+    if hero.dismissable && hero.busy.is_none() {
         let meaning = HallButton::Dismiss(hero.id);
         let cancel = commands
             .spawn((
@@ -702,6 +726,9 @@ pub(crate) fn hero_row(
     hero: &HeroView,
 ) -> (Entity, Vec<TipLine>) {
     let colour = theme::rarity_colour(hero.rarity);
+    // Away on a mission, in every roster list: the name dimmed and a "Busy" tag (`[PRES-135]`).
+    let busy = hero.busy.is_some();
+    let name_colour = if busy { theme::TEXT_DISABLED } else { colour };
     let mut tip = vec![
         TipLine::new(hero.name.clone(), TipTone::Title(colour)),
         TipLine::new(hero_line(db, hero), TipTone::Body),
@@ -791,10 +818,19 @@ pub(crate) fn hero_row(
         .id();
     commands.spawn((
         ChildOf(words),
-        theme::text(fonts, hero.name.clone(), theme::FONT_BODY, colour),
+        theme::text(fonts, hero.name.clone(), theme::FONT_BODY, name_colour),
         TextLayout::new_with_no_wrap(),
         Pickable::IGNORE,
     ));
+    if busy {
+        commands.spawn((
+            ChildOf(row),
+            BusyTag,
+            theme::text(fonts, "Busy", theme::FONT_SMALL, theme::TEXT_DIM),
+            TextLayout::new_with_no_wrap(),
+            Pickable::IGNORE,
+        ));
+    }
     (row, tip)
 }
 
