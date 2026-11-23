@@ -13,7 +13,7 @@
 //! or after a modal's answer.
 //!
 //! Recruits waiting in the queue never block Start (issue #65, spec 07 `[GUILD-054]`): a note under it
-//! says how many wait, with a button to the Candidates tab, where they are answered (`candidates.rs`).
+//! says how many wait, with a button to the Recruits tab, where they are answered (`candidates.rs`).
 
 pub mod model;
 pub mod stage;
@@ -59,7 +59,7 @@ pub enum HallButton {
     Slot(usize),
     /// The cancel icon at the far right of a dismissable hero's roster row (issue #23).
     Dismiss(HeroId),
-    /// The Candidates tab, while recruits wait.
+    /// The Recruits tab, while recruits wait.
     Candidates,
     Start,
 }
@@ -1293,7 +1293,7 @@ fn spawn_dungeons(
             commands,
             foot,
             fonts,
-            "Candidates",
+            "Recruits",
             HallButton::Candidates,
             true,
             built,

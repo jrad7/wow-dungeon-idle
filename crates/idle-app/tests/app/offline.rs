@@ -200,7 +200,7 @@ fn eight_hours_away_catch_up_over_frames_as_the_sim_reports() {
     );
     assert!(lines.iter().any(|l| l == "Experience"), "{lines:?}");
     assert!(
-        lines.iter().any(|l| l.starts_with("Candidates queued:")),
+        lines.iter().any(|l| l.starts_with("Recruits queued:")),
         "{lines:?}"
     );
 

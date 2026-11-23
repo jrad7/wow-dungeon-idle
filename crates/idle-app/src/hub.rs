@@ -7,7 +7,7 @@
 //!   room otherwise. The roster's size is on the Guild Hall's Roster window. All of it is refreshed from the snapshot when [`Session::view_builds`] moves, not
 //!   with the body, and shows on every tab (`[PRES-119]`).
 //! - The body is the selected tab's screen: the Guild Hall (`hall/`), the hero sheet (`sheet/`), the
-//!   guild bank (`bank/`), Candidates (`candidates.rs`), Missions (`missions.rs`), History
+//!   guild bank (`bank/`), Recruits (`candidates.rs`), Missions (`missions.rs`), History
 //!   (`history.rs`) and Settings (`settings/`).
 //! - The tabs hang from the window's bottom edge, the client's character-frame tabs. `1–7` and `Tab`
 //!   pick a tab (`[PRES-062]`).
@@ -64,7 +64,7 @@ impl HubTab {
             HubTab::Hall => "Guild Hall",
             HubTab::Heroes => "Heroes",
             HubTab::Bank => "Guild bank",
-            HubTab::Candidates => "Candidates",
+            HubTab::Candidates => "Recruits",
             HubTab::Missions => "Missions",
             HubTab::History => "History",
             HubTab::Settings => "Settings",

@@ -1,7 +1,7 @@
 //! The handlers that move between states (spec 10 §3.2), and a line of text for each state with no
 //! screen yet. A screen's widgets emit [`Intent`]s and it issues the commands (§3.8); a script sends
 //! the same ones. The main menu is `menu.rs`, hero creation `creation/`, the Guild Hall `hall/`, and
-//! the sheet, bank, Candidates, History and Settings fill the hub's other tabs.
+//! the sheet, bank, Recruits, History and Settings fill the hub's other tabs.
 
 use bevy::prelude::*;
 use idle_sim::{Command, Phase};

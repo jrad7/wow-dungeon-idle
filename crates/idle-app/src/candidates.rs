@@ -1,4 +1,4 @@
-//! Candidates, a hub tab (spec 10 §3.7, spec 07 §3.7, ADR-0024): the recruit queue as cards (class, spec,
+//! Recruits, a hub tab (spec 10 §3.7, spec 07 §3.7, ADR-0024): the recruit queue as cards (class, spec,
 //! rarity, traits, level, the run each came from), oldest first.
 //!
 //! The queue never holds the game up (issue #65, spec 07 `[GUILD-054]`): every card carries Accept (one
@@ -56,12 +56,12 @@ pub fn origin(snapshot: &Snapshot, candidate: &CandidateView) -> String {
 }
 
 /// The tab as a [`Layout`]: a card per queued candidate, oldest first, each with its own answers
-/// (spec 10 §3.7 Candidates row, `[GUILD-054]`): Accept (one per hero it could replace when the roster
+/// (spec 10 §3.7 Recruits row, `[GUILD-054]`): Accept (one per hero it could replace when the roster
 /// is full) and Reject, sent as `AnswerCandidate` whenever the player likes.
 pub fn candidates_layout(db: &ContentDb, snapshot: &Snapshot) -> Layout {
     let waiting = queue(snapshot);
     let mut shown = Layout {
-        title: "Candidates".to_owned(),
+        title: "Recruits".to_owned(),
         lines: Vec::new(),
         entries: Vec::new(),
     };

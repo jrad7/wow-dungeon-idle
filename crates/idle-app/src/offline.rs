@@ -625,7 +625,7 @@ pub fn report_lines(report: &OfflineReport, content: &ContentDb, view: &Snapshot
     )));
     let waiting = crate::choice_ui::queue(view).len();
     lines.push(normal(format!(
-        "Candidates queued: {} · waiting now: {waiting}",
+        "Recruits queued: {} · waiting now: {waiting}",
         report.candidates_queued.len()
     )));
     lines

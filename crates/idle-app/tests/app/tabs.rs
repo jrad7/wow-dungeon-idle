@@ -1,9 +1,9 @@
-//! The guild bank, Candidates and History tabs on the stub, pressed as a player would (spec 10 §3.7,
+//! The guild bank, Recruits and History tabs on the stub, pressed as a player would (spec 10 §3.7,
 //! spec 08 §3.6, §3.8, spec 07 §3.7, §3.9, ADR-0024).
 //!
 //! The bank's filter icons narrow the grid, a cell picks an item for the Item window, Equip on puts it
 //! on a hero who can wear it, Sell and Destroy ask first and send nothing on a No, *Sell all* sells one quality but its upgrades, and an item content no longer has reads "Unknown item" (spec 11
-//! §3.6). Candidates answers the queue oldest first by the cards' own buttons, and a `ChoiceWithdrawn`
+//! §3.6). Recruits answers the queue oldest first by the cards' own buttons, and a `ChoiceWithdrawn`
 //! drops them. History lists the run.
 //!
 //! Tags: PRES-050, PRES-051, PRES-126, PRES-111, GUILD-020, GUILD-023, SIM-042, SAVE-050.
@@ -1141,7 +1141,7 @@ fn card_button(app: &mut App, hero: HeroId, accept: bool) -> Entity {
         .expect("the card's button")
 }
 
-// [PRES-051] [GUILD-020] [GUILD-023] [GUILD-054]: the hall's Candidates button opens the tab, which
+// [PRES-051] [GUILD-020] [GUILD-023] [GUILD-054]: the hall's Recruits button opens the tab, which
 // shows every queued recruit with its own Accept and Reject, answered in any order: Reject the second,
 // then Accept the oldest. An accept takes the run's other candidates with it.
 #[test]
@@ -1154,7 +1154,7 @@ fn candidates_are_answered_by_their_cards() {
             .iter(world)
             .find(|(_, b)| **b == HallButton::Candidates)
             .map(|(e, _)| e)
-            .expect("the hall points to Candidates")
+            .expect("the hall points to Recruits")
     };
     click(&mut app, link);
     assert_eq!(*app.world().resource::<HubTab>(), HubTab::Candidates);
@@ -1252,4 +1252,40 @@ fn history_lists_the_run() {
         "{shown:?}"
     );
     assert!(shown.iter().any(|t| t.starts_with("1 runs · 1 cleared")));
+}
+
+/// The texts under the hub's tab bar.
+fn tab_bar_texts(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut rows = world.query_filtered::<Entity, With<HubTabs>>();
+    let row = rows.iter(world).next().expect("tabs");
+    let mut children = world.query::<&Children>();
+    let mut text = world.query::<&Text>();
+    let mut found = Vec::new();
+    let mut stack = vec![row];
+    while let Some(entity) = stack.pop() {
+        if let Ok(t) = text.get(world, entity) {
+            found.push(t.0.clone());
+        }
+        if let Ok(kids) = children.get(world, entity) {
+            stack.extend(kids.iter());
+        }
+    }
+    found
+}
+
+// [PRES-119] spec 10 §3.7, issue #66: the queue's tab is called Recruits
+#[test]
+fn hub_tab_bar_says_recruits() {
+    let mut app = hub(with_a_queue());
+    let labels = tab_bar_texts(&mut app);
+    assert!(labels.iter().any(|t| t == "Recruits"), "{labels:?}");
+    assert!(
+        !labels.iter().any(|t| t.contains("Candidates")),
+        "{labels:?}"
+    );
+    open_tab(&mut app, HubTab::Candidates);
+    let shown = texts(&mut app);
+    assert!(shown.iter().any(|t| t == "Recruits"), "the window title");
+    assert!(!shown.iter().any(|t| t.contains("Candidates")), "{shown:?}");
 }

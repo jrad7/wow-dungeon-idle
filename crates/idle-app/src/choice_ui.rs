@@ -45,7 +45,7 @@ pub enum ChoiceScreen {
     Summary,
     /// Hero creation's trait slate (task 4.5.2).
     HeroCreation,
-    /// The hub's Candidates tab (`candidates.rs`).
+    /// The hub's Recruits tab (`candidates.rs`).
     Candidates,
     /// The boss loot pop-up over the run's scene (`loot_rolls.rs`, issue #7): every held item at once.
     LootRolls,
@@ -88,7 +88,7 @@ pub enum ChoiceAnswer {
         /// Whom an invite into a full roster dismisses (spec 07 §3.6, `[GUILD-022]`).
         payload: Option<ChoicePayload>,
     },
-    /// A queued candidate, answered from Candidates whenever the player likes (spec 07 §3.7,
+    /// A queued candidate, answered from Recruits whenever the player likes (spec 07 §3.7,
     /// `[GUILD-054]`): no choice is pending for it.
     Candidate {
         hero: HeroId,

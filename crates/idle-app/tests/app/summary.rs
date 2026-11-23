@@ -261,7 +261,7 @@ fn game_over_with_a_recruit_queued() -> Game {
     panic!("the run never ended: {:?}", game.phase());
 }
 
-/// A queued recruit's enabled Reject on the Candidates tab (`[GUILD-054]`).
+/// A queued recruit's enabled Reject on the Recruits tab (`[GUILD-054]`).
 fn reject_button(app: &mut App) -> Option<Entity> {
     let world = app.world_mut();
     let mut answers = world.query_filtered::<(Entity, &ChoiceAnswer), Without<Disabled>>();
@@ -294,7 +294,7 @@ fn decline_button(app: &mut App) -> Option<Entity> {
 
 // [PRES-001] [PRES-051] [GUILD-054] Issue #14: with a recruit queued offline, Continue leaves the
 // summary for the hall; it does not sit on a greyed-out Continue. Since issue #65 nothing is asked
-// about the recruit: it waits on the Candidates tab, answered by its card.
+// about the recruit: it waits on the Recruits tab, answered by its card.
 #[test]
 fn continue_reaches_the_hall_with_a_recruit_waiting() {
     let mut app = app();
@@ -349,7 +349,7 @@ fn continue_reaches_the_hall_with_a_recruit_waiting() {
     until(&mut app, "the hall", |app| {
         *app.world().resource::<State<AppState>>().get() == AppState::Hub
     });
-    // The hall's Candidates tab holds the recruit, as after an offline report.
+    // The hall's Recruits tab holds the recruit, as after an offline report.
     *app.world_mut().resource_mut::<HubTab>() = HubTab::Candidates;
     until(&mut app, "the recruit's Reject", |app| {
         reject_button(app).is_some()

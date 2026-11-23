@@ -226,7 +226,7 @@ pub struct Script {
     pub answer_choices: bool,
     /// The same, but by pressing the first enabled option's button on the overlay, the summary or hero
     /// creation, through the UI's own events, once it is on screen. Queued recruits are no choice (issue
-    /// #65) and wait on the Candidates tab; `tests/tabs.rs` presses their cards' buttons.
+    /// #65) and wait on the Recruits tab; `tests/tabs.rs` presses their cards' buttons.
     #[serde(default)]
     pub answer_with_ui: bool,
     /// Give up after this many frames, so a stuck script fails rather than hanging CI.

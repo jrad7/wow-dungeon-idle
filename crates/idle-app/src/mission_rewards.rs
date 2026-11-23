@@ -262,7 +262,7 @@ pub fn reward_screen(
                     TipTone::Body,
                 ),
                 TipLine::new(format!("{rarity} recruit"), TipTone::Tinted(colour)),
-                TipLine::new("Waiting in Candidates", TipTone::Dim),
+                TipLine::new("Waiting in Recruits", TipTone::Dim),
             ],
             tip_icon: None,
         });

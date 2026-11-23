@@ -1017,7 +1017,7 @@ fn the_dungeons_window_divides_and_the_columns_are_titled() {
 }
 
 // [PRES-121] [GUILD-054] Issue #65: queued recruits do not block Start; a note says how many wait,
-// with the way to the Candidates tab.
+// with the way to the Recruits tab.
 #[test]
 fn start_is_not_blocked_by_queued_candidates() {
     let game = crate::tabs::with_a_queue();
@@ -1042,7 +1042,7 @@ fn start_is_not_blocked_by_queued_candidates() {
     assert!(
         !shown
             .iter()
-            .any(|t| t.contains("answer them on the Candidates tab"))
+            .any(|t| t.contains("answer them on the Recruits tab"))
     );
     enabled(&mut app, &HallButton::Candidates);
 }

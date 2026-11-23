@@ -123,7 +123,7 @@ impl Router {
                 Some(Move::To(RunState::Summary))
             }
             // A choice after the run's end is a panel of the summary's, and one in the hub belongs
-            // to the Candidates tab or hero creation (spec 10 §3.7).
+            // to the Recruits tab or hero creation (spec 10 §3.7).
             EventKind::ChoiceRequested { .. } if self.in_run && !self.finished => {
                 self.choice_open = true;
                 Some(Move::OpenChoice)
