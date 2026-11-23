@@ -25,8 +25,6 @@ pub struct Session {
     speed: Speed,
     /// So is this, for every `CombatStarted` (`Settings.skip_combat`).
     skip_combat: bool,
-    /// And this, for a frame in `Run::Choice` (`[SIM-002]`).
-    auto_pick: bool,
     /// Good until the sim says something changed. `None` is stale.
     view: Option<Snapshot>,
     view_builds: u64,
@@ -65,7 +63,6 @@ impl Session {
         Self {
             speed: settings.speed,
             skip_combat: settings.skip_combat,
-            auto_pick: settings.auto_pick,
             game,
             view: None,
             view_builds: 0,
@@ -89,7 +86,6 @@ impl Session {
             let settings = self.game.snapshot().settings;
             self.speed = settings.speed;
             self.skip_combat = settings.skip_combat;
-            self.auto_pick = settings.auto_pick;
         }
         Ok(())
     }
@@ -153,9 +149,10 @@ impl Session {
     }
 
     /// Whether the next tick answers a pending choice by policy, not holding for the player
-    /// (`[SIM-002]`).
+    /// (`[SIM-002]`). The sim says, not the setting: a choice the policy leaves to the player, such as
+    /// a mission recruit's `OfflineRecruit` (spec 07 `[GUILD-053]`), is not hidden with auto-pick on.
     pub fn auto_pick_pending(&self) -> bool {
-        self.auto_pick && self.game.pending_choice().is_some()
+        self.game.auto_answers_choice()
     }
 
     /// The odds `heroes` would have on the mission `def` (spec 07 §3.10 Odds), from the sim's own
@@ -285,7 +282,6 @@ impl Session {
         let settings = self.game.snapshot().settings;
         self.speed = settings.speed;
         self.skip_combat = settings.skip_combat;
-        self.auto_pick = settings.auto_pick;
         Some(report)
     }
 

@@ -22,7 +22,9 @@ run, guild, progression, loot, policy, offline, save).
 ## Surface (tasks 1.2.1–1.9.3)
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
-  `drain_events()`, `pending_choice()`, `snapshot()`, `now()`, `phase()`,
+  `drain_events()`, `pending_choice()`, `auto_answers_choice()` (the next
+  tick answers the pending choice by policy; false for a mission recruit's
+  `OfflineRecruit`, `[GUILD-053]`), `snapshot()`, `now()`, `phase()`,
   `state()`, `state_hash()`, `autosave_due()` / `mark_saved()`,
   `set_explain(on)` / `drain_explain()` (the `--explain` gambit trace,
   `[COMBAT-092]`: rendered selections with their tick, kept on `Game`

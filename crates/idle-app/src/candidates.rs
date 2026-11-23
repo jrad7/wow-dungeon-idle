@@ -153,7 +153,8 @@ fn build_candidates(
     let Some(body) = bodies.iter().next() else {
         return;
     };
-    // Auto-pick answers it on the next tick: no buttons for a choice about to go.
+    // Auto-pick answers it on the next tick: no buttons for a choice about to go. The sim says which
+    // it answers, so a mission recruit keeps its buttons (spec 07 `[GUILD-053]`).
     let asked = session
         .pending_choice()
         .filter(|_| !session.auto_pick_pending())
@@ -221,5 +222,83 @@ mod tests {
         let shown = candidates_layout(&db, &game.snapshot(), None);
         assert!(shown.entries.is_empty());
         assert!(shown.lines[0].text.starts_with("No one is waiting"));
+    }
+
+    // [PRES-051] [GUILD-053] With auto-pick on, a collected Recruitment Drive's recruit is asked
+    // about with Accept and Reject on its card: the policy leaves it to the player (issue #64).
+    #[test]
+    fn a_mission_recruit_keeps_its_buttons_with_auto_pick_on() {
+        let db = db();
+        let mut game = crate::session::Session::new(db.clone(), 8);
+        game.apply(serde_json::from_str::<Command>(
+            r#"{ "CreateHero": {
+                "name": "Bob", "race": "race:human", "class": "class:warrior",
+                "spec": "spec:warrior.protection",
+                "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+            } }"#,
+        )
+        .expect("parses"))
+        .expect("hero");
+        let starter = game.pending_choice().expect("the starter trait").id;
+        game.apply(Command::ResolveChoice {
+            choice: starter,
+            option: 0,
+            payload: None,
+        })
+        .expect("trait");
+        game.apply(Command::SetAutoPick { enabled: true })
+            .expect("auto-pick");
+        // The board is drawn on the first tick.
+        game.tick();
+        let snapshot = game.view();
+        let hero = snapshot.roster[0].id;
+        let def = snapshot
+            .guild
+            .as_ref()
+            .expect("a guild")
+            .mission_board
+            .offers[0]
+            .def
+            .clone();
+        assert_eq!(
+            def, "mission:recruitment_drive",
+            "the board offers the Recruitment Drive first"
+        );
+        game.apply(Command::StartMission {
+            mission: idle_content::id::MissionDefId::new(&def).expect("an id"),
+            heroes: vec![hero],
+        })
+        .expect("started");
+        let mission = game.view().guild.as_ref().expect("a guild").missions[0].id;
+        let mut collected = false;
+        for _ in 0..40 * 60 * 10 {
+            game.tick();
+            if game.apply(Command::CollectMission { mission }).is_ok() {
+                collected = true;
+                break;
+            }
+        }
+        assert!(collected, "the mission comes back");
+        // The hub asks on the next tick, and auto-pick must leave it.
+        for _ in 0..20 {
+            game.tick();
+        }
+        let choice = game
+            .pending_choice()
+            .expect("the recruit is asked about")
+            .clone();
+        assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
+        assert!(!game.auto_pick_pending(), "the player answers it");
+        let snapshot = game.view().clone();
+        let shown = candidates_layout(&db, &snapshot, Some(&choice));
+        assert_eq!(shown.entries.len(), 1, "{:?}", shown.lines);
+        let labels: Vec<String> = shown.entries[0]
+            .answers
+            .iter()
+            .map(|a| a.label.clone())
+            .collect();
+        assert!(labels.len() >= 2, "Accept and Reject: {labels:?}");
+        assert!(labels.iter().any(|l| l.contains("Reject")), "{labels:?}");
+        assert!(labels.iter().any(|l| l.contains("Accept")), "{labels:?}");
     }
 }
