@@ -53,6 +53,7 @@ pub mod hub;
 pub mod hud;
 pub mod loot_rolls;
 pub mod menu;
+pub mod missions;
 pub mod offline;
 pub mod page;
 pub mod perf;
@@ -307,6 +308,7 @@ impl Plugin for GamePlugin {
         sheet::plugin(app);
         bank::plugin(app);
         candidates::plugin(app);
+        missions::plugin(app);
         history::plugin(app);
         settings::plugin(app);
         diagnostics::plugin(app);

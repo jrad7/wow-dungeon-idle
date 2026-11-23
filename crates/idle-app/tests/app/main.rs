@@ -13,6 +13,7 @@ mod hub;
 mod hud;
 mod loot_rolls;
 mod meter;
+mod missions;
 mod models_freed;
 mod offline;
 mod pacing;

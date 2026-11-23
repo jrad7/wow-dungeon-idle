@@ -235,6 +235,16 @@ impl Game {
         snapshot::build(&self.content, &self.state)
     }
 
+    /// [`mission_odds`] on this game's state, for a reader that may not
+    /// hold the state (the Missions tab, `[ARCH-040]`); read-only.
+    pub fn mission_odds(
+        &self,
+        def: &idle_content::id::MissionDefId,
+        heroes: &[state::HeroId],
+    ) -> Option<MissionOdds> {
+        mission_odds(&self.content, &self.state, def, heroes)
+    }
+
     /// `Snapshot.combat` without building the other views, for a reader that keeps one per tick
     /// (`[PRES-023]`).
     pub fn combat_view(&self) -> Option<snapshot::CombatView> {

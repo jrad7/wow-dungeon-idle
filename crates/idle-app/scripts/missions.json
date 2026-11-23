@@ -1,0 +1,25 @@
+{
+  "seed": 1,
+  "ticks_per_frame": 50,
+  "answer_choices": true,
+  "frame_limit": 20000,
+  "steps": [
+    { "await": "main_menu" },
+    { "press": "New game" },
+    { "await": "hero_creation" },
+    { "press": "Horde" },
+    { "press": "Orc" },
+    { "press": "Warrior" },
+    { "press": "Protection" },
+    { "type": "Smoke" },
+    { "press": "Create" },
+    { "await": "hub" },
+    { "press": "Missions" },
+    { "press": "Smoke" },
+    { "press": "Send" },
+    { "press": "Recall" },
+    { "press": "Cancel" },
+    { "press": "Guild Hall" },
+    "exit"
+  ]
+}

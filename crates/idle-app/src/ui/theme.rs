@@ -534,6 +534,14 @@ pub const HALL_DUNGEONS_SHARE: f32 = 30.0;
 /// bank window takes the rest.
 pub const SHEET_ROSTER_SHARE: f32 = 22.0;
 pub const SHEET_HERO_SHARE: f32 = 48.0;
+/// The Missions tab's Board and Send windows, as shares of its width (issue #61, percent); the Active
+/// window takes the rest.
+pub const MISSIONS_BOARD_SHARE: f32 = 36.0;
+pub const MISSIONS_SEND_SHARE: f32 = 32.0;
+/// A mission board row (issue #61, `[PRES-134]`): the mission's icon, then its name and two lines.
+pub const MISSION_ROW: f32 = 60.0;
+/// A hero's face on an active mission's card.
+pub const MISSION_FACE: f32 = 32.0;
 /// The paper doll's slots (issue #26, `[PRES-125]`): sized from the room, a column of eight and the
 /// weapon row under it, between these sides, this far apart.
 pub const PAPER_SLOT_MIN: f32 = 22.0;

@@ -158,6 +158,17 @@ impl Session {
         self.auto_pick && self.game.pending_choice().is_some()
     }
 
+    /// The odds `heroes` would have on the mission `def` (spec 07 §3.10 Odds), from the sim's own
+    /// sum (`[ARCH-040]`); `None` for an unknown def or an empty or non-roster pick.
+    pub fn mission_odds(
+        &self,
+        def: &str,
+        heroes: &[idle_sim::state::HeroId],
+    ) -> Option<idle_sim::MissionOdds> {
+        let def = idle_content::id::MissionDefId::new(def).ok()?;
+        self.game.mission_odds(&def, heroes)
+    }
+
     /// `snapshot().combat` without the rest, for the player's one per tick (`[PRES-023]`).
     pub(crate) fn combat_view(&self) -> Option<CombatView> {
         self.game.combat_view()

@@ -181,7 +181,7 @@ pub fn wrap_row() -> impl Bundle {
 pub struct Tabs {
     pub selected: usize,
     count: usize,
-    /// Takes `1–6` and `Tab`, as the hub's do (`[PRES-062]`). One on screen at a time should.
+    /// Takes `1–7` and `Tab`, as the hub's do (`[PRES-062]`). One on screen at a time should.
     pub hotkeys: bool,
 }
 
@@ -465,15 +465,16 @@ pub(crate) fn style_chat_tabs(
     }
 }
 
-/// `[PRES-062]` Which tab a key asks for, from where the row stands: `1–6`, or `Tab` to cycle.
+/// `[PRES-062]` Which tab a key asks for, from where the row stands: `1–7`, or `Tab` to cycle.
 fn tab_from_key(keys: &ButtonInput<KeyCode>, selected: usize, count: usize) -> Option<usize> {
-    const DIGITS: [KeyCode; 6] = [
+    const DIGITS: [KeyCode; 7] = [
         KeyCode::Digit1,
         KeyCode::Digit2,
         KeyCode::Digit3,
         KeyCode::Digit4,
         KeyCode::Digit5,
         KeyCode::Digit6,
+        KeyCode::Digit7,
     ];
     if let Some(index) = DIGITS.iter().position(|key| keys.just_pressed(*key)) {
         return (index < count).then_some(index);

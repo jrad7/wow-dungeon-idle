@@ -7,9 +7,9 @@
 //!   room otherwise. The roster's size is on the Guild Hall's Roster window. All of it is refreshed from the snapshot when [`Session::view_builds`] moves, not
 //!   with the body, and shows on every tab (`[PRES-119]`).
 //! - The body is the selected tab's screen: the Guild Hall (`hall/`), the hero sheet (`sheet/`), the
-//!   guild bank (`bank/`), Candidates (`candidates.rs`), History (`history.rs`) and Settings
-//!   (`settings/`).
-//! - The tabs hang from the window's bottom edge, the client's character-frame tabs. `1–6` and `Tab`
+//!   guild bank (`bank/`), Candidates (`candidates.rs`), Missions (`missions.rs`), History
+//!   (`history.rs`) and Settings (`settings/`).
+//! - The tabs hang from the window's bottom edge, the client's character-frame tabs. `1–7` and `Tab`
 //!   pick a tab (`[PRES-062]`).
 //!
 //! Renaming the guild asks first, as the hall's dismiss does.
@@ -41,17 +41,20 @@ pub enum HubTab {
     Bank,
     /// The recruit queue (spec 07 §3.7, ADR-0024 (1)).
     Candidates,
+    /// Guild missions (spec 07 §3.10, issue #61, `[PRES-134]`).
+    Missions,
     History,
     /// Also over the main menu (`settings/`).
     Settings,
 }
 
 impl HubTab {
-    pub const ALL: [HubTab; 6] = [
+    pub const ALL: [HubTab; 7] = [
         HubTab::Hall,
         HubTab::Heroes,
         HubTab::Bank,
         HubTab::Candidates,
+        HubTab::Missions,
         HubTab::History,
         HubTab::Settings,
     ];
@@ -62,6 +65,7 @@ impl HubTab {
             HubTab::Heroes => "Heroes",
             HubTab::Bank => "Guild bank",
             HubTab::Candidates => "Candidates",
+            HubTab::Missions => "Missions",
             HubTab::History => "History",
             HubTab::Settings => "Settings",
         }

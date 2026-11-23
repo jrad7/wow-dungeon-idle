@@ -380,7 +380,7 @@ fn the_keyboard_reaches_a_button() {
     assert!(events(&app).contains(&UiEvent::Pressed(start)));
 }
 
-// [PRES-062] `1–6` and `Tab` pick the hub's tab, from anywhere.
+// [PRES-062] `1–7` and `Tab` pick the hub's tab, from anywhere.
 #[test]
 fn the_hotkeys_pick_a_tab() {
     let mut app = gallery(1280, 720, 1.0, false);

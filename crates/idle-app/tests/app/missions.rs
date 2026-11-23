@@ -1,0 +1,445 @@
+//! The Missions hub tab on the stub, pressed as a player would (spec 10 §3.7, spec 07 §3.10, issue
+//! #61): the board lists its offers, Send takes a group and shows it active, Recall frees the heroes,
+//! and busy or under-level heroes cannot be picked.
+//!
+//! Tags: PRES-134, PRES-050, GUILD-040, GUILD-041, GUILD-044, GUILD-048.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use bevy::input::ButtonState;
+use bevy::input::keyboard::{Key, KeyboardInput};
+use bevy::input_focus::InputFocus;
+use bevy::prelude::*;
+use bevy::time::TimeUpdateStrategy;
+use idle_app::hub::{HubTab, HubTabs};
+use idle_app::missions::{MissionButton, MissionPicks, MissionTimeLeft};
+use idle_app::screens::Intent;
+use idle_app::ui::{Disabled, ModalAnswer, Tooltip, UiButton};
+use idle_app::{AppConfig, AppState, Session};
+use idle_content::common::ChoiceKind;
+use idle_sim::state::{HeroId, Speed};
+use idle_sim::{Command, Game, Phase};
+
+const LIMIT: u32 = 20_000;
+const HIGH: u8 = 15;
+const LOW: u8 = 5;
+const BOARD: [&str; 3] = [
+    "mission:bounty_board",
+    "mission:quest_chain",
+    "mission:escort_caravan",
+];
+
+fn content() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")
+}
+
+fn db() -> Arc<idle_content::ContentDb> {
+    Arc::new(idle_content::load_dir(content()).expect("the base pack"))
+}
+
+fn command(text: &str) -> Command {
+    serde_json::from_str(text).expect("the command parses")
+}
+
+/// A guild of two after a cleared Ragefire Chasm, the invite's first card taken.
+fn after_a_clear() -> Game {
+    let mut game = Game::new(db(), 6);
+    game.apply(command(
+        r#"{ "CreateHero": {
+            "name": "Hallkeep", "race": "race:orc", "class": "class:warrior",
+            "spec": "spec:warrior.protection",
+            "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+        } }"#,
+    ))
+    .expect("hero");
+    let slate = game.pending_choice().expect("the trait slate").id;
+    game.apply(Command::ResolveChoice {
+        choice: slate,
+        option: 0,
+        payload: None,
+    })
+    .expect("a trait");
+    game.apply(Command::SetSpeed { speed: Speed::X4 })
+        .expect("speed");
+    game.apply(Command::SetAutoPick { enabled: true })
+        .expect("auto-pick");
+    game.apply(command(
+        r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+    ))
+    .expect("a run");
+    for _ in 0..100_000 {
+        game.tick();
+        if let Some(choice) = game
+            .pending_choice()
+            .filter(|c| c.kind == ChoiceKind::Invite)
+        {
+            let id = choice.id;
+            game.apply(Command::ResolveChoice {
+                choice: id,
+                option: 0,
+                payload: None,
+            })
+            .expect("the first card");
+        }
+        if game.phase() == Phase::Finished && game.pending_choice().is_none() {
+            game.apply(Command::AcknowledgeSummary).expect("ack");
+        }
+        if game.phase() == Phase::Hub && game.pending_choice().is_none() {
+            assert_eq!(game.snapshot().roster.len(), 2, "a recruit joined");
+            return game;
+        }
+    }
+    panic!("the run never ended in the hub");
+}
+
+/// The two heroes at levels [`HIGH`] and [`LOW`], and a board of [`BOARD`] that will not redraw
+/// during a test, set in the save as a player could have it.
+fn on_a_known_board() -> (Game, HeroId, HeroId) {
+    let game = after_a_clear();
+    let roster: Vec<HeroId> = game.snapshot().roster.iter().map(|h| h.id).collect();
+    let bytes = idle_sim::save::encode(&game, 0, 0, idle_sim::save::Style::Compact);
+    let mut save: serde_json::Value = serde_json::from_slice(&bytes).expect("json");
+    let guild = &mut save["game"]["guild"];
+    for (id, level) in [(roster[0], HIGH), (roster[1], LOW)] {
+        let hero = &mut guild["heroes"][id.0.to_string()];
+        hero["level"] = level.into();
+        hero["xp"] = 0.into();
+    }
+    guild["mission_board"]["offers"] = BOARD.to_vec().into();
+    guild["mission_board"]["refreshes"] = 10_000_000_u64.into();
+    let game = idle_sim::save::decode(db(), &serde_json::to_vec(&save).expect("bytes"))
+        .expect("the save loads")
+        .game;
+    (game, roster[0], roster[1])
+}
+
+/// The app in the hub over `game`, on the Missions tab.
+fn missions_tab(game: Game) -> App {
+    let mut app = idle_app::build(AppConfig {
+        headless: true,
+        content: Some(content()),
+        ..AppConfig::default()
+    });
+    app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+        50,
+    )));
+    app.finish();
+    app.cleanup();
+    until(&mut app, "the main menu", |app| {
+        state(app) == AppState::MainMenu
+    });
+    let mut game = game;
+    game.drain_events();
+    app.insert_resource(Session::resume(game));
+    app.world_mut()
+        .write_message(Intent::Continue { away: false });
+    until(&mut app, "the hub", |app| state(app) == AppState::Hub);
+    settle(&mut app);
+    let index = HubTab::ALL
+        .iter()
+        .position(|t| *t == HubTab::Missions)
+        .expect("a Missions tab");
+    let tab = {
+        let world = app.world_mut();
+        let mut rows = world.query_filtered::<&Children, With<HubTabs>>();
+        rows.iter(world)
+            .next()
+            .expect("tabs")
+            .iter()
+            .nth(index)
+            .expect("the tab")
+    };
+    click(&mut app, tab);
+    assert_eq!(*app.world().resource::<HubTab>(), HubTab::Missions);
+    app
+}
+
+fn settle(app: &mut App) {
+    for _ in 0..4 {
+        app.update();
+    }
+}
+
+fn state(app: &App) -> AppState {
+    *app.world().resource::<State<AppState>>().get()
+}
+
+fn until(app: &mut App, what: &str, done: impl Fn(&mut App) -> bool) {
+    for _ in 0..LIMIT {
+        if done(app) {
+            return;
+        }
+        app.update();
+    }
+    panic!("never: {what}");
+}
+
+/// The keyboard's press, the toolkit's own path (`[PRES-062]`): focus and `Enter`.
+fn click(app: &mut App, entity: Entity) {
+    app.world_mut().resource_mut::<InputFocus>().0 = Some(entity);
+    for state in [ButtonState::Pressed, ButtonState::Released] {
+        app.world_mut().write_message(KeyboardInput {
+            key_code: KeyCode::Enter,
+            logical_key: Key::Enter,
+            state,
+            text: None,
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        });
+        app.update();
+    }
+    settle(app);
+}
+
+/// The tab's buttons meaning `wanted`: the entity, and whether it is enabled.
+fn buttons(app: &mut App, wanted: &MissionButton) -> Vec<(Entity, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query::<(Entity, &MissionButton, Has<Disabled>)>();
+    query
+        .iter(world)
+        .filter(|(_, b, _)| *b == wanted)
+        .map(|(e, _, off)| (e, !off))
+        .collect()
+}
+
+fn one(app: &mut App, wanted: &MissionButton) -> (Entity, bool) {
+    let found = buttons(app, wanted);
+    assert_eq!(found.len(), 1, "one {wanted:?}: {found:?}");
+    found[0]
+}
+
+fn offers(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut query = world.query::<&MissionButton>();
+    let mut found: Vec<String> = query
+        .iter(world)
+        .filter_map(|b| match b {
+            MissionButton::Offer(def) => Some(def.clone()),
+            _ => None,
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+fn texts(app: &mut App) -> Vec<String> {
+    let world = app.world_mut();
+    let mut query = world.query::<&Text>();
+    query.iter(world).map(|t| t.0.clone()).collect()
+}
+
+fn tip(app: &App, entity: Entity) -> String {
+    app.world()
+        .get::<Tooltip>(entity)
+        .map(|t| {
+            t.0.iter()
+                .map(|l| l.text.as_str())
+                .collect::<Vec<_>>()
+                .join(" / ")
+        })
+        .unwrap_or_default()
+}
+
+fn selected(app: &App, entity: Entity) -> bool {
+    app.world()
+        .get::<UiButton>(entity)
+        .is_some_and(|b| b.selected)
+}
+
+fn modal_answer(app: &mut App, confirmed: bool) -> Entity {
+    let world = app.world_mut();
+    let mut answers = world.query::<(Entity, &ModalAnswer)>();
+    answers
+        .iter(world)
+        .find(|(_, a)| a.0 == confirmed)
+        .map(|(e, _)| e)
+        .expect("the modal's button")
+}
+
+fn busy(app: &App, hero: HeroId) -> bool {
+    app.world()
+        .resource::<Session>()
+        .snapshot()
+        .roster
+        .iter()
+        .any(|h| h.id == hero && h.busy.is_some())
+}
+
+fn active(app: &App) -> Vec<String> {
+    app.world()
+        .resource::<Session>()
+        .snapshot()
+        .guild
+        .map(|g| g.missions.iter().map(|m| m.def.clone()).collect())
+        .unwrap_or_default()
+}
+
+/// Picks `def` on the board, then each of `heroes`.
+fn pick(app: &mut App, def: &str, heroes: &[HeroId]) {
+    let (offer, _) = one(app, &MissionButton::Offer(def.to_owned()));
+    click(app, offer);
+    for hero in heroes {
+        let (row, enabled) = one(app, &MissionButton::Hero(*hero));
+        assert!(enabled, "{hero:?} can go");
+        click(app, row);
+    }
+}
+
+// [PRES-134] [GUILD-048] spec 10 §3.7 Missions: the board lists its offers with their facts and
+// rewards, the first is picked, and the refresh time is at the foot.
+#[test]
+fn missions_tab_lists_the_catalogue() {
+    let (game, _, _) = on_a_known_board();
+    let mut app = missions_tab(game);
+    let mut want: Vec<String> = BOARD.iter().map(|s| (*s).to_owned()).collect();
+    want.sort();
+    assert_eq!(offers(&mut app), want);
+    let shown = texts(&mut app);
+    for words in [
+        "Bounty Board",
+        "Quest · 10 min · Level 1+ · 1-3 heroes",
+        "30% of a level",
+        "Pick a hero to send",
+    ] {
+        assert!(
+            shown.iter().any(|t| t.contains(words)),
+            "{words:?} in {shown:?}"
+        );
+    }
+    assert!(
+        shown.iter().any(|t| t.starts_with("New missions in ")),
+        "the refresh time"
+    );
+    let (first, _) = one(&mut app, &MissionButton::Offer(BOARD[0].to_owned()));
+    assert!(selected(&app, first), "the first offer is picked");
+    let (send, enabled) = one(&mut app, &MissionButton::Send);
+    assert!(!enabled, "no heroes, no Send");
+    let _ = send;
+}
+
+// [PRES-134] [GUILD-040] [GUILD-041] Send issues StartMission with the picks: the heroes go busy, the
+// mission shows on the Active window with its minutes left, and the offer leaves the board.
+#[test]
+fn sending_a_mission_marks_heroes_busy_and_shows_it_active() {
+    let (game, high, low) = on_a_known_board();
+    let mut app = missions_tab(game);
+    pick(&mut app, "mission:bounty_board", &[high, low]);
+    assert_eq!(
+        app.world().resource::<MissionPicks>().heroes,
+        [high, low],
+        "both picked"
+    );
+    let shown = texts(&mut app);
+    assert!(
+        shown
+            .iter()
+            .any(|t| t.starts_with("Success ") && t.contains("Failure")),
+        "the odds: {shown:?}"
+    );
+    let (send, enabled) = one(&mut app, &MissionButton::Send);
+    assert!(enabled, "Send takes the pick");
+    click(&mut app, send);
+    assert_eq!(active(&app), ["mission:bounty_board"]);
+    assert!(busy(&app, high) && busy(&app, low), "both are away");
+    assert!(
+        !offers(&mut app).contains(&"mission:bounty_board".to_owned()),
+        "the offer left the board"
+    );
+    let left = {
+        let world = app.world_mut();
+        let mut query = world.query_filtered::<&Text, With<MissionTimeLeft>>();
+        query.iter(world).map(|t| t.0.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(left.len(), 1, "one card");
+    assert!(left[0].ends_with(" min left"), "{left:?}");
+    let recalls = {
+        let world = app.world_mut();
+        let mut query = world.query::<&MissionButton>();
+        query
+            .iter(world)
+            .filter(|b| matches!(b, MissionButton::Recall(_)))
+            .count()
+    };
+    assert_eq!(recalls, 1, "a Recall on the card");
+}
+
+// [PRES-134] [GUILD-044] Recall asks first: No keeps the mission, Yes ends it and frees the heroes.
+#[test]
+fn recall_frees_the_heroes() {
+    let (game, high, _) = on_a_known_board();
+    let mut app = missions_tab(game);
+    pick(&mut app, "mission:bounty_board", &[high]);
+    let (send, _) = one(&mut app, &MissionButton::Send);
+    click(&mut app, send);
+    assert!(busy(&app, high));
+    let id = app
+        .world()
+        .resource::<Session>()
+        .snapshot()
+        .guild
+        .expect("a guild")
+        .missions[0]
+        .id;
+    let (recall, _) = one(&mut app, &MissionButton::Recall(id));
+    click(&mut app, recall);
+    let no = modal_answer(&mut app, false);
+    click(&mut app, no);
+    assert!(busy(&app, high), "No keeps the mission");
+    let (recall, _) = one(&mut app, &MissionButton::Recall(id));
+    click(&mut app, recall);
+    let yes = modal_answer(&mut app, true);
+    click(&mut app, yes);
+    assert!(!busy(&app, high), "Yes frees the hero");
+    assert!(active(&app).is_empty(), "nothing active");
+    assert!(buttons(&mut app, &MissionButton::Recall(id)).is_empty());
+}
+
+// [PRES-134] [GUILD-041] A busy hero's row and an under-level hero's row are disabled with the reason
+// on hover, and an offer no idle hero meets says why.
+#[test]
+fn busy_and_low_level_heroes_cannot_be_picked() {
+    let (game, high, low) = on_a_known_board();
+    let mut app = missions_tab(game);
+    // Quest Chain needs level 10: the level 5 hero cannot go.
+    let (offer, _) = one(
+        &mut app,
+        &MissionButton::Offer("mission:quest_chain".to_owned()),
+    );
+    click(&mut app, offer);
+    let (row, enabled) = one(&mut app, &MissionButton::Hero(low));
+    assert!(!enabled, "under level");
+    assert!(
+        tip(&app, row).contains("is below level 10"),
+        "{}",
+        tip(&app, row)
+    );
+    click(&mut app, row);
+    assert!(
+        app.world().resource::<MissionPicks>().heroes.is_empty(),
+        "a disabled row picks no one"
+    );
+    // Send the high one away on it: then no idle hero meets Escort Caravan (two of level 15).
+    let (row, _) = one(&mut app, &MissionButton::Hero(high));
+    click(&mut app, row);
+    let (send, _) = one(&mut app, &MissionButton::Send);
+    click(&mut app, send);
+    assert!(busy(&app, high));
+    let (offer, _) = one(
+        &mut app,
+        &MissionButton::Offer("mission:escort_caravan".to_owned()),
+    );
+    assert!(
+        tip(&app, offer).contains("Needs 2 idle heroes of level 15"),
+        "{}",
+        tip(&app, offer)
+    );
+    click(&mut app, offer);
+    let (row, enabled) = one(&mut app, &MissionButton::Hero(high));
+    assert!(!enabled, "busy");
+    assert!(
+        tip(&app, row).contains("is on a mission"),
+        "{}",
+        tip(&app, row)
+    );
+}

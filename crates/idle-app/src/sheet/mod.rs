@@ -1,7 +1,7 @@
 //! The hero sheet, the hub's Heroes tab (spec 10 §3.7, spec 08 §3.3, §3.4, issue #26, `[PRES-125]`):
 //! three windows in a row. "Heroes" lists the roster in the Guild Hall's rows, the shown hero's picked;
 //! a press shows that hero. The hero's window, titled with their name, has the client's Character and
-//! Talents tabs hanging under it ([`SheetPage`], no hotkeys, so `1–6` stay the hub's). Character is the
+//! Talents tabs hanging under it ([`SheetPage`], no hotkeys, so `1–7` stay the hub's). Character is the
 //! client's character frame: the paper doll's item slots round a space for the model
 //! ([`SheetModelHole`], the world showing through, where [`stage`] stands the hero's model in their
 //! gear), sized from the room, and beside it the name, the

@@ -584,7 +584,7 @@ fn the_heroes_windows_are_opaque() {
 
 // [PRES-125] [PROG-040] issue #26, D3 (a), D8 (a): the talents and the spec's abilities are on the
 // hero window's Talents tab, not on Character; the page is kept when the hero changes and back to
-// Character when the hub is left, and the tabs take no hotkeys, so `1–6` stay the hub's.
+// Character when the hub is left, and the tabs take no hotkeys, so `1–7` stay the hub's.
 #[test]
 fn talents_are_on_their_own_tab() {
     let mut app = hub(after_a_clear());

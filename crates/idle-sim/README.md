@@ -657,7 +657,8 @@ run, guild, progression, loot, policy, offline, save).
   `Hub`/`HubChoice`. A busy hero (`Guild::mission_of`) is refused by
   `StartRun` and `DismissHero` (`HeroBusy`) and skipped by offline plans
   (`[GUILD-041]`). `idle_sim::mission_odds` is the read-only odds for the
-  Missions tab (`[ARCH-040]`); `GuildView.mission_board`/`missions` and
+  Missions tab (`[ARCH-040]`), and `Game::mission_odds` the same on a
+  game's own state, for a reader that may not hold it; `GuildView.mission_board`/`missions` and
   `HeroView.busy` carry the state. INV-MISSION in `invariants`.
   Tests: `src/guild/missions_tests.rs`, `src/offline/tests.rs`
   (`offline_plans_skip_busy_heroes`, `a_mission_finishes_during_offline_catch_up`).
