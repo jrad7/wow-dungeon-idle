@@ -40,6 +40,8 @@ pub enum TipTone {
     /// A requirement not met, or a downside.
     Bad,
     Money,
+    /// A body line in a colour of its own (a recruit's rarity, issue #62).
+    Tinted(Color),
 }
 
 /// One line of a tooltip.
@@ -116,6 +118,7 @@ fn tone_look(tone: TipTone) -> (Color, f32) {
         TipTone::Good => (theme::UPSIDE, theme::FONT_BODY),
         TipTone::Bad => (theme::DOWNSIDE, theme::FONT_BODY),
         TipTone::Money => (theme::TEXT_MONEY, theme::FONT_BODY),
+        TipTone::Tinted(colour) => (colour, theme::FONT_BODY),
     }
 }
 

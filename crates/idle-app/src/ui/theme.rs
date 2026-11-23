@@ -830,7 +830,8 @@ pub fn rarity_label(rarity: Rarity) -> &'static str {
     quality_label(rarity_quality(rarity))
 }
 
-fn rarity_quality(rarity: Rarity) -> Quality {
+/// `[PRES-061]` The item quality whose colour a hero's rarity shares (a recruit tile's edge).
+pub fn rarity_quality(rarity: Rarity) -> Quality {
     match rarity {
         Rarity::Common => Quality::Common,
         Rarity::Uncommon => Quality::Uncommon,

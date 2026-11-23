@@ -34,7 +34,7 @@ use idle_sim::snapshot::Snapshot;
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::choice_ui::name_of;
-use crate::hall::model::race_portrait;
+use crate::hall::model::{race_portrait, spec_icon};
 use crate::player::Dispatch;
 use crate::player::describe::{money, money_coins};
 use crate::session::{Content, Session};
@@ -43,7 +43,7 @@ use crate::states::AppState;
 use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
     Modal, ModalAnswer, PortraitSource, TipIcon, TipLine, TipTone, Tooltip, UiEvent, UiFonts,
-    big_button, coins, item_slot, theme,
+    big_button, coins, item_slot, portrait, theme,
 };
 
 /// The coin icon the gold tile shows.
@@ -104,8 +104,10 @@ pub enum RewardKind {
 pub struct RewardTile {
     pub kind: RewardKind,
     pub picture: Option<PortraitSource>,
-    /// An item's quality, for the slot's edge.
+    /// An item's quality, or the quality a recruit's rarity shares, for the slot's edge.
     pub quality: Option<Quality>,
+    /// A recruit's spec icon, under the picture.
+    pub spec_icon: Option<IconRef>,
     /// A stack's count, shown in the corner when over 1.
     pub count: u32,
     pub label: String,
@@ -160,6 +162,7 @@ pub fn reward_screen(
             kind: RewardKind::Gold(finished.gold_copper),
             picture: Some(PortraitSource::Icon(IconRef(GOLD_ICON.to_owned()))),
             quality: None,
+            spec_icon: None,
             count: 1,
             label: words.clone(),
             label_colour: theme::TEXT_MONEY,
@@ -195,6 +198,7 @@ pub fn reward_screen(
             kind: RewardKind::Xp(hero.id),
             picture: Some(race_portrait(db, hero).map_or(crest, PortraitSource::Art)),
             quality: None,
+            spec_icon: None,
             count: 1,
             label: format!("+{} XP", gain.amount),
             label_colour: theme::TEXT,
@@ -216,6 +220,7 @@ pub fn reward_screen(
             kind: RewardKind::Item(*id),
             picture: item_icon(item).map(PortraitSource::Icon),
             quality: item.quality,
+            spec_icon: None,
             count: u32::from(item.count),
             label: item.name.clone().unwrap_or_else(|| item.item.clone()),
             label_colour: theme::quality_colour(quality),
@@ -239,23 +244,26 @@ pub fn reward_screen(
         let race = name_of::<kind::Race>(db, &hero.race, |d| d.name.clone());
         let spec = name_of::<kind::Spec>(db, &hero.spec, |d| d.name.clone());
         let class = name_of::<kind::Class>(db, &hero.class, |d| d.name.clone());
+        let colour = theme::rarity_colour(hero.rarity);
+        let rarity = theme::rarity_label(hero.rarity);
         tiles.push(RewardTile {
             kind: RewardKind::Recruit(hero.id),
             picture: Some(race_portrait(db, hero).map_or(crest, PortraitSource::Art)),
-            quality: None,
+            quality: Some(theme::rarity_quality(hero.rarity)),
+            spec_icon: spec_icon(db, hero),
             count: 1,
             label: "New recruit".to_owned(),
-            label_colour: theme::rarity_colour(hero.rarity),
+            label_colour: colour,
             badge: None,
-            tip: vec![TipLine::new(
-                format!(
-                    "{}, Level {} {} {race} {spec} {class}: waiting in Candidates",
-                    hero.name,
-                    hero.level,
-                    theme::rarity_label(hero.rarity)
+            tip: vec![
+                TipLine::new(hero.name.clone(), TipTone::Title(colour)),
+                TipLine::new(
+                    format!("Level {} {race} {spec} {class}", hero.level),
+                    TipTone::Body,
                 ),
-                TipTone::Title(theme::rarity_colour(hero.rarity)),
-            )],
+                TipLine::new(format!("{rarity} recruit"), TipTone::Tinted(colour)),
+                TipLine::new("Waiting in Candidates", TipTone::Dim),
+            ],
             tip_icon: None,
         });
     }
@@ -604,6 +612,13 @@ fn spawn_tile(
     if let Some(icon) = &tile.tip_icon {
         commands.entity(picture).insert(TipIcon(icon.clone()));
     }
+    if let Some(icon) = &tile.spec_icon {
+        commands.spawn((
+            ChildOf(at),
+            portrait(PortraitSource::Icon(icon.clone()), theme::ICON_SMALL),
+            Pickable::IGNORE,
+        ));
+    }
     if let Some(badge) = &tile.badge {
         commands.spawn((
             ChildOf(picture),
@@ -705,7 +720,8 @@ fn pop_tiles(
 
 #[cfg(test)]
 mod tests {
-    use idle_sim::snapshot::{InventoryView, ItemView};
+    use idle_content::common::Rarity;
+    use idle_sim::snapshot::{CandidateView, InventoryView, ItemView};
 
     use super::*;
 
@@ -825,6 +841,44 @@ mod tests {
                 RewardKind::Item(ItemInstanceId(7)),
             ]
         );
+    }
+
+    // [PRES-137] A recruit's tile wears its rarity: the edge in the colour the rarity shares, the spec
+    // icon under the portrait, the name and "<Rarity> recruit" in the rarity colour.
+    #[test]
+    fn recruit_tile_wears_its_rarity() {
+        let (db, mut snapshot, _) = guild();
+        let mut hero = snapshot.roster[0].clone();
+        hero.id = HeroId(9_001);
+        hero.name = "Zul".to_owned();
+        hero.rarity = Rarity::Rare;
+        snapshot
+            .guild
+            .as_mut()
+            .expect("a guild")
+            .pending_invites
+            .push(CandidateView {
+                hero: hero.clone(),
+                source_run: None,
+                mission: Some("Recruitment Drive".to_owned()),
+                queued_tick: Default::default(),
+            });
+        let mut done = finished(MissionOutcome::Success);
+        done.def = "mission:recruitment_drive".to_owned();
+        done.recruit = Some(hero.id);
+        let screen = reward_screen(&db, &snapshot, &done);
+        assert_eq!(kinds(&screen), [RewardKind::Recruit(hero.id)]);
+        let tile = &screen.tiles[0];
+        let colour = theme::rarity_colour(Rarity::Rare);
+        assert_eq!(tile.quality, Some(Quality::Rare));
+        assert!(tile.spec_icon.is_some());
+        assert_eq!(tile.spec_icon, spec_icon(&db, &hero));
+        assert_eq!(tile.tip[0], TipLine::new("Zul", TipTone::Title(colour)));
+        assert!(
+            tile.tip
+                .contains(&TipLine::new("Rare recruit", TipTone::Tinted(colour)))
+        );
+        assert_eq!(tile.label_colour, colour);
     }
 
     // [PRES-137] A failed mission brings back no items, and says so under its title.
