@@ -339,9 +339,9 @@ pub(crate) fn start_command(
         faction: guild.faction,
         chosen: &chosen,
         fallback_level,
-        dungeon: key,
+        level_range: content.get(key).level_range,
         taken_names,
-        run: run_id,
+        origin: Origin::Random { run: run_id },
         tick: ctx.state.tick,
         forced_specs: &[],
     };

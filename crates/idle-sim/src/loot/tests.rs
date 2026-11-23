@@ -11,7 +11,7 @@ use idle_content::id::LootId;
 use idle_content::key::LootTableKey;
 
 use super::{coin, roll};
-use crate::rng::Rng;
+use crate::rng::{Rng, Stream};
 
 fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
@@ -38,7 +38,7 @@ fn tally(table_id: &str, mult_bp: u32, seed: u64) -> BTreeMap<String, (u32, u64)
     let mut out: BTreeMap<String, (u32, u64)> = BTreeMap::new();
     for _ in 0..N {
         let mut seen = Vec::new();
-        for d in roll(&db, &mut rng, t, mult_bp) {
+        for d in roll(&db, &mut rng, Stream::Loot, t, mult_bp) {
             let id = db.get(d.item).id.as_str().to_owned();
             let e = out.entry(id.clone()).or_default();
             e.1 += u64::from(d.count);
@@ -164,7 +164,7 @@ fn references_follow_vmangos_count_and_group() {
     let db = db();
     let mut rng = Rng::new(9);
     let ids = |db: &ContentDb, t: &str, rng: &mut Rng| -> Vec<String> {
-        roll(db, rng, table(db, t), 10_000)
+        roll(db, rng, Stream::Loot, table(db, t), 10_000)
             .iter()
             .map(|d| db.get(d.item).id.as_str().to_owned())
             .collect()
@@ -188,7 +188,7 @@ fn counts_stay_in_range_and_equipment_is_one() {
     let mut rng = Rng::new(5);
     let mut seen = [false; 6];
     for _ in 0..5_000 {
-        for d in roll(&db, &mut rng, t, 10_000) {
+        for d in roll(&db, &mut rng, Stream::Loot, t, 10_000) {
             let def = db.get(d.item);
             if def.max_stack == 1 {
                 assert_eq!(d.count, 1, "{}", def.id.as_str());
@@ -214,7 +214,7 @@ fn coin_is_in_range_and_scaled() {
     let mut sum = 0u64;
     let mut hit = [false; 21];
     for _ in 0..N {
-        let c = coin(&db, &mut rng, t, 10_000);
+        let c = coin(&db, &mut rng, Stream::Loot, t, 10_000);
         assert!((10..=20).contains(&c), "coin {c}");
         hit[usize::try_from(c).unwrap()] = true;
         sum += c;
@@ -225,13 +225,16 @@ fn coin_is_in_range_and_scaled() {
 
     let (mut a, mut b) = (Rng::new(7), Rng::new(7));
     for _ in 0..100 {
-        let raw = coin(&db, &mut a, t, 10_000);
-        assert_eq!(coin(&db, &mut b, t, 15_000), raw * 15_000 / 10_000);
+        let raw = coin(&db, &mut a, Stream::Loot, t, 10_000);
+        assert_eq!(
+            coin(&db, &mut b, Stream::Loot, t, 15_000),
+            raw * 15_000 / 10_000
+        );
     }
 
     let none = table(&db, "loot:test.group");
     let before = rng.clone();
-    assert_eq!(coin(&db, &mut rng, none, 10_000), 0);
+    assert_eq!(coin(&db, &mut rng, Stream::Loot, none, 10_000), 0);
     assert_eq!(rng, before);
 }
 
@@ -249,8 +252,8 @@ fn rolls_draw_only_from_the_loot_stream() {
     ] {
         let t = table(&db, id);
         for _ in 0..50 {
-            roll(&db, &mut rng, t, 10_000);
-            coin(&db, &mut rng, t, 10_000);
+            roll(&db, &mut rng, Stream::Loot, t, 10_000);
+            coin(&db, &mut rng, Stream::Loot, t, 10_000);
         }
     }
     let after = serde_json::to_value(&rng).unwrap();
@@ -277,8 +280,8 @@ fn clear_chest_gives_one_boss_item() {
     let mut a = Rng::new(9);
     let mut b = Rng::new(9);
     for _ in 0..200 {
-        let d = roll(&db, &mut a, t, 10_000);
+        let d = roll(&db, &mut a, Stream::Loot, t, 10_000);
         assert_eq!(d.len(), 1);
-        assert_eq!(d, roll(&db, &mut b, t, 10_000));
+        assert_eq!(d, roll(&db, &mut b, Stream::Loot, t, 10_000));
     }
 }

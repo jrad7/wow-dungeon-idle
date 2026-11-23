@@ -291,7 +291,60 @@
         }
       ],
       "name": "Grom's Company",
-      "pending_invites": [],
+      "pending_invites": [
+        {
+          "hero": {
+            "appearance": {
+              "face": 0,
+              "facial_feature": 0,
+              "gender": 0,
+              "hair_color": 0,
+              "hair_style": 0,
+              "skin": 0
+            },
+            "class": "class:warrior",
+            "equipment": {},
+            "faction": "horde",
+            "id": 11,
+            "level": 15,
+            "lifetime": {
+              "clears": 1,
+              "damage_done": 19770,
+              "damage_taken": 3030,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 38,
+              "recruited_tick": null,
+              "runs": 1
+            },
+            "name": "Drafted",
+            "origin": {
+              "mission": {
+                "mission": "mission:recruitment_drive",
+                "tick": 5077
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:orc",
+            "rarity": "rare",
+            "spec": "spec:warrior.protection",
+            "talents": [
+              {
+                "talent": "talent:warrior.protection.toughness",
+                "tier": 10
+              }
+            ],
+            "traits": [
+              "trait:racial.blood_fury",
+              "trait:brave"
+            ],
+            "xp": 13200
+          },
+          "mission": "mission:recruitment_drive",
+          "queued_tick": 5077,
+          "source_run": null
+        }
+      ],
       "roster": [
         1,
         10
@@ -311,7 +364,7 @@
     },
     "ids": {
       "next_choice": 24,
-      "next_hero": 11,
+      "next_hero": 12,
       "next_item": 35,
       "next_mission": 2,
       "next_run": 3

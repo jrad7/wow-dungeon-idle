@@ -74,7 +74,7 @@ fn every_fixture_loads() {
 }
 
 // [SAVE-002] Issue #61: the current fixture holds an active mission, the
-// board and the `mission` stream, so `every_fixture_loads` round-trips format
+// board, the `mission` stream and a mission recruit (I61.4), so `every_fixture_loads` round-trips format
 // 14's fields; the v13 fixture loads with the stream added and no missions.
 #[test]
 fn the_fixture_holds_a_mission_and_a_board() {
@@ -91,6 +91,19 @@ fn the_fixture_holds_a_mission_and_a_board() {
     );
     assert!(fixture["game"]["rng"]["mission"].is_object());
     assert_eq!(fixture["game"]["ids"]["next_mission"], 2);
+    // I61.4: a mission recruit in the queue, with no source run.
+    let c = guild["pending_invites"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c.get("mission").is_some())
+        .expect("a mission candidate");
+    assert!(c["source_run"].is_null());
+    assert_eq!(c["mission"], "mission:recruitment_drive");
+    assert_eq!(
+        c["hero"]["origin"]["mission"]["mission"],
+        "mission:recruitment_drive"
+    );
 }
 
 #[test]

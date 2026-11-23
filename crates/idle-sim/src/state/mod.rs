@@ -262,7 +262,13 @@ pub enum HubOffer {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 pub struct Candidate {
     pub(crate) hero: Hero,
-    pub(crate) source_run: RunId,
+    /// The cleared run the random came from; `None` only for a mission
+    /// recruit (spec 07 §3.10), which has no siblings and marks no run.
+    /// A `Some` serializes as the bare id, as before format 14.
+    pub(crate) source_run: Option<RunId>,
+    /// The mission that recruited it (spec 07 §3.10); left out when `None`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) mission: Option<MissionDefId>,
     pub(crate) queued_tick: Tick,
 }
 

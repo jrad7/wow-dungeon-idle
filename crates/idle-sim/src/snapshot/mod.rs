@@ -267,11 +267,15 @@ pub struct RunRecordView {
     pub recruited_name: Option<String>,
 }
 
-/// A queued recruit: the frozen hero and the run it came from.
+/// A queued recruit: the frozen hero and the run (or mission) it came from.
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct CandidateView {
     pub hero: HeroView,
-    pub source_run: RunId,
+    /// `None` for a mission recruit (spec 07 §3.10).
+    pub source_run: Option<RunId>,
+    /// The display name of the mission that recruited it, if one did
+    /// (the def's id when content no longer has it).
+    pub mission: Option<String>,
     pub queued_tick: Tick,
 }
 
@@ -617,6 +621,11 @@ pub(crate) fn build(content: &ContentDb, state: &GameState) -> Snapshot {
             .map(|c| CandidateView {
                 hero: hero_view(content, &c.hero, state.tick),
                 source_run: c.source_run,
+                mission: c.mission.as_ref().map(|m| {
+                    content
+                        .by_id(m)
+                        .map_or_else(|| m.as_str().to_owned(), |d| d.name.clone())
+                }),
                 queued_tick: c.queued_tick,
             })
             .collect(),
@@ -1214,7 +1223,7 @@ fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
                 EquippedView { slot, item }
             })
             .collect(),
-        origin: h.origin,
+        origin: h.origin.clone(),
         dismissable: h.origin != Origin::Created,
         lifetime: h.lifetime,
         busy: None,

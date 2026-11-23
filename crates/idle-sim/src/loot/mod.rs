@@ -1,7 +1,8 @@
 //! Loot tables and coin: spec 08 §3.7. Tags: PROG-050, PROG-052, PROG-070.
 //!
 //! [`roll`] turns a table into drops with vmangos group semantics, drawing
-//! only from the `loot` stream; [`coin`] rolls its coin. Both are pure over
+//! only from the stream it is given (`loot` for every run roll, `mission`
+//! for a mission's, spec 07 §3.10); [`coin`] rolls its coin. Both are pure over
 //! the RNG: the run system (`run::rewards`) turns drops into
 //! `ItemInstance`s in the loot bag and emits the events.
 
@@ -51,11 +52,12 @@ pub(crate) struct Drop {
 pub(crate) fn roll(
     content: &ContentDb,
     rng: &mut Rng,
+    stream: Stream,
     table: LootTableKey,
     loot_mult_bp: u32,
 ) -> Vec<Drop> {
     let mut out = Vec::new();
-    roll_into(content, rng, table, loot_mult_bp, 0, &mut out);
+    roll_into(content, rng, stream, table, loot_mult_bp, 0, &mut out);
     out
 }
 
@@ -65,6 +67,7 @@ pub(crate) fn roll(
 pub(crate) fn coin(
     content: &ContentDb,
     rng: &mut Rng,
+    stream: Stream,
     table: LootTableKey,
     coin_mult_bp: u32,
 ) -> u64 {
@@ -74,7 +77,7 @@ pub(crate) fn coin(
     let c = if lo >= hi {
         lo
     } else {
-        rng.range(Stream::Loot, "loot_coin", lo..=hi)
+        rng.range(stream, "loot_coin", lo..=hi)
     };
     u64::from(c) * u64::from(coin_mult_bp) / BP
 }
@@ -88,6 +91,7 @@ fn chance(e: &LootEntry, mult_bp: u32) -> u64 {
 fn roll_into(
     content: &ContentDb,
     rng: &mut Rng,
+    stream: Stream,
     table: LootTableKey,
     mult_bp: u32,
     depth: u8,
@@ -99,11 +103,11 @@ fn roll_into(
         .iter()
         .filter(|e| e.group == 0 || e.reference.is_some())
     {
-        if u64::from(rng.roll_bp(Stream::Loot, "loot_chance")) < chance(e, mult_bp) {
+        if u64::from(rng.roll_bp(stream, "loot_chance")) < chance(e, mult_bp) {
             if e.reference.is_some() {
-                reference(content, rng, e, mult_bp, depth, out);
+                reference(content, rng, stream, e, mult_bp, depth, out);
             } else {
-                item(content, rng, e, out);
+                item(content, rng, stream, e, out);
             }
         }
     }
@@ -115,13 +119,20 @@ fn roll_into(
         .filter(|&g| g > 0)
         .collect();
     for g in groups {
-        roll_group(content, rng, table, g, out);
+        roll_group(content, rng, stream, table, g, out);
     }
 }
 
 /// Group `g` of `table`: at most one of its item entries (a reference in
 /// the group is not a member, it rolls on its own).
-fn roll_group(content: &ContentDb, rng: &mut Rng, table: LootTableKey, g: u8, out: &mut Vec<Drop>) {
+fn roll_group(
+    content: &ContentDb,
+    rng: &mut Rng,
+    stream: Stream,
+    table: LootTableKey,
+    g: u8,
+    out: &mut Vec<Drop>,
+) {
     let (explicit, equal): (Vec<&LootEntry>, Vec<&LootEntry>) = content
         .get(table)
         .entries
@@ -130,7 +141,7 @@ fn roll_group(content: &ContentDb, rng: &mut Rng, table: LootTableKey, g: u8, ou
         .partition(|e| e.chance_bp > 0);
     let mut picked = None;
     if !explicit.is_empty() {
-        let r = u64::from(rng.roll_bp(Stream::Loot, "loot_group"));
+        let r = u64::from(rng.roll_bp(stream, "loot_group"));
         let mut sum = 0;
         for e in &explicit {
             sum += u64::from(e.chance_bp).min(BP);
@@ -141,11 +152,11 @@ fn roll_group(content: &ContentDb, rng: &mut Rng, table: LootTableKey, g: u8, ou
         }
     }
     if picked.is_none() && !equal.is_empty() {
-        let i = rng.range(Stream::Loot, "loot_equal", 0..=equal.len() - 1);
+        let i = rng.range(stream, "loot_equal", 0..=equal.len() - 1);
         picked = Some(equal[i]);
     }
     if let Some(e) = picked {
-        item(content, rng, e, out);
+        item(content, rng, stream, e, out);
     }
 }
 
@@ -153,6 +164,7 @@ fn roll_group(content: &ContentDb, rng: &mut Rng, table: LootTableKey, g: u8, ou
 fn reference(
     content: &ContentDb,
     rng: &mut Rng,
+    stream: Stream,
     e: &LootEntry,
     mult_bp: u32,
     depth: u8,
@@ -166,15 +178,15 @@ fn reference(
     }
     for _ in 0..e.count[1] {
         if e.group == 0 {
-            roll_into(content, rng, table, mult_bp, depth + 1, out);
+            roll_into(content, rng, stream, table, mult_bp, depth + 1, out);
         } else {
-            roll_group(content, rng, table, e.group, out);
+            roll_group(content, rng, stream, table, e.group, out);
         }
     }
 }
 
 /// An item entry that hit.
-fn item(content: &ContentDb, rng: &mut Rng, e: &LootEntry, out: &mut Vec<Drop>) {
+fn item(content: &ContentDb, rng: &mut Rng, stream: Stream, e: &LootEntry, out: &mut Vec<Drop>) {
     let Some(item) = e.item.as_ref().and_then(|i| content.key(i)) else {
         return;
     };
@@ -185,7 +197,7 @@ fn item(content: &ContentDb, rng: &mut Rng, e: &LootEntry, out: &mut Vec<Drop>) 
     } else if lo >= hi {
         lo
     } else {
-        rng.range(Stream::Loot, "loot_count", lo..=hi)
+        rng.range(stream, "loot_count", lo..=hi)
     };
     out.push(Drop {
         item,

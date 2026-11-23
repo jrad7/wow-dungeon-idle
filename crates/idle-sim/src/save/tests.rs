@@ -1550,6 +1550,24 @@ pub(crate) fn add_mission_scout(game: &mut Game) {
         started: now,
         ends: Tick(now.0 + 6000),
     });
+    // I61.4: a mission recruit waits in the queue, so the fixture holds a
+    // candidate with no source run and `Origin::Mission`.
+    let recruit_id = game.state.ids.hero();
+    let guild = game.state.guild.as_mut().unwrap();
+    let mut recruit = guild.heroes[&hero_id].clone();
+    recruit.id = recruit_id;
+    recruit.name = "Drafted".to_owned();
+    let drive = idle_content::id::MissionDefId::new("mission:recruitment_drive").unwrap();
+    recruit.origin = crate::state::Origin::Mission {
+        mission: drive.clone(),
+        tick: now,
+    };
+    guild.pending_invites.push(crate::state::Candidate {
+        hero: recruit,
+        source_run: None,
+        mission: Some(drive),
+        queued_tick: now,
+    });
 }
 
 fn party_name(v: &Value, slot: usize) -> String {
@@ -1598,7 +1616,8 @@ fn print_fixture() {
     let guild = game.state.guild.as_mut().unwrap();
     guild.heroes.get_mut(&id).unwrap().inventory.push(item);
     // Format 14 (issue #61): a roster hero outside the run party is on a
-    // mission, and the board (drawn on the first tick) holds offers.
+    // mission, the board (drawn on the first tick) holds offers, and a
+    // mission recruit is queued.
     add_mission_scout(&mut game);
     let bytes = encode(&game, 1_761_868_800, 1_761_872_400, Style::Pretty);
     println!(

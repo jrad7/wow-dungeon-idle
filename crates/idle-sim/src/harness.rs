@@ -25,7 +25,7 @@ use crate::combat::formulas::{self, Inputs};
 use crate::combat::unit::Power;
 use crate::guild::generate::{GenContext, generate_heroes};
 use crate::loot::gear;
-use crate::state::{Guild, PartyMember, Phase};
+use crate::state::{Guild, Origin, PartyMember, Phase};
 use crate::stats::StatBlock;
 use crate::{Game, run};
 
@@ -142,9 +142,11 @@ pub fn start_run(
         faction: party.faction,
         chosen: &[],
         fallback_level: party.level,
-        dungeon: key,
+        level_range: content.get(key).level_range,
         taken_names,
-        run: ctx.state.ids.peek_run(),
+        origin: Origin::Random {
+            run: ctx.state.ids.peek_run(),
+        },
         tick: now,
         forced_specs: &specs,
     };

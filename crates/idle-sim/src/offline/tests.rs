@@ -182,7 +182,8 @@ fn candidate(id: u64) -> Candidate {
     hero.name = format!("Queued{id}");
     Candidate {
         hero,
-        source_run: RunId(9000 + id),
+        source_run: Some(RunId(9000 + id)),
+        mission: None,
         queued_tick: Tick(1),
     }
 }

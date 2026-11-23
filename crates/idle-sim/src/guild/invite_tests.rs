@@ -199,7 +199,7 @@ fn clear_offers_one_invite_and_accept_recruits() {
     assert_eq!(g.history[0].recruited, Some(candidates[1]));
     assert!(game.drain_events().iter().any(|e| matches!(
         e.kind,
-        EventKind::HeroRecruited { hero, from_run, .. } if hero == candidates[1] && from_run == run
+        EventKind::HeroRecruited { hero, from_run, .. } if hero == candidates[1] && from_run == Some(run)
     )));
     // One accept per run: the choice is gone.
     assert!(matches!(
@@ -383,7 +383,7 @@ fn offline_queues_candidates_up_to_the_cap() {
         for e in game.drain_events() {
             match e.kind {
                 EventKind::CandidateQueued { hero, run: r } => {
-                    assert_eq!(r, run);
+                    assert_eq!(r, Some(run));
                     let m = frozen.iter().find(|m| m.hero.id == hero).unwrap();
                     let c = game
                         .state
@@ -655,7 +655,8 @@ fn offline_recruit_accept_and_reject() {
         h.name = name.into();
         Candidate {
             hero: h,
-            source_run: RunId(run),
+            source_run: Some(RunId(run)),
+            mission: None,
             queued_tick: crate::state::Tick(5),
         }
     };
@@ -755,7 +756,8 @@ fn queued_names_are_taken() {
     c.name = name.to_uppercase();
     game.state.guild.as_mut().unwrap().pending_invites = vec![Candidate {
         hero: c,
-        source_run: RunId(9),
+        source_run: Some(RunId(9)),
+        mission: None,
         queued_tick: crate::state::Tick(1),
     }];
     start(&mut game);
@@ -777,7 +779,8 @@ fn queue_one(game: &mut Game) -> HeroId {
     c.name = "Queued".into();
     game.state.guild.as_mut().unwrap().pending_invites = vec![Candidate {
         hero: c,
-        source_run: RunId(9),
+        source_run: Some(RunId(9)),
+        mission: None,
         queued_tick: crate::state::Tick(1),
     }];
     HeroId(600)

@@ -17,8 +17,8 @@ GuildRenamed { name: String }
 OfflineSimulated { report: crate::offline::OfflineReport }
 TraitGained { hero: HeroId, r#trait: String }
 InviteOffered { run: RunId, candidates: Vec<HeroId> }
-HeroRecruited { hero: HeroId, name: String, from_run: RunId }
-CandidateQueued { hero: HeroId, run: RunId }
+HeroRecruited { hero: HeroId, name: String, from_run: Option<RunId> }
+CandidateQueued { hero: HeroId, run: Option<RunId> }
 CandidateDropped { hero: HeroId, reason: DropReason }
 MissionBoardRefreshed { offers: Vec<String>, refreshes: Tick }
 MissionStarted { mission: MissionId, def: String, heroes: Vec<HeroId>, ends: Tick }

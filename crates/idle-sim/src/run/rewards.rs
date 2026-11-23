@@ -291,8 +291,8 @@ pub(crate) fn drop_table(
     let content = ctx.content;
     let state = &mut *ctx.state;
     let now = state.tick;
-    let drops = loot::roll(content, &mut state.rng, table, loot_mult_bp);
-    let coin = loot::coin(content, &mut state.rng, table, coin_mult_bp);
+    let drops = loot::roll(content, &mut state.rng, Stream::Loot, table, loot_mult_bp);
+    let coin = loot::coin(content, &mut state.rng, Stream::Loot, table, coin_mult_bp);
     if state.run.is_none() {
         return 0;
     }

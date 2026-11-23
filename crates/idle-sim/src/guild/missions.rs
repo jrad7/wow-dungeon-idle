@@ -1,27 +1,32 @@
-//! Guild missions: spec 07 §3.10 (issue #61). Tags: GUILD-040..GUILD-044,
-//! GUILD-046, GUILD-048.
+//! Guild missions: spec 07 §3.10 (issue #61). Tags: GUILD-040..GUILD-048.
 //!
 //! The mission board is redrawn on a game-time timer; `StartMission` takes an
 //! offer and sends roster heroes, who are busy until the mission ends;
 //! [`system`] finishes missions on their end tick with one outcome roll on
-//! stream `mission`, then pays XP and gold; `RecallMission` ends one with no
-//! reward. Item and recruit rewards are task I61.4: `MissionFinished`
-//! carries them empty until then.
+//! stream `mission`, then pays XP, gold, items into the guild bank and a
+//! recruit into the candidate queue; `RecallMission` ends one with no
+//! reward.
 //!
 //! Every draw is on [`Stream::Mission`], which is not per run, so a mission
 //! that ends during a run does not disturb the run's streams.
 
 use idle_content::ContentDb;
-use idle_content::id::MissionDefId;
+use idle_content::id::{ItemId, MissionDefId};
 use idle_content::missions::MissionDef;
 use serde::{Deserialize, Serialize};
 
 use crate::Ctx;
 use crate::commands::CommandError;
 use crate::events::{EventKind, MissionOutcome, MissionXp};
+use crate::guild::generate::{GenContext, generate_heroes};
+use crate::guild::invite;
+use crate::loot::{self, gear};
 use crate::progression;
 use crate::rng::Stream;
-use crate::state::{ActiveMission, GameState, Guild, HeroId, MissionId};
+use crate::state::{
+    ActiveMission, Candidate, GameState, Guild, Hero, HeroId, ItemInstance, ItemInstanceId,
+    MissionId, Origin, RunId,
+};
 
 const BP: u64 = 10_000;
 
@@ -267,16 +272,82 @@ fn redraw_board(ctx: &mut Ctx<'_>) {
     );
 }
 
-/// Spec 07 §3.10 Finishing, steps 1-4 and 7 (items and recruit: I61.4).
-/// A mission whose def content lacks was dropped on load (reconcile); one
-/// that is still missing here pays nothing.
+/// What a finished mission pays (spec 07 §3.10 Finishing, steps 1-6).
+struct Payout {
+    outcome: MissionOutcome,
+    xp: Vec<MissionXp>,
+    gold: u64,
+    items: Vec<ItemInstanceId>,
+    recruit: Option<Hero>,
+}
+
+/// Spec 07 §3.10 Finishing, steps 1-7. A mission whose def content lacks
+/// was dropped on load (reconcile); one that is still missing here pays
+/// nothing.
 fn finish(ctx: &mut Ctx<'_>, m: ActiveMission) {
     let content = ctx.content;
     let now = ctx.state.tick;
-    let state = &mut *ctx.state;
-    let guild = state.guild.as_mut().expect("the system checked");
     let def = content.by_id(&m.def);
-    // Heroes the mission still has on the roster, in mission order.
+    let payout = match def {
+        Some(def) => pay(content, ctx.state, def, &m),
+        None => None,
+    };
+    let Payout {
+        outcome,
+        xp,
+        gold,
+        items,
+        recruit,
+    } = payout.unwrap_or(Payout {
+        outcome: MissionOutcome::Failed,
+        xp: Vec::new(),
+        gold: 0,
+        items: Vec::new(),
+        recruit: None,
+    });
+    // Step 6: the recruit joins the queue (`[GUILD-045]`, `[GUILD-024]`),
+    // never the roster; `CandidateQueued` comes before `MissionFinished`.
+    let recruit = recruit.map(|hero| {
+        let id = hero.id;
+        invite::queue(
+            ctx,
+            Candidate {
+                hero,
+                source_run: None,
+                mission: Some(m.def.clone()),
+                queued_tick: now,
+            },
+        );
+        id
+    });
+    ctx.events.emit(
+        now,
+        EventKind::MissionFinished {
+            mission: m.id,
+            def: m.def.as_str().to_owned(),
+            heroes: m.heroes,
+            outcome,
+            xp,
+            gold_copper: gold,
+            items,
+            recruit,
+        },
+    );
+}
+
+/// Steps 1-6 for a def content has: the roll, XP, gold, items into the
+/// bank, and the recruit generated (queued by the caller). `None` when the
+/// mission has no roster hero left.
+fn pay(
+    content: &ContentDb,
+    state: &mut GameState,
+    def: &MissionDef,
+    m: &ActiveMission,
+) -> Option<Payout> {
+    let now = state.tick;
+    let guild = state.guild.as_mut().expect("the system checked");
+    // Heroes the mission still has on the roster, in mission order, and
+    // their levels before this mission's XP.
     let heroes: Vec<HeroId> = m
         .heroes
         .iter()
@@ -287,65 +358,149 @@ fn finish(ctx: &mut Ctx<'_>, m: ActiveMission) {
         .iter()
         .filter_map(|id| guild.heroes.get(id).map(|h| h.level))
         .collect();
-    let (outcome, xp, gold) = match def {
-        Some(def) if !levels.is_empty() => {
-            let o = odds(content, def, &levels);
-            let r = state.rng.roll_bp(Stream::Mission, "mission_outcome");
-            let outcome = if r < o.fail_bp {
-                MissionOutcome::Failed
-            } else if r < o.fail_bp + o.crit_bp {
-                MissionOutcome::Critical
-            } else {
-                MissionOutcome::Success
-            };
-            let rw = &def.rewards;
-            let scale = u64::from(match outcome {
-                MissionOutcome::Failed => rw.fail_reward_bp,
-                MissionOutcome::Success => 10_000,
-                MissionOutcome::Critical => rw.crit_reward_bp,
-            });
-            let pt = &content.tuning().progression;
-            let mut xp = Vec::with_capacity(heroes.len());
-            for &id in &heroes {
-                let hero = guild.heroes.get_mut(&id).expect("filtered above");
-                let amount = progression::xp_next(pt, hero.level)
-                    .saturating_mul(u64::from(rw.xp_bp_of_level))
-                    / BP
-                    * scale
-                    / BP;
-                let g = progression::gain(pt, hero, amount);
-                xp.push(MissionXp {
-                    hero: id,
-                    amount: g.amount,
-                    levels: g.levels,
-                });
+    if levels.is_empty() {
+        return None;
+    }
+    // 1. Outcome.
+    let o = odds(content, def, &levels);
+    let r = state.rng.roll_bp(Stream::Mission, "mission_outcome");
+    let outcome = if r < o.fail_bp {
+        MissionOutcome::Failed
+    } else if r < o.fail_bp + o.crit_bp {
+        MissionOutcome::Critical
+    } else {
+        MissionOutcome::Success
+    };
+    // 2. Scale.
+    let rw = &def.rewards;
+    let scale = u64::from(match outcome {
+        MissionOutcome::Failed => rw.fail_reward_bp,
+        MissionOutcome::Success => 10_000,
+        MissionOutcome::Critical => rw.crit_reward_bp,
+    });
+    // 3. XP.
+    let pt = &content.tuning().progression;
+    let mut xp = Vec::with_capacity(heroes.len());
+    for &id in &heroes {
+        let hero = guild.heroes.get_mut(&id).expect("filtered above");
+        let amount =
+            progression::xp_next(pt, hero.level).saturating_mul(u64::from(rw.xp_bp_of_level)) / BP
+                * scale
+                / BP;
+        let g = progression::gain(pt, hero, amount);
+        xp.push(MissionXp {
+            hero: id,
+            amount: g.amount,
+            levels: g.levels,
+        });
+    }
+    // 4. Gold (not run gold: `guild.totals` is left alone, `[GUILD-046]`).
+    let mut gold: u64 = 0;
+    if let Some([lo, hi]) = rw.copper_per_level {
+        for &level in &levels {
+            let c = state
+                .rng
+                .range(Stream::Mission, "mission_gold", lo..=hi.max(lo));
+            gold = gold.saturating_add(u64::from(c).saturating_mul(u64::from(level)));
+        }
+    }
+    let gold = gold.saturating_mul(scale) / BP;
+    guild.gold_copper = guild.gold_copper.saturating_add(gold);
+    let mut items = Vec::new();
+    let mut recruit = None;
+    if outcome != MissionOutcome::Failed {
+        let times = if outcome == MissionOutcome::Critical {
+            2
+        } else {
+            1
+        };
+        // 5. Items, into the guild bank unbound (`[GUILD-047]`, D2 (b)).
+        let mut drops: Vec<(ItemId, u16)> = Vec::new();
+        if let Some(table) = rw.loot.as_ref().and_then(|t| content.key(t)) {
+            for _ in 0..times {
+                drops.extend(
+                    loot::roll(content, &mut state.rng, Stream::Mission, table, 10_000)
+                        .into_iter()
+                        .map(|d| (content.get(d.item).id.clone(), d.count)),
+                );
             }
-            let mut gold: u64 = 0;
-            if let Some([lo, hi]) = rw.copper_per_level {
-                for &level in &levels {
-                    let c = state
+        }
+        if let Some(g) = &rw.gear {
+            let top = levels.iter().copied().max().unwrap_or(0);
+            let pool = gear::mission_gear_pool(content, &g.armor_types, top);
+            if !pool.is_empty() {
+                for _ in 0..u32::from(g.count) * times {
+                    let i = state
                         .rng
-                        .range(Stream::Mission, "mission_gold", lo..=hi.max(lo));
-                    gold = gold.saturating_add(u64::from(c).saturating_mul(u64::from(level)));
+                        .range(Stream::Mission, "mission_gear", 0..=pool.len() - 1);
+                    drops.push((pool[i].id.clone(), 1));
                 }
             }
-            let gold = gold.saturating_mul(scale) / BP;
-            guild.gold_copper = guild.gold_copper.saturating_add(gold);
-            (outcome, xp, gold)
         }
-        _ => (MissionOutcome::Failed, Vec::new(), 0),
-    };
-    ctx.events.emit(
-        now,
-        EventKind::MissionFinished {
-            mission: m.id,
-            def: m.def.as_str().to_owned(),
-            heroes: m.heroes,
-            outcome,
-            xp,
-            gold_copper: gold,
-            items: Vec::new(),
-            recruit: None,
+        for (def, count) in drops {
+            let id = state.ids.item();
+            guild.bank.items.push(ItemInstance {
+                id,
+                def,
+                count,
+                obtained: (RunId(0), now),
+                bound_to: None,
+                quarantined: false,
+            });
+            items.push(id);
+        }
+        // 6. Recruit, on Success or Critical alike.
+        if rw.recruit {
+            recruit = Some(generate_recruit(content, state, def, &levels));
+        }
+    }
+    Some(Payout {
+        outcome,
+        xp,
+        gold,
+        items,
+        recruit,
+    })
+}
+
+/// Spec 07 §3.10 Recruit: five randoms as `StartRun` makes them (stream
+/// `hero_gen`, `[GUILD-010]`), no chosen heroes, the level base the floor of
+/// the mission heroes' mean, the range `[min_level, level_cap]`; one kept by
+/// a `mission_recruit` draw.
+fn generate_recruit(
+    content: &ContentDb,
+    state: &mut GameState,
+    def: &MissionDef,
+    levels: &[u8],
+) -> Hero {
+    let guild = state.guild.as_ref().expect("the system checked");
+    let n = u32::try_from(levels.len().max(1)).unwrap_or(u32::MAX);
+    let mean = levels.iter().map(|&l| u32::from(l)).sum::<u32>() / n;
+    let cap = content.tuning().progression.level_cap;
+    let taken_names = guild
+        .roster
+        .iter()
+        .filter_map(|id| guild.heroes.get(id))
+        .map(|h| &h.name)
+        .chain(guild.pending_invites.iter().map(|c| &c.hero.name))
+        .map(|n| n.to_lowercase())
+        .collect();
+    let gx = GenContext {
+        faction: guild.faction,
+        chosen: &[],
+        fallback_level: u8::try_from(mean).unwrap_or(u8::MAX),
+        level_range: [def.min_level.min(cap), cap],
+        taken_names,
+        origin: Origin::Mission {
+            mission: def.id.clone(),
+            tick: state.tick,
         },
-    );
+        tick: state.tick,
+        forced_specs: &[],
+    };
+    let mut five = generate_heroes(content, &mut state.rng, &mut state.ids, gx, 5);
+    let i = state
+        .rng
+        .range(Stream::Mission, "mission_recruit", 0..=five.len() - 1);
+    five.swap_remove(i)
 }

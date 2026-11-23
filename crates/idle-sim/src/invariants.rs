@@ -238,7 +238,7 @@ fn held(state: &GameState) -> Held {
                     || (finished
                         && g.pending_invites
                             .iter()
-                            .any(|c| c.hero.id == m.hero.id && c.source_run == run.id))
+                            .any(|c| c.hero.id == m.hero.id && c.source_run == Some(run.id)))
             });
             if !elsewhere {
                 hero(&m.hero, &mut heroes, &mut items);

@@ -1,16 +1,20 @@
-//! Guild mission tests: spec 07 §3.10 (issue #61, task I61.3). The board,
-//! `StartMission` / `RecallMission`, the busy rule, finishing with XP and
-//! gold, and the read-only odds.
+//! Guild mission tests: spec 07 §3.10 (issue #61, tasks I61.3 and I61.4).
+//! The board, `StartMission` / `RecallMission`, the busy rule, finishing
+//! with XP, gold, items and recruits, and the read-only odds.
 
 use std::sync::Arc;
 
 use idle_content::ContentDb;
-use idle_content::common::Faction;
+use idle_content::common::{ChoiceKind, Faction};
 use idle_content::id::{DungeonId, MissionDefId, RaceId};
+use idle_content::progression::ArmorType;
 
-use crate::events::MissionOutcome;
+use crate::events::{DropReason, MissionOutcome};
 use crate::rng::Stream;
-use crate::state::{ActiveMission, Hero, HeroId, MissionId, Origin, Phase, RunId, Tick};
+use crate::state::{
+    ActiveMission, Candidate, Hero, HeroId, ItemInstance, ItemInstanceId, MissionId, Origin, Phase,
+    RunId, Tick,
+};
 use crate::tests::{content, edited_packs, put_in};
 use crate::{Command, CommandError, Event, EventKind, Game};
 
@@ -96,7 +100,7 @@ fn forced(fail_bp: u32, crit_bp: u32, fail_min: u32) -> Arc<ContentDb> {
     edited_packs(&["../../content/base"], move |path, v| {
         if path == "missions.json" {
             for m in v["items"].as_array_mut().unwrap() {
-                if m["id"] == "mission:bounty_board" || m["id"] == "mission:skin_and_sell" {
+                if m["id"].as_str().is_some_and(|s| s.starts_with("mission:")) {
                     m["fail_bp"] = fail_bp.into();
                     m["crit_bp"] = crit_bp.into();
                 }
@@ -578,4 +582,298 @@ fn odds_follow_the_tuning() {
         )
         .is_none()
     );
+}
+
+/// Starts `id` with `heroes` on `db` (odds forced by the caller), runs it to
+/// its end, and returns the finish event's kind and the game.
+fn run_mission(
+    db: Arc<ContentDb>,
+    id: &str,
+    levels: &[u8],
+    seed: u64,
+) -> (EventKind, Game, Vec<HeroId>) {
+    let mut game = hub_on(db, seed);
+    let heroes: Vec<HeroId> = levels.iter().map(|&l| add(&mut game, l)).collect();
+    offer(&mut game, id);
+    start(&mut game, id, &heroes).unwrap();
+    let e = tick_to_finish(&mut game, 20_000);
+    (e.kind, game, heroes)
+}
+
+fn bank(game: &Game) -> &[ItemInstance] {
+    &game.state.guild.as_ref().unwrap().bank.items
+}
+
+fn finished_items(kind: &EventKind) -> (MissionOutcome, Vec<ItemInstanceId>, Option<HeroId>) {
+    let EventKind::MissionFinished {
+        outcome,
+        items,
+        recruit,
+        ..
+    } = kind
+    else {
+        unreachable!()
+    };
+    (*outcome, items.clone(), *recruit)
+}
+
+// [GUILD-043] A tradeskill mission's gear pick makes `random_gear` of its
+// armor types at the highest `required_level` at or below the hero's level,
+// one per `count` on a success.
+#[test]
+fn tradeskill_mission_makes_items_of_its_armor_type_at_hero_level() {
+    let db = forced(0, 0, 0);
+    for lvl in [30u8, 45, 60] {
+        let (kind, game, _) = run_mission(db.clone(), "mission:leatherworking", &[lvl], 30);
+        let (outcome, items, _) = finished_items(&kind);
+        assert_eq!(outcome, MissionOutcome::Success);
+        assert_eq!(items.len(), 1, "count 1 on a success");
+        let top = db
+            .table::<idle_content::id::kind::Item>()
+            .iter()
+            .map(|(_, i)| i)
+            .filter(|i| {
+                crate::loot::gear::is_random_gear(i)
+                    && i.armor_type == ArmorType::Leather
+                    && i.required_level <= lvl
+            })
+            .map(|i| i.required_level)
+            .max()
+            .unwrap();
+        let item = bank(&game).iter().find(|i| i.id == items[0]).unwrap();
+        let def = db.by_id(&item.def).unwrap();
+        assert!(crate::loot::gear::is_random_gear(def), "{}", item.def);
+        assert_eq!(def.armor_type, ArmorType::Leather);
+        assert_eq!(def.required_level, top, "level {lvl}");
+        assert_eq!(item.count, 1);
+    }
+}
+
+// [GUILD-043] The alchemy mission rolls its loot table on stream `mission`:
+// one elixir of the table, 1-3 of it.
+#[test]
+fn alchemy_mission_rolls_its_loot_table() {
+    let db = forced(0, 0, 0);
+    let table = db
+        .by_id(&idle_content::id::LootId::new("loot:mission.alchemy").unwrap())
+        .unwrap();
+    let brewed: Vec<_> = table
+        .entries
+        .iter()
+        .filter_map(|e| e.item.clone())
+        .collect();
+    for seed in 40..44 {
+        let (kind, game, _) = run_mission(db.clone(), "mission:alchemy", &[20], seed);
+        let (outcome, items, _) = finished_items(&kind);
+        assert_eq!(outcome, MissionOutcome::Success);
+        assert_eq!(items.len(), 1, "one group, one entry");
+        let item = bank(&game).iter().find(|i| i.id == items[0]).unwrap();
+        assert!(brewed.contains(&item.def), "{}", item.def);
+        assert!((1..=3).contains(&item.count));
+    }
+}
+
+// [GUILD-043] A critical success rolls the loot table and the gear pick
+// twice.
+#[test]
+fn critical_rolls_items_twice() {
+    let db = forced(0, 10_000, 0);
+    let (kind, _, _) = run_mission(db.clone(), "mission:leatherworking", &[40], 31);
+    let (outcome, items, _) = finished_items(&kind);
+    assert_eq!(outcome, MissionOutcome::Critical);
+    assert_eq!(items.len(), 2);
+    let (kind, _, _) = run_mission(db, "mission:alchemy", &[40], 32);
+    let (outcome, items, _) = finished_items(&kind);
+    assert_eq!(outcome, MissionOutcome::Critical);
+    assert_eq!(items.len(), 2);
+}
+
+// [GUILD-043] A failed mission gives no items and no recruit.
+#[test]
+fn failed_mission_gives_no_items() {
+    let db = forced(10_000, 0, 10_000);
+    for id in [
+        "mission:leatherworking",
+        "mission:alchemy",
+        "mission:recruitment_drive",
+    ] {
+        let (kind, game, _) = run_mission(db.clone(), id, &[40], 33);
+        let (outcome, items, recruit) = finished_items(&kind);
+        assert_eq!(outcome, MissionOutcome::Failed, "{id}");
+        assert!(items.is_empty(), "{id}");
+        assert!(recruit.is_none(), "{id}");
+        assert!(bank(&game).is_empty(), "{id}");
+        assert!(
+            game.state
+                .guild
+                .as_ref()
+                .unwrap()
+                .pending_invites
+                .is_empty()
+        );
+    }
+}
+
+// [GUILD-047] Mission items go to the guild bank, unbound, never to a hero.
+#[test]
+fn mission_items_go_to_the_bank() {
+    let (kind, game, heroes) = run_mission(forced(0, 0, 0), "mission:treasure_hunt", &[40, 40], 34);
+    let (_, items, _) = finished_items(&kind);
+    assert!(!items.is_empty());
+    let ids: Vec<ItemInstanceId> = bank(&game).iter().map(|i| i.id).collect();
+    assert_eq!(ids, items);
+    assert!(bank(&game).iter().all(|i| i.bound_to.is_none()));
+    let guild = game.state.guild.as_ref().unwrap();
+    for h in heroes {
+        assert!(guild.heroes[&h].inventory.is_empty());
+        assert!(guild.heroes[&h].equipment.is_empty());
+    }
+}
+
+/// The recruitment drive with a certain success for heroes at `levels`,
+/// ended on the next tick after `before` has run.
+fn recruit_drive(levels: &[u8], before: impl FnOnce(&mut Game)) -> (Game, Vec<Event>) {
+    let mut game = hub_on(forced(0, 0, 0), 35);
+    let heroes: Vec<HeroId> = levels.iter().map(|&l| add(&mut game, l)).collect();
+    offer(&mut game, "mission:recruitment_drive");
+    start(&mut game, "mission:recruitment_drive", &heroes).unwrap();
+    game.drain_events();
+    let now = game.state.tick;
+    game.state.guild.as_mut().unwrap().missions[0].ends = Tick(now.0 + 1);
+    before(&mut game);
+    game.tick();
+    let events = game.drain_events();
+    (game, events)
+}
+
+// [GUILD-045] [GUILD-012] A successful recruitment drive queues one generated
+// hero as a candidate with no source run and `Origin::Mission`, never on the
+// roster; `CandidateQueued` comes before `MissionFinished`.
+#[test]
+fn recruit_mission_queues_one_candidate_never_the_roster() {
+    let mut roster = 0;
+    let (game, events) = recruit_drive(&[20, 23], |g| {
+        roster = g.state.guild.as_ref().unwrap().roster.len();
+    });
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.roster.len(), roster, "never the roster");
+    assert_eq!(guild.pending_invites.len(), 1);
+    let c = &guild.pending_invites[0];
+    assert_eq!(c.source_run, None);
+    assert_eq!(c.mission, Some(def("mission:recruitment_drive")));
+    assert!(matches!(
+        &c.hero.origin,
+        Origin::Mission { mission, .. } if *mission == def("mission:recruitment_drive")
+    ));
+    // Base: floor of the mean (21), within `level_jitter`.
+    let jitter = game.content().tuning().guild.level_jitter;
+    assert!(
+        (21 - jitter..=21 + jitter).contains(&c.hero.level),
+        "{}",
+        c.hero.level
+    );
+    let queued = events
+        .iter()
+        .position(|e| {
+            e.kind
+                == EventKind::CandidateQueued {
+                    hero: c.hero.id,
+                    run: None,
+                }
+        })
+        .expect("queued");
+    let finished = events
+        .iter()
+        .position(|e| matches!(e.kind, EventKind::MissionFinished { recruit, .. } if recruit == Some(c.hero.id)))
+        .expect("finished with the recruit");
+    assert!(queued < finished);
+}
+
+// [GUILD-045] [GUILD-024] A mission recruit joining a full queue drops the
+// oldest candidate.
+#[test]
+fn recruit_overflow_drops_the_oldest() {
+    let (game, events) = recruit_drive(&[20], |g| {
+        let max = g.content().tuning().guild.pending_invites_max;
+        let guild = g.state.guild.as_mut().unwrap();
+        for i in 0..u64::from(max) {
+            let mut h = Hero::stand_in("spec:priest.holy", 14);
+            h.id = HeroId(500 + i);
+            h.name = format!("Queued{i}");
+            guild.pending_invites.push(Candidate {
+                hero: h,
+                source_run: Some(RunId(9000 + i)),
+                mission: None,
+                queued_tick: Tick(0),
+            });
+        }
+    });
+    let guild = game.state.guild.as_ref().unwrap();
+    let max = usize::from(game.content().tuning().guild.pending_invites_max);
+    assert_eq!(guild.pending_invites.len(), max);
+    assert!(
+        guild
+            .pending_invites
+            .iter()
+            .all(|c| c.hero.id != HeroId(500))
+    );
+    assert!(guild.pending_invites.last().unwrap().mission.is_some());
+    assert!(events.iter().any(|e| e.kind
+        == EventKind::CandidateDropped {
+            hero: HeroId(500),
+            reason: DropReason::Overflow
+        }));
+}
+
+// [GUILD-045] [GUILD-020] Accepting a mission candidate keeps
+// `Origin::Mission`, removes no other candidate (it has no siblings) and
+// marks no run's record.
+#[test]
+fn accepting_a_mission_candidate_keeps_mission_origin() {
+    let (mut game, _) = recruit_drive(&[20], |g| {
+        let guild = g.state.guild.as_mut().unwrap();
+        let mut h = Hero::stand_in("spec:priest.holy", 14);
+        h.id = HeroId(600);
+        h.name = "Other".into();
+        h.origin = Origin::Mission {
+            mission: def("mission:recruitment_drive"),
+            tick: Tick(0),
+        };
+        guild.pending_invites.push(Candidate {
+            hero: h,
+            source_run: None,
+            mission: Some(def("mission:recruitment_drive")),
+            queued_tick: Tick(0),
+        });
+    });
+    // The hub asks about the oldest (the hand-placed mission candidate):
+    // accept it; the drive's own recruit stays queued.
+    let choice = game.pending_choice().unwrap().clone();
+    assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
+    let recruit = game.state.guild.as_ref().unwrap().pending_invites[1]
+        .hero
+        .id;
+    game.apply(Command::ResolveChoice {
+        choice: choice.id,
+        option: 0,
+        payload: None,
+    })
+    .unwrap();
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(guild.roster.contains(&HeroId(600)));
+    assert!(matches!(
+        guild.heroes[&HeroId(600)].origin,
+        Origin::Mission { .. }
+    ));
+    assert_eq!(guild.pending_invites.len(), 1, "no sibling removed");
+    assert_eq!(guild.pending_invites[0].hero.id, recruit);
+    assert!(guild.history.iter().all(|r| r.recruited.is_none()));
+    assert!(game.drain_events().iter().any(|e| matches!(
+        e.kind,
+        EventKind::HeroRecruited {
+            hero: HeroId(600),
+            from_run: None,
+            ..
+        }
+    )));
 }

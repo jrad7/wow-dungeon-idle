@@ -183,12 +183,14 @@ pub enum EventKind {
     HeroRecruited {
         hero: HeroId,
         name: String,
-        from_run: RunId,
+        /// `None` for a mission recruit (spec 07 §3.10).
+        from_run: Option<RunId>,
     },
     /// A random went into `Guild.pending_invites` as a frozen candidate.
     CandidateQueued {
         hero: HeroId,
-        run: RunId,
+        /// `None` for a mission recruit (spec 07 §3.10).
+        run: Option<RunId>,
     },
     /// A queued candidate left the queue without joining.
     CandidateDropped {

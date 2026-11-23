@@ -23,6 +23,37 @@ use crate::stats;
 /// The tag that marks random starter gear (spec 08 §3.6).
 const RANDOM_GEAR_TAG: &str = "random_gear";
 
+/// Whether `item` is random gear (tagged `random_gear`, spec 08 §3.6): the
+/// pool of starter gear, and of a mission's gear pick (spec 07 §3.10).
+pub(crate) fn is_random_gear(item: &ItemDef) -> bool {
+    item.tags.iter().any(|t| t == RANDOM_GEAR_TAG)
+}
+
+/// Spec 07 §3.10 Gear pick, the pool: the `random_gear` items whose
+/// `armor_type` is in `armor_types` and whose `required_level` is at most
+/// `level`, keeping only those of the highest `required_level` present, in
+/// content order. Empty when none fits.
+pub(crate) fn mission_gear_pool<'c>(
+    content: &'c ContentDb,
+    armor_types: &[ArmorType],
+    level: u8,
+) -> Vec<&'c ItemDef> {
+    let fits: Vec<&ItemDef> = content
+        .table::<idle_content::id::kind::Item>()
+        .iter()
+        .map(|(_, i)| i)
+        .filter(|i| {
+            is_random_gear(i) && armor_types.contains(&i.armor_type) && i.required_level <= level
+        })
+        .collect();
+    let Some(top) = fits.iter().map(|i| i.required_level).max() else {
+        return Vec::new();
+    };
+    fits.into_iter()
+        .filter(|i| i.required_level == top)
+        .collect()
+}
+
 /// Whether an item of `kind` goes into `slot` for `class` (spec 08 §3.4
 /// table): a one-hander also fits the off hand of a dual-wielding class.
 /// Public as [`crate::slot_fits`], so a screen narrowing gear to a slot asks
@@ -231,7 +262,7 @@ pub(crate) fn roll_random_gear(
             .iter()
             .map(|(_, i)| i)
             .filter(|i| {
-                i.tags.iter().any(|t| t == RANDOM_GEAR_TAG)
+                is_random_gear(i)
                     && (lo..=hi).contains(&i.required_level)
                     && can_equip(i, class, hero.level, slot)
             })

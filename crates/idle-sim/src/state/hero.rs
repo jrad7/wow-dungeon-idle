@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use idle_content::combat::Gambit;
 use idle_content::common::{Faction, Rarity};
-use idle_content::id::{ClassId, RaceId, SpecId, TalentId, TraitId};
+use idle_content::id::{ClassId, MissionDefId, RaceId, SpecId, TalentId, TraitId};
 use idle_content::progression::Slot;
 use serde::{Deserialize, Serialize};
 
@@ -94,7 +94,7 @@ pub struct TalentPick {
 }
 
 /// Where a hero came from (spec 07 §4.1).
-#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum Origin {
     /// The player's first hero; never dismissable (`[GUILD-004]`).
@@ -106,6 +106,12 @@ pub enum Origin {
     /// A generated teammate for one run (spec 07 §3.4).
     Random {
         run: RunId,
+    },
+    /// Recruited by a guild mission (spec 07 §3.10, issue #61); `tick` is
+    /// when the mission finished.
+    Mission {
+        mission: MissionDefId,
+        tick: Tick,
     },
 }
 

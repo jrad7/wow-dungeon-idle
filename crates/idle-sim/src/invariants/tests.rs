@@ -438,7 +438,8 @@ fn ids_row_random_also_queued() {
             .pending_invites
             .push(Candidate {
                 hero,
-                source_run,
+                source_run: Some(source_run),
+                mission: None,
                 queued_tick: Tick::ZERO,
             });
     };

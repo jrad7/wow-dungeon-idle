@@ -11,7 +11,7 @@ use idle_content::ContentDb;
 use idle_content::common::{Faction, Rarity, Resource, Role};
 use idle_content::guild::{RaceDef, TraitDef, TraitPool};
 use idle_content::id::{ClassId, kind};
-use idle_content::key::{DungeonKey, SpecKey, TraitKey};
+use idle_content::key::{SpecKey, TraitKey};
 
 use crate::loot::gear::{self, GearFor};
 use crate::rng::{Rng, Stream};
@@ -28,12 +28,16 @@ pub(crate) struct GenContext<'a> {
     pub chosen: &'a [&'a Hero],
     /// The level base when `chosen` is empty: the Created hero's level.
     pub fallback_level: u8,
-    pub dungeon: DungeonKey,
+    /// The `[lo, hi]` a generated level is clamped to: the dungeon's
+    /// `level_range` for a run, `[min_level, level_cap]` for a mission
+    /// recruit (spec 07 §3.10).
+    pub level_range: [u8; 2],
     /// Lower-cased names of the roster and the party so far; generated
     /// names are added as they are made (`[GUILD-015]`).
     pub taken_names: BTreeSet<String>,
-    /// The run the heroes are made for (`Origin::Random`).
-    pub run: RunId,
+    /// The origin every generated hero gets: `Origin::Random { run }` for a
+    /// run's randoms, `Origin::Mission` for a mission recruit.
+    pub origin: Origin,
     pub tick: Tick,
     /// Specs for the first heroes, in order (the mass-simulation harness's
     /// fixed compositions, spec 12 §3.5): each skips the role and spec
@@ -128,7 +132,7 @@ fn one(
     let race = fits[rng.range(Stream::HeroGen, "race", 0..=fits.len() - 1)];
     // 4. Level: the base ± `level_jitter`, no lower than `floor_level`,
     //    then inside the dungeon's range (`[GUILD-012]`).
-    let [lo, hi] = content.get(gx.dungeon).level_range;
+    let [lo, hi] = gx.level_range;
     let j = i16::from(gt.level_jitter);
     let jitter = rng.range(Stream::HeroGen, "level", -j..=j);
     let level = u8::try_from(
@@ -189,7 +193,7 @@ fn one(
             spec: spec_key,
             level,
             rarity,
-            obtained: (gx.run, gx.tick),
+            obtained: (obtained_run(&gx.origin), gx.tick),
         },
     );
     // 9. Appearance.
@@ -243,8 +247,17 @@ fn one(
         equipment,
         inventory: Vec::new(),
         appearance,
-        origin: Origin::Random { run: gx.run },
+        origin: gx.origin.clone(),
         lifetime: HeroStats::default(),
+    }
+}
+
+/// The run starter gear records as where it was obtained: the run for a
+/// run's random, else `RunId(0)` (as for a created hero's gear).
+fn obtained_run(origin: &Origin) -> RunId {
+    match origin {
+        Origin::Random { run } | Origin::Recruited { run, .. } => *run,
+        Origin::Created | Origin::Mission { .. } => RunId(0),
     }
 }
 

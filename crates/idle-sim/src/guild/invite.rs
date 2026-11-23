@@ -284,7 +284,7 @@ pub(crate) fn resolve_invite(ctx: &mut Ctx<'_>, option: u8, payload: Option<Choi
                 // Validated: a non-created roster hero.
                 let _ = roster::dismiss(ctx, out);
             }
-            recruit(ctx, hero, run_id);
+            recruit(ctx, hero, Some(run_id));
         }
         Some(InviteOption::Queue { slot }) => {
             let Some(hero) = run
@@ -298,7 +298,8 @@ pub(crate) fn resolve_invite(ctx: &mut Ctx<'_>, option: u8, payload: Option<Choi
                 ctx,
                 Candidate {
                     hero,
-                    source_run: run_id,
+                    source_run: Some(run_id),
+                    mission: None,
                     queued_tick: now,
                 },
             );
@@ -308,16 +309,20 @@ pub(crate) fn resolve_invite(ctx: &mut Ctx<'_>, option: u8, payload: Option<Choi
 }
 
 /// `hero` joins the roster from `run` (`Origin::Recruited`, its
-/// `recruited_tick`), the run's record names it, `HeroRecruited`. Gear
+/// `recruited_tick`), the run's record names it, `HeroRecruited`. A mission
+/// recruit (`run` is `None`, spec 07 §3.10) keeps its `Origin::Mission` and
+/// marks no run. Gear
 /// content no longer has (quarantined at load, spec 11 §3.6) goes to its own
 /// inventory (`[PROG-058]`), `ItemUnequipped`: a roster hero never wears it.
-fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
+fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: Option<RunId>) {
     let now = ctx.state.tick;
     let Some(guild) = ctx.state.guild.as_mut() else {
         return;
     };
     let id = hero.id;
-    hero.origin = Origin::Recruited { run, tick: now };
+    if let Some(run) = run {
+        hero.origin = Origin::Recruited { run, tick: now };
+    }
     hero.lifetime.recruited_tick = Some(now);
     let name = hero.name.clone();
     let quarantined: Vec<_> = hero
@@ -335,7 +340,7 @@ fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
     }
     guild.roster.push(id);
     guild.heroes.insert(id, hero);
-    if let Some(r) = guild.history.iter_mut().find(|r| r.run == run) {
+    if let Some(r) = run.and_then(|run| guild.history.iter_mut().find(|r| r.run == run)) {
         r.recruited = Some(id);
     }
     ctx.events.emit(
@@ -359,8 +364,9 @@ fn recruit(ctx: &mut Ctx<'_>, mut hero: Hero, run: RunId) {
 }
 
 /// Pushes a candidate onto the queue (`CandidateQueued`); past
-/// `pending_invites_max` the oldest go (`[GUILD-024]`).
-fn queue(ctx: &mut Ctx<'_>, candidate: Candidate) {
+/// `pending_invites_max` the oldest go (`[GUILD-024]`). Also the way a
+/// mission recruit enters the queue (spec 07 §3.10, `[GUILD-045]`).
+pub(crate) fn queue(ctx: &mut Ctx<'_>, candidate: Candidate) {
     let now = ctx.state.tick;
     let max = usize::from(ctx.content.tuning().guild.pending_invites_max);
     let Some(guild) = ctx.state.guild.as_mut() else {
@@ -478,9 +484,10 @@ pub(crate) fn resolve_offline(ctx: &mut Ctx<'_>, option: u8, payload: Option<Cho
         );
         return;
     }
+    // A mission candidate (no source run) has no siblings.
     let (siblings, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut guild.pending_invites)
         .into_iter()
-        .partition(|o| o.source_run == c.source_run);
+        .partition(|o| c.source_run.is_some() && o.source_run == c.source_run);
     guild.pending_invites = rest;
     if let Some(ChoicePayload::Dismiss(out)) = payload {
         // Validated: a non-created roster hero.

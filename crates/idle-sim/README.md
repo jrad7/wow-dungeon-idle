@@ -91,8 +91,11 @@ run, guild, progression, loot, policy, offline, save).
   Format 14 (issue #61) adds guild missions: `Guild.missions` (left out when
   empty), `Guild.mission_board`, `IdCounters.next_mission` and the `mission`
   RNG stream (migration `v13_missions` seeds it from `master_seed`, as
-  `Rng::new` does; fixture `tests/saves/v14.json` holds a mission and a
-  board). On load a board offer content lacks is dropped, and a mission whose
+  `Rng::new` does; fixture `tests/saves/v14.json` holds a mission, a
+  board and a mission recruit in the queue). Under the same format, I61.4
+  adds `Origin::Mission { mission, tick }`, `Candidate.source_run:
+  Option<RunId>` (a `Some` serializes as the bare id, as before) and
+  `Candidate.mission` (left out when `None`). On load a board offer content lacks is dropped, and a mission whose
   def is gone or whose heroes all left the roster is dropped with no reward
   (`LoadWarning::MissionDropped`).
   Reconciliation (`save::reconcile`): unknown items are kept with
@@ -630,7 +633,7 @@ run, guild, progression, loot, policy, offline, save).
   `[GUILD-025]`), rejecting drops it (`Rejected`). Queued names count as
   taken for new randoms. `GuildView.pending_invites` lists the queue.
   Tests: `src/guild/invite_tests.rs`.
-- `guild::missions` (issue #61, task I61.3) — spec 07 §3.10. The tick
+- `guild::missions` (issue #61, tasks I61.3, I61.4) — spec 07 §3.10. The tick
   system `missions` (between `run` and `hub`) redraws `Guild.mission_board`
   when due: up to `board_size` offers by `board_weight` without replacement
   on stream `mission` from defs at or below the top roster level
@@ -639,8 +642,16 @@ run, guild, progression, loot, policy, offline, save).
   `mission_odds`, XP (`xp_bp_of_level` of each hero's `xp_next`, scaled by
   the outcome, through `progression::gain`), gold (`copper_per_level` per
   hero times level, scaled, to `guild.gold_copper`, not the run totals),
-  `MissionFinished` (`[GUILD-042]`, `[GUILD-043]`, `[GUILD-046]`; items and
-  recruits are I61.4). `StartMission` (on the board, hero count, roster,
+  then, unless it failed, items into `guild.bank` unbound (the `loot` table
+  rolled with `Stream::Mission`, and the gear pick `loot::gear::
+  mission_gear_pool`, each twice on a critical; `[GUILD-047]`) and a recruit
+  (five randoms by `generate_heroes` with `level_range [min_level,
+  level_cap]` and `Origin::Mission`, one kept by `mission_recruit`, queued by
+  `invite::queue` with no source run; `[GUILD-045]`), and last
+  `MissionFinished` (`[GUILD-042]`, `[GUILD-043]`, `[GUILD-046]`).
+  `CandidateQueued.run` and `HeroRecruited.from_run` are `None` for a
+  mission recruit; accepting one keeps `Origin::Mission`, removes no
+  sibling and marks no run record. `StartMission` (on the board, hero count, roster,
   busy, level; takes the offer, `MissionStarted`, `[GUILD-040]`) and
   `RecallMission` (no draw, no reward, `MissionRecalled`, `[GUILD-044]`) in
   `Hub`/`HubChoice`. A busy hero (`Guild::mission_of`) is refused by

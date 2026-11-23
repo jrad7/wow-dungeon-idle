@@ -40,19 +40,22 @@ pub(crate) fn plugin(app: &mut App) {
         .add_systems(Update, build_candidates.run_if(in_state(AppState::Hub)));
 }
 
-/// Where a candidate came from: the dungeon of its run, by the guild's history, else the run's number.
+/// Where a candidate came from: its mission's name for a mission recruit; else the dungeon of its
+/// run, by the guild's history, else the run's number.
 pub fn origin(snapshot: &Snapshot, candidate: &CandidateView) -> String {
-    let record = snapshot.guild.as_ref().and_then(|g| {
-        g.history
-            .iter()
-            .find(|r| r.record.run == candidate.source_run)
-    });
+    let Some(run) = candidate.source_run else {
+        return match &candidate.mission {
+            Some(name) => format!("From mission {name}"),
+            None => "From a mission".to_owned(),
+        };
+    };
+    let record = snapshot
+        .guild
+        .as_ref()
+        .and_then(|g| g.history.iter().find(|r| r.record.run == run));
     match record {
-        Some(record) => format!(
-            "From {}, run {}",
-            record.dungeon_name, candidate.source_run.0
-        ),
-        None => format!("From run {}", candidate.source_run.0),
+        Some(record) => format!("From {}, run {}", record.dungeon_name, run.0),
+        None => format!("From run {}", run.0),
     }
 }
 
