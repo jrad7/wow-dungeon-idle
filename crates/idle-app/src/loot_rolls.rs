@@ -826,8 +826,8 @@ pub struct ResultItem {
     pub icon: Option<IconRef>,
     pub quality: Option<Quality>,
     pub rolls: Vec<ResultRoll>,
-    /// "Won by NAME!", "NAME takes it", "Goes to NAME" (the quiet roll, `[PROG-059]`), or "To the
-    /// guild bank" (no guild hero to take it).
+    /// "Won by NAME!", "NAME takes it", "Goes to NAME" (the quiet roll, `[PROG-059]`), or "The
+    /// randoms keep it" (no guild hero to take it; run loot never enters the guild bank, issue #63).
     pub outcome: String,
     /// A guild hero won it: the celebration.
     pub guild_win: bool,
@@ -882,7 +882,7 @@ pub fn results_model(
                 Some(w) => format!("{} takes it", w.name),
                 None => match r.assigned {
                     Some(h) => format!("Goes to {}", hero_name(h)),
-                    None => "To the guild bank".to_owned(),
+                    None => "The randoms keep it".to_owned(),
                 },
             };
             ResultItem {

@@ -269,7 +269,7 @@ fn locking_each_item_answers_the_batch_and_the_run_reaches_the_boon_pick() {
             all.iter().any(|t| t.starts_with("Won by ")
                 || t.ends_with(" takes it")
                 || t.starts_with("Goes to ")
-                || t == "To the guild bank"),
+                || t == "The randoms keep it"),
             "an outcome line: {all:?}"
         );
     }
@@ -426,7 +426,7 @@ fn is_outcome(t: &str) -> bool {
     t.starts_with("Won by ")
         || t.ends_with(" takes it")
         || t.starts_with("Goes to ")
-        || t == "To the guild bank"
+        || t == "The randoms keep it"
 }
 
 // [PRES-114] [PRES-020] Issue #15: with auto-pick on, the policy answers a boss's loot rolls and no
@@ -625,7 +625,7 @@ fn results_name_the_winner_and_sort_the_rolls() {
             .all(|r| r.choice == LootRollChoice::Greed && r.roll.is_some()),
         "with no Need the Greeds roll"
     );
-    assert_eq!(items[2].outcome, "To the guild bank");
+    assert_eq!(items[2].outcome, "The randoms keep it");
     assert!(items[2].rolls.is_empty() && !items[2].guild_win);
     // The numbers tick up across an item's turn and land on the roll.
     assert_eq!(ticker_value(0.0, 0.6, 90), None);

@@ -90,6 +90,9 @@ pub(crate) fn duration(ticks: u64) -> String {
 }
 
 /// What the summary says of a finished run. `run` names the party's slots.
+/// The summary's line under the loot of a run with no guild hero (issue #63, D2 (a)).
+pub const RANDOMS_KEPT_LOOT: &str = "  No guild hero in the party: the randoms kept the loot.";
+
 pub fn summary_text(tally: &RunTally, content: &ContentDb, run: Option<&RunView>) -> SummaryText {
     let line = |text: String| Line {
         text,
@@ -177,6 +180,14 @@ pub fn summary_text(tally: &RunTally, content: &ContentDb, run: Option<&RunView>
         };
         let tone = def.map_or(Tone::Dim, |d| Tone::Quality(d.quality));
         lines.push(Line { text, tone });
+    }
+    // [PROG-058] issue #63: run loot never enters the guild bank; with no guild hero it leaves with the
+    // randoms, so the list says where it went.
+    if !tally.loot.is_empty() && record.party.iter().all(|m| m.hero.is_none()) {
+        lines.push(Line {
+            text: RANDOMS_KEPT_LOOT.to_owned(),
+            tone: Tone::Dim,
+        });
     }
 
     let boons: Vec<String> = record
@@ -482,5 +493,51 @@ mod tests {
             modifiers: Vec::new(),
         });
         assert_eq!(tally, RunTally::default());
+    }
+
+    // [PROG-058] issue #63: a run of five randoms keeps none of its loot (it never enters the guild
+    // bank), and the summary says so under the loot; a run with a guild hero does not.
+    #[test]
+    fn a_run_of_randoms_says_who_kept_the_loot() {
+        let db = db();
+        let (_, item) = db.table::<kind::Item>().iter().next().expect("an item");
+        let tally_for = |record: RunRecord| {
+            let mut tally = RunTally::default();
+            for kind in [
+                EventKind::LootDropped {
+                    item_instance: idle_sim::state::ItemInstanceId(1),
+                    item: item.id.as_str().to_owned(),
+                    count: 1,
+                    from: idle_sim::events::LootSource::Chest {
+                        table: "loot:x".to_owned(),
+                    },
+                },
+                EventKind::RunFinished {
+                    outcome: RunOutcome::Cleared,
+                    summary: record,
+                },
+            ] {
+                tally.note(&kind);
+            }
+            tally
+        };
+        let has_note = |tally: &RunTally| {
+            summary_text(tally, &db, None)
+                .lines
+                .iter()
+                .any(|l| l.text == RANDOMS_KEPT_LOOT && l.tone == Tone::Dim)
+        };
+
+        let randoms = record(&db, RunOutcome::Cleared);
+        assert!(randoms.party.iter().all(|m| m.hero.is_none()));
+        assert!(has_note(&tally_for(randoms.clone())), "five randoms");
+
+        let mut guild = randoms.clone();
+        guild.party[0].hero = Some(idle_sim::state::HeroId(1));
+        assert!(!has_note(&tally_for(guild)), "a guild hero took it");
+
+        let mut empty = tally_for(randoms);
+        empty.loot.clear();
+        assert!(!has_note(&empty), "no loot, no note");
     }
 }

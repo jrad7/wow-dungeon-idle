@@ -477,8 +477,9 @@ run, guild, progression, loot, policy, offline, save).
   fight's party totals to `PartyMember.totals`; `settle(outcome)` drops
   what is in flight (offer, queued outcome, bonus loot, sequence, pending
   run choice), assigns every unbound bag item (`LootAssigned` each, bag
-  order) and moves each into its bound hero's `Hero.inventory` (the legacy
-  `Guild.bank` only when no roster hero holds the binding, a harness), coin
+  order) and moves each into its bound hero's `Hero.inventory` (an item
+  with no roster hero to hold it, as in a run of five randoms, leaves with
+  the randoms; run loot never enters `Guild.bank`, issue #63), coin
   to the guild (`[PROG-051]`, `[PROG-058]`), guild XP (`clear_guild_xp` if `Run.cleared` else
   `wipe_guild_xp`, × the modifier's `reward_mult_bp`, `GuildXpGained`,
   `GuildLevelUp` along `guild_xp_curve`, each followed by `DungeonUnlocked`
