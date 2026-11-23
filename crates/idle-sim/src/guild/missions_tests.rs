@@ -1067,3 +1067,80 @@ fn accepting_a_mission_candidate_keeps_mission_origin() {
         }
     )));
 }
+
+// [GUILD-053] [GUILD-045] With auto-pick on, the hub's question about a
+// mission recruit waits for the player (issue #64): ticks change nothing,
+// the candidate stays queued, and the player's Accept puts it on the roster
+// with `Origin::Mission`.
+#[test]
+fn auto_pick_leaves_a_mission_recruit_to_the_player() {
+    let (mut game, _) = recruit_drive(&[20], |g| g.state.settings.auto_pick = true);
+    // The hub asks on the next tick; auto-pick must not answer it.
+    for _ in 0..20 {
+        game.tick();
+    }
+    let events = game.drain_events();
+    assert!(
+        events
+            .iter()
+            .all(|e| !matches!(e.kind, EventKind::CandidateDropped { .. })),
+        "{events:?}"
+    );
+    let recruit = game.state.guild.as_ref().unwrap().pending_invites[0]
+        .hero
+        .id;
+    let choice = game.pending_choice().expect("the hub asks").clone();
+    assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
+    assert!(!game.auto_answers_choice());
+    let before = game.now();
+    game.tick();
+    assert_eq!(game.now(), before, "time waits for the player");
+    assert_eq!(game.pending_choice().map(|c| c.id), Some(choice.id));
+    game.apply(Command::ResolveChoice {
+        choice: choice.id,
+        option: 0,
+        payload: None,
+    })
+    .unwrap();
+    let guild = game.state.guild.as_ref().unwrap();
+    assert!(guild.roster.contains(&recruit));
+    assert!(matches!(
+        guild.heroes[&recruit].origin,
+        Origin::Mission { .. }
+    ));
+    assert!(guild.pending_invites.is_empty());
+}
+
+// [GUILD-053] [SIM-002] A candidate from an offline run is still answered by
+// auto-pick within a tick, as before (ADR-0024 (1)).
+#[test]
+fn auto_pick_still_answers_a_run_candidate() {
+    let mut game = hub(35);
+    game.state.settings.auto_pick = true;
+    let mut h = Hero::stand_in("spec:priest.holy", 14);
+    h.id = HeroId(600);
+    h.name = "Runner".into();
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .pending_invites
+        .push(Candidate {
+            hero: h,
+            source_run: Some(RunId(9000)),
+            mission: None,
+            queued_tick: Tick(0),
+        });
+    // One tick asks, the next answers by policy.
+    game.tick();
+    game.tick();
+    assert!(game.pending_choice().is_none());
+    assert!(
+        game.state
+            .guild
+            .as_ref()
+            .unwrap()
+            .pending_invites
+            .is_empty()
+    );
+}

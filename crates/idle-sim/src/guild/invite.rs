@@ -433,6 +433,26 @@ pub(crate) fn hub(ctx: &mut Ctx<'_>) {
     policy::request(ctx, ChoiceKind::OfflineRecruit, options, None);
 }
 
+/// Whether `choice` is the hub's `OfflineRecruit` about a candidate from a
+/// mission: only the player answers that one, never auto-pick
+/// (`[GUILD-053]`, issue #64). The player has just collected the mission, and
+/// the recruit is its whole reward.
+pub(crate) fn player_only(state: &GameState, choice: &Choice) -> bool {
+    if choice.kind != ChoiceKind::OfflineRecruit {
+        return false;
+    }
+    let Some(guild) = state.guild.as_ref() else {
+        return false;
+    };
+    let Some(crate::state::HubOffer::OfflineRecruit { hero }) = guild.offer else {
+        return false;
+    };
+    guild
+        .pending_invites
+        .iter()
+        .any(|c| c.hero.id == hero && c.mission.is_some())
+}
+
 /// `OfflineRecruit` withdrawn (ADR-0025 (1c)): the hub stops offering; the
 /// candidate stays where it is in the queue, and [`hub`] asks again once
 /// the game is online, unless overflow has dropped it (`[GUILD-024]`).

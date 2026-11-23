@@ -39,9 +39,14 @@ pub(crate) fn system(ctx: &mut Ctx<'_>) {
 
 /// The option auto-pick would resolve the pending choice with, if there is
 /// a choice and the resolver accepts that option without a payload. `Game::tick` stays a
-/// no-op when this is `None`, so time never runs while a choice waits.
+/// no-op when this is `None`, so time never runs while a choice waits. A
+/// choice only the player answers (a mission recruit, `[GUILD-053]`) is
+/// always `None`.
 pub(crate) fn decision(content: &ContentDb, state: &GameState) -> Option<u8> {
     let choice = state.pending_choice.as_ref()?;
+    if crate::guild::invite::player_only(state, choice) {
+        return None;
+    }
     // Policy answers without a payload, so an option the resolver rejects
     // without one (accepting a recruit into a full roster, `[GUILD-023]`)
     // is out of play, as if greyed out.

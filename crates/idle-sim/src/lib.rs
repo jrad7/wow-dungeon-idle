@@ -177,6 +177,17 @@ impl Game {
         commands::apply(&mut self.ctx(), command)
     }
 
+    /// Whether the next tick answers the pending choice by policy: a choice
+    /// is pending, auto-pick is on (or the game is offline, `[SIM-042]`), and
+    /// the policy has an answer for it. False for a choice only the player
+    /// answers, such as a mission recruit (spec 07 `[GUILD-053]`), so the
+    /// app can show that one's options with auto-pick on.
+    pub fn auto_answers_choice(&self) -> bool {
+        self.state.pending_choice.is_some()
+            && self.state.auto_pick()
+            && policy::decision(&self.content, &self.state).is_some()
+    }
+
     /// Advances 100 ms of game time through the system table. While a
     /// choice waits for the player this is a no-op, clock included
     /// (`[SIM-002]`). With auto-pick on, the tick runs only if the policy
@@ -184,9 +195,7 @@ impl Game {
     /// choice stays pending. Offline simulation forces auto-pick on
     /// (`[SIM-042]`).
     pub fn tick(&mut self) {
-        if self.state.pending_choice.is_some()
-            && !(self.state.auto_pick() && policy::decision(&self.content, &self.state).is_some())
-        {
+        if self.state.pending_choice.is_some() && !self.auto_answers_choice() {
             return;
         }
         let mut ctx = self.ctx();
