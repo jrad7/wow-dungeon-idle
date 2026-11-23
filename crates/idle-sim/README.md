@@ -183,6 +183,9 @@ run, guild, progression, loot, policy, offline, save).
   `inventory` (roster order) then the legacy bank; `ItemView.holder` names the hero holding it
   (`None` in the bank), and its `upgrades`/`contributions` are for the holder only (`[PROG-058]`).
   `HeroView.stats` is the `StatBlock` the next fight starts with, by way of `combat::setup::preview`.
+  `HeroView.stat_steps` (`StatSteps { base, with_gear }`) is the same at earlier stages: `base` with
+  nothing worn and no talents (class table, rarity, traits), `with_gear` adding worn items and their
+  on-equip auras; the hero sheet colours a stat above `base` (issue #60, `[PRES-136]`).
   `HeroView.look` is the hero's `CharacterLook` (race display id, class, appearance, worn gear's display ids),
   built by `run::character_look` as `PartyMemberView.look` is: the hub's party stage draws it (issue #19).
   `GuildView` has `history` and `totals`. **A snapshot allocates**: every string, every hero's

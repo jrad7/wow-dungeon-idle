@@ -293,6 +293,9 @@ pub struct HeroView {
     /// Base, gear, rarity, talents, traits and item auras, as the next fight
     /// would start it with no run auras (spec 04 §3.2).
     pub stats: StatBlock,
+    /// `stats` at the earlier stages, for the hero sheet's raised-stat colour
+    /// and breakdown (issue #60, `[PRES-136]`).
+    pub stat_steps: StatSteps,
     /// What hero creation and the hero sheet draw (`[PRES-031]`).
     pub appearance: Appearance,
     /// The body with its worn gear, as a run's `PartyMemberView` gives it: what the Guild
@@ -314,6 +317,19 @@ pub struct HeroView {
     /// a run or be dismissed (`[GUILD-041]`). `None` for a candidate or a
     /// run copy.
     pub busy: Option<MissionId>,
+}
+
+/// A hero's stats before gear and before talents (issue #60). Each stage is
+/// built as the next fight would build it, with no run auras; `HeroView.stats`
+/// is the last stage. A talent's multiplier also scales gear, so that cross
+/// term counts as the talent's part.
+#[derive(Serialize, Clone, Debug, PartialEq, Default)]
+pub struct StatSteps {
+    /// Nothing worn and no talents: the class table for the level, rarity and
+    /// traits, who the hero is (issue #60 D1).
+    pub base: StatBlock,
+    /// `base` plus worn items and their on-equip auras, still no talents.
+    pub with_gear: StatBlock,
 }
 
 /// One picked talent: its tier and content id.
@@ -1184,6 +1200,26 @@ fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
 }
 
 fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
+    // Save loading refuses a hero whose spec content lacks (spec 11 §3.6).
+    let (stats, stat_steps) = crate::run::encounter::hero_member(content, h).map_or_else(
+        || (StatBlock::default(), StatSteps::default()),
+        |m| {
+            let stats_of = |m: &setup::Member| setup::preview(content, m, now).stats;
+            let geared = setup::Member {
+                talents: Vec::new(),
+                ..m.clone()
+            };
+            let bare = setup::Member {
+                items: Vec::new(),
+                ..geared.clone()
+            };
+            let steps = StatSteps {
+                base: stats_of(&bare),
+                with_gear: stats_of(&geared),
+            };
+            (stats_of(&m), steps)
+        },
+    );
     HeroView {
         id: h.id,
         name: h.name.clone(),
@@ -1193,11 +1229,8 @@ fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
         level: h.level,
         xp: h.xp,
         rarity: h.rarity,
-        // Save loading refuses a hero whose spec content lacks (spec 11 §3.6).
-        stats: crate::run::encounter::hero_member(content, h)
-            .map_or_else(StatBlock::default, |m| {
-                setup::preview(content, &m, now).stats
-            }),
+        stats,
+        stat_steps,
         appearance: h.appearance,
         look: crate::run::character_look(content, h),
         traits: h.traits.iter().map(|t| t.as_str().to_owned()).collect(),
@@ -1271,6 +1304,51 @@ mod tests {
         assert_eq!(view.look, crate::run::character_look(&content, &hero));
         assert_eq!(view.look.gear.get(&Slot::Chest), Some(&shown.display_id));
         assert_eq!(view.look.appearance, view.appearance);
+    }
+
+    // [PRES-136] With nothing worn and no talents, every stage is the same.
+    #[test]
+    fn a_bare_hero_has_every_stage_equal() {
+        let content = base();
+        let hero = Hero::stand_in("spec:warrior.protection", 15);
+        let view = hero_view(&content, &hero, Tick(0));
+        assert_ne!(view.stats, StatBlock::default());
+        assert_eq!(view.stat_steps.base, view.stat_steps.with_gear);
+        assert_eq!(view.stat_steps.with_gear, view.stats);
+    }
+
+    // [PRES-136] Worn armor raises `with_gear` over `base`, and an armor talent raises
+    // `stats` over `with_gear`; `base` is the bare hero.
+    #[test]
+    fn gear_and_talents_raise_the_stages_in_order() {
+        let content = base();
+        let spec = content
+            .table::<kind::Spec>()
+            .key_str("spec:warrior.protection")
+            .expect("protection");
+        let armored = content
+            .table::<kind::Item>()
+            .iter()
+            .map(|(_, i)| i)
+            .find(|i| stats::gear(&content, spec, [*i]).armor > 0)
+            .expect("content has an item with armor");
+        let bare = Hero::stand_in("spec:warrior.protection", 15);
+        let mut hero = bare.clone();
+        hero.equipment
+            .insert(Slot::Chest, instance(armored.id.as_str()));
+        hero.talents.push(crate::state::TalentPick {
+            tier: 10,
+            talent: idle_content::id::TalentId::new("talent:warrior.protection.toughness").unwrap(),
+        });
+        let view = hero_view(&content, &hero, Tick(0));
+        let steps = &view.stat_steps;
+        assert!(steps.base.armor < steps.with_gear.armor, "{steps:?}");
+        assert!(
+            steps.with_gear.armor < view.stats.armor,
+            "{steps:?} {:?}",
+            view.stats
+        );
+        assert_eq!(steps.base, hero_view(&content, &bare, Tick(0)).stats);
     }
 
     // [PRES-063] A fixture item to the lines it shows: a stand-in with stats of every
