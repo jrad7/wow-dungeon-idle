@@ -864,10 +864,16 @@ fn character_page(
         small(fonts, format!("{} XP", hero.xp), theme::TEXT_DIM),
     ));
     commands.spawn((ChildOf(about), heading(fonts, "Stats")));
-    for (name, value) in stat_rows(db, hero) {
-        let at = row(commands, about, None);
-        label(commands, at, fonts, &name);
-        commands.spawn((ChildOf(at), body_text(fonts, value, theme::TEXT)));
+    // [PRES-136] a stat above the hero's base is green, its parts on hover (issue #60).
+    for stat in stat_rows(db, hero) {
+        let at = row(commands, about, (!stat.tip.is_empty()).then_some(stat.tip));
+        label(commands, at, fonts, &stat.label);
+        let colour = if stat.raised {
+            theme::UPSIDE
+        } else {
+            theme::TEXT
+        };
+        commands.spawn((ChildOf(at), body_text(fonts, stat.value, colour)));
     }
     commands.spawn((ChildOf(about), heading(fonts, "Traits")));
     for id in &hero.traits {

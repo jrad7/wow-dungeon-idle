@@ -14,7 +14,7 @@ use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
 use idle_sim::state::{HeroId, ItemInstanceId};
 
 use crate::tooltips::{HeroNames, percent_bp, resource_amount, resource_label};
-use crate::ui::{Part, theme};
+use crate::ui::{Part, TipLine, TipTone, theme};
 
 /// Every slot, in `Slot`'s order (spec 08 §3.4).
 pub const SLOTS: [Slot; 17] = [
@@ -150,23 +150,124 @@ pub fn resource_of(db: &ContentDb, hero: &HeroView) -> String {
         .to_owned()
 }
 
-/// The stat table (spec 04 §3.1): our own seven stats, then speed, as label and value. The pool reads
-/// as a player reads it, Rage out of 100 ([`resource_amount`]).
-pub fn stat_rows(db: &ContentDb, hero: &HeroView) -> Vec<(String, String)> {
-    let stats = &hero.stats;
-    vec![
-        ("Health".to_owned(), stats.health.to_string()),
+/// One row of the stat table: the label, the shown total, whether it is above the hero's base, and
+/// the hover breakdown (empty when gear and talents add nothing; issue #60, `[PRES-136]`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct StatRow {
+    pub label: String,
+    pub value: String,
+    pub raised: bool,
+    pub tip: Vec<TipLine>,
+}
+
+/// The stat table (spec 04 §3.1): our own seven stats, then speed. The pool reads as a player reads
+/// it, Rage out of 100 ([`resource_amount`]). Each total is the sim's `HeroView.stats` (gear and
+/// talents in); a total above `stat_steps.base` (no gear, no talents; issue #60 D1) is `raised`, and
+/// its tip splits it into Base, Gear and Talents parts (D2). The app adds no stat: the three stages
+/// are the sim's (`[ARCH-040]`).
+pub fn stat_rows(db: &ContentDb, hero: &HeroView) -> Vec<StatRow> {
+    let (base, gear, full) = (
+        &hero.stat_steps.base,
+        &hero.stat_steps.with_gear,
+        &hero.stats,
+    );
+    let pool = resource_kind(db, hero);
+    let int = |v: i64| v.to_string();
+    let amount = |v: i64| resource_amount(db, pool, v);
+    let pct = |v: i64| percent_bp(i32::try_from(v).unwrap_or(i32::MAX));
+    let rows: [(String, [i64; 3], &Format<'_>); 8] = [
+        (
+            "Health".to_owned(),
+            [base.health, gear.health, full.health].map(i64::from),
+            &int,
+        ),
         (
             resource_of(db, hero),
-            resource_amount(db, resource_kind(db, hero), i64::from(stats.resource_max)),
+            [base.resource_max, gear.resource_max, full.resource_max].map(i64::from),
+            &amount,
         ),
-        ("Attack Power".to_owned(), stats.attack_power.to_string()),
-        ("Spell Power".to_owned(), stats.spell_power.to_string()),
-        ("Armor".to_owned(), stats.armor.to_string()),
-        ("Haste".to_owned(), percent_bp(stats.haste_bp)),
-        ("Crit".to_owned(), percent_bp(stats.crit_bp)),
-        ("Speed".to_owned(), percent_bp(stats.speed_bp)),
-    ]
+        (
+            "Attack Power".to_owned(),
+            [base.attack_power, gear.attack_power, full.attack_power].map(i64::from),
+            &int,
+        ),
+        (
+            "Spell Power".to_owned(),
+            [base.spell_power, gear.spell_power, full.spell_power].map(i64::from),
+            &int,
+        ),
+        (
+            "Armor".to_owned(),
+            [base.armor, gear.armor, full.armor].map(i64::from),
+            &int,
+        ),
+        (
+            "Haste".to_owned(),
+            [base.haste_bp, gear.haste_bp, full.haste_bp].map(i64::from),
+            &pct,
+        ),
+        (
+            "Crit".to_owned(),
+            [base.crit_bp, gear.crit_bp, full.crit_bp].map(i64::from),
+            &pct,
+        ),
+        (
+            "Speed".to_owned(),
+            [base.speed_bp, gear.speed_bp, full.speed_bp].map(i64::from),
+            &pct,
+        ),
+    ];
+    rows.into_iter()
+        .map(|(label, steps, fmt)| stat_row(label, steps, fmt))
+        .collect()
+}
+
+/// How a stat's number reads.
+type Format<'a> = dyn Fn(i64) -> String + 'a;
+
+/// A stat's row from its three stages, each formatted by `fmt`. The scalings `fmt` applies (Rage out
+/// of 100, basis points as percent) are linear, so a part formatted alone adds up with the others.
+fn stat_row(label: String, [base, gear, full]: [i64; 3], fmt: &Format<'_>) -> StatRow {
+    let signed = |v: i64| {
+        if v < 0 {
+            format!("-{}", fmt(-v))
+        } else {
+            format!("+{}", fmt(v))
+        }
+    };
+    let raised = full > base;
+    let mut tip = Vec::new();
+    if base != gear || gear != full {
+        tip.push(TipLine::new(
+            label.clone(),
+            TipTone::Title(theme::TEXT_TITLE),
+        ));
+        tip.push(TipLine::new(format!("Base {}", fmt(base)), TipTone::Body));
+        if gear != base {
+            tip.push(TipLine::new(
+                format!("Gear {}", signed(gear - base)),
+                TipTone::Body,
+            ));
+        }
+        if full != gear {
+            tip.push(TipLine::new(
+                format!("Talents {}", signed(full - gear)),
+                TipTone::Body,
+            ));
+        }
+        if raised {
+            tip.push(TipLine::new(
+                format!("{} over base", signed(full - base)),
+                TipTone::Good,
+            ));
+        }
+    }
+    StatRow {
+        label,
+        value: fmt(full),
+        raised,
+        tip,
+    }
 }
 
 /// Lifetime stats (spec 07 §3.9), as label and value.
@@ -453,6 +554,109 @@ mod tests {
             }],
             auras: Vec::new(),
         }
+    }
+
+    /// The created warrior of a fresh game, as the sim shows it.
+    fn warrior() -> HeroView {
+        let mut game = crate::session::Session::new(std::sync::Arc::new(base()), 6);
+        game.apply(
+            serde_json::from_str(
+                r#"{ "CreateHero": {
+                "name": "Hallkeep", "race": "race:orc", "class": "class:warrior",
+                "spec": "spec:warrior.protection",
+                "appearance": { "gender": 0, "skin": 0, "face": 0, "hair_style": 0, "hair_color": 0, "facial_feature": 0 }
+            } }"#,
+            )
+            .expect("parses"),
+        )
+        .expect("hero");
+        game.snapshot().roster.remove(0)
+    }
+
+    /// The hero with every stage of every stat equal to its shown total.
+    fn flat() -> HeroView {
+        let mut hero = warrior();
+        hero.stat_steps.base = hero.stats;
+        hero.stat_steps.with_gear = hero.stats;
+        hero
+    }
+
+    fn row<'a>(rows: &'a [StatRow], label: &str) -> &'a StatRow {
+        rows.iter().find(|r| r.label == label).expect("the row")
+    }
+
+    fn tip_text(row: &StatRow) -> Vec<&str> {
+        row.tip.iter().map(|l| l.text.as_str()).collect()
+    }
+
+    // [PRES-136] issue #60 (D1, D2): a stat above its base is raised, its tip splits it by source.
+    #[test]
+    fn a_stat_above_base_is_raised_with_its_parts() {
+        let db = base();
+        let mut hero = flat();
+        hero.stat_steps.base.armor = 100;
+        hero.stat_steps.with_gear.armor = 140;
+        hero.stats.armor = 154;
+        let rows = stat_rows(&db, &hero);
+        let armor = row(&rows, "Armor");
+        assert!(armor.raised);
+        assert_eq!(armor.value, "154");
+        assert_eq!(
+            tip_text(armor),
+            [
+                "Armor",
+                "Base 100",
+                "Gear +40",
+                "Talents +14",
+                "+54 over base"
+            ]
+        );
+        assert_eq!(armor.tip.last().map(|l| &l.tone), Some(&TipTone::Good));
+    }
+
+    // [PRES-136] issue #60: a stat gear and talents leave alone reads plain, with no tip.
+    #[test]
+    fn an_unchanged_stat_is_plain_with_no_tip() {
+        let db = base();
+        let rows = stat_rows(&db, &flat());
+        assert_eq!(rows.len(), 8);
+        for r in &rows {
+            assert!(!r.raised, "{}", r.label);
+            assert!(r.tip.is_empty(), "{}", r.label);
+        }
+    }
+
+    // [PRES-136] issue #60 (D3): a part that lowers a stat shows signed, and a stat below its base is
+    // not raised.
+    #[test]
+    fn a_lowered_stat_is_plain_with_its_negative_part() {
+        let db = base();
+        let mut hero = flat();
+        hero.stat_steps.base.haste_bp = 500;
+        hero.stat_steps.with_gear.haste_bp = 500;
+        hero.stats.haste_bp = 350;
+        let rows = stat_rows(&db, &hero);
+        let haste = row(&rows, "Haste");
+        assert!(!haste.raised);
+        assert_eq!(tip_text(haste), ["Haste", "Base 5%", "Talents -1.5%"]);
+    }
+
+    // [PRES-136] [PRES-125] issue #60: Rage's parts read out of 100, as its total does.
+    #[test]
+    fn rage_parts_read_out_of_100() {
+        let db = base();
+        let mut hero = flat();
+        hero.stat_steps.base.resource_max = 1000;
+        hero.stat_steps.with_gear.resource_max = 1000;
+        hero.stats.resource_max = 1100;
+        let rows = stat_rows(&db, &hero);
+        let rage = row(&rows, "Rage");
+        assert!(rage.raised);
+        assert_eq!(rage.value, "110");
+        assert_eq!(
+            tip_text(rage),
+            ["Rage", "Base 100", "Talents +10", "+10 over base"]
+        );
     }
 
     fn ids(items: &[&ItemView]) -> Vec<u64> {

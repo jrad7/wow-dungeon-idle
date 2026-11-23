@@ -331,10 +331,8 @@ fn talent_unequip_and_equip_from_the_sheet() {
         texts.iter(world).map(|t| t.0.clone()).collect()
     };
     let db = idle_content::load_dir(content()).expect("the base pack");
-    assert_eq!(
-        idle_app::sheet::model::stat_rows(&db, &before)[1],
-        ("Rage".to_owned(), "100".to_owned())
-    );
+    let rage = &idle_app::sheet::model::stat_rows(&db, &before)[1];
+    assert_eq!((rage.label.as_str(), rage.value.as_str()), ("Rage", "100"));
     assert!(shown.iter().any(|t| t == "Rage"));
     assert!(!shown.iter().any(|t| t == "1000"), "{shown:?}");
 
