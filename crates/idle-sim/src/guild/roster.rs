@@ -8,7 +8,7 @@ use idle_content::tuning::GuildTuning;
 use crate::Ctx;
 use crate::commands::CommandError;
 use crate::events::EventKind;
-use crate::state::{HeroId, Origin};
+use crate::state::{Guild, HeroId, Origin};
 
 /// The guild level for `xp`: the largest index `i` of `guild_xp_curve`
 /// with `curve[i] <= xp` (`[GUILD-005]`); 0 below the first entry, and at
@@ -40,19 +40,7 @@ pub(crate) fn dismiss(ctx: &mut Ctx<'_>, hero: HeroId) -> Result<(), CommandErro
         .guild
         .as_mut()
         .expect("DismissHero is valid in the hub only");
-    if !guild.roster.contains(&hero) {
-        return Err(CommandError::NotInRoster(hero));
-    }
-    if guild
-        .heroes
-        .get(&hero)
-        .is_some_and(|h| h.origin == Origin::Created)
-    {
-        return Err(CommandError::CannotDismissCreated(hero));
-    }
-    if guild.mission_of(hero).is_some() {
-        return Err(CommandError::HeroBusy(hero));
-    }
+    check_dismiss(guild, hero)?;
     guild.roster.retain(|&id| id != hero);
     let ids: Vec<_> = guild
         .heroes
@@ -73,6 +61,27 @@ pub(crate) fn dismiss(ctx: &mut Ctx<'_>, hero: HeroId) -> Result<(), CommandErro
         ctx.state.tick,
         EventKind::HeroDismissed { hero, items: ids },
     );
+    Ok(())
+}
+
+/// Whether `DismissHero` would accept `hero`: in the roster
+/// (`NotInRoster`), not the `Created` hero (`[GUILD-004]`), not on a mission
+/// (`[GUILD-041]`). Also checks the dismiss a recruit's accept names
+/// (`[GUILD-022]`).
+pub(crate) fn check_dismiss(guild: &Guild, hero: HeroId) -> Result<(), CommandError> {
+    if !guild.roster.contains(&hero) {
+        return Err(CommandError::NotInRoster(hero));
+    }
+    if guild
+        .heroes
+        .get(&hero)
+        .is_some_and(|h| h.origin == Origin::Created)
+    {
+        return Err(CommandError::CannotDismissCreated(hero));
+    }
+    if guild.mission_of(hero).is_some() {
+        return Err(CommandError::HeroBusy(hero));
+    }
     Ok(())
 }
 

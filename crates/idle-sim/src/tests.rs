@@ -222,6 +222,11 @@ fn sample(kind: CommandKind) -> Command {
         CommandKind::CollectMission => Command::CollectMission {
             mission: crate::state::MissionId(1),
         },
+        CommandKind::AnswerCandidate => Command::AnswerCandidate {
+            hero: HeroId(1),
+            accept: true,
+            dismiss: Some(HeroId(2)),
+        },
         CommandKind::ResolveChoice => Command::ResolveChoice {
             choice: ChoiceId(1),
             option: 0,
@@ -268,6 +273,7 @@ fn command_matrix_matches_spec() {
         (CommandKind::StartMission, ".XX......"),
         (CommandKind::RecallMission, ".XX......"),
         (CommandKind::CollectMission, ".XX......"),
+        (CommandKind::AnswerCandidate, ".XX......"),
         (CommandKind::ResolveChoice, "..X...X.X"),
         (CommandKind::AbandonRun, "...XXXX.."),
         (CommandKind::AcknowledgeSummary, ".......X."),

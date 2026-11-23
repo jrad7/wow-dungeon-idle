@@ -94,10 +94,11 @@ const SYSTEMS: &[(&str, System)] = &[
     ("policy", policy::system),
     // 3. Walk / combat / rewards, by run phase.
     ("run", run::system),
-    // 4. Missions: board redraw, then missions due; before `hub`, so a recruit
-    //    a mission queued can be put up the same tick (spec 07 §3.10).
+    // 4. Missions: board redraw, then missions due.
     ("missions", guild::missions::system),
-    // 5. An idle hub puts the next queued recruit up (spec 07 §3.7).
+    // 5. With auto-pick on, an idle hub answers queued run recruits at once
+    //    (spec 07 §3.7, issue #65); after the run step, so a run that just
+    //    ended has queued its candidate.
     ("hub", guild::invite::hub),
     // 6. Last, so a save captures the finished tick.
     ("autosave", autosave),

@@ -82,6 +82,15 @@ pub enum Command {
     CollectMission {
         mission: MissionId,
     },
+    /// Answers the queued candidate `hero` (spec 07 §3.7, issue #65): accept
+    /// (with `dismiss` when the roster is full) or reject. Any candidate, in
+    /// any order; the queue never blocks anything (`[GUILD-054]`).
+    AnswerCandidate {
+        hero: HeroId,
+        accept: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        dismiss: Option<HeroId>,
+    },
     // choices
     ResolveChoice {
         choice: ChoiceId,
@@ -151,6 +160,7 @@ pub enum CommandKind {
     StartMission,
     RecallMission,
     CollectMission,
+    AnswerCandidate,
     ResolveChoice,
     AbandonRun,
     AcknowledgeSummary,
@@ -165,7 +175,7 @@ pub enum CommandKind {
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 24] = [
+    pub const ALL: [CommandKind; 25] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -179,6 +189,7 @@ impl CommandKind {
         CommandKind::StartMission,
         CommandKind::RecallMission,
         CommandKind::CollectMission,
+        CommandKind::AnswerCandidate,
         CommandKind::ResolveChoice,
         CommandKind::AbandonRun,
         CommandKind::AcknowledgeSummary,
@@ -209,6 +220,7 @@ impl Command {
             Command::StartMission { .. } => CommandKind::StartMission,
             Command::RecallMission { .. } => CommandKind::RecallMission,
             Command::CollectMission { .. } => CommandKind::CollectMission,
+            Command::AnswerCandidate { .. } => CommandKind::AnswerCandidate,
             Command::ResolveChoice { .. } => CommandKind::ResolveChoice,
             Command::AbandonRun => CommandKind::AbandonRun,
             Command::AcknowledgeSummary => CommandKind::AcknowledgeSummary,
@@ -249,7 +261,8 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         | CommandKind::RenameGuild
         | CommandKind::StartMission
         | CommandKind::RecallMission
-        | CommandKind::CollectMission => &[Hub, HubChoice],
+        | CommandKind::CollectMission
+        | CommandKind::AnswerCandidate => &[Hub, HubChoice],
         CommandKind::ResolveChoice => &[HubChoice, AwaitingChoice, FinishedChoice],
         CommandKind::AbandonRun => &[Walking, InCombat, Rewarding, AwaitingChoice],
         CommandKind::AcknowledgeSummary => &[Finished],
@@ -316,8 +329,13 @@ pub enum CommandError {
     },
     #[error("the roster is full: accepting a recruit needs a Dismiss payload")]
     RosterFull,
-    #[error("queued recruits wait for a decision before the next run")]
-    CandidatesWaiting,
+    /// `AnswerCandidate` names a hero not in the queue (spec 07 §3.7).
+    #[error("hero {0:?} is not a queued candidate")]
+    UnknownCandidate(HeroId),
+    /// `AnswerCandidate` names a `dismiss` for a reject, or for an accept into
+    /// a roster with room (spec 07 §3.7).
+    #[error("no hero is dismissed here, but {0:?} was named")]
+    UnexpectedDismiss(HeroId),
     #[error("hero {0:?} is the guild's created hero and cannot be dismissed")]
     CannotDismissCreated(HeroId),
     #[error("{talent} is not a {spec} talent")]
@@ -418,6 +436,11 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         Command::CollectMission { mission } => {
             crate::guild::missions::collect_command(ctx, mission)
         }
+        Command::AnswerCandidate {
+            hero,
+            accept,
+            dismiss,
+        } => crate::guild::invite::answer_command(ctx, hero, accept, dismiss),
         Command::StartRun {
             dungeon,
             guild_members,

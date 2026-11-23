@@ -30,7 +30,7 @@ use idle_content::common::{Faction, Rarity};
 use idle_content::id::{ItemId, RaceId};
 use idle_sim::offline::OfflineConfig;
 use idle_sim::state::{Appearance, HeroId, RunOutcome, TICKS_PER_SEC};
-use idle_sim::{Command, CommandError, EventKind, Game, Phase};
+use idle_sim::{Command, EventKind, Game, Phase};
 use serde::{Deserialize, Serialize};
 
 use crate::USAGE;
@@ -261,9 +261,6 @@ pub(crate) fn one_career(setup: &CareerSetup, i: u64) -> Result<CareerResult> {
                             r.per_dungeon.entry(dungeon.clone()).or_default()[0] += 1;
                             current = Some(dungeon);
                         }
-                        // The hub puts the queued recruit up next tick and the
-                        // policy answers it; try again after that.
-                        Err(CommandError::CandidatesWaiting) => {}
                         Err(e) => bail!("career: seed {i}: StartRun rejected: {e:?}"),
                     }
                 }

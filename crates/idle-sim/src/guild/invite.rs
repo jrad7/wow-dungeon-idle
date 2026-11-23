@@ -1,31 +1,35 @@
 //! Recruitment: the end-of-run `Invite` (spec 07 §3.6), the offline queue
 //! `Guild.pending_invites` and its hub choice `OfflineRecruit` (§3.7).
 //! Tags: GUILD-016, GUILD-020, GUILD-021, GUILD-022, GUILD-023,
-//! GUILD-024, GUILD-025, SIM-042.
+//! GUILD-024, GUILD-025, GUILD-053, GUILD-054, SIM-042.
 //!
 //! [`offer`] runs at the end of `run::finish::settle` for a `Cleared` run:
 //! one accept option per random in slot order, offline also one queue
 //! option per random, then Decline. A party with no random asks nothing.
 //! An `Invite` left up online gets its queue options when an offline session
 //! starts ([`add_queue_options`]).
-//! [`hub`] (tick step 4) puts the oldest queued candidate up as an
-//! `OfflineRecruit` choice whenever the hub is idle and the game is not
-//! offline; one still up when an offline session starts is withdrawn and the
-//! candidate waits ([`withdraw_offline`]). Accepting into a full roster needs a `Dismiss(HeroId)` payload
-//! naming a non-created roster hero; policy never sends one
-//! (`[GUILD-023]`), so `policy::decision` skips such options.
+//! The queue is answered by the player with `AnswerCandidate`
+//! ([`answer_command`]), any candidate in any order, and never blocks a run
+//! or pauses the game (`[GUILD-054]`, issue #65). With auto-pick on, online,
+//! [`auto_triage`] (tick step 5 [`hub`], and `StartRun`) answers the run candidates
+//! by the `offline_recruit` rules at once, each as an `OfflineRecruit` raised
+//! and resolved in the same step; mission recruits are left to the player
+//! (`[GUILD-053]`). Accepting into a full roster needs a dismiss naming a hero
+//! `DismissHero` would accept; policy never sends one (`[GUILD-023]`), so
+//! `policy::decision` skips such options.
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
 
 use crate::Ctx;
 use crate::commands::{ChoicePayload, CommandError};
-use crate::events::{DropReason, EventKind};
+use crate::events::{DropReason, EventKind, ResolvedBy};
 use crate::guild::roster;
 use crate::policy;
 use crate::state::{
-    Candidate, CandidateFacts, Choice, ChoiceOption, GameState, Guild, Hero, InviteOption,
-    OptionAction, OptionFacts, Origin, PartyMember, RunId, RunOffer, RunOutcome,
+    Candidate, CandidateFacts, Choice, ChoiceId, ChoiceOption, GameState, Guild, Hero, HeroId,
+    HubOffer, InviteOption, OptionAction, OptionFacts, Origin, PartyMember, RunId, RunOffer,
+    RunOutcome,
 };
 
 /// `OfflineRecruit` option indices.
@@ -203,9 +207,9 @@ fn invite_option(state: &GameState, option: u8) -> Option<InviteOption> {
     }
 }
 
-/// Accepting a recruit: with a full roster it needs `Dismiss` of a
-/// non-created roster hero (`[GUILD-022]`, `[GUILD-004]`); otherwise no
-/// payload. Checked against the roster as it is now.
+/// Accepting a recruit: with a full roster it needs `Dismiss` of a hero
+/// `DismissHero` would accept (`[GUILD-022]`, `[GUILD-004]`, `[GUILD-041]`);
+/// otherwise no payload. Checked against the roster as it is now.
 fn check_accept(
     content: &ContentDb,
     state: &GameState,
@@ -221,19 +225,7 @@ fn check_accept(
             Some(_) => Err(CommandError::UnexpectedPayload(choice.id)),
         },
         None => Err(CommandError::RosterFull),
-        Some(ChoicePayload::Dismiss(hero)) => {
-            if !guild.roster.contains(hero) {
-                Err(CommandError::NotInRoster(*hero))
-            } else if guild
-                .heroes
-                .get(hero)
-                .is_some_and(|h| h.origin == Origin::Created)
-            {
-                Err(CommandError::CannotDismissCreated(*hero))
-            } else {
-                Ok(())
-            }
-        }
+        Some(ChoicePayload::Dismiss(hero)) => roster::check_dismiss(guild, *hero),
     }
 }
 
@@ -281,7 +273,7 @@ pub(crate) fn resolve_invite(ctx: &mut Ctx<'_>, option: u8, payload: Option<Choi
                 return;
             };
             if let Some(ChoicePayload::Dismiss(out)) = payload {
-                // Validated: a non-created roster hero.
+                // Validated: `DismissHero` accepts it.
                 let _ = roster::dismiss(ctx, out);
             }
             recruit(ctx, hero, Some(run_id));
@@ -392,24 +384,10 @@ pub(crate) fn queue(ctx: &mut Ctx<'_>, candidate: Candidate) {
     }
 }
 
-/// Tick step 4: an idle hub (no run, nothing pending, online) puts the
-/// oldest queued candidate up as `OfflineRecruit` (spec 07 §3.7): Accept
+/// The `OfflineRecruit` question about the queued candidate `c`: Accept
 /// (`requires_dismiss` when full), Reject.
-pub(crate) fn hub(ctx: &mut Ctx<'_>) {
-    let content = ctx.content;
-    if ctx.state.offline || ctx.state.run.is_some() || ctx.state.pending_choice.is_some() {
-        return;
-    }
-    let Some(guild) = ctx.state.guild.as_mut() else {
-        return;
-    };
-    if guild.offer.is_some() {
-        return;
-    }
-    let Some(c) = guild.pending_invites.first() else {
-        return;
-    };
-    let options = vec![
+fn offline_options(content: &ContentDb, guild: &Guild, c: &Candidate) -> Vec<ChoiceOption> {
+    vec![
         ChoiceOption {
             label: c.hero.name.clone(),
             enabled: true,
@@ -428,34 +406,94 @@ pub(crate) fn hub(ctx: &mut Ctx<'_>) {
                 ..OptionFacts::default()
             },
         },
-    ];
-    guild.offer = Some(crate::state::HubOffer::OfflineRecruit { hero: c.hero.id });
+    ]
+}
+
+/// Tick step 5: with auto-pick on, the idle hub answers the queued run
+/// candidates at once ([`auto_triage`]); otherwise it asks nothing.
+pub(crate) fn hub(ctx: &mut Ctx<'_>) {
+    auto_triage(ctx);
+}
+
+/// Tick step 5, and `StartRun` before its run starts: with auto-pick on and
+/// the game online, the idle hub answers each queued **run** candidate, oldest
+/// first, by the `offline_recruit` rules, at once (spec 07 §3.7, ADR-0024 (1),
+/// issue #65 D1 (a)). Each answer is an `OfflineRecruit` raised and resolved
+/// by policy in the same step, so none is ever left pending (`[GUILD-054]`).
+/// A candidate the rules give no playable answer for is not asked about and
+/// stays queued. A mission recruit is never answered here (`[GUILD-053]`):
+/// only the player's `AnswerCandidate` takes it. With auto-pick off the hub
+/// asks nothing.
+pub(crate) fn auto_triage(ctx: &mut Ctx<'_>) {
+    let content = ctx.content;
+    if ctx.state.offline
+        || !ctx.state.settings.auto_pick
+        || ctx.state.run.is_some()
+        || ctx.state.pending_choice.is_some()
+    {
+        return;
+    }
+    let mut skipped: Vec<HeroId> = Vec::new();
+    loop {
+        let Some(guild) = ctx.state.guild.as_ref() else {
+            return;
+        };
+        if guild.offer.is_some() {
+            return;
+        }
+        // `[GUILD-053]`: a mission recruit (`mission` set) waits for the player.
+        let Some(c) = guild
+            .pending_invites
+            .iter()
+            .find(|c| c.mission.is_none() && !skipped.contains(&c.hero.id))
+        else {
+            return;
+        };
+        let hero = c.hero.id;
+        let options = offline_options(content, guild, c);
+        // Ask the rules first, with no id or event spent on a question
+        // nobody can answer.
+        ctx.state.pending_choice = Some(Choice {
+            id: ChoiceId(0),
+            kind: ChoiceKind::OfflineRecruit,
+            options: options.clone(),
+            context: None,
+        });
+        if let Some(guild) = ctx.state.guild.as_mut() {
+            guild.offer = Some(HubOffer::OfflineRecruit { hero });
+        }
+        let option = policy::decision(content, ctx.state);
+        ctx.state.pending_choice = None;
+        let Some(option) = option else {
+            withdraw_offline(ctx.state);
+            skipped.push(hero);
+            continue;
+        };
+        policy::request(ctx, ChoiceKind::OfflineRecruit, options, None);
+        policy::resolve(ctx, option, None, ResolvedBy::Policy);
+    }
+}
+
+/// Puts the oldest queued candidate up as a pending `OfflineRecruit`, as the
+/// hub of a build before issue #65 did and a save from one holds.
+#[cfg(test)]
+pub(crate) fn raise_legacy_offline_recruit(ctx: &mut Ctx<'_>) {
+    let content = ctx.content;
+    let Some(guild) = ctx.state.guild.as_mut() else {
+        return;
+    };
+    let Some(c) = guild.pending_invites.first() else {
+        return;
+    };
+    let options = offline_options(content, guild, c);
+    guild.offer = Some(HubOffer::OfflineRecruit { hero: c.hero.id });
     policy::request(ctx, ChoiceKind::OfflineRecruit, options, None);
 }
 
-/// Whether `choice` is the hub's `OfflineRecruit` about a candidate from a
-/// mission: only the player answers that one, never auto-pick
-/// (`[GUILD-053]`, issue #64). The player has just collected the mission, and
-/// the recruit is its whole reward.
-pub(crate) fn player_only(state: &GameState, choice: &Choice) -> bool {
-    if choice.kind != ChoiceKind::OfflineRecruit {
-        return false;
-    }
-    let Some(guild) = state.guild.as_ref() else {
-        return false;
-    };
-    let Some(crate::state::HubOffer::OfflineRecruit { hero }) = guild.offer else {
-        return false;
-    };
-    guild
-        .pending_invites
-        .iter()
-        .any(|c| c.hero.id == hero && c.mission.is_some())
-}
-
 /// `OfflineRecruit` withdrawn (ADR-0025 (1c)): the hub stops offering; the
-/// candidate stays where it is in the queue, and [`hub`] asks again once
-/// the game is online, unless overflow has dropped it (`[GUILD-024]`).
+/// candidate stays where it is in the queue (unless overflow drops it,
+/// `[GUILD-024]`). Only an offline session starting, or a save from before
+/// issue #65 being loaded, can find one up.
 pub(crate) fn withdraw_offline(state: &mut GameState) {
     if let Some(guild) = state.guild.as_mut() {
         guild.offer = None;
@@ -478,23 +516,71 @@ pub(crate) fn validate_offline(
     }
 }
 
-/// `OfflineRecruit` resolved. Accept: the candidate joins (after the
-/// dismiss, if any) and every other candidate from its run leaves
-/// (`SameRunAccepted`, `[GUILD-020]`, `[GUILD-025]`). Reject: it leaves
-/// (`Rejected`).
+/// `OfflineRecruit` resolved: the candidate in `Guild.offer` is answered
+/// ([`answer`]).
 pub(crate) fn resolve_offline(ctx: &mut Ctx<'_>, option: u8, payload: Option<ChoicePayload>) {
-    let now = ctx.state.tick;
     let Some(guild) = ctx.state.guild.as_mut() else {
         return;
     };
-    let Some(crate::state::HubOffer::OfflineRecruit { hero }) = guild.offer.take() else {
+    let Some(HubOffer::OfflineRecruit { hero }) = guild.offer.take() else {
+        return;
+    };
+    let dismiss = payload.map(|ChoicePayload::Dismiss(out)| out);
+    answer(ctx, hero, option == ACCEPT, dismiss);
+}
+
+/// `Command::AnswerCandidate` (spec 07 §3.7, issue #65 D2 (a)): the player
+/// answers any queued candidate, in any order. Checked before anything
+/// changes (`[SIM-003]`): `hero` must be queued (`UnknownCandidate`); a
+/// reject, or an accept into a roster with room, takes no `dismiss`
+/// (`UnexpectedDismiss`); an accept into a full roster needs one
+/// (`RosterFull`) that `DismissHero` would accept (in the roster, not
+/// `Created`, not on a mission, `[GUILD-041]`). Then [`answer`]. Tags:
+/// GUILD-054, GUILD-020, GUILD-022.
+pub(crate) fn answer_command(
+    ctx: &mut Ctx<'_>,
+    hero: HeroId,
+    accept: bool,
+    dismiss: Option<HeroId>,
+) -> Result<(), CommandError> {
+    let guild = ctx
+        .state
+        .guild
+        .as_ref()
+        .expect("AnswerCandidate is valid in the hub only");
+    if !guild.pending_invites.iter().any(|c| c.hero.id == hero) {
+        return Err(CommandError::UnknownCandidate(hero));
+    }
+    let full = roster_full(ctx.content, guild);
+    match dismiss {
+        Some(out) if !accept || !full => return Err(CommandError::UnexpectedDismiss(out)),
+        Some(out) => roster::check_dismiss(guild, out)?,
+        None if accept && full => return Err(CommandError::RosterFull),
+        None => {}
+    }
+    // Validated; from here on nothing fails. A question about this candidate
+    // still up (an old save) is taken back first.
+    if matches!(guild.offer, Some(HubOffer::OfflineRecruit { hero: h }) if h == hero) {
+        policy::withdraw(ctx);
+    }
+    answer(ctx, hero, accept, dismiss);
+    Ok(())
+}
+
+/// Answers the queued candidate `hero`. Reject: it leaves (`Rejected`).
+/// Accept: the candidate joins (after `dismiss`, if any) and every other
+/// candidate from its run leaves (`SameRunAccepted`, `[GUILD-020]`,
+/// `[GUILD-025]`). The caller has validated `dismiss`.
+fn answer(ctx: &mut Ctx<'_>, hero: HeroId, accept: bool, dismiss: Option<HeroId>) {
+    let now = ctx.state.tick;
+    let Some(guild) = ctx.state.guild.as_mut() else {
         return;
     };
     let Some(pos) = guild.pending_invites.iter().position(|c| c.hero.id == hero) else {
         return;
     };
     let c = guild.pending_invites.remove(pos);
-    if option != ACCEPT {
+    if !accept {
         ctx.events.emit(
             now,
             EventKind::CandidateDropped {
@@ -509,8 +595,8 @@ pub(crate) fn resolve_offline(ctx: &mut Ctx<'_>, option: u8, payload: Option<Cho
         .into_iter()
         .partition(|o| c.source_run.is_some() && o.source_run == c.source_run);
     guild.pending_invites = rest;
-    if let Some(ChoicePayload::Dismiss(out)) = payload {
-        // Validated: a non-created roster hero.
+    if let Some(out) = dismiss {
+        // Validated: `DismissHero` accepts it.
         let _ = roster::dismiss(ctx, out);
     }
     recruit(ctx, c.hero, c.source_run);

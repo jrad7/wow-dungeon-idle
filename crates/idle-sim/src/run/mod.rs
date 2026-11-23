@@ -257,9 +257,12 @@ pub(crate) fn modifier_unlocked(
 /// `unlock_min_guild_level`), more than 5 guild members or more than one
 /// modifier are named, the modifier is `unlock: dungeon_clear` and not in
 /// `Progress.unlocked_modifiers` (`[PROG-061]`), or a named hero is not in
-/// the roster or is named twice or is on a mission (`[GUILD-041]`), or (online) while `Guild.pending_invites` holds a candidate
-/// (ADR-0024). Then (`[RUN-002]`) the named heroes take the first slots in the
-/// order given and `generate_heroes` fills the rest (spec 07 §3.4), and
+/// the roster or is named twice or is on a mission (`[GUILD-041]`). Queued
+/// candidates never refuse it (`[GUILD-054]`, issue #65): with auto-pick on,
+/// online, the hub answers the run candidates first
+/// (`guild::invite::auto_triage`, ADR-0024 (1)), so repeat runs never leave
+/// them to overflow. Then (`[RUN-002]`) the named heroes take the first slots
+/// in the order given and `generate_heroes` fills the rest (spec 07 §3.4), and
 /// [`start`] begins the run.
 pub(crate) fn start_command(
     ctx: &mut Ctx<'_>,
@@ -273,11 +276,6 @@ pub(crate) fn start_command(
         .guild
         .as_ref()
         .expect("StartRun is valid in Hub only");
-    // Online, queued recruits are triaged first (ADR-0024 (1)); the hub
-    // asks about them on the next tick.
-    if !ctx.state.offline && !guild.pending_invites.is_empty() {
-        return Err(CommandError::CandidatesWaiting);
-    }
     let key = content
         .key(dungeon)
         .ok_or_else(|| CommandError::UnknownContent(dungeon.as_str().to_owned()))?;
@@ -288,21 +286,16 @@ pub(crate) fn start_command(
     if members.len() > 5 {
         return Err(CommandError::TooManyMembers(members.len()));
     }
-    let mut chosen: Vec<&Hero> = Vec::with_capacity(members.len());
     for (i, id) in members.iter().enumerate() {
         if members[..i].contains(id) {
             return Err(CommandError::DuplicateMember(*id));
         }
-        let hero = guild
-            .roster
-            .contains(id)
-            .then(|| guild.heroes.get(id))
-            .flatten()
-            .ok_or(CommandError::NotInRoster(*id))?;
+        if !guild.roster.contains(id) || !guild.heroes.contains_key(id) {
+            return Err(CommandError::NotInRoster(*id));
+        }
         if guild.mission_of(*id).is_some() {
             return Err(CommandError::HeroBusy(*id));
         }
-        chosen.push(hero);
     }
     if modifiers.len() > 1 {
         return Err(CommandError::TooManyModifiers(modifiers.len()));
@@ -319,7 +312,18 @@ pub(crate) fn start_command(
         }
         None => None,
     };
-    // Validated; from here on nothing fails.
+    // Validated; from here on nothing fails. Auto-pick answers the queue
+    // first; it never dismisses, so the named heroes stay (`[SIM-003]`).
+    crate::guild::invite::auto_triage(ctx);
+    let guild = ctx
+        .state
+        .guild
+        .as_ref()
+        .expect("StartRun is valid in Hub only");
+    let chosen: Vec<&Hero> = members
+        .iter()
+        .filter_map(|id| guild.heroes.get(id))
+        .collect();
     let fallback_level = guild
         .roster
         .iter()

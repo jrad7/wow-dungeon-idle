@@ -135,9 +135,9 @@ fn chunks_equal_one_call() {
 
 // [SIM-042] Offline forces auto-pick on even when the player's setting is
 // off (and leaves the setting alone); the default invite rules queue a
-// recruit instead of declining, and the queue waits for the player: the
-// hub asks `OfflineRecruit` only once the session is over. Nobody joins
-// during the session, whatever their rarity (ADR-0024 (7)).
+// recruit instead of declining, and the queue waits for the player: online
+// with auto-pick off the hub asks nothing about it (issue #65, `[GUILD-054]`).
+// Nobody joins during the session, whatever their rarity (ADR-0024 (7)).
 #[test]
 fn offline_forces_auto_pick_and_queues_recruits() {
     let mut game = populated(47, 25);
@@ -168,9 +168,11 @@ fn offline_forces_auto_pick_and_queues_recruits() {
         game.apply(Command::AcknowledgeSummary).unwrap();
     }
     game.tick();
+    assert_eq!(game.pending_choice(), None);
     assert_eq!(
-        game.pending_choice().map(|c| c.kind),
-        Some(ChoiceKind::OfflineRecruit)
+        game.state.guild.as_ref().unwrap().pending_invites.len(),
+        queued.len(),
+        "the queue waits for the player"
     );
 }
 
@@ -189,7 +191,8 @@ fn candidate(id: u64) -> Candidate {
 }
 
 /// `populated` back in the hub with `queue` queued and the oldest up as an
-/// `OfflineRecruit`, as if the player closed the game there; its id.
+/// `OfflineRecruit`, as a build before issue #65 left it when the player
+/// closed the game there; its id. (The hub no longer asks, `[GUILD-054]`.)
 fn recruit_up(seed: u64, auto_pick: bool, queue: Vec<Candidate>) -> (Game, ChoiceId) {
     let mut game = populated(seed, 25);
     game.apply(Command::AbandonRun).unwrap();
@@ -197,7 +200,7 @@ fn recruit_up(seed: u64, auto_pick: bool, queue: Vec<Candidate>) -> (Game, Choic
     game.apply(Command::SetAutoPick { enabled: auto_pick })
         .unwrap();
     game.state.guild.as_mut().unwrap().pending_invites = queue;
-    game.tick();
+    crate::guild::invite::raise_legacy_offline_recruit(&mut game.ctx());
     let choice = game.pending_choice().unwrap();
     assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
     let id = choice.id;
@@ -205,7 +208,7 @@ fn recruit_up(seed: u64, auto_pick: bool, queue: Vec<Candidate>) -> (Game, Choic
     (game, id)
 }
 
-/// Ends the run the session left in progress and lets the hub ask.
+/// Ends the run the session left in progress and plays a hub tick.
 fn back_online(game: &mut Game) {
     if game.state.run.is_some() {
         if game.state.phase() != Phase::Finished {
@@ -217,10 +220,11 @@ fn back_online(game: &mut Game) {
 }
 
 // [SIM-042] ADR-0025 (1c): an `OfflineRecruit` up at session start is taken
-// back, not decided, whatever auto-pick says: the plan's runs play, the
-// candidate is untouched at the head of the queue, and the hub asks about it
-// again online under a new id. The span stays under `pending_invites_max`
-// clears, so overflow does not reach it.
+// back, not decided, whatever auto-pick says: the plan's runs play and the
+// candidate is untouched at the head of the queue. Online again (issue #65,
+// `[GUILD-054]`) nothing is asked: with auto-pick off the candidate waits for
+// `AnswerCandidate`, with it on the hub answers it by policy at once. The span
+// stays under `pending_invites_max` clears, so overflow does not reach it.
 #[test]
 fn a_pending_offline_recruit_is_set_aside() {
     for auto_pick in [false, true] {
@@ -251,9 +255,7 @@ fn a_pending_offline_recruit_is_set_aside() {
         assert_eq!(events.len(), 2);
 
         back_online(&mut game);
-        let again = game.pending_choice().unwrap().clone();
-        assert_eq!(again.kind, ChoiceKind::OfflineRecruit);
-        assert_ne!(again.id, asked);
+        assert_eq!(game.pending_choice(), None, "the hub asks nothing");
         assert!(
             game.apply(Command::ResolveChoice {
                 choice: asked,
@@ -263,10 +265,24 @@ fn a_pending_offline_recruit_is_set_aside() {
             .is_err(),
             "the withdrawn id is dead"
         );
-        game.apply(Command::ResolveChoice {
-            choice: again.id,
-            option: 0,
-            payload: None,
+        let queued = |g: &Game| {
+            g.state
+                .guild
+                .as_ref()
+                .unwrap()
+                .pending_invites
+                .iter()
+                .any(|c| c.hero.id == waiting.hero.id)
+        };
+        if auto_pick {
+            assert!(!queued(&game), "auto-pick answered it");
+            continue;
+        }
+        assert!(queued(&game));
+        game.apply(Command::AnswerCandidate {
+            hero: waiting.hero.id,
+            accept: true,
+            dismiss: None,
         })
         .unwrap();
         assert!(
@@ -282,8 +298,8 @@ fn a_pending_offline_recruit_is_set_aside() {
 }
 
 // [SIM-042] [GUILD-024] The set-aside candidate is the oldest, so it is the
-// first overflow drops; the offer goes with the withdrawal, so the hub asks
-// about the new oldest and nothing points at the dropped one.
+// first overflow drops; the offer goes with the withdrawal, so nothing points
+// at the dropped one, and online the hub asks about nobody (`[GUILD-054]`).
 #[test]
 fn overflow_can_drop_the_set_aside_candidate() {
     let max = u64::from(game().content.tuning().guild.pending_invites_max);
@@ -297,23 +313,20 @@ fn overflow_can_drop_the_set_aside_candidate() {
     let oldest = queue[0].hero.id;
 
     back_online(&mut game);
-    assert_eq!(
-        game.pending_choice().map(|c| c.kind),
-        Some(ChoiceKind::OfflineRecruit)
-    );
-    assert_eq!(
-        game.state.guild.as_ref().unwrap().offer,
-        Some(crate::state::HubOffer::OfflineRecruit { hero: oldest })
-    );
+    assert_eq!(game.pending_choice(), None);
+    let guild = game.state.guild.as_ref().unwrap();
+    assert_eq!(guild.offer, None);
+    assert_eq!(guild.pending_invites[0].hero.id, oldest);
 }
 
-// [SIM-042] ADR-0025 (1c): a save taken with the choice up holds
-// the choice and its offer, and a session started from it plays as the
-// session started without the save does, event for event and asking again
-// under the same new id. INV-CHOICE and INV-EVENT-REF hold across the session
-// (the withdrawn id was the step's start state's).
+// [SIM-042] [GUILD-054] Issue #65: a save from before the change, taken with
+// an `OfflineRecruit` up, loads with the question withdrawn (no warning) and
+// its candidate still queued, so the old game cannot freeze. A session from
+// it then plays as the session from the game itself, which withdraws the
+// question at its start instead: the same state, and the same events after
+// that `ChoiceWithdrawn`. INV-CHOICE and INV-EVENT-REF hold across the session.
 #[test]
-fn a_session_from_a_save_with_the_recruit_up_sets_it_aside() {
+fn a_save_with_the_recruit_up_loads_with_it_withdrawn() {
     use crate::save::{Style, decode, encode};
     let (mut game, asked) = recruit_up(61, false, vec![candidate(600)]);
     // The stand-in's id is one the counter has handed out (INV-IDS).
@@ -322,31 +335,37 @@ fn a_session_from_a_save_with_the_recruit_up_sets_it_aside() {
     let loaded = decode(game.content.clone(), &bytes).expect("loads");
     assert!(loaded.warnings.is_empty(), "{:?}", loaded.warnings);
     let mut from_save = loaded.game;
-    assert_eq!(from_save.pending_choice(), game.pending_choice());
-    assert_eq!(
-        from_save.state.guild.as_ref().unwrap().offer,
-        game.state.guild.as_ref().unwrap().offer
-    );
+    assert_eq!(from_save.pending_choice(), None);
+    let guild = from_save.state.guild.as_ref().unwrap();
+    assert_eq!(guild.offer, None);
+    assert_eq!(guild.pending_invites[0].hero.id, HeroId(600));
+    assert_eq!(from_save.state.phase(), Phase::Hub);
+    from_save.tick();
+    assert_eq!(from_save.now(), game.now().next(), "time runs");
+    let mut from_save = decode(game.content.clone(), &bytes).expect("loads").game;
 
     let start = from_save.step_start();
     let report = simulate(&mut from_save, 15_000, OfflineConfig::default());
     let events = from_save.drain_events();
     assert_eq!(from_save.check_step(&start, &events), Vec::new());
     assert_eq!(from_save.check_invariants(), Vec::new());
-    assert_eq!(events[0].kind, EventKind::ChoiceWithdrawn { choice: asked });
 
     assert_eq!(
         simulate(&mut game, 15_000, OfflineConfig::default()),
         report
     );
-    assert_eq!(game.drain_events(), events);
+    let from_game = game.drain_events();
+    assert_eq!(
+        from_game[0].kind,
+        EventKind::ChoiceWithdrawn { choice: asked }
+    );
+    assert_eq!(from_game[1..], events[..]);
     assert_eq!(from_save.state_hash(), game.state_hash());
 
     back_online(&mut game);
     back_online(&mut from_save);
-    let again = game.pending_choice().unwrap();
-    assert_ne!(again.id, asked);
-    assert_eq!(from_save.pending_choice(), Some(again));
+    assert_eq!(game.pending_choice(), None);
+    assert_eq!(from_save.pending_choice(), None);
 }
 
 /// A cleared run's `Invite`, from `populated(seed, 25)`: how many session
@@ -383,7 +402,9 @@ fn ending_on_the_clear(
 // Task 1.8.9 [SIM-042] ADR-0024 (7) spec 07 §3.7: an `Invite` raised on the
 // session's last tick is queued, not left for online rules (auto-pick on
 // would accept the Epic) or an online player (who would see queue options).
-// It costs no tick, the report counts it, and the hub asks about it online.
+// It costs no tick and the report counts it. Online (issue #65) nothing is
+// asked: with auto-pick off it waits in the queue, with it on the
+// `offline_recruit` rules answer it at once (the Epic joins).
 #[test]
 fn an_invite_up_when_the_session_ends_is_queued() {
     for auto_pick in [false, true] {
@@ -430,14 +451,15 @@ fn an_invite_up_when_the_session_ends_is_queued() {
 
         game.apply(Command::AcknowledgeSummary).unwrap();
         game.tick();
-        assert_eq!(
-            game.pending_choice().map(|c| c.kind),
-            Some(ChoiceKind::OfflineRecruit)
-        );
-        assert_eq!(
-            game.state.guild.as_ref().unwrap().offer,
-            Some(crate::state::HubOffer::OfflineRecruit { hero: queued[0] })
-        );
+        assert_eq!(game.pending_choice(), None);
+        let guild = game.state.guild.as_ref().unwrap();
+        assert_eq!(guild.offer, None);
+        if auto_pick {
+            assert!(guild.pending_invites.is_empty());
+            assert!(guild.roster.contains(&queued[0]), "the Epic joined");
+        } else {
+            assert_eq!(guild.pending_invites[0].hero.id, queued[0]);
+        }
     }
 }
 
@@ -1188,7 +1210,8 @@ fn falls_back_then_resumes(mut game: Game, expected: &str) {
         .progress
         .unlocked_modifiers
         .insert(ModifierId::new(BOLSTERING).unwrap());
-    // `CandidatesWaiting` is an online rule: this window queued recruits.
+    // This window queued recruits; auto-pick would answer them at `StartRun`
+    // (issue #65), which this check of the plan does not need.
     game.state.guild.as_mut().unwrap().pending_invites.clear();
     let by_hand = Command::StartRun {
         dungeon: dungeon_id(RFC),
@@ -1307,9 +1330,8 @@ fn a_run_abandoned_for_a_removed_dungeon_falls_back() {
     );
 }
 
-// [SIM-042] ADR-0024 (1), review of 1.8.8: `CandidatesWaiting` is an online
-// rule, so a queued candidate does not refuse the fallback's `StartRun` either,
-// and it stays queued.
+// [SIM-042] [GUILD-054] Review of 1.8.8, issue #65: a queued candidate never
+// refuses the fallback's `StartRun`, and offline it stays queued.
 #[test]
 fn a_queued_candidate_does_not_refuse_the_fallback() {
     let saved = last_ran(77, &[RFC], WC);
@@ -1536,21 +1558,26 @@ fn repeat_follows_auto_pick_until_set() {
     assert_eq!(saved["repeat_runs"], serde_json::json!(false));
 }
 
-// [PRES-112] ADR-0024 (1): queued recruits stop the repeat, as they make
-// `StartRun` refuse online.
+// [PRES-112] [GUILD-054] Issue #65: queued recruits do not stop the repeat,
+// and its `StartRun` starts; with auto-pick on (this summary's) the hub
+// answers the run candidate by policy before the run begins (ADR-0024 (1)).
 #[test]
-fn candidates_waiting_stop_the_repeat() {
+fn queued_candidates_do_not_stop_the_repeat() {
     let mut g = on_the_summary(61);
     g.state.guild.as_mut().unwrap().pending_invites = vec![candidate(500)];
-    assert_eq!(
-        g.snapshot().repeat.stop,
-        Some(crate::snapshot::RepeatStop::CandidatesWaiting)
-    );
+    assert_eq!(g.snapshot().repeat.stop, None);
     g.apply(Command::AcknowledgeSummary).unwrap();
-    assert_eq!(
-        g.apply(rfc_again()),
-        Err(crate::commands::CommandError::CandidatesWaiting)
-    );
+    g.drain_events();
+    assert_eq!(g.apply(rfc_again()), Ok(()));
+    assert_eq!(g.state.phase(), Phase::Walking);
+    assert!(g.state.guild.as_ref().unwrap().pending_invites.is_empty());
+    assert!(g.drain_events().iter().any(|e| matches!(
+        e.kind,
+        EventKind::ChoiceResolved {
+            by: crate::events::ResolvedBy::Policy,
+            ..
+        }
+    )));
 }
 
 fn bank_item(id: u64, def: &idle_content::id::ItemId) -> crate::state::ItemInstance {

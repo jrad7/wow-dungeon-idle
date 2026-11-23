@@ -50,6 +50,7 @@ const HELP: &str = "commands (ids are the numbers in [brackets]):
   missions   missions [H...] (the board, odds for H..., active missions)
              mission N|MISSION H... | recall M | collect M (a ready mission)
              wait DUR (hub game time, e.g. 10m)
+  recruits   recruit H [replace H2] | reject H   (a queued recruit, any order, any time in the hub)
   choices    N  or  pick N [dismiss H]   (choice reprints the pending one)
   run        enter/continue (next fight, or close the summary) | abandon
   settings   auto on|off | speed 1|2|4|max | log full|fights|quiet | pause on|off
@@ -263,13 +264,18 @@ impl<W: Write> Session<W> {
                 | Phase::AwaitingChoice
                 | Phase::HubChoice
                 | Phase::FinishedChoice => true,
-                // An idle hub raises queued recruits (spec 07 §3.7) on its
-                // next tick.
+                // With auto-pick on, an idle hub answers queued run recruits
+                // on its next tick (spec 07 §3.7, issue #65).
                 // So does a mission board that is due (spec 07 §3.10), so
                 // `missions` lists offers right after `create`.
-                Phase::Hub => self.game.snapshot().guild.is_some_and(|g| {
-                    !g.pending_invites.is_empty() || g.mission_board.ticks_to_refresh == 0
-                }),
+                Phase::Hub => {
+                    let snap = self.game.snapshot();
+                    let auto = snap.settings.auto_pick;
+                    snap.guild.is_some_and(|g| {
+                        (auto && g.pending_invites.iter().any(|c| c.source_run.is_some()))
+                            || g.mission_board.ticks_to_refresh == 0
+                    })
+                }
                 Phase::NoGuild | Phase::Finished => false,
             };
             if !moving {
@@ -287,8 +293,8 @@ impl<W: Write> Session<W> {
             if self.game.autosave_due() || finished {
                 self.persist()?;
             }
-            // A hub tick that raised a queued recruit goes on when the
-            // policy answers it (`[SIM-040]`); otherwise the hub waits.
+            // The hub waits after one tick; so does a choice nobody
+            // answers (`[SIM-040]`).
             if self.game.now() == before || self.game.phase() == Phase::Hub {
                 return Ok(());
             }
@@ -598,6 +604,29 @@ impl<W: Write> Session<W> {
             ("dismiss", [h]) => {
                 self.apply(Command::DismissHero { hero: hero_arg(h)? })?;
             }
+            // A queued recruit, answered whenever the player likes (spec 07
+            // §3.7, issue #65): `replace` names the hero a full roster lets go.
+            ("recruit", [h]) => {
+                self.apply(Command::AnswerCandidate {
+                    hero: hero_arg(h)?,
+                    accept: true,
+                    dismiss: None,
+                })?;
+            }
+            ("recruit", [h, "replace", out]) => {
+                self.apply(Command::AnswerCandidate {
+                    hero: hero_arg(h)?,
+                    accept: true,
+                    dismiss: Some(hero_arg(out)?),
+                })?;
+            }
+            ("reject", [h]) => {
+                self.apply(Command::AnswerCandidate {
+                    hero: hero_arg(h)?,
+                    accept: false,
+                    dismiss: None,
+                })?;
+            }
             ("rename", name) if !name.is_empty() => {
                 self.apply(Command::RenameGuild {
                     name: name.join(" "),
@@ -885,7 +914,19 @@ impl<W: Write> Session<W> {
             )?;
         }
         if !g.pending_invites.is_empty() {
-            writeln!(self.out, "{} recruit(s) queued", g.pending_invites.len())?;
+            writeln!(
+                self.out,
+                "{} recruit(s) queued (recruit H [replace H2] | reject H):",
+                g.pending_invites.len()
+            )?;
+            for c in &g.pending_invites {
+                let from = match (&c.mission, c.source_run) {
+                    (Some(m), _) => format!("from {m}"),
+                    (None, Some(run)) => format!("from run {}", run.0),
+                    (None, None) => String::new(),
+                };
+                writeln!(self.out, "  {} {from}", self.hero_line(&c.hero))?;
+            }
         }
         Ok(())
     }

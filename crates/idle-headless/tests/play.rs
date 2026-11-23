@@ -310,21 +310,18 @@ fn auto_pick_answers_queued_recruits_in_the_hub() {
     assert!(!text.contains("choice> "), "{text}");
 }
 
-// [SIM-042] ADR-0025 (1c), spec 10 Offline report row: a recruit's prompt left
-// up when the player goes away is closed in the log, not left hanging, and with
-// the queue already full a short away says how many it queued, even though no
-// more than the queue holds were queued this time.
+// [SIM-042] [GUILD-054] Spec 10 Offline report row: back from time away with
+// auto-pick off, the queued recruits wait without a prompt (issue #65), and
+// with the queue already full a short away says how many it queued, even
+// though no more than the queue holds were queued this time.
 #[test]
-fn away_with_a_recruit_up_says_it_is_set_aside() {
+fn away_with_a_full_queue_says_how_many_it_queued() {
     let text = play(
         &["--seed", "61", "--instant"],
         "auto on\ncreate Hero orc warrior protection\nstart\nauto off\n\naway 2h\nabandon\n\n\naway 15m\nquit\n",
     );
-    let first = text.find("while you were away (2h 00m)").unwrap();
     let second = text.find("while you were away (15:00)").unwrap();
-    let before = &text[first..second];
-    has(before, "choice: a recruit waits");
-    has(before, "(the pending question is set aside");
+    assert!(!text.contains("choice: a recruit waits"), "{text}");
     let report = text[second..]
         .lines()
         .find(|l| l.contains("recruit(s) waiting"));
@@ -496,4 +493,48 @@ fn a_save_is_written_to_a_temp_file_and_renamed() {
         before,
         "the old save is whole"
     );
+}
+
+// [GUILD-054] [ARCH-050] Issue #65: recruits queued while away wait in the
+// hub with no prompt; `start` runs a dungeon with them queued, `status` lists
+// each with its id, and `recruit [id]` / `reject [id]` answer any of them.
+#[test]
+fn queued_recruits_never_block_and_are_answered_by_id() {
+    let away =
+        "auto on\ncreate Hero orc warrior protection\nstart\nauto off\n\naway 2h\nabandon\n\n\n";
+    let first = play(
+        &["--seed", "61", "--instant"],
+        &format!("{away}status\nquit\n"),
+    );
+    let ids: Vec<String> = first
+        .lines()
+        .skip_while(|l| !l.contains("recruit(s) queued (recruit H"))
+        .skip(1)
+        .take_while(|l| l.starts_with("  ["))
+        .map(|l| l.trim_start()[1..].split(']').next().unwrap().to_owned())
+        .collect();
+    assert!(ids.len() >= 2, "{first}");
+    let script = format!(
+        "{away}start\n\nabandon\n\nstatus\nrecruit [{}]\nreject [{}]\nstatus\nquit\n",
+        ids[0], ids[1]
+    );
+    let text = play(&["--seed", "61", "--instant"], &script);
+    assert!(!text.contains("choice: a recruit waits"), "{text}");
+    assert!(!text.contains("rejected:"), "{text}");
+    let after_start = &text[text.rfind("while you were away").unwrap()..];
+    has(after_start, "fight: ");
+    has(
+        after_start,
+        &format!("recruit [{}] left the queue (Rejected)", ids[1]),
+    );
+    let last_status = &text[text.rfind("recruit(s) queued").unwrap()..];
+    assert!(
+        !last_status.contains(&format!("  [{}] ", ids[0])),
+        "{last_status}"
+    );
+    assert!(
+        !last_status.contains(&format!("  [{}] ", ids[1])),
+        "{last_status}"
+    );
+    has(&text, &format!("[{}] joins the guild", ids[0]));
 }

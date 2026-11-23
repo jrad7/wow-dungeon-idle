@@ -142,7 +142,6 @@ impl Countdown {
 pub fn stop_words(stop: RepeatStop) -> String {
     match stop {
         RepeatStop::TalentPick => "a talent pick was left to you".to_owned(),
-        RepeatStop::CandidatesWaiting => "recruits are waiting in the hall".to_owned(),
         RepeatStop::BankFull { held, warn } => {
             format!("the heroes' bags are full: {held} items, more than {warn}")
         }
@@ -378,12 +377,11 @@ mod tests {
     }
 
     // [PRES-112] Each of the snapshot's stops halts it, and it stays halted on this summary even when the
-    // stop clears (the player answered the pick, or dealt with the recruits).
+    // stop clears (the player answered the pick, or emptied the bags).
     #[test]
     fn each_stop_halts_it() {
         for stop in [
             RepeatStop::TalentPick,
-            RepeatStop::CandidatesWaiting,
             RepeatStop::BankFull {
                 held: 201,
                 warn: 200,
@@ -437,11 +435,11 @@ mod tests {
             assert!(!c.step(&view(true, None), false, false, FRAME));
         }
         assert!(!c.step(
-            &view(true, Some(RepeatStop::CandidatesWaiting)),
+            &view(true, Some(RepeatStop::NothingToRun)),
             false,
             false,
             FRAME
         ));
-        assert_eq!(c.halted(), Some(Halt::Sim(RepeatStop::CandidatesWaiting)));
+        assert_eq!(c.halted(), Some(Halt::Sim(RepeatStop::NothingToRun)));
     }
 }

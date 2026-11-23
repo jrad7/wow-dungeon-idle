@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use idle_content::ContentDb;
-use idle_content::common::{ChoiceKind, Faction};
+use idle_content::common::Faction;
 use idle_content::id::{DungeonId, MissionDefId, RaceId};
 use idle_content::progression::ArmorType;
 
@@ -1036,17 +1036,16 @@ fn accepting_a_mission_candidate_keeps_mission_origin() {
             queued_tick: Tick(0),
         });
     });
-    // The hub asks about the oldest (the hand-placed mission candidate):
-    // accept it; the drive's own recruit stays queued.
-    let choice = game.pending_choice().unwrap().clone();
-    assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
+    // Nothing is asked (issue #65): the player accepts the hand-placed
+    // mission candidate; the drive's own recruit stays queued.
+    assert!(game.pending_choice().is_none());
     let recruit = game.state.guild.as_ref().unwrap().pending_invites[1]
         .hero
         .id;
-    game.apply(Command::ResolveChoice {
-        choice: choice.id,
-        option: 0,
-        payload: None,
+    game.apply(Command::AnswerCandidate {
+        hero: HeroId(600),
+        accept: true,
+        dismiss: None,
     })
     .unwrap();
     let guild = game.state.guild.as_ref().unwrap();
@@ -1068,38 +1067,34 @@ fn accepting_a_mission_candidate_keeps_mission_origin() {
     )));
 }
 
-// [GUILD-053] [GUILD-045] With auto-pick on, the hub's question about a
-// mission recruit waits for the player (issue #64): ticks change nothing,
-// the candidate stays queued, and the player's Accept puts it on the roster
-// with `Origin::Mission`.
+// [GUILD-053] [GUILD-054] [GUILD-045] With auto-pick on, a mission recruit
+// waits for the player (issue #64), and nothing waits on it (issue #65): ticks
+// move the clock, nothing is asked, the candidate stays queued, and the
+// player's `AnswerCandidate` puts it on the roster with `Origin::Mission`.
 #[test]
 fn auto_pick_leaves_a_mission_recruit_to_the_player() {
     let (mut game, _) = recruit_drive(&[20], |g| g.state.settings.auto_pick = true);
-    // The hub asks on the next tick; auto-pick must not answer it.
+    let before = game.now();
     for _ in 0..20 {
         game.tick();
     }
+    assert_eq!(game.now().0, before.0 + 20, "time runs");
+    assert!(game.pending_choice().is_none(), "nothing is asked");
     let events = game.drain_events();
     assert!(
-        events
-            .iter()
-            .all(|e| !matches!(e.kind, EventKind::CandidateDropped { .. })),
+        events.iter().all(|e| !matches!(
+            e.kind,
+            EventKind::CandidateDropped { .. } | EventKind::ChoiceRequested { .. }
+        )),
         "{events:?}"
     );
     let recruit = game.state.guild.as_ref().unwrap().pending_invites[0]
         .hero
         .id;
-    let choice = game.pending_choice().expect("the hub asks").clone();
-    assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
-    assert!(!game.auto_answers_choice());
-    let before = game.now();
-    game.tick();
-    assert_eq!(game.now(), before, "time waits for the player");
-    assert_eq!(game.pending_choice().map(|c| c.id), Some(choice.id));
-    game.apply(Command::ResolveChoice {
-        choice: choice.id,
-        option: 0,
-        payload: None,
+    game.apply(Command::AnswerCandidate {
+        hero: recruit,
+        accept: true,
+        dismiss: None,
     })
     .unwrap();
     let guild = game.state.guild.as_ref().unwrap();
@@ -1111,8 +1106,30 @@ fn auto_pick_leaves_a_mission_recruit_to_the_player() {
     assert!(guild.pending_invites.is_empty());
 }
 
+// [GUILD-054] [SIM-002] Issue #65: with auto-pick off and a recruit queued,
+// the clock and a running mission go on: the mission becomes ready, no choice
+// is ever pending, and the recruit is still queued.
+#[test]
+fn missions_tick_while_a_candidate_waits() {
+    let (mut game, _) = recruit_drive(&[20], |_| {});
+    assert!(!game.state.settings.auto_pick);
+    assert_eq!(game.state.guild.as_ref().unwrap().pending_invites.len(), 1);
+    let hero = add(&mut game, 20);
+    offer(&mut game, "mission:bounty_board");
+    start(&mut game, "mission:bounty_board", &[hero]).unwrap();
+    let ends = missions(&game)[0].ends;
+    let before = game.now();
+    while game.now() < ends {
+        game.tick();
+        assert!(game.pending_choice().is_none());
+    }
+    assert!(game.now() > before);
+    assert!(ready(&game).is_some(), "the mission is ready");
+    assert_eq!(game.state.guild.as_ref().unwrap().pending_invites.len(), 1);
+}
+
 // [GUILD-053] [SIM-002] A candidate from an offline run is still answered by
-// auto-pick within a tick, as before (ADR-0024 (1)).
+// auto-pick, now within the first tick (ADR-0024 (1), issue #65 D1 (a)).
 #[test]
 fn auto_pick_still_answers_a_run_candidate() {
     let mut game = hub(35);
@@ -1131,8 +1148,7 @@ fn auto_pick_still_answers_a_run_candidate() {
             mission: None,
             queued_tick: Tick(0),
         });
-    // One tick asks, the next answers by policy.
-    game.tick();
+    // The tick asks and answers by policy.
     game.tick();
     assert!(game.pending_choice().is_none());
     assert!(

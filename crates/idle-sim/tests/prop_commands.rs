@@ -249,6 +249,13 @@ enum Gen {
     Collect {
         mission: usize,
     },
+    /// A queued candidate (or one past the queue), accept or reject, and
+    /// maybe a roster hero to dismiss (issue #65).
+    Answer {
+        hero: usize,
+        accept: bool,
+        dismiss: Option<usize>,
+    },
     Resolve {
         stale: bool,
         option: usize,
@@ -282,6 +289,9 @@ enum Step {
         until_change: bool,
     },
     Send(Gen),
+    /// An offline session of this many ticks, played to its end
+    /// (`OfflineSession`), so the recruit queue fills (spec 07 §3.7).
+    Offline(u32),
     /// Send one command of every kind in a row, so every phase a script
     /// reaches meets the whole `[SIM-031]` row set, invalid kinds included
     /// (short phases such as `Rewarding` and `FinishedChoice` are rarely
@@ -380,6 +390,20 @@ fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
         (1, i().prop_map(|mission| Gen::Recall { mission }).boxed()),
         (1, i().prop_map(|mission| Gen::Collect { mission }).boxed()),
         (
+            2,
+            (
+                i(),
+                any::<bool>(),
+                prop_oneof![3 => Just(None), 1 => i().prop_map(Some)],
+            )
+                .prop_map(|(hero, accept, dismiss)| Gen::Answer {
+                    hero,
+                    accept,
+                    dismiss,
+                })
+                .boxed(),
+        ),
+        (
             6,
             (
                 one_in(7),
@@ -425,8 +449,8 @@ fn gen_strategy() -> impl Strategy<Value = Gen> {
 fn sweep_strategy() -> impl Strategy<Value = Vec<Gen>> {
     // Indices into `kind_strategies`: hub management, settings, then
     // ResolveChoice, CreateHero, StartRun, AcknowledgeSummary, AbandonRun.
-    const ORDER: [usize; 24] = [
-        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 23, 13, 0, 1, 15, 14,
+    const ORDER: [usize; 25] = [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 19, 20, 21, 22, 23, 24, 14, 0, 1, 16, 15,
     ];
     let mut kinds: Vec<Option<BoxedStrategy<Gen>>> = kind_strategies()
         .into_iter()
@@ -464,7 +488,7 @@ fn step_strategy() -> impl Strategy<Value = Step> {
 /// run phases often enough; the rest start from a new save.
 fn script_strategy() -> impl Strategy<Value = (u64, Vec<Step>)> {
     let steps =
-        (0u8..4, prop::collection::vec(step_strategy(), 1..48)).prop_map(|(start, steps)| {
+        (0u8..5, prop::collection::vec(step_strategy(), 1..48)).prop_map(|(start, steps)| {
             if start == 0 {
                 return steps;
             }
@@ -494,6 +518,11 @@ fn script_strategy() -> impl Strategy<Value = (u64, Vec<Step>)> {
             ];
             if start == 2 {
                 script.push(Step::PlayOut { option: 0 });
+            }
+            if start == 4 {
+                // Time away: the session plays runs and queues their best
+                // random, so later steps meet a recruit queue to answer.
+                script.push(Step::Offline(40_000));
             }
             if start == 3 {
                 // Auto-pick plays the run out and takes the default invite
@@ -695,6 +724,37 @@ fn resolve(game: &Game, g: &Gen) -> Command {
                 mission: pick(&active, *mission, MissionId(9_999)),
             }
         }
+        Gen::Answer {
+            hero,
+            accept,
+            dismiss,
+        } => {
+            let queued: Vec<HeroId> = snap
+                .guild
+                .iter()
+                .flat_map(|g| g.pending_invites.iter().map(|c| c.hero.id))
+                .collect();
+            // Even dismiss indices name a hero that may be dismissed, odd
+            // ones anyone.
+            let recruits: Vec<HeroId> = snap
+                .roster
+                .iter()
+                .filter(|h| h.dismissable)
+                .map(|h| h.id)
+                .collect();
+            Command::AnswerCandidate {
+                hero: pick(&queued, *hero, no_hero),
+                accept: *accept,
+                dismiss: dismiss.map(|d| {
+                    let list = if d % 2 == 0 && !recruits.is_empty() {
+                        &recruits
+                    } else {
+                        &roster
+                    };
+                    pick(list, d / 2, no_hero)
+                }),
+            }
+        }
         Gen::Resolve {
             stale,
             option,
@@ -759,6 +819,17 @@ enum Action {
     Apply(Command),
     /// How many times `tick()` was called.
     Ticks(u32),
+    /// An offline session of this many ticks, played to its end.
+    Offline(u32),
+}
+
+/// Plays an offline session of `ticks` to its end and returns its events.
+fn offline(game: &mut Game, ticks: u32) -> Vec<Event> {
+    use idle_sim::offline::{OfflineConfig, OfflineSession};
+    let mut session = OfflineSession::start(game, u64::from(ticks), OfflineConfig::default());
+    while !session.simulate_chunk(game, 10_000) {}
+    session.finish(game);
+    game.drain_events()
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -975,6 +1046,10 @@ fn play(
                 results.push(send(&mut game, command.clone(), &mut events, cov)?);
                 actions.push(Action::Apply(command));
             }
+            Step::Offline(n) => {
+                events.extend(offline(&mut game, *n));
+                actions.push(Action::Offline(*n));
+            }
             Step::Sweep { reach, gens } => {
                 if let Some(target) = reach {
                     let mut called = 0;
@@ -1048,6 +1123,7 @@ fn replay(seed: u64, actions: &[Action]) -> Outcome {
                     events.extend(game.drain_events());
                 }
             }
+            Action::Offline(n) => events.extend(offline(&mut game, *n)),
         }
     }
     Outcome {

@@ -69,9 +69,6 @@ pub struct RepeatView {
 pub enum RepeatStop {
     /// A `TalentPick` is up with auto-pick off: left to the player.
     TalentPick,
-    /// Recruits are queued, so `StartRun` would refuse (`CandidatesWaiting`,
-    /// ADR-0024 (1)).
-    CandidatesWaiting,
     /// The roster heroes' inventories and the legacy bank together hold more
     /// than `bank_warn_count` items (spec 08 §3.8: there is no cap, so
     /// "full" is over the warning). The name is kept from before issue #33.
@@ -93,14 +90,8 @@ fn repeat_view(content: &ContentDb, state: &GameState) -> RepeatView {
             .pending_choice
             .as_ref()
             .is_some_and(|c| c.kind == idle_content::common::ChoiceKind::TalentPick);
-    let waiting = state
-        .guild
-        .as_ref()
-        .is_some_and(|g| !g.pending_invites.is_empty());
     let stop = if talent_left {
         Some(RepeatStop::TalentPick)
-    } else if waiting {
-        Some(RepeatStop::CandidatesWaiting)
     } else if held > warn {
         Some(RepeatStop::BankFull { held, warn })
     } else if run.is_none() {

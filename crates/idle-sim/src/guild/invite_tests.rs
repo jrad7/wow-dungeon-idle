@@ -1,5 +1,6 @@
 //! Spec 07 §3.6, §3.7 tests (task 1.6.3): the end-of-run `Invite`, the
-//! full-roster swap, the offline queue and its cap, and `OfflineRecruit`.
+//! full-roster swap, the offline queue and its cap, and answering the queue
+//! (`AnswerCandidate`, auto-pick's `OfflineRecruit`; issue #65).
 
 use idle_content::common::{ChoiceKind, Rarity};
 use idle_content::id::{ClassId, DungeonId, RaceId, SpecId};
@@ -362,8 +363,8 @@ fn policy_never_swaps_and_never_stalls_on_a_full_roster() {
 // lists a queue option per random and the default policy queues the best
 // Common candidate instead of accepting it; 20 cleared runs keep at most
 // `pending_invites_max` candidates, dropping the oldest (`Overflow`).
-// With a full roster nothing is queued (`[GUILD-023]`). Online again, the
-// hub offers the oldest as `OfflineRecruit`.
+// With a full roster nothing is queued (`[GUILD-023]`). Online again with
+// auto-pick off, the hub asks nothing and the queue waits (`[GUILD-054]`).
 #[test]
 fn offline_queues_candidates_up_to_the_cap() {
     let mut game = founded();
@@ -430,15 +431,18 @@ fn offline_queues_candidates_up_to_the_cap() {
     );
     game.apply(Command::AcknowledgeSummary).unwrap();
 
-    // Online: the hub puts the oldest up.
+    // Online: nothing is asked, time runs, the queue stays.
     game.state.offline = false;
     game.apply(Command::SetAutoPick { enabled: false }).unwrap();
+    let now = game.now();
     game.tick();
-    let choice = game.pending_choice().unwrap();
-    assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
-    assert_eq!(choice.options.len(), 2);
-    assert!(choice.options[0].facts.requires_dismiss);
-    assert_eq!(game.state.phase(), Phase::HubChoice);
+    assert!(game.pending_choice().is_none());
+    assert_eq!(game.now(), now.next());
+    assert_eq!(game.state.phase(), Phase::Hub);
+    assert_eq!(
+        game.state.guild.as_ref().unwrap().pending_invites.len(),
+        max
+    );
 }
 
 /// A cleared RFC whose first random is `rarity` (the rest Common), with the
@@ -641,12 +645,13 @@ fn online_auto_pick_still_recruits_an_epic_and_a_needed_rare() {
     }
 }
 
-// Done (1.6.3) [GUILD-025] [GUILD-020] Accepting a queued candidate removes
-// every other candidate from its run (`SameRunAccepted`) and leaves the
-// rest; rejecting drops only that one (`Rejected`); the hub then offers the
-// next.
+// Done (1.6.3) [GUILD-025] [GUILD-020] [GUILD-054] Accepting a queued
+// candidate removes every other candidate from its run (`SameRunAccepted`)
+// and leaves the rest; rejecting drops only that one (`Rejected`). Issue #65:
+// the player answers with `AnswerCandidate`, any candidate in any order, and
+// nothing is ever asked.
 #[test]
-fn offline_recruit_accept_and_reject() {
+fn answer_candidate_accepts_any_in_the_queue() {
     let mut game = founded();
     let me = created(&game);
     let frozen = |id: u64, name: &str, run: u64| {
@@ -666,27 +671,13 @@ fn offline_recruit_accept_and_reject() {
         frozen(102, "Cyd", 1),
         frozen(103, "Dot", 3),
     ];
-    // Reject the oldest (run 1's Ana).
-    game.tick();
-    let choice = game.pending_choice().unwrap().clone();
-    assert_eq!(choice.kind, ChoiceKind::OfflineRecruit);
-    assert!(!choice.options[0].facts.requires_dismiss);
-    assert_eq!(
-        resolve(&mut game, choice.id, 1, Some(ChoicePayload::Dismiss(me))),
-        Err(CommandError::UnexpectedPayload(choice.id))
-    );
-    resolve(&mut game, choice.id, 1, None).unwrap();
-    assert!(game.drain_events().iter().any(|e| e.kind
-        == EventKind::CandidateDropped {
-            hero: HeroId(100),
-            reason: DropReason::Rejected
-        }));
-    // Accept Bea (run 2): nothing else from run 2.
-    game.tick();
-    let choice = game.pending_choice().unwrap().clone();
-    resolve(&mut game, choice.id, 0, None).unwrap();
-    // Accept Cyd (run 1): run 1 has nobody else left either; Dot stays.
-    game.tick();
+    let answer = |game: &mut Game, hero: u64, accept: bool| {
+        game.apply(Command::AnswerCandidate {
+            hero: HeroId(hero),
+            accept,
+            dismiss: None,
+        })
+    };
     let ids = |g: &Game| -> Vec<u64> {
         g.state
             .guild
@@ -697,39 +688,128 @@ fn offline_recruit_accept_and_reject() {
             .map(|c| c.hero.id.0)
             .collect()
     };
-    assert_eq!(ids(&game), vec![102, 103]);
-    // Put a run-3 sibling behind Dot, then accept Cyd and Dot.
+    game.tick();
+    assert!(game.pending_choice().is_none(), "nothing is asked");
+    // Accept the newest of run 1's pair first: Ana leaves with it.
+    answer(&mut game, 102, true).unwrap();
+    assert!(game.pending_choice().is_none());
+    let ev = game.drain_events();
+    assert!(ev.iter().any(|e| e.kind
+        == EventKind::CandidateDropped {
+            hero: HeroId(100),
+            reason: DropReason::SameRunAccepted
+        }));
+    assert_eq!(ids(&game), vec![101, 103]);
+    // Reject Dot (behind Bea): only Dot leaves.
+    answer(&mut game, 103, false).unwrap();
+    assert!(game.drain_events().iter().any(|e| e.kind
+        == EventKind::CandidateDropped {
+            hero: HeroId(103),
+            reason: DropReason::Rejected
+        }));
+    assert_eq!(ids(&game), vec![101]);
+    // A run-2 sibling behind Bea; accept Bea.
     game.state
         .guild
         .as_mut()
         .unwrap()
         .pending_invites
-        .push(frozen(104, "Eve", 3));
-    let choice = game.pending_choice().unwrap().clone();
-    resolve(&mut game, choice.id, 0, None).unwrap();
-    game.tick();
-    let choice = game.pending_choice().unwrap().clone();
-    game.drain_events();
-    resolve(&mut game, choice.id, 0, None).unwrap();
+        .push(frozen(104, "Eve", 2));
+    answer(&mut game, 101, true).unwrap();
     assert!(ids(&game).is_empty());
-    let ev = game.drain_events();
-    assert!(ev.iter().any(|e| e.kind
+    assert!(game.drain_events().iter().any(|e| e.kind
         == EventKind::CandidateDropped {
             hero: HeroId(104),
             reason: DropReason::SameRunAccepted
         }));
     let g = game.state.guild.as_ref().unwrap();
-    assert_eq!(g.roster, vec![me, HeroId(101), HeroId(102), HeroId(103)]);
+    assert_eq!(g.roster, vec![me, HeroId(102), HeroId(101)]);
     assert_eq!(
-        g.heroes[&HeroId(103)].origin,
+        g.heroes[&HeroId(101)].origin,
         Origin::Recruited {
-            run: RunId(3),
+            run: RunId(2),
             tick: game.now()
         }
     );
-    game.tick();
-    assert!(game.pending_choice().is_none());
+    assert_eq!(
+        answer(&mut game, 101, true),
+        Err(CommandError::UnknownCandidate(HeroId(101)))
+    );
     assert_eq!(game.state.phase(), Phase::Hub);
+}
+
+// [GUILD-054] [SIM-003] [GUILD-022] [GUILD-041] `AnswerCandidate` is checked
+// before anything changes: an unknown hero; a dismiss on a reject or into a
+// roster with room; a full roster with no dismiss; a dismiss of the created
+// hero, of a hero not in the roster, of a hero on a mission. Each refused,
+// state unchanged, no event. Then the swap goes through.
+#[test]
+fn answer_candidate_validates_first() {
+    let mut game = founded();
+    let me = created(&game);
+    let hero = queue_one(&mut game);
+    let answer = |game: &mut Game, hero: HeroId, accept: bool, dismiss: Option<HeroId>| {
+        let before = game.state_hash();
+        let r = game.apply(Command::AnswerCandidate {
+            hero,
+            accept,
+            dismiss,
+        });
+        if r.is_err() {
+            assert_eq!(game.state_hash(), before, "{r:?}");
+            assert!(game.drain_events().is_empty(), "{r:?}");
+        }
+        r
+    };
+    assert_eq!(
+        answer(&mut game, HeroId(999), true, None),
+        Err(CommandError::UnknownCandidate(HeroId(999)))
+    );
+    assert_eq!(
+        answer(&mut game, hero, false, Some(me)),
+        Err(CommandError::UnexpectedDismiss(me))
+    );
+    assert_eq!(
+        answer(&mut game, hero, true, Some(me)),
+        Err(CommandError::UnexpectedDismiss(me)),
+        "the roster has room"
+    );
+    let others = fill_roster(&mut game);
+    assert_eq!(
+        answer(&mut game, hero, true, None),
+        Err(CommandError::RosterFull)
+    );
+    assert_eq!(
+        answer(&mut game, hero, true, Some(me)),
+        Err(CommandError::CannotDismissCreated(me))
+    );
+    assert_eq!(
+        answer(&mut game, hero, true, Some(HeroId(999))),
+        Err(CommandError::NotInRoster(HeroId(999)))
+    );
+    let busy = others[0];
+    let now = game.now();
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .missions
+        .push(crate::state::ActiveMission {
+            id: crate::state::MissionId(1),
+            def: idle_content::id::MissionDefId::new("mission:bounty_board").unwrap(),
+            heroes: vec![busy],
+            started: now,
+            ends: crate::state::Tick(now.0 + 1_000_000),
+        });
+    assert_eq!(
+        answer(&mut game, hero, true, Some(busy)),
+        Err(CommandError::HeroBusy(busy))
+    );
+    let out = others[1];
+    answer(&mut game, hero, true, Some(out)).unwrap();
+    let g = game.state.guild.as_ref().unwrap();
+    assert!(g.roster.contains(&hero) && !g.roster.contains(&out));
+    assert!(g.pending_invites.is_empty());
 }
 
 // Done (1.6.3) [GUILD-015] A queued candidate's name is taken for the
@@ -786,12 +866,11 @@ fn queue_one(game: &mut Game) -> HeroId {
     HeroId(600)
 }
 
-// Review of 1.6.3, ADR-0024 (1): online, queued candidates hold `StartRun`
-// until triaged, even when the command lands before the tick that asks
-// `OfflineRecruit` (after `AcknowledgeSummary`, or on load). Offline runs
-// still start.
+// [GUILD-054] Issue #65 (supersedes ADR-0024 (1)'s gate): a queued
+// candidate never refuses `StartRun`, online or offline, and with auto-pick
+// off it is still queued after the run starts.
 #[test]
-fn queued_candidates_hold_start_run_online() {
+fn a_queued_candidate_does_not_block_start_run() {
     let start = |game: &mut Game| {
         let me = created(game);
         game.apply(Command::StartRun {
@@ -800,26 +879,72 @@ fn queued_candidates_hold_start_run_online() {
             modifiers: vec![],
         })
     };
-    let mut game = founded();
-    queue_one(&mut game);
-    assert_eq!(start(&mut game), Err(CommandError::CandidatesWaiting));
-    assert!(game.state.run.is_none());
-    assert!(game.drain_events().is_empty());
-    // Triaged (rejected) on the next tick: the run starts.
-    game.tick();
-    let choice = game.pending_choice().unwrap().clone();
-    resolve(&mut game, choice.id, 1, None).unwrap();
-    assert_eq!(start(&mut game), Ok(()));
+    for offline in [false, true] {
+        let mut game = founded();
+        game.state.offline = offline;
+        let hero = queue_one(&mut game);
+        assert_eq!(start(&mut game), Ok(()));
+        assert!(game.state.run.is_some());
+        let queue = &game.state.guild.as_ref().unwrap().pending_invites;
+        assert_eq!(queue.len(), 1);
+        assert_eq!(queue[0].hero.id, hero);
+    }
+}
 
+// [SIM-042] ADR-0024 (1), issue #65 D1 (a): with auto-pick on, `StartRun`
+// answers the queued run candidates by policy before its run begins (here a
+// Common: rejected), so a repeat that never leaves an idle hub for a tick does
+// not leave them to overflow. Nothing is left pending.
+#[test]
+fn auto_pick_answers_run_candidates_before_start_run() {
     let mut game = founded();
-    game.state.offline = true;
-    queue_one(&mut game);
-    assert_eq!(start(&mut game), Ok(()));
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    let hero = queue_one(&mut game);
+    game.drain_events();
+    let me = created(&game);
+    game.apply(Command::StartRun {
+        dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        guild_members: vec![me],
+        modifiers: vec![],
+    })
+    .unwrap();
+    assert!(game.state.run.is_some());
+    assert!(
+        game.state
+            .guild
+            .as_ref()
+            .unwrap()
+            .pending_invites
+            .is_empty()
+    );
+    let ev = game.drain_events();
+    let pos = |f: &dyn Fn(&EventKind) -> bool| ev.iter().position(|e| f(&e.kind)).unwrap();
+    let asked = pos(
+        &|k| matches!(k, EventKind::ChoiceRequested { choice } if choice.kind == ChoiceKind::OfflineRecruit),
+    );
+    let answered = pos(&|k| {
+        matches!(
+            k,
+            EventKind::ChoiceResolved {
+                by: crate::events::ResolvedBy::Policy,
+                ..
+            }
+        )
+    });
+    let dropped = pos(&|k| {
+        *k == EventKind::CandidateDropped {
+            hero,
+            reason: DropReason::Rejected,
+        }
+    });
+    let started = pos(&|k| matches!(k, EventKind::RunStarted { .. }));
+    assert!(asked < answered && answered < dropped && dropped < started);
 }
 
 // Review of 1.6.3 [SIM-041] [GUILD-023]: `OfflineRecruit` on a full roster
 // under a player policy that prefers Accept never stalls: `decision`
-// skips the accept (it needs a `Dismiss`) and rejects.
+// skips the accept (it needs a `Dismiss`) and rejects. With auto-pick off
+// nothing is asked at all (issue #65).
 #[test]
 fn offline_recruit_full_roster_never_stalls() {
     let mut game = founded();
@@ -840,15 +965,14 @@ fn offline_recruit_full_roster_never_stalls() {
     let roster = game.state.guild.as_ref().unwrap().roster.clone();
     let hero = queue_one(&mut game);
     game.tick();
-    assert_eq!(
-        game.pending_choice().unwrap().kind,
-        ChoiceKind::OfflineRecruit
-    );
+    assert!(game.pending_choice().is_none(), "auto-pick off: not asked");
+    crate::guild::invite::raise_legacy_offline_recruit(&mut game.ctx());
     assert_eq!(
         crate::policy::decision(&game.content, &game.state),
         Some(1),
         "the accept is out of play"
     );
+    crate::policy::withdraw(&mut game.ctx());
     game.apply(Command::SetAutoPick { enabled: true }).unwrap();
     game.tick();
     assert!(game.pending_choice().is_none(), "resolved, not stalled");

@@ -303,7 +303,26 @@ pub(crate) fn reconcile(
 
     warnings.extend(policy(state));
     warnings.extend(missions(content, state));
+    offline_recruit(state);
     Ok(warnings)
+}
+
+/// An `OfflineRecruit` pending in a save from before issue #65: online the
+/// hub no longer leaves one up (spec 07 §3.7, `[GUILD-054]`), so it is
+/// withdrawn and its candidate stays queued, for the player to answer with
+/// `AnswerCandidate`, and the old save does not freeze (`[SIM-042]`). No
+/// warning: nothing is lost.
+fn offline_recruit(state: &mut GameState) {
+    if state
+        .pending_choice
+        .as_ref()
+        .is_some_and(|c| c.kind == idle_content::common::ChoiceKind::OfflineRecruit)
+    {
+        state.pending_choice = None;
+        if let Some(guild) = state.guild.as_mut() {
+            guild.offer = None;
+        }
+    }
 }
 
 /// Guild missions and the board (spec 11 §3.6, issue #61): an offer content

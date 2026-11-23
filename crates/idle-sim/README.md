@@ -23,8 +23,7 @@ run, guild, progression, loot, policy, offline, save).
 
 - `Game` (`lib.rs`): `new(content, seed)`, `apply(Command)`, `tick()`,
   `drain_events()`, `pending_choice()`, `auto_answers_choice()` (the next
-  tick answers the pending choice by policy; false for a mission recruit's
-  `OfflineRecruit`, `[GUILD-053]`), `snapshot()`, `now()`, `phase()`,
+  tick answers the pending choice by policy), `snapshot()`, `now()`, `phase()`,
   `state()`, `state_hash()`, `autosave_due()` / `mark_saved()`,
   `set_explain(on)` / `drain_explain()` (the `--explain` gambit trace,
   `[COMBAT-092]`: rendered selections with their tick, kept on `Game`
@@ -149,7 +148,8 @@ run, guild, progression, loot, policy, offline, save).
   ADR-0042), | `HighestCleared`) through the
   normal `apply`/`tick`. An `OfflineRecruit` up at session start is
   withdrawn (`policy::withdraw`, `ChoiceWithdrawn`), so the candidate stays
-  queued and the hub asks again online (ADR-0025 (1c)). Events are folded
+  queued (ADR-0025 (1c)); since issue #65 only an old save could hold one, and
+  load withdraws that already (`save::reconcile`). Events are folded
   into the report and dropped; only `OfflineSimulated { report }` is left,
   after that `ChoiceWithdrawn` if there was one. `catch_up_ticks(game,
   last_seen_unix, now_unix)` is the app's clamp (`[SAVE-060]`). Save
@@ -197,7 +197,7 @@ run, guild, progression, loot, policy, offline, save).
   run, stop }`. `on` is `Settings::repeats()` (`repeat_runs`, else `auto_pick`; set by the silent
   `Command::SetRepeatRuns`, a presentation hint like `SetSpeed`); `run` the `StartRun` of
   `offline::repeat_last_command`; `stop` the first `RepeatStop` that holds: `TalentPick` (one up with
-  auto-pick off), `CandidatesWaiting` (`StartRun` would refuse), `BankFull { held, warn }` (the
+  auto-pick off), `BankFull { held, warn }` (the
   heroes' inventories plus the legacy bank over `bank_warn_count`; there is no cap) or `NothingToRun`. A key is presentation's own stop.
 - `snapshot` — `Snapshot` and its views (`[SIM-054]`); `combat: CombatView
   { pack, started, atb_full, units: [CombatUnitView { spawn, status, atb, cast,
@@ -631,12 +631,19 @@ run, guild, progression, loot, policy, offline, save).
   `recruited_tick`, the `RunRecord.recruited`, `HeroRecruited`. Queue
   pushes a frozen `Candidate` into `Guild.pending_invites`
   (`CandidateQueued`; over `pending_invites_max` the oldest goes,
-  `CandidateDropped { Overflow }`, `[GUILD-024]`). `hub` (tick step 4): an
-  idle online hub asks `OfflineRecruit` (Accept, Reject) for the oldest,
-  and online `StartRun` is rejected (`CandidatesWaiting`) while any
-  candidate is queued, so the queue is triaged first (ADR-0024);
-  accepting drops its run's other candidates (`SameRunAccepted`,
-  `[GUILD-025]`), rejecting drops it (`Rejected`). Queued names count as
+  `CandidateDropped { Overflow }`, `[GUILD-024]`). The queue never blocks
+  anything (issue #65, `[GUILD-054]`): `Command::AnswerCandidate { hero,
+  accept, dismiss }` (hub, `[Hub, HubChoice]`) answers any queued candidate,
+  checked first (`UnknownCandidate`, `UnexpectedDismiss`, `RosterFull`, and
+  `roster::check_dismiss`, `DismissHero`'s rules, for the dismiss); `StartRun`
+  never refuses for it. `hub` (tick step 5) and `StartRun` run `auto_triage`:
+  with auto-pick on, online, each queued run candidate is answered by the
+  `offline_recruit` rules at once (an `OfflineRecruit` raised and resolved by
+  policy in the same step, never left pending); a mission recruit is left to
+  the player (`[GUILD-053]`); with auto-pick off nothing is asked. Accepting
+  drops its run's other candidates (`SameRunAccepted`, `[GUILD-025]`),
+  rejecting drops it (`Rejected`). A save holding an `OfflineRecruit` from
+  before issue #65 loads with it withdrawn. Queued names count as
   taken for new randoms. `GuildView.pending_invites` lists the queue.
   Tests: `src/guild/invite_tests.rs`.
 - `guild::missions` (issue #61, tasks I61.3, I61.4) — spec 07 §3.10. The tick
