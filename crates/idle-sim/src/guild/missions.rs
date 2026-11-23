@@ -106,11 +106,7 @@ pub(crate) fn start_command(
         .guild
         .as_ref()
         .expect("StartMission is valid in the hub only");
-    let offer = guild
-        .mission_board
-        .offers
-        .iter()
-        .position(|o| o == mission);
+    let offer = guild.mission_board.offers.iter().position(|o| o == mission);
     let (Some(offer), Some(def)) = (offer, content.by_id(mission)) else {
         return Err(CommandError::MissionNotOffered(mission.as_str().to_owned()));
     };
@@ -133,10 +129,12 @@ pub(crate) fn start_command(
     if let Some(&busy) = heroes.iter().find(|&&id| guild.mission_of(id).is_some()) {
         return Err(CommandError::HeroBusy(busy));
     }
-    if let Some(&low) = heroes
-        .iter()
-        .find(|id| guild.heroes.get(id).is_some_and(|h| h.level < def.min_level))
-    {
+    if let Some(&low) = heroes.iter().find(|id| {
+        guild
+            .heroes
+            .get(id)
+            .is_some_and(|h| h.level < def.min_level)
+    }) {
         return Err(CommandError::HeroBelowMissionLevel {
             hero: low,
             min_level: def.min_level,
@@ -252,8 +250,12 @@ fn redraw_board(ctx: &mut Ctx<'_>) {
         };
         offers.push(eligible.remove(i).id.clone());
     }
-    let refreshes =
-        crate::state::Tick(state.tick.0.saturating_add(u64::from(t.missions.board_refresh_ticks)));
+    let refreshes = crate::state::Tick(
+        state
+            .tick
+            .0
+            .saturating_add(u64::from(t.missions.board_refresh_ticks)),
+    );
     guild.mission_board.offers.clone_from(&offers);
     guild.mission_board.refreshes = refreshes;
     ctx.events.emit(

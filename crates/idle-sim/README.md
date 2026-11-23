@@ -88,6 +88,13 @@ run, guild, progression, loot, policy, offline, save).
   13 (issue #33) adds `Hero.inventory` (absent = empty) and migration
   `v12_personal_inventory` turns `settings.auto_equip` off; an old save's bank
   items stay in `Guild.bank` (fixture `tests/saves/v13.json`).
+  Format 14 (issue #61) adds guild missions: `Guild.missions` (left out when
+  empty), `Guild.mission_board`, `IdCounters.next_mission` and the `mission`
+  RNG stream (migration `v13_missions` seeds it from `master_seed`, as
+  `Rng::new` does; fixture `tests/saves/v14.json` holds a mission and a
+  board). On load a board offer content lacks is dropped, and a mission whose
+  def is gone or whose heroes all left the roster is dropped with no reward
+  (`LoadWarning::MissionDropped`).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into its own inventory), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -623,6 +630,26 @@ run, guild, progression, loot, policy, offline, save).
   `[GUILD-025]`), rejecting drops it (`Rejected`). Queued names count as
   taken for new randoms. `GuildView.pending_invites` lists the queue.
   Tests: `src/guild/invite_tests.rs`.
+- `guild::missions` (issue #61, task I61.3) — spec 07 §3.10. The tick
+  system `missions` (between `run` and `hub`) redraws `Guild.mission_board`
+  when due: up to `board_size` offers by `board_weight` without replacement
+  on stream `mission` from defs at or below the top roster level
+  (`MissionBoardRefreshed`, `[GUILD-048]`), then finishes every mission with
+  `now >= ends` in id order: one `roll_bp(mission_outcome)` against
+  `mission_odds`, XP (`xp_bp_of_level` of each hero's `xp_next`, scaled by
+  the outcome, through `progression::gain`), gold (`copper_per_level` per
+  hero times level, scaled, to `guild.gold_copper`, not the run totals),
+  `MissionFinished` (`[GUILD-042]`, `[GUILD-043]`, `[GUILD-046]`; items and
+  recruits are I61.4). `StartMission` (on the board, hero count, roster,
+  busy, level; takes the offer, `MissionStarted`, `[GUILD-040]`) and
+  `RecallMission` (no draw, no reward, `MissionRecalled`, `[GUILD-044]`) in
+  `Hub`/`HubChoice`. A busy hero (`Guild::mission_of`) is refused by
+  `StartRun` and `DismissHero` (`HeroBusy`) and skipped by offline plans
+  (`[GUILD-041]`). `idle_sim::mission_odds` is the read-only odds for the
+  Missions tab (`[ARCH-040]`); `GuildView.mission_board`/`missions` and
+  `HeroView.busy` carry the state. INV-MISSION in `invariants`.
+  Tests: `src/guild/missions_tests.rs`, `src/offline/tests.rs`
+  (`offline_plans_skip_busy_heroes`, `a_mission_finishes_during_offline_catch_up`).
 - `hash` — `Digest` (`blake3:<hex>`), `canonical_json` (object keys
   sorted explicitly, so serde_json's `preserve_order` cannot change a
   hash), `digest`, `event_hash`, and `EventHasher` (the same digest one

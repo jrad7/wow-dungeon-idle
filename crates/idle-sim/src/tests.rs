@@ -605,7 +605,10 @@ fn tick_is_a_no_op_while_awaiting_input() {
 #[test]
 fn system_order_matches_spec() {
     let names: Vec<&str> = SYSTEMS.iter().map(|(name, _)| *name).collect();
-    assert_eq!(names, ["clock", "policy", "run", "missions", "hub", "autosave"]);
+    assert_eq!(
+        names,
+        ["clock", "policy", "run", "missions", "hub", "autosave"]
+    );
     let mut g = game();
     g.tick();
     g.tick();

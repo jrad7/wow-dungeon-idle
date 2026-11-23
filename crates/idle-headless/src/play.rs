@@ -568,12 +568,18 @@ impl<W: Write> Session<W> {
                 self.apply(Command::ChangeSpec { hero, spec })?;
             }
             ("missions", heroes) => {
-                let heroes = heroes.iter().map(|h| hero_arg(h)).collect::<Result<Vec<_>>>()?;
+                let heroes = heroes
+                    .iter()
+                    .map(|h| hero_arg(h))
+                    .collect::<Result<Vec<_>>>()?;
                 self.missions(&heroes)?;
             }
             ("mission", [m, heroes @ ..]) if !heroes.is_empty() => {
                 let mission = self.find_mission(m)?;
-                let heroes = heroes.iter().map(|h| hero_arg(h)).collect::<Result<Vec<_>>>()?;
+                let heroes = heroes
+                    .iter()
+                    .map(|h| hero_arg(h))
+                    .collect::<Result<Vec<_>>>()?;
                 self.apply(Command::StartMission { mission, heroes })?;
             }
             ("recall", [m]) => {
@@ -1876,7 +1882,11 @@ impl<W: Write> Session<W> {
                 if *gold_copper > 0 {
                     parts.push(money(*gold_copper));
                 }
-                parts.extend(items.iter().map(|i| format!("{} [{}]", self.item_name(*i), i.0)));
+                parts.extend(
+                    items
+                        .iter()
+                        .map(|i| format!("{} [{}]", self.item_name(*i), i.0)),
+                );
                 if let Some(h) = recruit {
                     parts.push(format!("recruit [{}] queued", h.0));
                 }
@@ -1889,7 +1899,11 @@ impl<W: Write> Session<W> {
             }
             EventKind::MissionRecalled { mission, heroes } => {
                 let who: Vec<String> = heroes.iter().map(|h| format!("[{}]", h.0)).collect();
-                Some(format!("mission m{} recalled: {} are back", mission.0, who.join(" ")))
+                Some(format!(
+                    "mission m{} recalled: {} are back",
+                    mission.0,
+                    who.join(" ")
+                ))
             }
             _ => None,
         };

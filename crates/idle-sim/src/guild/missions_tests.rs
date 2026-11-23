@@ -118,11 +118,19 @@ fn start_mission_rejects_busy_unknown_low_level_and_bad_counts() {
     let mut game = hub(11);
     let low = add(&mut game, 5);
     let (a, b, c) = (HeroId(1), add(&mut game, 20), add(&mut game, 20));
-    game.state.guild.as_mut().unwrap().mission_board.offers.clear();
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .mission_board
+        .offers
+        .clear();
     let before = game.state_hash();
     assert_eq!(
         start(&mut game, "mission:bounty_board", &[a]),
-        Err(CommandError::MissionNotOffered("mission:bounty_board".into()))
+        Err(CommandError::MissionNotOffered(
+            "mission:bounty_board".into()
+        ))
     );
     offer(&mut game, "mission:bounty_board");
     offer(&mut game, "mission:alchemy");
@@ -155,7 +163,11 @@ fn start_mission_rejects_busy_unknown_low_level_and_bad_counts() {
             min_level: 10
         })
     );
-    assert_eq!(game.state_hash(), before_offers, "rejections change nothing");
+    assert_eq!(
+        game.state_hash(),
+        before_offers,
+        "rejections change nothing"
+    );
     assert!(game.drain_events().is_empty());
 
     start(&mut game, "mission:bounty_board", &[b, c]).unwrap();
@@ -193,7 +205,14 @@ fn starting_takes_the_offer() {
     let mut game = hub(13);
     let h = add(&mut game, 20);
     offer(&mut game, "mission:bounty_board");
-    let n = game.state.guild.as_ref().unwrap().mission_board.offers.len();
+    let n = game
+        .state
+        .guild
+        .as_ref()
+        .unwrap()
+        .mission_board
+        .offers
+        .len();
     start(&mut game, "mission:bounty_board", &[h]).unwrap();
     let board = &game.state.guild.as_ref().unwrap().mission_board;
     assert_eq!(board.offers.len(), n - 1);
@@ -204,7 +223,9 @@ fn starting_takes_the_offer() {
     .unwrap();
     assert_eq!(
         start(&mut game, "mission:bounty_board", &[h]),
-        Err(CommandError::MissionNotOffered("mission:bounty_board".into()))
+        Err(CommandError::MissionNotOffered(
+            "mission:bounty_board".into()
+        ))
     );
 }
 
@@ -231,10 +252,11 @@ fn board_redraws_on_time_by_weight_without_replacement() {
     while game.now().0 + 1 < board.refreshes.0 {
         game.tick();
     }
-    assert!(game.drain_events().iter().all(|e| !matches!(
-        e.kind,
-        EventKind::MissionBoardRefreshed { .. }
-    )));
+    assert!(
+        game.drain_events()
+            .iter()
+            .all(|e| !matches!(e.kind, EventKind::MissionBoardRefreshed { .. }))
+    );
     game.tick();
     let refreshed: Vec<_> = game
         .drain_events()
@@ -320,13 +342,18 @@ fn mission_finishes_on_its_end_tick_in_hub_and_during_a_run() {
     game.apply(Command::SetAutoPick { enabled: true }).unwrap();
     let id = game.state.ids.mission();
     let now = game.now();
-    game.state.guild.as_mut().unwrap().missions.push(ActiveMission {
-        id,
-        def: def("mission:bounty_board"),
-        heroes: vec![h],
-        started: now,
-        ends: Tick(now.0 + 50),
-    });
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .missions
+        .push(ActiveMission {
+            id,
+            def: def("mission:bounty_board"),
+            heroes: vec![h],
+            started: now,
+            ends: Tick(now.0 + 50),
+        });
     game.apply(Command::StartRun {
         dungeon: DungeonId::new("dungeon:ragefire_chasm").unwrap(),
         guild_members: vec![HeroId(1)],
@@ -541,11 +568,14 @@ fn odds_follow_the_tuning() {
     // A third hero at level 1 drags the mean to 13 (no level bonus) but adds
     // one extra hero: 2500 - 300.
     assert_eq!(odds(&[l20, l20b, l1]).fail_bp, 2200);
+    assert!(crate::mission_odds(&db, &game.state, &def("mission:escort_caravan"), &[]).is_none());
     assert!(
-        crate::mission_odds(&db, &game.state, &def("mission:escort_caravan"), &[]).is_none()
-    );
-    assert!(
-        crate::mission_odds(&db, &game.state, &def("mission:escort_caravan"), &[HeroId(99)])
-            .is_none()
+        crate::mission_odds(
+            &db,
+            &game.state,
+            &def("mission:escort_caravan"),
+            &[HeroId(99)]
+        )
+        .is_none()
     );
 }

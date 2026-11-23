@@ -268,12 +268,19 @@ fn missions(state: &GameState, out: &mut Out) {
             push(
                 out,
                 "INV-MISSION",
-                format!("mission id {:?} out of order or not below its counter", m.id),
+                format!(
+                    "mission id {:?} out of order or not below its counter",
+                    m.id
+                ),
             );
         }
         last = m.id.0;
         if m.heroes.is_empty() {
-            push(out, "INV-MISSION", format!("mission {:?} has no hero", m.id));
+            push(
+                out,
+                "INV-MISSION",
+                format!("mission {:?} has no hero", m.id),
+            );
         }
         for h in &m.heroes {
             if !g.roster.contains(h) {
@@ -284,11 +291,7 @@ fn missions(state: &GameState, out: &mut Out) {
                 );
             }
             if !seen.insert(*h) {
-                push(
-                    out,
-                    "INV-MISSION",
-                    format!("hero {h:?} is on two missions"),
-                );
+                push(out, "INV-MISSION", format!("hero {h:?} is on two missions"));
             }
         }
     }

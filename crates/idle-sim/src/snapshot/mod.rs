@@ -25,7 +25,8 @@ use crate::combat::unit::{AuraInstance, Combat, Unit, UnitState};
 use crate::events::{CharacterLook, PartyMemberView, UnitSpawn};
 use crate::state::{
     Appearance, Choice, GameState, GuildTotals, Hero, HeroId, HeroStats, ItemInstance,
-    ItemInstanceId, MissionId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Team, Tick, UnitId,
+    ItemInstanceId, MissionId, Origin, Phase, RunId, RunPhase, RunRecord, Settings, Team, Tick,
+    UnitId,
 };
 use crate::stats::{self, StatAdds, StatBlock};
 

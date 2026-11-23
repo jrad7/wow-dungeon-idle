@@ -83,7 +83,12 @@ fn the_fixture_holds_a_mission_and_a_board() {
     let fixture: Value = serde_json::from_str(json).unwrap();
     let guild = &fixture["game"]["guild"];
     assert_eq!(guild["missions"].as_array().map(Vec::len), Some(1));
-    assert!(!guild["mission_board"]["offers"].as_array().unwrap().is_empty());
+    assert!(
+        !guild["mission_board"]["offers"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
     assert!(fixture["game"]["rng"]["mission"].is_object());
     assert_eq!(fixture["game"]["ids"]["next_mission"], 2);
 }
@@ -94,8 +99,7 @@ fn v13_loads_into_v14_unchanged() {
     assert_eq!(version, 13);
     let out = decode(content(), json.as_bytes()).unwrap();
     assert_eq!(out.migrated_from, Some(13));
-    let again: Value =
-        serde_json::from_slice(&encode(&out.game, 0, 0, Style::Compact)).unwrap();
+    let again: Value = serde_json::from_slice(&encode(&out.game, 0, 0, Style::Compact)).unwrap();
     let before: Value = serde_json::from_str(json).unwrap();
     // The stream is added; the board is the default; nothing else moves.
     assert!(again["game"]["rng"]["mission"].is_object());

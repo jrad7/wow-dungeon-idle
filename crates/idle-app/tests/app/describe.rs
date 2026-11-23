@@ -133,6 +133,10 @@ fn all_variants() -> BTreeSet<String> {
 /// others whose names the fixture's empty game cannot give, for their fallbacks.
 const FIXTURES: &str = r#"[
     { "ChoiceWithdrawn": { "choice": 1 } },
+    { "MissionStarted": { "mission": 1, "def": "mission:bounty_board", "heroes": [1], "ends": 6000 } },
+    { "MissionFinished": { "mission": 1, "def": "mission:bounty_board", "heroes": [1], "outcome": "critical",
+        "xp": [{ "hero": 1, "amount": 900, "levels": [] }], "gold_copper": 120, "items": [], "recruit": null } },
+    { "MissionRecalled": { "mission": 1, "heroes": [1] } },
     { "GuildRenamed": { "name": "The Renamed" } },
     { "HeroDismissed": { "hero": 1, "items": [] } },
     { "ItemSold": { "item": 1, "copper": 12345 } },

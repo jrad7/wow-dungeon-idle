@@ -1712,5 +1712,9 @@ fn a_mission_finishes_during_offline_catch_up() {
     let guild = game.state.guild.as_ref().unwrap();
     assert!(guild.missions.is_empty());
     let h = &guild.heroes[&two];
-    assert!((h.level, h.xp) > before, "{before:?} -> {:?}", (h.level, h.xp));
+    assert!(
+        (h.level, h.xp) > before,
+        "{before:?} -> {:?}",
+        (h.level, h.xp)
+    );
 }

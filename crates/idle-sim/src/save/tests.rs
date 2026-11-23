@@ -666,7 +666,10 @@ fn v13_gains_the_mission_stream() {
     in_run.begin_run(77);
     let rng = serde_json::to_value(in_run).unwrap();
     let mut without = rng.clone();
-    without.as_object_mut().unwrap().remove(Stream::Mission.name());
+    without
+        .as_object_mut()
+        .unwrap()
+        .remove(Stream::Mission.name());
     let mut v = json!({ "format_version": 13, "game": { "master_seed": 5, "rng": without, "run": { "seed": 77 } } });
     assert_eq!(migrate(&mut v), Ok(1));
     assert_eq!(v["game"]["rng"], rng);

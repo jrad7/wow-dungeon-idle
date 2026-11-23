@@ -39,8 +39,7 @@ use idle_content::run::BoonCategory;
 use idle_sim::commands::{ChoicePayload, valid_phases};
 use idle_sim::hash::event_hash;
 use idle_sim::state::{
-    Appearance, ChoiceId, HeroId, ItemInstanceId, KindPolicy, MissionId, OfflinePlan, Policy,
-    Speed,
+    Appearance, ChoiceId, HeroId, ItemInstanceId, KindPolicy, MissionId, OfflinePlan, Policy, Speed,
 };
 use idle_sim::{Command, CommandError, CommandKind, Digest, Event, Game, Phase};
 use proptest::prelude::*;
