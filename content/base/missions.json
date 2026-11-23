@@ -133,8 +133,9 @@
       "duration_ticks": 18000,
       "fail_bp": 3000,
       "crit_bp": 0,
+      "board_always": true,
       "rewards": { "recruit": true },
-      "notes": "30 min of game time; the recruit is queued as a candidate (spec 07 §3.10 Recruit)."
+      "notes": "30 min of game time; the recruit is queued as a candidate (spec 07 §3.10 Recruit). Always on the board (issue #61 round 2)."
     },
     {
       "id": "mission:treasure_hunt",

@@ -1,6 +1,6 @@
 {
   "name": "uld_seed1958",
-  "content_hash": "blake3:6d50a5c35b1489c3250738fdaf5e581344d4560c7b8d51fc607e151c254c8d66",
+  "content_hash": "blake3:a8a2e272d81aec4d8e5896596e72525de124b234fc796814a56f3d2601629521",
   "seed": 1958,
   "commands": [
     [
@@ -419,8 +419,8 @@
   ],
   "ticks": 90638,
   "expect": {
-    "event_hash": "blake3:f721e9ea5b13e1a95fa6094d67c15ce0430c1f706c08491b3aa6ba4401434a22",
-    "state_hash": "blake3:b1a0508a688d0e5b932800ce620ef92ffdda7dd4161da247950e88635936be13",
+    "event_hash": "blake3:8cdbff3de4d116169d5429b8419751d64ec27062c42cc618f137353924e3701b",
+    "state_hash": "blake3:e2f9f443d723ae224f15b44f8e724a7cda8f944703a108e3e1646fd45a6f5dc6",
     "outcome": "cleared"
   }
 }

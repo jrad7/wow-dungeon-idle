@@ -1,6 +1,6 @@
 {
   "name": "stratse_seed1958_party57",
-  "content_hash": "blake3:6d50a5c35b1489c3250738fdaf5e581344d4560c7b8d51fc607e151c254c8d66",
+  "content_hash": "blake3:a8a2e272d81aec4d8e5896596e72525de124b234fc796814a56f3d2601629521",
   "seed": 1958,
   "commands": [
     [
@@ -1007,8 +1007,8 @@
   ],
   "ticks": 325791,
   "expect": {
-    "event_hash": "blake3:cdaa95a0a7839fced4666ddc29762f40fc5cc9063cba2e9ac2a6803b8d15350e",
-    "state_hash": "blake3:be5a05f91ec4b6f4447a5d21608262f6a59f758109dabfa52a191a3bf13b5fb0",
+    "event_hash": "blake3:2725ea351c7361b657ac345caf8dd01bfb6ca23233c77f64d3090f1a4176b221",
+    "state_hash": "blake3:b181fd494f9659ba6d706fa09784dc35883d6e8aec5d6623e500fff1671ea8da",
     "outcome": "wiped"
   }
 }

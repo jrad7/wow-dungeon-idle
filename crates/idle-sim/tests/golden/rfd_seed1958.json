@@ -1,6 +1,6 @@
 {
   "name": "rfd_seed1958",
-  "content_hash": "blake3:6d50a5c35b1489c3250738fdaf5e581344d4560c7b8d51fc607e151c254c8d66",
+  "content_hash": "blake3:a8a2e272d81aec4d8e5896596e72525de124b234fc796814a56f3d2601629521",
   "seed": 1958,
   "commands": [
     [
@@ -363,8 +363,8 @@
   ],
   "ticks": 70360,
   "expect": {
-    "event_hash": "blake3:7e3ab72975aa6ea83773f77d95c8d6909516eb998cbed4bbbee71f0d32dc639a",
-    "state_hash": "blake3:15dbe996d17dab2d3931cf36c90f199cc2d8906dcfda902b7867b2b783742565",
+    "event_hash": "blake3:bb2d5d80896b4c671069654190cde558b3389a87bbf91e64e2de612d97f6dc52",
+    "state_hash": "blake3:1f2fa19b5a424176d9ee6eaaaa11f4e3bc84df685b5fc072775323ceb141611a",
     "outcome": "cleared"
   }
 }

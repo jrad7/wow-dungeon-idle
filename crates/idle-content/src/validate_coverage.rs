@@ -1495,6 +1495,28 @@ const CASES: &[Case] = &[
             "no mission has min_level <= tuning:guild starting_level (13)",
         ],
     },
+    // [GUILD-049] more always-offered missions than one board holds.
+    Case {
+        name: "too many board_always missions",
+        edit: |f| {
+            set(f, GUILD, 0, &["missions", "board_size"], json!(1));
+            set(f, "missions.json", 0, &["board_always"], json!(true));
+            push_item(
+                f,
+                "missions.json",
+                json!({
+                    "id": "mission:recruit", "name": "Recruit", "icon": "INV_Misc_Note_01",
+                    "category": "recruit", "description": "Recruit.",
+                    "min_level": 1, "min_heroes": 1, "max_heroes": 1,
+                    "duration_ticks": 6000, "fail_bp": 1000, "crit_bp": 0,
+                    "board_always": true, "rewards": { "recruit": true }
+                }),
+            );
+        },
+        want: &[
+            "mission:recruit: board_always: more than tuning:guild missions.board_size (1) missions have board_always",
+        ],
+    },
     Case {
         name: "rarity aura missing or wrong",
         edit: |f| {

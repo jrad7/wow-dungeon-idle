@@ -106,6 +106,10 @@ pub struct MissionDef {
     /// Weight of the board draw (`[GUILD-048]`).
     #[serde(default = "default_board_weight")]
     pub board_weight: u32,
+    /// On every board it is eligible for, with no draw, and a start does
+    /// not take its offer (`[GUILD-049]`, issue #61 round 2).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub board_always: bool,
     pub rewards: MissionRewards,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,

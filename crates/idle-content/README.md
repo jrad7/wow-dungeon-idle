@@ -29,7 +29,8 @@ errors; partial loads are never returned.
   `Slot`…), `missions` (`MissionDef`, `MissionRewards`, `MissionGear`,
   `MissionCategory`: guild missions, kind `mission`, spec 07 §4.9, issue #61;
   the `[CONTENT-035]` invariants live in `validate`, the board and odds
-  tuning in `GuildTuning.missions`), `policy` (`PolicyDef`;
+  tuning in `GuildTuning.missions`; `MissionDef.board_always` keeps a def
+  on every board, `[GUILD-049]`), `policy` (`PolicyDef`;
   `check_rules(kind, rules)` → `RuleProblem`s and `Preference::fits(kind)`,
   shared by the validator and the sim's `SetPolicy`), `tuning` (`TuningDef`, one variant per
   `tuning:*` table), `common` (shared enums, `BaseStats`, `Source`).

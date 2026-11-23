@@ -1895,6 +1895,18 @@ impl V<'_> {
             }
         }
         if let Some(g) = &self.tuning.guild {
+            // [GUILD-049] the always-offered defs must fit on one board.
+            let size = usize::from(g.missions.board_size);
+            if let Some((k, _)) = t.missions.iter().filter(|(_, m)| m.board_always).nth(size) {
+                let id = t.missions.id_of(k);
+                self.err(
+                    id,
+                    f("board_always"),
+                    format!(
+                        "more than tuning:guild missions.board_size ({size}) missions have board_always"
+                    ),
+                );
+            }
             let start = g.starting_level;
             if !t.missions.iter().any(|(_, m)| m.min_level <= start) {
                 let file = self.kind_file(t.missions.ids(), "missions.json");

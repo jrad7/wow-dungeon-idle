@@ -638,9 +638,11 @@ run, guild, progression, loot, policy, offline, save).
   Tests: `src/guild/invite_tests.rs`.
 - `guild::missions` (issue #61, tasks I61.3, I61.4) — spec 07 §3.10. The tick
   system `missions` (between `run` and `hub`) redraws `Guild.mission_board`
-  when due: up to `board_size` offers by `board_weight` without replacement
-  on stream `mission` from defs at or below the top roster level
-  (`MissionBoardRefreshed`, `[GUILD-048]`), then finishes every mission with
+  when due: the eligible `board_always` defs first with no draw, then up to
+  `board_size` offers by `board_weight` without replacement on stream
+  `mission` from the other defs at or below the top roster level
+  (`MissionBoardRefreshed`, `[GUILD-048]`; a start keeps a `board_always`
+  offer, `[GUILD-049]`), then finishes every mission with
   `now >= ends` in id order: one `roll_bp(mission_outcome)` against
   `mission_odds`, XP (`xp_bp_of_level` of each hero's `xp_next`, scaled by
   the outcome, through `progression::gain`), gold (`copper_per_level` per

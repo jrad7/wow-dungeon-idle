@@ -55,6 +55,10 @@
       "description": "A guild mission (spec 07 §4.9). Kind `mission`.",
       "type": "object",
       "properties": {
+        "board_always": {
+          "description": "On every board it is eligible for, with no draw, and a start does\nnot take its offer (`[GUILD-049]`, issue #61 round 2).",
+          "type": "boolean"
+        },
         "board_weight": {
           "description": "Weight of the board draw (`[GUILD-048]`).",
           "type": "integer",

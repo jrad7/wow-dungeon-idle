@@ -1,6 +1,6 @@
 {
   "name": "dme_seed1958_party54",
-  "content_hash": "blake3:6d50a5c35b1489c3250738fdaf5e581344d4560c7b8d51fc607e151c254c8d66",
+  "content_hash": "blake3:a8a2e272d81aec4d8e5896596e72525de124b234fc796814a56f3d2601629521",
   "seed": 1958,
   "commands": [
     [
@@ -825,8 +825,8 @@
   ],
   "ticks": 258424,
   "expect": {
-    "event_hash": "blake3:b964a081baaaa28a194c955ee102514bd9c31c751ef8c10be91a94077e6eb5fc",
-    "state_hash": "blake3:377e9425e2f30ff486f6a3813c0f5469e9a42132b0fc4f25626b2ae8d4fa7964",
+    "event_hash": "blake3:60dbd6417bb0a0fac7801276c986842c9c8b36fb7215e0890478b0345ce9e052",
+    "state_hash": "blake3:9664283820fd707303f3b5cd7243d8972d8ab7e91876133318a9973f16ab7c44",
     "outcome": "wiped"
   }
 }

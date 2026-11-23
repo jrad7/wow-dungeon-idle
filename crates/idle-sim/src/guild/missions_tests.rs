@@ -284,7 +284,8 @@ fn board_redraws_on_time_by_weight_without_replacement() {
         Tick(board.refreshes.0 + u64::from(t.board_refresh_ticks))
     );
 
-    // By weight: with one def weighted overwhelmingly, it is on every board.
+    // By weight: with one def weighted overwhelmingly, it is the first drawn
+    // offer on every board (after the always-offered Recruitment Drive).
     let db = edited_packs(&["../../content/base"], |path, v| {
         if path == "missions.json" {
             for m in v["items"].as_array_mut().unwrap() {
@@ -297,8 +298,56 @@ fn board_redraws_on_time_by_weight_without_replacement() {
     for seed in 0..8 {
         let game = hub_on(db.clone(), seed);
         let offers = &game.state.guild.as_ref().unwrap().mission_board.offers;
-        assert_eq!(offers[0], def("mission:skin_and_sell"), "seed {seed}");
+        assert_eq!(offers[0], def("mission:recruitment_drive"), "seed {seed}");
+        assert_eq!(offers[1], def("mission:skin_and_sell"), "seed {seed}");
     }
+}
+
+fn board(game: &Game) -> &[MissionDefId] {
+    &game.state.guild.as_ref().unwrap().mission_board.offers
+}
+
+// [GUILD-049] A `board_always` def is on every board it is eligible for,
+// first, with `board_size` distinct offers; the next refresh keeps it.
+#[test]
+fn board_always_def_is_on_every_board() {
+    let size = usize::from(content().tuning().guild.missions.board_size);
+    let drive = def("mission:recruitment_drive");
+    for seed in 0..32 {
+        let mut game = hub(seed);
+        let check = |offers: &[MissionDefId], when: &str| {
+            assert_eq!(offers.len(), size, "seed {seed} {when}");
+            assert_eq!(offers[0], drive, "seed {seed} {when}");
+            let mut seen = offers.to_vec();
+            seen.sort();
+            seen.dedup();
+            assert_eq!(seen.len(), size, "seed {seed} {when}: no repeats");
+        };
+        check(board(&game), "new game");
+        let refreshes = game.state.guild.as_ref().unwrap().mission_board.refreshes;
+        while game.now() < refreshes {
+            game.tick();
+        }
+        assert!(game.now() >= refreshes);
+        check(board(&game), "after a refresh");
+    }
+}
+
+// [GUILD-049] Starting a `board_always` def keeps its offer, so another hero
+// can start it too.
+#[test]
+fn starting_an_always_offer_keeps_it() {
+    let mut game = hub(13);
+    let a = add(&mut game, 13);
+    let b = add(&mut game, 13);
+    let n = board(&game).len();
+    start(&mut game, "mission:recruitment_drive", &[a]).unwrap();
+    assert_eq!(board(&game).len(), n);
+    assert!(board(&game).contains(&def("mission:recruitment_drive")));
+    start(&mut game, "mission:recruitment_drive", &[b]).unwrap();
+    let ms = missions(&game);
+    assert_eq!(ms.len(), 2);
+    assert!(ms.iter().all(|m| m.def == def("mission:recruitment_drive")));
 }
 
 // [GUILD-041] A busy hero cannot join a run or be dismissed.

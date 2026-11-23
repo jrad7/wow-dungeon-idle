@@ -150,7 +150,10 @@ pub(crate) fn start_command(
     let ends = crate::state::Tick(now.0.saturating_add(u64::from(def.duration_ticks)));
     let id = ctx.state.ids.mission();
     let guild = ctx.state.guild.as_mut().expect("checked above");
-    guild.mission_board.offers.remove(offer);
+    // [GUILD-049] an always-offered def keeps its offer.
+    if !def.board_always {
+        guild.mission_board.offers.remove(offer);
+    }
     guild.missions.push(ActiveMission {
         id,
         def: mission.clone(),
@@ -238,13 +241,14 @@ fn redraw_board(ctx: &mut Ctx<'_>) {
         .max()
         .unwrap_or(0)
         .max(t.starting_level);
-    let mut eligible: Vec<&MissionDef> = content
+    let (always, mut eligible): (Vec<&MissionDef>, Vec<&MissionDef>) = content
         .table::<idle_content::id::kind::Mission>()
         .iter()
         .map(|(_, d)| d)
         .filter(|d| d.min_level <= top)
-        .collect();
-    let mut offers = Vec::new();
+        .partition(|d| d.board_always);
+    // [GUILD-049] always-offered defs first, in content order, with no draw.
+    let mut offers: Vec<_> = always.iter().map(|d| d.id.clone()).collect();
     while offers.len() < usize::from(t.missions.board_size) && !eligible.is_empty() {
         let weights: Vec<u32> = eligible.iter().map(|d| d.board_weight).collect();
         let Some(i) = state
