@@ -29,7 +29,7 @@ use idle_sim::state::{HeroId, TICKS_PER_SEC};
 
 use crate::choice_ui::name_of;
 use crate::hub::{HubBody, HubTab};
-use crate::missions::busy_line;
+use crate::missions::{READY_BUSY_LINE, busy_line};
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
@@ -476,9 +476,20 @@ fn sync_picks(
             let blocked = hero.and_then(|hero| picks.blocked(db, hero));
             let mut want = row.base.clone();
             if let Some(busy) = busy {
-                want.push(TipLine::new(format!("{busy} (game time)"), TipTone::Bad));
+                // A ready mission's line (issue #62) names no time, so it has no "(game time)".
+                let ready = busy == READY_BUSY_LINE;
+                let line = if ready {
+                    busy
+                } else {
+                    format!("{busy} (game time)")
+                };
+                want.push(TipLine::new(line, TipTone::Bad));
                 want.push(TipLine::new(
-                    "Cannot join a run until they are back",
+                    if ready {
+                        "Cannot join a run until it is collected"
+                    } else {
+                        "Cannot join a run until they are back"
+                    },
                     TipTone::Dim,
                 ));
             } else if let Some(role) = blocked {

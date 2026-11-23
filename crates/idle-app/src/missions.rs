@@ -9,12 +9,18 @@
 //!   (`idle_sim::mission_odds` through [`Session::mission_odds`], `[ARCH-040]`), and Send with the
 //!   reason it is refused under it.
 //! - **Active**: a card per mission under way, with its heroes' faces, its name, a progress bar and
-//!   "N min left" of game time, and Recall behind a confirm (`[GUILD-044]`).
+//!   "N min left" of game time, and Recall behind a confirm (`[GUILD-044]`). A **ready** mission
+//!   (issue #62, its end reached, `[GUILD-050]`) comes first, with its bar full in gold, "Ready!"
+//!   and Collect in place of Recall; Collect sends `CollectMission` with no confirm (`[GUILD-051]`).
 //!
 //! The tab is rebuilt when the snapshot moves or a press changes the picks (the `candidates.rs`
 //! `built_from` pattern, `[PRES-050]`). The bars and the minutes left follow [`Session::now`] every
-//! frame, since a quiet tick does not move the snapshot. Send issues `StartMission` and Recall issues
-//! `RecallMission`; the sim checks both again, and a refusal shows as every command's does.
+//! frame, since a quiet tick does not move the snapshot, and the tab is rebuilt when a mission turns
+//! ready. Send issues `StartMission`, Recall `RecallMission` and Collect `CollectMission`; the sim
+//! checks each again, and a refusal shows as every command's does. [`toast_ready`] says once, in any
+//! state with a game, that a mission is done (`[PRES-135]`).
+
+use std::collections::BTreeSet;
 
 use bevy::input_focus::InputFocus;
 use bevy::input_focus::tab_navigation::TabGroup;
@@ -26,15 +32,12 @@ use idle_content::progression::ArmorType;
 use idle_render::IconRef;
 use idle_sim::Command;
 use idle_sim::MissionOdds;
-use idle_sim::events::{EventKind, MissionOutcome, MissionXp};
 use idle_sim::snapshot::{HeroView, MissionOfferView, MissionView, Snapshot};
-use idle_sim::state::{HeroId, ItemInstanceId, MissionId, TICKS_PER_SEC};
+use idle_sim::state::{HeroId, MissionId, TICKS_PER_SEC};
 
 use crate::hall::hero_row;
 use crate::hall::model::race_portrait;
 use crate::hub::{HubBody, HubTab};
-use crate::player::Dispatch;
-use crate::player::describe::money;
 use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
@@ -54,6 +57,8 @@ pub enum MissionButton {
     Send,
     /// Asks first, then recalls.
     Recall(MissionId),
+    /// A ready mission's: collects it, with no confirm (`[GUILD-051]`).
+    Collect(MissionId),
 }
 
 /// An active mission's progress bar.
@@ -93,6 +98,8 @@ struct MissionsState {
     stale: bool,
     /// The Recall confirm, and the mission it asks about.
     asked: Option<(Entity, MissionId)>,
+    /// The missions that were ready at the last build: one turning ready rebuilds the tab.
+    ready: BTreeSet<MissionId>,
 }
 
 pub(crate) fn plugin(app: &mut App) {
@@ -380,6 +387,9 @@ fn read_missions(
                             .id();
                         state.asked = Some((id, *mission));
                     }
+                    MissionButton::Collect(mission) => {
+                        intents.write(Intent::Issue(Command::CollectMission { mission: *mission }));
+                    }
                 }
                 state.stale = true;
             }
@@ -432,7 +442,9 @@ fn build_missions(
     };
     session.view();
     let builds = session.view_builds();
-    if !state.stale && state.built_from == Some(builds) {
+    let now = session.now().0;
+    let ready = ready_missions(session.view(), now);
+    if !state.stale && state.built_from == Some(builds) && state.ready == ready {
         return;
     }
     // The Recall confirm keeps what it was opened over.
@@ -441,6 +453,7 @@ fn build_missions(
     }
     state.stale = false;
     state.built_from = Some(builds);
+    state.ready = ready;
     let snapshot = session.view().clone();
     let cleaned = clean_picks(&snapshot, &picks);
     if *picks != cleaned {
@@ -469,7 +482,6 @@ fn build_missions(
         ))
         .id();
     let mut built = Built::new();
-    let now = session.now().0;
     spawn_board(
         &mut commands,
         root,
@@ -783,12 +795,38 @@ pub fn progress(mission: &MissionView, now: u64) -> f32 {
     fraction
 }
 
+/// Whether `mission` has reached its end at game tick `now`: it waits for Collect (`[GUILD-050]`).
+/// The game's clock as well as the snapshot's `ticks_left`, since a quiet tick does not move the
+/// snapshot.
+pub fn is_ready(mission: &MissionView, now: u64) -> bool {
+    mission.ticks_left == 0 || now >= mission.ends.0
+}
+
+/// The ready missions at `now`.
+fn ready_missions(snapshot: &Snapshot, now: u64) -> BTreeSet<MissionId> {
+    snapshot
+        .guild
+        .iter()
+        .flat_map(|g| &g.missions)
+        .filter(|m| is_ready(m, now))
+        .map(|m| m.id)
+        .collect()
+}
+
+/// "N min left", or "Ready!" once the mission has reached its end.
 fn time_left_line(mission: &MissionView, now: u64) -> String {
+    if is_ready(mission, now) {
+        return "Ready!".to_owned();
+    }
     format!("{} min left", minutes(mission.ends.0.saturating_sub(now)))
 }
 
+/// The hover and header line for a hero on a ready mission (`[PRES-135]`, issue #62).
+pub const READY_BUSY_LINE: &str = "Mission done: collect it on the Missions tab";
+
 /// "On a mission: <name>, N min left" for a busy roster hero at game tick `now`, the Guild Hall's
-/// hover and the hero sheet's header (`[PRES-135]`, `[GUILD-041]`). `None` for an idle hero.
+/// hover and the hero sheet's header (`[PRES-135]`, `[GUILD-041]`); [`READY_BUSY_LINE`] once the
+/// mission is ready. `None` for an idle hero.
 pub fn busy_line(snapshot: &Snapshot, hero: &HeroView, now: u64) -> Option<String> {
     let id = hero.busy?;
     let mission = snapshot
@@ -797,11 +835,19 @@ pub fn busy_line(snapshot: &Snapshot, hero: &HeroView, now: u64) -> Option<Strin
         .missions
         .iter()
         .find(|m| m.id == id)?;
-    Some(format!(
+    Some(mission_busy_line(mission, now))
+}
+
+/// [`busy_line`] for a hero away on `mission`.
+pub fn mission_busy_line(mission: &MissionView, now: u64) -> String {
+    if is_ready(mission, now) {
+        return READY_BUSY_LINE.to_owned();
+    }
+    format!(
         "On a mission: {}, {}",
         mission.name,
         time_left_line(mission, now)
-    ))
+    )
 }
 
 /// A text showing [`busy_line`] for a hero, kept to the game clock every frame (the hero sheet's
@@ -809,98 +855,30 @@ pub fn busy_line(snapshot: &Snapshot, hero: &HeroView, now: u64) -> Option<Strin
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BusyText(pub HeroId);
 
-/// A finished mission in one line, the toast's (`[PRES-135]`): "<Mission>: Success", the outcome's
-/// word, then the rewards. Item names come from `snapshot`, which holds the bank they went to.
-pub fn finished_line(snapshot: &Snapshot, name: &str, finished: &Finished) -> String {
-    let how = match finished.outcome {
-        MissionOutcome::Failed => "Failure",
-        MissionOutcome::Success => "Success",
-        MissionOutcome::Critical => "Critical success",
-    };
-    let mut parts = Vec::new();
-    let total: u64 = finished.xp.iter().map(|x| x.amount).sum();
-    if total > 0 {
-        parts.push(format!("+{total} xp"));
-    }
-    if finished.gold_copper > 0 {
-        parts.push(money(finished.gold_copper));
-    }
-    for item in &finished.items {
-        let named = snapshot
-            .inventory
-            .items
-            .iter()
-            .find(|i| i.id == *item)
-            .and_then(|i| i.name.clone());
-        parts.push(named.unwrap_or_else(|| "an item".to_owned()));
-    }
-    if finished.recruit.is_some() {
-        parts.push("a recruit on the Candidates tab".to_owned());
-    }
-    if parts.is_empty() {
-        format!("{name}: {how}")
-    } else {
-        format!("{name}: {how}. {}", parts.join(", "))
-    }
+/// "<Mission> is done: collect it on the Missions tab", the ready toast (`[PRES-135]`).
+pub fn ready_line(name: &str) -> String {
+    format!("{name} is done: collect it on the Missions tab")
 }
 
-/// What a `MissionFinished` says, for [`finished_line`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Finished {
-    pub outcome: MissionOutcome,
-    pub xp: Vec<MissionXp>,
-    pub gold_copper: u64,
-    pub items: Vec<ItemInstanceId>,
-    pub recruit: Option<HeroId>,
-}
-
-/// A toast for each mission that finished this frame, in any state with a game: missions run during
-/// runs too (spec 07 §3.10, `[PRES-135]`). A failure is a warning.
-pub(crate) fn toast_finished(
-    dispatch: Res<Dispatch>,
-    content: Res<Content>,
+/// One toast for each mission the first frame it is ready, in any state with a game: missions run
+/// during runs too (spec 07 §3.10, `[PRES-135]`, issue #62). The first frame after a load announces
+/// every mission already ready, which is meant: it is how an offline return hears of them.
+pub(crate) fn toast_ready(
     mut session: ResMut<Session>,
+    mut announced: Local<BTreeSet<MissionId>>,
     mut toasts: MessageWriter<ShowToast>,
 ) {
-    let finished: Vec<(String, Finished)> = dispatch
-        .released()
-        .iter()
-        .filter_map(|event| match &event.kind {
-            EventKind::MissionFinished {
-                def,
-                outcome,
-                xp,
-                gold_copper,
-                items,
-                recruit,
-                ..
-            } => Some((
-                def.clone(),
-                Finished {
-                    outcome: *outcome,
-                    xp: xp.clone(),
-                    gold_copper: *gold_copper,
-                    items: items.clone(),
-                    recruit: *recruit,
-                },
-            )),
-            _ => None,
-        })
-        .collect();
-    if finished.is_empty() {
-        return;
-    }
+    let now = session.now().0;
     let snapshot = session.view();
-    for (def, done) in finished {
-        let name = MissionDefId::new(&def)
-            .ok()
-            .and_then(|id| content.0.by_id(&id))
-            .map_or_else(|| def.clone(), |d| d.name.clone());
-        let line = finished_line(snapshot, &name, &done);
-        toasts.write(match done.outcome {
-            MissionOutcome::Failed => ShowToast::warning(line),
-            MissionOutcome::Success | MissionOutcome::Critical => ShowToast::info(line),
-        });
+    let Some(guild) = snapshot.guild.as_ref() else {
+        announced.clear();
+        return;
+    };
+    announced.retain(|id| guild.missions.iter().any(|m| m.id == *id));
+    for mission in &guild.missions {
+        if is_ready(mission, now) && announced.insert(mission.id) {
+            toasts.write(ShowToast::info(ready_line(&mission.name)));
+        }
     }
 }
 
@@ -949,7 +927,10 @@ fn spawn_active(
             ),
         ));
     }
-    for mission in &guild.missions {
+    let mut missions: Vec<&MissionView> = guild.missions.iter().collect();
+    missions.sort_by_key(|m| !is_ready(m, now));
+    for mission in missions {
+        let ready = is_ready(mission, now);
         let card = commands
             .spawn((
                 ChildOf(list),
@@ -1021,7 +1002,11 @@ fn spawn_active(
         commands.spawn((
             ChildOf(card),
             MissionProgress(mission.id),
-            bar(fonts, BarKind::Xp, progress(mission, now), None),
+            if ready {
+                bar(fonts, BarKind::Ready, 1.0, None)
+            } else {
+                bar(fonts, BarKind::Xp, progress(mission, now), None)
+            },
         ));
         let foot = commands
             .spawn((
@@ -1040,14 +1025,22 @@ fn spawn_active(
                 fonts,
                 time_left_line(mission, now),
                 theme::FONT_SMALL,
-                theme::TEXT,
+                if ready {
+                    theme::PARTY_GOLD
+                } else {
+                    theme::TEXT
+                },
             ),
         ));
-        let meaning = MissionButton::Recall(mission.id);
-        let recall = commands
-            .spawn((ChildOf(foot), button(fonts, "Recall"), meaning.clone()))
+        let (meaning, label) = if ready {
+            (MissionButton::Collect(mission.id), "Collect")
+        } else {
+            (MissionButton::Recall(mission.id), "Recall")
+        };
+        let pressed = commands
+            .spawn((ChildOf(foot), button(fonts, label), meaning.clone()))
             .id();
-        built.push((meaning, recall));
+        built.push((meaning, pressed));
     }
 }
 
@@ -1057,7 +1050,7 @@ fn show_picks(picks: Res<MissionPicks>, mut rows: Query<(&MissionButton, &mut Ui
         let want = match meaning {
             MissionButton::Offer(def) => picks.offer.as_ref() == Some(def),
             MissionButton::Hero(hero) => picks.heroes.contains(hero),
-            MissionButton::Send | MissionButton::Recall(_) => continue,
+            MissionButton::Send | MissionButton::Recall(_) | MissionButton::Collect(_) => continue,
         };
         if button.selected != want {
             button.selected = want;
@@ -1131,6 +1124,44 @@ mod tests {
         assert_eq!(picks.heroes, [HeroId(2)]);
         toggle(&mut picks, HeroId(3), 1);
         assert_eq!(picks.heroes, [HeroId(3)]);
+    }
+
+    fn mission(started: u64, ends: u64, now: u64) -> MissionView {
+        MissionView {
+            id: MissionId(1),
+            def: "mission:bounty_board".to_owned(),
+            name: "Bounty Board".to_owned(),
+            icon: String::new(),
+            category: None,
+            heroes: vec![HeroId(1)],
+            started: idle_sim::state::Tick(started),
+            ends: idle_sim::state::Tick(ends),
+            ticks_left: ends.saturating_sub(now),
+        }
+    }
+
+    // [PRES-135] [GUILD-050] A hero on a running mission reads where and how long; on a ready one,
+    // that it waits for Collect. The clock decides even when the snapshot's `ticks_left` lags.
+    #[test]
+    fn busy_line_says_when_a_mission_is_ready() {
+        let running = mission(0, 1200, 600);
+        assert_eq!(
+            mission_busy_line(&running, 600),
+            "On a mission: Bounty Board, 1 min left"
+        );
+        assert!(!is_ready(&running, 1199));
+        assert_eq!(mission_busy_line(&running, 1200), READY_BUSY_LINE);
+        assert_eq!(time_left_line(&running, 1300), "Ready!");
+        let ready = mission(0, 1200, 1200);
+        assert!(is_ready(&ready, 1200));
+        assert_eq!(
+            READY_BUSY_LINE,
+            "Mission done: collect it on the Missions tab"
+        );
+        assert_eq!(
+            ready_line("Bounty Board"),
+            "Bounty Board is done: collect it on the Missions tab"
+        );
     }
 
     // [PRES-134] The odds line reads in whole percents.

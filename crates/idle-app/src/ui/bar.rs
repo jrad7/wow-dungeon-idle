@@ -18,6 +18,8 @@ pub enum BarKind {
     Energy,
     Cast,
     Xp,
+    /// A ready mission's full bar, in the party gold (issue #62, `[PRES-134]`).
+    Ready,
 }
 
 impl BarKind {
@@ -29,6 +31,7 @@ impl BarKind {
             BarKind::Energy => theme::BAR_ENERGY,
             BarKind::Cast => theme::BAR_CAST,
             BarKind::Xp => theme::BAR_XP,
+            BarKind::Ready => theme::PARTY_GOLD,
         }
     }
 }

@@ -1,8 +1,10 @@
 //! The Missions hub tab on the stub, pressed as a player would (spec 10 §3.7, spec 07 §3.10, issue
-//! #61): the board lists its offers, Send takes a group and shows it active, Recall frees the heroes,
-//! and busy or under-level heroes cannot be picked.
+//! #61, #62): the board lists its offers, Send takes a group and shows it active, Recall frees the
+//! heroes, a ready mission shows Collect and raises one toast, and busy or under-level heroes cannot
+//! be picked.
 //!
-//! Tags: PRES-134, PRES-135, PRES-050, GUILD-040, GUILD-041, GUILD-044, GUILD-048.
+//! Tags: PRES-134, PRES-135, PRES-050, GUILD-040, GUILD-041, GUILD-044, GUILD-048, GUILD-050,
+//! GUILD-051.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -591,7 +593,6 @@ fn start_is_refused_while_a_picked_hero_is_busy() {
     let want = format!("{name} is on a mission.");
     assert!(texts(&mut app).contains(&want), "{want:?} under Start");
 }
-
 /// The first ready mission's id (`ticks_left == 0`), if any.
 fn ready_mission(app: &App) -> Option<idle_sim::state::MissionId> {
     app.world()
@@ -601,27 +602,89 @@ fn ready_mission(app: &App) -> Option<idle_sim::state::MissionId> {
         .and_then(|g| g.missions.iter().find(|m| m.ticks_left == 0).map(|m| m.id))
 }
 
-// [PRES-135] When a mission is collected, a toast names it, its outcome and
-// its rewards (issue #62: a mission waits, ready, for `CollectMission`).
+/// The buttons of any kind the tab holds for `mission`: (Collect, Recall).
+fn card_buttons(app: &mut App, mission: idle_sim::state::MissionId) -> (usize, usize) {
+    (
+        buttons(app, &MissionButton::Collect(mission)).len(),
+        buttons(app, &MissionButton::Recall(mission)).len(),
+    )
+}
+
+// [PRES-134] [GUILD-050] [GUILD-051] A ready mission's card shows "Ready!" and Collect, not Recall;
+// a click on Collect sends `CollectMission`, which takes the card off and frees the hero. The busy
+// hover says the mission waits for Collect.
 #[test]
-fn mission_finished_shows_a_toast() {
+fn ready_mission_shows_collect_not_recall() {
     let (game, high, _) = on_a_known_board();
     let mut app = missions_tab(game);
     start(&mut app, "mission:bounty_board", &[high]);
+    let running = app
+        .world()
+        .resource::<Session>()
+        .snapshot()
+        .guild
+        .and_then(|g| g.missions.first().map(|m| m.id))
+        .expect("the mission");
+    assert_eq!(
+        card_buttons(&mut app, running),
+        (0, 1),
+        "Recall while it runs"
+    );
     until(&mut app, "the mission is ready", |app| {
         ready_mission(app).is_some()
     });
-    assert!(busy(&app, high), "busy until collected");
+    settle(&mut app);
     let mission = ready_mission(&app).expect("ready");
-    app.world_mut()
-        .write_message(Intent::Issue(Command::CollectMission { mission }));
+    assert_eq!(
+        card_buttons(&mut app, mission),
+        (1, 0),
+        "Collect, no Recall"
+    );
+    assert!(
+        texts(&mut app).contains(&"Ready!".to_owned()),
+        "Ready! on the card"
+    );
+    assert!(busy(&app, high), "busy until collected");
+    assert!(active(&app).contains(&"mission:bounty_board".to_owned()));
+
+    to_tab(&mut app, HubTab::Hall);
+    let (row, enabled) = hall_row(&mut app, high);
+    assert!(!enabled, "still busy");
+    let hover = tip(&app, row);
+    assert!(
+        hover.contains("Mission done: collect it on the Missions tab")
+            && !hover.contains("(game time)"),
+        "{hover}"
+    );
+    to_tab(&mut app, HubTab::Missions);
+
+    let (collect, enabled) = one(&mut app, &MissionButton::Collect(mission));
+    assert!(enabled, "Collect can be pressed");
+    click(&mut app, collect);
     until(&mut app, "the mission is collected", |app| !busy(app, high));
     settle(&mut app);
-    let toasts = toast_texts(&mut app);
-    assert!(
-        toasts.iter().any(|t| t.starts_with("Bounty Board: ")
-            && (t.contains("Success") || t.contains("Failure"))
-            && t.contains(" xp")),
-        "the toast: {toasts:?}"
-    );
+    assert!(active(&app).is_empty(), "off the Active window");
+    assert_eq!(card_buttons(&mut app, mission), (0, 0), "the card is gone");
+}
+
+// [PRES-135] [GUILD-050] When a mission becomes ready, one toast says so, and later frames raise no
+// second one.
+#[test]
+fn ready_mission_raises_one_toast() {
+    let (game, high, _) = on_a_known_board();
+    let mut app = missions_tab(game);
+    start(&mut app, "mission:bounty_board", &[high]);
+    let want = "Bounty Board is done: collect it on the Missions tab";
+    let count = |app: &mut App| toast_texts(app).iter().filter(|t| *t == want).count();
+    assert_eq!(count(&mut app), 0, "no toast while it runs");
+    until(&mut app, "the ready toast", |app| count(app) > 0);
+    for _ in 0..40 {
+        app.update();
+        assert!(
+            count(&mut app) <= 1,
+            "one toast: {:?}",
+            toast_texts(&mut app)
+        );
+    }
+    assert!(busy(&app, high), "the toast collects nothing");
 }
