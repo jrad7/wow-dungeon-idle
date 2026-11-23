@@ -53,6 +53,7 @@ pub mod hub;
 pub mod hud;
 pub mod loot_rolls;
 pub mod menu;
+pub mod mission_rewards;
 pub mod missions;
 pub mod offline;
 pub mod page;
@@ -309,6 +310,7 @@ impl Plugin for GamePlugin {
         bank::plugin(app);
         candidates::plugin(app);
         missions::plugin(app);
+        mission_rewards::plugin(app);
         history::plugin(app);
         settings::plugin(app);
         diagnostics::plugin(app);
@@ -446,6 +448,7 @@ impl Plugin for GamePlugin {
                     player::advance_sim.run_if(has_game()),
                     summary::note_run.run_if(has_game()),
                     missions::toast_ready.run_if(has_game()),
+                    mission_rewards::queue_rewards.run_if(has_game()),
                     loot_rolls::collect_results.run_if(in_state(AppState::Run)),
                     (
                         // Heads and chests are read before the frame's events move anyone; the swirl shows the fight

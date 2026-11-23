@@ -1,9 +1,9 @@
 //! The Missions hub tab on the stub, pressed as a player would (spec 10 §3.7, spec 07 §3.10, issue
 //! #61, #62): the board lists its offers, Send takes a group and shows it active, Recall frees the
-//! heroes, a ready mission shows Collect and raises one toast, and busy or under-level heroes cannot
-//! be picked.
+//! heroes, a ready mission shows Collect and raises one toast, Collect opens the reward pop-up, and
+//! busy or under-level heroes cannot be picked.
 //!
-//! Tags: PRES-134, PRES-135, PRES-050, GUILD-040, GUILD-041, GUILD-044, GUILD-048, GUILD-050,
+//! Tags: PRES-134, PRES-135, PRES-137, PRES-050, GUILD-040, GUILD-041, GUILD-044, GUILD-048, GUILD-050,
 //! GUILD-051.
 
 use std::sync::Arc;
@@ -16,9 +16,12 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use idle_app::hall::{BusyRow, BusyTag, HallButton, HallPicks};
 use idle_app::hub::{HubTab, HubTabs, SheetHero};
+use idle_app::mission_rewards::{
+    RewardCollect, RewardKind, RewardPopup, RewardQueue, RewardTilePicture,
+};
 use idle_app::missions::{BusyText, MissionButton, MissionPicks, MissionTimeLeft};
 use idle_app::screens::Intent;
-use idle_app::ui::{Disabled, ModalAnswer, Toast, Tooltip, UiButton};
+use idle_app::ui::{Disabled, ModalAnswer, ModalStack, Toast, Tooltip, UiButton};
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
 use idle_sim::state::{HeroId, Speed};
@@ -99,6 +102,11 @@ fn after_a_clear() -> Game {
 /// The two heroes at levels [`HIGH`] and [`LOW`], and a board of [`BOARD`] that will not redraw
 /// during a test, set in the save as a player could have it.
 fn on_a_known_board() -> (Game, HeroId, HeroId) {
+    on_a_board(&BOARD)
+}
+
+/// As [`on_a_known_board`], with `board` as the offers.
+fn on_a_board(board: &[&str]) -> (Game, HeroId, HeroId) {
     let game = after_a_clear();
     let roster: Vec<HeroId> = game.snapshot().roster.iter().map(|h| h.id).collect();
     let bytes = idle_sim::save::encode(&game, 0, 0, idle_sim::save::Style::Compact);
@@ -109,7 +117,7 @@ fn on_a_known_board() -> (Game, HeroId, HeroId) {
         hero["level"] = level.into();
         hero["xp"] = 0.into();
     }
-    guild["mission_board"]["offers"] = BOARD.to_vec().into();
+    guild["mission_board"]["offers"] = board.to_vec().into();
     guild["mission_board"]["refreshes"] = 10_000_000_u64.into();
     let game = idle_sim::save::decode(db(), &serde_json::to_vec(&save).expect("bytes"))
         .expect("the save loads")
@@ -687,4 +695,123 @@ fn ready_mission_raises_one_toast() {
         );
     }
     assert!(busy(&app, high), "the toast collects nothing");
+}
+
+fn popups(app: &mut App) -> usize {
+    let world = app.world_mut();
+    let mut query = world.query_filtered::<(), With<RewardPopup>>();
+    query.iter(world).count()
+}
+
+fn reward_collect(app: &mut App) -> Entity {
+    let world = app.world_mut();
+    let mut query = world.query_filtered::<Entity, With<RewardCollect>>();
+    query.iter(world).next().expect("the pop-up's Collect")
+}
+
+// [PRES-137] [GUILD-051] Collect opens the reward pop-up: one item tile per bank item the mission
+// paid, each with the bank's item tooltip, over the hub in the modal stack. The first press on its
+// Collect shows every tile, the next closes it.
+#[test]
+fn collect_opens_the_reward_popup() {
+    let (game, high, _) = on_a_board(&[
+        "mission:alchemy",
+        "mission:bounty_board",
+        "mission:quest_chain",
+    ]);
+    let mut app = missions_tab(game);
+    start(&mut app, "mission:alchemy", &[high]);
+    until(&mut app, "the mission is ready", |app| {
+        ready_mission(app).is_some()
+    });
+    settle(&mut app);
+    assert_eq!(popups(&mut app), 0, "no pop-up before Collect");
+    let mission = ready_mission(&app).expect("ready");
+    let (collect, _) = one(&mut app, &MissionButton::Collect(mission));
+    click(&mut app, collect);
+    until(&mut app, "the reward pop-up", |app| popups(app) == 1);
+    assert!(
+        app.world().resource::<ModalStack>().any(),
+        "in the modal stack"
+    );
+
+    let screen = app
+        .world()
+        .resource::<RewardQueue>()
+        .screens
+        .front()
+        .cloned()
+        .expect("the shown screen");
+    assert_eq!(screen.mission_name, "Alchemy");
+    let snapshot = app.world().resource::<Session>().snapshot();
+    let items: Vec<(usize, String)> = screen
+        .tiles
+        .iter()
+        .enumerate()
+        .filter_map(|(at, tile)| match tile.kind {
+            RewardKind::Item(id) => {
+                let item = snapshot
+                    .inventory
+                    .items
+                    .iter()
+                    .find(|i| i.id == id)
+                    .expect("a tile's item is in the bank");
+                assert_eq!(item.holder, None, "a bank item");
+                Some((at, item.name.clone().expect("a name")))
+            }
+            _ => None,
+        })
+        .collect();
+    assert!(
+        !items.is_empty(),
+        "alchemy pays an elixir unless it failed: {:?}",
+        screen.outcome
+    );
+    let pictures: Vec<(usize, Entity)> = {
+        let world = app.world_mut();
+        let mut query = world.query::<(Entity, &RewardTilePicture)>();
+        query.iter(world).map(|(e, p)| (p.0, e)).collect()
+    };
+    assert_eq!(pictures.len(), screen.tiles.len(), "a picture per tile");
+    for (at, name) in &items {
+        let (_, picture) = pictures.iter().find(|(i, _)| i == at).expect("drawn");
+        assert!(
+            tip(&app, *picture).starts_with(name.as_str()),
+            "{name}: {}",
+            tip(&app, *picture)
+        );
+    }
+
+    let button = reward_collect(&mut app);
+    // The tiles pop in over a fraction of a second, which the frames above may have used up: start
+    // them over, so the first press lands while they are still coming in.
+    {
+        let world = app.world_mut();
+        let mut open = world.query::<&mut RewardPopup>();
+        for mut popup in open.iter_mut(world) {
+            popup.seconds = 0.0;
+        }
+    }
+    assert!(
+        app.world().get::<ModalAnswer>(button).is_none(),
+        "the tiles are still popping in"
+    );
+    click(&mut app, button);
+    assert_eq!(popups(&mut app), 1, "the first press shows every tile");
+    assert!(
+        app.world().get::<ModalAnswer>(button).is_some(),
+        "and arms Collect"
+    );
+    click(&mut app, button);
+    until(&mut app, "the pop-up closes", |app| popups(app) == 0);
+    settle(&mut app);
+    assert!(
+        !app.world().resource::<ModalStack>().any(),
+        "the stack is empty"
+    );
+    assert!(
+        app.world().resource::<RewardQueue>().screens.is_empty(),
+        "nothing more to show"
+    );
+    assert!(!busy(&app, high), "the hero is free");
 }

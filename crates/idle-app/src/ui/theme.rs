@@ -666,6 +666,29 @@ pub fn hud_backdrop(fill: Color) -> Color {
     )
 }
 
+// The mission reward pop-up (issue #62, `[PRES-137]`).
+/// A reward tile's side: about twice the bank's slot.
+pub const REWARD_TILE: f32 = 2.0 * ITEM_SLOT;
+/// The mission's icon at the top of the pop-up.
+pub const REWARD_MISSION_ICON: f32 = 32.0;
+/// The outcome title, large.
+pub const FONT_REWARD_TITLE: f32 = 34.0;
+/// The backdrop behind the pop-up: darker than a confirm's.
+pub const REWARD_BACKDROP: Color = rgba8(0x00, 0x00, 0x00, 0xD8);
+/// The glow behind the tiles, its texture's side, its colour at the centre, and how far it reaches
+/// past the tile row on each side.
+pub const REWARD_GLOW_TEXELS: u32 = 64;
+pub const REWARD_GLOW: Color = rgba8(0xFF, 0xC8, 0x40, 0x70);
+pub const REWARD_GLOW_REACH: f32 = 90.0;
+/// A tile's width with its label under it.
+pub const REWARD_TILE_WIDTH: f32 = 120.0;
+/// Each tile pops in over this long, this long after the one before, overshooting to this scale.
+pub const REWARD_POP_SECS: f32 = 0.25;
+pub const REWARD_POP_GAP: f32 = 0.12;
+pub const REWARD_POP_PEAK: f32 = 1.15;
+/// The share of a tile's pop spent growing to the peak; the rest settles back to 1.
+pub const REWARD_POP_RISE: f32 = 0.6;
+
 // Behaviour that shows.
 pub const BAR_TWEEN_SECS: f32 = 0.25;
 /// The loot pop-up scales in from [`LOOT_POP_FROM`] to full size over this long, easing out.
