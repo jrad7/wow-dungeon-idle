@@ -17,10 +17,11 @@ use idle_app::ui::gallery::GalleryPlugin;
 use idle_app::ui::{
     ActiveTheme, ArtImages, BankSocket, Bar, BarFill, BarKind, ClientFont, Disabled, Dressed,
     EditButton, EditLabel, ItemSlot, ItemSlotEmpty, ItemSlotHover, ItemSlotPick, ItemSlotPicture,
-    Modal, ModalAnswer, ModalSpec, ModalStack, NativeClear, Outset, OwnFace, PanelClose, Part,
-    Portrait, PortraitSource, PressFlash, ScrollArea, ShowToast, Skin, TabButton, Tabs, Theme,
-    TipCompare, TipIcon, Toast, Tooltip, TooltipColumn, TooltipPanel, UiButton, UiEvent, UiFonts,
-    UpgradeArrow, UpgradeArrowImage, WindowTitle, bar, modal, panel, portrait, text_field, theme,
+    KeepScroll, Modal, ModalAnswer, ModalSpec, ModalStack, NativeClear, Outset, OwnFace,
+    PanelClose, Part, Portrait, PortraitSource, PressFlash, ScrollArea, ScrollKey, ScrollMemory,
+    ShowToast, Skin, TabButton, Tabs, Theme, TipCompare, TipIcon, Toast, Tooltip, TooltipColumn,
+    TooltipPanel, UiButton, UiEvent, UiFonts, UpgradeArrow, UpgradeArrowImage, WindowTitle, bar,
+    modal, panel, portrait, scroll_body, text_field, theme,
 };
 use idle_render_stub::{StubRenderer, headless_plugins};
 
@@ -567,6 +568,99 @@ fn the_wheel_scrolls_what_it_is_over() {
     let scrolled = |app: &App, entity| app.world().get::<ScrollPosition>(entity).expect("one").y;
     assert_eq!(scrolled(&app, over), 3.0 * theme::SCROLL_LINE);
     assert_eq!(scrolled(&app, other), 0.0);
+}
+
+/// A 200 px tall window on a kept scroll body of thirty 40 px rows: 1000 px or so to scroll.
+fn spawn_kept_list(app: &mut App, key: ScrollKey) -> (Entity, Entity) {
+    let world = app.world_mut();
+    let body = world
+        .spawn((scroll_body(), KeepScroll(key)))
+        .with_children(|rows| {
+            for _ in 0..30 {
+                rows.spawn(Node {
+                    height: px(40),
+                    flex_shrink: 0.0,
+                    ..default()
+                });
+            }
+        })
+        .id();
+    let root = world
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            width: px(300),
+            height: px(200),
+            flex_direction: FlexDirection::Column,
+            ..default()
+        })
+        .add_child(body)
+        .id();
+    (root, body)
+}
+
+/// Where layout put the body's content: the clamped offset, in physical pixels (scale 1 here).
+fn laid_out_scroll(app: &App, body: Entity) -> f32 {
+    app.world()
+        .get::<ComputedNode>(body)
+        .expect("laid out")
+        .scroll_position
+        .y
+}
+
+// [PRES-100] Issue #67: a screen that rebuilds its tree keeps a kept list where it was, after a
+// real layout pass, and a list with another key, or after `forget`, starts at the top.
+#[test]
+fn a_kept_scroll_survives_a_respawn() {
+    let mut app = gallery(1280, 720, 1.0, false);
+    let heroes = ScrollKey::one("test.heroes");
+    let (root, body) = spawn_kept_list(&mut app, heroes);
+    settle(&mut app);
+    app.world_mut()
+        .get_mut::<ScrollPosition>(body)
+        .expect("a scroll body")
+        .y = 300.0;
+    settle(&mut app);
+    assert_eq!(laid_out_scroll(&app, body), 300.0, "inside the overflow");
+
+    app.world_mut().entity_mut(root).despawn();
+    assert_eq!(
+        app.world().resource::<ScrollMemory>().get(heroes),
+        Some(Vec2::new(0.0, 300.0))
+    );
+    let (root, body) = spawn_kept_list(&mut app, heroes);
+    // The rows are new this frame and not measured yet: the position must still come through.
+    app.update();
+    settle(&mut app);
+    assert_eq!(
+        app.world().get::<ScrollPosition>(body).expect("one").y,
+        300.0
+    );
+    assert_eq!(
+        laid_out_scroll(&app, body),
+        300.0,
+        "layout did not clamp it"
+    );
+
+    app.world_mut().entity_mut(root).despawn();
+    let (other_root, other) = spawn_kept_list(
+        &mut app,
+        ScrollKey {
+            list: "test.heroes",
+            of: 7,
+        },
+    );
+    settle(&mut app);
+    assert_eq!(
+        laid_out_scroll(&app, other),
+        0.0,
+        "another key starts at the top"
+    );
+
+    app.world_mut().entity_mut(other_root).despawn();
+    app.world_mut().resource_mut::<ScrollMemory>().forget();
+    let (_, body) = spawn_kept_list(&mut app, heroes);
+    settle(&mut app);
+    assert_eq!(laid_out_scroll(&app, body), 0.0, "forgotten");
 }
 
 fn bar_and_fill(app: &mut App) -> (Entity, Entity) {

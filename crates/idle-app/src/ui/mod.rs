@@ -62,9 +62,10 @@ pub use button::{
     button, icon_button, icon_button_sized,
 };
 pub use containers::{
-    BottomTab, CardSpec, ChatTab, Divider, FlatTab, Panel, PanelClose, ScrollArea, TabButton,
-    TabUnderline, Tabs, bottom_tabs, card, card_footer, chat_tabs, divider, flat_tabs, grid, list,
-    list_row, panel, panel_body, scroll_body, tabs, wrap_row,
+    BottomTab, CardSpec, ChatTab, Divider, FlatTab, KeepScroll, Panel, PanelClose, ScrollArea,
+    ScrollKey, ScrollMemory, TabButton, TabUnderline, Tabs, bottom_tabs, card, card_footer,
+    chat_tabs, divider, flat_tabs, grid, list, list_row, panel, panel_body, scroll_body, tabs,
+    wrap_row,
 };
 pub use floating::{FloatingText, FloatingWords, floating_text};
 pub use fonts::{ClientFont, UiFonts};
@@ -180,6 +181,9 @@ pub fn plugin(app: &mut App) {
         .init_resource::<InputFocus>()
         .init_resource::<button::FocusFromKeys>()
         .init_resource::<ModalStack>()
+        .init_resource::<ScrollMemory>()
+        .add_observer(containers::save_scroll)
+        .add_observer(containers::restore_scroll)
         .add_message::<UiEvent>()
         .add_message::<SecondaryPressed>()
         .add_message::<Activated>()

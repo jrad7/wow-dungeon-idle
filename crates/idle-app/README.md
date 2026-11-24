@@ -182,6 +182,11 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   anchor's other side, kept inside the window; what finds no room is counted in a dim "+N more not shown"
   line on the main panel. Each panel is a `TooltipPanel { anchor, compare: true }` in a `TooltipColumn`.
 - **`scroll_body()`** is a `panel_body` that scrolls, by the wheel too, when what it holds outgrows its room.
+- **`KeepScroll(ScrollKey)`** (issue #67) on a scroll body keeps its `ScrollPosition` across a despawn and a
+  respawn with the same key: observers save it into the `ScrollMemory` resource on `Remove` and put it back
+  on `Add` (no per-frame work). `ScrollKey { list, of }` names the list, `of` a hero id for a per-hero list
+  (`ScrollKey::one` when there is one). Layout clamps the position to the content each frame without writing
+  it back, so the restore needs no wait for the rows. `ScrollMemory::forget` sends every list to the top.
 - **`divider()`** (issue #20) is a flat gold line (`theme::DIVIDER`) the full width of its column, with
   `SPACE_S` above and below, between two parts of a column (the Dungeons window's list and modifiers).
 

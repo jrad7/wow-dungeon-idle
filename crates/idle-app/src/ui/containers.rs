@@ -617,6 +617,71 @@ pub(crate) fn scroll_with_wheel(
     }
 }
 
+/// Which list a [`KeepScroll`] body is: a name, and `of` for a list kept per something (a hero's
+/// id), 0 when there is one of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ScrollKey {
+    pub list: &'static str,
+    pub of: u64,
+}
+
+impl ScrollKey {
+    /// The one list of this name.
+    pub const fn one(list: &'static str) -> Self {
+        Self { list, of: 0 }
+    }
+}
+
+/// `[PRES-100]` A scroll body carrying this keeps its `ScrollPosition` across a despawn and a
+/// respawn with the same key, so that a screen that rebuilds its tree (a pick, a new snapshot)
+/// does not send its lists back to the top. Insert it with, or after, the scroll body's bundle.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct KeepScroll(pub ScrollKey);
+
+/// Where each [`KeepScroll`] body was when it last went away.
+#[derive(Resource, Clone, Debug, Default, PartialEq)]
+pub struct ScrollMemory(std::collections::BTreeMap<ScrollKey, Vec2>);
+
+impl ScrollMemory {
+    /// Where the list of `key` was, if it has gone away since the last [`Self::forget`].
+    pub fn get(&self, key: ScrollKey) -> Option<Vec2> {
+        self.0.get(&key).copied()
+    }
+
+    /// Every list starts at the top again.
+    pub fn forget(&mut self) {
+        self.0.clear();
+    }
+}
+
+/// `[PRES-100]` Saves a kept body's place as it goes: only on a despawn or a removal, never per
+/// frame.
+pub(crate) fn save_scroll(
+    gone: On<Remove, KeepScroll>,
+    bodies: Query<(&KeepScroll, &ScrollPosition)>,
+    mut memory: ResMut<ScrollMemory>,
+) {
+    if let Ok((keep, position)) = bodies.get(gone.entity) {
+        memory.0.insert(keep.0, position.0);
+    }
+}
+
+/// `[PRES-100]` Puts a kept body back where its key was. Layout clamps the position to what there
+/// is to scroll each frame without writing it back, so a first frame whose rows are not measured
+/// yet loses nothing.
+pub(crate) fn restore_scroll(
+    added: On<Add, KeepScroll>,
+    keeps: Query<&KeepScroll>,
+    memory: Res<ScrollMemory>,
+    mut commands: Commands,
+) {
+    if let Ok(keep) = keeps.get(added.entity)
+        && let Some(at) = memory.get(keep.0)
+    {
+        commands.entity(added.entity).insert(ScrollPosition(at));
+    }
+}
+
 /// What a [`card`] shows. Its buttons go in a [`card_footer`] the screen adds.
 #[derive(Clone, Debug)]
 pub struct CardSpec {
