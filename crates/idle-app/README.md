@@ -187,6 +187,7 @@ StartRun))`. It says what happened through a `UiEvent` message, and the screen i
   on `Add` (no per-frame work). `ScrollKey { list, of }` names the list, `of` a hero id for a per-hero list
   (`ScrollKey::one` when there is one). Layout clamps the position to the content each frame without writing
   it back, so the restore needs no wait for the rows. `ScrollMemory::forget` sends every list to the top.
+  Every hub scroll list carries one (`[PRES-138]`); `hub::forget_scroll` clears the memory on entering the hub.
 - **`divider()`** (issue #20) is a flat gold line (`theme::DIVIDER`) the full width of its column, with
   `SPACE_S` above and below, between two parts of a column (the Dungeons window's list and modifiers).
 

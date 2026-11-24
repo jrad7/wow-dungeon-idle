@@ -19,7 +19,7 @@ use crate::choice_ui::{
 use crate::hub::{HubBody, HubTab};
 use crate::session::{Content, Session};
 use crate::states::AppState;
-use crate::ui::{UiFonts, scroll_body};
+use crate::ui::{KeepScroll, ScrollKey, UiFonts, scroll_body};
 
 /// The tab's root, rebuilt as a whole.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -199,7 +199,13 @@ fn build_candidates(
             },
         ))
         .id();
-    let list = commands.spawn((ChildOf(root), scroll_body())).id();
+    let list = commands
+        .spawn((
+            ChildOf(root),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("recruits")),
+        ))
+        .id();
     let first = spawn_layout(&mut commands, list, &fonts, &shown);
     // A press moved the queue: the next card's first button, so the keyboard carries on.
     if focus.0.is_none_or(|at| answers.contains(at)) {

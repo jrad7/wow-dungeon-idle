@@ -47,10 +47,10 @@ use crate::tooltips::{
     ability_tooltip, item_icon, item_tooltip, talent_tooltip, trait_tooltip, worn_tooltip,
 };
 use crate::ui::{
-    Disabled, GoldEdge, ItemSlotSide, ModalSpec, PortraitSource, SecondaryPressed, SeeThrough,
-    Tabs, TipCompare, TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame,
-    bank_slot, bottom_tabs, button, check_box, coins, gold_dot, gold_edge, item_slot, modal,
-    opaque_window, scroll_body, theme, tinted_bank_slot, wrap_row,
+    Disabled, GoldEdge, ItemSlotSide, KeepScroll, ModalSpec, PortraitSource, ScrollKey,
+    SecondaryPressed, SeeThrough, Tabs, TipCompare, TipIcon, TipLine, TipTone, Tooltip, UiButton,
+    UiEvent, UiFonts, bank_frame, bank_slot, bottom_tabs, button, check_box, coins, gold_dot,
+    gold_edge, item_slot, modal, opaque_window, scroll_body, theme, tinted_bank_slot, wrap_row,
 };
 use model::{
     BOTTOM, LEFT, RIGHT, Roster, TierRow, bank_fill, bank_side, class_of, doll_side, empty_part,
@@ -540,9 +540,12 @@ pub(crate) fn column(
     (holder, frame)
 }
 
-/// A scrolling body in `parent`, taking the room left.
-fn scrolling(commands: &mut Commands, parent: Entity) -> Entity {
-    commands.spawn((ChildOf(parent), scroll_body())).id()
+/// A scrolling body in `parent`, taking the room left, keeping its place under `key` across a
+/// rebuild (`[PRES-138]`).
+fn scrolling(commands: &mut Commands, parent: Entity, key: ScrollKey) -> Entity {
+    commands
+        .spawn((ChildOf(parent), scroll_body(), KeepScroll(key)))
+        .id()
 }
 
 /// A row of a table: a label a fixed width, then what follows it.
@@ -650,7 +653,7 @@ fn spawn_sheet(
         "Heroes",
         Some(theme::SHEET_ROSTER_SHARE),
     );
-    let rows = scrolling(commands, heroes);
+    let rows = scrolling(commands, heroes, ScrollKey::one("sheet.heroes"));
     for hero in &snapshot.roster {
         let (row, _) = hero_row(commands, rows, fonts, db, hero);
         let meaning = SheetButton::Hero(hero.id);
@@ -845,7 +848,14 @@ fn character_page(
             },
         ))
         .id();
-    let about = scrolling(commands, holder);
+    let about = scrolling(
+        commands,
+        holder,
+        ScrollKey {
+            list: "sheet.stats",
+            of: hero.id.0,
+        },
+    );
     commands.spawn((
         ChildOf(about),
         theme::text(
@@ -1038,7 +1048,15 @@ fn bank_grid(
         return;
     }
     let area = commands
-        .spawn((ChildOf(frame), BankArea, scroll_body()))
+        .spawn((
+            ChildOf(frame),
+            BankArea,
+            scroll_body(),
+            KeepScroll(ScrollKey {
+                list: "sheet.inventory",
+                of: hero.id.0,
+            }),
+        ))
         .id();
     let grid = commands
         .spawn((ChildOf(area), bank_frame(theme::BANK_COLUMNS as u16)))
@@ -1287,7 +1305,14 @@ fn talents_page(
     hero: &HeroView,
     built: &mut Built,
 ) {
-    let talents = scrolling(commands, frame);
+    let talents = scrolling(
+        commands,
+        frame,
+        ScrollKey {
+            list: "sheet.talents",
+            of: hero.id.0,
+        },
+    );
     commands.spawn((ChildOf(talents), heading(fonts, "Talents")));
     for tier in tier_rows(db, hero) {
         match tier {

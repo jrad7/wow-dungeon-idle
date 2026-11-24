@@ -38,8 +38,8 @@ use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::transfer::{SaveButton, Transfer, slot_line};
 use crate::ui::{
-    Disabled, ModalStack, ShowToast, Theme, UiButton, UiEvent, UiFonts, UiSkin, button, panel,
-    scroll_body, theme, wrap_row,
+    Disabled, KeepScroll, ModalStack, ScrollKey, ShowToast, Theme, UiButton, UiEvent, UiFonts,
+    UiSkin, button, panel, scroll_body, theme, wrap_row,
 };
 use model::{Edit, KINDS, kind_label, preference_choices, preference_label, rule_label, rules};
 
@@ -523,7 +523,13 @@ fn build_settings(
                 .id()
         }
     };
-    let list = commands.spawn((ChildOf(parent), scroll_body())).id();
+    let list = commands
+        .spawn((
+            ChildOf(parent),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("settings")),
+        ))
+        .id();
     let mut built = Built::default();
     let mut screen = Screen {
         commands: &mut commands,

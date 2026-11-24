@@ -43,9 +43,9 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Bar, BarKind, Disabled, ModalSpec, PortraitSource, ShowToast, TipLine, TipTone, Tooltip,
-    UiButton, UiEvent, UiFonts, bar, button, modal, scroll_body, selectable_row_frame, slot_frame,
-    theme, window,
+    Bar, BarKind, Disabled, KeepScroll, ModalSpec, PortraitSource, ScrollKey, ShowToast, TipLine,
+    TipTone, Tooltip, UiButton, UiEvent, UiFonts, bar, button, modal, scroll_body,
+    selectable_row_frame, slot_frame, theme, window,
 };
 
 /// What a press on the tab means.
@@ -596,7 +596,13 @@ fn spawn_board(
         "Board",
         Some(theme::MISSIONS_BOARD_SHARE),
     );
-    let list = commands.spawn((ChildOf(at), scroll_body())).id();
+    let list = commands
+        .spawn((
+            ChildOf(at),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("missions.board")),
+        ))
+        .id();
     if board.offers.is_empty() {
         commands.spawn((
             ChildOf(list),
@@ -750,7 +756,13 @@ fn spawn_send(
             theme::TEXT_DIM,
         ),
     ));
-    let list = commands.spawn((ChildOf(at), scroll_body())).id();
+    let list = commands
+        .spawn((
+            ChildOf(at),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("missions.send")),
+        ))
+        .id();
     for hero in &snapshot.roster {
         let (row, mut tip) = hero_row(commands, list, fonts, db, hero);
         let meaning = MissionButton::Hero(hero.id);
@@ -920,7 +932,13 @@ fn spawn_active(
         return;
     };
     let at = column(commands, root, fonts, "Active", None);
-    let list = commands.spawn((ChildOf(at), scroll_body())).id();
+    let list = commands
+        .spawn((
+            ChildOf(at),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("missions.active")),
+        ))
+        .id();
     if guild.missions.is_empty() {
         commands.spawn((
             ChildOf(list),

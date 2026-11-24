@@ -34,11 +34,11 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    Disabled, GoldEdge, ModalSpec, NativeSkin, Part, Portrait, PortraitSource, PortraitTint,
-    SeeThrough, Skin, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, big_button, button,
-    cancel_box, cancel_box_sized, check_box, divider, empty_portrait, gold_dot, gold_edge,
-    icon_button, modal, portrait, round_rim, rounded_row_frame, scroll_body, selectable_row_frame,
-    slot_frame, theme, window,
+    Disabled, GoldEdge, KeepScroll, ModalSpec, NativeSkin, Part, Portrait, PortraitSource,
+    PortraitTint, ScrollKey, SeeThrough, Skin, TipLine, TipTone, Tooltip, UiButton, UiEvent,
+    UiFonts, big_button, button, cancel_box, cancel_box_sized, check_box, divider, empty_portrait,
+    gold_dot, gold_edge, icon_button, modal, portrait, round_rim, rounded_row_frame, scroll_body,
+    selectable_row_frame, slot_frame, theme, window,
 };
 use model::{
     Difficulty, PARTY_SLOTS, PLACES, Picks, Tone, blocked_line, clear_line, difficulty,
@@ -1039,7 +1039,13 @@ fn spawn_hall(
         &format!("Roster {}/{}", snapshot.roster.len(), guild.roster_cap),
         Some(theme::HALL_ROSTER_SHARE),
     );
-    let rows = commands.spawn((ChildOf(roster), scroll_body())).id();
+    let rows = commands
+        .spawn((
+            ChildOf(roster),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("hall.roster")),
+        ))
+        .id();
     for hero in &snapshot.roster {
         roster_row(commands, rows, fonts, db, hero, &mut built);
     }
@@ -1173,7 +1179,13 @@ fn spawn_dungeons(
     ));
 
     // The list, the detail and the modifiers scroll; Start stays in sight under them.
-    let body = commands.spawn((ChildOf(frame), scroll_body())).id();
+    let body = commands
+        .spawn((
+            ChildOf(frame),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("hall.dungeons")),
+        ))
+        .id();
     commands.entity(body).insert(Node {
         flex_direction: FlexDirection::Column,
         flex_grow: 1.0,

@@ -37,10 +37,10 @@ use crate::sheet::{bank_cell, column};
 use crate::states::AppState;
 use crate::tooltips::{item_icon, item_tooltip};
 use crate::ui::{
-    Disabled, GoldEdge, IconLabel, ItemSlotSide, ModalSpec, PortraitSource, RollFace, TipIcon,
-    TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame, bank_slot, button,
-    check_box, coins, gold_edge, item_slot, modal, roll_button_captioned, scroll_body,
-    selectable_row_frame, theme, tinted_item_slot, tip_text, wrap_row,
+    Disabled, GoldEdge, IconLabel, ItemSlotSide, KeepScroll, ModalSpec, PortraitSource, RollFace,
+    ScrollKey, TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame,
+    bank_slot, button, check_box, coins, gold_edge, item_slot, modal, roll_button_captioned,
+    scroll_body, selectable_row_frame, theme, tinted_item_slot, tip_text, wrap_row,
 };
 use model::{
     Filters, SALE_QUALITIES, SlotGroup, bank_columns, bank_rows, best_gain, bulk_kept, bulk_sale,
@@ -557,7 +557,13 @@ fn heroes_window(
         "Heroes",
         Some(theme::BANK_HEROES_SHARE),
     );
-    let rows = commands.spawn((ChildOf(frame), scroll_body())).id();
+    let rows = commands
+        .spawn((
+            ChildOf(frame),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("bank.heroes")),
+        ))
+        .id();
     let everyone = BankButton::Hero(None);
     let row = commands
         .spawn((
@@ -690,7 +696,12 @@ fn bank_window(
         commands.spawn((ChildOf(frame), small(fonts, empty, theme::TEXT_DIM)));
     }
     let area = commands
-        .spawn((ChildOf(frame), BankGridArea, scroll_body()))
+        .spawn((
+            ChildOf(frame),
+            BankGridArea,
+            scroll_body(),
+            KeepScroll(ScrollKey::one("bank.items")),
+        ))
         .id();
     #[allow(
         clippy::cast_possible_truncation,
@@ -915,7 +926,18 @@ fn item_window(
 ) {
     let inventory = &in_bank(&snapshot.inventory);
     let (_, frame) = column(commands, root, fonts, "Item", Some(theme::BANK_ITEM_SHARE));
-    let top = commands.spawn((ChildOf(frame), scroll_body())).id();
+    // Kept per picked item: another item starts at the top (`[PRES-138]`).
+    let of = filters.picked.map_or(0, |id| id.0);
+    let top = commands
+        .spawn((
+            ChildOf(frame),
+            scroll_body(),
+            KeepScroll(ScrollKey {
+                list: "bank.item",
+                of,
+            }),
+        ))
+        .id();
     let picked = filters
         .picked
         .and_then(|id| inventory.items.iter().find(|i| i.id == id));

@@ -15,7 +15,7 @@ use crate::player::describe::money;
 use crate::session::Session;
 use crate::states::AppState;
 use crate::summary::duration;
-use crate::ui::{UiFonts, panel, scroll_body, theme};
+use crate::ui::{KeepScroll, ScrollKey, UiFonts, panel, scroll_body, theme};
 
 /// One run as the tab shows it.
 #[derive(Clone, Debug, PartialEq)]
@@ -184,7 +184,13 @@ fn build_history(
     let frame = commands
         .spawn((ChildOf(holder), panel(&fonts, "Runs", false)))
         .id();
-    let list = commands.spawn((ChildOf(frame), scroll_body())).id();
+    let list = commands
+        .spawn((
+            ChildOf(frame),
+            scroll_body(),
+            KeepScroll(ScrollKey::one("history")),
+        ))
+        .id();
     let rows = history_rows(snapshot);
     if rows.is_empty() {
         commands.spawn((

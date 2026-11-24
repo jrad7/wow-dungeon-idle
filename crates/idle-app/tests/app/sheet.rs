@@ -29,9 +29,9 @@ use idle_app::sheet::{
     CannotWearYet, SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotUpgradeDot,
 };
 use idle_app::ui::{
-    BankSocket, Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, ModalAnswer,
-    OpaqueFill, Portrait, PortraitSource, SecondaryPressed, TabButton, Tabs, TipCompare, Tooltip,
-    TooltipPanel, UiButton, UiWindow, UpgradeArrow, WindowFill, theme,
+    BankSocket, Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, KeepScroll,
+    ModalAnswer, OpaqueFill, Portrait, PortraitSource, ScrollKey, SecondaryPressed, TabButton,
+    Tabs, TipCompare, Tooltip, TooltipPanel, UiButton, UiWindow, UpgradeArrow, WindowFill, theme,
 };
 use idle_app::{AppConfig, AppState, Session};
 use idle_content::common::ChoiceKind;
@@ -796,6 +796,21 @@ fn a_picked_worn_slot_offers_unequip() {
 
 /// The hub on the Heroes tab in a `width` by `height` window at UI scale `scale`.
 fn hub_sized(width: u32, height: u32, scale: f32) -> App {
+    // Two items in the bank, so its grid is laid out too.
+    let (game, [emptied, _]) = two_in_the_bags();
+    let mut app = hub_in_window(game, width, height, scale);
+    open_heroes(&mut app);
+    // A slot picked, so the bank's header is laid out too, and one its grid still shows an item for.
+    let picked = doll_slot(&mut app, emptied);
+    click(&mut app, picked);
+    for _ in 0..8 {
+        app.update();
+    }
+    app
+}
+
+/// The app in the hub over `game`, in a `width` x `height` window at UI scale `scale`, laid out.
+fn hub_in_window(game: Game, width: u32, height: u32, scale: f32) -> App {
     let renderer = idle_render_stub::StubRenderer::new();
     let plugin = renderer.plugin();
     let mut app = App::new();
@@ -825,21 +840,13 @@ fn hub_sized(width: u32, height: u32, scale: f32) -> App {
     until(&mut app, "the main menu", |app| {
         state(app) == AppState::MainMenu
     });
-    // Two items in the bank, so its grid is laid out too.
-    let (mut game, [emptied, _]) = two_in_the_bags();
+    let mut game = game;
     game.drain_events();
     app.insert_resource(Session::resume(game));
     app.insert_resource(UiScale(scale));
     app.world_mut()
         .write_message(Intent::Continue { away: false });
     until(&mut app, "the hub", |app| state(app) == AppState::Hub);
-    open_heroes(&mut app);
-    // A slot picked, so the bank's header is laid out too, and one its grid still shows an item for.
-    let picked = doll_slot(&mut app, emptied);
-    click(&mut app, picked);
-    for _ in 0..8 {
-        app.update();
-    }
     app
 }
 
@@ -2002,4 +2009,156 @@ fn sell_all_on_all_heroes_sells_every_heros_items_keeping_upgrades() {
         .iter(world)
         .any(|(b, off)| *b == SheetButton::SellAllHeroes && off);
     assert!(off, "nothing left to sell");
+}
+
+/// The one laid-out scroll body kept under `key`, and how far it can scroll down.
+fn kept_body(app: &mut App, key: ScrollKey) -> (Entity, f32) {
+    let world = app.world_mut();
+    let found: Vec<(Entity, f32)> = world
+        .query::<(Entity, &KeepScroll, &ComputedNode)>()
+        .iter(world)
+        .filter(|(_, keep, _)| keep.0 == key)
+        .map(|(e, _, node)| {
+            let room = (node.content_size().y - node.size().y) * node.inverse_scale_factor();
+            (e, room)
+        })
+        .collect();
+    assert_eq!(found.len(), 1, "one {key:?}");
+    found[0]
+}
+
+/// Where a body's last layout put its scroll, in logical pixels.
+fn laid_out_y(app: &App, body: Entity) -> f32 {
+    let node = app.world().get::<ComputedNode>(body).expect("laid out");
+    node.scroll_position.y * node.inverse_scale_factor()
+}
+
+// [PRES-138] [PRES-125] issue #67: the Heroes list, scrolled down, stays where it is when a click on
+// a hero rebuilds the whole sheet. Two heroes overflow a short window at a large UI scale, which is
+// cheaper than a big roster.
+#[test]
+fn picking_a_hero_keeps_the_heroes_list_scrolled() {
+    let mut app = hub_in_window(after_a_clear(), 1280, 300, 2.0);
+    open_heroes(&mut app);
+    for _ in 0..4 {
+        app.update();
+    }
+    let heroes = ScrollKey::one("sheet.heroes");
+    let (list, room) = kept_body(&mut app, heroes);
+    assert!(room > 4.0, "the list overflows: {room}");
+    let y = (room / 2.0).floor();
+    app.world_mut()
+        .get_mut::<ScrollPosition>(list)
+        .expect("a scroll body")
+        .y = y;
+    app.update();
+    assert_eq!(laid_out_y(&app, list), y, "scrolled inside the overflow");
+
+    let other = snapshot(&app).roster[1].id;
+    let row = sheet_button(&mut app, &SheetButton::Hero(other));
+    click(&mut app, row);
+    assert_eq!(app.world().resource::<SheetHero>().0, Some(other));
+    let (again, _) = kept_body(&mut app, heroes);
+    assert_ne!(again, list, "the sheet was rebuilt");
+    assert_eq!(
+        laid_out_y(&app, again),
+        y,
+        "the list did not jump to the top"
+    );
+}
+
+// [PRES-138] issue #67 D1 (c): every hub tab's scrolling lists keep their place, and the hero
+// sheet's stats, Inventory and Talents are kept per shown hero, so another hero starts at the top.
+#[test]
+fn every_hub_list_is_kept() {
+    let mut app = hub(after_a_clear());
+    let shown = snapshot(&app).roster[0].id.0;
+    let mut keys = Vec::new();
+    for (tab, page) in [
+        (HubTab::Hall, None),
+        (HubTab::Heroes, Some(SheetPage::Character)),
+        (HubTab::Heroes, Some(SheetPage::Talents)),
+        (HubTab::Bank, None),
+        (HubTab::Candidates, None),
+        (HubTab::Missions, None),
+        (HubTab::History, None),
+        (HubTab::Settings, None),
+    ] {
+        *app.world_mut().resource_mut::<HubTab>() = tab;
+        if let Some(page) = page {
+            *app.world_mut().resource_mut::<SheetPage>() = page;
+        }
+        for _ in 0..4 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let mut bodies = world.query::<(&Node, Option<&KeepScroll>)>();
+        for (_, keep) in bodies
+            .iter(world)
+            .filter(|(node, _)| node.overflow.y == OverflowAxis::Scroll)
+        {
+            let keep = keep.unwrap_or_else(|| panic!("an unkept scroll body on {tab:?} {page:?}"));
+            if !keys.contains(&keep.0) {
+                keys.push(keep.0);
+            }
+        }
+    }
+    for key in [
+        ScrollKey::one("hall.roster"),
+        ScrollKey::one("hall.dungeons"),
+        ScrollKey::one("sheet.heroes"),
+        ScrollKey {
+            list: "sheet.stats",
+            of: shown,
+        },
+        ScrollKey {
+            list: "sheet.inventory",
+            of: shown,
+        },
+        ScrollKey {
+            list: "sheet.talents",
+            of: shown,
+        },
+        ScrollKey::one("bank.heroes"),
+        ScrollKey::one("bank.items"),
+        ScrollKey::one("recruits"),
+        ScrollKey::one("missions.board"),
+        ScrollKey::one("history"),
+        ScrollKey::one("settings"),
+    ] {
+        assert!(keys.contains(&key), "{key:?} in {keys:?}");
+    }
+}
+
+// [PRES-138] issue #67 D2 (a): the Guild Hall's roster, scrolled down, is where it was after a trip
+// to the Heroes tab and back, which despawns and spawns the hall again.
+#[test]
+fn the_hall_roster_keeps_its_place_across_tabs() {
+    let mut app = hub_in_window(after_a_clear(), 1280, 300, 2.0);
+    for _ in 0..4 {
+        app.update();
+    }
+    let roster = ScrollKey::one("hall.roster");
+    let (list, room) = kept_body(&mut app, roster);
+    assert!(room > 4.0, "the roster overflows: {room}");
+    let y = (room / 2.0).floor();
+    app.world_mut()
+        .get_mut::<ScrollPosition>(list)
+        .expect("a scroll body")
+        .y = y;
+    app.update();
+    assert_eq!(laid_out_y(&app, list), y, "scrolled inside the overflow");
+
+    open_heroes(&mut app);
+    *app.world_mut().resource_mut::<HubTab>() = HubTab::Hall;
+    for _ in 0..4 {
+        app.update();
+    }
+    let (again, _) = kept_body(&mut app, roster);
+    assert_ne!(again, list, "the hall was spawned again");
+    assert_eq!(
+        laid_out_y(&app, again),
+        y,
+        "the roster did not jump to the top"
+    );
 }

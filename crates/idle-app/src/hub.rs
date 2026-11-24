@@ -26,9 +26,9 @@ use crate::screens::Intent;
 use crate::session::{Content, Session};
 use crate::states::AppState;
 use crate::ui::{
-    ModalSpec, NativeSkin, OpaqueFill, Part, Skin, Tabs, TextValue, TipLine, TipTone, Tooltip,
-    UiEvent, UiFonts, UiWindow, WindowCrest, WindowTitle, WindowTitleTail, bottom_tabs, button,
-    coins, edit_button, icon_button_sized, modal, text_field, theme, window,
+    ModalSpec, NativeSkin, OpaqueFill, Part, ScrollMemory, Skin, Tabs, TextValue, TipLine, TipTone,
+    Tooltip, UiEvent, UiFonts, UiWindow, WindowCrest, WindowTitle, WindowTitleTail, bottom_tabs,
+    button, coins, edit_button, icon_button_sized, modal, text_field, theme, window,
 };
 
 /// The hub's tabs, in the row's order.
@@ -140,7 +140,7 @@ pub(crate) fn plugin(app: &mut App) {
     app.init_resource::<HubTab>()
         .init_resource::<SheetHero>()
         .init_resource::<HeaderState>()
-        .add_systems(OnEnter(AppState::Hub), open_hub)
+        .add_systems(OnEnter(AppState::Hub), (forget_scroll, open_hub).chain())
         .add_systems(OnEnter(AppState::HeroCreation), forget_tab)
         .add_systems(
             Update,
@@ -154,6 +154,13 @@ pub(crate) fn plugin(app: &mut App) {
                 .chain()
                 .run_if(in_state(AppState::Hub)),
         );
+}
+
+/// Scroll positions are kept while the player stays in the hub, across tab switches, and forgotten
+/// when they come back to it (`[PRES-138]`, issue #67 D2 (a)). Forgetting on entry, not on exit:
+/// the hub's lists are despawned on leaving, and saving their places then would refill the memory.
+fn forget_scroll(mut memory: ResMut<ScrollMemory>) {
+    memory.forget();
 }
 
 fn forget_tab(mut tab: ResMut<HubTab>, mut hero: ResMut<SheetHero>) {
