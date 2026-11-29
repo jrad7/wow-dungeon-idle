@@ -1,6 +1,6 @@
 {
   "name": "rfk_seed141",
-  "content_hash": "blake3:8b75d1e91f2a3a8fbf8efc72da9ea0b3c0b83194ce2086067bd802e956b48df9",
+  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
   "seed": 141,
   "commands": [
     [
@@ -43,11 +43,59 @@
       }
     ],
     [
-      5198,
+      3919,
       "AcknowledgeSummary"
     ],
     [
-      5198,
+      3919,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      7892,
+      "AcknowledgeSummary"
+    ],
+    [
+      7892,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      11885,
+      "AcknowledgeSummary"
+    ],
+    [
+      11885,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      16055,
+      "AcknowledgeSummary"
+    ],
+    [
+      16055,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +107,11 @@
       }
     ],
     [
-      16936,
+      26369,
       "AcknowledgeSummary"
     ],
     [
-      16936,
+      26369,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +123,75 @@
       }
     ],
     [
-      23177,
+      29769,
       "AcknowledgeSummary"
     ],
     [
-      23177,
+      29769,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      33268,
+      "AcknowledgeSummary"
+    ],
+    [
+      33268,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      35758,
+      "AcknowledgeSummary"
+    ],
+    [
+      35758,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      39624,
+      "AcknowledgeSummary"
+    ],
+    [
+      39624,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      44317,
+      "AcknowledgeSummary"
+    ],
+    [
+      44317,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +203,11 @@
       }
     ],
     [
-      29140,
+      48640,
       "AcknowledgeSummary"
     ],
     [
-      29140,
+      48640,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,11 +219,107 @@
       }
     ],
     [
-      34887,
+      50226,
       "AcknowledgeSummary"
     ],
     [
-      34887,
+      50226,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      51699,
+      "AcknowledgeSummary"
+    ],
+    [
+      51699,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      58391,
+      "AcknowledgeSummary"
+    ],
+    [
+      58391,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      59172,
+      "AcknowledgeSummary"
+    ],
+    [
+      59172,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      59829,
+      "AcknowledgeSummary"
+    ],
+    [
+      59829,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      60502,
+      "AcknowledgeSummary"
+    ],
+    [
+      60502,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      66748,
+      "AcknowledgeSummary"
+    ],
+    [
+      66748,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -123,10 +331,10 @@
       }
     ]
   ],
-  "ticks": 38670,
+  "ticks": 70074,
   "expect": {
-    "event_hash": "blake3:60529eb3781253540c84086f1e0439f5af1d6eb253618aff6dba5e58a5a18b22",
-    "state_hash": "blake3:85da2c0410416a3c0392a5b3078cf789494d2dbb3fb348608cd06439d2a469f2",
+    "event_hash": "blake3:05fe4456ce8701b121a36c943897ab5c950397091411558ef45e026dea18a63e",
+    "state_hash": "blake3:e449e0c161b1ce6a11d2671172173606bf70538d9eee46a828157f40c66c8d9c",
     "outcome": "wiped"
   }
 }

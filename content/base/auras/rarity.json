@@ -2,6 +2,38 @@
   "kind": "aura",
   "items": [
     {
+      "id": "aura:rarity.common",
+      "name": "Common",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "health",
+            "bp": 2500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "attack_power",
+            "bp": 2500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "spell_power",
+            "bp": 2500
+          }
+        },
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": 2500
+          }
+        }
+      ]
+    },
+    {
       "id": "aura:rarity.uncommon",
       "name": "Uncommon",
       "kind": "hidden",
@@ -10,29 +42,29 @@
         {
           "stat_mult": {
             "stat": "health",
-            "bp": 400
+            "bp": 2900
           }
         },
         {
           "stat_mult": {
             "stat": "attack_power",
-            "bp": 400
+            "bp": 2900
           }
         },
         {
           "stat_mult": {
             "stat": "spell_power",
-            "bp": 400
+            "bp": 2900
           }
         },
         {
           "stat_mult": {
             "stat": "armor",
-            "bp": 400
+            "bp": 2900
           }
         }
       ],
-      "notes": "Hero rarity stat multiplier (spec 07 \u00a73.4 step 7, [GUILD-014]): rarity_stat_mult_bp - 10000 on health, attack power, spell power and armor. Common (10000) has no aura. The validator checks the bp against tuning:guild."
+      "notes": "Hero rarity stat multiplier (spec 07 \u00a73.4 step 7, [GUILD-014]): rarity_stat_mult_bp - 10000 on health, attack power, spell power and armor. Every rarity has one: issue #68's rough tune adds +2500 bp to every rarity, Common included, so heroes that know only their learned abilities still clear tier 1. The validator checks the bp against tuning:guild."
     },
     {
       "id": "aura:rarity.rare",
@@ -43,25 +75,25 @@
         {
           "stat_mult": {
             "stat": "health",
-            "bp": 800
+            "bp": 3300
           }
         },
         {
           "stat_mult": {
             "stat": "attack_power",
-            "bp": 800
+            "bp": 3300
           }
         },
         {
           "stat_mult": {
             "stat": "spell_power",
-            "bp": 800
+            "bp": 3300
           }
         },
         {
           "stat_mult": {
             "stat": "armor",
-            "bp": 800
+            "bp": 3300
           }
         }
       ]
@@ -75,25 +107,25 @@
         {
           "stat_mult": {
             "stat": "health",
-            "bp": 1200
+            "bp": 3700
           }
         },
         {
           "stat_mult": {
             "stat": "attack_power",
-            "bp": 1200
+            "bp": 3700
           }
         },
         {
           "stat_mult": {
             "stat": "spell_power",
-            "bp": 1200
+            "bp": 3700
           }
         },
         {
           "stat_mult": {
             "stat": "armor",
-            "bp": 1200
+            "bp": 3700
           }
         }
       ]

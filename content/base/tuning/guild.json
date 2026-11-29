@@ -46,10 +46,10 @@
         "epic": 2
       },
       "rarity_stat_mult_bp": {
-        "common": 10000,
-        "uncommon": 10400,
-        "rare": 10800,
-        "epic": 11200
+        "common": 12500,
+        "uncommon": 12900,
+        "rare": 13300,
+        "epic": 13700
       },
       "rarity_gear_upgrade_slots": {
         "common": 0,

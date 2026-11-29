@@ -242,10 +242,17 @@ fn game_over_with_a_recruit_queued() -> Game {
             .is_empty()
     };
     assert!(queued(&game), "the catch-up queued a recruit");
-    // The catch-up ends inside a run (an offline session keeps starting runs with candidates queued),
-    // and that run plays on online. Auto-pick answers its boons; the
-    // run-end panels wait for the app.
-    assert!(game.snapshot().run.is_some(), "the catch-up ends in a run");
+    // The catch-up usually ends inside a run (an offline session keeps starting runs with
+    // candidates queued); where it ends between runs, start one. That run plays on online.
+    // Auto-pick answers its boons; the run-end panels wait for the app.
+    if game.snapshot().run.is_none() {
+        let _ = game.apply(Command::AcknowledgeSummary);
+        game.apply(command(
+            r#"{ "StartRun": { "dungeon": "dungeon:ragefire_chasm", "guild_members": [1], "modifiers": [] } }"#,
+        ))
+        .expect("a run after the catch-up");
+    }
+    assert!(game.snapshot().run.is_some(), "a run to finish online");
     game.apply(Command::SetAutoPick { enabled: true })
         .expect("auto-pick");
     for _ in 0..100_000 {

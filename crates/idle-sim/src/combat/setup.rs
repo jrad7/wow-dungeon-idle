@@ -251,9 +251,15 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
     unit.quality = hero_quality(content, m);
     // The rarity multiplier first (it scales base stats, spec 07 §3.4
     // step 7), then spec 04 §3.2 steps 3–5: talents, traits, item auras.
-    let rarity_aura = content
-        .table::<idle_content::id::kind::Aura>()
-        .key_str(&m.rarity.aura_id());
+    // A rarity whose multiplier is 10000 adds nothing, so it carries no
+    // aura even if the pack defines one (the validator allows none).
+    let rarity_aura = (*content.tuning().guild.rarity_stat_mult_bp.get(m.rarity) != 10_000)
+        .then(|| {
+            content
+                .table::<idle_content::id::kind::Aura>()
+                .key_str(&m.rarity.aura_id())
+        })
+        .flatten();
     let talent_auras = m
         .talents
         .iter()

@@ -32,21 +32,21 @@ fn content() -> Arc<ContentDb> {
 const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed1", include_str!("golden/rfc_seed1.json")),
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
-    ("rfc_seed3", include_str!("golden/rfc_seed3.json")),
+    ("rfc_seed10", include_str!("golden/rfc_seed10.json")),
     // RFC clear, then WC.
     ("wc_seed1", include_str!("golden/wc_seed1.json")),
-    ("wc_seed2", include_str!("golden/wc_seed2.json")),
+    ("wc_seed3", include_str!("golden/wc_seed3.json")),
     // RFC and WC clears, then DM.
     ("dm_seed8", include_str!("golden/dm_seed8.json")),
-    ("dm_seed1", include_str!("golden/dm_seed1.json")),
+    ("dm_seed2", include_str!("golden/dm_seed2.json")),
     // RFC, WC and DM clears, then Shadowfang Keep (spec 14 `[DGN-005]`).
     ("sfk_seed14", include_str!("golden/sfk_seed14.json")),
-    ("sfk_seed8", include_str!("golden/sfk_seed8.json")),
+    ("sfk_seed1", include_str!("golden/sfk_seed1.json")),
     // RFC, WC, DM and SFK clears, then Blackfathom Deeps (spec 14 `[DGN-005]`).
     ("bfd_seed106", include_str!("golden/bfd_seed106.json")),
     ("bfd_seed49", include_str!("golden/bfd_seed49.json")),
     // RFC, WC, DM, SFK and BFD clears, then Razorfen Kraul (spec 14 `[DGN-005]`).
-    ("rfk_seed106", include_str!("golden/rfk_seed106.json")),
+    ("rfk_seed1", include_str!("golden/rfk_seed1.json")),
     ("rfk_seed141", include_str!("golden/rfk_seed141.json")),
     // The six dungeons cleared, then the Scarlet Monastery Library (spec 14 `[DGN-005]`).
     ("sml_seed1958", include_str!("golden/sml_seed1958.json")),
@@ -312,19 +312,32 @@ const GOLDENS: &[(&str, &str)] = &[
 /// `stratse_seed1958` is the first run, which clears, and `stratse_seed1958_party57` goes on
 /// until a run wipes (the third, on Ramstein's node, at 36 % fresh clears) and ends after that
 /// run's `RunFinished`.
+///
+/// Issue #68 I68.4 (heroes cast only their learned abilities, and every rarity gained +25 %
+/// stats) moved every run, so every golden was re-picked by one rule: each `StartRun` at the
+/// previous run's `RunFinished` (a tick or so later if the command is refused there), a ladder
+/// step retried until it clears, and each golden ending the tick after its last run's
+/// `RunFinished`. A hero-ladder golden is the prefix of its seed's ladder up to the first run in
+/// its dungeon with its outcome; where its seed has none, the first seed that has one, so
+/// `rfc_seed3` became `rfc_seed10`, `wc_seed2` `wc_seed3`, `dm_seed1` `dm_seed2`, `sfk_seed8`
+/// `sfk_seed1` and `rfk_seed106` `rfk_seed1`. The random-party chains (seeds 106 and 1958) keep
+/// their phases; a wipe golden whose phase cleared first plays on past the clear until a run
+/// wipes, as `dmn_seed1958_party57` did. `rfc_invite_seed1` was re-answered choice by choice
+/// (option 0, the vendor's second offer left), and `rfc_offline_seed6` acknowledges and goes
+/// offline at its run's new `RunFinished`.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
-    ("rfc_seed3", "wiped", Some(RFC)),
+    ("rfc_seed10", "wiped", Some(RFC)),
     ("wc_seed1", "cleared", Some(WC)),
-    ("wc_seed2", "wiped", Some(WC)),
+    ("wc_seed3", "wiped", Some(WC)),
     ("dm_seed8", "cleared", Some(DM)),
-    ("dm_seed1", "wiped", Some(DM)),
+    ("dm_seed2", "wiped", Some(DM)),
     ("sfk_seed14", "cleared", Some(SFK)),
-    ("sfk_seed8", "wiped", Some(SFK)),
+    ("sfk_seed1", "wiped", Some(SFK)),
     ("bfd_seed106", "cleared", Some(BFD)),
     ("bfd_seed49", "wiped", Some(BFD)),
-    ("rfk_seed106", "cleared", Some(RFK)),
+    ("rfk_seed1", "cleared", Some(RFK)),
     ("rfk_seed141", "wiped", Some(RFK)),
     ("sml_seed1958", "cleared", Some(SML)),
     ("sml_seed106_party33", "wiped", Some(SML)),
@@ -491,7 +504,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         serde_json::from_str(text).unwrap()
     };
     let hash = replay::content_hash(&content);
-    if script("rfc_seed3").content_hash != hash
+    if script("rfc_seed10").content_hash != hash
         || script("hub_seed1").content_hash != hash
         || script("rfc_offline_seed6").content_hash != hash
     {
@@ -499,7 +512,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         return;
     }
     // RFC wipe, then a StartRun into the still-locked WC.
-    let mut wc = script("rfc_seed3");
+    let mut wc = script("rfc_seed10");
     let end = wc.ticks;
     wc.commands
         .push((idle_sim::Tick(end), idle_sim::Command::AcknowledgeSummary));

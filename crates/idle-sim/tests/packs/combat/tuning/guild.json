@@ -1,0 +1,87 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:guild",
+      "starting_level": 13,
+      "roster_cap_base": 5,
+      "roster_cap_max": 30,
+      "guild_xp_curve": [
+        0,
+        200,
+        500,
+        900,
+        1400,
+        2000,
+        2800,
+        3800,
+        5000,
+        6500,
+        8200,
+        10200,
+        12500,
+        15100,
+        18100,
+        21500,
+        25300,
+        29500,
+        34100,
+        39100,
+        44500,
+        50300,
+        56500,
+        63100,
+        70100
+      ],
+      "rarity_weights_bp": {
+        "common": 6000,
+        "uncommon": 2800,
+        "rare": 1000,
+        "epic": 200
+      },
+      "traits_by_rarity": {
+        "common": 1,
+        "uncommon": 1,
+        "rare": 2,
+        "epic": 2
+      },
+      "rarity_stat_mult_bp": {
+        "common": 10000,
+        "uncommon": 12900,
+        "rare": 13300,
+        "epic": 13700
+      },
+      "rarity_gear_upgrade_slots": {
+        "common": 0,
+        "uncommon": 0,
+        "rare": 1,
+        "epic": 2
+      },
+      "level_jitter": 1,
+      "pending_invites_max": 10,
+      "desired_roles": {
+        "tank": 2,
+        "healer": 2,
+        "dps": 6
+      },
+      "history_max": 200,
+      "name_rules": {
+        "min": 2,
+        "max": 12
+      },
+      "guild_name_rules": {
+        "min": 3,
+        "max": 24
+      },
+      "starter_trait_slate": 3,
+      "missions": {
+        "board_size": 5,
+        "board_refresh_ticks": 18000,
+        "fail_bp_per_level_over": 200,
+        "fail_bp_per_extra_hero": 300,
+        "fail_bp_min": 500,
+        "crit_bp_max": 5000
+      }
+    }
+  ]
+}

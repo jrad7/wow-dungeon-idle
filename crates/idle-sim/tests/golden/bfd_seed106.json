@@ -1,6 +1,6 @@
 {
   "name": "bfd_seed106",
-  "content_hash": "blake3:8b75d1e91f2a3a8fbf8efc72da9ea0b3c0b83194ce2086067bd802e956b48df9",
+  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
   "seed": 106,
   "commands": [
     [
@@ -43,11 +43,11 @@
       }
     ],
     [
-      5010,
+      5093,
       "AcknowledgeSummary"
     ],
     [
-      5010,
+      5093,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,43 @@
       }
     ],
     [
-      17724,
+      13323,
       "AcknowledgeSummary"
     ],
     [
-      17724,
+      13323,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:wailing_caverns",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      25239,
+      "AcknowledgeSummary"
+    ],
+    [
+      25239,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:wailing_caverns",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      37027,
+      "AcknowledgeSummary"
+    ],
+    [
+      37027,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +107,27 @@
       }
     ],
     [
-      23682,
+      40504,
       "AcknowledgeSummary"
     ],
     [
-      23682,
+      40504,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      45301,
+      "AcknowledgeSummary"
+    ],
+    [
+      45301,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -91,11 +139,107 @@
       }
     ],
     [
-      28969,
+      49655,
       "AcknowledgeSummary"
     ],
     [
-      28969,
+      49655,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      50756,
+      "AcknowledgeSummary"
+    ],
+    [
+      50756,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      52170,
+      "AcknowledgeSummary"
+    ],
+    [
+      52170,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      55379,
+      "AcknowledgeSummary"
+    ],
+    [
+      55379,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      57789,
+      "AcknowledgeSummary"
+    ],
+    [
+      57789,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      60508,
+      "AcknowledgeSummary"
+    ],
+    [
+      60508,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:blackfathom_deeps",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      61258,
+      "AcknowledgeSummary"
+    ],
+    [
+      61258,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -107,10 +251,10 @@
       }
     ]
   ],
-  "ticks": 35697,
+  "ticks": 68145,
   "expect": {
-    "event_hash": "blake3:15266366d65b5c72eea0afc6cea7eace99ce5d3ad192dc452b57d8550e3fd9d4",
-    "state_hash": "blake3:3c6a30d55fd4dc6107d05a46ff1e8782d1b6bf14ecb3a536b8de6a82b4cc6d75",
+    "event_hash": "blake3:516c4446ae9c73193f3ebab0508a9c0929f2e08f5c32a618c2f8c2732adfe051",
+    "state_hash": "blake3:836dfa3d21a14d825314a7e015553f7b3b19535b8a145caf2e99c037569cac11",
     "outcome": "cleared"
   }
 }

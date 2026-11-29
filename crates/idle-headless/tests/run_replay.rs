@@ -125,7 +125,7 @@ fn run_options_write_scripts_that_replay_identically() {
 // expectation exits 1, other content is reported stale (exit 0, not run).
 #[test]
 fn replay_reports_golden_status() {
-    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed3.json");
+    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed10.json");
     let out = cli(&["replay", golden.to_str().unwrap()]);
     assert_eq!(out.status.code(), Some(0));
     assert_eq!(last_json(&out)["golden"], "match");
@@ -225,7 +225,7 @@ fn snapshot_at_prints_the_fight_in_progress() {
 // script never reached (spec 03 change log 1.9.1 reading (1)).
 #[test]
 fn replay_reports_rejected_and_unapplied_commands() {
-    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed3.json");
+    let golden = root().join("crates/idle-sim/tests/golden/rfc_seed10.json");
     let mut value: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&golden).unwrap()).unwrap();
     let out = cli(&["replay", golden.to_str().unwrap()]);

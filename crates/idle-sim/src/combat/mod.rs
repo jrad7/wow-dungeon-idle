@@ -111,6 +111,14 @@ pub(crate) fn tick(ctx: &mut EffectCtx<'_>) -> Result<(), EffectError> {
     first
 }
 
+/// `[COMBAT-003]` for a fight read back from a save: its cached stats are
+/// recomposed from the content now loaded (an aura it holds may have been
+/// tuned since), keeping the missing HP and resource. On the content the save
+/// was made with, nothing changes.
+pub(crate) fn recompose_restored(content: &idle_content::ContentDb, unit: &mut unit::Unit) {
+    auras::recompose(content, unit);
+}
+
 /// `[COMBAT-003]`: the cached stats equal a fresh composition, checked
 /// every combat tick in tests and `sim-debug` builds (spec 04 §3.1).
 #[cfg(any(test, feature = "sim-debug"))]

@@ -1,250 +1,129 @@
-t=315 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
+t=313 unit 4 selects
   p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: locked
-  p38 ability:hunter.arcane_shot skip: condition
-  p39 ability:hunter.serpent_sting skip: condition
-  p40 ability:hunter.aimed_shot skip: locked
-  p60 ability:hunter.arcane_shot -> [5]
-t=320 unit 2 selects
-  p10 ability:druid.mark_of_the_wild skip: condition
+  p40 ability:hunter.aimed_shot -> [5]
+t=318 unit 2 selects
   p20 ability:druid.insect_swarm skip: condition
-  p30 ability:druid.moonfire skip: condition
-  p40 ability:druid.starfire -> [6]
-t=321 unit 3 selects
-  p10 ability:warrior.execute skip: condition
-  p20 ability:warrior.bloodrage -> [3]
-t=323 unit 0 selects
+  p50 ability:druid.wrath -> [5]
+t=319 unit 3 selects
+  p40 ability:warrior.rend skip: cost exceeds the current resource
+  p60 ability:warrior.heroic_strike skip: cost exceeds the current resource
+  p90 ability:warrior.strike -> [5]
+t=321 unit 0 selects
   p10 ability:warrior.taunt -> [5]
-t=323 unit 1 selects
-  p10 ability:druid.swiftmend skip: condition
+t=321 unit 1 selects
   p20 ability:druid.regrowth skip: condition
   p30 ability:druid.mark_of_the_wild skip: condition
-  p40 ability:druid.rejuvenation skip: condition
-  p50 ability:druid.healing_touch skip: condition
   p60 ability:druid.regrowth skip: condition
   p90 ability:druid.strike -> [5]
-t=336 unit 6 selects
-  p10 ability:creature.trogg_strike -> [2]
-t=338 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
-  p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: locked
-  p38 ability:hunter.arcane_shot skip: condition
-  p39 ability:hunter.serpent_sting skip: condition
-  p40 ability:hunter.aimed_shot skip: locked
-  p60 ability:hunter.arcane_shot skip: ability on cooldown
-  p90 ability:hunter.auto_shot -> [5]
-t=338 unit 5 selects
+t=334 unit 6 selects
   p10 ability:creature.trogg_strike -> [0]
-t=338 unit 7 selects
+t=336 unit 5 selects
+  p10 ability:creature.trogg_strike -> [0]
+t=336 unit 7 selects
   p10 ability:creature.healing_wave skip: condition
   p20 ability:creature.lightning_bolt -> [0]
-t=351 unit 3 selects
-  p10 ability:warrior.execute skip: condition
-  p20 ability:warrior.bloodrage skip: ability on cooldown
-  p30 ability:warrior.battle_shout skip: condition
-  p40 ability:warrior.rend -> [5]
-t=353 unit 0 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p12 ability:warrior.defensive_stance skip: condition
-  p15 ability:warrior.thunder_clap -> [5, 6, 7]
-t=353 unit 1 selects
-  p10 ability:druid.swiftmend skip: condition
-  p20 ability:druid.regrowth skip: condition
-  p30 ability:druid.mark_of_the_wild skip: condition
-  p40 ability:druid.rejuvenation -> [0]
-t=358 unit 2 selects
-  p10 ability:druid.mark_of_the_wild skip: condition
-  p20 ability:druid.insect_swarm skip: condition
-  p30 ability:druid.moonfire skip: condition
-  p40 ability:druid.starfire -> [7]
-t=366 unit 6 selects
-  p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [2]
-t=368 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
-  p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: locked
-  p38 ability:hunter.arcane_shot skip: condition
-  p39 ability:hunter.serpent_sting skip: condition
-  p40 ability:hunter.aimed_shot skip: locked
-  p60 ability:hunter.arcane_shot skip: ability on cooldown
-  p90 ability:hunter.auto_shot -> [5]
-t=368 unit 5 selects
-  p10 ability:creature.trogg_strike skip: ability on cooldown
-  p90 ability:creature.melee -> [4]
-t=381 unit 3 selects
-  p10 ability:warrior.execute skip: condition
-  p20 ability:warrior.bloodrage skip: ability on cooldown
-  p30 ability:warrior.battle_shout skip: condition
-  p40 ability:warrior.rend skip: condition
-  p50 ability:warrior.cleave skip: locked
+t=349 unit 3 selects
+  p40 ability:warrior.rend skip: cost exceeds the current resource
   p60 ability:warrior.heroic_strike skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [5]
-t=383 unit 0 selects
+t=351 unit 0 selects
   p10 ability:warrior.taunt skip: ability on cooldown
-  p12 ability:warrior.defensive_stance skip: condition
-  p15 ability:warrior.thunder_clap skip: ability on cooldown
   p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: condition
-  p50 ability:warrior.revenge skip: locked
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [5]
-t=383 unit 1 selects
-  p10 ability:druid.swiftmend skip: condition
-  p20 ability:druid.regrowth -> [2]
-t=388 unit 7 selects
-  p10 ability:creature.healing_wave -> [5]
-t=396 unit 2 selects
-  p10 ability:druid.mark_of_the_wild skip: condition
-  p20 ability:druid.insect_swarm skip: condition
-  p30 ability:druid.moonfire skip: condition
-  p40 ability:druid.starfire -> [6]
-t=396 unit 6 selects
-  p10 ability:creature.trogg_strike -> [2]
-t=398 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
-  p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: locked
-  p38 ability:hunter.arcane_shot skip: condition
-  p39 ability:hunter.serpent_sting skip: condition
-  p40 ability:hunter.aimed_shot skip: locked
-  p60 ability:hunter.arcane_shot -> [5]
-t=398 unit 5 selects
-  p10 ability:creature.trogg_strike -> [0]
-t=411 unit 3 selects
-  p10 ability:warrior.execute skip: locked
-  p20 ability:warrior.bloodrage skip: ability on cooldown
-  p30 ability:warrior.battle_shout skip: condition
-  p40 ability:warrior.rend skip: condition
-  p50 ability:warrior.cleave skip: locked
-  p60 ability:warrior.heroic_strike -> [5]
-t=413 unit 0 selects
-  p10 ability:warrior.taunt skip: ability on cooldown
-  p12 ability:warrior.defensive_stance skip: condition
-  p15 ability:warrior.thunder_clap -> [6, 7]
-t=423 unit 1 selects
-  p10 ability:druid.swiftmend skip: condition
+t=351 unit 1 selects
   p20 ability:druid.regrowth skip: condition
   p30 ability:druid.mark_of_the_wild skip: condition
-  p40 ability:druid.rejuvenation skip: condition
-  p50 ability:druid.healing_touch -> [2]
-t=426 unit 6 selects
+  p60 ability:druid.regrowth skip: condition
+  p90 ability:druid.strike -> [5]
+t=356 unit 2 selects
+  p20 ability:druid.insect_swarm skip: condition
+  p50 ability:druid.wrath -> [5]
+t=364 unit 6 selects
   p10 ability:creature.trogg_strike skip: ability on cooldown
   p90 ability:creature.melee -> [0]
-t=428 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
+t=373 unit 4 selects
   p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: locked
-  p38 ability:hunter.arcane_shot skip: condition
-  p39 ability:hunter.serpent_sting skip: condition
-  p40 ability:hunter.aimed_shot skip: locked
-  p60 ability:hunter.arcane_shot skip: ability on cooldown
-  p90 ability:hunter.auto_shot -> [6]
-t=434 unit 2 selects
-  p10 ability:druid.mark_of_the_wild skip: condition
-  p20 ability:druid.insect_swarm skip: condition
-  p30 ability:druid.moonfire skip: condition
-  p40 ability:druid.starfire -> [7]
-t=441 unit 3 selects
-  p10 ability:warrior.execute skip: condition
-  p20 ability:warrior.bloodrage skip: ability on cooldown
-  p30 ability:warrior.battle_shout skip: condition
+  p40 ability:hunter.aimed_shot -> [6]
+t=379 unit 3 selects
   p40 ability:warrior.rend skip: cost exceeds the current resource
-  p50 ability:warrior.cleave skip: locked
   p60 ability:warrior.heroic_strike skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [6]
-t=443 unit 0 selects
-  p10 ability:warrior.taunt skip: condition
-  p12 ability:warrior.defensive_stance skip: condition
-  p15 ability:warrior.thunder_clap skip: ability on cooldown
-  p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: condition
-  p50 ability:warrior.revenge skip: locked
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
+t=381 unit 0 selects
+  p10 ability:warrior.taunt skip: ability on cooldown
+  p30 ability:warrior.shield_block skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [6]
-t=443 unit 7 selects
-  p10 ability:creature.healing_wave skip: ability on cooldown
+t=381 unit 1 selects
+  p20 ability:druid.regrowth -> [0]
+t=386 unit 7 selects
+  p10 ability:creature.healing_wave skip: condition
   p20 ability:creature.lightning_bolt -> [0]
-t=456 unit 6 selects
+t=394 unit 2 selects
+  p20 ability:druid.insect_swarm skip: condition
+  p50 ability:druid.wrath -> [6]
+t=394 unit 6 selects
   p10 ability:creature.trogg_strike -> [0]
-t=458 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
+t=409 unit 3 selects
+  p40 ability:warrior.rend -> [6]
+t=411 unit 0 selects
+  p10 ability:warrior.taunt skip: ability on cooldown
+  p30 ability:warrior.shield_block -> [0]
+t=421 unit 1 selects
+  p20 ability:druid.regrowth -> [0]
+t=424 unit 6 selects
+  p10 ability:creature.trogg_strike skip: ability on cooldown
+  p90 ability:creature.melee -> [4]
+t=432 unit 2 selects
+  p20 ability:druid.insect_swarm skip: condition
+  p50 ability:druid.wrath -> [6]
+t=433 unit 4 selects
   p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: locked
-  p38 ability:hunter.arcane_shot skip: condition
-  p39 ability:hunter.serpent_sting skip: condition
-  p40 ability:hunter.aimed_shot skip: locked
-  p60 ability:hunter.arcane_shot -> [6]
-t=468 unit 1 selects
-  p10 ability:druid.swiftmend skip: locked
-  p20 ability:druid.regrowth skip: condition
-  p30 ability:druid.mark_of_the_wild skip: condition
-  p40 ability:druid.rejuvenation skip: condition
-  p50 ability:druid.healing_touch -> [0]
-t=471 unit 3 selects
-  p10 ability:warrior.execute skip: condition
-  p20 ability:warrior.bloodrage skip: ability on cooldown
-  p30 ability:warrior.battle_shout skip: condition
-  p40 ability:warrior.rend skip: cost exceeds the current resource
-  p50 ability:warrior.cleave skip: locked
+  p40 ability:hunter.aimed_shot -> [6]
+t=436 unit 7 selects
+  p10 ability:creature.healing_wave -> [6]
+t=439 unit 3 selects
+  p40 ability:warrior.rend skip: condition
   p60 ability:warrior.heroic_strike skip: cost exceeds the current resource
   p90 ability:warrior.strike -> [6]
-t=472 unit 2 selects
-  p10 ability:druid.mark_of_the_wild skip: condition
-  p20 ability:druid.insect_swarm skip: condition
-  p30 ability:druid.moonfire skip: condition
-  p40 ability:druid.starfire -> [7]
-t=473 unit 0 selects
-  p10 ability:warrior.taunt skip: condition
-  p12 ability:warrior.defensive_stance skip: condition
-  p15 ability:warrior.thunder_clap skip: condition
-  p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: condition
-  p50 ability:warrior.revenge skip: locked
-  p60 ability:warrior.sunder_armor skip: cost exceeds the current resource
-  p90 ability:warrior.strike -> [7]
-t=488 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
-  p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: condition
-  p38 ability:hunter.arcane_shot skip: condition
-  p39 ability:hunter.serpent_sting skip: condition
-  p40 ability:hunter.aimed_shot skip: locked
-  p60 ability:hunter.arcane_shot skip: ability on cooldown
-  p90 ability:hunter.auto_shot -> [7]
-t=493 unit 7 selects
-  p10 ability:creature.healing_wave skip: ability on cooldown
-  p20 ability:creature.lightning_bolt -> [0]
-t=501 unit 3 selects
-  p10 ability:warrior.execute skip: condition
-  p20 ability:warrior.bloodrage skip: ability on cooldown
-  p30 ability:warrior.battle_shout skip: condition
-  p40 ability:warrior.rend -> [7]
-t=503 unit 0 selects
-  p10 ability:warrior.taunt skip: condition
-  p12 ability:warrior.defensive_stance skip: condition
-  p15 ability:warrior.thunder_clap skip: condition
-  p30 ability:warrior.shield_block skip: condition
-  p40 ability:warrior.battle_shout skip: condition
-  p50 ability:warrior.revenge skip: condition
-  p60 ability:warrior.sunder_armor -> [7]
-t=510 unit 2 selects
-  p10 ability:druid.mark_of_the_wild skip: condition
-  p20 ability:druid.insect_swarm skip: condition
-  p30 ability:druid.moonfire skip: condition
-  p40 ability:druid.starfire -> [7]
-t=513 unit 1 selects
-  p10 ability:druid.swiftmend skip: condition
+t=441 unit 0 selects
+  p10 ability:warrior.taunt -> [7]
+t=461 unit 1 selects
   p20 ability:druid.regrowth skip: condition
   p30 ability:druid.mark_of_the_wild skip: condition
-  p40 ability:druid.rejuvenation skip: condition
-  p50 ability:druid.healing_touch skip: condition
   p60 ability:druid.regrowth skip: condition
   p90 ability:druid.strike -> [7]
-t=518 unit 4 selects
-  p10 ability:hunter.aspect_of_the_hawk skip: condition
+t=469 unit 3 selects
+  p40 ability:warrior.rend skip: cost exceeds the current resource
+  p60 ability:warrior.heroic_strike skip: cost exceeds the current resource
+  p90 ability:warrior.strike -> [7]
+t=470 unit 2 selects
+  p20 ability:druid.insect_swarm skip: condition
+  p50 ability:druid.wrath -> [7]
+t=471 unit 0 selects
+  p10 ability:warrior.taunt skip: ability on cooldown
+  p30 ability:warrior.shield_block skip: condition
+  p90 ability:warrior.strike -> [7]
+t=491 unit 1 selects
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild skip: condition
+  p60 ability:druid.regrowth skip: condition
+  p90 ability:druid.strike -> [7]
+t=491 unit 7 selects
+  p10 ability:creature.healing_wave skip: ability on cooldown
+  p20 ability:creature.lightning_bolt -> [0]
+t=493 unit 4 selects
   p20 ability:hunter.hunters_mark skip: condition
-  p30 ability:hunter.multi_shot skip: condition
-  p38 ability:hunter.arcane_shot -> [7]
+  p40 ability:hunter.aimed_shot -> [7]
+t=499 unit 3 selects
+  p40 ability:warrior.rend -> [7]
+t=501 unit 0 selects
+  p10 ability:warrior.taunt skip: condition
+  p30 ability:warrior.shield_block skip: condition
+  p90 ability:warrior.strike -> [7]
+t=508 unit 2 selects
+  p20 ability:druid.insect_swarm skip: condition
+  p50 ability:druid.wrath -> [7]
+t=521 unit 1 selects
+  p20 ability:druid.regrowth skip: condition
+  p30 ability:druid.mark_of_the_wild skip: condition
+  p60 ability:druid.regrowth skip: condition
+  p90 ability:druid.strike -> [7]

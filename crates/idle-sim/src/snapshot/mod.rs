@@ -914,13 +914,18 @@ fn party_vitals(content: &ContentDb, run: &crate::state::Run, now: Tick) -> Vec<
                 ..encounter::hero_member(content, &m.hero)?
             };
             let unit = setup::between_fights(content, &member, now);
+            // Between the packs of a boss sequence the next pack starts from the ended fight's
+            // units, whose run auras may sit in another order than the run's list until the
+            // rewards step stores them (an aura replaced in the fight goes last), and stat
+            // multipliers truncate in list order: their HP and maximum are the ones it starts with.
+            let (hp, hp_max) = left.map_or((unit.hp, unit.hp_max()), |l| (l.hp, l.hp_max));
             Some(MemberVitalsView {
                 slot: u8::try_from(slot).unwrap_or(u8::MAX),
                 name: m.hero.name.clone(),
                 level: m.hero.level,
                 class: m.hero.class.as_str().to_owned(),
-                hp: unit.hp,
-                hp_max: unit.hp_max(),
+                hp,
+                hp_max,
                 resource: unit.resource_kind,
                 resource_now: unit.resource,
                 resource_max: unit.stats.resource_max,

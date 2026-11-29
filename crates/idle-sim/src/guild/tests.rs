@@ -470,17 +470,25 @@ fn rarity_applies_through_its_aura() {
     };
     let common = preview(&db, &member(Rarity::Common), Tick::ZERO);
     let epic = preview(&db, &member(Rarity::Epic), Tick::ZERO);
-    let mult = i64::from(db.tuning().guild.rarity_stat_mult_bp.epic);
-    assert_eq!(
-        i64::from(epic.stats.health),
-        i64::from(common.stats.health) * mult / 10_000
-    );
-    let epic_aura = db
-        .table::<kind::Aura>()
-        .key_str(&Rarity::Epic.aura_id())
-        .unwrap();
+    // Both scale the same raw health, so epic / common is the ratio of
+    // their multipliers, up to each one's integer rounding.
+    let mults = &db.tuning().guild.rarity_stat_mult_bp;
+    let (cm, em) = (i64::from(mults.common), i64::from(mults.epic));
+    assert!(em > cm);
+    let skew = i64::from(epic.stats.health) * cm - i64::from(common.stats.health) * em;
+    assert!(skew.abs() < cm + em, "skew {skew}");
+    let aura = |r: Rarity| db.table::<kind::Aura>().key_str(&r.aura_id());
+    let epic_aura = aura(Rarity::Epic).unwrap();
     assert!(epic.auras.iter().any(|a| a.def == epic_aura));
-    assert!(common.auras.is_empty());
+    // Common carries its aura only while its multiplier is not 10000.
+    let common_aura: Vec<_> = aura(Rarity::Common)
+        .filter(|_| cm != 10_000)
+        .into_iter()
+        .collect();
+    assert_eq!(
+        common.auras.iter().map(|a| a.def).collect::<Vec<_>>(),
+        common_aura
+    );
 }
 
 /// A Horde guild with a Created level-14 Protection Warrior (id 1).

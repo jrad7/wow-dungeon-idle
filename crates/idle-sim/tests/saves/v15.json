@@ -795,7 +795,7 @@
               "resource_max": 0,
               "spell_power": 0
             },
-            "hp": 412,
+            "hp": 520,
             "id": 0,
             "inactive": false,
             "killer": null,
@@ -814,11 +814,11 @@
             },
             "state": "ready",
             "stats": {
-              "armor": 1286,
-              "attack_power": 239,
+              "armor": 1584,
+              "attack_power": 294,
               "crit_bp": 500,
               "haste_bp": 0,
-              "health": 459,
+              "health": 567,
               "resource_max": 1000,
               "speed_bp": 10000,
               "spell_power": 0
@@ -1738,7 +1738,7 @@
               "resource_max": 90,
               "spell_power": 6
             },
-            "hp": 127,
+            "hp": 214,
             "id": 3,
             "inactive": false,
             "killer": null,
@@ -1762,14 +1762,14 @@
               }
             },
             "stats": {
-              "armor": 246,
-              "attack_power": 470,
+              "armor": 303,
+              "attack_power": 580,
               "crit_bp": 300,
               "haste_bp": 0,
-              "health": 375,
+              "health": 462,
               "resource_max": 680,
               "speed_bp": 10000,
-              "spell_power": 64
+              "spell_power": 79
             },
             "team": "party",
             "totals": {
@@ -2031,7 +2031,7 @@
               "resource_max": 0,
               "spell_power": 0
             },
-            "hp": 304,
+            "hp": 377,
             "id": 4,
             "inactive": false,
             "killer": null,
@@ -2055,14 +2055,14 @@
               }
             },
             "stats": {
-              "armor": 248,
-              "attack_power": 397,
+              "armor": 309,
+              "attack_power": 492,
               "crit_bp": 300,
               "haste_bp": 0,
-              "health": 304,
+              "health": 377,
               "resource_max": 638,
               "speed_bp": 10000,
-              "spell_power": 38
+              "spell_power": 47
             },
             "team": "party",
             "totals": {

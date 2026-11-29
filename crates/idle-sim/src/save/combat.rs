@@ -406,7 +406,7 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
             source,
         });
     }
-    Some(Unit {
+    let mut unit = Unit {
         id: u.id,
         team: u.team,
         source,
@@ -435,5 +435,7 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
         spent,
         down_since: u.down_since,
         totals: u.totals,
-    })
+    };
+    crate::combat::recompose_restored(i.content, &mut unit);
+    Some(unit)
 }

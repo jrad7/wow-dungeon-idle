@@ -405,6 +405,14 @@
       "max_stacks": 3,
       "stack_rule": "add_stack",
       "triggers": [ { "on": "on_stack_max", "effects": [ { "heal": { "flat": 20 } } ] } ]
+    },
+    {
+      "id": "aura:rarity.common",
+      "name": "Common",
+      "kind": "hidden",
+      "scope": "permanent",
+      "modifiers": [],
+      "notes": "Combat test layer: tuning/guild.json here sets rarity_stat_mult_bp.common back to 10000, so Common heroes keep their raw stats and carry no rarity aura, and the hand-computed fight timelines do not move with base's issue #68 rarity tune."
     }
   ]
 }

@@ -110,7 +110,9 @@ fn the_fixture_holds_a_mission_and_a_board() {
 #[test]
 fn v13_loads_into_v14_unchanged() {
     // Format 15 (issue #68) also adds the `ability` stream and rolls every
-    // hero's abilities on load; both are set aside below.
+    // hero's abilities on load; both are set aside below. So is the saved
+    // fight's units' HP and stats: load recomposes them from the content now
+    // loaded, whose rarity auras issue #68 made stronger.
     let (version, json) = FIXTURES[12];
     assert_eq!(version, 13);
     let out = decode(content(), json.as_bytes()).unwrap();
@@ -130,6 +132,13 @@ fn v13_loads_into_v14_unchanged() {
         v["rng"].as_object_mut().unwrap().remove("mission");
         v["rng"].as_object_mut().unwrap().remove("ability");
         strip_abilities(v);
+        if let Some(units) = v["run"]["combat"]["units"].as_array_mut() {
+            for u in units {
+                let u = u.as_object_mut().unwrap();
+                u.remove("hp");
+                u.remove("stats");
+            }
+        }
         v["guild"].as_object_mut().unwrap().remove("mission_board");
         v["ids"].as_object_mut().unwrap().remove("next_mission");
     }
