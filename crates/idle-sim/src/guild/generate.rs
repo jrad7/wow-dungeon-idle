@@ -218,6 +218,8 @@ fn one(
     };
     // 10. Name (`[GUILD-015]`).
     let name = name(content, rng, race, appearance.gender, &gx.taken_names);
+    // Step 11 (issue #68): on its own stream, so steps 1-10 draw as before.
+    let abilities = crate::progression::abilities::roll_start(content, rng, &spec.id, level);
     // Randoms get the spec's default talents for the tiers they have
     // reached, so they are not weaker than guild heroes (spec 07 §3.4).
     let talents = spec
@@ -244,6 +246,7 @@ fn one(
         gambit_overrides: None,
         talents,
         pending_talent_tiers: Vec::new(),
+        abilities,
         equipment,
         inventory: Vec::new(),
         appearance,

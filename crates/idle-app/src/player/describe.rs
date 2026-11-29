@@ -590,6 +590,18 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
         } => {
             format!("{} can pick a tier {tier} talent", slot(snapshot, *at, *id))
         }
+        EventKind::AbilityLearned {
+            slot: at,
+            hero: id,
+            ability,
+            quality,
+        } => {
+            format!(
+                "{} learns {} ({quality:?})",
+                slot(snapshot, *at, *id),
+                names.of(ability),
+            )
+        }
         EventKind::TalentPicked {
             hero: id,
             talent,
@@ -811,6 +823,7 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::CombatEnded { .. } => "CombatEnded",
         EventKind::XpGained { .. } => "XpGained",
         EventKind::TalentTierUnlocked { .. } => "TalentTierUnlocked",
+        EventKind::AbilityLearned { .. } => "AbilityLearned",
         EventKind::TalentPicked { .. } => "TalentPicked",
         EventKind::LootDropped { .. } => "LootDropped",
         EventKind::LootRollsHeld { .. } => "LootRollsHeld",

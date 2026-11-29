@@ -981,6 +981,13 @@ impl<W: Write> Session<W> {
             .map(|t| format!("tier {} {}", t.tier, self.name(&t.talent)))
             .collect();
         text += &format!("\n  talents: {}", list_or_none(&talents));
+        // Issue #68: learned abilities in learn order, with their quality.
+        let abilities: Vec<String> = h
+            .abilities
+            .iter()
+            .map(|a| format!("{} ({:?})", self.name(&a.ability), a.quality))
+            .collect();
+        text += &format!("\n  abilities: {}", list_or_none(&abilities));
         if !h.pending_talent_tiers.is_empty() {
             text += &format!(
                 "\n  talent tiers to pick: {:?} (`talents {}`)",

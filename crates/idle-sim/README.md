@@ -99,6 +99,14 @@ run, guild, progression, loot, policy, offline, save).
   `Candidate.mission` (left out when `None`). On load a board offer content lacks is dropped, and a mission whose
   def is gone or whose heroes all left the roster is dropped with no reward
   (`LoadWarning::MissionDropped`).
+  Format 15 (issue #68) adds `Hero.abilities: Vec<LearnedAbility { ability,
+  quality }>` (left out when empty) and the `ability` RNG stream (migration
+  `v14_abilities` seeds it from `master_seed`). The migration rolls nothing:
+  load's reconcile drops an ability content lacks or the spec's pool no
+  longer lists (`LoadWarning::AbilityDropped`), then refills every hero to
+  its level's count on the `ability` stream (roster by id, queued
+  candidates, run party by slot), so a format-14 save's heroes get theirs
+  (`[SAVE-071]`; fixture `tests/saves/v15.json`).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into its own inventory), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -513,6 +521,15 @@ run, guild, progression, loot, policy, offline, save).
   (each at the level reached so far) and emits one such set. The counted
   `amount` leaves out what was discarded past the cap; the formula
   saturates on absurd tuning. XP sits on the member's `Hero.xp`.
+  `progression::abilities` (issue #68, spec 05 §5.3): `roll_start` (spec
+  07 §3.4 step 11, after the name, on the `ability` stream: `start_count`
+  plus one per `learn_levels` entry reached, the first from the spec's
+  `core`, the rest uniform over the pool less what is known, each with a
+  quality by `quality_weights_bp`), `refill` (load) and `learn_at` (the
+  level-up step); `award` / `award_kills` emit `AbilityLearned { slot,
+  hero, ability, quality }` after the level's `XpGained` /
+  `TalentTierUnlocked` (`[PROG-071]`). A mission level-up learns too, with
+  no event (as its talent tiers). `HeroView.abilities` shows the list.
   `progression::talents` (task 1.7.1, §3.3): `Hero.talents` is
   `Vec<TalentPick { tier, talent }>` in pick order; `pick_command`
   (`Command::PickTalent`, hub only: roster hero, talent exists, same spec,

@@ -27,6 +27,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (12, include_str!("saves/v12.json")),
     (13, include_str!("saves/v13.json")),
     (14, include_str!("saves/v14.json")),
+    (15, include_str!("saves/v15.json")),
 ];
 
 fn content() -> Arc<ContentDb> {
@@ -79,7 +80,7 @@ fn every_fixture_loads() {
 #[test]
 fn the_fixture_holds_a_mission_and_a_board() {
     let (version, json) = FIXTURES[FIXTURES.len() - 1];
-    assert_eq!(version, 14);
+    assert!(version >= 14);
     let fixture: Value = serde_json::from_str(json).unwrap();
     let guild = &fixture["game"]["guild"];
     assert_eq!(guild["missions"].as_array().map(Vec::len), Some(1));
@@ -108,6 +109,8 @@ fn the_fixture_holds_a_mission_and_a_board() {
 
 #[test]
 fn v13_loads_into_v14_unchanged() {
+    // Format 15 (issue #68) also adds the `ability` stream and rolls every
+    // hero's abilities on load; both are set aside below.
     let (version, json) = FIXTURES[12];
     assert_eq!(version, 13);
     let out = decode(content(), json.as_bytes()).unwrap();
@@ -125,10 +128,97 @@ fn v13_loads_into_v14_unchanged() {
     let mut b = before["game"].clone();
     for v in [&mut a, &mut b] {
         v["rng"].as_object_mut().unwrap().remove("mission");
+        v["rng"].as_object_mut().unwrap().remove("ability");
+        strip_abilities(v);
         v["guild"].as_object_mut().unwrap().remove("mission_board");
         v["ids"].as_object_mut().unwrap().remove("next_mission");
     }
     assert_eq!(a, b);
+}
+
+/// Takes `abilities` off every hero object under `v` (format 15's field).
+fn strip_abilities(v: &mut Value) {
+    match v {
+        Value::Object(map) => {
+            if map.contains_key("rarity") && map.contains_key("spec") {
+                map.remove("abilities");
+            }
+            map.values_mut().for_each(strip_abilities);
+        }
+        Value::Array(items) => items.iter_mut().for_each(strip_abilities),
+        _ => {}
+    }
+}
+
+/// Every hero object in a saved game: roster, queued candidates, run party.
+fn heroes(game: &Value) -> Vec<&Value> {
+    let mut out: Vec<&Value> = Vec::new();
+    if let Some(h) = game["guild"]["heroes"].as_object() {
+        out.extend(h.values());
+    }
+    if let Some(q) = game["guild"]["pending_invites"].as_array() {
+        out.extend(q.iter().map(|c| &c["hero"]));
+    }
+    if let Some(p) = game["run"]["party"].as_array() {
+        out.extend(p.iter().map(|m| &m["hero"]));
+    }
+    out
+}
+
+// [SAVE-071] [ABIL-063] Issue #68: a format-14 save loads with every hero's
+// abilities rolled by the refill (roster, queued candidates and the run's
+// party): the count its level gives, the first from its spec's core, all
+// from its pool, none twice, with no warning. The same bytes loaded twice
+// give the same state.
+#[test]
+fn v14_loads_with_every_hero_learned() {
+    let (version, json) = FIXTURES[13];
+    assert_eq!(version, 14);
+    let content = content();
+    let out = decode(content.clone(), json.as_bytes()).unwrap();
+    assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+    let again = decode(content.clone(), json.as_bytes()).unwrap();
+    assert_eq!(out.game.state_hash(), again.game.state_hash());
+    let saved: Value = serde_json::from_slice(&encode(&out.game, 0, 0, Style::Compact)).unwrap();
+    let t = &content.tuning().abilities;
+    let found = heroes(&saved["game"]);
+    assert!(found.len() >= 5, "{}", found.len());
+    for h in found {
+        let level = u8::try_from(h["level"].as_u64().unwrap()).unwrap();
+        let reached = t.learn_levels.iter().filter(|&&l| l <= level).count();
+        let want = (usize::from(t.start_count) + reached).min(usize::from(t.ability_max));
+        let spec = idle_content::id::SpecId::new(h["spec"].as_str().unwrap()).unwrap();
+        let def = content.by_id(&spec).unwrap();
+        let list: Vec<&str> = h["abilities"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{}: no abilities", h["name"]))
+            .iter()
+            .map(|a| a["ability"].as_str().unwrap())
+            .collect();
+        assert_eq!(list.len(), want, "{}: {list:?}", h["name"]);
+        assert!(def.core.iter().any(|c| c.as_str() == list[0]), "{list:?}");
+        for (i, a) in list.iter().enumerate() {
+            assert!(def.kit.iter().any(|k| k.as_str() == *a), "{a}");
+            assert!(!list[..i].contains(a), "{list:?}");
+        }
+    }
+}
+
+// [SAVE-002] Issue #68: the current fixture holds the `ability` stream and
+// learned abilities on its heroes, so `every_fixture_loads` round-trips them.
+#[test]
+fn the_fixture_holds_learned_abilities() {
+    let (version, json) = FIXTURES[FIXTURES.len() - 1];
+    assert_eq!(version, 15);
+    let fixture: Value = serde_json::from_str(json).unwrap();
+    assert!(fixture["game"]["rng"]["ability"].is_object());
+    let found = heroes(&fixture["game"]);
+    assert!(
+        found
+            .iter()
+            .all(|h| h["abilities"].as_array().is_some_and(|a| !a.is_empty())),
+        "every hero knows abilities"
+    );
 }
 
 // Task 1.4.11: the current fixture has a unit down, so it holds the field

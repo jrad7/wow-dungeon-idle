@@ -403,7 +403,11 @@ fn pay(
             progression::xp_next(pt, hero.level).saturating_mul(u64::from(rw.xp_bp_of_level)) / BP
                 * scale
                 / BP;
-        let g = progression::gain(pt, hero, amount);
+        let mut g = progression::gain(pt, hero, amount);
+        // `[PROG-071]`: a mission level-up learns as a run's does; like its
+        // talent tiers, it is reported by `MissionFinished`'s levels, with
+        // no `AbilityLearned` (there is no party slot).
+        progression::learn(content, &mut state.rng, hero, &mut g);
         xp.push(MissionXp {
             hero: id,
             amount: g.amount,

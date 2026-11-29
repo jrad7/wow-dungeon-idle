@@ -43,6 +43,13 @@
 //!   and is dropped (`MissionDropped`, no reward) when its def is gone or no
 //!   hero is left.
 //!
+//! - learned abilities (issue #68, spec 05 §5.3): one content lacks, or no
+//!   longer in the hero's spec pool, is dropped (`AbilityDropped`); then
+//!   [`abilities`] refills every hero to the count its level gives, on the
+//!   `ability` stream in a fixed order (roster by `HeroId`, queued
+//!   candidates, the run's randoms by slot), which is also how a format-14
+//!   save's heroes get theirs (`[SAVE-071]`).
+//!
 //! - `Settings.policy` (task 1.2.8): held to the rules `SetPolicy` holds
 //!   a policy to (`[SIM-003]`, `[SIM-041]`). A repeated kind's later
 //!   entries are dropped; a rule `idle_content::policy::check_rules`
@@ -142,6 +149,10 @@ pub enum LoadWarning {
     /// the roster, was dropped: its heroes are free, with no reward (spec 07
     /// §3.10, issue #61).
     MissionDropped { mission: MissionId, def: String },
+    /// A learned ability content lacks, or that is no longer in the hero's
+    /// spec pool, was dropped; the refill replaced it (spec 05 §5.3, issue
+    /// #68).
+    AbilityDropped { hero: HeroId, ability: String },
 }
 
 fn has<K: DefOf>(content: &ContentDb, id: &Id<K>) -> bool {
@@ -301,10 +312,60 @@ pub(crate) fn reconcile(
         }
     }
 
+    warnings.extend(abilities(content, state));
     warnings.extend(policy(state));
     warnings.extend(missions(content, state));
     offline_recruit(state);
     Ok(warnings)
+}
+
+/// Learned abilities (spec 11 §3.6, issue #68): drop what content lacks or
+/// the spec's pool no longer lists, then refill every hero to the count its
+/// level gives (`[ABIL-063]`, silently), in the order the spec fixes so a
+/// load is deterministic (`[SAVE-071]`): roster heroes by `HeroId`, queued
+/// candidates in queue order, then the run's party by slot, where a guild
+/// member's copy takes its roster hero's list when that one is longer (a
+/// format-14 save, or abilities content dropped), and then its own refill.
+fn abilities(content: &ContentDb, state: &mut GameState) -> Vec<LoadWarning> {
+    let mut warnings = Vec::new();
+    for (h, warn) in heroes_mut(state) {
+        let pool = content.by_id(&h.spec).map(|s| &s.kit);
+        let (keep, gone): (Vec<_>, Vec<_>) = h.abilities.drain(..).partition(|a| {
+            has(content, &a.ability) && pool.is_some_and(|p| p.contains(&a.ability))
+        });
+        h.abilities = keep;
+        if warn {
+            warnings.extend(gone.into_iter().map(|a| LoadWarning::AbilityDropped {
+                hero: h.id,
+                ability: a.ability.as_str().to_owned(),
+            }));
+        }
+    }
+    let rng = &mut state.rng;
+    if let Some(guild) = state.guild.as_mut() {
+        for h in guild.heroes.values_mut() {
+            crate::progression::abilities::refill(content, rng, h);
+        }
+        for c in &mut guild.pending_invites {
+            crate::progression::abilities::refill(content, rng, &mut c.hero);
+        }
+    }
+    if let Some(run) = state.run.as_mut() {
+        for m in &mut run.party {
+            // The run copy is ahead of its roster hero when the run's
+            // level-ups taught it more (`[PROG-071]`, copied back at settle):
+            // it keeps its own list then.
+            if let Some(h) = m
+                .guild_hero()
+                .and_then(|id| state.guild.as_ref()?.heroes.get(&id))
+                .filter(|h| h.abilities.len() > m.hero.abilities.len())
+            {
+                m.hero.abilities.clone_from(&h.abilities);
+            }
+            crate::progression::abilities::refill(content, rng, &mut m.hero);
+        }
+    }
+    warnings
 }
 
 /// An `OfflineRecruit` pending in a save from before issue #65: online the

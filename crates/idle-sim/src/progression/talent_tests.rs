@@ -260,7 +260,16 @@ fn level_up_recomputes_stats() {
     let need = u64::from(t.xp_to_next[12]);
     let mut events = crate::events::EventBuffer::default();
     let run = game.state.run.as_mut().unwrap();
-    super::award(&mut events, Tick::ZERO, t, 0, &mut run.party[0], need);
+    let mut rng = crate::rng::Rng::new(1);
+    super::award(
+        &mut events,
+        Tick::ZERO,
+        &db,
+        &mut rng,
+        0,
+        &mut run.party[0],
+        need,
+    );
     let after = unit(&game);
     assert_eq!(after.level, 14);
     let class = db.by_id(&ClassId::new("class:warrior").unwrap()).unwrap();

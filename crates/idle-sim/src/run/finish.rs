@@ -100,7 +100,15 @@ pub(crate) fn clear(ctx: &mut Ctx<'_>) {
             def.clear_xp,
             m.xp_bp,
         );
-        progression::award(ctx.events, now, t, slot, member, xp);
+        progression::award(
+            ctx.events,
+            now,
+            content,
+            &mut ctx.state.rng,
+            slot,
+            member,
+            xp,
+        );
         progression::talents::assign_random_defaults(content, member);
     }
     if let Some(key) = content.key(&def.clear_loot) {
@@ -329,6 +337,8 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
                 h.talents.clone_from(&m.hero.talents);
                 h.pending_talent_tiers
                     .clone_from(&m.hero.pending_talent_tiers);
+                // Abilities learned on the run's level-ups (`[PROG-071]`).
+                h.abilities.clone_from(&m.hero.abilities);
                 add_lifetime(&mut h.lifetime, m, &outcome, run.kills);
             }
         }

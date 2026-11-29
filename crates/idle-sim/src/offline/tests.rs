@@ -182,6 +182,12 @@ fn candidate(id: u64) -> Candidate {
     let mut hero = Hero::stand_in("spec:priest.holy", 14);
     hero.id = HeroId(id);
     hero.name = format!("Queued{id}");
+    // As generation leaves it (issue #68), so a load has nothing to refill.
+    crate::progression::abilities::refill(
+        &crate::tests::content(),
+        &mut crate::rng::Rng::new(id),
+        &mut hero,
+    );
     Candidate {
         hero,
         source_run: Some(RunId(9000 + id)),

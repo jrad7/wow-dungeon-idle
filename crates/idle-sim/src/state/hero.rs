@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use idle_content::combat::Gambit;
 use idle_content::common::{Faction, Rarity};
-use idle_content::id::{ClassId, MissionDefId, RaceId, SpecId, TalentId, TraitId};
+use idle_content::id::{AbilityId, ClassId, MissionDefId, RaceId, SpecId, TalentId, TraitId};
 use idle_content::progression::Slot;
 use serde::{Deserialize, Serialize};
 
@@ -39,6 +39,12 @@ pub struct Hero {
     /// Talent tiers reached and not yet picked (spec 08 §3.3).
     #[serde(default)]
     pub(crate) pending_talent_tiers: Vec<u8>,
+    /// Learned abilities in learn order, no repeats, at most
+    /// `tuning:abilities.ability_max` (spec 05 §5.3 `[ABIL-063]`, issue
+    /// #68). Rolled by `progression::abilities`; absent in a format-14
+    /// save, and load refills it (spec 11 §3.6).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) abilities: Vec<LearnedAbility>,
     /// Equipped items. The hero owns the instances, so a random's starter
     /// gear goes wherever the hero goes (`[PROG-042]`).
     #[serde(default)]
@@ -77,6 +83,7 @@ impl Hero {
             gambit_overrides: None,
             talents: Vec::new(),
             pending_talent_tiers: Vec::new(),
+            abilities: Vec::new(),
             equipment: BTreeMap::new(),
             inventory: Vec::new(),
             appearance: Appearance::default(),
@@ -84,6 +91,14 @@ impl Hero {
             lifetime: HeroStats::default(),
         }
     }
+}
+
+/// One learned ability and its quality (spec 05 §5.3, issue #68). The
+/// quality reuses hero `Rarity` (Common..Epic, issue #68 D1 (a)).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+pub struct LearnedAbility {
+    pub ability: AbilityId,
+    pub quality: Rarity,
 }
 
 /// One picked talent and the tier it spent (spec 08 §4.4).

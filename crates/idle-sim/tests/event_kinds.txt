@@ -45,6 +45,7 @@ UnitActivated { unit: UnitId }
 CombatEnded { victory: bool, totals: Vec<UnitTotals> }
 XpGained { slot: u8, hero: Option<HeroId>, amount: u64, level_up: Option<u8> }
 TalentTierUnlocked { slot: u8, hero: Option<HeroId>, tier: u8 }
+AbilityLearned { slot: u8, hero: Option<HeroId>, ability: String, quality: Rarity }
 TalentPicked { hero: HeroId, talent: String, tier: u8 }
 LootDropped { item_instance: ItemInstanceId, item: String, count: u16, from: LootSource }
 LootRolled { item_instance: ItemInstanceId, item: String, rolls: Vec<LootRollEntry>, guild: LootRollChoice, winner: Option<u8>, to_bag: bool, assigned: Option<HeroId> }

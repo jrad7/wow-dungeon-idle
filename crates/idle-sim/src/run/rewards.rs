@@ -198,7 +198,6 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
         return;
     }
     let m = modifiers::rewards(content, run);
-    let t = &content.tuning().progression;
     let xp_kills: Vec<XpKill> = kills
         .iter()
         .map(|&(_, k, c)| {
@@ -213,7 +212,16 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
         .collect();
     for (slot, member) in run.party.iter_mut().enumerate() {
         let slot = u8::try_from(slot).expect("party of 5");
-        progression::award_kills(ctx.events, now, t, slot, member, &xp_kills, m.xp_bp);
+        progression::award_kills(
+            ctx.events,
+            now,
+            content,
+            &mut ctx.state.rng,
+            slot,
+            member,
+            &xp_kills,
+            m.xp_bp,
+        );
         progression::talents::assign_random_defaults(content, member);
     }
     let floor = content

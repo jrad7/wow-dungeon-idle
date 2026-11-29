@@ -1,0 +1,3221 @@
+{
+  "content_hash": "blake3:8b75d1e91f2a3a8fbf8efc72da9ea0b3c0b83194ce2086067bd802e956b48df9",
+  "content_pack_id": "base",
+  "content_version": 4,
+  "created_unix": 1761868800,
+  "event_seq": 6,
+  "format_version": 15,
+  "game": {
+    "guild": {
+      "bank": {
+        "items": []
+      },
+      "faction": "horde",
+      "founded_tick": 0,
+      "gold_copper": 5017,
+      "heroes": {
+        "1": {
+          "abilities": [
+            {
+              "ability": "ability:warrior.taunt",
+              "quality": "rare"
+            },
+            {
+              "ability": "ability:warrior.battle_shout",
+              "quality": "common"
+            }
+          ],
+          "appearance": {
+            "face": 0,
+            "facial_feature": 0,
+            "gender": 0,
+            "hair_color": 0,
+            "hair_style": 0,
+            "skin": 0
+          },
+          "class": "class:warrior",
+          "equipment": {
+            "legs": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:chainmail_pants",
+              "id": 3,
+              "obtained": [
+                0,
+                0
+              ]
+            },
+            "main_hand": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:defias_rapier",
+              "id": 1,
+              "obtained": [
+                0,
+                0
+              ]
+            },
+            "off_hand": {
+              "bound_to": null,
+              "count": 1,
+              "def": "item:wall_shield",
+              "id": 2,
+              "obtained": [
+                0,
+                0
+              ]
+            }
+          },
+          "faction": "horde",
+          "id": 1,
+          "inventory": [
+            {
+              "bound_to": 1,
+              "count": 1,
+              "def": "item:cavedweller_bracers",
+              "id": 17,
+              "obtained": [
+                1,
+                3996
+              ]
+            },
+            {
+              "bound_to": 1,
+              "count": 1,
+              "def": "item:aboriginal_bands",
+              "id": 18,
+              "obtained": [
+                1,
+                4283
+              ]
+            },
+            {
+              "bound_to": 1,
+              "count": 1,
+              "def": "item:foremans_gloves",
+              "id": 20,
+              "obtained": [
+                1,
+                4582
+              ]
+            },
+            {
+              "bound_to": 1,
+              "count": 1,
+              "def": "item:chainmail_pants",
+              "id": 34,
+              "obtained": [
+                0,
+                0
+              ]
+            }
+          ],
+          "level": 15,
+          "lifetime": {
+            "clears": 1,
+            "damage_done": 19770,
+            "damage_taken": 3030,
+            "deaths": 0,
+            "healing_done": 0,
+            "kills": 38,
+            "recruited_tick": null,
+            "runs": 1
+          },
+          "name": "Grom",
+          "origin": "created",
+          "pending_talent_tiers": [],
+          "race": "race:orc",
+          "rarity": "rare",
+          "spec": "spec:warrior.protection",
+          "talents": [
+            {
+              "talent": "talent:warrior.protection.toughness",
+              "tier": 10
+            }
+          ],
+          "traits": [
+            "trait:racial.blood_fury",
+            "trait:brave"
+          ],
+          "xp": 13200
+        },
+        "10": {
+          "abilities": [
+            {
+              "ability": "ability:warrior.taunt",
+              "quality": "rare"
+            },
+            {
+              "ability": "ability:warrior.battle_shout",
+              "quality": "common"
+            }
+          ],
+          "appearance": {
+            "face": 0,
+            "facial_feature": 0,
+            "gender": 0,
+            "hair_color": 0,
+            "hair_style": 0,
+            "skin": 0
+          },
+          "class": "class:warrior",
+          "equipment": {},
+          "faction": "horde",
+          "id": 10,
+          "level": 15,
+          "lifetime": {
+            "clears": 1,
+            "damage_done": 19770,
+            "damage_taken": 3030,
+            "deaths": 0,
+            "healing_done": 0,
+            "kills": 38,
+            "recruited_tick": null,
+            "runs": 1
+          },
+          "name": "Scout",
+          "origin": {
+            "recruited": {
+              "run": 1,
+              "tick": 5077
+            }
+          },
+          "pending_talent_tiers": [],
+          "race": "race:orc",
+          "rarity": "rare",
+          "spec": "spec:warrior.protection",
+          "talents": [
+            {
+              "talent": "talent:warrior.protection.toughness",
+              "tier": 10
+            }
+          ],
+          "traits": [
+            "trait:racial.blood_fury",
+            "trait:brave"
+          ],
+          "xp": 13200
+        }
+      },
+      "history": [
+        {
+          "boons": [
+            "boon:warchiefs_blessing",
+            "boon:blessing_of_might",
+            "boon:blessing_of_kings",
+            "boon:songflower_serenade",
+            "boon:greater_arcane_elixir",
+            "boon:rallying_cry_of_the_dragonslayer",
+            "boon:elixir_of_the_mongoose",
+            "boon:spirit_of_zandalar",
+            "boon:mana_spring",
+            "boon:flask_of_distilled_wisdom",
+            "boon:light_of_elune"
+          ],
+          "cleared": true,
+          "dungeon": "dungeon:ragefire_chasm",
+          "duration_ticks": 4595,
+          "fights": 16,
+          "finished_tick": 4596,
+          "gold_copper": 5017,
+          "guild_xp": 100,
+          "kills": 38,
+          "loot_count": 3,
+          "modifier": null,
+          "outcome": "cleared",
+          "party": [
+            {
+              "hero": 1,
+              "level": 15,
+              "slot": 0,
+              "spec": "spec:warrior.protection",
+              "totals": {
+                "damage": 19770,
+                "deaths": 0,
+                "healing": 0,
+                "taken": 3030
+              }
+            },
+            {
+              "hero": null,
+              "level": 15,
+              "slot": 1,
+              "spec": "spec:priest.holy",
+              "totals": {
+                "damage": 544,
+                "deaths": 1,
+                "healing": 2777,
+                "taken": 663
+              }
+            },
+            {
+              "hero": null,
+              "level": 15,
+              "slot": 2,
+              "spec": "spec:shaman.enhancement",
+              "totals": {
+                "damage": 18476,
+                "deaths": 0,
+                "healing": 0,
+                "taken": 525
+              }
+            },
+            {
+              "hero": null,
+              "level": 15,
+              "slot": 3,
+              "spec": "spec:warrior.fury",
+              "totals": {
+                "damage": 20491,
+                "deaths": 0,
+                "healing": 0,
+                "taken": 588
+              }
+            },
+            {
+              "hero": null,
+              "level": 16,
+              "slot": 4,
+              "spec": "spec:shaman.enhancement",
+              "totals": {
+                "damage": 25001,
+                "deaths": 0,
+                "healing": 0,
+                "taken": 975
+              }
+            }
+          ],
+          "recruited": null,
+          "run": 1
+        }
+      ],
+      "level": 0,
+      "mission_board": {
+        "offers": [
+          "mission:tailoring",
+          "mission:quest_chain",
+          "mission:alchemy",
+          "mission:skin_and_sell"
+        ],
+        "refreshes": 18001
+      },
+      "missions": [
+        {
+          "def": "mission:recruitment_drive",
+          "ends": 11077,
+          "heroes": [
+            10
+          ],
+          "id": 1,
+          "started": 5077
+        }
+      ],
+      "name": "Grom's Company",
+      "pending_invites": [
+        {
+          "hero": {
+            "abilities": [
+              {
+                "ability": "ability:warrior.taunt",
+                "quality": "rare"
+              },
+              {
+                "ability": "ability:warrior.battle_shout",
+                "quality": "common"
+              }
+            ],
+            "appearance": {
+              "face": 0,
+              "facial_feature": 0,
+              "gender": 0,
+              "hair_color": 0,
+              "hair_style": 0,
+              "skin": 0
+            },
+            "class": "class:warrior",
+            "equipment": {},
+            "faction": "horde",
+            "id": 11,
+            "level": 15,
+            "lifetime": {
+              "clears": 1,
+              "damage_done": 19770,
+              "damage_taken": 3030,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 38,
+              "recruited_tick": null,
+              "runs": 1
+            },
+            "name": "Drafted",
+            "origin": {
+              "mission": {
+                "mission": "mission:recruitment_drive",
+                "tick": 5077
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:orc",
+            "rarity": "rare",
+            "spec": "spec:warrior.protection",
+            "talents": [
+              {
+                "talent": "talent:warrior.protection.toughness",
+                "tier": 10
+              }
+            ],
+            "traits": [
+              "trait:racial.blood_fury",
+              "trait:brave"
+            ],
+            "xp": 13200
+          },
+          "mission": "mission:recruitment_drive",
+          "queued_tick": 5077,
+          "source_run": null
+        }
+      ],
+      "roster": [
+        1,
+        10
+      ],
+      "streaks": {
+        "dungeon:ragefire_chasm": 1
+      },
+      "totals": {
+        "abandons": 0,
+        "clears": 1,
+        "gold_copper": 5017,
+        "kills": 38,
+        "runs": 1,
+        "wipes": 0
+      },
+      "xp": 100
+    },
+    "ids": {
+      "next_choice": 24,
+      "next_hero": 12,
+      "next_item": 35,
+      "next_mission": 2,
+      "next_run": 3
+    },
+    "master_seed": 20261031,
+    "pending_choice": null,
+    "progress": {
+      "cleared": {
+        "dungeon:ragefire_chasm": {
+          "best_ticks": 4581,
+          "count": 1,
+          "first_tick": 4582
+        }
+      },
+      "unlocked_modifiers": [
+        "modifier:bolstering"
+      ]
+    },
+    "rng": {
+      "ability": {
+        "increment": 17967813237086751551,
+        "state": 1437961140824830509
+      },
+      "boon": {
+        "increment": 6040729761167384767,
+        "state": 11225055134140951415
+      },
+      "combat": {
+        "increment": 15126050835808176653,
+        "state": 12829877963132049974
+      },
+      "encounter": {
+        "increment": 11571881560971453421,
+        "state": 4159975761652981820
+      },
+      "event": {
+        "increment": 12876845865987268839,
+        "state": 18047243263189449251
+      },
+      "hero_gen": {
+        "increment": 2968993475897564491,
+        "state": 2243004408660053276
+      },
+      "loot": {
+        "increment": 13211160990090680325,
+        "state": 9466672310300364830
+      },
+      "loot_roll": {
+        "increment": 3531915305516122403,
+        "state": 8756300863737678991
+      },
+      "misc": {
+        "increment": 8072389562874226683,
+        "state": 17321965408688817540
+      },
+      "mission": {
+        "increment": 16368171370066681303,
+        "state": 14833857293030006410
+      }
+    },
+    "run": {
+      "at_node": false,
+      "boons_taken": [],
+      "cleared": false,
+      "combat": {
+        "no_restore": false,
+        "pack": "pack:rfc.trogg_duo",
+        "result": null,
+        "site": "random",
+        "started": 4942,
+        "threat": [
+          [
+            6,
+            0,
+            1087
+          ],
+          [
+            6,
+            1,
+            49
+          ],
+          [
+            6,
+            2,
+            791
+          ],
+          [
+            6,
+            3,
+            894
+          ],
+          [
+            6,
+            4,
+            258
+          ]
+        ],
+        "units": [
+          {
+            "atb": 668,
+            "auras": [
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:rarity.rare",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.warrior.toughness",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:racial.blood_fury",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:trait.brave",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": [
+                  {
+                    "below": false,
+                    "fired": false,
+                    "last_fired": null,
+                    "ticked_at": null
+                  }
+                ]
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 218,
+                "def": "aura:prelude.need_before_greed",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 195,
+                "def": "aura:druid.mark_of_the_wild",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 40,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 361,
+                "def": "aura:priest.power_word_fortitude",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 38,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4882,
+                "attack_power": 218,
+                "def": "aura:warrior.defensive_stance",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4912,
+                "attack_power": 218,
+                "def": "aura:warrior.battle_shout",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4986,
+                "attack_power": 330,
+                "def": "aura:priest.renew",
+                "expires_at": 5136,
+                "next_tick_at": 5106,
+                "source": 1,
+                "spell_power": 33,
+                "stacks": 1,
+                "triggers": []
+              }
+            ],
+            "base": {
+              "armor": 500,
+              "attack_power": 80,
+              "crit_bp": 500,
+              "haste_bp": 0,
+              "health": 370,
+              "resource_max": 1000,
+              "spell_power": 0
+            },
+            "basic_attack": "ability:warrior.strike",
+            "cast_targets": [],
+            "cooldowns": {
+              "ability:warrior.revenge": 5095,
+              "ability:warrior.taunt": 5085,
+              "ability:warrior.thunder_clap": 5135
+            },
+            "forced_target": null,
+            "gambits": [
+              {
+                "ability": "ability:warrior.taunt",
+                "rule": {
+                  "ability": "ability:warrior.taunt",
+                  "condition": "enemy_not_targeting_self",
+                  "priority": 10,
+                  "target": "enemy_targeting_other"
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              },
+              {
+                "ability": "ability:warrior.defensive_stance",
+                "rule": {
+                  "ability": "ability:warrior.defensive_stance",
+                  "condition": {
+                    "aura_missing_on": {
+                      "aura": "aura:warrior.defensive_stance",
+                      "who": "self"
+                    }
+                  },
+                  "priority": 12,
+                  "target": "self"
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              },
+              {
+                "ability": "ability:warrior.thunder_clap",
+                "rule": {
+                  "ability": "ability:warrior.thunder_clap",
+                  "condition": {
+                    "enemy_count_gte": {
+                      "n": 2
+                    }
+                  },
+                  "priority": 15,
+                  "target": "all_enemies"
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              },
+              {
+                "ability": "ability:warrior.shield_block",
+                "rule": {
+                  "ability": "ability:warrior.shield_block",
+                  "condition": {
+                    "self_hp_below_bp": {
+                      "bp": 6000
+                    }
+                  },
+                  "priority": 30,
+                  "target": "self"
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              },
+              {
+                "ability": "ability:warrior.battle_shout",
+                "rule": {
+                  "ability": "ability:warrior.battle_shout",
+                  "condition": {
+                    "all_of": [
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:warrior.battle_shout",
+                          "who": "any_ally"
+                        }
+                      },
+                      {
+                        "not": {
+                          "aura_present_on": {
+                            "aura": "aura:paladin.blessing_of_might",
+                            "who": "any_ally"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 40,
+                  "target": {
+                    "aura_missing_ally": {
+                      "aura": "aura:warrior.battle_shout"
+                    }
+                  }
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              },
+              {
+                "ability": "ability:warrior.revenge",
+                "rule": {
+                  "ability": "ability:warrior.revenge",
+                  "condition": {
+                    "self_hp_below_bp": {
+                      "bp": 9000
+                    }
+                  },
+                  "priority": 50,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              },
+              {
+                "ability": "ability:warrior.sunder_armor",
+                "rule": {
+                  "ability": "ability:warrior.sunder_armor",
+                  "condition": {
+                    "aura_stacks_below": {
+                      "aura": "aura:warrior.sunder_armor",
+                      "stacks": 5,
+                      "who": "target"
+                    }
+                  },
+                  "priority": 60,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              },
+              {
+                "ability": null,
+                "rule": {
+                  "ability": "basic_attack",
+                  "condition": "always",
+                  "priority": 90,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warrior.protection.default"
+                }
+              }
+            ],
+            "gear": {
+              "armor": 468,
+              "attack_power": 113,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 0,
+              "hp_per_5s": 0,
+              "mana_per_5s": 0,
+              "regen_bp": 0,
+              "resource_max": 0,
+              "spell_power": 0
+            },
+            "hp": 412,
+            "id": 0,
+            "inactive": false,
+            "killer": null,
+            "level": 15,
+            "optional": false,
+            "regen_carry": 0,
+            "resource": 43,
+            "resource_kind": "rage",
+            "role": "tank",
+            "row": "front",
+            "source": {
+              "hero": {
+                "slot": 0,
+                "spec": "spec:warrior.protection"
+              }
+            },
+            "state": "ready",
+            "stats": {
+              "armor": 1286,
+              "attack_power": 239,
+              "crit_bp": 500,
+              "haste_bp": 0,
+              "health": 459,
+              "resource_max": 1000,
+              "speed_bp": 10000,
+              "spell_power": 0
+            },
+            "team": "party",
+            "totals": {
+              "damage": 514,
+              "deaths": 0,
+              "healing": 0,
+              "taken": 247,
+              "unit": 0
+            }
+          },
+          {
+            "atb": 0,
+            "auras": [
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.priest.spiritual_healing",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:racial.berserking",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": [
+                  {
+                    "below": false,
+                    "fired": false,
+                    "last_fired": null,
+                    "ticked_at": null
+                  }
+                ]
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:trait.greedy",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 300,
+                "def": "aura:prelude.need_before_greed",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 33,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 195,
+                "def": "aura:druid.mark_of_the_wild",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 40,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 361,
+                "def": "aura:priest.power_word_fortitude",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 38,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4912,
+                "attack_power": 239,
+                "def": "aura:warrior.battle_shout",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              }
+            ],
+            "base": {
+              "armor": 160,
+              "attack_power": 24,
+              "crit_bp": 300,
+              "haste_bp": 0,
+              "health": 226,
+              "resource_max": 520,
+              "spell_power": 33
+            },
+            "basic_attack": "ability:priest.smite_wand",
+            "cast_targets": [
+              3
+            ],
+            "cooldowns": {},
+            "forced_target": null,
+            "gambits": [
+              {
+                "ability": "ability:priest.flash_heal",
+                "rule": {
+                  "ability": "ability:priest.flash_heal",
+                  "condition": {
+                    "ally_hp_below_bp": {
+                      "bp": 3500,
+                      "count": 1
+                    }
+                  },
+                  "priority": 10,
+                  "target": "lowest_hp_ally_bp"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.lesser_heal",
+                "rule": {
+                  "ability": "ability:priest.lesser_heal",
+                  "condition": {
+                    "ally_hp_below_bp": {
+                      "bp": 3500,
+                      "count": 1
+                    }
+                  },
+                  "priority": 15,
+                  "target": "lowest_hp_ally_bp"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.power_word_fortitude",
+                "rule": {
+                  "ability": "ability:priest.power_word_fortitude",
+                  "condition": {
+                    "aura_missing_on": {
+                      "aura": "aura:priest.power_word_fortitude",
+                      "who": "any_ally"
+                    }
+                  },
+                  "priority": 20,
+                  "target": {
+                    "aura_missing_ally": {
+                      "aura": "aura:priest.power_word_fortitude"
+                    }
+                  }
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.power_word_shield",
+                "rule": {
+                  "ability": "ability:priest.power_word_shield",
+                  "condition": {
+                    "all_of": [
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:priest.power_word_shield",
+                          "who": "tank"
+                        }
+                      },
+                      {
+                        "ally_hp_below_bp": {
+                          "bp": 8000,
+                          "count": 1,
+                          "who": "tank"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 30,
+                  "target": "tank"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.renew",
+                "rule": {
+                  "ability": "ability:priest.renew",
+                  "condition": {
+                    "all_of": [
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:priest.renew",
+                          "who": "tank"
+                        }
+                      },
+                      {
+                        "ally_hp_below_bp": {
+                          "bp": 9000,
+                          "count": 1,
+                          "who": "tank"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 40,
+                  "target": "tank"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.heal",
+                "rule": {
+                  "ability": "ability:priest.heal",
+                  "condition": {
+                    "ally_hp_below_bp": {
+                      "bp": 6000,
+                      "count": 1
+                    }
+                  },
+                  "priority": 50,
+                  "target": "lowest_hp_ally_bp"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.lesser_heal",
+                "rule": {
+                  "ability": "ability:priest.lesser_heal",
+                  "condition": {
+                    "ally_hp_below_bp": {
+                      "bp": 6000,
+                      "count": 1
+                    }
+                  },
+                  "priority": 55,
+                  "target": "lowest_hp_ally_bp"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.dispel_magic",
+                "rule": {
+                  "ability": "ability:priest.dispel_magic",
+                  "condition": {
+                    "aura_harmful_on": {
+                      "dispellable": true,
+                      "who": "tank"
+                    }
+                  },
+                  "priority": 60,
+                  "target": "tank"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": "ability:priest.dispel_magic",
+                "rule": {
+                  "ability": "ability:priest.dispel_magic",
+                  "condition": {
+                    "aura_harmful_on": {
+                      "dispellable": true,
+                      "who": "self"
+                    }
+                  },
+                  "priority": 61,
+                  "target": "self"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              },
+              {
+                "ability": null,
+                "rule": {
+                  "ability": "basic_attack",
+                  "condition": "always",
+                  "priority": 90,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:priest.holy.default"
+                }
+              }
+            ],
+            "gear": {
+              "armor": 54,
+              "attack_power": 276,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 0,
+              "hp_per_5s": 0,
+              "mana_per_5s": 0,
+              "regen_bp": 0,
+              "resource_max": 0,
+              "spell_power": 0
+            },
+            "hp": 260,
+            "id": 1,
+            "inactive": false,
+            "killer": null,
+            "level": 14,
+            "optional": false,
+            "regen_carry": 2000,
+            "resource": 480,
+            "resource_kind": "mana",
+            "role": "healer",
+            "row": "front",
+            "source": {
+              "hero": {
+                "slot": 1,
+                "spec": "spec:priest.holy"
+              }
+            },
+            "state": {
+              "casting": {
+                "ability": "ability:priest.lesser_heal",
+                "ends_at": 5086
+              }
+            },
+            "stats": {
+              "armor": 239,
+              "attack_power": 330,
+              "crit_bp": 300,
+              "haste_bp": 0,
+              "health": 260,
+              "resource_max": 520,
+              "speed_bp": 10000,
+              "spell_power": 33
+            },
+            "team": "party",
+            "totals": {
+              "damage": 27,
+              "deaths": 0,
+              "healing": 200,
+              "taken": 0,
+              "unit": 1
+            }
+          },
+          {
+            "atb": 0,
+            "auras": [
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.druid.improved_wrath",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.druid.vengeance",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:racial.endurance",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:trait.frail",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 195,
+                "def": "aura:prelude.need_before_greed",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 40,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 195,
+                "def": "aura:druid.mark_of_the_wild",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 40,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 361,
+                "def": "aura:priest.power_word_fortitude",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 38,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4912,
+                "attack_power": 239,
+                "def": "aura:warrior.battle_shout",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              }
+            ],
+            "base": {
+              "armor": 265,
+              "attack_power": 61,
+              "crit_bp": 500,
+              "haste_bp": 0,
+              "health": 320,
+              "resource_max": 580,
+              "spell_power": 37
+            },
+            "basic_attack": "ability:druid.strike",
+            "cast_targets": [],
+            "cooldowns": {},
+            "forced_target": null,
+            "gambits": [
+              {
+                "ability": "ability:druid.mark_of_the_wild",
+                "rule": {
+                  "ability": "ability:druid.mark_of_the_wild",
+                  "condition": {
+                    "aura_missing_on": {
+                      "aura": "aura:druid.mark_of_the_wild",
+                      "who": "any_ally"
+                    }
+                  },
+                  "priority": 10,
+                  "target": {
+                    "aura_missing_ally": {
+                      "aura": "aura:druid.mark_of_the_wild"
+                    }
+                  }
+                },
+                "source": {
+                  "default": "gambit:druid.balance.default"
+                }
+              },
+              {
+                "ability": "ability:druid.insect_swarm",
+                "rule": {
+                  "ability": "ability:druid.insect_swarm",
+                  "condition": {
+                    "all_of": [
+                      "is_boss_fight",
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:druid.insect_swarm",
+                          "who": "target"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 20,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:druid.balance.default"
+                }
+              },
+              {
+                "ability": "ability:druid.moonfire",
+                "rule": {
+                  "ability": "ability:druid.moonfire",
+                  "condition": {
+                    "all_of": [
+                      "is_boss_fight",
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:druid.moonfire",
+                          "who": "target"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 30,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:druid.balance.default"
+                }
+              },
+              {
+                "ability": "ability:druid.starfire",
+                "rule": {
+                  "ability": "ability:druid.starfire",
+                  "condition": "always",
+                  "priority": 40,
+                  "target": "highest_hp_enemy"
+                },
+                "source": {
+                  "default": "gambit:druid.balance.default"
+                }
+              },
+              {
+                "ability": "ability:druid.wrath",
+                "rule": {
+                  "ability": "ability:druid.wrath",
+                  "condition": "always",
+                  "priority": 50,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:druid.balance.default"
+                }
+              },
+              {
+                "ability": null,
+                "rule": {
+                  "ability": "basic_attack",
+                  "condition": "always",
+                  "priority": 90,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:druid.balance.default"
+                }
+              }
+            ],
+            "gear": {
+              "armor": 100,
+              "attack_power": 134,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 70,
+              "hp_per_5s": 0,
+              "mana_per_5s": 0,
+              "regen_bp": 0,
+              "resource_max": 45,
+              "spell_power": 3
+            },
+            "hp": 433,
+            "id": 2,
+            "inactive": false,
+            "killer": null,
+            "level": 16,
+            "optional": false,
+            "regen_carry": 3750,
+            "resource": 402,
+            "resource_kind": "mana",
+            "role": "dps",
+            "row": "front",
+            "source": {
+              "hero": {
+                "slot": 2,
+                "spec": "spec:druid.balance"
+              }
+            },
+            "state": "ready",
+            "stats": {
+              "armor": 408,
+              "attack_power": 214,
+              "crit_bp": 500,
+              "haste_bp": 500,
+              "health": 433,
+              "resource_max": 625,
+              "speed_bp": 10500,
+              "spell_power": 40
+            },
+            "team": "party",
+            "totals": {
+              "damage": 1367,
+              "deaths": 0,
+              "healing": 0,
+              "taken": 0,
+              "unit": 2
+            }
+          },
+          {
+            "atb": 0,
+            "auras": [
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:rarity.rare",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.warlock.improved_corruption",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.warlock.shadow_mastery",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:racial.will_of_the_forsaken",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:trait.steady",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:trait.quick_learner",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 428,
+                "def": "aura:prelude.need_before_greed",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 64,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 195,
+                "def": "aura:druid.mark_of_the_wild",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 40,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 361,
+                "def": "aura:priest.power_word_fortitude",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 38,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4912,
+                "attack_power": 239,
+                "def": "aura:warrior.battle_shout",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              }
+            ],
+            "base": {
+              "armor": 175,
+              "attack_power": 26,
+              "crit_bp": 300,
+              "haste_bp": 0,
+              "health": 271,
+              "resource_max": 590,
+              "spell_power": 54
+            },
+            "basic_attack": "ability:warlock.wand",
+            "cast_targets": [
+              5
+            ],
+            "cooldowns": {},
+            "forced_target": null,
+            "gambits": [
+              {
+                "ability": "ability:warlock.life_tap",
+                "rule": {
+                  "ability": "ability:warlock.life_tap",
+                  "condition": {
+                    "all_of": [
+                      {
+                        "self_resource_below_bp": {
+                          "bp": 3000
+                        }
+                      },
+                      {
+                        "self_hp_above_bp": {
+                          "bp": 5000
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 10,
+                  "target": "self"
+                },
+                "source": {
+                  "default": "gambit:warlock.affliction.default"
+                }
+              },
+              {
+                "ability": "ability:warlock.corruption",
+                "rule": {
+                  "ability": "ability:warlock.corruption",
+                  "condition": {
+                    "all_of": [
+                      "is_boss_fight",
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:warlock.corruption",
+                          "who": "target"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 20,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warlock.affliction.default"
+                }
+              },
+              {
+                "ability": "ability:warlock.curse_of_weakness",
+                "rule": {
+                  "ability": "ability:warlock.curse_of_weakness",
+                  "condition": {
+                    "all_of": [
+                      "is_boss_fight",
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:warlock.curse_of_weakness",
+                          "who": "target"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 30,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warlock.affliction.default"
+                }
+              },
+              {
+                "ability": "ability:warlock.curse_of_agony",
+                "rule": {
+                  "ability": "ability:warlock.curse_of_agony",
+                  "condition": {
+                    "all_of": [
+                      "is_boss_fight",
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:warlock.curse_of_agony",
+                          "who": "target"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 40,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warlock.affliction.default"
+                }
+              },
+              {
+                "ability": "ability:warlock.drain_life",
+                "rule": {
+                  "ability": "ability:warlock.drain_life",
+                  "condition": {
+                    "self_hp_below_bp": {
+                      "bp": 7000
+                    }
+                  },
+                  "priority": 50,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warlock.affliction.default"
+                }
+              },
+              {
+                "ability": "ability:warlock.shadow_bolt",
+                "rule": {
+                  "ability": "ability:warlock.shadow_bolt",
+                  "condition": "always",
+                  "priority": 60,
+                  "target": "highest_hp_enemy"
+                },
+                "source": {
+                  "default": "gambit:warlock.affliction.default"
+                }
+              },
+              {
+                "ability": null,
+                "rule": {
+                  "ability": "basic_attack",
+                  "condition": "always",
+                  "priority": 90,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:warlock.affliction.default"
+                }
+              }
+            ],
+            "gear": {
+              "armor": 29,
+              "attack_power": 371,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 30,
+              "hp_per_5s": 0,
+              "mana_per_5s": 0,
+              "regen_bp": 0,
+              "resource_max": 90,
+              "spell_power": 6
+            },
+            "hp": 127,
+            "id": 3,
+            "inactive": false,
+            "killer": null,
+            "level": 16,
+            "optional": false,
+            "regen_carry": 8000,
+            "resource": 491,
+            "resource_kind": "mana",
+            "role": "dps",
+            "row": "front",
+            "source": {
+              "hero": {
+                "slot": 3,
+                "spec": "spec:warlock.affliction"
+              }
+            },
+            "state": {
+              "casting": {
+                "ability": "ability:warlock.shadow_bolt",
+                "ends_at": 5081
+              }
+            },
+            "stats": {
+              "armor": 246,
+              "attack_power": 470,
+              "crit_bp": 300,
+              "haste_bp": 0,
+              "health": 375,
+              "resource_max": 680,
+              "speed_bp": 10000,
+              "spell_power": 64
+            },
+            "team": "party",
+            "totals": {
+              "damage": 1341,
+              "deaths": 0,
+              "healing": 0,
+              "taken": 248,
+              "unit": 3
+            }
+          },
+          {
+            "atb": 0,
+            "auras": [
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:rarity.uncommon",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.priest.spirit_tap",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:talent.priest.darkness",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:racial.will_of_the_forsaken",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 0,
+                "def": "aura:trait.quick_learner",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4942,
+                "attack_power": 361,
+                "def": "aura:prelude.need_before_greed",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 38,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 195,
+                "def": "aura:druid.mark_of_the_wild",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 40,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4880,
+                "attack_power": 361,
+                "def": "aura:priest.power_word_fortitude",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 38,
+                "stacks": 1,
+                "triggers": []
+              },
+              {
+                "absorb_left": 0,
+                "applied_at": 4912,
+                "attack_power": 239,
+                "def": "aura:warrior.battle_shout",
+                "expires_at": null,
+                "next_tick_at": null,
+                "source": null,
+                "spell_power": 0,
+                "stacks": 1,
+                "triggers": []
+              }
+            ],
+            "base": {
+              "armor": 180,
+              "attack_power": 26,
+              "crit_bp": 300,
+              "haste_bp": 0,
+              "health": 254,
+              "resource_max": 580,
+              "spell_power": 37
+            },
+            "basic_attack": "ability:priest.smite_wand",
+            "cast_targets": [
+              5
+            ],
+            "cooldowns": {
+              "ability:priest.mind_blast": 5116
+            },
+            "forced_target": null,
+            "gambits": [
+              {
+                "ability": "ability:priest.power_word_fortitude",
+                "rule": {
+                  "ability": "ability:priest.power_word_fortitude",
+                  "condition": {
+                    "aura_missing_on": {
+                      "aura": "aura:priest.power_word_fortitude",
+                      "who": "any_ally"
+                    }
+                  },
+                  "priority": 10,
+                  "target": {
+                    "aura_missing_ally": {
+                      "aura": "aura:priest.power_word_fortitude"
+                    }
+                  }
+                },
+                "source": {
+                  "default": "gambit:priest.shadow.default"
+                }
+              },
+              {
+                "ability": "ability:priest.vampiric_embrace",
+                "rule": {
+                  "ability": "ability:priest.vampiric_embrace",
+                  "condition": {
+                    "aura_missing_on": {
+                      "aura": "aura:priest.vampiric_embrace",
+                      "who": "self"
+                    }
+                  },
+                  "priority": 20,
+                  "target": "self"
+                },
+                "source": {
+                  "default": "gambit:priest.shadow.default"
+                }
+              },
+              {
+                "ability": "ability:priest.devouring_plague",
+                "rule": {
+                  "ability": "ability:priest.devouring_plague",
+                  "condition": "is_boss_fight",
+                  "priority": 30,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:priest.shadow.default"
+                }
+              },
+              {
+                "ability": "ability:priest.shadow_word_pain",
+                "rule": {
+                  "ability": "ability:priest.shadow_word_pain",
+                  "condition": {
+                    "all_of": [
+                      "is_boss_fight",
+                      {
+                        "aura_missing_on": {
+                          "aura": "aura:priest.shadow_word_pain",
+                          "who": "target"
+                        }
+                      }
+                    ]
+                  },
+                  "priority": 40,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:priest.shadow.default"
+                }
+              },
+              {
+                "ability": "ability:priest.mind_blast",
+                "rule": {
+                  "ability": "ability:priest.mind_blast",
+                  "condition": "always",
+                  "priority": 50,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:priest.shadow.default"
+                }
+              },
+              {
+                "ability": "ability:priest.smite",
+                "rule": {
+                  "ability": "ability:priest.smite",
+                  "condition": "always",
+                  "priority": 60,
+                  "target": "highest_hp_enemy"
+                },
+                "source": {
+                  "default": "gambit:priest.shadow.default"
+                }
+              },
+              {
+                "ability": null,
+                "rule": {
+                  "ability": "basic_attack",
+                  "condition": "always",
+                  "priority": 90,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:priest.shadow.default"
+                }
+              }
+            ],
+            "gear": {
+              "armor": 34,
+              "attack_power": 322,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 0,
+              "hp_per_5s": 0,
+              "mana_per_5s": 0,
+              "regen_bp": 0,
+              "resource_max": 0,
+              "spell_power": 0
+            },
+            "hp": 304,
+            "id": 4,
+            "inactive": false,
+            "killer": null,
+            "level": 16,
+            "optional": false,
+            "regen_carry": 1300,
+            "resource": 462,
+            "resource_kind": "mana",
+            "role": "dps",
+            "row": "front",
+            "source": {
+              "hero": {
+                "slot": 4,
+                "spec": "spec:priest.shadow"
+              }
+            },
+            "state": {
+              "casting": {
+                "ability": "ability:priest.smite",
+                "ends_at": 5086
+              }
+            },
+            "stats": {
+              "armor": 248,
+              "attack_power": 397,
+              "crit_bp": 300,
+              "haste_bp": 0,
+              "health": 304,
+              "resource_max": 638,
+              "speed_bp": 10000,
+              "spell_power": 38
+            },
+            "team": "party",
+            "totals": {
+              "damage": 1004,
+              "deaths": 0,
+              "healing": 0,
+              "taken": 0,
+              "unit": 4
+            }
+          },
+          {
+            "atb": 0,
+            "auras": [],
+            "base": {
+              "armor": 653,
+              "attack_power": 121,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 2165,
+              "resource_max": 0,
+              "spell_power": 121
+            },
+            "basic_attack": "ability:creature.melee",
+            "cast_targets": [],
+            "cooldowns": {
+              "ability:creature.trogg_strike": 5092
+            },
+            "down_since": 5077,
+            "forced_target": null,
+            "gambits": [
+              {
+                "ability": "ability:creature.trogg_strike",
+                "rule": {
+                  "ability": "ability:creature.trogg_strike",
+                  "condition": "always",
+                  "priority": 10,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:creature.ragefire_trogg.default"
+                }
+              },
+              {
+                "ability": null,
+                "rule": {
+                  "ability": "basic_attack",
+                  "condition": "always",
+                  "priority": 90,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:creature.ragefire_trogg.default"
+                }
+              }
+            ],
+            "gear": {
+              "armor": 0,
+              "attack_power": 0,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 0,
+              "hp_per_5s": 0,
+              "mana_per_5s": 0,
+              "regen_bp": 0,
+              "resource_max": 0,
+              "spell_power": 0
+            },
+            "hp": 0,
+            "id": 5,
+            "inactive": false,
+            "killer": null,
+            "level": 13,
+            "optional": false,
+            "regen_carry": 0,
+            "resource": 0,
+            "resource_kind": null,
+            "role": null,
+            "row": "front",
+            "source": {
+              "creature": {
+                "creature": "creature:ragefire_trogg",
+                "index": 0
+              }
+            },
+            "state": "dead",
+            "stats": {
+              "armor": 653,
+              "attack_power": 121,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 2165,
+              "resource_max": 0,
+              "speed_bp": 10000,
+              "spell_power": 121
+            },
+            "team": "enemy",
+            "totals": {
+              "damage": 255,
+              "deaths": 1,
+              "healing": 0,
+              "taken": 2165,
+              "unit": 5
+            }
+          },
+          {
+            "atb": 5678,
+            "auras": [],
+            "base": {
+              "armor": 653,
+              "attack_power": 121,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 2165,
+              "resource_max": 0,
+              "spell_power": 121
+            },
+            "basic_attack": "ability:creature.melee",
+            "cast_targets": [],
+            "cooldowns": {
+              "ability:creature.trogg_strike": 5090
+            },
+            "forced_target": null,
+            "gambits": [
+              {
+                "ability": "ability:creature.trogg_strike",
+                "rule": {
+                  "ability": "ability:creature.trogg_strike",
+                  "condition": "always",
+                  "priority": 10,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:creature.ragefire_trogg.default"
+                }
+              },
+              {
+                "ability": null,
+                "rule": {
+                  "ability": "basic_attack",
+                  "condition": "always",
+                  "priority": 90,
+                  "target": "highest_threat_enemy"
+                },
+                "source": {
+                  "default": "gambit:creature.ragefire_trogg.default"
+                }
+              }
+            ],
+            "gear": {
+              "armor": 0,
+              "attack_power": 0,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 0,
+              "hp_per_5s": 0,
+              "mana_per_5s": 0,
+              "regen_bp": 0,
+              "resource_max": 0,
+              "spell_power": 0
+            },
+            "hp": 77,
+            "id": 6,
+            "inactive": false,
+            "killer": null,
+            "level": 13,
+            "optional": false,
+            "regen_carry": 0,
+            "resource": 0,
+            "resource_kind": null,
+            "role": null,
+            "row": "front",
+            "source": {
+              "creature": {
+                "creature": "creature:ragefire_trogg",
+                "index": 1
+              }
+            },
+            "state": "ready",
+            "stats": {
+              "armor": 653,
+              "attack_power": 121,
+              "crit_bp": 0,
+              "haste_bp": 0,
+              "health": 2165,
+              "resource_max": 0,
+              "speed_bp": 10000,
+              "spell_power": 121
+            },
+            "team": "enemy",
+            "totals": {
+              "damage": 240,
+              "deaths": 0,
+              "healing": 0,
+              "taken": 2088,
+              "unit": 6
+            }
+          }
+        ]
+      },
+      "dungeon": "dungeon:ragefire_chasm",
+      "fights": 1,
+      "gold_copper": 0,
+      "id": 2,
+      "kills": 0,
+      "loot_bag": [],
+      "modifier": null,
+      "offer": null,
+      "outcome_left": [],
+      "party": [
+        {
+          "carried": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 195,
+                  "spell_power": 40
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 361,
+                  "spell_power": 38
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:warrior.defensive_stance",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4614,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 218,
+                  "spell_power": 0
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4644,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 218,
+                  "spell_power": 0
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            }
+          ],
+          "hero": {
+            "abilities": [
+              {
+                "ability": "ability:warrior.taunt",
+                "quality": "rare"
+              },
+              {
+                "ability": "ability:warrior.battle_shout",
+                "quality": "common"
+              }
+            ],
+            "appearance": {
+              "face": 0,
+              "facial_feature": 0,
+              "gender": 0,
+              "hair_color": 0,
+              "hair_style": 0,
+              "skin": 0
+            },
+            "class": "class:warrior",
+            "equipment": {
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:chainmail_pants",
+                "id": 3,
+                "obtained": [
+                  0,
+                  0
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:defias_rapier",
+                "id": 1,
+                "obtained": [
+                  0,
+                  0
+                ]
+              },
+              "off_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:wall_shield",
+                "id": 2,
+                "obtained": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 1,
+            "inventory": [
+              {
+                "bound_to": 1,
+                "count": 1,
+                "def": "item:cavedweller_bracers",
+                "id": 17,
+                "obtained": [
+                  1,
+                  3996
+                ]
+              },
+              {
+                "bound_to": 1,
+                "count": 1,
+                "def": "item:aboriginal_bands",
+                "id": 18,
+                "obtained": [
+                  1,
+                  4283
+                ]
+              },
+              {
+                "bound_to": 1,
+                "count": 1,
+                "def": "item:foremans_gloves",
+                "id": 20,
+                "obtained": [
+                  1,
+                  4582
+                ]
+              }
+            ],
+            "level": 15,
+            "lifetime": {
+              "clears": 1,
+              "damage_done": 19770,
+              "damage_taken": 3030,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 38,
+              "recruited_tick": null,
+              "runs": 1
+            },
+            "name": "Grom",
+            "origin": "created",
+            "pending_talent_tiers": [],
+            "race": "race:orc",
+            "rarity": "rare",
+            "spec": "spec:warrior.protection",
+            "talents": [
+              {
+                "talent": "talent:warrior.protection.toughness",
+                "tier": 10
+              }
+            ],
+            "traits": [
+              "trait:racial.blood_fury",
+              "trait:brave"
+            ],
+            "xp": 13200
+          },
+          "is_guild": true,
+          "run_auras": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:warrior.defensive_stance",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "stacks": 1
+            }
+          ],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": {
+            "dead": false,
+            "hp": 459,
+            "hp_max": 459,
+            "resource": 0
+          }
+        },
+        {
+          "carried": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 195,
+                  "spell_power": 40
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 361,
+                  "spell_power": 38
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4644,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 239,
+                  "spell_power": 0
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            }
+          ],
+          "hero": {
+            "abilities": [
+              {
+                "ability": "ability:priest.flash_heal",
+                "quality": "common"
+              },
+              {
+                "ability": "ability:priest.renew",
+                "quality": "common"
+              }
+            ],
+            "appearance": {
+              "face": 5,
+              "facial_feature": 4,
+              "gender": 1,
+              "hair_color": 9,
+              "hair_style": 1,
+              "skin": 3
+            },
+            "class": "class:priest",
+            "equipment": {
+              "chest": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:heavy_weave_armor",
+                "id": 23,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:heavy_weave_pants",
+                "id": 24,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:jambiya",
+                "id": 21,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "ranged": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:blazing_wand",
+                "id": 22,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 6,
+            "level": 14,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Jinsha",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:troll",
+            "rarity": "common",
+            "spec": "spec:priest.holy",
+            "talents": [
+              {
+                "talent": "talent:priest.holy.spiritual_healing",
+                "tier": 10
+              }
+            ],
+            "traits": [
+              "trait:racial.berserking",
+              "trait:greedy"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "stacks": 1
+            }
+          ],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": {
+            "dead": false,
+            "hp": 260,
+            "hp_max": 260,
+            "resource": 520
+          }
+        },
+        {
+          "carried": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 195,
+                  "spell_power": 40
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 361,
+                  "spell_power": 38
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4644,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 239,
+                  "spell_power": 0
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            }
+          ],
+          "hero": {
+            "abilities": [
+              {
+                "ability": "ability:druid.wrath",
+                "quality": "common"
+              },
+              {
+                "ability": "ability:druid.moonfire",
+                "quality": "common"
+              }
+            ],
+            "appearance": {
+              "face": 0,
+              "facial_feature": 1,
+              "gender": 1,
+              "hair_color": 0,
+              "hair_style": 2,
+              "skin": 2
+            },
+            "class": "class:druid",
+            "equipment": {
+              "chest": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:inscribed_leather_breastplate",
+                "id": 26,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "hands": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:random_gear.l15.g.cloth_hands",
+                "id": 27,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:hammer",
+                "id": 25,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 7,
+            "level": 16,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Luaka",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:tauren",
+            "rarity": "common",
+            "spec": "spec:druid.balance",
+            "talents": [
+              {
+                "talent": "talent:druid.balance.improved_wrath",
+                "tier": 10
+              },
+              {
+                "talent": "talent:druid.balance.vengeance",
+                "tier": 15
+              }
+            ],
+            "traits": [
+              "trait:racial.endurance",
+              "trait:frail"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "stacks": 1
+            }
+          ],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": {
+            "dead": false,
+            "hp": 433,
+            "hp_max": 433,
+            "resource": 625
+          }
+        },
+        {
+          "carried": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 195,
+                  "spell_power": 40
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 361,
+                  "spell_power": 38
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4644,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 239,
+                  "spell_power": 0
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            }
+          ],
+          "hero": {
+            "abilities": [
+              {
+                "ability": "ability:warlock.drain_life",
+                "quality": "uncommon"
+              },
+              {
+                "ability": "ability:warlock.curse_of_agony",
+                "quality": "common"
+              }
+            ],
+            "appearance": {
+              "face": 4,
+              "facial_feature": 2,
+              "gender": 1,
+              "hair_color": 1,
+              "hair_style": 7,
+              "skin": 0
+            },
+            "class": "class:warlock",
+            "equipment": {
+              "legs": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:seers_pants",
+                "id": 30,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:lesser_staff_of_the_spire",
+                "id": 28,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "ranged": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:smoldering_wand",
+                "id": 29,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 8,
+            "level": 16,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Selsa",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:undead",
+            "rarity": "rare",
+            "spec": "spec:warlock.affliction",
+            "talents": [
+              {
+                "talent": "talent:warlock.affliction.improved_corruption",
+                "tier": 10
+              },
+              {
+                "talent": "talent:warlock.affliction.shadow_mastery",
+                "tier": 15
+              }
+            ],
+            "traits": [
+              "trait:racial.will_of_the_forsaken",
+              "trait:steady",
+              "trait:quick_learner"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "stacks": 1
+            }
+          ],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": {
+            "dead": false,
+            "hp": 375,
+            "hp_max": 375,
+            "resource": 680
+          }
+        },
+        {
+          "carried": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 195,
+                  "spell_power": 40
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4612,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 361,
+                  "spell_power": 38
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "instance": {
+                "absorb_left": 0,
+                "applied_at": 4644,
+                "at": 4674,
+                "expires_at": null,
+                "next_tick_at": null,
+                "power": {
+                  "attack_power": 239,
+                  "spell_power": 0
+                },
+                "stacks": 1,
+                "triggers": []
+              }
+            }
+          ],
+          "hero": {
+            "abilities": [
+              {
+                "ability": "ability:priest.mind_blast",
+                "quality": "common"
+              },
+              {
+                "ability": "ability:priest.power_word_fortitude",
+                "quality": "common"
+              }
+            ],
+            "appearance": {
+              "face": 9,
+              "facial_feature": 5,
+              "gender": 1,
+              "hair_color": 6,
+              "hair_style": 0,
+              "skin": 5
+            },
+            "class": "class:priest",
+            "equipment": {
+              "chest": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:whispering_vest",
+                "id": 33,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "main_hand": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:hammer",
+                "id": 31,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              },
+              "ranged": {
+                "bound_to": null,
+                "count": 1,
+                "def": "item:smoldering_wand",
+                "id": 32,
+                "obtained": [
+                  2,
+                  4598
+                ]
+              }
+            },
+            "faction": "horde",
+            "id": 9,
+            "level": 16,
+            "lifetime": {
+              "clears": 0,
+              "damage_done": 0,
+              "damage_taken": 0,
+              "deaths": 0,
+              "healing_done": 0,
+              "kills": 0,
+              "recruited_tick": null,
+              "runs": 0
+            },
+            "name": "Evaria",
+            "origin": {
+              "random": {
+                "run": 2
+              }
+            },
+            "pending_talent_tiers": [],
+            "race": "race:undead",
+            "rarity": "uncommon",
+            "spec": "spec:priest.shadow",
+            "talents": [
+              {
+                "talent": "talent:priest.shadow.spirit_tap",
+                "tier": 10
+              },
+              {
+                "talent": "talent:priest.shadow.darkness",
+                "tier": 15
+              }
+            ],
+            "traits": [
+              "trait:racial.will_of_the_forsaken",
+              "trait:quick_learner"
+            ],
+            "xp": 0
+          },
+          "is_guild": false,
+          "run_auras": [
+            {
+              "aura": "aura:druid.mark_of_the_wild",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:priest.power_word_fortitude",
+              "stacks": 1
+            },
+            {
+              "aura": "aura:warrior.battle_shout",
+              "stacks": 1
+            }
+          ],
+          "totals": {
+            "damage": 0,
+            "deaths": 0,
+            "healing": 0,
+            "taken": 0
+          },
+          "vitals": {
+            "dead": false,
+            "hp": 304,
+            "hp_max": 304,
+            "resource": 638
+          }
+        }
+      ],
+      "pending_bonus_loot": null,
+      "pending_kills": [],
+      "phase": "in_combat",
+      "progress_ticks": 96,
+      "run_auras": [
+        {
+          "aura": "aura:prelude.need_before_greed",
+          "stacks": 1
+        }
+      ],
+      "seed": 15597084956904618436,
+      "segment_index": 1,
+      "sequence_left": [],
+      "site": {
+        "random": {
+          "pack": "pack:rfc.trogg_duo"
+        }
+      },
+      "started_tick": 4598,
+      "steps_since_fight": 0
+    },
+    "settings": {
+      "auto_equip": false,
+      "auto_pick": true,
+      "offline_cap_hours": 12,
+      "offline_plan": "repeat_last",
+      "policy": {
+        "kinds": []
+      },
+      "repeat_runs": false,
+      "skip_combat": false,
+      "speed": "x1"
+    },
+    "tick": 5077
+  },
+  "last_seen_unix": 1761872400,
+  "master_seed": 20261031,
+  "summary": {
+    "guild_level": 0,
+    "guild_name": "Grom's Company",
+    "hero_count": 2,
+    "in_run": true,
+    "playtime_ticks": 5077
+  }
+}

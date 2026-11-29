@@ -30,7 +30,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::rng::Rng;
 
-pub use hero::{Hero, HeroStats, Origin, TalentPick};
+pub use hero::{Hero, HeroStats, LearnedAbility, Origin, TalentPick};
 pub use ids::{ChoiceId, HeroId, IdCounters, ItemInstanceId, MissionId, RunId, UnitId};
 
 /// Milliseconds of game time per tick (spec 03 §2.1).

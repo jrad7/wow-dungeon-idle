@@ -113,7 +113,15 @@ fn cap_discards_xp_and_still_reports() {
     assert_eq!(m.hero.pending_talent_tiers, tiers);
 
     let mut events = EventBuffer::default();
-    award(&mut events, Tick(3), &t, 2, &mut m, 700);
+    award(
+        &mut events,
+        Tick(3),
+        &crate::tests::content(),
+        &mut crate::rng::Rng::new(1),
+        2,
+        &mut m,
+        700,
+    );
     assert_eq!((m.hero.level, m.hero.xp), (cap, 0));
     let kinds: Vec<_> = events.drain().into_iter().map(|e| e.kind).collect();
     assert_eq!(
@@ -132,10 +140,17 @@ fn cap_discards_xp_and_still_reports() {
 // `TalentTierUnlocked`.
 #[test]
 fn award_emits_one_event_per_level() {
-    let t = tuning();
     let mut m = member(9, 6000);
     let mut events = EventBuffer::default();
-    award(&mut events, Tick(1), &t, 4, &mut m, 9100);
+    award(
+        &mut events,
+        Tick(1),
+        &crate::tests::content(),
+        &mut crate::rng::Rng::new(1),
+        4,
+        &mut m,
+        9100,
+    );
     let kinds: Vec<_> = events.drain().into_iter().map(|e| e.kind).collect();
     assert_eq!(
         kinds,
@@ -161,7 +176,15 @@ fn award_emits_one_event_per_level() {
     );
 
     let mut m = member(5, 0);
-    award(&mut events, Tick(2), &t, 0, &mut m, 100);
+    award(
+        &mut events,
+        Tick(2),
+        &crate::tests::content(),
+        &mut crate::rng::Rng::new(1),
+        0,
+        &mut m,
+        100,
+    );
     let kinds: Vec<_> = events.drain().into_iter().map(|e| e.kind).collect();
     assert_eq!(
         kinds,
@@ -200,7 +223,16 @@ fn xp_applies_kill_by_kill() {
     let mut m = member(15, need - 1000);
     let kills = vec![kill(10, Normal, 10_000, 10_000); 12];
     let mut events = EventBuffer::default();
-    award_kills(&mut events, Tick(1), &t, 0, &mut m, &kills, 10_000);
+    award_kills(
+        &mut events,
+        Tick(1),
+        &crate::tests::content(),
+        &mut crate::rng::Rng::new(1),
+        0,
+        &mut m,
+        &kills,
+        10_000,
+    );
     assert_eq!(m.hero.level, 16);
     // 11 × 95 = 1045 crosses with 45 over; kill 12 adds 76.
     assert_eq!(m.hero.xp, 45 + 76);

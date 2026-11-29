@@ -117,6 +117,9 @@ pub(crate) fn create_hero(
         },
     );
     let spec_def = content.get(spec_key);
+    // Spec 07 §3.2 / §3.4 step 11 (issue #68): 2 at the starting level.
+    let abilities =
+        crate::progression::abilities::roll_start(content, &mut ctx.state.rng, &spec_def.id, level);
     let hero = Hero {
         id,
         name: name.clone(),
@@ -138,6 +141,7 @@ pub(crate) fn create_hero(
             .copied()
             .filter(|&t| t <= level)
             .collect(),
+        abilities,
         equipment,
         inventory: Vec::new(),
         appearance,

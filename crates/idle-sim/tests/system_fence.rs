@@ -48,7 +48,9 @@ const ALLOWED_EDGES: &[(&str, &[&str])] = &[
             "save",
         ],
     ),
-    ("save", &["combat", "run"]),
+    // `progression`: load's refill rolls missing abilities with
+    // `progression::abilities::refill` (spec 11 §3.6, issue #68).
+    ("save", &["combat", "progression", "run"]),
 ];
 
 /// Module names after `crate::` in `text`, `use crate::{a, b::c}` included;

@@ -47,10 +47,13 @@ pub enum Stream {
     /// Guild missions: the board, outcomes and rewards (spec 07 §3.10,
     /// issue #61, save format 14). Not per run.
     Mission,
+    /// Learned abilities and their qualities (spec 05 §5.3, issue #68, save
+    /// format 15). Not per run.
+    Ability,
 }
 
 impl Stream {
-    pub const ALL: [Stream; 9] = [
+    pub const ALL: [Stream; 10] = [
         Stream::HeroGen,
         Stream::Encounter,
         Stream::Combat,
@@ -60,6 +63,7 @@ impl Stream {
         Stream::Misc,
         Stream::LootRoll,
         Stream::Mission,
+        Stream::Ability,
     ];
 
     /// The name in spec 03 §4; also the seed input and the save key.
@@ -74,6 +78,7 @@ impl Stream {
             Stream::Misc => "misc",
             Stream::LootRoll => "loot_roll",
             Stream::Mission => "mission",
+            Stream::Ability => "ability",
         }
     }
 

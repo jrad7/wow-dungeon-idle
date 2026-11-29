@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use idle_content::common::{Resource, School};
+use idle_content::common::{Rarity, Resource, School};
 use idle_content::progression::Slot;
 use idle_content::run::{HeldWeapons, Row};
 
@@ -370,6 +370,17 @@ pub enum EventKind {
         slot: u8,
         hero: Option<HeroId>,
         tier: u8,
+    },
+    /// A level-up taught the slot's hero one ability (spec 08 §3.2 step 4,
+    /// `[PROG-071]`, issue #68), after that level's `XpGained` and
+    /// `TalentTierUnlocked`. Random and automatic; no choice.
+    AbilityLearned {
+        slot: u8,
+        /// The guild hero; `None` for a random.
+        hero: Option<HeroId>,
+        /// The ability's content id.
+        ability: String,
+        quality: Rarity,
     },
     /// A roster hero spent a pending talent tier (spec 08 §3.3), by
     /// `PickTalent` or a run-end `TalentPick` choice.

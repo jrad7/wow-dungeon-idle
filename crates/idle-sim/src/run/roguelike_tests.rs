@@ -45,7 +45,10 @@ fn db() -> Arc<ContentDb> {
 }
 
 fn member(spec: &str) -> PartyMember {
-    PartyMember::new(crate::state::Hero::stand_in(spec, 15), false)
+    let mut hero = crate::state::Hero::stand_in(spec, 15);
+    // As generation leaves it (issue #68), so a load has nothing to refill.
+    crate::progression::abilities::refill(&db(), &mut crate::rng::Rng::new(0), &mut hero);
+    PartyMember::new(hero, false)
 }
 
 fn party() -> Vec<PartyMember> {

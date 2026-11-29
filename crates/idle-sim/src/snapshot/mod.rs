@@ -298,6 +298,9 @@ pub struct HeroView {
     pub talents: Vec<TalentPickView>,
     /// Tiers reached and not yet picked: the hub's badge (spec 08 §3.3).
     pub pending_talent_tiers: Vec<u8>,
+    /// Learned abilities in learn order, with their qualities (spec 05
+    /// §5.3, issue #68).
+    pub abilities: Vec<LearnedAbilityView>,
     /// Equipped items in slot order (spec 08 §3.4; spec 10 hero sheet).
     pub equipment: Vec<EquippedView>,
     pub origin: Origin,
@@ -308,6 +311,13 @@ pub struct HeroView {
     /// a run or be dismissed (`[GUILD-041]`). `None` for a candidate or a
     /// run copy.
     pub busy: Option<MissionId>,
+}
+
+/// One learned ability (spec 05 §5.3, issue #68): content id and quality.
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct LearnedAbilityView {
+    pub ability: String,
+    pub quality: Rarity,
 }
 
 /// A hero's stats before gear and before talents (issue #60). Each stage is
@@ -1234,6 +1244,14 @@ fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
             })
             .collect(),
         pending_talent_tiers: h.pending_talent_tiers.clone(),
+        abilities: h
+            .abilities
+            .iter()
+            .map(|a| LearnedAbilityView {
+                ability: a.ability.as_str().to_owned(),
+                quality: a.quality,
+            })
+            .collect(),
         equipment: h
             .equipment
             .iter()

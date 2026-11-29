@@ -99,7 +99,7 @@ fn known_answers() {
     assert_eq!(draws(&mut rng, Stream::Combat, 4), KAT_RUN_COMBAT);
 }
 
-const KAT_FIRST_ROLLS: [(&str, u32); 9] = [
+const KAT_FIRST_ROLLS: [(&str, u32); 10] = [
     ("hero_gen", 2416),
     ("encounter", 1117),
     ("combat", 7052),
@@ -109,6 +109,7 @@ const KAT_FIRST_ROLLS: [(&str, u32); 9] = [
     ("misc", 8382),
     ("loot_roll", 3392),
     ("mission", 3778),
+    ("ability", 7672),
 ];
 const KAT_RUN_SEED: u64 = 3_802_485_841_673_367_102;
 const KAT_RUN_COMBAT: [u32; 4] = [8752, 336, 9984, 329];
