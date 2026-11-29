@@ -20,12 +20,21 @@ use serde::{Deserialize, Serialize};
 
 use crate::combat::threat::ThreatTable;
 use crate::combat::unit::{
-    AuraInstance, Combat, FightResult, GambitSource, Power, TriggerState, Unit, UnitGambit,
-    UnitSource, UnitState,
+    AuraInstance, COMMON_BP, Combat, FightResult, GambitSource, Power, TriggerState, Unit,
+    UnitGambit, UnitSource, UnitState,
 };
 use crate::events::UnitTotals;
 use crate::state::{FightSite, Team, Tick, UnitId};
 use crate::stats::{StatAdds, StatBlock};
+
+fn common_bp() -> u32 {
+    COMMON_BP
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref, reason = "serde's signature")]
+fn is_common_bp(v: &u32) -> bool {
+    *v == COMMON_BP
+}
 
 /// [`Combat`] with id strings for keys.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -74,6 +83,10 @@ pub struct SavedUnit {
     pub auras: Vec<SavedAura>,
     /// Ability id → first tick it may be used again.
     pub cooldowns: BTreeMap<String, Tick>,
+    /// Ability id → quality factor (`Unit.quality`, spec 05 `[ABIL-064]`).
+    /// Since format 15 (issue #68); absent when every factor is 10000.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub quality: BTreeMap<String, u32>,
     pub inactive: bool,
     pub optional: bool,
     pub basic_attack: String,
@@ -117,6 +130,9 @@ pub struct SavedAura {
     pub next_tick_at: Option<Tick>,
     pub attack_power: u32,
     pub spell_power: u32,
+    /// `Power.quality_bp`. Since format 15 (issue #68); absent when 10000.
+    #[serde(default = "common_bp", skip_serializing_if = "is_common_bp")]
+    pub quality_bp: u32,
     pub absorb_left: i64,
     pub triggers: Vec<SavedTrigger>,
 }
@@ -262,6 +278,7 @@ fn unit_of(content: &ContentDb, u: &Unit) -> SavedUnit {
                 next_tick_at: a.next_tick_at,
                 attack_power: a.power.attack_power,
                 spell_power: a.power.spell_power,
+                quality_bp: a.power.quality_bp,
                 absorb_left: a.absorb_left,
                 triggers: a
                     .triggers
@@ -279,6 +296,11 @@ fn unit_of(content: &ContentDb, u: &Unit) -> SavedUnit {
             .cooldowns
             .iter()
             .map(|(&k, &t)| (id(content, k), t))
+            .collect(),
+        quality: u
+            .quality
+            .iter()
+            .map(|(&k, &q)| (id(content, k), q))
             .collect(),
         inactive: u.inactive,
         optional: u.optional,
@@ -339,6 +361,7 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
             power: Power {
                 attack_power: a.attack_power,
                 spell_power: a.spell_power,
+                quality_bp: a.quality_bp,
             },
             absorb_left: a.absorb_left,
             triggers: a
@@ -352,6 +375,10 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
                 })
                 .collect(),
         });
+    }
+    let mut quality = BTreeMap::new();
+    for (a, &q) in &u.quality {
+        quality.insert(i.key(a)?, q);
     }
     let mut cooldowns = BTreeMap::new();
     for (a, &t) in &u.cooldowns {
@@ -399,6 +426,7 @@ fn unit_from(i: &mut Interner<'_>, u: &SavedUnit) -> Option<Unit> {
         inactive: u.inactive,
         optional: u.optional,
         basic_attack: i.key(&u.basic_attack)?,
+        quality,
         gambits,
         forced_target: u.forced_target,
         cast_targets: u.cast_targets.clone(),

@@ -1337,6 +1337,15 @@ fn a_pending_talent_pick_naming_a_lost_talent_is_asked_again() {
     assert!(!hero.pending_talent_tiers.contains(&tier));
 }
 
+/// The hero in slot 0 (roster hero 1) knows Sunder Armor, the usable rule's
+/// ability: a rule for a pool ability it has not learned is dropped at fight
+/// setup (spec 05 `[ABIL-065]`, issue #68), which these tests do not test.
+fn knows_sunder(v: &mut Value) {
+    let learned = json!([{ "ability": "ability:warrior.sunder_armor", "quality": "common" }]);
+    v["game"]["guild"]["heroes"]["1"]["abilities"] = learned.clone();
+    v["game"]["run"]["party"][0]["hero"]["abilities"] = learned;
+}
+
 /// A player gambit list: an unknown ability, an unknown aura, a depth-4
 /// condition, a usable rule, and an ability another class's kit holds.
 fn player_gambits() -> Value {
@@ -1367,6 +1376,7 @@ fn a_players_bad_gambit_rules_are_dropped_on_load() {
     let mut v = value(&populated(21, 3));
     v["game"]["guild"]["heroes"]["1"]["gambit_overrides"] = player_gambits();
     v["game"]["run"]["party"][0]["hero"]["gambit_overrides"] = player_gambits();
+    knows_sunder(&mut v);
     let mut out = load(&v).unwrap();
     let dropped = |index: u32, problems: &[&str]| LoadWarning::GambitRuleDropped {
         hero: HeroId(1),
@@ -1511,6 +1521,7 @@ fn a_fight_in_progress_loses_the_player_rules_load_drops() {
     let mut v = value(&populated(21, 3));
     v["game"]["guild"]["heroes"]["1"]["gambit_overrides"] = player_gambits();
     v["game"]["run"]["party"][0]["hero"]["gambit_overrides"] = player_gambits();
+    knows_sunder(&mut v);
     // Rules 1..=4 name abilities content has, so the fight interns.
     let rules: Vec<Value> = (1..=4).map(|i| player_gambits()[i].clone()).collect();
     with_live_player_rules(&mut v, &rules);

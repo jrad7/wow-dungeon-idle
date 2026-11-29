@@ -48,10 +48,13 @@ pub struct Inputs {
     pub armor: Option<u32>,
     /// Level of the source; armor's `K` grows with it.
     pub source_level: u8,
+    /// The ability quality factor (spec 05 `[ABIL-064]`): scales the raw
+    /// `flat + coef × stat`, before the done mod; 10000 is neutral.
+    pub quality_bp: u32,
 }
 
 impl Default for Inputs {
-    /// All zero, melee, no armor.
+    /// All zero, melee, no armor, quality 10000.
     fn default() -> Self {
         Self {
             flat: 0,
@@ -66,6 +69,7 @@ impl Default for Inputs {
             kind: DamageKind::Melee,
             armor: None,
             source_level: 0,
+            quality_bp: 10_000,
         }
     }
 }
@@ -113,6 +117,7 @@ fn crit_mult(kind: DamageKind, t: &CombatTuning) -> i64 {
 /// mitigation (physical only) → taken mod → clamp at 0.
 fn pipeline(i: &Inputs, t: &CombatTuning) -> Outcome {
     let raw = i64::from(i.flat) + i64::from(i.coef_bp) * i64::from(i.scaling_stat) / BP;
+    let raw = scale(raw, i64::from(i.quality_bp));
     let raw = scale(raw, BP + i.done_mod_bp);
     let var = if i.no_variance {
         BP

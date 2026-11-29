@@ -255,6 +255,7 @@ fn execute(
         nesting: 0,
         power: None,
         stacks: 1,
+        quality_bp: crate::combat::unit::COMMON_BP,
     };
     effects::execute_all(ctx, &t.effects, &scope)
 }

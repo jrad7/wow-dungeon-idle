@@ -201,8 +201,15 @@ fn preparation_casts_run_buffs_only() {
 // with the end check never met, `prepare_max_ticks` ends it, as a victory.
 #[test]
 fn preparation_ends_when_nothing_left() {
-    // Level 1 fire mages: Arcane Intellect unlocks at 2.
-    let mut game = started_with((0..5).map(|_| member("spec:mage.fire", 1)).collect());
+    // Fire mages who have not learned Arcane Intellect (issue #68).
+    let unlearned = || {
+        let mut m = member("spec:mage.fire", 1);
+        m.hero
+            .abilities
+            .retain(|a| a.ability.as_str() != "ability:mage.arcane_intellect");
+        m
+    };
+    let mut game = started_with((0..5).map(|_| unlearned()).collect());
     game.tick();
     let started = game.now();
     let events = through_preparation(&mut game);

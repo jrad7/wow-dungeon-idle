@@ -169,7 +169,8 @@ pub(crate) fn absorb_covers(def: &AuraDef, school: Option<School>) -> bool {
 
 /// The size of an aura's shield when applied with `power`: Σ over its
 /// `Absorb` modifiers of `amount + coef_bp × scaling / 10000`, each truncated
-/// like a formula's raw part (`[COMBAT-030]`).
+/// like a formula's raw part (`[COMBAT-030]`), then × the snapshot's
+/// `quality_bp / 10000`, truncated (spec 05 `[ABIL-064]`).
 pub(crate) fn absorb_size(def: &AuraDef, power: Power) -> i64 {
     def.modifiers
         .iter()
@@ -180,8 +181,10 @@ pub(crate) fn absorb_size(def: &AuraDef, power: Power) -> i64 {
                 scaling,
                 ..
             } => Some(
-                i64::from(*amount)
-                    + i64::from(*coef_bp) * i64::from(power.scaled_by(*scaling)) / 10_000,
+                (i64::from(*amount)
+                    + i64::from(*coef_bp) * i64::from(power.scaled_by(*scaling)) / 10_000)
+                    * i64::from(power.quality_bp)
+                    / 10_000,
             ),
             _ => None,
         })

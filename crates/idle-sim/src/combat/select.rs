@@ -18,7 +18,7 @@ use idle_content::key::AbilityKey;
 use crate::abilities::{self, EffectCtx, ExecuteError};
 use crate::combat::gambits::{self, View};
 use crate::combat::targeting;
-use crate::combat::unit::{GambitSource, Unit};
+use crate::combat::unit::{GambitSource, Unit, UnitSource};
 use crate::state::{FightSite, Tick, UnitId};
 
 /// What a unit does when its bar fills.
@@ -33,7 +33,9 @@ pub(crate) struct Action {
 pub(crate) enum Skip {
     /// Its condition does not hold.
     Condition,
-    /// The ability's `unlock_level` is above the unit's level.
+    /// The ability's `unlock_level` is above the unit's level (creatures
+    /// only: a hero's pool abilities are gated by learning, spec 05
+    /// `[ABIL-065]`, its unlearned rules dropped at setup).
     Locked,
     /// Not usable in this state, on cooldown, or not affordable.
     NotReady(ExecuteError),
@@ -201,7 +203,7 @@ fn walk(
             Some(Skip::NotPreparation)
         } else if !gambits::holds(view, me, target, &rule.rule.condition) {
             Some(Skip::Condition)
-        } else if def.unlock_level > me.level {
+        } else if matches!(me.source, UnitSource::Creature { .. }) && def.unlock_level > me.level {
             Some(Skip::Locked)
         } else if let Err(e) = abilities::ready_in(content, combat, view.now, unit, ability) {
             Some(Skip::NotReady(e))

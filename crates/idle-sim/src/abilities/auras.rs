@@ -206,6 +206,7 @@ fn power_of(unit: &Unit) -> Power {
     Power {
         attack_power: unit.stats.attack_power,
         spell_power: unit.stats.spell_power,
+        quality_bp: crate::combat::unit::COMMON_BP,
     }
 }
 
@@ -225,7 +226,42 @@ pub(crate) fn apply(
     source: Option<UnitId>,
     depth: u8,
 ) -> Result<(), EffectError> {
-    if apply_held(ctx, target, aura, stacks, duration_override, source) {
+    let q = crate::combat::unit::COMMON_BP;
+    apply_cast(
+        ctx,
+        target,
+        aura,
+        stacks,
+        duration_override,
+        source,
+        q,
+        depth,
+    )
+}
+
+/// [`apply`] from a cast whose ability quality factor is `quality_bp`: the
+/// instance's power snapshot carries it into its periodic ticks and its
+/// shield (spec 05 `[ABIL-064]`).
+#[allow(clippy::too_many_arguments, reason = "one application's inputs")]
+pub(crate) fn apply_cast(
+    ctx: &mut EffectCtx<'_>,
+    target: UnitId,
+    aura: AuraKey,
+    stacks: u8,
+    duration_override: Option<u32>,
+    source: Option<UnitId>,
+    quality_bp: u32,
+    depth: u8,
+) -> Result<(), EffectError> {
+    if apply_held(
+        ctx,
+        target,
+        aura,
+        stacks,
+        duration_override,
+        source,
+        quality_bp,
+    ) {
         triggers::fire(ctx, target, triggers::Fired::StackMax, Some(aura), depth)?;
     }
     Ok(())
@@ -242,14 +278,18 @@ pub(crate) fn apply_held(
     stacks: u8,
     duration_override: Option<u32>,
     source: Option<UnitId>,
+    quality_bp: u32,
 ) -> bool {
     let content = ctx.content;
     let now = ctx.now;
-    let power = source
-        .and_then(|s| ctx.combat.unit(s))
-        .or_else(|| ctx.combat.unit(target))
-        .map(power_of)
-        .unwrap_or_default();
+    let power = Power {
+        quality_bp,
+        ..source
+            .and_then(|s| ctx.combat.unit(s))
+            .or_else(|| ctx.combat.unit(target))
+            .map(power_of)
+            .unwrap_or_default()
+    };
     let Some(unit) = ctx.combat.unit_mut(target) else {
         return false;
     };
@@ -761,6 +801,7 @@ fn periodic(ctx: &mut EffectCtx<'_>, holder: UnitId, def: AuraKey) -> Result<(),
         nesting: 0,
         power: Some(power),
         stacks: if p.scales_with_stacks { stacks } else { 1 },
+        quality_bp: power.quality_bp,
     };
     effects::execute_all(ctx, &p.effects, &scope)
 }

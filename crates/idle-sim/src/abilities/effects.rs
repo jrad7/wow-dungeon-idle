@@ -25,7 +25,7 @@ use idle_content::key::AbilityKey;
 use super::triggers::{self, Fired};
 use super::{EffectCtx, auras, modifiers};
 use crate::combat::formulas::{self, Inputs};
-use crate::combat::unit::{Power, Team, Unit, UnitState};
+use crate::combat::unit::{COMMON_BP, Power, Team, Unit, UnitState};
 use crate::combat::{gambits, resources, threat};
 use crate::events::EventKind;
 use crate::rng::Stream;
@@ -58,6 +58,13 @@ pub(crate) struct Scope {
     /// (`Periodic.scales_with_stacks`, inherited like `power` by a
     /// same-caster `TriggerAbility`); 1 otherwise.
     pub stacks: u8,
+    /// The ability quality factor (spec 05 `[ABIL-064]`): the base amount
+    /// of each `Damage`/`Heal` and the shield of each aura applied is
+    /// scaled by it, and the auras applied snapshot it. The caster's
+    /// learned quality for a cast, the aura's snapshot for a periodic tick,
+    /// inherited like `power` by a same-caster `TriggerAbility`; 10000
+    /// otherwise.
+    pub quality_bp: u32,
 }
 
 impl Scope {
@@ -72,6 +79,7 @@ impl Scope {
             nesting: 0,
             power: None,
             stacks: 1,
+            quality_bp: COMMON_BP,
         }
     }
 
@@ -202,13 +210,14 @@ pub(crate) fn execute(
                 return Ok(());
             };
             for t in resolve_who(ctx, *on, scope) {
-                auras::apply(
+                auras::apply_cast(
                     ctx,
                     t,
                     key,
                     *stacks,
                     *duration_override_ticks,
                     Some(scope.caster),
+                    scope.quality_bp,
                     scope.trigger_depth(),
                 )?;
             }
@@ -363,6 +372,8 @@ struct Hit {
     scaling: Scaling,
     crit_bonus_bp: i32,
     power: Option<Power>,
+    /// `Scope::quality_bp` (`[ABIL-064]`).
+    quality_bp: u32,
 }
 
 impl Hit {
@@ -375,6 +386,7 @@ impl Hit {
             scaling,
             crit_bonus_bp,
             power: scope.power,
+            quality_bp: scope.quality_bp,
         }
     }
 }
@@ -383,6 +395,7 @@ fn scaling_stat(u: &Unit, s: Scaling, power: Option<Power>) -> u32 {
     let p = power.unwrap_or(Power {
         attack_power: u.stats.attack_power,
         spell_power: u.stats.spell_power,
+        quality_bp: COMMON_BP,
     });
     p.scaled_by(s)
 }
@@ -413,6 +426,7 @@ fn inputs(
         crit_roll,
         kind,
         crit_chance_bp: i64::from(hit.crit_bonus_bp),
+        quality_bp: hit.quality_bp,
         ..Inputs::default()
     };
     if let Some(src) = ctx.combat.unit(source) {
@@ -698,10 +712,10 @@ fn trigger_ability(
     scope: &Scope,
 ) -> Result<(), EffectError> {
     let def = ctx.content.get(ability);
-    let (power, stacks) = if caster == scope.caster {
-        (scope.power, scope.stacks)
+    let (power, stacks, quality_bp) = if caster == scope.caster {
+        (scope.power, scope.stacks, scope.quality_bp)
     } else {
-        (None, 1)
+        (None, 1, COMMON_BP)
     };
     let inner = Scope {
         attacker: scope.attacker,
@@ -709,6 +723,7 @@ fn trigger_ability(
         nesting: scope.nesting.saturating_add(1),
         power,
         stacks,
+        quality_bp,
         ..Scope::new(caster, targets, def.school)
     };
     execute_all(ctx, &def.effects, &inner)

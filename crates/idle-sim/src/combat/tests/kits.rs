@@ -749,14 +749,15 @@ fn holy_priest_leaves_a_dps_debuff_alone() {
     assert_ne!(healer_pick(&mut w).0, DISPEL);
 }
 
-// [ABIL-040] Dispel Magic's table entry: unlocks at level 18.
+// [ABIL-062] Since issue #68 `unlock_level` no longer gates a pool ability:
+// a priest who knows Dispel Magic uses it at any level (it unlocked at 18).
 #[test]
-fn holy_priest_dispels_from_level_18() {
-    for (level, used) in [(17, false), (18, true)] {
+fn holy_priest_dispels_at_any_level_once_learned() {
+    for level in [1, 17, 18] {
         let mut w = dispel_world();
         w.combat.unit_mut(HEALER).unwrap().level = level;
         debuff(&mut w, TANK, IMMOLATE);
-        assert_eq!(healer_pick(&mut w).0 == DISPEL, used, "level {level}");
+        assert_eq!(healer_pick(&mut w).0, DISPEL, "level {level}");
     }
 }
 

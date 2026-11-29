@@ -143,6 +143,11 @@ pub(crate) fn hero_member(content: &ContentDb, hero: &Hero) -> Option<Member> {
             .filter_map(|t| content.key(&t.talent))
             .collect(),
         traits: hero.traits.iter().filter_map(|t| content.key(t)).collect(),
+        abilities: hero
+            .abilities
+            .iter()
+            .filter_map(|l| Some((content.key(&l.ability)?, l.quality)))
+            .collect(),
         run_auras: Vec::new(),
         carried: Vec::new(),
         gambit_overrides: hero.gambit_overrides.clone(),

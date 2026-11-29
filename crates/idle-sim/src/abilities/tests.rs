@@ -87,6 +87,7 @@ fn unit(id: u32, team: Team) -> Unit {
         cooldowns: Default::default(),
         inactive: false,
         basic_attack: ability(&db, "ability:warrior.strike"),
+        quality: Default::default(),
         gambits: Vec::new(),
         forced_target: None,
         cast_targets: Vec::new(),

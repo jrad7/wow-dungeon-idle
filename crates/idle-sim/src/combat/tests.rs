@@ -55,6 +55,7 @@ fn member(db: &ContentDb, spec: &str, level: u8, run_auras: &[&str]) -> Member {
         rarity: idle_content::common::Rarity::Common,
         items: Vec::new(),
         talents: Vec::new(),
+        abilities: crate::combat::setup::full_pool(db, key(db, spec)),
         traits: Vec::new(),
         run_auras: run_auras.iter().map(|a| (aura(db, a), 1)).collect(),
         carried: Vec::new(),
@@ -939,6 +940,7 @@ fn bloodthirsty_gains_a_fifth_more_rage_from_hits() {
             nesting: 0,
             power: None,
             stacks: 1,
+            quality_bp: crate::combat::unit::COMMON_BP,
         };
         crate::abilities::effects::execute_all(&mut w.ctx(), &[bloodrage], &scope).unwrap();
         got.push(w.unit(0).resource);
@@ -1099,6 +1101,7 @@ fn run_effect(w: &mut World, json: &str, target: u32) {
         nesting: 0,
         power: None,
         stacks: 1,
+        quality_bp: crate::combat::unit::COMMON_BP,
     };
     crate::abilities::effects::execute_all(&mut w.ctx(), &[effect], &scope).unwrap();
 }
@@ -2502,8 +2505,8 @@ mod gambit_tests {
     fn select_skips_with_reasons_and_traces_them() {
         let mut w = table_world();
         let db = w.db.clone();
-        // Level 13, rage 50: Last Stand unlocks at 20, Battle Shout costs
-        // 100, Shield Block is cooling down, nobody casts; Taunt (6, free).
+        // Rage 50: Battle Shout costs 100, Shield Block is cooling down,
+        // nobody casts; Taunt (free).
         um(&mut w, 0).resource = 50;
         let block: AbilityKey = key(&db, "ability:warrior.shield_block");
         let now = w.now;
@@ -2518,7 +2521,6 @@ mod gambit_tests {
                     "ability:warrior.taunt",
                     "highest_threat_enemy",
                 ),
-                rule(15, "always", "ability:warrior.last_stand", "self"),
                 rule(20, "always", "ability:warrior.battle_shout", "self"),
                 rule(25, "always", "ability:warrior.shield_block", "self"),
                 rule(30, "always", "ability:warrior.taunt", "casting_enemy"),
@@ -2538,7 +2540,6 @@ mod gambit_tests {
             skips,
             [
                 Some(Skip::Condition),
-                Some(Skip::Locked),
                 Some(Skip::NotReady(abilities::ExecuteError::NotAffordable)),
                 Some(Skip::NotReady(abilities::ExecuteError::OnCooldown)),
                 Some(Skip::NoTargets),
@@ -2552,11 +2553,33 @@ mod gambit_tests {
             trace.render(&db),
             "t=100 unit 0 selects\n\
              \x20 p10 ability:warrior.taunt skip: condition\n\
-             \x20 p15 ability:warrior.last_stand skip: locked\n\
              \x20 p20 ability:warrior.battle_shout skip: cost exceeds the current resource\n\
              \x20 p25 ability:warrior.shield_block skip: ability on cooldown\n\
              \x20 p30 ability:warrior.taunt skip: no targets\n\
              \x20 p40 ability:warrior.taunt -> [3]\n"
+        );
+    }
+
+    // Spec 04 §3.8 since issue #68: `unlock_level` locks a creature's rule,
+    // never a hero's: a hero's pool abilities are gated by learning
+    // ([ABIL-062], [ABIL-065]), so a level-13 hero casts Last Stand (20).
+    #[test]
+    fn unlock_level_locks_creatures_only() {
+        let mut w = table_world();
+        let list = vec![
+            rule(15, "always", "ability:warrior.last_stand", "self"),
+            rule(90, "always", "basic_attack", "highest_threat_enemy"),
+        ];
+        um(&mut w, 3).level = 13;
+        set_list(&mut w, 3, list.clone());
+        set_list(&mut w, 0, list);
+        let (_, trace) = select_traced(&mut w, 3);
+        assert_eq!(trace.steps[0].skip, Some(Skip::Locked));
+        let (action, trace) = select_traced(&mut w, 0);
+        assert_eq!(trace.steps[0].skip, None);
+        assert_eq!(
+            ability(&w, action.unwrap().ability),
+            "ability:warrior.last_stand"
         );
     }
 
@@ -3804,6 +3827,9 @@ fn kick_interrupts_a_caster_behind_the_default_target() {
 
 // Task 1.10.5: every kit ability in play at level 25 (`tests/kits.rs`).
 mod kits;
+
+// Issue #68 I68.4: learned abilities and quality power (`tests/learned.rs`).
+mod learned;
 
 // ---- Task 1.10.8: the fight length cap (ADR-0040) ----
 

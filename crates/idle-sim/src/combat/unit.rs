@@ -39,10 +39,38 @@ pub enum UnitState {
 /// The source's attack and spell power when an aura was applied: periodic
 /// effects scale with this snapshot, not live stats (spec 05 §10 Q1), and a
 /// shield is sized from it (`Modifier::Absorb`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Power {
     pub attack_power: u32,
     pub spell_power: u32,
+    /// The applying cast's ability quality factor (spec 05 `[ABIL-064]`,
+    /// issue #68): its periodic `Damage`/`Heal` and the shield it sizes are
+    /// scaled by it. 10000 (Common, a creature, an aura with no cast) is
+    /// left out of the JSON, so saves from before it read as 10000.
+    #[serde(default = "common_bp", skip_serializing_if = "is_common_bp")]
+    pub quality_bp: u32,
+}
+
+/// [`Power::quality_bp`]'s neutral factor.
+pub(crate) const COMMON_BP: u32 = 10_000;
+
+fn common_bp() -> u32 {
+    COMMON_BP
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref, reason = "serde's signature")]
+fn is_common_bp(v: &u32) -> bool {
+    *v == COMMON_BP
+}
+
+impl Default for Power {
+    fn default() -> Self {
+        Power {
+            attack_power: 0,
+            spell_power: 0,
+            quality_bp: COMMON_BP,
+        }
+    }
 }
 
 impl Power {
@@ -170,6 +198,9 @@ pub struct Unit {
     pub optional: bool,
     /// What `AbilityRef::BasicAttack` resolves to (`[COMBAT-073]`).
     pub basic_attack: AbilityKey,
+    /// The quality factor of each learned ability whose factor is not
+    /// 10000 (spec 05 `[ABIL-064]`); every other ability casts at 10000.
+    pub quality: BTreeMap<AbilityKey, u32>,
     /// The stored list, sorted by `(priority, insertion order)` (spec 04
     /// §3.8): the default (or player) list, trait injections, and rules
     /// kept from expired auras. Aura rules join it at selection
@@ -198,6 +229,11 @@ pub struct Unit {
 }
 
 impl Unit {
+    /// The quality factor `ability` casts with (`[ABIL-064]`).
+    pub(crate) fn quality_bp(&self, ability: AbilityKey) -> u32 {
+        self.quality.get(&ability).copied().unwrap_or(COMMON_BP)
+    }
+
     pub fn hp_max(&self) -> u32 {
         self.stats.health
     }

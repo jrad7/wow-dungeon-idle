@@ -191,6 +191,7 @@ pub fn hit_range(
 ) -> Option<HitRange> {
     let t = &content.tuning().combat;
     let power = Power {
+        quality_bp: crate::combat::unit::COMMON_BP,
         attack_power: source.attack_power,
         spell_power: source.spell_power,
     };

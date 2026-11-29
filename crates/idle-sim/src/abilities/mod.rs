@@ -278,7 +278,14 @@ pub(crate) fn resolve(
     targets: Vec<UnitId>,
 ) -> Result<(), EffectError> {
     let def = ctx.content.get(ability);
-    let scope = Scope::new(caster, targets, def.school);
+    let quality_bp = ctx
+        .combat
+        .unit(caster)
+        .map_or(crate::combat::unit::COMMON_BP, |u| u.quality_bp(ability));
+    let scope = Scope {
+        quality_bp,
+        ..Scope::new(caster, targets, def.school)
+    };
     effects::execute_all(ctx, &def.effects, &scope)
 }
 

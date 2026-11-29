@@ -153,6 +153,10 @@ fn member(db: &ContentDb, spec: &str, level: u8, talents: &[&str]) -> Member {
             .iter()
             .map(|t| db.key(&talent(t)).unwrap())
             .collect(),
+        abilities: crate::combat::setup::full_pool(
+            db,
+            db.key(&SpecId::new(spec).unwrap()).unwrap(),
+        ),
         traits: Vec::new(),
         run_auras: Vec::new(),
         carried: Vec::new(),

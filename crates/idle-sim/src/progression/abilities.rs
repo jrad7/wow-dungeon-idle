@@ -123,3 +123,20 @@ fn draw(
         quality,
     })
 }
+
+/// Test heroes that know their spec's whole pool at Common, so a scenario
+/// test plays as it did before issue #68 (every kit ability usable, factor
+/// 10000); a load has nothing to refill.
+#[cfg(test)]
+pub(crate) fn whole_pool(content: &ContentDb, hero: &mut Hero) {
+    if let Some(def) = content.by_id(&hero.spec) {
+        hero.abilities = def
+            .kit
+            .iter()
+            .map(|a| LearnedAbility {
+                ability: a.clone(),
+                quality: Rarity::Common,
+            })
+            .collect();
+    }
+}

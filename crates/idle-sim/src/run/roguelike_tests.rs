@@ -46,8 +46,9 @@ fn db() -> Arc<ContentDb> {
 
 fn member(spec: &str) -> PartyMember {
     let mut hero = crate::state::Hero::stand_in(spec, 15);
-    // As generation leaves it (issue #68), so a load has nothing to refill.
-    crate::progression::abilities::refill(&db(), &mut crate::rng::Rng::new(0), &mut hero);
+    // Every kit ability, as before issue #68, so the scripted fights play
+    // as written and a load has nothing to refill.
+    crate::progression::abilities::whole_pool(&db(), &mut hero);
     PartyMember::new(hero, false)
 }
 
@@ -1961,6 +1962,7 @@ fn act_at(game: &mut Game, effect: &idle_content::abilities::Effect, slot: u32, 
         nesting: 0,
         power: None,
         stacks: 1,
+        quality_bp: crate::combat::unit::COMMON_BP,
     };
     crate::abilities::effects::execute_all(&mut ectx, std::slice::from_ref(effect), &scope)
         .unwrap();
@@ -3039,7 +3041,11 @@ fn an_aura_on_both_lists_follows_its_stack_rule() {
 // fights start, mirrored, and no one casts it again in either.
 #[test]
 fn a_party_buff_cast_in_a_fight_covers_the_next() {
-    let member = |spec| PartyMember::new(crate::state::Hero::stand_in(spec, 20), false);
+    let member = |spec| {
+        let mut hero = crate::state::Hero::stand_in(spec, 20);
+        crate::progression::abilities::whole_pool(&db(), &mut hero);
+        PartyMember::new(hero, false)
+    };
     let party = vec![
         member("spec:warrior.protection"),
         member("spec:priest.holy"),

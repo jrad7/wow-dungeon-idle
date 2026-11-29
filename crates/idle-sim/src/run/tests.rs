@@ -95,7 +95,10 @@ fn oggleflint_always_drops() -> Arc<ContentDb> {
 }
 
 fn member(spec: &str, level: u8) -> PartyMember {
-    PartyMember::new(crate::state::Hero::stand_in(spec, level), false)
+    let mut hero = crate::state::Hero::stand_in(spec, level);
+    // Every kit ability, as before issue #68: these tests play dungeons.
+    crate::progression::abilities::whole_pool(&db(), &mut hero);
+    PartyMember::new(hero, false)
 }
 
 /// Tank, healer, three damage dealers (the specs `content/base` has).

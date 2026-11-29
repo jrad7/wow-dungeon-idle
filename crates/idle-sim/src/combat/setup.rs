@@ -7,7 +7,7 @@
 //! stat sources (`[COMBAT-091]`). The run system (`run::encounter`) supplies the
 //! party as [`Member`]s once heroes exist (task 1.6).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use idle_content::ContentDb;
 use idle_content::abilities::AuraScope;
@@ -44,6 +44,10 @@ pub(crate) struct Member {
     pub items: Vec<ItemKey>,
     /// Picked talents, in pick order.
     pub talents: Vec<TalentKey>,
+    /// `Hero.abilities` with their quality (spec 05 §5.3): of the spec's
+    /// pool, only these are usable (`[ABIL-065]`), each scaled by its
+    /// quality (`[ABIL-064]`).
+    pub abilities: Vec<(AbilityKey, Rarity)>,
     /// The race's `racial_trait` first, then the hero's traits.
     pub traits: Vec<TraitKey>,
     /// Run-scoped auras the hero carries (boons, run modifiers) with their
@@ -126,19 +130,44 @@ fn talent_locked(content: &ContentDb, m: &Member) -> BTreeSet<AbilityKey> {
         .collect()
 }
 
+/// `[ABIL-065]`: the member's spec pool abilities it has not learned.
+fn unlearned(content: &ContentDb, m: &Member) -> BTreeSet<AbilityKey> {
+    content
+        .get(m.spec)
+        .kit
+        .iter()
+        .filter_map(|a| content.key(a))
+        .filter(|&a| !m.abilities.iter().any(|&(k, _)| k == a))
+        .collect()
+}
+
 /// A hero unit's own rules at fight start: its spec's default list (or its
 /// player list, `[COMBAT-075]`) with its traits' rules merged in
 /// (`[COMBAT-074]`), less the rules whose ability talent is not picked
-/// (`[PROG-011]`). Save load rebuilds a fight's hero rules with it when the
-/// player list changed on load (`save::reconcile`).
+/// (`[PROG-011]`) and those whose pool ability it has not learned
+/// (`[ABIL-065]`, whatever the rule's source). Save load rebuilds a fight's
+/// hero rules with it when the player list changed on load
+/// (`save::reconcile`).
 pub(crate) fn hero_gambits(content: &ContentDb, m: &Member) -> Vec<UnitGambit> {
     let list = content
         .key(&content.get(m.spec).gambits)
         .expect("validated: spec gambit list");
     let mut out = gambits(content, list, m.gambit_overrides.as_deref(), &m.traits);
-    let locked = talent_locked(content, m);
+    let mut locked = talent_locked(content, m);
+    locked.extend(unlearned(content, m));
     out.retain(|g| g.ability.is_none_or(|a| !locked.contains(&a)));
     out
+}
+
+/// `[ABIL-064]`: each learned ability's factor, `quality_power_bp` of its
+/// quality; 10000 entries are left out (the unit's default).
+pub(crate) fn hero_quality(content: &ContentDb, m: &Member) -> BTreeMap<AbilityKey, u32> {
+    let power = &content.tuning().abilities.quality_power_bp;
+    m.abilities
+        .iter()
+        .map(|&(a, q)| (a, *power.get(q)))
+        .filter(|&(_, bp)| bp != crate::combat::unit::COMMON_BP)
+        .collect()
 }
 
 /// A unit with nothing composed yet: full HP and resource follow once the
@@ -176,6 +205,7 @@ fn blank(
         inactive: false,
         optional: false,
         basic_attack,
+        quality: BTreeMap::new(),
         gambits,
         forced_target: None,
         cast_targets: Vec::new(),
@@ -218,6 +248,7 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
         hero_gambits(content, m),
     );
     unit.role = Some(spec.role);
+    unit.quality = hero_quality(content, m);
     // The rarity multiplier first (it scales base stats, spec 07 §3.4
     // step 7), then spec 04 §3.2 steps 3–5: talents, traits, item auras.
     let rarity_aura = content
@@ -423,7 +454,15 @@ fn build(
     // fires after the announcement and the carried vitals (task 1.4.9).
     let mut at_max: Vec<(UnitId, AuraKey)> = Vec::new();
     let mut held = |ctx: &mut EffectCtx<'_>, id: UnitId, aura: AuraKey, stacks: u8| {
-        if auras::apply_held(ctx, id, aura, stacks, None, None) {
+        if auras::apply_held(
+            ctx,
+            id,
+            aura,
+            stacks,
+            None,
+            None,
+            crate::combat::unit::COMMON_BP,
+        ) {
             at_max.push((id, aura));
         }
     };
@@ -580,4 +619,17 @@ pub(crate) fn spawn<'a>(
         resource_now: u.resource,
         resource_max: u.stats.resource_max,
     }
+}
+
+/// Test members know their whole spec pool at Common: combat behaves as it
+/// did before issue #68 (every kit ability usable, factor 10000).
+#[cfg(test)]
+pub(crate) fn full_pool(content: &ContentDb, spec: SpecKey) -> Vec<(AbilityKey, Rarity)> {
+    content
+        .get(spec)
+        .kit
+        .iter()
+        .filter_map(|a| content.key(a))
+        .map(|a| (a, Rarity::Common))
+        .collect()
 }
