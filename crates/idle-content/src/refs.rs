@@ -96,6 +96,7 @@ impl HasRefs for SpecDef {
     fn refs(&self, r: &mut Refs, base: &str) {
         r.opt(at(base, "basic_attack"), &self.basic_attack);
         r.ids(base, "kit", &self.kit);
+        r.ids(base, "core", &self.core);
         r.id(at(base, "gambits"), &self.gambits);
         r.ids(base, "default_talents", &self.default_talents);
     }

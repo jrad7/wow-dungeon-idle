@@ -697,6 +697,10 @@
             "ability:shaman.chain_heal",
             "ability:shaman.natures_swiftness"
           ],
+          "core": [
+            "ability:shaman.healing_wave",
+            "ability:shaman.lesser_healing_wave"
+          ],
           "gambits": "gambit:shaman.restoration.default",
           "stat_weights": {
             "spell_power": 100,
@@ -737,6 +741,10 @@
             "ability:shaman.stormstrike",
             "ability:shaman.flame_shock",
             "ability:shaman.grace_of_air_totem"
+          ],
+          "core": [
+            "ability:shaman.stormstrike",
+            "ability:shaman.lightning_bolt"
           ],
           "gambits": "gambit:shaman.enhancement.default",
           "stat_weights": {

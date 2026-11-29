@@ -693,6 +693,10 @@
             "ability:mage.scorch",
             "ability:mage.evocation"
           ],
+          "core": [
+            "ability:mage.fireball",
+            "ability:mage.scorch"
+          ],
           "gambits": "gambit:mage.fire.default",
           "stat_weights": {
             "spell_power": 100,

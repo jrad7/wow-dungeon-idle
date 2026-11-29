@@ -61,7 +61,8 @@
         "uncommon": 6500,
         "rare": 8000,
         "epic": 9500
-      }
+      },
+      "book_drop_bp": 50
     }
   ]
 }

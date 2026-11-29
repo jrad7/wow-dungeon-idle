@@ -60,8 +60,14 @@ pub struct SpecDef {
     /// Overrides the class basic attack (Feral Druid claws).
     #[serde(default)]
     pub basic_attack: Option<AbilityId>,
-    /// Ability kit in unlock order; each ability's `unlock_level` gates it.
+    /// The spec's ability pool (spec 05 §5.3 `[ABIL-062]`, issue #68): what a hero
+    /// of this spec can learn. Until combat reads learned abilities (I68.4) each
+    /// ability's `unlock_level` still gates it.
     pub kit: Vec<AbilityId>,
+    /// Role-safety subset of `kit` (`[ABIL-062]`): a hero's first learned ability is
+    /// drawn from it. Tank: its one taunt; Healer: direct heals only; DPS: main attacks.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub core: Vec<AbilityId>,
     pub gambits: GambitListId,
     #[serde(default)]
     pub stat_weights: StatWeights,

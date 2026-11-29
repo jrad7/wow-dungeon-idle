@@ -14,6 +14,7 @@
         {
           "id": "spec:warrior.protection", "name": "Protection", "role": "tank", "icon": "Ability_Warrior_DefensiveStance",
           "kit": ["ability:warrior.battle_shout", "ability:warrior.sunder_armor", "ability:warrior.taunt"],
+          "core": ["ability:warrior.taunt"],
           "gambits": "gambit:warrior.protection.default",
           "stat_weights": { "health": 3, "armor": 2, "attack_power": 1 },
           "gen_weight": 100, "starter_slots": ["main_hand", "off_hand", "chest", "legs"],

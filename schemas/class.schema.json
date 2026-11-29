@@ -292,6 +292,13 @@
           ],
           "default": null
         },
+        "core": {
+          "description": "Role-safety subset of `kit` (`[ABIL-062]`): a hero's first learned ability is\ndrawn from it. Tank: its one taunt; Healer: direct heals only; DPS: main attacks.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AbilityId"
+          }
+        },
         "default_talents": {
           "type": "array",
           "default": [],
@@ -318,7 +325,7 @@
           "$ref": "#/$defs/SpecId"
         },
         "kit": {
-          "description": "Ability kit in unlock order; each ability's `unlock_level` gates it.",
+          "description": "The spec's ability pool (spec 05 §5.3 `[ABIL-062]`, issue #68): what a hero\nof this spec can learn. Until combat reads learned abilities (I68.4) each\nability's `unlock_level` still gates it.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/AbilityId"

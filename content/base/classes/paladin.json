@@ -700,6 +700,9 @@
             "ability:paladin.consecration",
             "ability:paladin.lay_on_hands"
           ],
+          "core": [
+            "ability:paladin.hand_of_reckoning"
+          ],
           "gambits": "gambit:paladin.protection.default",
           "stat_weights": {
             "health": 100,
@@ -739,6 +742,10 @@
             "ability:paladin.holy_light",
             "ability:paladin.blessing_of_wisdom",
             "ability:paladin.divine_favor"
+          ],
+          "core": [
+            "ability:paladin.flash_of_light",
+            "ability:paladin.holy_light"
           ],
           "gambits": "gambit:paladin.holy.default",
           "stat_weights": {
@@ -780,6 +787,10 @@
             "ability:paladin.crusader_strike",
             "ability:paladin.exorcism",
             "ability:paladin.hammer_of_wrath"
+          ],
+          "core": [
+            "ability:paladin.crusader_strike",
+            "ability:paladin.judgement"
           ],
           "gambits": "gambit:paladin.retribution.default",
           "stat_weights": {

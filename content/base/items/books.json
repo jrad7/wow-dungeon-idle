@@ -1,0 +1,16 @@
+{
+  "kind": "item",
+  "items": [
+    {
+      "id": "item:tome_of_mastery",
+      "name": "Tome of Mastery",
+      "icon": "INV_Misc_Book_09",
+      "quality": "rare",
+      "slot_kind": "trinket",
+      "armor_type": "none",
+      "max_stack": 20,
+      "ability_book": 1,
+      "notes": "Issue #68 (spec 08 §3.7, [PROG-072]): the one ability book. Drops on a boss kill with tuning:loot book_drop_bp; ApplyBook raises one learned ability one quality step. Never worn or used, so `slot_kind` is unused. Icon already in the client export."
+    }
+  ]
+}

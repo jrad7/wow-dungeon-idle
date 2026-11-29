@@ -693,6 +693,10 @@
             "ability:warlock.life_tap",
             "ability:warlock.drain_life"
           ],
+          "core": [
+            "ability:warlock.shadow_bolt",
+            "ability:warlock.drain_life"
+          ],
           "gambits": "gambit:warlock.affliction.default",
           "stat_weights": {
             "spell_power": 100,

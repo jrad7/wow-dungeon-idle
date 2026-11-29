@@ -573,6 +573,8 @@ fn with_caller(files: &mut Files, periodic: Value) {
 
 const WARRIOR: &str = "classes/warrior.json";
 const WARRIOR_ABILITIES: &str = "abilities/warrior.json";
+const PRIEST: &str = "classes/priest.json";
+const ABILITY_TUNING: &str = "tuning/abilities.json";
 const DUNGEON: &str = "dungeons/rfc/dungeon.json";
 const COMBAT: &str = "tuning/combat.json";
 const PROGRESSION: &str = "tuning/progression.json";
@@ -637,6 +639,63 @@ const CASES: &[Case] = &[
         },
         want: &[
             "spec:warrior.protection: kit[0]: `ability:warrior.heroic_strike` summons; hero summons are not in v1",
+        ],
+    },
+    // --- spec pools and cores ([ABIL-062], issue #68) ---------------------
+    Case {
+        name: "core empty",
+        edit: |f| set(f, WARRIOR, 0, &["specs", "0", "core"], json!([])),
+        want: &["spec:warrior.protection: core: must list at least one pool ability [ABIL-062]"],
+    },
+    Case {
+        name: "core outside the pool, twice, not a heal",
+        edit: |f| {
+            set(
+                f,
+                PRIEST,
+                0,
+                &["specs", "0", "core"],
+                json!([
+                    "ability:priest.renew",
+                    "ability:priest.renew",
+                    "ability:warrior.taunt"
+                ]),
+            )
+        },
+        want: &[
+            "spec:priest.holy: core[1]: `ability:priest.renew` is listed twice [ABIL-062]",
+            "spec:priest.holy: core[2]: `ability:warrior.taunt` is not in the spec's kit (pool) [ABIL-062]",
+            "spec:priest.holy: core[0]: `ability:priest.renew` is not a direct heal",
+        ],
+    },
+    Case {
+        name: "healer core too small",
+        edit: |f| {
+            set(
+                f,
+                PRIEST,
+                0,
+                &["specs", "0", "core"],
+                json!(["ability:priest.lesser_heal"]),
+            )
+        },
+        want: &[
+            "spec:priest.holy: core: a healer's core needs at least 2 direct heals; has 1 [ABIL-062]",
+        ],
+    },
+    Case {
+        name: "tank core is not its taunt",
+        edit: |f| {
+            set(
+                f,
+                WARRIOR,
+                0,
+                &["specs", "0", "core"],
+                json!(["ability:warrior.heroic_strike"]),
+            )
+        },
+        want: &[
+            "spec:warrior.protection: core: a tank's core is exactly its taunt `ability:warrior.taunt` [ABIL-062]",
         ],
     },
     // --- abilities and effects (spec 05 §7.1) ---------------------------
@@ -1322,6 +1381,76 @@ const CASES: &[Case] = &[
         name: "item max_stack 0",
         edit: |f| set(f, "generated/items/rfc.json", 0, &["max_stack"], json!(0)),
         want: &["item:rusty_sword: max_stack: must be >= 1"],
+    },
+    // --- ability books ([PROG-072], issue #68) ---------------------------
+    Case {
+        name: "book worn, used, zero steps",
+        edit: |f| {
+            push_item(
+                f,
+                "generated/items/rfc.json",
+                json!({
+                    "id": "item:bad_book", "name": "Bad Book", "icon": "INV_Misc_Book_09",
+                    "quality": "rare", "slot_kind": "trinket", "armor_type": "cloth",
+                    "max_stack": 20, "ability_book": 0, "on_use_aura": "aura:boon.might"
+                }),
+            )
+        },
+        want: &[
+            "item:bad_book: ability_book: must be >= 1 [PROG-072]",
+            "item:bad_book: ability_book: a book has no on_equip_aura or on_use_aura [PROG-072]",
+            "item:bad_book: ability_book: a book is not worn: armor_type `none`, no weapon_type [PROG-072]",
+        ],
+    },
+    Case {
+        name: "book drop with no book",
+        edit: |f| set(f, "tuning/loot.json", 0, &["book_drop_bp"], json!(10_001)),
+        want: &[
+            "tuning:loot: book_drop_bp: book_drop_bp is 10001 but the pack has 0 items with ability_book; needs exactly 1 [PROG-072]",
+            "tuning:loot: book_drop_bp: must be <= 10000",
+        ],
+    },
+    Case {
+        name: "equipment stacks",
+        edit: |f| set(f, "generated/items/rfc.json", 0, &["max_stack"], json!(2)),
+        want: &["item:rusty_sword: max_stack: equipment does not stack"],
+    },
+    // --- tuning:abilities ([ABIL-066], issue #68) ------------------------
+    Case {
+        name: "ability tuning sanity",
+        edit: |f| {
+            set(f, ABILITY_TUNING, 0, &["start_count"], json!(0));
+            set(f, ABILITY_TUNING, 0, &["learn_levels"], json!([3, 2]));
+            set(
+                f,
+                ABILITY_TUNING,
+                0,
+                &["quality_weights_bp", "common"],
+                json!(6001),
+            );
+            set(
+                f,
+                ABILITY_TUNING,
+                0,
+                &["quality_power_bp", "uncommon"],
+                json!(9000),
+            );
+        },
+        want: &[
+            "tuning:abilities: start_count: must be >= 1 [ABIL-066]",
+            "tuning:abilities: learn_levels: must be strictly ascending [ABIL-066]",
+            "tuning:abilities: ability_max: must equal start_count + learn_levels count (2) [ABIL-066]",
+            "tuning:abilities: quality_weights_bp: must sum to 10000; sums to 10001 [ABIL-066]",
+            "tuning:abilities: quality_power_bp: every value must be >= 10000 and non-decreasing",
+        ],
+    },
+    Case {
+        // The valid pack's `level_cap` is 3.
+        name: "learn level past the level cap",
+        edit: |f| set(f, ABILITY_TUNING, 0, &["learn_levels"], json!([2, 4])),
+        want: &[
+            "tuning:abilities: learn_levels: every level must be <= tuning:progression level_cap (3) [ABIL-066]",
+        ],
     },
     // --- policies ([SIM-041]) -------------------------------------------
     Case {

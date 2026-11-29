@@ -45,7 +45,8 @@
     { "id": "tuning:loot",
       "max_ref_depth": 4, "ilvl_weight": 1, "bank_warn_count": 200,
       "random_gear_bands": [[1,9],[10,14],[15,19],[20,24],[25,29]],
-      "random_gear_fill_bp": { "common": 5000, "uncommon": 6500, "rare": 8000, "epic": 9500 } },
+      "random_gear_fill_bp": { "common": 5000, "uncommon": 6500, "rare": 8000, "epic": 9500 },
+      "book_drop_bp": 50 },
     { "id": "tuning:tags",
       "known_tags": ["safe", "cursed", "heal", "hot", "melee"],
       "party_groups": ["party_ap", "party_aura", "party_blessing", "party_blessing_2", "party_mark", "party_stamina", "party_intellect", "totem_earth", "totem_water", "totem_air"],
@@ -58,6 +59,10 @@
         "bracket_blue": { "starter_kit": true, "items": ["item:cavedweller_bracers", "item:tunnel_pick"] },
         "starter": { "starter_kit": true, "items": [] }
       },
-      "tags": ["fixture"], "notes": "fixture" }
+      "tags": ["fixture"], "notes": "fixture" },
+    { "id": "tuning:abilities",
+      "start_count": 2, "learn_levels": [20, 30, 40], "ability_max": 5,
+      "quality_weights_bp": { "common": 6000, "uncommon": 3000, "rare": 850, "epic": 150 },
+      "quality_power_bp": { "common": 10000, "uncommon": 11000, "rare": 12500, "epic": 14500 } }
   ]
 }

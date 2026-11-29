@@ -184,6 +184,10 @@ pub struct ItemDef {
     pub on_equip_aura: Option<AuraId>,
     #[serde(default)]
     pub on_use_aura: Option<AuraId>,
+    /// Issue #68 (spec 08 §4.3, `[PROG-072]`): an ability book; the number of quality
+    /// steps an `ApplyBook` raises an ability by. A book is not equipment.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ability_book: Option<u8>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -194,10 +198,10 @@ pub struct ItemDef {
 
 impl ItemDef {
     /// Whether the item is equipment: anything but a consumable (an item with an
-    /// `on_use_aura`, spec 08 §4.3). The sim's equip rules and the boss loot floor
-    /// (`[PROG-062]`) share this notion.
+    /// `on_use_aura`) or an ability book (`ability_book`, issue #68), spec 08 §4.3.
+    /// The sim's equip rules and the boss loot floor (`[PROG-062]`) share this notion.
     pub fn is_equipment(&self) -> bool {
-        self.on_use_aura.is_none()
+        self.on_use_aura.is_none() && self.ability_book.is_none()
     }
 
     /// Equipment of quality Uncommon or better: what counts as a boss's loot for

@@ -978,7 +978,7 @@ fn slot_fits_is_the_equip_rule() {
     for class in ["class:warrior", "class:mage"] {
         let class = db.by_id(&ClassId::new(class).unwrap()).unwrap();
         for (_, item) in db.table::<idle_content::id::kind::Item>().iter() {
-            if item.on_use_aura.is_some() {
+            if !item.is_equipment() {
                 continue;
             }
             for slot in SLOTS {

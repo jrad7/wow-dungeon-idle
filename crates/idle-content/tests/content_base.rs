@@ -34,6 +34,56 @@ fn base_pack_is_strict_clean() {
     assert_eq!(db.packs()[0].id, "base");
 }
 
+// [ABIL-062] [ABIL-066] [PROG-072] Issue #68: every shipped spec names a
+// role-safety `core` inside its pool, `tuning:abilities` loads with spec 05
+// §5.3's numbers, and the pack has its one ability book, which is not equipment.
+#[test]
+fn base_pack_has_cores_ability_tuning_and_a_book() {
+    let db = base();
+    for (_, spec) in db.table::<kind::Spec>().iter() {
+        assert!(!spec.core.is_empty(), "{} has no core", spec.id);
+        assert!(
+            spec.core.iter().all(|a| spec.kit.contains(a)),
+            "{} core outside its kit",
+            spec.id
+        );
+    }
+    let a = &db.tuning().abilities;
+    assert_eq!(
+        (a.start_count, a.learn_levels.as_slice(), a.ability_max),
+        (2, [20, 30, 40].as_slice(), 5)
+    );
+    assert_eq!(
+        [
+            a.quality_weights_bp.common,
+            a.quality_weights_bp.uncommon,
+            a.quality_weights_bp.rare,
+            a.quality_weights_bp.epic
+        ],
+        [6000, 3000, 850, 150]
+    );
+    assert_eq!(
+        [
+            a.quality_power_bp.common,
+            a.quality_power_bp.uncommon,
+            a.quality_power_bp.rare,
+            a.quality_power_bp.epic
+        ],
+        [10000, 11000, 12500, 14500]
+    );
+    assert_eq!(db.tuning().loot.book_drop_bp, 50);
+    let books: Vec<_> = db
+        .table::<kind::Item>()
+        .iter()
+        .filter(|(_, i)| i.ability_book.is_some())
+        .map(|(_, i)| i)
+        .collect();
+    assert_eq!(books.len(), 1);
+    assert_eq!(books[0].id.as_str(), "item:tome_of_mastery");
+    assert_eq!(books[0].ability_book, Some(1));
+    assert!(!books[0].is_equipment());
+}
+
 // [ABIL-040] [ABIL-041] Spec 05 §6: the nine v1 classes and their sixteen
 // specs (task 1.10.1).
 #[test]
@@ -5596,8 +5646,9 @@ fn every_wearable_item_has_a_display_id() {
     let mut wrong = Vec::new();
     let (mut worn, mut consumables) = (0, 0);
     for (_, item) in db.table::<kind::Item>().iter() {
-        if item.on_use_aura.is_some() {
-            consumables += 1;
+        if !item.is_equipment() {
+            // A consumable or an ability book (issue #68): never worn.
+            consumables += u32::from(item.on_use_aura.is_some());
             continue;
         }
         worn += 1;
@@ -5979,7 +6030,7 @@ fn every_kind_of_buff_is_an_aura() {
         let ItemDef { on_equip_aura, on_use_aura, raw: _, id: _, name: _, icon: _, display_id: _, quality: _,
             slot_kind: _, armor_type: _, weapon_type: _, required_level: _, item_level: _,
             class_mask: _, sell_price_copper: _, buy_price_copper: _, max_stack: _, tags: _,
-            source: _, notes: _ } = item;
+            ability_book: _, source: _, notes: _ } = item;
         consumables += u32::from(on_use_aura.is_some());
         on_equip_aura.iter().chain(on_use_aura).for_each(resolve);
     }

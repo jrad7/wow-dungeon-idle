@@ -59,6 +59,9 @@
             "ability:warrior.shield_block",
             "ability:warrior.battle_shout"
           ],
+          "core": [
+            "ability:warrior.taunt"
+          ],
           "gambits": "gambit:warrior.protection.default",
           "gen_weight": 100
         }

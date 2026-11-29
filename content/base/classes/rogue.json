@@ -639,6 +639,10 @@
             "ability:rogue.kick",
             "ability:rogue.blade_flurry"
           ],
+          "core": [
+            "ability:rogue.sinister_strike",
+            "ability:rogue.eviscerate"
+          ],
           "gambits": "gambit:rogue.combat.default",
           "stat_weights": {
             "attack_power": 100,

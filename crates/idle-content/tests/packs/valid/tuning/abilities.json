@@ -1,0 +1,26 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:abilities",
+      "start_count": 1,
+      "learn_levels": [
+        2,
+        3
+      ],
+      "ability_max": 3,
+      "quality_weights_bp": {
+        "common": 6000,
+        "uncommon": 3000,
+        "rare": 850,
+        "epic": 150
+      },
+      "quality_power_bp": {
+        "common": 10000,
+        "uncommon": 11000,
+        "rare": 12500,
+        "epic": 14500
+      }
+    }
+  ]
+}

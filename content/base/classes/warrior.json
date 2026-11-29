@@ -649,6 +649,9 @@
             "ability:warrior.shield_block",
             "ability:warrior.revenge"
           ],
+          "core": [
+            "ability:warrior.taunt"
+          ],
           "gambits": "gambit:warrior.protection.default",
           "stat_weights": {
             "health": 100,
@@ -689,6 +692,10 @@
             "ability:warrior.bloodrage",
             "ability:warrior.cleave",
             "ability:warrior.execute"
+          ],
+          "core": [
+            "ability:warrior.heroic_strike",
+            "ability:warrior.rend"
           ],
           "gambits": "gambit:warrior.fury.default",
           "stat_weights": {

@@ -704,6 +704,10 @@
             "ability:hunter.multi_shot",
             "ability:hunter.aimed_shot"
           ],
+          "core": [
+            "ability:hunter.arcane_shot",
+            "ability:hunter.aimed_shot"
+          ],
           "gambits": "gambit:hunter.marksmanship.default",
           "stat_weights": {
             "attack_power": 100,

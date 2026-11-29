@@ -602,6 +602,7 @@ fn tuning_set(
             TuningDef::Tags(t) => set.tags = Some(t),
             TuningDef::Save(t) => set.save = Some(t),
             TuningDef::GearPresets(t) => set.gear_presets = Some(t),
+            TuningDef::Abilities(t) => set.abilities = Some(t),
         }
     }
     let present = [
@@ -614,6 +615,7 @@ fn tuning_set(
         set.tags.is_some(),
         set.save.is_some(),
         set.gear_presets.is_some(),
+        set.abilities.is_some(),
     ];
     for (id, present) in TuningDef::IDS.iter().zip(present) {
         if !present && !staging.broken.contains(*id) {
@@ -674,6 +676,7 @@ fn content_hash(tables: &Tables, tuning: &Tuning) -> ContentHash {
             to_value(&TuningDef::Tags(tuning.tags.clone())),
             to_value(&TuningDef::Save(tuning.save.clone())),
             to_value(&TuningDef::GearPresets(tuning.gear_presets.clone())),
+            to_value(&TuningDef::Abilities(tuning.abilities.clone())),
         ],
     );
     ContentHash(*hasher.finalize().as_bytes())

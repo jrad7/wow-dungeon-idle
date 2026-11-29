@@ -1100,6 +1100,13 @@
               "format": "uint32",
               "minimum": 0
             },
+            "book_drop_bp": {
+              "description": "Chance per boss kill of an ability book (issue #68, spec 08 §3.7\n`[PROG-072]`); 0 when absent.",
+              "type": "integer",
+              "format": "uint32",
+              "default": 0,
+              "minimum": 0
+            },
             "id": {
               "type": "string",
               "const": "tuning:loot"
@@ -1316,6 +1323,77 @@
           "required": [
             "id",
             "sets"
+          ]
+        },
+        {
+          "description": "`tuning:abilities` (`tuning/abilities.json`, spec 05 §5.3, `[ABIL-066]`,\nissue #68): how many abilities a hero learns, when, and what each quality\nis worth. A hero knows `start_count` abilities, plus one per entry of\n`learn_levels` it has reached, at most `ability_max`.",
+          "type": "object",
+          "properties": {
+            "ability_max": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "id": {
+              "type": "string",
+              "const": "tuning:abilities"
+            },
+            "learn_levels": {
+              "description": "Levels at which a hero learns one more ability, strictly ascending.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0
+              }
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quality_power_bp": {
+              "description": "Damage, heal and absorb scale of each quality; ≥ 10000, non-decreasing.",
+              "$ref": "#/$defs/RarityTable"
+            },
+            "quality_weights_bp": {
+              "description": "Odds of each quality when an ability is learned; sums to 10000.",
+              "$ref": "#/$defs/RarityTable"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Source"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "start_count": {
+              "type": "integer",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "start_count",
+            "learn_levels",
+            "ability_max",
+            "quality_weights_bp",
+            "quality_power_bp"
           ]
         }
       ]

@@ -694,6 +694,11 @@
             "ability:priest.flash_heal",
             "ability:priest.dispel_magic"
           ],
+          "core": [
+            "ability:priest.lesser_heal",
+            "ability:priest.heal",
+            "ability:priest.flash_heal"
+          ],
           "gambits": "gambit:priest.holy.default",
           "stat_weights": {
             "spell_power": 100,
@@ -734,6 +739,10 @@
             "ability:priest.mind_blast",
             "ability:priest.devouring_plague",
             "ability:priest.vampiric_embrace"
+          ],
+          "core": [
+            "ability:priest.mind_blast",
+            "ability:priest.smite"
           ],
           "gambits": "gambit:priest.shadow.default",
           "stat_weights": {

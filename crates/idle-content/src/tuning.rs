@@ -248,6 +248,33 @@ pub struct LootTuning {
     pub bank_warn_count: u32,
     pub random_gear_bands: Vec<[u8; 2]>,
     pub random_gear_fill_bp: RarityTable<u32>,
+    /// Chance per boss kill of an ability book (issue #68, spec 08 §3.7
+    /// `[PROG-072]`); 0 when absent.
+    #[serde(default)]
+    pub book_drop_bp: u32,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tags: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<Source>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notes: Option<String>,
+}
+
+/// `tuning:abilities` (`tuning/abilities.json`, spec 05 §5.3, `[ABIL-066]`,
+/// issue #68): how many abilities a hero learns, when, and what each quality
+/// is worth. A hero knows `start_count` abilities, plus one per entry of
+/// `learn_levels` it has reached, at most `ability_max`.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct AbilityTuning {
+    pub start_count: u8,
+    /// Levels at which a hero learns one more ability, strictly ascending.
+    pub learn_levels: Vec<u8>,
+    pub ability_max: u8,
+    /// Odds of each quality when an ability is learned; sums to 10000.
+    pub quality_weights_bp: RarityTable<u32>,
+    /// Damage, heal and absorb scale of each quality; ≥ 10000, non-decreasing.
+    pub quality_power_bp: RarityTable<u32>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -346,11 +373,13 @@ pub enum TuningDef {
     Save(SaveTuning),
     #[serde(rename = "tuning:gear_presets")]
     GearPresets(GearPresetsTuning),
+    #[serde(rename = "tuning:abilities")]
+    Abilities(AbilityTuning),
 }
 
 impl TuningDef {
     /// Every tuning table id; a pack must define each exactly once.
-    pub const IDS: [&'static str; 9] = [
+    pub const IDS: [&'static str; 10] = [
         "tuning:combat",
         "tuning:progression",
         "tuning:guild",
@@ -360,6 +389,7 @@ impl TuningDef {
         "tuning:tags",
         "tuning:save",
         "tuning:gear_presets",
+        "tuning:abilities",
     ];
 
     /// This table's id.
@@ -374,6 +404,7 @@ impl TuningDef {
             TuningDef::Tags(_) => Self::IDS[6],
             TuningDef::Save(_) => Self::IDS[7],
             TuningDef::GearPresets(_) => Self::IDS[8],
+            TuningDef::Abilities(_) => Self::IDS[9],
         }
     }
 }

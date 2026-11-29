@@ -288,6 +288,75 @@ impl V<'_> {
             let kit = t.usable_abilities(sid, &spec.kit, basic);
             self.gambits_in_kit(sid, "gambits", spec.gambits.as_str(), &kit);
             self.kit_invariants(sid, spec.role, &spec.kit);
+            self.core_invariants(sid, spec.role, &spec.kit, &spec.core);
+        }
+    }
+
+    /// `[ABIL-062]` (issue #68): `core` is a non-empty subset of the pool; a Tank's
+    /// core is exactly its one taunt, a Healer's holds only direct heals (≥2).
+    fn core_invariants(&mut self, sid: &str, role: Role, kit: &[AbilityId], core: &[AbilityId]) {
+        if core.is_empty() {
+            self.err(
+                sid,
+                f("core"),
+                "must list at least one pool ability [ABIL-062]",
+            );
+            return;
+        }
+        for (i, id) in core.iter().enumerate() {
+            if !kit.contains(id) {
+                self.err(
+                    sid,
+                    f(idx("", "core", i)),
+                    format!("`{id}` is not in the spec's kit (pool) [ABIL-062]"),
+                );
+            } else if core[..i].contains(id) {
+                self.err(
+                    sid,
+                    f(idx("", "core", i)),
+                    format!("`{id}` is listed twice [ABIL-062]"),
+                );
+            }
+        }
+        let defs: Vec<(usize, &AbilityDef)> = core
+            .iter()
+            .enumerate()
+            .filter_map(|(i, id)| self.t.by_id(id).map(|a| (i, a)))
+            .collect();
+        match role {
+            Role::Tank => {
+                let taunts: Vec<&AbilityId> = kit
+                    .iter()
+                    .filter(|id| self.t.by_id(*id).is_some_and(is_taunt))
+                    .collect();
+                if taunts.len() == 1 && core != [taunts[0].clone()] {
+                    self.err(
+                        sid,
+                        f("core"),
+                        format!(
+                            "a tank's core is exactly its taunt `{}` [ABIL-062]",
+                            taunts[0]
+                        ),
+                    );
+                }
+            }
+            Role::Healer => {
+                for &(i, a) in &defs {
+                    if !is_direct_heal(a) {
+                        self.err(sid, f(idx("", "core", i)), format!(
+                            "`{}` is not a direct heal (single-ally target, heal effect); a healer's core holds only direct heals [ABIL-062]",
+                            core[i]
+                        ));
+                    }
+                }
+                if core.len() < HEALER_DIRECT_HEALS_MIN {
+                    self.err(sid, f("core"), format!(
+                        "a healer's core needs at least {HEALER_DIRECT_HEALS_MIN} direct heals; has {} [ABIL-062]",
+                        core.len()
+                    ));
+                }
+            }
+            Role::Dps => {}
         }
     }
 
@@ -386,7 +455,7 @@ impl V<'_> {
             Role::Tank => {
                 let taunts: Vec<&AbilityDef> = abilities
                     .iter()
-                    .filter(|(_, _, a)| a.effects.iter().any(|e| matches!(e, Effect::Taunt)))
+                    .filter(|(_, _, a)| is_taunt(a))
                     .map(|(_, _, a)| *a)
                     .collect();
                 if taunts.len() != 1 || taunts[0].unlock_level > TAUNT_UNLOCK_MAX {
@@ -1775,6 +1844,25 @@ impl V<'_> {
 
     fn items(&mut self) {
         let t = self.t;
+        // `[PROG-072]`: a book drop needs exactly one book item to drop.
+        if let Some(l) = &self.tuning.loot
+            && l.book_drop_bp > 0
+        {
+            let books = t
+                .items
+                .iter()
+                .filter(|(_, i)| i.ability_book.is_some())
+                .count();
+            if books != 1 {
+                self.err("tuning:loot", f("book_drop_bp"), format!(
+                    "book_drop_bp is {} but the pack has {books} items with ability_book; needs exactly 1 [PROG-072]",
+                    l.book_drop_bp
+                ));
+            }
+            if l.book_drop_bp > 10_000 {
+                self.err("tuning:loot", f("book_drop_bp"), "must be <= 10000");
+            }
+        }
         let bands = self
             .tuning
             .loot
@@ -1804,12 +1892,32 @@ impl V<'_> {
             }
             if item.max_stack < 1 {
                 self.err(id, f("max_stack"), "must be >= 1");
-            } else if item.max_stack != 1 && item.on_use_aura.is_none() {
+            } else if item.max_stack != 1 && item.is_equipment() {
                 self.err(
                     id,
                     f("max_stack"),
-                    "equipment does not stack; only usable items may have max_stack > 1",
+                    "equipment does not stack; only usable items and books may have max_stack > 1",
                 );
+            }
+            if let Some(steps) = item.ability_book {
+                // Spec 08 §4.6, `[PROG-072]` (issue #68): a book is never worn or used.
+                if steps < 1 {
+                    self.err(id, f("ability_book"), "must be >= 1 [PROG-072]");
+                }
+                if item.on_equip_aura.is_some() || item.on_use_aura.is_some() {
+                    self.err(
+                        id,
+                        f("ability_book"),
+                        "a book has no on_equip_aura or on_use_aura [PROG-072]",
+                    );
+                }
+                if item.armor_type != ArmorType::None || item.weapon_type.is_some() {
+                    self.err(
+                        id,
+                        f("ability_book"),
+                        "a book is not worn: armor_type `none`, no weapon_type [PROG-072]",
+                    );
+                }
             }
             if item.sell_price_copper != 0
                 && item.buy_price_copper != 0
@@ -2142,6 +2250,57 @@ impl V<'_> {
                 }
             }
         }
+        if let Some(a) = &tu.abilities {
+            // Spec 05 §5.3 `[ABIL-066]` (issue #68).
+            let id = "tuning:abilities";
+            if a.start_count < 1 {
+                self.err(id, f("start_count"), "must be >= 1 [ABIL-066]");
+            }
+            if a.learn_levels.windows(2).any(|w| w[0] >= w[1]) {
+                self.err(
+                    id,
+                    f("learn_levels"),
+                    "must be strictly ascending [ABIL-066]",
+                );
+            }
+            if let Some(p) = &tu.progression
+                && a.learn_levels.iter().any(|&l| l > p.level_cap)
+            {
+                self.err(
+                    id,
+                    f("learn_levels"),
+                    format!(
+                        "every level must be <= tuning:progression level_cap ({}) [ABIL-066]",
+                        p.level_cap
+                    ),
+                );
+            }
+            if usize::from(a.start_count) + a.learn_levels.len() != usize::from(a.ability_max) {
+                self.err(
+                    id,
+                    f("ability_max"),
+                    format!(
+                        "must equal start_count + learn_levels count ({}) [ABIL-066]",
+                        usize::from(a.start_count) + a.learn_levels.len()
+                    ),
+                );
+            }
+            let w = &a.quality_weights_bp;
+            let sum =
+                u64::from(w.common) + u64::from(w.uncommon) + u64::from(w.rare) + u64::from(w.epic);
+            if sum != 10_000 {
+                self.err(
+                    id,
+                    f("quality_weights_bp"),
+                    format!("must sum to 10000; sums to {sum} [ABIL-066]"),
+                );
+            }
+            let p = &a.quality_power_bp;
+            let power = [p.common, p.uncommon, p.rare, p.epic];
+            if power[0] < 10_000 || power.windows(2).any(|w| w[0] > w[1]) {
+                self.err(id, f("quality_power_bp"), "every value must be >= 10000 and non-decreasing from common to epic [ABIL-066]");
+            }
+        }
         if let Some(gp) = &tu.gear_presets {
             // Spec 12 `[TEST-043]`: `starter` is the set fresh presets use.
             let id = "tuning:gear_presets";
@@ -2367,6 +2526,10 @@ fn visit_effects<'e>(effects: &'e [Effect], f: &mut dyn FnMut(&'e Effect)) {
 }
 
 /// A direct heal: a single-ally ability with a top-level `Heal`.
+fn is_taunt(a: &AbilityDef) -> bool {
+    a.effects.iter().any(|e| matches!(e, Effect::Taunt))
+}
+
 fn is_direct_heal(a: &AbilityDef) -> bool {
     matches!(a.targeting, Targeting::Single { side: Side::Allies })
         && a.effects.iter().any(|e| matches!(e, Effect::Heal { .. }))

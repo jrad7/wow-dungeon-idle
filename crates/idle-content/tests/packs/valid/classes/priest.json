@@ -55,6 +55,10 @@
             "ability:priest.renew",
             "ability:priest.smite"
           ],
+          "core": [
+            "ability:priest.lesser_heal",
+            "ability:priest.flash_heal"
+          ],
           "gambits": "gambit:priest.holy.default",
           "gen_weight": 100
         }

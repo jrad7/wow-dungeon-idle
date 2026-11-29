@@ -698,6 +698,9 @@
             "ability:druid.frenzied_regeneration",
             "ability:druid.enrage"
           ],
+          "core": [
+            "ability:druid.growl"
+          ],
           "gambits": "gambit:druid.feral.default",
           "stat_weights": {
             "health": 100,
@@ -738,6 +741,10 @@
             "ability:druid.regrowth",
             "ability:druid.swiftmend"
           ],
+          "core": [
+            "ability:druid.healing_touch",
+            "ability:druid.regrowth"
+          ],
           "gambits": "gambit:druid.restoration.default",
           "stat_weights": {
             "spell_power": 100,
@@ -777,6 +784,10 @@
             "ability:druid.moonfire",
             "ability:druid.starfire",
             "ability:druid.insect_swarm"
+          ],
+          "core": [
+            "ability:druid.wrath",
+            "ability:druid.starfire"
           ],
           "gambits": "gambit:druid.balance.default",
           "stat_weights": {

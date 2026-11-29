@@ -1,0 +1,28 @@
+{
+  "kind": "tuning",
+  "items": [
+    {
+      "id": "tuning:abilities",
+      "start_count": 2,
+      "learn_levels": [
+        20,
+        30,
+        40
+      ],
+      "ability_max": 5,
+      "quality_weights_bp": {
+        "common": 6000,
+        "uncommon": 3000,
+        "rare": 850,
+        "epic": 150
+      },
+      "quality_power_bp": {
+        "common": 10000,
+        "uncommon": 11000,
+        "rare": 12500,
+        "epic": 14500
+      },
+      "notes": "Issue #68 (spec 05 §5.3, [ABIL-066]): learned abilities. A hero knows start_count, plus one per learn_levels entry reached, at most ability_max. Quality odds D4: 60/30/8.5/1.5 %; power on Damage, Heal and Absorb amounts."
+    }
+  ]
+}

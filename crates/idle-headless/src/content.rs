@@ -155,7 +155,7 @@ fn unequippable(db: &ContentDb) -> Vec<String> {
         .collect();
     db.table::<kind::Item>()
         .iter()
-        .filter(|(_, item)| item.on_use_aura.is_none())
+        .filter(|(_, item)| item.is_equipment())
         .filter(|(_, item)| !classes.iter().any(|class| usable(item, class)))
         .map(|(_, item)| item.id.as_str().to_owned())
         .collect()

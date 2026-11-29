@@ -6,6 +6,8 @@
     "on_equip_aura": "aura:item.defias_rapier_proc", "tags": ["random_gear"], "source": { "vmangos_entry": 1925, "vmangos_table": "item_template" } },
   { "id": "item:minor_healing_potion", "name": "Minor Healing Potion", "icon": "INV_Potion_49", "quality": "common",
     "slot_kind": "trinket", "armor_type": "none", "max_stack": 5, "buy_price_copper": 25, "on_use_aura": "aura:item.minor_heal", "tags": ["consumable"] },
+  { "id": "item:tome", "name": "Tome", "icon": "INV_Misc_Book_09", "quality": "rare",
+    "slot_kind": "trinket", "armor_type": "none", "max_stack": 20, "ability_book": 1 },
   { "id": "item:x.raw", "name": "Raw", "icon": "x", "quality": "epic", "slot_kind": "off_hand", "armor_type": "shield",
     "raw": { "str": 1, "agi": 2, "sta": 3, "intellect": 4, "spirit": 5, "armor": 6, "dps_x100": 7, "spell_power": 8, "healing": 9, "crit_bp": 10, "haste_bp": 11, "mp5": 12, "hp5": 13 } },
   { "id": "item:x.poor", "name": "Poor", "icon": "x", "quality": "poor", "slot_kind": "two_hand", "armor_type": "none", "weapon_type": "staff" },

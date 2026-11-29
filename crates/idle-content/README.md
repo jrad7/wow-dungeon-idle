@@ -25,8 +25,10 @@ errors; partial loads are never returned.
   `Modifier`, `Trigger`), `run` (`DungeonDef`, whose optional `boss_loot_floor` the validator holds to one
   equal-chance group of Uncommon+ equipment, `[PROG-062]`; `PackDef`, `CreatureDef`,
   `BoonDef`, `EventDef`, `ModifierDef` with its `ModifierEnemies` filter), `guild` (`RaceDef`, `TraitDef`,
-  `NamesDef`), `progression` (`ItemDef`, `LootTableDef`, `TalentDef`,
-  `Slot`…), `missions` (`MissionDef`, `MissionRewards`, `MissionGear`,
+  `NamesDef`), `progression` (`ItemDef`, whose `ability_book` makes an item an ability
+  book, never equipment, issue #68; `LootTableDef`, `TalentDef`,
+  `Slot`…), `classes` (`SpecDef.kit` is the spec's ability pool and `SpecDef.core` its
+  role-safety subset, spec 05 §5.3 `[ABIL-062]`), `missions` (`MissionDef`, `MissionRewards`, `MissionGear`,
   `MissionCategory`: guild missions, kind `mission`, spec 07 §4.9, issue #61;
   the `[CONTENT-035]` invariants live in `validate`, the board and odds
   tuning in `GuildTuning.missions`; `MissionDef.board_always` keeps a def
@@ -56,7 +58,8 @@ errors; partial loads are never returned.
   sorted id order, no serde (`[DOM-002]`, `[DOM-031]`).
 - `db` — `ContentDb` (immutable; share via `Arc`, `[CONTENT-021]`):
   `table::<K>()`, `get(key)`, `key(&id)`, `by_id(&id)`, `spec_class`,
-  `tuning()` (all nine `tuning:*` tables), `packs()`, `content_hash()`
+  `tuning()` (all ten `tuning:*` tables; `tuning:abilities`, `AbilityTuning`, is issue
+  #68's learned-ability counts, learn levels and quality odds/power, spec 05 §5.3), `packs()`, `content_hash()`
   (blake3 over canonical JSON, ignoring each item's `source`/`notes`),
   `warnings()`.
 - `refs` (private) lists every `Id<K>` field of every `*Def`; a new

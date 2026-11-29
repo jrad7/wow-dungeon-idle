@@ -43,6 +43,16 @@
       "description": "An item definition (spec 08 §4.3). Kind `item`.",
       "type": "object",
       "properties": {
+        "ability_book": {
+          "description": "Issue #68 (spec 08 §4.3, `[PROG-072]`): an ability book; the number of quality\nsteps an `ApplyBook` raises an ability by. A book is not equipment.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0
+        },
         "armor_type": {
           "$ref": "#/$defs/ArmorType"
         },
