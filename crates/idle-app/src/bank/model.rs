@@ -370,7 +370,8 @@ pub const SALE_QUALITIES: [Quality; 5] = [
 ];
 
 /// What *Sell all* of one quality sells: one `SellItem` each (spec 08 §3.8), the whole bank whatever
-/// the filters show, never an unknown item. Upgrades for a hero are sold too, unless `keep_upgrades`.
+/// the filters show, never an unknown item nor an ability book (issue #68: it is no gear). Upgrades
+/// for a hero are sold too, unless `keep_upgrades`.
 pub fn bulk_sale(
     inventory: &InventoryView,
     quality: Quality,
@@ -379,7 +380,7 @@ pub fn bulk_sale(
     inventory
         .items
         .iter()
-        .filter(|i| !i.quarantined && i.quality == Some(quality))
+        .filter(|i| !i.quarantined && i.ability_book.is_none() && i.quality == Some(quality))
         .filter(|i| !keep_upgrades || i.upgrades.is_empty())
         .map(|i| i.id)
         .collect()
@@ -488,6 +489,7 @@ mod tests {
             upgrades: Vec::new(),
             contributions: Vec::new(),
             auras: Vec::new(),
+            ability_book: None,
         }
     }
 

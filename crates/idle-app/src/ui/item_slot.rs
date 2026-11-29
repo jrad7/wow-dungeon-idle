@@ -102,7 +102,33 @@ pub fn item_slot(
     side: f32,
     upgrade: bool,
 ) -> impl Bundle {
-    slot(source, Ground::Frame(empty), quality, side, upgrade, None)
+    slot(
+        source,
+        Ground::Frame(empty),
+        edged(quality),
+        side,
+        upgrade,
+        None,
+    )
+}
+
+/// A learned ability's square (issue #68, `[PRES-139]`): its icon in the slot frame, edged in its
+/// `quality`'s colour whatever the quality, Common's white included, as the Spellbook draws it. Press
+/// it as an [`item_slot`].
+pub fn ability_slot(source: PortraitSource, quality: Quality, side: f32) -> impl Bundle {
+    slot(
+        Some(source),
+        Ground::Frame(None),
+        Some(quality),
+        side,
+        false,
+        None,
+    )
+}
+
+/// The quality an item's edge shows: Uncommon and better only ([`theme::quality_edged`]).
+fn edged(quality: Option<Quality>) -> Option<Quality> {
+    quality.filter(|q| theme::quality_edged(*q))
 }
 
 /// An [`item_slot`] showing `source`'s icon drawn in `tint` (issue #30): a picture that stands for
@@ -119,7 +145,7 @@ pub fn bank_slot(
     side: f32,
     upgrade: bool,
 ) -> impl Bundle {
-    slot(source, Ground::Socket, quality, side, upgrade, None)
+    slot(source, Ground::Socket, edged(quality), side, upgrade, None)
 }
 
 /// A [`bank_slot`] whose icon is drawn in `tint`: the hero's inventory dims an item they cannot wear
@@ -131,7 +157,7 @@ pub fn tinted_bank_slot(
     upgrade: bool,
     tint: Option<Color>,
 ) -> impl Bundle {
-    slot(source, Ground::Socket, quality, side, upgrade, tint)
+    slot(source, Ground::Socket, edged(quality), side, upgrade, tint)
 }
 
 /// The grid [`bank_slot`]s stand in, `columns` to a row (issue #27 D4 (a)): the cells touch, on one
@@ -161,6 +187,7 @@ enum Ground {
     Socket,
 }
 
+/// `quality` is the edge to draw, if any, already decided by the caller.
 fn slot(
     source: Option<PortraitSource>,
     ground: Ground,
@@ -170,7 +197,6 @@ fn slot(
     tint: Option<Color>,
 ) -> impl Bundle {
     let (inner, arrow, edge) = inner_sizes(side);
-    let quality = quality.filter(|q| theme::quality_edged(*q));
     (
         Button,
         UiButton::default(),

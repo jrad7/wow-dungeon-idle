@@ -567,6 +567,10 @@ pub struct ItemView {
     /// `on_equip_aura`, then `on_use_aura`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub auras: Vec<ItemAuraView>,
+    /// An ability book's quality steps (`ItemDef.ability_book`, spec 08 §3.7,
+    /// `[PROG-072]`, issue #68): `ApplyBook` takes it from the guild bank.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ability_book: Option<u8>,
 }
 
 /// An item's converted stats for one hero, unweighted (spec 04 §3.3). The
@@ -1202,6 +1206,7 @@ fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
         upgrades: Vec::new(),
         contributions: Vec::new(),
         auras: def.map_or_else(Vec::new, |d| item_auras(content, d)),
+        ability_book: def.and_then(|d| d.ability_book),
     }
 }
 

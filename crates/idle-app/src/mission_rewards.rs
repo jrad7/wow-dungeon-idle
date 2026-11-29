@@ -771,6 +771,7 @@ mod tests {
             upgrades: Vec::new(),
             contributions: Vec::new(),
             auras: Vec::new(),
+            ability_book: None,
         }
     }
 

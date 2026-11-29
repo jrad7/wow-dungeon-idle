@@ -1,13 +1,16 @@
 //! The hero sheet, the hub's Heroes tab (spec 10 §3.7, spec 08 §3.3, §3.4, issue #26, `[PRES-125]`):
 //! three windows in a row. "Heroes" lists the roster in the Guild Hall's rows, the shown hero's picked;
-//! a press shows that hero. The hero's window, titled with their name, has the client's Character and
-//! Talents tabs hanging under it ([`SheetPage`], no hotkeys, so `1–7` stay the hub's). Character is the
+//! a press shows that hero. The hero's window, titled with their name, has the client's Character,
+//! Talents and Spellbook tabs hanging under it ([`SheetPage`], no hotkeys, so `1–7` stay the hub's). Character is the
 //! client's character frame: the paper doll's item slots round a space for the model
 //! ([`SheetModelHole`], the world showing through, where [`stage`] stands the hero's model in their
 //! gear), sized from the room, and beside it the name, the
 //! `StatBlock` table, traits and lifetime stats. A press on a slot picks it ([`SheetSlot`]); the
 //! Inventory window's header then names it and what is worn there, with Unequip. Talents holds the
-//! tiers with a pick for each waiting one, then the spec's abilities. "Inventory" (issue #33, was "From
+//! tiers with a pick for each waiting one. Spellbook (issue #68, `[PRES-139]`) holds the hero's ability
+//! slots in learn order, each learned one as its icon edged in its quality's colour, a locked one with
+//! its learn level, then the guild bank's ability books and an *Apply book* button per ability below
+//! Epic, which asks first. "Inventory" (issue #33, was "From
 //! the bank") is the client's bank: a grid of item icons, seven to a row, of every item the hero holds,
 //! what they can wear first, upgrades first with the upgrade arrow, what they cannot wear yet dimmed
 //! after, narrowed to the picked slot by the sim's slot rule; a press on an icon equips it where the sim
@@ -16,7 +19,7 @@
 //! (`[PRES-063]`), an inventory icon's with what is worn beside it.
 //!
 //! Built from the snapshot alone (`[PRES-050]`), and rebuilt when it is or a pick moves, as the hall is.
-//! The commands are `Equip`, `Unequip`, `SellItem` and `PickTalent`; a refusal is a toast
+//! The commands are `Equip`, `Unequip`, `SellItem`, `PickTalent` and `ApplyBook`; a refusal is a toast
 //! (`[PRES-111]`).
 
 pub mod model;
@@ -27,11 +30,12 @@ use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::prelude::*;
 use idle_content::ContentDb;
 use idle_content::classes::ClassDef;
-use idle_content::id::{TalentId, kind};
+use idle_content::id::{AbilityId, TalentId, kind};
 use idle_content::progression::{Quality, Slot};
-use idle_sim::Command;
+use idle_sim::commands::valid_phases;
 use idle_sim::snapshot::{HeroView, InventoryView, ItemView, Snapshot};
 use idle_sim::state::{HeroId, ItemInstanceId};
+use idle_sim::{Command, CommandKind};
 
 use crate::bank::model::{SALE_QUALITIES, bulk_kept, bulk_sale, bulk_value};
 use crate::bank::{sale_square, sell_all_ask, sell_one_ask};
@@ -49,13 +53,16 @@ use crate::tooltips::{
 use crate::ui::{
     Disabled, GoldEdge, ItemSlotSide, KeepScroll, ModalSpec, PortraitSource, ScrollKey,
     SecondaryPressed, SeeThrough, Tabs, TipCompare, TipIcon, TipLine, TipTone, Tooltip, UiButton,
-    UiEvent, UiFonts, bank_frame, bank_slot, bottom_tabs, button, check_box, coins, gold_dot,
-    gold_edge, item_slot, modal, opaque_window, scroll_body, theme, tinted_bank_slot, wrap_row,
+    UiEvent, UiFonts, ability_slot, bank_frame, bank_slot, bottom_tabs, button, check_box, coins,
+    gold_dot, gold_edge, item_slot, modal, opaque_window, scroll_body, theme, tinted_bank_slot,
+    wrap_row,
 };
+use idle_render::IconRef;
 use model::{
-    BOTTOM, LEFT, RIGHT, Roster, TierRow, bank_fill, bank_side, class_of, doll_side, empty_part,
-    fitting_slots, held, held_by, held_by_anyone, lifetime_rows, options, sale_on_all_heroes,
-    slot_label, stat_rows, tier_rows, upgrade_mark, upgrade_slots, wearable_now,
+    BOTTOM, LEFT, RIGHT, Roster, SpellSlot, TierRow, bank_books, bank_fill, bank_side, book_count,
+    class_of, doll_side, empty_part, fitting_slots, held, held_by, held_by_anyone, lifetime_rows,
+    next_quality, options, sale_on_all_heroes, slot_label, spell_slots, stat_rows, tier_rows,
+    upgrade_mark, upgrade_slots, wearable_now,
 };
 
 /// What a button on the sheet does.
@@ -77,6 +84,24 @@ pub enum SheetButton {
     /// The *Keep upgrades* box: on, the sales hold back upgrades for their holder.
     KeepUpgrades,
     Talent(String),
+    /// A learned ability's *Apply book* on the Spellbook (issue #68, `[PRES-139]`): asks, then sends
+    /// `ApplyBook` with the bank's first book.
+    ApplyBook(String),
+    /// A learned ability's icon on the Spellbook: shows its tooltip, does nothing pressed.
+    Ability(String),
+}
+
+/// What the confirm on screen does on yes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Asked {
+    /// One `SellItem` each.
+    Sell(Vec<ItemInstanceId>),
+    /// One `ApplyBook` (issue #68).
+    Book {
+        hero: HeroId,
+        ability: AbilityId,
+        item: ItemInstanceId,
+    },
 }
 
 /// The Inventory window's *Keep upgrades* box (issue #33): kept between visits and heroes, forgotten
@@ -91,16 +116,19 @@ pub enum SheetPage {
     #[default]
     Character,
     Talents,
+    /// Issue #68, `[PRES-139]`.
+    Spellbook,
 }
 
 impl SheetPage {
     /// In the tab row's order.
-    pub const ALL: [Self; 2] = [Self::Character, Self::Talents];
+    pub const ALL: [Self; 3] = [Self::Character, Self::Talents, Self::Spellbook];
 
     pub fn label(self) -> &'static str {
         match self {
             Self::Character => "Character",
             Self::Talents => "Talents",
+            Self::Spellbook => "Spellbook",
         }
     }
 
@@ -165,7 +193,7 @@ impl Default for BankSide {
     }
 }
 
-/// The Character / Talents tab row under the hero window.
+/// The Character / Talents / Spellbook tab row under the hero window.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SheetTabs;
 
@@ -180,8 +208,8 @@ type BuiltFrom = (u64, Option<HeroId>, SheetPage, Option<Slot>, bool);
 #[derive(Resource, Debug, Default)]
 struct SheetState {
     built_from: Option<BuiltFrom>,
-    /// The confirm on screen and what its yes sells, one `SellItem` each.
-    asked: Option<(Entity, Vec<ItemInstanceId>)>,
+    /// The confirm on screen and what its yes does.
+    asked: Option<(Entity, Asked)>,
 }
 
 pub(crate) fn plugin(app: &mut App) {
@@ -282,6 +310,7 @@ fn read_sheet(
     mut secondary: MessageReader<SecondaryPressed>,
     buttons: Query<&SheetButton, Without<Disabled>>,
     rows: Query<(), With<SheetTabs>>,
+    content: Res<Content>,
     mut session: ResMut<Session>,
     mut hero: ResMut<SheetHero>,
     mut page: ResMut<SheetPage>,
@@ -298,7 +327,7 @@ fn read_sheet(
         let view = session.view();
         let spec = sell_one_ask(view.inventory.items.iter().find(|i| i.id == *item));
         let id = ask(&mut commands, &fonts, spec);
-        state.asked = Some((id, vec![*item]));
+        state.asked = Some((id, Asked::Sell(vec![*item])));
     }
     for event in events.read() {
         if let UiEvent::Answered { modal, confirmed } = *event {
@@ -310,9 +339,25 @@ fn read_sheet(
                 continue;
             }
             if confirmed {
-                // spec 08 §3.8: one `SellItem` per item.
-                for item in items {
-                    intents.write(Intent::Issue(Command::SellItem { item }));
+                match items {
+                    // spec 08 §3.8: one `SellItem` per item.
+                    Asked::Sell(items) => {
+                        for item in items {
+                            intents.write(Intent::Issue(Command::SellItem { item }));
+                        }
+                    }
+                    // spec 08 §3.8 `[PROG-073]`.
+                    Asked::Book {
+                        hero,
+                        ability,
+                        item,
+                    } => {
+                        intents.write(Intent::Issue(Command::ApplyBook {
+                            hero,
+                            ability,
+                            item,
+                        }));
+                    }
                 }
             }
             continue;
@@ -366,7 +411,7 @@ fn read_sheet(
                 " It sells from every hero's bags.",
             );
             let id = ask(&mut commands, &fonts, spec);
-            state.asked = Some((id, items));
+            state.asked = Some((id, Asked::Sell(items)));
             continue;
         }
         let Some(shown) = hero.0 else {
@@ -377,6 +422,7 @@ fn read_sheet(
             | SheetButton::Slot(_)
             | SheetButton::Held(_)
             | SheetButton::KeepUpgrades
+            | SheetButton::Ability(_)
             | SheetButton::SellAllHeroes => {}
             SheetButton::SellAll(quality) => {
                 let view = session.view();
@@ -400,7 +446,16 @@ fn read_sheet(
                     &format!(" It sells from {name}'s bags only."),
                 );
                 let id = ask(&mut commands, &fonts, spec);
-                state.asked = Some((id, items));
+                state.asked = Some((id, Asked::Sell(items)));
+            }
+            SheetButton::ApplyBook(ability) => {
+                let view = session.view();
+                let Some(asking) = book_ask(&content.0, view, shown, ability) else {
+                    continue;
+                };
+                let (spec, asked) = asking;
+                let id = ask(&mut commands, &fonts, spec);
+                state.asked = Some((id, asked));
             }
             SheetButton::Unequip(slot) => {
                 intents.write(Intent::Issue(Command::Unequip {
@@ -424,6 +479,47 @@ fn read_sheet(
             }
         }
     }
+}
+
+/// The *Apply book* confirm (issue #68, `[PRES-139]`): it names the ability and the quality it rises
+/// to, and its yes spends the bank's first book on it. `None` if the hero, the ability or a book is
+/// gone, or the ability is Epic.
+fn book_ask(
+    db: &ContentDb,
+    view: &Snapshot,
+    hero: HeroId,
+    ability: &str,
+) -> Option<(ModalSpec, Asked)> {
+    let shown = view.roster.iter().find(|h| h.id == hero)?;
+    let learned = shown.abilities.iter().find(|a| a.ability == ability)?;
+    let next = next_quality(learned.quality)?;
+    let books = bank_books(&view.inventory);
+    let book = books.first()?;
+    let id = AbilityId::new(ability).ok()?;
+    let name = db
+        .by_id(&id)
+        .map_or_else(|| ability.to_owned(), |d| d.name.clone());
+    let book_name = book.name.clone().unwrap_or_else(|| book.item.clone());
+    let left = book_count(&books) - 1;
+    let spec = ModalSpec {
+        title: "Apply book".to_owned(),
+        body: format!(
+            "Use a {book_name} on {}'s {name}? It becomes {}. {left} {} left after this.",
+            shown.name,
+            theme::rarity_label(next),
+            if left == 1 { "book" } else { "books" },
+        ),
+        confirm: "Apply".to_owned(),
+        cancel: Some("Cancel".to_owned()),
+    };
+    Some((
+        spec,
+        Asked::Book {
+            hero,
+            ability: id,
+            item: book.id,
+        },
+    ))
 }
 
 fn ask(commands: &mut Commands, fonts: &UiFonts, spec: ModalSpec) -> Entity {
@@ -704,6 +800,9 @@ fn spawn_sheet(
             character_page(commands, frame, fonts, db, hero, &names, doll, &mut built);
         }
         SheetPage::Talents => talents_page(commands, frame, fonts, db, hero, &mut built),
+        SheetPage::Spellbook => {
+            spellbook_page(commands, frame, fonts, db, snapshot, hero, &mut built);
+        }
     }
     bank_header(commands, bank, fonts, hero, &names, picked, &mut built);
     let shelf = Shelf {
@@ -1295,8 +1394,9 @@ fn inventory_foot(
     }
 }
 
-/// The Talents page (D8 (a)): the tiers, a pick for each waiting one, then the spec's abilities, as
-/// the old Talents column had them (the talents redesign is a later issue).
+/// The Talents page (D8 (a)): the tiers and a pick for each waiting one, as the old Talents column had
+/// them (the talents redesign is a later issue). The abilities listed under them moved to the
+/// Spellbook (issue #68).
 fn talents_page(
     commands: &mut Commands,
     frame: Entity,
@@ -1360,33 +1460,183 @@ fn talents_page(
             }
         }
     }
-    commands.spawn((ChildOf(talents), heading(fonts, "Abilities")));
-    let kit = db
-        .table::<kind::Spec>()
-        .key_str(&hero.spec)
-        .map(|k| db.get(k).kit.clone())
-        .unwrap_or_default();
-    for id in kit {
-        let Some(def) = db.by_id(&id) else {
-            continue;
-        };
-        let ready = def.unlock_level <= hero.level;
-        let at = row(commands, talents, Some(ability_tooltip(db, def)));
+}
+
+/// The Spellbook page (issue #68, `[PRES-139]`): the hero's ability slots in learn order, each learned
+/// ability as its icon edged in its quality's colour, its name in that colour, its quality, and its
+/// tooltip with the quality's power; a slot not learned yet says the level that learns it. Then the
+/// guild bank's ability books with their count; with a book there, every learned ability below Epic
+/// has *Apply book*, off on an Epic one and outside the phases `ApplyBook` is valid in. The list keeps
+/// its scroll (`[PRES-138]`).
+fn spellbook_page(
+    commands: &mut Commands,
+    frame: Entity,
+    fonts: &UiFonts,
+    db: &ContentDb,
+    snapshot: &Snapshot,
+    hero: &HeroView,
+    built: &mut Built,
+) {
+    let book = scrolling(
+        commands,
+        frame,
+        ScrollKey {
+            list: "sheet.spellbook",
+            of: hero.id.0,
+        },
+    );
+    let books = bank_books(&snapshot.inventory);
+    let count = book_count(&books);
+    let open = valid_phases(CommandKind::ApplyBook).contains(&snapshot.phase);
+    commands.spawn((ChildOf(book), heading(fonts, "Abilities")));
+    for slot in spell_slots(db, hero) {
+        let at = row(commands, book, None);
+        match slot {
+            SpellSlot::Learned { ability, quality } => {
+                let def = AbilityId::new(&ability).ok().and_then(|id| db.by_id(&id));
+                let name = def.map_or_else(|| ability.clone(), |d| d.name.clone());
+                let tip = def.map_or_else(
+                    || vec![TipLine::new(ability.clone(), TipTone::Dim)],
+                    |d| ability_tooltip(db, d, Some(quality)),
+                );
+                let icon = def.map(|d| IconRef(d.icon.clone()));
+                let meaning = SheetButton::Ability(ability.clone());
+                let mut square = commands.spawn((
+                    ChildOf(at),
+                    ability_slot(
+                        PortraitSource::Icon(icon.clone().unwrap_or(IconRef(String::new()))),
+                        theme::rarity_quality(quality),
+                        theme::ITEM_SLOT,
+                    ),
+                    meaning.clone(),
+                    Tooltip(tip.clone()),
+                ));
+                if let Some(icon) = icon {
+                    square.insert(TipIcon(icon));
+                }
+                built.push((meaning, square.id()));
+                let words = commands
+                    .spawn((
+                        ChildOf(at),
+                        Node {
+                            flex_direction: FlexDirection::Column,
+                            flex_grow: 1.0,
+                            ..default()
+                        },
+                    ))
+                    .id();
+                commands.spawn((
+                    ChildOf(words),
+                    body_text(fonts, name.clone(), theme::rarity_colour(quality)),
+                ));
+                commands.spawn((
+                    ChildOf(words),
+                    small(fonts, theme::rarity_label(quality), theme::TEXT_DIM),
+                ));
+                if count == 0 {
+                    continue;
+                }
+                let next = next_quality(quality);
+                let tip = vec![
+                    TipLine::new("Apply book", TipTone::Title(theme::TEXT_TITLE)),
+                    TipLine::new(
+                        match next {
+                            Some(next) => {
+                                format!("Raises {name} to {}", theme::rarity_label(next))
+                            }
+                            None => format!("{name} is Epic, the highest quality"),
+                        },
+                        TipTone::Body,
+                    ),
+                    TipLine::new(
+                        if open {
+                            "Uses one ability book from the guild bank. Asks first"
+                        } else {
+                            "Only between runs, in the guild hall"
+                        },
+                        TipTone::Dim,
+                    ),
+                ];
+                let button = sheet_button(
+                    commands,
+                    at,
+                    fonts,
+                    "Apply book",
+                    SheetButton::ApplyBook(ability),
+                    false,
+                    Some(tip),
+                    built,
+                );
+                if next.is_none() || !open {
+                    commands.entity(button).insert(Disabled);
+                }
+            }
+            SpellSlot::Locked { level } => {
+                commands.spawn((
+                    ChildOf(at),
+                    item_slot(None, None, None, theme::ITEM_SLOT, false),
+                    Tooltip(vec![TipLine::new(
+                        format!("A new ability, learned at random at level {level}"),
+                        TipTone::Body,
+                    )]),
+                ));
+                commands.spawn((
+                    ChildOf(at),
+                    body_text(
+                        fonts,
+                        format!("Learned at level {level}"),
+                        theme::TEXT_DISABLED,
+                    ),
+                ));
+            }
+            SpellSlot::Never => {
+                commands.spawn((
+                    ChildOf(at),
+                    item_slot(None, None, None, theme::ITEM_SLOT, false),
+                ));
+            }
+        }
+    }
+    commands.spawn((ChildOf(book), heading(fonts, "Ability books")));
+    if books.is_empty() {
         commands.spawn((
-            ChildOf(at),
+            ChildOf(book),
             body_text(
                 fonts,
-                if ready {
-                    def.name.clone()
-                } else {
-                    format!("{} (level {})", def.name, def.unlock_level)
-                },
-                if ready {
-                    theme::TEXT
-                } else {
-                    theme::TEXT_DISABLED
-                },
+                "No ability books in the guild bank. Bosses drop them, rarely.",
+                theme::TEXT_DISABLED,
             ),
         ));
+        return;
+    }
+    commands.spawn((
+        ChildOf(book),
+        body_text(
+            fonts,
+            format!(
+                "{count} {} in the guild bank",
+                if count == 1 { "book" } else { "books" }
+            ),
+            theme::TEXT,
+        ),
+    ));
+    let names = Roster {
+        heroes: &snapshot.roster,
+    };
+    let grid = commands
+        .spawn((ChildOf(book), bank_frame(theme::BANK_COLUMNS as u16)))
+        .id();
+    for item in books {
+        bank_cell(
+            commands,
+            grid,
+            fonts,
+            item,
+            &names,
+            theme::ITEM_SLOT,
+            false,
+            None,
+            None,
+        );
     }
 }

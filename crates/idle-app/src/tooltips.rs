@@ -11,7 +11,7 @@
 
 use idle_content::ContentDb;
 use idle_content::abilities::{AbilityDef, AuraKind, AuraScope, Cost, Effect, Scaling, Who};
-use idle_content::common::{Resource, School};
+use idle_content::common::{Rarity, Resource, School};
 use idle_content::id::kind;
 use idle_content::progression::{
     ArmorType, RawWowStats, Slot, SlotKind, TalentDef, TalentGrant, WeaponType,
@@ -265,6 +265,36 @@ pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
         ];
     }
     let quality = item.quality.unwrap_or(Quality::Common);
+    // An ability book (issue #68, `[PROG-072]`): the guild's, never worn, applied from the Spellbook.
+    if let Some(steps) = item.ability_book {
+        let mut lines = vec![
+            TipLine::new(
+                item.name.clone().unwrap_or_else(|| item.item.clone()),
+                TipTone::Title(theme::quality_colour(quality)),
+            ),
+            TipLine::new("Ability book", TipTone::Dim),
+        ];
+        if item.count > 1 {
+            lines.push(TipLine::new(
+                format!("A stack of {}", item.count),
+                TipTone::Dim,
+            ));
+        }
+        let what = if steps == 1 {
+            "Raises one ability's quality by one step.".to_owned()
+        } else {
+            format!("Raises one ability's quality by {steps} steps.")
+        };
+        lines.push(TipLine::new(what, TipTone::Good));
+        lines.push(TipLine::new("Use from a hero's Spellbook.", TipTone::Body));
+        if item.sell_price_copper > 0 {
+            lines.push(TipLine::new(
+                format!("Sells for {}", money(u64::from(item.sell_price_copper))),
+                TipTone::Dim,
+            ));
+        }
+        return lines;
+    }
     let mut lines = vec![
         TipLine::new(
             item.name.clone().unwrap_or_else(|| item.item.clone()),
@@ -505,7 +535,21 @@ fn who_words(who: Who) -> &'static str {
 }
 
 /// "12 + 50% of Attack Power", or either half alone.
+#[cfg(test)]
 fn amount(flat: i32, coef_bp: i32, scaling: Scaling) -> String {
+    amount_at(flat, coef_bp, scaling, BASE_POWER_BP)
+}
+
+/// Full power, 100%: a quality's power over it scales an ability's amounts (`[ABIL-066]`).
+const BASE_POWER_BP: u32 = 10_000;
+
+/// [`amount`] at `power_bp` of full power: the flat part and the coefficient both scale, rounding
+/// down, as a learned ability's quality scales its damage and healing (issue #68).
+fn amount_at(flat: i32, coef_bp: i32, scaling: Scaling, power_bp: u32) -> String {
+    let scale = |n: i32| {
+        i32::try_from(i64::from(n) * i64::from(power_bp) / i64::from(BASE_POWER_BP)).unwrap_or(n)
+    };
+    let (flat, coef_bp) = (scale(flat), scale(coef_bp));
     let scaled = match scaling {
         Scaling::None => None,
         Scaling::AttackPower => Some("Attack Power"),
@@ -521,7 +565,7 @@ fn amount(flat: i32, coef_bp: i32, scaling: Scaling) -> String {
 }
 
 /// One line per effect, nested ones after a lead-in.
-fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
+fn effect_lines(db: &ContentDb, effect: &Effect, power_bp: u32, out: &mut Vec<String>) {
     let ability = |id: &str| name_of::<kind::Ability>(db, id, |d| d.name.clone());
     let aura = |id: &str| name_of::<kind::Aura>(db, id, |d| d.name.clone());
     match effect {
@@ -533,7 +577,7 @@ fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
             ..
         } => out.push(format!(
             "Deals {} {} damage",
-            amount(*flat, *coef_bp, *scaling),
+            amount_at(*flat, *coef_bp, *scaling, power_bp),
             school_label(*school)
         )),
         Effect::Heal {
@@ -541,7 +585,10 @@ fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
             coef_bp,
             scaling,
             ..
-        } => out.push(format!("Heals {}", amount(*flat, *coef_bp, *scaling))),
+        } => out.push(format!(
+            "Heals {}",
+            amount_at(*flat, *coef_bp, *scaling, power_bp)
+        )),
         Effect::ApplyAura {
             aura: id,
             stacks,
@@ -609,7 +656,7 @@ fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
             out.push(format!("{} chance:", percent_bp(*bp)));
             let mut inner = Vec::new();
             for effect in then {
-                effect_lines(db, effect, &mut inner);
+                effect_lines(db, effect, power_bp, &mut inner);
             }
             out.extend(inner.into_iter().map(|l| format!("  {l}")));
         }
@@ -618,14 +665,14 @@ fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
         } => {
             let mut inner = Vec::new();
             for effect in then {
-                effect_lines(db, effect, &mut inner);
+                effect_lines(db, effect, power_bp, &mut inner);
             }
             out.push("When its condition holds:".to_owned());
             out.extend(inner.into_iter().map(|l| format!("  {l}")));
             if !otherwise.is_empty() {
                 let mut inner = Vec::new();
                 for effect in otherwise {
-                    effect_lines(db, effect, &mut inner);
+                    effect_lines(db, effect, power_bp, &mut inner);
                 }
                 out.push("Otherwise:".to_owned());
                 out.extend(inner.into_iter().map(|l| format!("  {l}")));
@@ -636,11 +683,37 @@ fn effect_lines(db: &ContentDb, effect: &Effect, out: &mut Vec<String>) {
 
 /// `ability_tooltip` (spec 10 §3.8): cost, cast, cooldown and what each effect does, from content's
 /// display data for the ability (ADR-0047). Numbers are content's, before any stat scales them.
-pub fn ability_tooltip(db: &ContentDb, ability: &AbilityDef) -> Vec<TipLine> {
-    let mut out = vec![TipLine::new(
-        ability.name.clone(),
-        TipTone::Title(theme::school_colour(ability.school)),
-    )];
+/// With a learned ability's `quality` (issue #68, `[PRES-139]`): the name in the quality's colour, a
+/// quality line naming its power, and the damage and healing amounts × that power
+/// (`tuning:abilities` `quality_power_bp`, `[ABIL-066]`).
+pub fn ability_tooltip(
+    db: &ContentDb,
+    ability: &AbilityDef,
+    quality: Option<Rarity>,
+) -> Vec<TipLine> {
+    let title = quality.map_or_else(
+        || theme::school_colour(ability.school),
+        theme::rarity_colour,
+    );
+    let mut out = vec![TipLine::new(ability.name.clone(), TipTone::Title(title))];
+    let power_bp = quality.map_or(BASE_POWER_BP, |q| {
+        *db.tuning().abilities.quality_power_bp.get(q)
+    });
+    if let Some(quality) = quality {
+        let line = if power_bp == BASE_POWER_BP {
+            theme::rarity_label(quality).to_owned()
+        } else {
+            format!(
+                "{}: {} damage, healing and absorbs",
+                theme::rarity_label(quality),
+                percent_bp(i32::try_from(power_bp).unwrap_or(i32::MAX))
+            )
+        };
+        out.push(TipLine::new(
+            line,
+            TipTone::Title(theme::rarity_colour(quality)),
+        ));
+    }
     let mut facts = Vec::new();
     if let Some(cost) = cost_line(db, &ability.cost) {
         facts.push(cost);
@@ -657,7 +730,7 @@ pub fn ability_tooltip(db: &ContentDb, ability: &AbilityDef) -> Vec<TipLine> {
         ));
     }
     out.push(TipLine::new(facts.join(", "), TipTone::Dim));
-    if ability.unlock_level > 1 {
+    if quality.is_none() && ability.unlock_level > 1 {
         out.push(TipLine::new(
             format!("From level {}", ability.unlock_level),
             TipTone::Dim,
@@ -665,7 +738,7 @@ pub fn ability_tooltip(db: &ContentDb, ability: &AbilityDef) -> Vec<TipLine> {
     }
     let mut lines = Vec::new();
     for effect in &ability.effects {
-        effect_lines(db, effect, &mut lines);
+        effect_lines(db, effect, power_bp, &mut lines);
     }
     out.extend(lines.into_iter().map(|l| TipLine::new(l, TipTone::Good)));
     out
@@ -720,7 +793,7 @@ pub fn talent_tooltip(db: &ContentDb, talent: &TalentDef) -> Vec<TipLine> {
         TalentGrant::Ability(ability) => {
             if let Some(def) = db.by_id(ability) {
                 out.push(TipLine::new("Grants:", TipTone::Dim));
-                out.extend(ability_tooltip(db, def));
+                out.extend(ability_tooltip(db, def, None));
             }
         }
     }
@@ -805,6 +878,7 @@ mod tests {
                 duration_ticks: None,
                 lines: vec!["+5% Health".to_owned()],
             }],
+            ability_book: None,
         }
     }
 
@@ -893,6 +967,7 @@ mod tests {
             holder: None,
             upgrades: vec![],
             auras: vec![],
+            ability_book: None,
             sell_price_copper: 0,
             contributions: vec![ContributionView {
                 hero: HeroId(2),
@@ -1027,7 +1102,7 @@ mod tests {
     fn every_ability_trait_and_talent_in_content_has_one() {
         let db = base();
         for (_, ability) in db.table::<kind::Ability>().iter() {
-            let lines = ability_tooltip(&db, ability);
+            let lines = ability_tooltip(&db, ability, None);
             assert_eq!(lines[0].text, ability.name);
             assert!(lines.len() >= 3, "{}: {:?}", ability.id, text(&lines));
         }
@@ -1054,9 +1129,11 @@ mod tests {
             .and_then(|id| db.by_id(&id))
             .expect("Sunder Armor");
         assert!(
-            ability_tooltip(&db, sunder)[1].text.starts_with("15 Rage"),
+            ability_tooltip(&db, sunder, None)[1]
+                .text
+                .starts_with("15 Rage"),
             "{:?}",
-            text(&ability_tooltip(&db, sunder))
+            text(&ability_tooltip(&db, sunder, None))
         );
     }
 
@@ -1073,11 +1150,53 @@ mod tests {
             .and_then(|id| db.by_id(&id))
             .expect("Sinister Strike");
         assert!(
-            ability_tooltip(&db, strike)[1]
+            ability_tooltip(&db, strike, None)[1]
                 .text
                 .starts_with("45 Energy"),
             "{:?}",
-            text(&ability_tooltip(&db, strike))
+            text(&ability_tooltip(&db, strike, None))
         );
+    }
+
+    // [PRES-139] [ABIL-066] issue #68: a learned ability's tooltip has its name in the quality's
+    // colour, a quality line with its power, and its amounts × that power; Common reads as content.
+    #[test]
+    fn a_learned_abilitys_tooltip_shows_its_quality() {
+        let db = base();
+        let fireball = idle_content::id::AbilityId::new("ability:mage.fireball")
+            .ok()
+            .and_then(|id| db.by_id(&id))
+            .expect("Fireball");
+        let common = ability_tooltip(&db, fireball, Some(Rarity::Common));
+        assert_eq!(common[0].text, "Fireball");
+        assert_eq!(
+            common[0].tone,
+            TipTone::Title(theme::rarity_colour(Rarity::Common))
+        );
+        assert_eq!(common[1].text, "Common");
+        let plain = text(&ability_tooltip(&db, fireball, None)).join("|");
+        assert!(
+            plain.contains("Deals 18 + 542.8% of Spell Power"),
+            "{plain}"
+        );
+        assert!(
+            text(&common)
+                .join("|")
+                .contains("Deals 18 + 542.8% of Spell Power"),
+            "{:?}",
+            text(&common)
+        );
+        let epic = ability_tooltip(&db, fireball, Some(Rarity::Epic));
+        assert_eq!(
+            epic[0].tone,
+            TipTone::Title(theme::rarity_colour(Rarity::Epic))
+        );
+        assert_eq!(epic[1].text, "Epic: 145% damage, healing and absorbs");
+        let words = text(&epic).join("|");
+        assert!(
+            words.contains("Deals 26 + 787.06% of Spell Power"),
+            "{words}"
+        );
+        assert!(!words.contains("From level"), "{words}");
     }
 }

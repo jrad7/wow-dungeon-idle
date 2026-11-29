@@ -7,7 +7,7 @@
 
 use idle_content::ContentDb;
 use idle_content::classes::ClassDef;
-use idle_content::common::Resource;
+use idle_content::common::{Rarity, Resource};
 use idle_content::id::kind;
 use idle_content::progression::{Slot, TalentDef};
 use idle_sim::snapshot::{HeroView, InventoryView, ItemView};
@@ -475,6 +475,65 @@ impl HeroNames for Roster<'_> {
     }
 }
 
+/// One of the Spellbook's ability slots (issue #68, `[PRES-139]`), in learn order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SpellSlot {
+    /// A learned ability: its content id and quality.
+    Learned { ability: String, quality: Rarity },
+    /// Not learned yet: the level that learns it (`tuning:abilities` `learn_levels`).
+    Locked { level: u8 },
+    /// Not learned, and no learn level left for it (a slot past content's levels).
+    Never,
+}
+
+/// The Spellbook's `ability_max` slots (spec 08 `[PROG-071]`): the hero's learned abilities in learn
+/// order, then one locked slot per learn level still ahead. Slot `start_count + i` is learned at
+/// `learn_levels[i]`.
+pub fn spell_slots(db: &ContentDb, hero: &HeroView) -> Vec<SpellSlot> {
+    let tuning = &db.tuning().abilities;
+    let max = usize::from(tuning.ability_max).max(hero.abilities.len());
+    let start = usize::from(tuning.start_count);
+    (0..max)
+        .map(|i| match hero.abilities.get(i) {
+            Some(learned) => SpellSlot::Learned {
+                ability: learned.ability.clone(),
+                quality: learned.quality,
+            },
+            None => i
+                .checked_sub(start)
+                .and_then(|k| tuning.learn_levels.get(k))
+                .map_or(SpellSlot::Never, |level| SpellSlot::Locked {
+                    level: *level,
+                }),
+        })
+        .collect()
+}
+
+/// The guild bank's ability books (spec 08 §3.7, `[PROG-072]`): its items held by no hero that are
+/// books, in the bank's order; `ApplyBook` takes the first.
+pub fn bank_books(inventory: &InventoryView) -> Vec<&ItemView> {
+    inventory
+        .items
+        .iter()
+        .filter(|i| i.holder.is_none() && !i.quarantined && i.ability_book.is_some())
+        .collect()
+}
+
+/// How many books the bank holds, every stack counted.
+pub fn book_count(books: &[&ItemView]) -> u32 {
+    books.iter().map(|b| u32::from(b.count)).sum()
+}
+
+/// The quality one book step raises `quality` to; `None` for Epic, the top (`[PROG-073]`).
+pub fn next_quality(quality: Rarity) -> Option<Rarity> {
+    match quality {
+        Rarity::Common => Some(Rarity::Uncommon),
+        Rarity::Uncommon => Some(Rarity::Rare),
+        Rarity::Rare => Some(Rarity::Epic),
+        Rarity::Epic => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -553,6 +612,7 @@ mod tests {
                 adds: Default::default(),
             }],
             auras: Vec::new(),
+            ability_book: None,
         }
     }
 
@@ -883,5 +943,61 @@ mod tests {
         // Narrow: the width decides.
         let narrow = doll_side(120.0, 900.0);
         assert!((2.0 + theme::PAPER_MODEL_SLOTS) * narrow + 2.0 * theme::PAPER_SLOT_GAP <= 120.0);
+    }
+
+    // [PRES-139] [PROG-071] issue #68: the Spellbook's five slots are the hero's learned abilities in
+    // learn order, then one locked slot per learn level still ahead.
+    #[test]
+    fn spell_slots_are_learned_then_locked_by_level() {
+        let db = base();
+        let hero = warrior();
+        assert_eq!(hero.abilities.len(), 2, "a created hero knows two");
+        let slots = spell_slots(&db, &hero);
+        assert_eq!(slots.len(), 5);
+        for (slot, learned) in slots.iter().zip(&hero.abilities) {
+            assert_eq!(
+                *slot,
+                SpellSlot::Learned {
+                    ability: learned.ability.clone(),
+                    quality: learned.quality,
+                }
+            );
+        }
+        assert_eq!(
+            slots[2..],
+            [
+                SpellSlot::Locked { level: 20 },
+                SpellSlot::Locked { level: 30 },
+                SpellSlot::Locked { level: 40 },
+            ]
+        );
+    }
+
+    // [PRES-139] [PROG-072] [PROG-073] issue #68: the bank's books are its unheld book items, counted
+    // by stack; a book step stops at Epic.
+    #[test]
+    fn bank_books_count_stacks_and_quality_stops_at_epic() {
+        let gear = fixture(1, idle_content::progression::SlotKind::Head, None);
+        let book = |id, count, holder| ItemView {
+            ability_book: Some(1),
+            count,
+            holder,
+            ..fixture(id, idle_content::progression::SlotKind::Trinket, None)
+        };
+        let inventory = InventoryView {
+            items: vec![
+                gear,
+                book(2, 3, None),
+                book(3, 1, Some(HeroId(1))),
+                book(4, 2, None),
+            ],
+        };
+        let books = bank_books(&inventory);
+        let ids: Vec<u64> = books.iter().map(|b| b.id.0).collect();
+        assert_eq!(ids, [2, 4]);
+        assert_eq!(book_count(&books), 5);
+        assert_eq!(next_quality(Rarity::Common), Some(Rarity::Uncommon));
+        assert_eq!(next_quality(Rarity::Rare), Some(Rarity::Epic));
+        assert_eq!(next_quality(Rarity::Epic), None);
     }
 }

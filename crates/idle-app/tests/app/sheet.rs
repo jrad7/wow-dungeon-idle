@@ -603,7 +603,8 @@ fn talents_are_on_their_own_tab() {
     assert_eq!(sheet_tabs(&mut app).selected, 1);
     let texts = all_texts(&mut app);
     assert!(tiers(&texts), "{texts:?}");
-    assert!(texts.iter().any(|t| t == "Abilities"), "{texts:?}");
+    // Issue #68: the abilities moved to the Spellbook.
+    assert!(!texts.iter().any(|t| t == "Abilities"), "{texts:?}");
     assert!(!texts.iter().any(|t| t == "Stats"), "{texts:?}");
 
     // Another hero: still on Talents.
@@ -613,7 +614,11 @@ fn talents_are_on_their_own_tab() {
     assert_eq!(app.world().resource::<SheetHero>().0, Some(second));
     assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Talents);
     assert_eq!(sheet_tabs(&mut app).selected, 1);
-    assert!(all_texts(&mut app).iter().any(|t| t == "Abilities"));
+    assert!(
+        all_texts(&mut app)
+            .iter()
+            .any(|t| t.starts_with("Level 10"))
+    );
 
     // Leaving the hub forgets the page.
     app.world_mut()
@@ -2161,4 +2166,209 @@ fn the_hall_roster_keeps_its_place_across_tabs() {
         y,
         "the roster did not jump to the top"
     );
+}
+
+/// `game` saved and loaded with `books` Tomes of Mastery in the guild bank (one stack), and its first
+/// hero's first ability made Epic if `epic` (issue #68).
+fn with_books(game: Game, books: u16, epic: bool) -> Game {
+    let db = game.content().clone();
+    let bytes = idle_sim::save::encode(&game, 0, 0, idle_sim::save::Style::Compact);
+    let mut save: serde_json::Value = serde_json::from_slice(&bytes).expect("the save");
+    let state = &mut save["game"];
+    let next = state["ids"]["next_item"].as_u64().expect("next_item");
+    state["ids"]["next_item"] = serde_json::json!(next + 1);
+    if books > 0 {
+        state["guild"]["bank"]["items"]
+            .as_array_mut()
+            .expect("the bank")
+            .push(serde_json::json!({
+                "id": next, "def": "item:tome_of_mastery", "count": books,
+                "obtained": [0, 0], "bound_to": null
+            }));
+    }
+    if epic {
+        let first = state["guild"]["roster"][0]
+            .as_u64()
+            .expect("a hero")
+            .to_string();
+        state["guild"]["heroes"][first.as_str()]["abilities"][0]["quality"] =
+            serde_json::json!("epic");
+    }
+    let bytes = serde_json::to_vec(&save).expect("the save");
+    idle_sim::save::decode(db, &bytes).expect("it loads").game
+}
+
+/// The Spellbook's ability icons, by ability: the entity and its quality edge, if any.
+fn spell_icons(app: &mut App) -> Vec<(String, Entity, Option<Quality>)> {
+    let world = app.world_mut();
+    let mut query = world.query_filtered::<(Entity, &SheetButton), With<ItemSlot>>();
+    let found: Vec<(String, Entity)> = query
+        .iter(world)
+        .filter_map(|(e, b)| match b {
+            SheetButton::Ability(id) => Some((id.clone(), e)),
+            _ => None,
+        })
+        .collect();
+    found
+        .into_iter()
+        .map(|(id, e)| {
+            let edge = world
+                .get::<Children>(e)
+                .into_iter()
+                .flatten()
+                .find_map(|c| world.get::<ItemSlotQuality>(*c).map(|q| q.0));
+            (id, e, edge)
+        })
+        .collect()
+}
+
+/// *Apply book* buttons on screen, by ability, and whether each is off.
+fn apply_buttons(app: &mut App) -> Vec<(String, bool)> {
+    let world = app.world_mut();
+    let mut query = world.query::<(&SheetButton, Has<Disabled>)>();
+    let mut found: Vec<(String, bool)> = query
+        .iter(world)
+        .filter_map(|(b, off)| match b {
+            SheetButton::ApplyBook(id) => Some((id.clone(), off)),
+            _ => None,
+        })
+        .collect();
+    found.sort();
+    found
+}
+
+fn open_spellbook(app: &mut App) {
+    open_heroes(app);
+    let tab = sheet_tab(app, 2);
+    click(app, tab);
+    assert_eq!(*app.world().resource::<SheetPage>(), SheetPage::Spellbook);
+    assert_eq!(sheet_tabs(app).selected, 2);
+}
+
+// [PRES-139] issue #68: the Spellbook tab lists the hero's learned abilities in learn order, each as
+// its icon edged in its quality's colour (Common's white too) with its tooltip, then a locked slot per
+// learn level; with no book in the bank there is no *Apply book*. Its list keeps its scroll.
+#[test]
+fn the_spellbook_lists_learned_abilities_in_quality_borders() {
+    let mut app = hub(founded());
+    open_spellbook(&mut app);
+    let hero = hero(&app);
+    assert_eq!(hero.abilities.len(), 2);
+    let mut icons = spell_icons(&mut app);
+    let order: Vec<String> = hero.abilities.iter().map(|a| a.ability.clone()).collect();
+    icons.sort_by_key(|(id, ..)| order.iter().position(|o| o == id));
+    assert_eq!(icons.len(), 2, "{icons:?}");
+    for ((id, at, edge), learned) in icons.iter().zip(&hero.abilities) {
+        assert_eq!(*id, learned.ability);
+        assert_eq!(*edge, Some(theme::rarity_quality(learned.quality)), "{id}");
+        let tip = app.world().get::<Tooltip>(*at).expect("a tooltip");
+        assert_eq!(
+            tip.0[1].text.split(':').next(),
+            Some(theme::rarity_label(learned.quality))
+        );
+    }
+    let texts = all_texts(&mut app);
+    for level in [20, 30, 40] {
+        assert!(
+            texts
+                .iter()
+                .any(|t| *t == format!("Learned at level {level}")),
+            "{texts:?}"
+        );
+    }
+    assert!(
+        texts.iter().any(|t| t.starts_with("No ability books")),
+        "{texts:?}"
+    );
+    assert!(apply_buttons(&mut app).is_empty());
+    let world = app.world_mut();
+    let kept: Vec<ScrollKey> = world
+        .query::<&KeepScroll>()
+        .iter(world)
+        .map(|k| k.0)
+        .collect();
+    assert!(
+        kept.contains(&ScrollKey {
+            list: "sheet.spellbook",
+            of: hero.id.0
+        }),
+        "{kept:?}"
+    );
+}
+
+// [PRES-139] [PROG-073] issue #68: with books in the bank, *Apply book* asks first, naming the ability
+// and its next quality; a no sends nothing, a yes sends `ApplyBook` with that ability and the bank's
+// book, which raises it one step and spends one book.
+#[test]
+fn apply_book_asks_then_sends_apply_book() {
+    use idle_content::common::Rarity;
+    let mut app = hub(with_books(founded(), 2, false));
+    open_spellbook(&mut app);
+    let before = hero(&app);
+    let learned = before.abilities[0].clone();
+    assert_ne!(learned.quality, Rarity::Epic);
+    assert_eq!(apply_buttons(&mut app).len(), 2);
+    assert!(
+        all_texts(&mut app)
+            .iter()
+            .any(|t| t == "2 books in the guild bank")
+    );
+
+    let button = sheet_button(&mut app, &SheetButton::ApplyBook(learned.ability.clone()));
+    click(&mut app, button);
+    assert!(modal_open(&mut app));
+    answer(&mut app, false);
+    assert_eq!(hero(&app).abilities[0], learned, "a no changes nothing");
+
+    let button = sheet_button(&mut app, &SheetButton::ApplyBook(learned.ability.clone()));
+    click(&mut app, button);
+    let texts = all_texts(&mut app);
+    let body = texts
+        .iter()
+        .find(|t| t.starts_with("Use a Tome of Mastery"))
+        .expect("the confirm names the book");
+    assert!(body.contains("It becomes"), "{body}");
+    answer(&mut app, true);
+    for _ in 0..3 {
+        app.update();
+    }
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    let after = hero(&app);
+    let next = match learned.quality {
+        Rarity::Common => Rarity::Uncommon,
+        Rarity::Uncommon => Rarity::Rare,
+        _ => Rarity::Epic,
+    };
+    assert_eq!(after.abilities[0].quality, next);
+    assert_eq!(after.abilities[0].ability, learned.ability);
+    let left: u16 = snapshot(&app)
+        .inventory
+        .items
+        .iter()
+        .filter(|i| i.ability_book.is_some())
+        .map(|i| i.count)
+        .sum();
+    assert_eq!(left, 1);
+    let icons = spell_icons(&mut app);
+    let edge = icons
+        .iter()
+        .find(|(id, ..)| *id == learned.ability)
+        .and_then(|(_, _, q)| *q);
+    assert_eq!(edge, Some(theme::rarity_quality(next)), "the edge follows");
+}
+
+// [PRES-139] issue #68: an Epic ability's *Apply book* is off; the others stay on.
+#[test]
+fn an_epic_ability_cannot_take_a_book() {
+    let mut app = hub(with_books(founded(), 1, true));
+    open_spellbook(&mut app);
+    let hero = hero(&app);
+    assert_eq!(
+        hero.abilities[0].quality,
+        idle_content::common::Rarity::Epic
+    );
+    let buttons = apply_buttons(&mut app);
+    let off = |id: &str| buttons.iter().find(|(a, _)| a == id).map(|(_, off)| *off);
+    assert_eq!(off(&hero.abilities[0].ability), Some(true), "{buttons:?}");
+    assert_eq!(off(&hero.abilities[1].ability), Some(false), "{buttons:?}");
 }

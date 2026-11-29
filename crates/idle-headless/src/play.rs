@@ -2413,6 +2413,7 @@ mod tests {
             upgrades: Vec::new(),
             contributions: Vec::new(),
             auras: Vec::new(),
+            ability_book: None,
         };
         let roller = |slot, name: &str, guild: bool, upgrade| RollerView {
             slot,
