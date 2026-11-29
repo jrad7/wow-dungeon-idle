@@ -691,7 +691,11 @@
             "ability:warlock.curse_of_agony",
             "ability:warlock.curse_of_weakness",
             "ability:warlock.life_tap",
-            "ability:warlock.drain_life"
+            "ability:warlock.drain_life",
+            "ability:warlock.immolate",
+            "ability:warlock.searing_pain",
+            "ability:warlock.shadowburn",
+            "ability:warlock.curse_of_the_elements"
           ],
           "core": [
             "ability:warlock.shadow_bolt",

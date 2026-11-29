@@ -86,7 +86,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "dot"
@@ -117,7 +117,7 @@
           }
         }
       ],
-      "unlock_level": 8,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "dot"
@@ -148,7 +148,7 @@
           }
         }
       ],
-      "unlock_level": 12,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -173,7 +173,7 @@
           }
         }
       ],
-      "unlock_level": 16,
+      "unlock_level": 1,
       "tags": [
         "utility"
       ],
@@ -214,7 +214,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -248,6 +248,147 @@
         "heal"
       ],
       "notes": "Triggered by Drain Life on its caster; 'heal 100% of the damage' approximated as the same SP coefficient."
+    },
+    {
+      "id": "ability:warlock.immolate",
+      "name": "Immolate",
+      "icon": "Spell_Fire_Immolation",
+      "school": "fire",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cast_ticks": 15,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "flat": 10,
+            "coef_bp": 20000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:warlock.immolate"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "dot"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 46
+      }
+    },
+    {
+      "id": "ability:warlock.searing_pain",
+      "name": "Searing Pain",
+      "icon": "Spell_Fire_SoulBurn",
+      "school": "fire",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 800
+      },
+      "cast_ticks": 10,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "fire",
+            "kind": "spell",
+            "coef_bp": 28000,
+            "scaling": "spell_power",
+            "threat_bp": 20000
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 945
+      }
+    },
+    {
+      "id": "ability:warlock.shadowburn",
+      "name": "Shadowburn",
+      "icon": "Spell_Shadow_ScourgeBuild",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "coef_bp": 40000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 3057
+      }
+    },
+    {
+      "id": "ability:warlock.curse_of_the_elements",
+      "name": "Curse of the Elements",
+      "icon": "Spell_Shadow_ChillTouch",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:warlock.curse_of_the_elements"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "curse"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 785
+      }
     }
   ]
 }

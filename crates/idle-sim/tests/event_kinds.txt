@@ -19,7 +19,7 @@ TraitGained { hero: HeroId, r#trait: String }
 InviteOffered { run: RunId, candidates: Vec<HeroId> }
 HeroRecruited { hero: HeroId, name: String, from_run: Option<RunId> }
 CandidateQueued { hero: HeroId, run: Option<RunId> }
-CandidateDropped { hero: HeroId, reason: DropReason }
+CandidateDropped { hero: HeroId, name: String, reason: DropReason }
 MissionBoardRefreshed { offers: Vec<String>, refreshes: Tick }
 MissionStarted { mission: MissionId, def: String, heroes: Vec<HeroId>, ends: Tick }
 MissionFinished { mission: MissionId, def: String, heroes: Vec<HeroId>, outcome: MissionOutcome, xp: Vec<MissionXp>, gold_copper: u64, items: Vec<ItemInstanceId>, recruit: Option<HeroId> }

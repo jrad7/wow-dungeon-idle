@@ -1,6 +1,6 @@
 {
   "name": "rfk_seed1",
-  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
+  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
   "seed": 1,
   "commands": [
     [
@@ -43,11 +43,11 @@
       }
     ],
     [
-      4444,
+      4246,
       "AcknowledgeSummary"
     ],
     [
-      4444,
+      4246,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      12782,
+      12645,
       "AcknowledgeSummary"
     ],
     [
-      12782,
+      12645,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      24289,
+      24036,
       "AcknowledgeSummary"
     ],
     [
-      24289,
+      24036,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      29092,
+      28988,
       "AcknowledgeSummary"
     ],
     [
-      29092,
+      28988,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      33210,
+      31490,
       "AcknowledgeSummary"
     ],
     [
-      33210,
+      31490,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      36636,
+      34723,
       "AcknowledgeSummary"
     ],
     [
-      36636,
+      34723,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -139,11 +139,11 @@
       }
     ],
     [
-      41286,
+      39538,
       "AcknowledgeSummary"
     ],
     [
-      41286,
+      39538,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -155,14 +155,14 @@
       }
     ],
     [
-      47929,
+      40202,
       "AcknowledgeSummary"
     ],
     [
-      47929,
+      40202,
       {
         "StartRun": {
-          "dungeon": "dungeon:razorfen_kraul",
+          "dungeon": "dungeon:blackfathom_deeps",
           "guild_members": [
             1
           ],
@@ -171,11 +171,11 @@
       }
     ],
     [
-      51545,
+      46385,
       "AcknowledgeSummary"
     ],
     [
-      51545,
+      46385,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -187,10 +187,10 @@
       }
     ]
   ],
-  "ticks": 57284,
+  "ticks": 52102,
   "expect": {
-    "event_hash": "blake3:7a5d9d7fbdf4fd42e1604963850cae8602ed4a1e191031ea0cb9cd3b5ece5608",
-    "state_hash": "blake3:f48b164e5b10c0d4a9b081cd65bb55e1cc8d351fa5a5aebe2739541f1a9c60ac",
+    "event_hash": "blake3:dbed39d419242467a6e5423738e855b8bcb8fb81ca48fa831f9aecdef91aabed",
+    "state_hash": "blake3:a17b982a4483bc28e7bb7dc86e5fd259917a9e1753b693449aa3a6f795e72336",
     "outcome": "cleared"
   }
 }

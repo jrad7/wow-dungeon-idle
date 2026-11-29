@@ -51,15 +51,14 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
       "visual": {
         "anim": "spell_cast_omni",
         "spell_visual": 278
-      },
-      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+      }
     },
     {
       "id": "ability:priest.lesser_heal",
@@ -116,7 +115,7 @@
           }
         }
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -146,7 +145,7 @@
           }
         }
       ],
-      "unlock_level": 8,
+      "unlock_level": 1,
       "tags": [
         "heal",
         "hot"
@@ -180,7 +179,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "heal"
       ],
@@ -213,7 +212,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "heal"
       ],
@@ -247,7 +246,7 @@
           }
         }
       ],
-      "unlock_level": 18,
+      "unlock_level": 1,
       "tags": [
         "utility"
       ],
@@ -313,7 +312,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "dot"
@@ -349,7 +348,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -380,7 +379,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "dot"
@@ -429,7 +428,7 @@
           }
         }
       ],
-      "unlock_level": 24,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -465,6 +464,81 @@
         "spell_visual": 3542
       },
       "notes": "Triggered by aura:priest.vampiric_embrace on shadow hits, healing all allies."
+    },
+    {
+      "id": "ability:priest.prayer_of_healing",
+      "name": "Prayer of Healing",
+      "icon": "Spell_Holy_PrayerOfHealing02",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 2000
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 150,
+            "coef_bp": 20000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal",
+        "aoe",
+        "cutin"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 194
+      }
+    },
+    {
+      "id": "ability:priest.mind_flay",
+      "name": "Mind Flay",
+      "icon": "Spell_Shadow_SiphonMana",
+      "school": "shadow",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 900
+      },
+      "cast_ticks": 20,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "shadow",
+            "kind": "spell",
+            "coef_bp": 50000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:priest.mind_flay"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_channel_directed",
+        "spell_visual": 277
+      },
+      "notes": "A channel approximated as one cast and one hit (spec 05 §9)."
     }
   ]
 }

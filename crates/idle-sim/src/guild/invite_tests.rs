@@ -400,7 +400,7 @@ fn offline_queues_candidates_up_to_the_cap() {
                     );
                     queued.push(hero);
                 }
-                EventKind::CandidateDropped { hero, reason } => {
+                EventKind::CandidateDropped { hero, reason, .. } => {
                     assert_eq!(reason, DropReason::Overflow);
                     dropped.push(hero);
                 }
@@ -694,19 +694,11 @@ fn answer_candidate_accepts_any_in_the_queue() {
     answer(&mut game, 102, true).unwrap();
     assert!(game.pending_choice().is_none());
     let ev = game.drain_events();
-    assert!(ev.iter().any(|e| e.kind
-        == EventKind::CandidateDropped {
-            hero: HeroId(100),
-            reason: DropReason::SameRunAccepted
-        }));
+    assert!(ev.iter().any(|e| matches!(&e.kind, EventKind::CandidateDropped { hero: h, reason: r, .. } if *h == HeroId(100) && *r == DropReason::SameRunAccepted)));
     assert_eq!(ids(&game), vec![101, 103]);
     // Reject Dot (behind Bea): only Dot leaves.
     answer(&mut game, 103, false).unwrap();
-    assert!(game.drain_events().iter().any(|e| e.kind
-        == EventKind::CandidateDropped {
-            hero: HeroId(103),
-            reason: DropReason::Rejected
-        }));
+    assert!(game.drain_events().iter().any(|e| matches!(&e.kind, EventKind::CandidateDropped { hero: h, reason: r, .. } if *h == HeroId(103) && *r == DropReason::Rejected)));
     assert_eq!(ids(&game), vec![101]);
     // A run-2 sibling behind Bea; accept Bea.
     game.state
@@ -717,11 +709,7 @@ fn answer_candidate_accepts_any_in_the_queue() {
         .push(frozen(104, "Eve", 2));
     answer(&mut game, 101, true).unwrap();
     assert!(ids(&game).is_empty());
-    assert!(game.drain_events().iter().any(|e| e.kind
-        == EventKind::CandidateDropped {
-            hero: HeroId(104),
-            reason: DropReason::SameRunAccepted
-        }));
+    assert!(game.drain_events().iter().any(|e| matches!(&e.kind, EventKind::CandidateDropped { hero: h, reason: r, .. } if *h == HeroId(104) && *r == DropReason::SameRunAccepted)));
     let g = game.state.guild.as_ref().unwrap();
     assert_eq!(g.roster, vec![me, HeroId(102), HeroId(101)]);
     assert_eq!(
@@ -931,12 +919,9 @@ fn auto_pick_answers_run_candidates_before_start_run() {
             }
         )
     });
-    let dropped = pos(&|k| {
-        *k == EventKind::CandidateDropped {
-            hero,
-            reason: DropReason::Rejected,
-        }
-    });
+    let dropped = pos(
+        &|k| matches!(k, EventKind::CandidateDropped { hero: h, reason: r, .. } if *h == hero && *r == DropReason::Rejected),
+    );
     let started = pos(&|k| matches!(k, EventKind::RunStarted { .. }));
     assert!(asked < answered && answered < dropped && dropped < started);
 }
@@ -977,9 +962,5 @@ fn offline_recruit_full_roster_never_stalls() {
     game.tick();
     assert!(game.pending_choice().is_none(), "resolved, not stalled");
     assert_eq!(game.state.guild.as_ref().unwrap().roster, roster);
-    assert!(game.drain_events().iter().any(|e| e.kind
-        == EventKind::CandidateDropped {
-            hero,
-            reason: DropReason::Rejected
-        }));
+    assert!(game.drain_events().iter().any(|e| matches!(&e.kind, EventKind::CandidateDropped { hero: h, reason: r, .. } if *h == hero && *r == DropReason::Rejected)));
 }

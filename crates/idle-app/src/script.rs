@@ -75,6 +75,9 @@ pub const FATAL: &str = include_str!("../scripts/fatal.json");
 /// Issue #68 I68.4 (learned abilities, +25 % stats on every rarity) moved every run: Upper
 /// Blackrock Spire now has twelve runs, and seed 43 clears it on the ninth; the counts above that
 /// name a run are from before that change, and every dungeon still clears among its runs.
+/// Issue #68 I68.5 (bigger ability pools, new gambit rules) moved them again: Shadowfang Keep has
+/// eight runs (seed 43 clears the fourth), Lower Blackrock Spire eight (the fifth) and Upper
+/// Blackrock Spire twenty (the fourteenth).
 pub const CHECK: &str = include_str!("../scripts/check.json");
 /// `scripts/varied.json`: `check`'s farming runs with an Alliance hero, a female gnome mage with no dial
 /// at 0, so the bodies, gear and randoms differ from `check`'s Horde party; with it, the browser check
@@ -108,7 +111,9 @@ pub const OFFLINE: &str = include_str!("../scripts/offline.json");
 /// Blackrock Spire on the fifth of its five, Dire Maul: East on the twelfth of its twelve, and West
 /// and North each on the first of their three, Scholomance on the first of its three, and
 /// Stratholme's Main Gate on the second and Service Entrance on the first of their three (issue #57;
-/// since issue #68 I68.4 Upper Blackrock Spire has twelve runs and clears on the ninth;
+/// since issue #68 I68.4 Upper Blackrock Spire has twelve runs and clears on the ninth; since
+/// I68.5 Shadowfang Keep has eight (clears the fourth), Lower Blackrock Spire eight (the fifth) and
+/// Upper Blackrock Spire twenty (the fourteenth);
 /// as `check`; it cleared all twenty-two from issue #56; it cleared all twenty-one from issue #55; it cleared all eighteen from
 /// issue #54; it cleared all sixteen from issue
 /// #53; it cleared all fourteen from issue #52;

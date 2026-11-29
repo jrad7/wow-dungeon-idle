@@ -74,15 +74,14 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "utility"
       ],
       "visual": {
         "anim": "spell_cast_directed",
         "spell_visual": 3239
-      },
-      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+      }
     },
     {
       "id": "ability:hunter.arcane_shot",
@@ -117,7 +116,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "ranged"
       ],
@@ -148,7 +147,7 @@
           }
         }
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "ranged",
         "dot"
@@ -184,7 +183,7 @@
           }
         }
       ],
-      "unlock_level": 18,
+      "unlock_level": 1,
       "tags": [
         "ranged",
         "aoe"
@@ -220,7 +219,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "ranged",
         "cutin"
@@ -228,6 +227,139 @@
       "visual": {
         "anim": "attack_ranged",
         "spell_visual": 3180
+      }
+    },
+    {
+      "id": "ability:hunter.concussive_shot",
+      "name": "Concussive Shot",
+      "icon": "Spell_Frost_Stun",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 500
+      },
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "ranged",
+            "coef_bp": 3000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:hunter.concussive_shot"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 3180
+      }
+    },
+    {
+      "id": "ability:hunter.rapid_fire",
+      "name": "Rapid Fire",
+      "icon": "Ability_Hunter_RunningShot",
+      "school": "physical",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 300
+      },
+      "cooldown_ticks": 1800,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:hunter.rapid_fire",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 3301
+      }
+    },
+    {
+      "id": "ability:hunter.volley",
+      "name": "Volley",
+      "icon": "Ability_Marksmanship",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1500
+      },
+      "cast_ticks": 30,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "ranged",
+            "coef_bp": 6000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 3300
+      },
+      "notes": "A channel approximated as one cast and one hit (spec 05 §9)."
+    },
+    {
+      "id": "ability:hunter.scorpid_sting",
+      "name": "Scorpid Sting",
+      "icon": "Ability_Hunter_CriticalShot",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 400
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:hunter.scorpid_sting"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "ranged"
+      ],
+      "visual": {
+        "anim": "attack_ranged",
+        "spell_visual": 3219
       }
     }
   ]

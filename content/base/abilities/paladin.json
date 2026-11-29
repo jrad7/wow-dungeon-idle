@@ -85,7 +85,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -112,7 +112,7 @@
       "effects": [
         "taunt"
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "taunt"
       ],
@@ -140,7 +140,7 @@
           }
         }
       ],
-      "unlock_level": 12,
+      "unlock_level": 1,
       "tags": [
         "defensive"
       ],
@@ -199,7 +199,7 @@
           }
         }
       ],
-      "unlock_level": 18,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "aoe",
@@ -229,7 +229,7 @@
           }
         }
       ],
-      "unlock_level": 22,
+      "unlock_level": 1,
       "tags": [
         "heal"
       ],
@@ -260,15 +260,14 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
       "visual": {
         "anim": "spell_cast_omni",
         "spell_visual": 5400
-      },
-      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+      }
     },
     {
       "id": "ability:paladin.flash_of_light",
@@ -327,7 +326,7 @@
           }
         }
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "heal"
       ],
@@ -357,7 +356,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -381,7 +380,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -445,7 +444,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -472,7 +471,7 @@
           }
         }
       ],
-      "unlock_level": 8,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -535,7 +534,7 @@
           }
         }
       ],
-      "unlock_level": 12,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -569,7 +568,7 @@
           }
         }
       ],
-      "unlock_level": 18,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -603,13 +602,44 @@
           }
         }
       ],
-      "unlock_level": 24,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
       "visual": {
         "anim": "spell_cast_directed",
         "spell_visual": 7250
+      }
+    },
+    {
+      "id": "ability:paladin.hammer_of_justice",
+      "name": "Hammer of Justice",
+      "icon": "Spell_Holy_SealOfMight",
+      "school": "holy",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 300
+      },
+      "cooldown_ticks": 600,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:paladin.hammer_of_justice"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 322
       }
     }
   ]

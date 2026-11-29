@@ -388,13 +388,13 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
         EventKind::CandidateQueued { hero: id, .. } => {
             format!("{} waits to be asked again", hero(snapshot, *id))
         }
-        EventKind::CandidateDropped { hero: id, reason } => {
+        EventKind::CandidateDropped { name, reason, .. } => {
             let why = match reason {
                 DropReason::Overflow => "the queue is full",
                 DropReason::SameRunAccepted => "another from that run was taken",
                 DropReason::Rejected => "turned down",
             };
-            format!("{} is no longer waiting: {why}", hero(snapshot, *id))
+            format!("{name} is no longer waiting: {why}")
         }
         EventKind::MissionBoardRefreshed { offers, .. } => {
             format!("New missions on the board: {}", offers.len())

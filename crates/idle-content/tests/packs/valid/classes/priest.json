@@ -53,7 +53,13 @@
             "ability:priest.lesser_heal",
             "ability:priest.flash_heal",
             "ability:priest.renew",
-            "ability:priest.smite"
+            "ability:priest.smite",
+            "ability:priest.holy_fire",
+            "ability:priest.mind_blast",
+            "ability:priest.shadow_word_pain",
+            "ability:priest.mind_flay",
+            "ability:priest.starshards",
+            "ability:priest.holy_nova"
           ],
           "core": [
             "ability:priest.lesser_heal",

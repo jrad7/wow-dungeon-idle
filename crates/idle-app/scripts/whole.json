@@ -130,6 +130,51 @@
     { "await": "hub" },
     {
       "command": {
+        "StartRun": { "dungeon": "dungeon:shadowfang_keep", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:shadowfang_keep", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:shadowfang_keep", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:shadowfang_keep", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:shadowfang_keep", "guild_members": [1], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
         "StartRun": { "dungeon": "dungeon:blackfathom_deeps", "guild_members": [1], "modifiers": [] }
       }
     },
@@ -572,6 +617,114 @@
     {
       "command": {
         "StartRun": { "dungeon": "dungeon:blackrock_spire_lower", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_lower", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_lower", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_lower", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_lower", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
+      }
+    },
+    { "await": "run_walk" },
+    { "await": "run_summary" },
+    { "command": "AcknowledgeSummary" },
+    { "await": "hub" },
+    {
+      "command": {
+        "StartRun": { "dungeon": "dungeon:blackrock_spire_upper", "guild_members": [], "modifiers": [] }
       }
     },
     { "await": "run_walk" },

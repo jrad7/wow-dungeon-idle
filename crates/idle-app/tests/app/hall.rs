@@ -44,10 +44,10 @@ fn command(text: &str) -> Command {
     serde_json::from_str(text).expect("the command parses")
 }
 
-/// A guild of one on seed 6, its starter trait taken.
+/// A guild of one on seed 7 (6 until issue #68 I68.5, whose pools made its RFC wipe), its starter trait taken.
 fn founded() -> Game {
     let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
-    let mut game = Game::new(db, 6);
+    let mut game = Game::new(db, 7);
     game.apply(command(
         r#"{ "CreateHero": {
             "name": "Hallkeep", "race": "race:orc", "class": "class:warrior",

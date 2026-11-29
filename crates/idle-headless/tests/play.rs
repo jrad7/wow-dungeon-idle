@@ -122,11 +122,12 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
         // are answered "no choice is pending"; the blank lines close a summary.
         "1\n".repeat(24)
     );
-    // Seed 2: no choice the lines answer has a greyed first option (a vendor whose first item greys
+    // Seed 5 (below): no choice the lines answer has a greyed first option (a vendor whose first item greys
     // out once bought, or issue #17's Refreshment Table with no mage), where "1" then answers
     // nothing, and the load finds no choice waiting; issue #17's entrance events sent seed 4 to one,
-    // and issue #33's auto-equip off sent seed 19's away into a run still going.
-    let text = play(&["--seed", "2", "--instant"], &input);
+    // and issue #33's auto-equip off sent seed 19's away into a run still going. Seed 5 since issue
+    // #68 I68.5: seed 2's away now ends inside a run the lines do not finish.
+    let text = play(&["--seed", "5", "--instant"], &input);
     has(&text, "Thrall [1] founds Thrall's Company");
     has(&text, "choice: pick your hero's starting trait");
     has(&text, "== Ragefire Chasm begins");
@@ -183,14 +184,14 @@ fn rfc_end_to_end_by_hand_then_save_away_and_load() {
 }
 
 // [SIM-040] with auto-pick on the run plays to its summary without a
-// prompt; seed 10 wipes (the first that does since issue #68's learned abilities, as golden
-// rfc_seed10; 3 did from issue #42's role fill, 593 from task 5.2.3's kits, 87 from task 2.3.2),
-// which the summary reports,
+// prompt; seed 3 wipes (the first that does since issue #68 I68.5's pools, as golden rfc_seed3;
+// 10 did from I68.4's learned abilities, 3 from issue #42's role fill, 593 from task 5.2.3's kits, 87 from
+// task 2.3.2), which the summary reports,
 // and `pause on` stops after each won fight.
 #[test]
 fn auto_pick_run_wipes_and_pause_stops_after_fights() {
     let text = play(
-        &["--seed", "10", "--instant"],
+        &["--seed", "3", "--instant"],
         "auto on\ncreate Hero orc warrior protection\nstart\n\nheroes\nquit\n",
     );
     has(&text, "auto-pick on");
@@ -526,7 +527,7 @@ fn queued_recruits_never_block_and_are_answered_by_id() {
     has(after_start, "fight: ");
     has(
         after_start,
-        &format!("recruit [{}] left the queue (Rejected)", ids[1]),
+        &format!(" [{}] left the queue (Rejected)", ids[1]),
     );
     let last_status = &text[text.rfind("recruit(s) queued").unwrap()..];
     assert!(

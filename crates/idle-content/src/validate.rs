@@ -38,10 +38,10 @@ const EFFECT_NESTING_DEFAULT: u8 = 3;
 const CAST_TICKS_MAX: u32 = 100;
 const COOLDOWN_TICKS_MAX: u32 = 18_000;
 const BP_ONE: i32 = 10_000;
-/// `[ABIL-040]`.
-const KIT_MIN: usize = 4;
-const KIT_MAX: usize = 7;
-const TAUNT_UNLOCK_MAX: u8 = 6;
+/// `[ABIL-040]` (issue #68): a spec pool's and a class's distinct pool sizes.
+const SPEC_POOL_MIN: usize = 8;
+const CLASS_POOL_MIN: usize = 10;
+/// `[ABIL-062]`.
 const HEALER_DIRECT_HEALS_MIN: usize = 2;
 /// Spec 07 §5.1.
 const NAMES_PER_LIST_MIN: usize = 40;
@@ -246,10 +246,16 @@ impl V<'_> {
                 self.err(cid, f("specs"), "a class needs at least one spec");
             }
         }
+        // `[ABIL-040]`: the distinct abilities of each class's spec pools.
+        let mut class_pools: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         for (sk, spec) in t.specs.iter() {
             let sid = t.specs.id_of(sk);
             let class = t.get(t.spec_class(sk));
             let cid = t.classes.id_of(t.spec_class(sk));
+            class_pools
+                .entry(cid)
+                .or_default()
+                .extend(spec.kit.iter().map(AbilityId::as_str));
             if let Some(ba) = &spec.basic_attack {
                 self.basic_attack(sid, "basic_attack", ba);
             }
@@ -287,8 +293,20 @@ impl V<'_> {
             // Kit: the abilities a hero of this spec can ever use.
             let kit = t.usable_abilities(sid, &spec.kit, basic);
             self.gambits_in_kit(sid, "gambits", spec.gambits.as_str(), &kit);
-            self.kit_invariants(sid, spec.role, &spec.kit);
+            self.kit_invariants(sid, spec.role, &spec.kit, basic);
             self.core_invariants(sid, spec.role, &spec.kit, &spec.core);
+        }
+        for (cid, pool) in class_pools {
+            if pool.len() < CLASS_POOL_MIN {
+                self.err(
+                    cid,
+                    f("specs"),
+                    format!(
+                        "the spec pools hold {} distinct abilities; a class needs at least {CLASS_POOL_MIN} [ABIL-040]",
+                        pool.len()
+                    ),
+                );
+            }
         }
     }
 
@@ -399,73 +417,61 @@ impl V<'_> {
         }
     }
 
-    /// `[ABIL-040]` kit size, unlocks, healer heals, tank taunt.
-    fn kit_invariants(&mut self, sid: &str, role: Role, kit: &[AbilityId]) {
-        if !(KIT_MIN..=KIT_MAX).contains(&kit.len()) {
+    /// `[ABIL-040]` (issue #68): pool size, no basic attack, no duplicate,
+    /// unlocks by the level cap, a tank's one taunt. Healer heals are core's
+    /// rule (`[ABIL-062]`, `core_invariants`).
+    fn kit_invariants(&mut self, sid: &str, role: Role, kit: &[AbilityId], basic: &AbilityId) {
+        let distinct: BTreeSet<&AbilityId> = kit.iter().collect();
+        if distinct.len() < SPEC_POOL_MIN {
             self.err(
                 sid,
                 f("kit"),
                 format!(
-                    "kit has {} abilities; needs {KIT_MIN}..={KIT_MAX} [ABIL-040]",
-                    kit.len()
+                    "the pool has {} distinct abilities; a spec needs at least {SPEC_POOL_MIN} [ABIL-040]",
+                    distinct.len()
                 ),
             );
         }
-        let abilities: Vec<(usize, &AbilityId, &AbilityDef)> = kit
-            .iter()
-            .enumerate()
-            .filter_map(|(i, id)| self.t.by_id(id).map(|a| (i, id, a)))
-            .collect();
-        // Kit abilities unlock by the tuning level cap (spec 05 §6, issue #31),
-        // so raising the cap needs no code change.
+        // Pool abilities unlock by the tuning level cap (spec 05 §6, issue
+        // #31), so raising the cap needs no code change.
         let level_cap = self.tuning.progression.as_ref().map(|p| p.level_cap);
-        for &(i, id, a) in &abilities {
-            if let Some(cap) = level_cap
+        for (i, id) in kit.iter().enumerate() {
+            if id == basic {
+                self.err(
+                    sid,
+                    f(idx("", "kit", i)),
+                    format!("`{id}` is the basic attack, which is in no pool [ABIL-040]"),
+                );
+            } else if kit[..i].contains(id) {
+                self.err(
+                    sid,
+                    f(idx("", "kit", i)),
+                    format!("`{id}` is listed twice [ABIL-040]"),
+                );
+            }
+            if let (Some(cap), Some(a)) = (level_cap, self.t.by_id(id))
                 && a.unlock_level > cap
             {
                 self.err(sid, f(idx("", "kit", i)), format!(
-                    "`{id}` unlocks at level {}; kit abilities unlock by the level cap {cap} [ABIL-040]",
+                    "`{id}` unlocks at level {}; pool abilities unlock by the level cap {cap} [ABIL-040]",
                     a.unlock_level
                 ));
             }
         }
-        let at_one = abilities
-            .iter()
-            .filter(|(_, _, a)| a.unlock_level <= 1)
-            .count();
-        if abilities.len() == kit.len() && at_one != 1 {
-            self.err(
-                sid,
-                f("kit"),
-                format!("{at_one} kit abilities unlock at level 1; exactly one must [ABIL-040]"),
-            );
-        }
-        match role {
-            Role::Healer => {
-                let heals = abilities
-                    .iter()
-                    .filter(|(_, _, a)| is_direct_heal(a))
-                    .count();
-                if heals < HEALER_DIRECT_HEALS_MIN {
-                    self.err(sid, f("kit"), format!(
-                        "a healer kit needs at least {HEALER_DIRECT_HEALS_MIN} direct heals (single-ally target, heal effect); has {heals} [ABIL-040]"
-                    ));
-                }
+        if role == Role::Tank {
+            let taunts = kit
+                .iter()
+                .filter(|id| self.t.by_id(*id).is_some_and(is_taunt))
+                .count();
+            if taunts != 1 {
+                self.err(
+                    sid,
+                    f("kit"),
+                    format!(
+                        "a tank's pool needs exactly one taunt ability; has {taunts} [ABIL-040]"
+                    ),
+                );
             }
-            Role::Tank => {
-                let taunts: Vec<&AbilityDef> = abilities
-                    .iter()
-                    .filter(|(_, _, a)| is_taunt(a))
-                    .map(|(_, _, a)| *a)
-                    .collect();
-                if taunts.len() != 1 || taunts[0].unlock_level > TAUNT_UNLOCK_MAX {
-                    self.err(sid, f("kit"), format!(
-                        "a tank kit needs exactly one taunt ability unlocked by level {TAUNT_UNLOCK_MAX}; has {} [ABIL-040]",
-                        taunts.len()
-                    ));
-                }
-            }
-            Role::Dps => {}
         }
     }
 

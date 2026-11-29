@@ -32,7 +32,7 @@ fn content() -> Arc<ContentDb> {
 const GOLDENS: &[(&str, &str)] = &[
     ("rfc_seed1", include_str!("golden/rfc_seed1.json")),
     ("rfc_seed6", include_str!("golden/rfc_seed6.json")),
-    ("rfc_seed10", include_str!("golden/rfc_seed10.json")),
+    ("rfc_seed3", include_str!("golden/rfc_seed3.json")),
     // RFC clear, then WC.
     ("wc_seed1", include_str!("golden/wc_seed1.json")),
     ("wc_seed3", include_str!("golden/wc_seed3.json")),
@@ -325,10 +325,13 @@ const GOLDENS: &[(&str, &str)] = &[
 /// wipes, as `dmn_seed1958_party57` did. `rfc_invite_seed1` was re-answered choice by choice
 /// (option 0, the vendor's second offer left), and `rfc_offline_seed6` acknowledges and goes
 /// offline at its run's new `RunFinished`.
+///
+/// Issue #68 I68.5 (every spec pool grew to 8+, with new gambit rules) re-picked them all by the
+/// same rule; seed 10 no longer wipes RFC, so `rfc_seed10` went back to `rfc_seed3`.
 const OUTCOMES: &[(&str, &str, Option<&str>)] = &[
     ("rfc_seed1", "cleared", Some(RFC)),
     ("rfc_seed6", "cleared", Some(RFC)),
-    ("rfc_seed10", "wiped", Some(RFC)),
+    ("rfc_seed3", "wiped", Some(RFC)),
     ("wc_seed1", "cleared", Some(WC)),
     ("wc_seed3", "wiped", Some(WC)),
     ("dm_seed8", "cleared", Some(DM)),
@@ -504,7 +507,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         serde_json::from_str(text).unwrap()
     };
     let hash = replay::content_hash(&content);
-    if script("rfc_seed10").content_hash != hash
+    if script("rfc_seed3").content_hash != hash
         || script("hub_seed1").content_hash != hash
         || script("rfc_offline_seed6").content_hash != hash
     {
@@ -512,7 +515,7 @@ fn a_golden_that_exercises_nothing_is_caught() {
         return;
     }
     // RFC wipe, then a StartRun into the still-locked WC.
-    let mut wc = script("rfc_seed10");
+    let mut wc = script("rfc_seed3");
     let end = wc.ticks;
     wc.commands
         .push((idle_sim::Tick(end), idle_sim::Command::AcknowledgeSummary));

@@ -50,10 +50,10 @@ fn content() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base")
 }
 
-/// A guild of one on seed 6, its starter trait taken: a level 13 hero with tier 10 waiting.
+/// A guild of one on seed 7 (6 until issue #68 I68.5, whose pools made its RFC wipe), its starter trait taken: a level 13 hero with tier 10 waiting.
 fn founded() -> Game {
     let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
-    let mut game = Game::new(db, 6);
+    let mut game = Game::new(db, 7);
     game.apply(
         serde_json::from_str(
             r#"{ "CreateHero": {

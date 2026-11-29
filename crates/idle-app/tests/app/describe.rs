@@ -142,7 +142,7 @@ const FIXTURES: &str = r#"[
     { "ItemSold": { "item": 1, "copper": 12345 } },
     { "ItemDestroyed": { "item": 1 } },
     { "ItemUnequipped": { "hero": 1, "slot": "main_hand", "item": 1 } },
-    { "CandidateDropped": { "hero": 1, "reason": "overflow" } },
+    { "CandidateDropped": { "hero": 1, "name": "Gone", "reason": "overflow" } },
     { "CastInterrupted": { "unit": 0 } },
     { "UnitFled": { "unit": 0 } },
     { "UnitActivated": { "unit": 0 } },

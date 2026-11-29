@@ -34,10 +34,10 @@ fn command(text: &str) -> Command {
     serde_json::from_str(text).expect("the command parses")
 }
 
-/// Ragefire Chasm on seed 6, over, with the run-end talent pick asked and auto-pick off since.
+/// Ragefire Chasm on seed 7 (6 until issue #68 I68.5, whose pools made it wipe), over, with the run-end talent pick asked and auto-pick off since.
 fn game_at_the_talent_pick() -> Game {
     let db = Arc::new(idle_content::load_dir(content()).expect("the base pack"));
-    let mut game = Game::new(db, 6);
+    let mut game = Game::new(db, 7);
     game.apply(command(
         r#"{ "CreateHero": {
             "name": "Panels", "race": "race:orc", "class": "class:warrior",

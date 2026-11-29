@@ -77,7 +77,7 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -85,7 +85,7 @@
         "anim": "spell_cast_omni",
         "spell_visual": 212
       },
-      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]. No cost (spec 05 lists none): all three Druid specs share it, and a Feral (rage) caster cannot pay a mana cost."
+      "notes": "No cost (spec 05 lists none): all three Druid specs share it, and a Feral (rage) caster cannot pay a mana cost."
     },
     {
       "id": "ability:druid.bear_form",
@@ -136,7 +136,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -159,7 +159,7 @@
       "effects": [
         "taunt"
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "taunt"
       ],
@@ -194,7 +194,7 @@
           }
         }
       ],
-      "unlock_level": 12,
+      "unlock_level": 1,
       "tags": [
         "melee",
         "aoe"
@@ -219,7 +219,7 @@
           }
         }
       ],
-      "unlock_level": 16,
+      "unlock_level": 1,
       "tags": [
         "defensive"
       ],
@@ -250,7 +250,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "utility"
       ],
@@ -314,7 +314,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "heal"
       ],
@@ -352,7 +352,7 @@
           }
         }
       ],
-      "unlock_level": 12,
+      "unlock_level": 1,
       "tags": [
         "heal",
         "hot"
@@ -390,7 +390,7 @@
           }
         }
       ],
-      "unlock_level": 22,
+      "unlock_level": 1,
       "tags": [
         "heal"
       ],
@@ -464,7 +464,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "dot"
@@ -499,7 +499,7 @@
           }
         }
       ],
-      "unlock_level": 14,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "cutin"
@@ -530,7 +530,7 @@
           }
         }
       ],
-      "unlock_level": 18,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "dot"
@@ -538,6 +538,164 @@
       "visual": {
         "anim": "spell_cast_directed",
         "spell_visual": 7333
+      }
+    },
+    {
+      "id": "ability:druid.demoralizing_roar",
+      "name": "Demoralizing Roar",
+      "icon": "Ability_Druid_DemoralizingRoar",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 100
+      },
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:druid.demoralizing_roar"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "aoe"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 3949
+      }
+    },
+    {
+      "id": "ability:druid.tranquility",
+      "name": "Tranquility",
+      "icon": "Spell_Nature_Tranquility",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1000
+      },
+      "cooldown_ticks": 1800,
+      "targeting": {
+        "side": {
+          "side": "allies"
+        }
+      },
+      "effects": [
+        {
+          "heal": {
+            "flat": 150,
+            "coef_bp": 30000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "heal",
+        "aoe",
+        "cutin"
+      ],
+      "visual": {
+        "anim": "spell_channel_omni",
+        "spell_visual": 1283
+      },
+      "notes": "A channel approximated as one party-wide heal (spec 05 §9)."
+    },
+    {
+      "id": "ability:druid.innervate",
+      "name": "Innervate",
+      "icon": "Spell_Nature_Lightning",
+      "school": "nature",
+      "cooldown_ticks": 1800,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "modify_resource": {
+            "resource": "mana",
+            "max_bp": 4000,
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "utility"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 3884
+      }
+    },
+    {
+      "id": "ability:druid.hurricane",
+      "name": "Hurricane",
+      "icon": "Spell_Nature_Cyclone",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1800
+      },
+      "cast_ticks": 30,
+      "cooldown_ticks": 300,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "nature",
+            "kind": "spell",
+            "coef_bp": 15000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe",
+        "cutin"
+      ],
+      "visual": {
+        "anim": "spell_channel_omni",
+        "spell_visual": 4346
+      }
+    },
+    {
+      "id": "ability:druid.faerie_fire",
+      "name": "Faerie Fire",
+      "icon": "Spell_Nature_FaerieFire",
+      "school": "nature",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 600
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:druid.faerie_fire"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 192
       }
     }
   ]

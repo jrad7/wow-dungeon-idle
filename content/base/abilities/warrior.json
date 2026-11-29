@@ -90,7 +90,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -113,7 +113,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -136,7 +136,7 @@
       "effects": [
         "taunt"
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "taunt"
       ],
@@ -168,7 +168,7 @@
           }
         }
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "melee",
         "aoe"
@@ -197,7 +197,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "defensive"
       ],
@@ -231,7 +231,7 @@
           }
         }
       ],
-      "unlock_level": 14,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -255,7 +255,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "defensive"
       ],
@@ -289,7 +289,7 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -320,7 +320,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "melee",
         "dot"
@@ -346,7 +346,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "utility"
       ],
@@ -380,7 +380,7 @@
           }
         }
       ],
-      "unlock_level": 16,
+      "unlock_level": 1,
       "tags": [
         "melee",
         "aoe"
@@ -414,13 +414,76 @@
           }
         }
       ],
-      "unlock_level": 24,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
       "visual": {
         "anim": "attack_1h",
         "spell_visual": 250
+      }
+    },
+    {
+      "id": "ability:warrior.whirlwind",
+      "name": "Whirlwind",
+      "icon": "Ability_Whirlwind",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 200
+      },
+      "cooldown_ticks": 100,
+      "targeting": {
+        "side": {
+          "side": "enemies",
+          "max": 4
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 12000,
+            "scaling": "attack_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 223
+      }
+    },
+    {
+      "id": "ability:warrior.pummel",
+      "name": "Pummel",
+      "icon": "INV_Gauntlets_04",
+      "school": "physical",
+      "cost": {
+        "resource": "rage",
+        "amount": 100
+      },
+      "cooldown_ticks": 100,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        "interrupt"
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 1023
       }
     }
   ]

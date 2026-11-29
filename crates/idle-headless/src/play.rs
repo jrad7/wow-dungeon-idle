@@ -1864,9 +1864,10 @@ impl<W: Write> Session<W> {
             EventKind::CandidateQueued { hero, .. } => {
                 Some(format!("recruit [{}] queued for your return", hero.0))
             }
-            EventKind::CandidateDropped { hero, reason } => {
-                Some(format!("recruit [{}] left the queue ({reason:?})", hero.0))
-            }
+            EventKind::CandidateDropped { hero, name, reason } => Some(format!(
+                "recruit {name} [{}] left the queue ({reason:?})",
+                hero.0
+            )),
             EventKind::HeroDismissed { hero, .. } => Some(format!("[{}] leaves the guild", hero.0)),
             EventKind::GuildRenamed { name } => Some(format!("the guild is now {name}")),
             EventKind::SettingChanged { setting } => Some(match setting {

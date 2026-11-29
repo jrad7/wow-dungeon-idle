@@ -696,7 +696,8 @@
             "ability:druid.growl",
             "ability:druid.swipe",
             "ability:druid.frenzied_regeneration",
-            "ability:druid.enrage"
+            "ability:druid.enrage",
+            "ability:druid.demoralizing_roar"
           ],
           "core": [
             "ability:druid.growl"
@@ -739,7 +740,10 @@
             "ability:druid.rejuvenation",
             "ability:druid.healing_touch",
             "ability:druid.regrowth",
-            "ability:druid.swiftmend"
+            "ability:druid.swiftmend",
+            "ability:druid.moonfire",
+            "ability:druid.tranquility",
+            "ability:druid.innervate"
           ],
           "core": [
             "ability:druid.healing_touch",
@@ -783,7 +787,10 @@
             "ability:druid.wrath",
             "ability:druid.moonfire",
             "ability:druid.starfire",
-            "ability:druid.insect_swarm"
+            "ability:druid.insect_swarm",
+            "ability:druid.innervate",
+            "ability:druid.hurricane",
+            "ability:druid.faerie_fire"
           ],
           "core": [
             "ability:druid.wrath",

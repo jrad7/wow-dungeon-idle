@@ -219,6 +219,40 @@
         }
       ],
       "notes": "Spec 05 lists 30 ticks; 60 here because a unit's bar takes 30 ticks to refill at base speed (atb_base_fill 334) and auras expire before ATB fill [ABIL-020], so a 30-tick buff ran out before the next cast it is meant for (review of 1.10.1)."
+    },
+    {
+      "id": "aura:druid.demoralizing_roar",
+      "name": "Demoralizing Roar",
+      "icon": "Ability_Druid_DemoralizingRoar",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:druid.faerie_fire",
+      "name": "Faerie Fire",
+      "icon": "Spell_Nature_FaerieFire",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 300,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "stat_mult": {
+            "stat": "armor",
+            "bp": -1000
+          }
+        }
+      ]
     }
   ]
 }

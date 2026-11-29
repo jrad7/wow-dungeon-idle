@@ -1,6 +1,6 @@
 {
   "name": "bfd_seed106",
-  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
+  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
   "seed": 106,
   "commands": [
     [
@@ -43,11 +43,11 @@
       }
     ],
     [
-      5093,
+      4983,
       "AcknowledgeSummary"
     ],
     [
-      5093,
+      4983,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,43 +59,11 @@
       }
     ],
     [
-      13323,
+      16959,
       "AcknowledgeSummary"
     ],
     [
-      13323,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:wailing_caverns",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      25239,
-      "AcknowledgeSummary"
-    ],
-    [
-      25239,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:wailing_caverns",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      37027,
-      "AcknowledgeSummary"
-    ],
-    [
-      37027,
+      16959,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -107,11 +75,11 @@
       }
     ],
     [
-      40504,
+      20584,
       "AcknowledgeSummary"
     ],
     [
-      40504,
+      20584,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -123,11 +91,43 @@
       }
     ],
     [
-      45301,
+      25146,
       "AcknowledgeSummary"
     ],
     [
-      45301,
+      25146,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      28568,
+      "AcknowledgeSummary"
+    ],
+    [
+      28568,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      33408,
+      "AcknowledgeSummary"
+    ],
+    [
+      33408,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -139,107 +139,11 @@
       }
     ],
     [
-      49655,
+      37376,
       "AcknowledgeSummary"
     ],
     [
-      49655,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:blackfathom_deeps",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      50756,
-      "AcknowledgeSummary"
-    ],
-    [
-      50756,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:blackfathom_deeps",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      52170,
-      "AcknowledgeSummary"
-    ],
-    [
-      52170,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:blackfathom_deeps",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      55379,
-      "AcknowledgeSummary"
-    ],
-    [
-      55379,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:blackfathom_deeps",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      57789,
-      "AcknowledgeSummary"
-    ],
-    [
-      57789,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:blackfathom_deeps",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      60508,
-      "AcknowledgeSummary"
-    ],
-    [
-      60508,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:blackfathom_deeps",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      61258,
-      "AcknowledgeSummary"
-    ],
-    [
-      61258,
+      37376,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -251,10 +155,10 @@
       }
     ]
   ],
-  "ticks": 68145,
+  "ticks": 43628,
   "expect": {
-    "event_hash": "blake3:516c4446ae9c73193f3ebab0508a9c0929f2e08f5c32a618c2f8c2732adfe051",
-    "state_hash": "blake3:836dfa3d21a14d825314a7e015553f7b3b19535b8a145caf2e99c037569cac11",
+    "event_hash": "blake3:076f5e8ebab1e6d79af271e4a72eb4f956b20bb41d663dee06d70d37f614858c",
+    "state_hash": "blake3:89ba4fc1a16541fd7d965fa0b6c7533f0260afd57f221a2b6df59653b023f4f6",
     "outcome": "cleared"
   }
 }

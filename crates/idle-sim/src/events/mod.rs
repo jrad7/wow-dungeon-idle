@@ -192,9 +192,11 @@ pub enum EventKind {
         /// `None` for a mission recruit (spec 07 §3.10).
         run: Option<RunId>,
     },
-    /// A queued candidate left the queue without joining.
+    /// A queued candidate left the queue without joining. `name` is the
+    /// candidate's, since it is gone from every view once dropped.
     CandidateDropped {
         hero: HeroId,
+        name: String,
         reason: DropReason,
     },
     // guild missions (spec 07 §3.10, issue #61)

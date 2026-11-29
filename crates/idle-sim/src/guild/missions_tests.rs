@@ -1008,11 +1008,7 @@ fn recruit_overflow_drops_the_oldest() {
             .all(|c| c.hero.id != HeroId(500))
     );
     assert!(guild.pending_invites.last().unwrap().mission.is_some());
-    assert!(events.iter().any(|e| e.kind
-        == EventKind::CandidateDropped {
-            hero: HeroId(500),
-            reason: DropReason::Overflow
-        }));
+    assert!(events.iter().any(|e| matches!(&e.kind, EventKind::CandidateDropped { hero: h, reason: r, .. } if *h == HeroId(500) && *r == DropReason::Overflow)));
 }
 
 // [GUILD-045] [GUILD-020] Accepting a mission candidate keeps

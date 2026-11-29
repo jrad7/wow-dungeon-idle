@@ -244,7 +244,7 @@ fn authored_item_problem(
         return Some("has damage but no speed_ms".to_owned());
     }
     if item.display_id == 0 {
-        if item.on_use_aura.is_none() {
+        if item.is_equipment() {
             return Some("is worn but has no display id".to_owned());
         }
         return (!known.contains(item.icon.as_str()))

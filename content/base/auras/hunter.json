@@ -61,6 +61,55 @@
       "tags": [
         "dot"
       ]
+    },
+    {
+      "id": "aura:hunter.concussive_shot",
+      "name": "Concussive Shot",
+      "icon": "Spell_Frost_Stun",
+      "kind": "debuff",
+      "school": "arcane",
+      "scope": "combat",
+      "duration_ticks": 40,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -5000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:hunter.rapid_fire",
+      "name": "Rapid Fire",
+      "icon": "Ability_Hunter_RunningShot",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": 4000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:hunter.scorpid_sting",
+      "name": "Scorpid Sting",
+      "icon": "Ability_Hunter_CriticalShot",
+      "kind": "debuff",
+      "school": "nature",
+      "scope": "combat",
+      "duration_ticks": 200,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "damage_done": {
+            "bp": -1000
+          }
+        }
+      ]
     }
   ]
 }

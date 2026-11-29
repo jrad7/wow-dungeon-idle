@@ -637,7 +637,11 @@
             "ability:rogue.evasion",
             "ability:rogue.slice_and_dice",
             "ability:rogue.kick",
-            "ability:rogue.blade_flurry"
+            "ability:rogue.blade_flurry",
+            "ability:rogue.backstab",
+            "ability:rogue.gouge",
+            "ability:rogue.rupture",
+            "ability:rogue.adrenaline_rush"
           ],
           "core": [
             "ability:rogue.sinister_strike",

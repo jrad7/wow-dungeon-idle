@@ -153,6 +153,40 @@ fn every_kit_ability_is_in_its_gambit_list() {
     assert_eq!(unused, Vec::<String>::new());
 }
 
+// [ABIL-040] [ABIL-062] Issue #68 (task I68.5): every class's spec pools
+// hold at least 10 distinct abilities and every spec pool at least 8, each
+// unlocking at level 1 (the field no longer gates a pool ability).
+#[test]
+fn base_pools_meet_the_learned_ability_sizes() {
+    let db = base();
+    let mut by_class: std::collections::BTreeMap<&str, std::collections::BTreeSet<&str>> =
+        Default::default();
+    let mut bad = Vec::new();
+    for (_, class) in db.table::<kind::Class>().iter() {
+        for spec in &class.specs {
+            if spec.kit.len() < 8 {
+                bad.push(format!("{} pool {}", spec.id, spec.kit.len()));
+            }
+            for a in &spec.kit {
+                if db.by_id(a).unwrap().unlock_level != 1 {
+                    bad.push(format!("{} {a} unlock_level", spec.id));
+                }
+            }
+            by_class
+                .entry(class.id.as_str())
+                .or_default()
+                .extend(spec.kit.iter().map(|a| a.as_str()));
+        }
+    }
+    for (class, pool) in &by_class {
+        if pool.len() < 10 {
+            bad.push(format!("{class} pool {}", pool.len()));
+        }
+    }
+    assert_eq!(by_class.len(), 9);
+    assert_eq!(bad, Vec::<String>::new());
+}
+
 // [PROG-011] Spec 08 §3.3: every spec offers 2–3 talents at each
 // `talent_tiers` tier, and its `default_talents` name one of them per tier,
 // in tier order.

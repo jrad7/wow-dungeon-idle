@@ -378,6 +378,7 @@ pub(crate) fn queue(ctx: &mut Ctx<'_>, candidate: Candidate) {
             now,
             EventKind::CandidateDropped {
                 hero: old.hero.id,
+                name: old.hero.name,
                 reason: DropReason::Overflow,
             },
         );
@@ -585,6 +586,7 @@ fn answer(ctx: &mut Ctx<'_>, hero: HeroId, accept: bool, dismiss: Option<HeroId>
             now,
             EventKind::CandidateDropped {
                 hero,
+                name: c.hero.name,
                 reason: DropReason::Rejected,
             },
         );
@@ -605,6 +607,7 @@ fn answer(ctx: &mut Ctx<'_>, hero: HeroId, accept: bool, dismiss: Option<HeroId>
             now,
             EventKind::CandidateDropped {
                 hero: s.hero.id,
+                name: s.hero.name,
                 reason: DropReason::SameRunAccepted,
             },
         );

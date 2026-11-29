@@ -1,6 +1,6 @@
 {
   "name": "sfk_seed1",
-  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
+  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
   "seed": 1,
   "commands": [
     [
@@ -43,11 +43,11 @@
       }
     ],
     [
-      4444,
+      4246,
       "AcknowledgeSummary"
     ],
     [
-      4444,
+      4246,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      12782,
+      12645,
       "AcknowledgeSummary"
     ],
     [
-      12782,
+      12645,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      24289,
+      24036,
       "AcknowledgeSummary"
     ],
     [
-      24289,
+      24036,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      29092,
+      28988,
       "AcknowledgeSummary"
     ],
     [
-      29092,
+      28988,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -107,10 +107,10 @@
       }
     ]
   ],
-  "ticks": 33211,
+  "ticks": 31491,
   "expect": {
-    "event_hash": "blake3:9f70ceeca41e3cabadf5f52f1c7596f8f91719f681fb18033d3cf1f2444ab8f2",
-    "state_hash": "blake3:8ad23f5fd25735af75fd76018a597518734a1310fcf3b111d78ac30c73dd1abb",
+    "event_hash": "blake3:d43e4eda1f0e26fca706633c93d2b25a0798f4442143716ca7f52b7bcc19a9f7",
+    "state_hash": "blake3:dd1364ff734d827b94b59a30187356786df69f807781eee1ede7337387f35510",
     "outcome": "wiped"
   }
 }

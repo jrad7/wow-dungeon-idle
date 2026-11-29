@@ -1,6 +1,6 @@
 {
   "name": "rfc_seed6",
-  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
+  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
   "seed": 6,
   "commands": [
     [
@@ -41,12 +41,44 @@
           "modifiers": []
         }
       }
+    ],
+    [
+      4349,
+      "AcknowledgeSummary"
+    ],
+    [
+      4349,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      8171,
+      "AcknowledgeSummary"
+    ],
+    [
+      8171,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
     ]
   ],
-  "ticks": 5711,
+  "ticks": 13377,
   "expect": {
-    "event_hash": "blake3:f93f4d2841ff99a09329c1deeaa4a3457a528d69180c264e7a27f2b828a0e8dd",
-    "state_hash": "blake3:bc36f37674b261e99f21549248a1a52ccbefe84df8bc3df6ed5205ec1643fbf4",
+    "event_hash": "blake3:f70d4e4727e148b274598a20f638f2a31bb2d17ea58e6db74d0c496be92d5dcf",
+    "state_hash": "blake3:13822bc329a35c43880edc074abac95944df5643082ffe7d1a0d16592f7d075d",
     "outcome": "cleared"
   }
 }

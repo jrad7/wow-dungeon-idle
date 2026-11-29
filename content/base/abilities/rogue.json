@@ -100,7 +100,7 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -108,7 +108,7 @@
         "anim": "attack_1h",
         "spell_visual": 671
       },
-      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]. Simplified per spec 05: 150% AP at 5 combo points, which it consumes."
+      "notes": "Simplified per spec 05: 150% AP at 5 combo points, which it consumes."
     },
     {
       "id": "ability:rogue.evasion",
@@ -125,7 +125,7 @@
           }
         }
       ],
-      "unlock_level": 8,
+      "unlock_level": 1,
       "tags": [
         "defensive"
       ],
@@ -152,7 +152,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -179,7 +179,7 @@
       "effects": [
         "interrupt"
       ],
-      "unlock_level": 12,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -207,13 +207,155 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
       "visual": {
         "anim": "battle_roar",
         "spell_visual": 211
+      }
+    },
+    {
+      "id": "ability:rogue.backstab",
+      "name": "Backstab",
+      "icon": "Ability_BackStab",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 600
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 12,
+            "coef_bp": 14000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.combo_point",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 155
+      },
+      "notes": "No facing in the sim; its gambit spends a full bar of energy on it."
+    },
+    {
+      "id": "ability:rogue.gouge",
+      "name": "Gouge",
+      "icon": "Ability_Gouge",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 450
+      },
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "coef_bp": 3000,
+            "scaling": "attack_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.gouge"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 256
+      }
+    },
+    {
+      "id": "ability:rogue.rupture",
+      "name": "Rupture",
+      "icon": "Ability_Rogue_Rupture",
+      "school": "physical",
+      "cost": {
+        "resource": "energy",
+        "amount": 250
+      },
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.rupture"
+          }
+        },
+        {
+          "remove_aura": {
+            "aura": "aura:rogue.combo_point",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "melee",
+        "dot"
+      ],
+      "visual": {
+        "anim": "attack_1h",
+        "spell_visual": 250
+      },
+      "notes": "Simplified as Eviscerate is: a fixed bleed that spends the combo points."
+    },
+    {
+      "id": "ability:rogue.adrenaline_rush",
+      "name": "Adrenaline Rush",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "school": "physical",
+      "cooldown_ticks": 1800,
+      "targeting": "self_only",
+      "effects": [
+        {
+          "apply_aura": {
+            "aura": "aura:rogue.adrenaline_rush",
+            "on": "caster"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "buff"
+      ],
+      "visual": {
+        "anim": "battle_roar",
+        "spell_visual": 3260
       }
     }
   ]

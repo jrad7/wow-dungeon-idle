@@ -613,17 +613,63 @@ const CASES: &[Case] = &[
     },
     Case {
         // The valid pack's `level_cap` is 3: the bound is the tuning cap.
-        name: "kit ability unlocks too late",
+        name: "pool ability unlocks too late",
         edit: |f| set(f, WARRIOR_ABILITIES, 1, &["unlock_level"], json!(4)),
         want: &[
-            "spec:warrior.protection: kit[0]: `ability:warrior.heroic_strike` unlocks at level 4; kit abilities unlock by the level cap 3",
+            "spec:warrior.protection: kit[0]: `ability:warrior.heroic_strike` unlocks at level 4; pool abilities unlock by the level cap 3 [ABIL-040]",
         ],
     },
     Case {
-        name: "tank taunt unlocks too late",
-        edit: |f| set(f, WARRIOR_ABILITIES, 2, &["unlock_level"], json!(7)),
+        // [ABIL-040] (issue #68): a spec pool holds >= 8, a class >= 10.
+        name: "spec and class pools too small",
+        edit: |f| {
+            edit(f, WARRIOR, |v| {
+                let kit = v["items"][0]["specs"][0]["kit"].as_array_mut().unwrap();
+                kit.truncate(7);
+            })
+        },
         want: &[
-            "spec:warrior.protection: kit: a tank kit needs exactly one taunt ability unlocked by level 6; has 1",
+            "spec:warrior.protection: kit: the pool has 7 distinct abilities; a spec needs at least 8 [ABIL-040]",
+            "class:warrior: specs: the spec pools hold 7 distinct abilities; a class needs at least 10 [ABIL-040]",
+        ],
+    },
+    Case {
+        name: "basic attack in a pool",
+        edit: |f| {
+            edit(f, WARRIOR, |v| {
+                let kit = v["items"][0]["specs"][0]["kit"].as_array_mut().unwrap();
+                kit.push(json!("ability:warrior.attack"));
+            })
+        },
+        want: &[
+            "spec:warrior.protection: kit[10]: `ability:warrior.attack` is the basic attack, which is in no pool [ABIL-040]",
+        ],
+    },
+    Case {
+        name: "pool ability listed twice",
+        edit: |f| {
+            edit(f, WARRIOR, |v| {
+                let kit = v["items"][0]["specs"][0]["kit"].as_array_mut().unwrap();
+                kit.push(json!("ability:warrior.rend"));
+            })
+        },
+        want: &[
+            "spec:warrior.protection: kit[10]: `ability:warrior.rend` is listed twice [ABIL-040]",
+        ],
+    },
+    Case {
+        name: "tank pool without a taunt",
+        edit: |f| {
+            set(
+                f,
+                WARRIOR_ABILITIES,
+                2,
+                &["effects"],
+                json!([{ "damage": { "school": "physical", "kind": "melee", "flat": 1 } }]),
+            )
+        },
+        want: &[
+            "spec:warrior.protection: kit: a tank's pool needs exactly one taunt ability; has 0 [ABIL-040]",
         ],
     },
     Case {

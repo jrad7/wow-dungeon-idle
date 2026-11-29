@@ -58,6 +58,62 @@
         }
       ],
       "notes": "Spec 05: each hit also strikes a second enemy for 50%; no Who names 'another enemy', so it ships as vanilla's +20% attack speed only."
+    },
+    {
+      "id": "aura:rogue.gouge",
+      "name": "Gouge",
+      "icon": "Ability_Gouge",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:rogue.rupture",
+      "name": "Rupture",
+      "icon": "Ability_Rogue_Rupture",
+      "kind": "debuff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "periodic": {
+        "every_ticks": 30,
+        "effects": [
+          {
+            "damage": {
+              "school": "physical",
+              "kind": "melee",
+              "coef_bp": 2200,
+              "scaling": "attack_power",
+              "crit_bonus_bp": -100000
+            }
+          }
+        ]
+      },
+      "tags": [
+        "dot"
+      ]
+    },
+    {
+      "id": "aura:rogue.adrenaline_rush",
+      "name": "Adrenaline Rush",
+      "icon": "Spell_Shadow_ShadowWordDominate",
+      "kind": "buff",
+      "scope": "combat",
+      "duration_ticks": 150,
+      "modifiers": [
+        {
+          "resource_regen": {
+            "resource": "energy",
+            "per_tick": 34
+          }
+        }
+      ]
     }
   ]
 }

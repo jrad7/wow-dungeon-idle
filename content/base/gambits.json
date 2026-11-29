@@ -32,6 +32,16 @@
           "target": "all_enemies"
         },
         {
+          "priority": 25,
+          "condition": {
+            "self_hp_below_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:warrior.last_stand",
+          "target": "self"
+        },
+        {
           "priority": 30,
           "condition": {
             "self_hp_below_bp": {
@@ -179,6 +189,17 @@
           "target": "tank"
         },
         {
+          "priority": 45,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 7000,
+              "count": 3
+            }
+          },
+          "ability": "ability:priest.prayer_of_healing",
+          "target": "all_allies"
+        },
+        {
           "priority": 50,
           "condition": {
             "ally_hp_below_bp": {
@@ -257,6 +278,16 @@
           }
         },
         {
+          "priority": 25,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 2
+            }
+          },
+          "ability": "ability:mage.frost_nova",
+          "target": "all_enemies"
+        },
+        {
           "priority": 30,
           "condition": {
             "enemy_count_gte": {
@@ -267,9 +298,36 @@
           "target": "all_enemies"
         },
         {
+          "priority": 35,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 2
+            }
+          },
+          "ability": "ability:mage.arcane_explosion",
+          "target": "all_enemies"
+        },
+        {
           "priority": 40,
           "condition": "always",
           "ability": "ability:mage.fire_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 42,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:mage.fireball",
+              "who": "target"
+            }
+          },
+          "ability": "ability:mage.fireball",
+          "target": "highest_hp_enemy"
+        },
+        {
+          "priority": 45,
+          "condition": "always",
+          "ability": "ability:mage.arcane_missiles",
           "target": "highest_threat_enemy"
         },
         {
@@ -288,6 +346,17 @@
           },
           "ability": "ability:mage.scorch",
           "target": "boss_enemy"
+        },
+        {
+          "priority": 55,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:mage.frostbolt",
+              "who": "target"
+            }
+          },
+          "ability": "ability:mage.frostbolt",
+          "target": "highest_threat_enemy"
         },
         {
           "priority": 60,
@@ -316,6 +385,12 @@
           },
           "ability": "ability:warrior.execute",
           "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 15,
+          "condition": "always",
+          "ability": "ability:warrior.pummel",
+          "target": "casting_enemy"
         },
         {
           "priority": 20,
@@ -366,6 +441,16 @@
           "target": "highest_threat_enemy"
         },
         {
+          "priority": 45,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 3
+            }
+          },
+          "ability": "ability:warrior.whirlwind",
+          "target": "all_enemies"
+        },
+        {
           "priority": 50,
           "condition": {
             "enemy_count_gte": {
@@ -408,6 +493,26 @@
           }
         },
         {
+          "priority": 15,
+          "condition": {
+            "all_of": [
+              {
+                "self_hp_below_bp": {
+                  "bp": 5000
+                }
+              },
+              {
+                "aura_missing_on": {
+                  "aura": "aura:priest.power_word_shield",
+                  "who": "self"
+                }
+              }
+            ]
+          },
+          "ability": "ability:priest.power_word_shield",
+          "target": "self"
+        },
+        {
           "priority": 20,
           "condition": {
             "aura_missing_on": {
@@ -444,6 +549,16 @@
           "priority": 50,
           "condition": "always",
           "ability": "ability:priest.mind_blast",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 55,
+          "condition": {
+            "self_resource_above_bp": {
+              "bp": 3000
+            }
+          },
+          "ability": "ability:priest.mind_flay",
           "target": "highest_threat_enemy"
         },
         {
@@ -495,6 +610,21 @@
           }
         },
         {
+          "priority": 35,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:paladin.blessing_of_kings",
+              "who": "any_ally"
+            }
+          },
+          "ability": "ability:paladin.blessing_of_kings",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:paladin.blessing_of_kings"
+            }
+          }
+        },
+        {
           "priority": 40,
           "condition": {
             "aura_missing_on": {
@@ -516,6 +646,12 @@
           "target": "all_enemies"
         },
         {
+          "priority": 55,
+          "condition": "always",
+          "ability": "ability:paladin.judgement",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 60,
           "condition": "always",
           "ability": "ability:paladin.holy_strike",
@@ -532,6 +668,16 @@
     {
       "id": "gambit:paladin.holy.default",
       "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 1500
+            }
+          },
+          "ability": "ability:paladin.lay_on_hands",
+          "target": "lowest_hp_ally_bp"
+        },
         {
           "priority": 10,
           "condition": {
@@ -554,6 +700,21 @@
           "target": {
             "aura_missing_ally": {
               "aura": "aura:paladin.blessing_of_kings"
+            }
+          }
+        },
+        {
+          "priority": 32,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:paladin.devotion_aura",
+              "who": "any_ally"
+            }
+          },
+          "ability": "ability:paladin.devotion_aura",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:paladin.devotion_aura"
             }
           }
         },
@@ -601,6 +762,27 @@
           },
           "ability": "ability:paladin.flash_of_light",
           "target": "lowest_hp_ally_bp"
+        },
+        {
+          "priority": 80,
+          "condition": {
+            "all_of": [
+              {
+                "self_resource_above_bp": {
+                  "bp": 8000
+                }
+              },
+              {
+                "not": {
+                  "ally_hp_below_bp": {
+                    "bp": 9000
+                  }
+                }
+              }
+            ]
+          },
+          "ability": "ability:paladin.judgement",
+          "target": "highest_threat_enemy"
         },
         {
           "priority": 90,
@@ -663,10 +845,28 @@
           "target": "self"
         },
         {
+          "priority": 35,
+          "condition": {
+            "not": "is_boss_fight"
+          },
+          "ability": "ability:paladin.hammer_of_justice",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 40,
           "condition": "always",
           "ability": "ability:paladin.judgement",
           "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 45,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 2
+            }
+          },
+          "ability": "ability:paladin.consecration",
+          "target": "all_enemies"
         },
         {
           "priority": 50,
@@ -717,6 +917,21 @@
           }
         },
         {
+          "priority": 35,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:shaman.grace_of_air_totem",
+              "who": "any_ally"
+            }
+          },
+          "ability": "ability:shaman.grace_of_air_totem",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:shaman.grace_of_air_totem"
+            }
+          }
+        },
+        {
           "priority": 40,
           "condition": {
             "ally_hp_below_bp": {
@@ -756,6 +971,48 @@
           },
           "ability": "ability:shaman.lesser_healing_wave",
           "target": "lowest_hp_ally_bp"
+        },
+        {
+          "priority": 75,
+          "condition": {
+            "all_of": [
+              {
+                "self_resource_above_bp": {
+                  "bp": 8000
+                }
+              },
+              {
+                "not": {
+                  "ally_hp_below_bp": {
+                    "bp": 9000
+                  }
+                }
+              }
+            ]
+          },
+          "ability": "ability:shaman.earth_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 80,
+          "condition": {
+            "all_of": [
+              {
+                "self_resource_above_bp": {
+                  "bp": 8000
+                }
+              },
+              {
+                "not": {
+                  "ally_hp_below_bp": {
+                    "bp": 9000
+                  }
+                }
+              }
+            ]
+          },
+          "ability": "ability:shaman.lightning_bolt",
+          "target": "highest_threat_enemy"
         },
         {
           "priority": 90,
@@ -799,6 +1056,21 @@
           }
         },
         {
+          "priority": 25,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:shaman.mana_spring_totem",
+              "who": "any_ally"
+            }
+          },
+          "ability": "ability:shaman.mana_spring_totem",
+          "target": {
+            "aura_missing_ally": {
+              "aura": "aura:shaman.mana_spring_totem"
+            }
+          }
+        },
+        {
           "priority": 30,
           "condition": "always",
           "ability": "ability:shaman.stormstrike",
@@ -813,6 +1085,17 @@
             }
           },
           "ability": "ability:shaman.flame_shock",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 45,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:shaman.frost_shock",
+              "who": "target"
+            }
+          },
+          "ability": "ability:shaman.frost_shock",
           "target": "highest_threat_enemy"
         },
         {
@@ -891,6 +1174,17 @@
           "target": "self"
         },
         {
+          "priority": 45,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:druid.demoralizing_roar",
+              "who": "any_enemy"
+            }
+          },
+          "ability": "ability:druid.demoralizing_roar",
+          "target": "all_enemies"
+        },
+        {
           "priority": 50,
           "condition": {
             "enemy_count_gte": {
@@ -923,7 +1217,7 @@
             "all_of": [
               {
                 "ally_hp_below_bp": {
-                  "bp": 6000,
+                  "bp": 8000,
                   "who": "tank"
                 }
               },
@@ -937,6 +1231,27 @@
           },
           "ability": "ability:druid.swiftmend",
           "target": "tank"
+        },
+        {
+          "priority": 12,
+          "condition": {
+            "self_resource_below_bp": {
+              "bp": 2500
+            }
+          },
+          "ability": "ability:druid.innervate",
+          "target": "self"
+        },
+        {
+          "priority": 15,
+          "condition": {
+            "ally_hp_below_bp": {
+              "bp": 6000,
+              "count": 2
+            }
+          },
+          "ability": "ability:druid.tranquility",
+          "target": "all_allies"
         },
         {
           "priority": 20,
@@ -1005,6 +1320,33 @@
           "target": "lowest_hp_ally_bp"
         },
         {
+          "priority": 80,
+          "condition": {
+            "all_of": [
+              {
+                "self_resource_above_bp": {
+                  "bp": 8000
+                }
+              },
+              {
+                "not": {
+                  "ally_hp_below_bp": {
+                    "bp": 9000
+                  }
+                }
+              },
+              {
+                "aura_missing_on": {
+                  "aura": "aura:druid.moonfire",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "ability": "ability:druid.moonfire",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 90,
           "condition": "always",
           "ability": "basic_attack",
@@ -1015,6 +1357,16 @@
     {
       "id": "gambit:druid.balance.default",
       "gambits": [
+        {
+          "priority": 5,
+          "condition": {
+            "self_resource_below_bp": {
+              "bp": 2500
+            }
+          },
+          "ability": "ability:druid.innervate",
+          "target": "self"
+        },
         {
           "priority": 10,
           "condition": {
@@ -1031,6 +1383,22 @@
           }
         },
         {
+          "priority": 15,
+          "condition": {
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:druid.faerie_fire",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "ability": "ability:druid.faerie_fire",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 20,
           "condition": {
             "all_of": [
@@ -1045,6 +1413,16 @@
           },
           "ability": "ability:druid.insect_swarm",
           "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 25,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 3
+            }
+          },
+          "ability": "ability:druid.hurricane",
+          "target": "all_enemies"
         },
         {
           "priority": 30,
@@ -1102,6 +1480,14 @@
           "target": "self"
         },
         {
+          "priority": 25,
+          "condition": {
+            "not": "is_boss_fight"
+          },
+          "ability": "ability:rogue.gouge",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 30,
           "condition": {
             "all_of": [
@@ -1114,6 +1500,12 @@
             ]
           },
           "ability": "ability:rogue.blade_flurry",
+          "target": "self"
+        },
+        {
+          "priority": 35,
+          "condition": "is_boss_fight",
+          "ability": "ability:rogue.adrenaline_rush",
           "target": "self"
         },
         {
@@ -1133,6 +1525,31 @@
           "target": "self"
         },
         {
+          "priority": 45,
+          "condition": {
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:rogue.rupture",
+                  "who": "target"
+                }
+              },
+              {
+                "not": {
+                  "aura_stacks_below": {
+                    "aura": "aura:rogue.combo_point",
+                    "who": "self",
+                    "stacks": 3
+                  }
+                }
+              }
+            ]
+          },
+          "ability": "ability:rogue.rupture",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 50,
           "condition": {
             "not": {
@@ -1144,6 +1561,17 @@
             }
           },
           "ability": "ability:rogue.eviscerate",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 55,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:rogue.combo_point",
+              "who": "self"
+            }
+          },
+          "ability": "ability:rogue.backstab",
           "target": "highest_threat_enemy"
         },
         {
@@ -1175,6 +1603,12 @@
           "target": "self"
         },
         {
+          "priority": 15,
+          "condition": "is_boss_fight",
+          "ability": "ability:hunter.rapid_fire",
+          "target": "self"
+        },
+        {
           "priority": 20,
           "condition": {
             "all_of": [
@@ -1191,6 +1625,16 @@
           "target": "highest_threat_enemy"
         },
         {
+          "priority": 25,
+          "condition": {
+            "enemy_count_gte": {
+              "n": 3
+            }
+          },
+          "ability": "ability:hunter.volley",
+          "target": "all_enemies"
+        },
+        {
           "priority": 30,
           "condition": {
             "enemy_count_gte": {
@@ -1198,6 +1642,28 @@
             }
           },
           "ability": "ability:hunter.multi_shot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 35,
+          "condition": "always",
+          "ability": "ability:hunter.concussive_shot",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 37,
+          "condition": {
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:hunter.scorpid_sting",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "ability": "ability:hunter.scorpid_sting",
           "target": "highest_threat_enemy"
         },
         {
@@ -1270,6 +1736,17 @@
           "target": "self"
         },
         {
+          "priority": 15,
+          "condition": {
+            "enemy_hp_below_bp": {
+              "bp": 2500,
+              "who": "highest_threat"
+            }
+          },
+          "ability": "ability:warlock.shadowburn",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 20,
           "condition": {
             "all_of": [
@@ -1289,7 +1766,9 @@
           "priority": 30,
           "condition": {
             "all_of": [
-              "is_boss_fight",
+              {
+                "not": "is_boss_fight"
+              },
               {
                 "aura_missing_on": {
                   "aura": "aura:warlock.curse_of_weakness",
@@ -1299,6 +1778,22 @@
             ]
           },
           "ability": "ability:warlock.curse_of_weakness",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 35,
+          "condition": {
+            "all_of": [
+              "is_boss_fight",
+              {
+                "aura_missing_on": {
+                  "aura": "aura:warlock.curse_of_the_elements",
+                  "who": "target"
+                }
+              }
+            ]
+          },
+          "ability": "ability:warlock.curse_of_the_elements",
           "target": "highest_threat_enemy"
         },
         {
@@ -1318,6 +1813,17 @@
           "target": "highest_threat_enemy"
         },
         {
+          "priority": 45,
+          "condition": {
+            "aura_missing_on": {
+              "aura": "aura:warlock.immolate",
+              "who": "target"
+            }
+          },
+          "ability": "ability:warlock.immolate",
+          "target": "highest_threat_enemy"
+        },
+        {
           "priority": 50,
           "condition": {
             "self_hp_below_bp": {
@@ -1325,6 +1831,16 @@
             }
           },
           "ability": "ability:warlock.drain_life",
+          "target": "highest_threat_enemy"
+        },
+        {
+          "priority": 55,
+          "condition": {
+            "self_resource_below_bp": {
+              "bp": 4000
+            }
+          },
+          "ability": "ability:warlock.searing_pain",
           "target": "highest_threat_enemy"
         },
         {

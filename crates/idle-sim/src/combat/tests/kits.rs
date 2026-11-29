@@ -663,6 +663,9 @@ fn next_heal_buffs_wait_for_a_hurt_not_dying_ally() {
             "aura:paladin.blessing_of_kings",
             "aura:paladin.blessing_of_wisdom",
             "aura:shaman.mana_spring_totem",
+            // Pool abilities since issue #68 (task I68.5).
+            "aura:paladin.devotion_aura",
+            "aura:shaman.grace_of_air_totem",
         ] {
             let a = aura(&w.db, a);
             for u in PARTY {

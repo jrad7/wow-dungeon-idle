@@ -695,7 +695,10 @@
             "ability:shaman.mana_spring_totem",
             "ability:shaman.lesser_healing_wave",
             "ability:shaman.chain_heal",
-            "ability:shaman.natures_swiftness"
+            "ability:shaman.natures_swiftness",
+            "ability:shaman.lightning_bolt",
+            "ability:shaman.earth_shock",
+            "ability:shaman.grace_of_air_totem"
           ],
           "core": [
             "ability:shaman.healing_wave",
@@ -740,7 +743,9 @@
             "ability:shaman.earth_shock",
             "ability:shaman.stormstrike",
             "ability:shaman.flame_shock",
-            "ability:shaman.grace_of_air_totem"
+            "ability:shaman.grace_of_air_totem",
+            "ability:shaman.mana_spring_totem",
+            "ability:shaman.frost_shock"
           ],
           "core": [
             "ability:shaman.stormstrike",

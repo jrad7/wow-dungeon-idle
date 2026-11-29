@@ -118,6 +118,126 @@
           }
         }
       ]
+    },
+    {
+      "id": "ability:priest.holy_fire",
+      "name": "Holy Fire",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:priest.mind_blast",
+      "name": "Mind Blast",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:priest.shadow_word_pain",
+      "name": "Shadow Word: Pain",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:priest.mind_flay",
+      "name": "Mind Flay",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:priest.starshards",
+      "name": "Starshards",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:priest.holy_nova",
+      "name": "Holy Nova",
+      "icon": "Spell_Holy_HolySmite",
+      "school": "holy",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "holy",
+            "kind": "spell",
+            "flat": 10
+          }
+        }
+      ]
     }
   ]
 }

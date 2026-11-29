@@ -698,7 +698,9 @@
             "ability:paladin.hand_of_reckoning",
             "ability:paladin.holy_shield",
             "ability:paladin.consecration",
-            "ability:paladin.lay_on_hands"
+            "ability:paladin.lay_on_hands",
+            "ability:paladin.blessing_of_kings",
+            "ability:paladin.judgement"
           ],
           "core": [
             "ability:paladin.hand_of_reckoning"
@@ -741,7 +743,10 @@
             "ability:paladin.flash_of_light",
             "ability:paladin.holy_light",
             "ability:paladin.blessing_of_wisdom",
-            "ability:paladin.divine_favor"
+            "ability:paladin.divine_favor",
+            "ability:paladin.lay_on_hands",
+            "ability:paladin.judgement",
+            "ability:paladin.devotion_aura"
           ],
           "core": [
             "ability:paladin.flash_of_light",
@@ -786,7 +791,9 @@
             "ability:paladin.seal_of_command",
             "ability:paladin.crusader_strike",
             "ability:paladin.exorcism",
-            "ability:paladin.hammer_of_wrath"
+            "ability:paladin.hammer_of_wrath",
+            "ability:paladin.consecration",
+            "ability:paladin.hammer_of_justice"
           ],
           "core": [
             "ability:paladin.crusader_strike",

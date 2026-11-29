@@ -210,6 +210,23 @@
           ]
         }
       ]
+    },
+    {
+      "id": "aura:paladin.hammer_of_justice",
+      "name": "Hammer of Justice",
+      "icon": "Spell_Holy_SealOfMight",
+      "kind": "debuff",
+      "school": "holy",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "flag": {
+            "flag": "stunned"
+          }
+        }
+      ]
     }
   ]
 }

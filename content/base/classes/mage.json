@@ -691,7 +691,11 @@
             "ability:mage.fire_blast",
             "ability:mage.flamestrike",
             "ability:mage.scorch",
-            "ability:mage.evocation"
+            "ability:mage.evocation",
+            "ability:mage.frostbolt",
+            "ability:mage.arcane_missiles",
+            "ability:mage.arcane_explosion",
+            "ability:mage.frost_nova"
           ],
           "core": [
             "ability:mage.fireball",

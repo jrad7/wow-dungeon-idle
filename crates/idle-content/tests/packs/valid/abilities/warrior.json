@@ -92,6 +92,126 @@
           }
         }
       ]
+    },
+    {
+      "id": "ability:warrior.rend",
+      "name": "Rend",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.cleave",
+      "name": "Cleave",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.execute",
+      "name": "Execute",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.revenge",
+      "name": "Revenge",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.thunder_clap",
+      "name": "Thunder Clap",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "ability:warrior.sunder_armor",
+      "name": "Sunder Armor",
+      "icon": "INV_Sword_04",
+      "school": "physical",
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "physical",
+            "kind": "melee",
+            "flat": 10
+          }
+        }
+      ]
     }
   ]
 }

@@ -469,8 +469,9 @@ fn trait_gambits_merge_by_priority_then_insertion() {
         (0, GambitSource::Trait(coward)),
         (0, GambitSource::Trait(stalwart)),
     ];
-    // Task 5.2.4: Defensive Stance (12) and Thunder Clap (15) joined, Last Stand (20) left.
-    expected.extend([10, 12, 15, 30, 40, 50, 60, 90].map(|p| (p, GambitSource::Default(list))));
+    // Task 5.2.4: Defensive Stance (12) and Thunder Clap (15) joined, Last Stand (20) left;
+    // issue #68 I68.5 brought Last Stand back at 25.
+    expected.extend([10, 12, 15, 25, 30, 40, 50, 60, 90].map(|p| (p, GambitSource::Default(list))));
     assert_eq!(got, expected);
     let ids: Vec<Option<&str>> = w.unit(0).gambits[..2]
         .iter()
@@ -2562,12 +2563,12 @@ mod gambit_tests {
 
     // Spec 04 §3.8 since issue #68: `unlock_level` locks a creature's rule,
     // never a hero's: a hero's pool abilities are gated by learning
-    // ([ABIL-062], [ABIL-065]), so a level-13 hero casts Last Stand (20).
+    // ([ABIL-062], [ABIL-065]), so a level-13 hero casts the test pack's Late Stand (20).
     #[test]
     fn unlock_level_locks_creatures_only() {
         let mut w = table_world();
         let list = vec![
-            rule(15, "always", "ability:warrior.last_stand", "self"),
+            rule(15, "always", "ability:test.late_stand", "self"),
             rule(90, "always", "basic_attack", "highest_threat_enemy"),
         ];
         um(&mut w, 3).level = 13;
@@ -2579,7 +2580,7 @@ mod gambit_tests {
         assert_eq!(trace.steps[0].skip, None);
         assert_eq!(
             ability(&w, action.unwrap().ability),
-            "ability:warrior.last_stand"
+            "ability:test.late_stand"
         );
     }
 

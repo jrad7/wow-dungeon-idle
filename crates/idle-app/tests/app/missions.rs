@@ -50,7 +50,7 @@ fn command(text: &str) -> Command {
 
 /// A guild of two after a cleared Ragefire Chasm, the invite's first card taken.
 fn after_a_clear() -> Game {
-    let mut game = Game::new(db(), 6);
+    let mut game = Game::new(db(), 7);
     game.apply(command(
         r#"{ "CreateHero": {
             "name": "Hallkeep", "race": "race:orc", "class": "class:warrior",

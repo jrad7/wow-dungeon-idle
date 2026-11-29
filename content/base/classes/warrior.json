@@ -647,7 +647,8 @@
             "ability:warrior.taunt",
             "ability:warrior.thunder_clap",
             "ability:warrior.shield_block",
-            "ability:warrior.revenge"
+            "ability:warrior.revenge",
+            "ability:warrior.last_stand"
           ],
           "core": [
             "ability:warrior.taunt"
@@ -691,7 +692,9 @@
             "ability:warrior.rend",
             "ability:warrior.bloodrage",
             "ability:warrior.cleave",
-            "ability:warrior.execute"
+            "ability:warrior.execute",
+            "ability:warrior.whirlwind",
+            "ability:warrior.pummel"
           ],
           "core": [
             "ability:warrior.heroic_strike",

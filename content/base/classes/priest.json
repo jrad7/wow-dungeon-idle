@@ -692,7 +692,8 @@
             "ability:priest.renew",
             "ability:priest.heal",
             "ability:priest.flash_heal",
-            "ability:priest.dispel_magic"
+            "ability:priest.dispel_magic",
+            "ability:priest.prayer_of_healing"
           ],
           "core": [
             "ability:priest.lesser_heal",
@@ -738,7 +739,9 @@
             "ability:priest.shadow_word_pain",
             "ability:priest.mind_blast",
             "ability:priest.devouring_plague",
-            "ability:priest.vampiric_embrace"
+            "ability:priest.vampiric_embrace",
+            "ability:priest.power_word_shield",
+            "ability:priest.mind_flay"
           ],
           "core": [
             "ability:priest.mind_blast",

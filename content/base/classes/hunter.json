@@ -702,7 +702,11 @@
             "ability:hunter.arcane_shot",
             "ability:hunter.serpent_sting",
             "ability:hunter.multi_shot",
-            "ability:hunter.aimed_shot"
+            "ability:hunter.aimed_shot",
+            "ability:hunter.concussive_shot",
+            "ability:hunter.rapid_fire",
+            "ability:hunter.volley",
+            "ability:hunter.scorpid_sting"
           ],
           "core": [
             "ability:hunter.arcane_shot",

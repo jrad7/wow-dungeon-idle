@@ -389,12 +389,20 @@ fn the_marksmanship_hunter_attacks_in_rfc_at_level_18() {
         // This test reads the kit, not the learning draw (issue #68):
         // everyone knows their whole pool, but the hunter its level-18 kit
         // as before #68 (Aimed Shot unlocked at 20; `unlock_level` no
-        // longer gates a pool ability, so it would take Auto Shot's turns).
+        // longer gates a pool ability, so it would take Auto Shot's turns),
+        // without the four I68.5 added to the pool, which fill the rest.
+        const NOT_THE_OLD_KIT: [&str; 5] = [
+            "ability:hunter.aimed_shot",
+            "ability:hunter.concussive_shot",
+            "ability:hunter.rapid_fire",
+            "ability:hunter.volley",
+            "ability:hunter.scorpid_sting",
+        ];
         for m in &mut game.state.run.as_mut().unwrap().party {
             crate::progression::abilities::whole_pool(&db, &mut m.hero);
             m.hero
                 .abilities
-                .retain(|a| a.ability.as_str() != "ability:hunter.aimed_shot");
+                .retain(|a| !NOT_THE_OLD_KIT.contains(&a.ability.as_str()));
         }
         let mut hunter: Option<UnitId> = None;
         let mut boss_fight = false;

@@ -1,6 +1,11 @@
 {
   "kind": "ability",
   "items": [
+    { "id": "ability:test.late_stand", "name": "Late Stand", "icon": "Spell_Holy_AshesToAshes", "school": "physical",
+      "cooldown_ticks": 1800, "targeting": "self_only",
+      "effects": [ { "apply_aura": { "aura": "aura:warrior.last_stand", "on": "caster" } } ],
+      "unlock_level": 20, "tags": ["defensive"],
+      "notes": "unlock_level 20 for spec 04 §3.8's creature lock: no base ability unlocks above 1 since issue #68 (I68.5)." },
     { "id": "ability:test.claw", "name": "Claw", "icon": "Ability_Druid_Rake", "school": "physical",
       "targeting": { "single": { "side": "enemies" } },
       "effects": [ { "damage": { "school": "physical", "kind": "melee", "coef_bp": 10000, "scaling": "attack_power" } } ],

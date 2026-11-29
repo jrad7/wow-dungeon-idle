@@ -143,7 +143,8 @@ fn expected(phase: Phase, in_fight: bool) -> Stage {
 #[test]
 fn a_save_at_every_run_phase_reopens_where_it_was() {
     let content = content();
-    let mut game = founded(&content, 6);
+    // Seed 7: 6 wipes Ragefire Chasm since issue #68 I68.5, so it never reaches a finished choice.
+    let mut game = founded(&content, 7);
     start_rfc(&mut game);
     let mut saves: Vec<Vec<u8>> = Vec::new();
     let mut seen = BTreeSet::new();

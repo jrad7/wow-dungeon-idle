@@ -57,7 +57,13 @@
             "ability:warrior.heroic_strike",
             "ability:warrior.taunt",
             "ability:warrior.shield_block",
-            "ability:warrior.battle_shout"
+            "ability:warrior.battle_shout",
+            "ability:warrior.rend",
+            "ability:warrior.cleave",
+            "ability:warrior.execute",
+            "ability:warrior.revenge",
+            "ability:warrior.thunder_clap",
+            "ability:warrior.sunder_armor"
           ],
           "core": [
             "ability:warrior.taunt"

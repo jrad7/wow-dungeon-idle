@@ -152,6 +152,23 @@
         }
       ],
       "notes": "Spec 05: heal all allies 20% of shadow damage dealt; approximated as a 10% SP heal per shadow hit."
+    },
+    {
+      "id": "aura:priest.mind_flay",
+      "name": "Mind Flay",
+      "icon": "Spell_Shadow_SiphonMana",
+      "kind": "debuff",
+      "school": "shadow",
+      "scope": "combat",
+      "duration_ticks": 30,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
     }
   ]
 }

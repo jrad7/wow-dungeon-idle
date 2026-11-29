@@ -51,15 +51,14 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
       "visual": {
         "anim": "spell_cast_omni",
         "spell_visual": 158
-      },
-      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+      }
     },
     {
       "id": "ability:mage.fireball",
@@ -126,7 +125,7 @@
           }
         }
       ],
-      "unlock_level": 6,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -160,7 +159,7 @@
           }
         }
       ],
-      "unlock_level": 12,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "aoe",
@@ -201,7 +200,7 @@
           }
         }
       ],
-      "unlock_level": 18,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -226,7 +225,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "utility"
       ],
@@ -234,6 +233,159 @@
         "anim": "spell_channel_omni",
         "spell_visual": 2756
       }
+    },
+    {
+      "id": "ability:mage.frostbolt",
+      "name": "Frostbolt",
+      "icon": "Spell_Frost_FrostBolt02",
+      "school": "frost",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 900
+      },
+      "cast_ticks": 15,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 15,
+            "coef_bp": 46000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:mage.frostbolt"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 13
+      }
+    },
+    {
+      "id": "ability:mage.arcane_missiles",
+      "name": "Arcane Missiles",
+      "icon": "Spell_Nature_StarFall",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1200
+      },
+      "cast_ticks": 25,
+      "cooldown_ticks": 120,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "coef_bp": 60000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_channel_directed",
+        "spell_visual": 262
+      },
+      "notes": "A channel approximated as one cast and one hit (spec 05 §9)."
+    },
+    {
+      "id": "ability:mage.arcane_explosion",
+      "name": "Arcane Explosion",
+      "icon": "Spell_Nature_WispSplode",
+      "school": "arcane",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 1200
+      },
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "arcane",
+            "kind": "spell",
+            "coef_bp": 10000,
+            "scaling": "spell_power"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 965
+      },
+      "cooldown_ticks": 60,
+      "notes": "Vanilla has no cooldown; 60 ticks so it does not take every turn from Fireball against two enemies."
+    },
+    {
+      "id": "ability:mage.frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "school": "frost",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 700
+      },
+      "cooldown_ticks": 250,
+      "targeting": {
+        "side": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "coef_bp": 3500,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:mage.frost_nova"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell",
+        "aoe"
+      ],
+      "visual": {
+        "anim": "spell_cast_omni",
+        "spell_visual": 17
+      },
+      "notes": "The root is a heavy attack slow: no flag stops only movement."
     }
   ]
 }

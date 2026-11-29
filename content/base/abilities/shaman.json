@@ -84,7 +84,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -117,7 +117,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "heal"
       ],
@@ -151,7 +151,7 @@
           }
         }
       ],
-      "unlock_level": 16,
+      "unlock_level": 1,
       "tags": [
         "heal",
         "aoe",
@@ -177,7 +177,7 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
@@ -207,15 +207,14 @@
           }
         }
       ],
-      "unlock_level": 2,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
       "visual": {
         "anim": "spell_cast_omni",
         "spell_visual": 319
-      },
-      "notes": "Spec 05 lists level 1; moved to 2 so exactly one kit ability unlocks at 1 [ABIL-040]."
+      }
     },
     {
       "id": "ability:shaman.lightning_bolt",
@@ -277,7 +276,7 @@
           }
         }
       ],
-      "unlock_level": 4,
+      "unlock_level": 1,
       "tags": [
         "spell"
       ],
@@ -325,7 +324,7 @@
           }
         }
       ],
-      "unlock_level": 8,
+      "unlock_level": 1,
       "tags": [
         "melee"
       ],
@@ -363,7 +362,7 @@
           }
         }
       ],
-      "unlock_level": 10,
+      "unlock_level": 1,
       "tags": [
         "spell",
         "dot"
@@ -394,13 +393,53 @@
           }
         }
       ],
-      "unlock_level": 20,
+      "unlock_level": 1,
       "tags": [
         "buff"
       ],
       "visual": {
         "anim": "spell_cast_omni",
         "spell_visual": 319
+      }
+    },
+    {
+      "id": "ability:shaman.frost_shock",
+      "name": "Frost Shock",
+      "icon": "Spell_Frost_FrostShock",
+      "school": "frost",
+      "cost": {
+        "resource": "mana",
+        "percent_bp": 900
+      },
+      "cooldown_ticks": 150,
+      "targeting": {
+        "single": {
+          "side": "enemies"
+        }
+      },
+      "effects": [
+        {
+          "damage": {
+            "school": "frost",
+            "kind": "spell",
+            "flat": 20,
+            "coef_bp": 6000,
+            "scaling": "spell_power"
+          }
+        },
+        {
+          "apply_aura": {
+            "aura": "aura:shaman.frost_shock"
+          }
+        }
+      ],
+      "unlock_level": 1,
+      "tags": [
+        "spell"
+      ],
+      "visual": {
+        "anim": "spell_cast_directed",
+        "spell_visual": 144
       }
     }
   ]

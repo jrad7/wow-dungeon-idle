@@ -1,6 +1,6 @@
 {
   "name": "wc_seed3",
-  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
+  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
   "seed": 3,
   "commands": [
     [
@@ -43,11 +43,27 @@
       }
     ],
     [
-      5009,
+      5059,
       "AcknowledgeSummary"
     ],
     [
-      5009,
+      5059,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:ragefire_chasm",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      10981,
+      "AcknowledgeSummary"
+    ],
+    [
+      10981,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,10 +75,10 @@
       }
     ]
   ],
-  "ticks": 6616,
+  "ticks": 17956,
   "expect": {
-    "event_hash": "blake3:ce3573d876050f5c4aa8cc88b7cb8504eefdb2f5ff12b69399867099dfa53398",
-    "state_hash": "blake3:6b8da72d25584a03977c71712f073ffa4c73a77e1d063c0061925726bde5e4f1",
+    "event_hash": "blake3:215f025f43433e2bacb4aaaedff8c48e20c8fc696be607b60a67d1f04ba83b77",
+    "state_hash": "blake3:8880b24cc34006f85527e4e13b19953d3a62de9f9ba66145a29277bea2a5b18f",
     "outcome": "wiped"
   }
 }

@@ -6311,10 +6311,12 @@ interface/icons/ability_golemthunderclap.blp
 interface/icons/ability_gouge.blp
 interface/icons/ability_hibernation.blp
 interface/icons/ability_hunter_aspectofthemonkey.blp
+interface/icons/ability_hunter_criticalshot.blp
 interface/icons/ability_hunter_pet_bear.blp
 interface/icons/ability_hunter_pet_cat.blp
 interface/icons/ability_hunter_pet_hyena.blp
 interface/icons/ability_hunter_quickshot.blp
+interface/icons/ability_hunter_runningshot.blp
 interface/icons/ability_hunter_snipershot.blp
 interface/icons/ability_hunter_swiftstrike.blp
 interface/icons/ability_impalingbolt.blp
@@ -7238,6 +7240,7 @@ interface/icons/spell_shadow_rainoffire.blp
 interface/icons/spell_shadow_raisedead.blp
 interface/icons/spell_shadow_requiem.blp
 interface/icons/spell_shadow_ritualofsacrifice.blp
+interface/icons/spell_shadow_scourgebuild.blp
 interface/icons/spell_shadow_shadetruesight.blp
 interface/icons/spell_shadow_shadowbolt.blp
 interface/icons/spell_shadow_shadowform.blp

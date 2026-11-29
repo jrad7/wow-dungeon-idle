@@ -122,6 +122,23 @@
       "tags": [
         "buff"
       ]
+    },
+    {
+      "id": "aura:shaman.frost_shock",
+      "name": "Frost Shock",
+      "icon": "Spell_Frost_FrostShock",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 80,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
     }
   ]
 }

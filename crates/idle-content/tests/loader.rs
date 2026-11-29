@@ -296,12 +296,11 @@ const BROKEN: &[&str] = &[
     "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[2] uses `ability:priest.renew`, which this unit cannot use (not in its kit, talents, or basic attack)",
     "error: broken/classes.json: spec:broken.dps: gambits: gambit:priest.holy.default gambits[3] uses `ability:priest.smite`, which this unit cannot use (not in its kit, talents, or basic attack)",
     "error: broken/classes.json: spec:broken.dps: core: must list at least one pool ability [ABIL-062]",
-    "error: broken/classes.json: spec:broken.dps: kit: kit has 1 abilities; needs 4..=7 [ABIL-040]",
+    "error: broken/classes.json: spec:broken.dps: kit: the pool has 1 distinct abilities; a spec needs at least 8 [ABIL-040]",
     "error: broken/classes.json: spec:broken.dps: talents: spec:broken.dps has 0 talent(s) at tier 2; each tier offers 2-3",
     "error: broken/classes.json: spec:priest.holy: core: must list at least one pool ability [ABIL-062]",
-    "error: broken/classes.json: spec:priest.holy: kit: kit has 0 abilities; needs 4..=7 [ABIL-040]",
-    "error: broken/classes.json: spec:priest.holy: kit: 0 kit abilities unlock at level 1; exactly one must [ABIL-040]",
-    "error: broken/classes.json: spec:priest.holy: kit: a healer kit needs at least 2 direct heals (single-ally target, heal effect); has 0 [ABIL-040]",
+    "error: broken/classes.json: spec:priest.holy: kit: the pool has 0 distinct abilities; a spec needs at least 8 [ABIL-040]",
+    "error: broken/classes.json: class:broken: specs: the spec pools hold 1 distinct abilities; a class needs at least 10 [ABIL-040]",
     "error: broken/abilities.json: ability:broken.deep: effects[0]: chance/conditional nested deeper than 3 [ABIL-013]",
     "error: broken/abilities.json: ability:broken.no_adjacent: targeting.primary_plus_adjacent.n: must be >= 1; a lone target is `single` [ABIL-034]",
     "error: broken/abilities.json: ability:broken.empty: effects: an ability needs at least one effect",
@@ -691,7 +690,7 @@ fn rarity_auras_match_tuning() {
     );
 }
 
-// [ABIL-040] tank kits need exactly one early taunt; [ABIL-041] party buffs
+// [ABIL-040] a tank's pool needs exactly one taunt; [ABIL-041] party buffs
 // need a party group.
 #[test]
 fn kit_and_party_buff_rules() {
@@ -708,7 +707,9 @@ fn kit_and_party_buff_rules() {
     });
     let errs = errors_of(load_files(&files));
     assert_eq!(errs.len(), 2, "{errs:#?}");
-    assert!(errs[0].contains("spec:warrior.protection: kit: a tank kit needs exactly one taunt"));
+    assert!(
+        errs[0].contains("spec:warrior.protection: kit: a tank's pool needs exactly one taunt")
+    );
     assert!(
         errs[1]
             .contains("aura:warrior.battle_shout: unique_group: party buff needs a unique_group")

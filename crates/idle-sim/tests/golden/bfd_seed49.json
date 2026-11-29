@@ -1,6 +1,6 @@
 {
   "name": "bfd_seed49",
-  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
+  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
   "seed": 49,
   "commands": [
     [
@@ -43,11 +43,11 @@
       }
     ],
     [
-      4343,
+      4292,
       "AcknowledgeSummary"
     ],
     [
-      4343,
+      4292,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      16254,
+      16296,
       "AcknowledgeSummary"
     ],
     [
-      16254,
+      16296,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      19449,
+      20093,
       "AcknowledgeSummary"
     ],
     [
-      19449,
+      20093,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      24573,
+      24921,
       "AcknowledgeSummary"
     ],
     [
-      24573,
+      24921,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      26167,
+      30277,
       "AcknowledgeSummary"
     ],
     [
-      26167,
+      30277,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -123,43 +123,11 @@
       }
     ],
     [
-      30778,
+      34788,
       "AcknowledgeSummary"
     ],
     [
-      30778,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:shadowfang_keep",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      34076,
-      "AcknowledgeSummary"
-    ],
-    [
-      34076,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:shadowfang_keep",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      38331,
-      "AcknowledgeSummary"
-    ],
-    [
-      38331,
+      34788,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -171,10 +139,10 @@
       }
     ]
   ],
-  "ticks": 41763,
+  "ticks": 38066,
   "expect": {
-    "event_hash": "blake3:3a4b0933456145faeb1d94ae0a08e6407768780dbd9247949c119610c4401f70",
-    "state_hash": "blake3:ba8b8f8364c65435be6e10071631acab714611f76b2f5427ebb7ea383e42cf2b",
+    "event_hash": "blake3:d56fdf276931a3552dad182a04900067145ad2c3beb8b6de301f656f3105b0ad",
+    "state_hash": "blake3:590997a98c6514cb136e193ccdc62bda0ce5e6a6d3e24a591aa86a1302c1bb6d",
     "outcome": "wiped"
   }
 }

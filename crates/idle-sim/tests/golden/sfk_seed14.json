@@ -1,6 +1,6 @@
 {
   "name": "sfk_seed14",
-  "content_hash": "blake3:f1c7ce8457382dd7537e72186e227ba1532b0f26a739a556ff59fc0aa2137983",
+  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
   "seed": 14,
   "commands": [
     [
@@ -43,11 +43,11 @@
       }
     ],
     [
-      4399,
+      4877,
       "AcknowledgeSummary"
     ],
     [
-      4399,
+      4877,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15131,
+      16113,
       "AcknowledgeSummary"
     ],
     [
-      15131,
+      16113,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,14 +75,14 @@
       }
     ],
     [
-      19883,
+      19440,
       "AcknowledgeSummary"
     ],
     [
-      19883,
+      19440,
       {
         "StartRun": {
-          "dungeon": "dungeon:shadowfang_keep",
+          "dungeon": "dungeon:deadmines",
           "guild_members": [
             1
           ],
@@ -91,11 +91,107 @@
       }
     ],
     [
-      24563,
+      24692,
       "AcknowledgeSummary"
     ],
     [
-      24563,
+      24692,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      29231,
+      "AcknowledgeSummary"
+    ],
+    [
+      29231,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      32288,
+      "AcknowledgeSummary"
+    ],
+    [
+      32288,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      36562,
+      "AcknowledgeSummary"
+    ],
+    [
+      36562,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      39723,
+      "AcknowledgeSummary"
+    ],
+    [
+      39723,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      44048,
+      "AcknowledgeSummary"
+    ],
+    [
+      44048,
+      {
+        "StartRun": {
+          "dungeon": "dungeon:deadmines",
+          "guild_members": [
+            1
+          ],
+          "modifiers": []
+        }
+      }
+    ],
+    [
+      49298,
+      "AcknowledgeSummary"
+    ],
+    [
+      49298,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -107,10 +203,10 @@
       }
     ]
   ],
-  "ticks": 28514,
+  "ticks": 54240,
   "expect": {
-    "event_hash": "blake3:f165995e810c3c07a5ec935fe32124cf0a1b5e9cc2cf0dd0bded16c902867fdb",
-    "state_hash": "blake3:462e278d6c5a0899de99a6b8b8e8748d257134fa23536f71ef0da0989b0d8491",
+    "event_hash": "blake3:680b476efd5ddab2fee2945196c40b306553523a46c592594d2d02ebfe520095",
+    "state_hash": "blake3:091bd8e96a46a6390318f8d8ee67dd29e6695e3d2f92c7415d4ac5d4851e339e",
     "outcome": "cleared"
   }
 }

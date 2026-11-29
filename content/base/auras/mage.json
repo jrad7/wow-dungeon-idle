@@ -72,6 +72,40 @@
           }
         }
       ]
+    },
+    {
+      "id": "aura:mage.frostbolt",
+      "name": "Frostbolt",
+      "icon": "Spell_Frost_FrostBolt02",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 50,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "aura:mage.frost_nova",
+      "name": "Frost Nova",
+      "icon": "Spell_Frost_FrostNova",
+      "kind": "debuff",
+      "school": "frost",
+      "scope": "combat",
+      "duration_ticks": 60,
+      "dispellable": true,
+      "modifiers": [
+        {
+          "atb_rate": {
+            "bp": -5000
+          }
+        }
+      ]
     }
   ]
 }
