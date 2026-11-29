@@ -152,6 +152,7 @@ impl Router {
             | EventKind::XpGained { .. }
             | EventKind::TalentTierUnlocked { .. }
             | EventKind::AbilityLearned { .. }
+            | EventKind::AbilityUpgraded { .. }
             | EventKind::TalentPicked { .. }
             | EventKind::LootDropped { .. }
             | EventKind::LootRollsHeld { .. }

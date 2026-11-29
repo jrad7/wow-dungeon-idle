@@ -59,11 +59,11 @@
       }
     ],
     [
-      16420,
+      16421,
       "AcknowledgeSummary"
     ],
     [
-      16420,
+      16421,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -77,8 +77,8 @@
   ],
   "ticks": 19677,
   "expect": {
-    "event_hash": "blake3:d52d487ce679161b43aafa64ee22552b16b48226924eaf61aa5b446e26d01194",
-    "state_hash": "blake3:52272ee70acfed24ba48eca763208d36e2f4b0b3083bfb36d9dd73f8172f9adc",
+    "event_hash": "blake3:0226b11ad782dfe2bde4cf34c7508fe3787155e2d2daaa628b619a9add2fb3de",
+    "state_hash": "blake3:3776cecb496e2c488d643975a71ce955613effc861728c4455f54c21039e0de1",
     "outcome": "wiped"
   }
 }

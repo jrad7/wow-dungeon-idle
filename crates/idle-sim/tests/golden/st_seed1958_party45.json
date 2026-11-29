@@ -43,11 +43,11 @@
       }
     ],
     [
-      4651,
+      4650,
       "AcknowledgeSummary"
     ],
     [
-      4651,
+      4650,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15834,
+      15833,
       "AcknowledgeSummary"
     ],
     [
-      15834,
+      15833,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      25467,
+      25468,
       "AcknowledgeSummary"
     ],
     [
-      25467,
+      25468,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      73550,
+      73551,
       "AcknowledgeSummary"
     ],
     [
-      73550,
+      73551,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      82102,
+      82103,
       "AcknowledgeSummary"
     ],
     [
-      82102,
+      82103,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -361,11 +361,11 @@
       }
     ],
     [
-      87380,
+      87381,
       "AcknowledgeSummary"
     ],
     [
-      87380,
+      87381,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -375,11 +375,11 @@
       }
     ],
     [
-      94157,
+      94156,
       "AcknowledgeSummary"
     ],
     [
-      94157,
+      94156,
       {
         "StartRun": {
           "dungeon": "dungeon:maraudon",
@@ -389,11 +389,11 @@
       }
     ],
     [
-      102897,
+      103012,
       "AcknowledgeSummary"
     ],
     [
-      102897,
+      103012,
       {
         "StartRun": {
           "dungeon": "dungeon:sunken_temple",
@@ -403,11 +403,11 @@
       }
     ],
     [
-      112097,
+      112213,
       "AcknowledgeSummary"
     ],
     [
-      112097,
+      112213,
       {
         "StartRun": {
           "dungeon": "dungeon:sunken_temple",
@@ -417,10 +417,10 @@
       }
     ]
   ],
-  "ticks": 114016,
+  "ticks": 114132,
   "expect": {
-    "event_hash": "blake3:7c68419d5dadf2d09a2876699dd8d05e502815d546ad881d5bac6c736792b44e",
-    "state_hash": "blake3:7e13b766b5a072920e9a15409ddd66d107c7fa67b6e0fc155c1f0baf638df61a",
+    "event_hash": "blake3:19de32c169f2ab4ca725338d61e203244f0b012bcc27a259fccd644440c1cfbe",
+    "state_hash": "blake3:78fd42fc45b23e438a448c78b37f0330d3abf73884c06d65ee3798e219f6269d",
     "outcome": "wiped"
   }
 }

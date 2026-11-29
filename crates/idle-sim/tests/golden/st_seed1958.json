@@ -43,11 +43,11 @@
       }
     ],
     [
-      4651,
+      4650,
       "AcknowledgeSummary"
     ],
     [
-      4651,
+      4650,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15834,
+      15833,
       "AcknowledgeSummary"
     ],
     [
-      15834,
+      15833,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      25467,
+      25468,
       "AcknowledgeSummary"
     ],
     [
-      25467,
+      25468,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      73550,
+      73551,
       "AcknowledgeSummary"
     ],
     [
-      73550,
+      73551,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      82102,
+      82103,
       "AcknowledgeSummary"
     ],
     [
-      82102,
+      82103,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -361,11 +361,11 @@
       }
     ],
     [
-      87380,
+      87381,
       "AcknowledgeSummary"
     ],
     [
-      87380,
+      87381,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -375,11 +375,11 @@
       }
     ],
     [
-      94157,
+      94156,
       "AcknowledgeSummary"
     ],
     [
-      94157,
+      94156,
       {
         "StartRun": {
           "dungeon": "dungeon:maraudon",
@@ -389,11 +389,11 @@
       }
     ],
     [
-      102897,
+      103012,
       "AcknowledgeSummary"
     ],
     [
-      102897,
+      103012,
       {
         "StartRun": {
           "dungeon": "dungeon:sunken_temple",
@@ -403,10 +403,10 @@
       }
     ]
   ],
-  "ticks": 112097,
+  "ticks": 112213,
   "expect": {
-    "event_hash": "blake3:108ad457af70830627879c479c9277709130fe58dc1ffef278b5b3a292b4bc81",
-    "state_hash": "blake3:ac1d62af80d58c1eb97b65d5c2742c80e6c8cac6de403b75fb1f6062b75518e5",
+    "event_hash": "blake3:4abb416500c5fd77d6c27f265f64ea3f711e4424aa496120a422eb871361ac3f",
+    "state_hash": "blake3:3254fd6f04e9ca2255ed76c7c1b722d6ce4261891fb7bba39d115155b6d1c61c",
     "outcome": "cleared"
   }
 }

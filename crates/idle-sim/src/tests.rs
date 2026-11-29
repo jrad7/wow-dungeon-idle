@@ -204,6 +204,11 @@ fn sample(kind: CommandKind) -> Command {
             hero: HeroId(1),
             talent: TalentId::new("talent:warrior.protection.t10a").unwrap(),
         },
+        CommandKind::ApplyBook => Command::ApplyBook {
+            hero: HeroId(1),
+            ability: idle_content::id::AbilityId::new("ability:warrior.taunt").unwrap(),
+            item: ItemInstanceId(1),
+        },
         CommandKind::ChangeSpec => Command::ChangeSpec {
             hero: HeroId(1),
             spec: SpecId::new("spec:warrior.protection").unwrap(),
@@ -267,6 +272,7 @@ fn command_matrix_matches_spec() {
         (CommandKind::SellItem, ".XX......"),
         (CommandKind::DestroyItem, ".XX......"),
         (CommandKind::PickTalent, ".XX......"),
+        (CommandKind::ApplyBook, ".XX......"),
         (CommandKind::ChangeSpec, ".XX......"),
         (CommandKind::DismissHero, ".XX......"),
         (CommandKind::RenameGuild, ".XX......"),

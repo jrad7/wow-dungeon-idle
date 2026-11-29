@@ -10,16 +10,20 @@
 //!
 //! [`roll_start`] makes a new hero's list (spec 07 §3.4 step 11), [`refill`]
 //! tops up a loaded hero (spec 11 §3.6), and [`learn_at`] is the level-up
-//! step (`[PROG-071]`).
+//! step (`[PROG-071]`). [`apply_book`] is the `ApplyBook` command
+//! (`[PROG-073]`).
 
 use idle_content::ContentDb;
 use idle_content::classes::SpecDef;
 use idle_content::common::Rarity;
-use idle_content::id::SpecId;
+use idle_content::id::{AbilityId, SpecId};
 use idle_content::tuning::AbilityTuning;
 
+use crate::Ctx;
+use crate::commands::CommandError;
+use crate::events::EventKind;
 use crate::rng::{Rng, Stream};
-use crate::state::{Hero, LearnedAbility};
+use crate::state::{Hero, HeroId, ItemInstanceId, LearnedAbility};
 
 /// How many abilities a hero at `level` knows (`[ABIL-063]`):
 /// `start_count` plus each `learn_levels` entry at or below `level`, capped
@@ -122,6 +126,80 @@ fn draw(
         ability: left[i].clone(),
         quality,
     })
+}
+
+/// `Command::ApplyBook` (spec 08 §3.8, `[PROG-073]`): `hero` is on the
+/// roster (busy on a mission is fine), `ability` is in its learned list
+/// below Epic, and `item` is an unquarantined instance in `Guild.bank` whose
+/// def has `ability_book`. Takes one from the stack (the instance goes at
+/// 0), raises the quality by `ability_book` steps capped at Epic, and emits
+/// `AbilityUpgraded`. Every check runs before any change (`[SIM-003]`).
+pub(crate) fn apply_book(
+    ctx: &mut Ctx<'_>,
+    hero: HeroId,
+    ability: &AbilityId,
+    item: ItemInstanceId,
+) -> Result<(), CommandError> {
+    let content = ctx.content;
+    let guild = ctx
+        .state
+        .guild
+        .as_mut()
+        .filter(|g| g.roster.contains(&hero))
+        .ok_or(CommandError::NotInRoster(hero))?;
+    if content.by_id(ability).is_none() {
+        return Err(CommandError::UnknownContent(ability.as_str().to_owned()));
+    }
+    let at = guild
+        .bank
+        .items
+        .iter()
+        .position(|i| i.id == item && !i.quarantined)
+        .ok_or(CommandError::NotABankBook(item))?;
+    let steps = content
+        .by_id(&guild.bank.items[at].def)
+        .and_then(|d| d.ability_book)
+        .ok_or(CommandError::NotABankBook(item))?;
+    let h = guild
+        .heroes
+        .get_mut(&hero)
+        .ok_or(CommandError::NotInRoster(hero))?;
+    let learned = h
+        .abilities
+        .iter_mut()
+        .find(|a| &a.ability == ability)
+        .ok_or_else(|| CommandError::AbilityNotLearned {
+            hero,
+            ability: ability.as_str().to_owned(),
+        })?;
+    if learned.quality == Rarity::Epic {
+        return Err(CommandError::AbilityAtMaxQuality {
+            hero,
+            ability: ability.as_str().to_owned(),
+        });
+    }
+    let now_at = Rarity::ALL
+        .iter()
+        .position(|&r| r == learned.quality)
+        .unwrap_or(0)
+        .saturating_add(usize::from(steps))
+        .min(Rarity::ALL.len() - 1);
+    learned.quality = Rarity::ALL[now_at];
+    let quality = learned.quality;
+    let stack = &mut guild.bank.items[at];
+    stack.count = stack.count.saturating_sub(1);
+    if stack.count == 0 {
+        guild.bank.items.remove(at);
+    }
+    ctx.events.emit(
+        ctx.state.tick,
+        EventKind::AbilityUpgraded {
+            hero,
+            ability: ability.as_str().to_owned(),
+            quality,
+        },
+    );
+    Ok(())
 }
 
 /// Test heroes that know their spec's whole pool at Common, so a scenario

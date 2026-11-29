@@ -75,11 +75,11 @@
       }
     ],
     [
-      18514,
+      18513,
       "AcknowledgeSummary"
     ],
     [
-      18514,
+      18513,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      29234,
+      29233,
       "AcknowledgeSummary"
     ],
     [
-      29234,
+      29233,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      33810,
+      33809,
       "AcknowledgeSummary"
     ],
     [
-      33810,
+      33809,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      36496,
+      36494,
       "AcknowledgeSummary"
     ],
     [
-      36496,
+      36494,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -139,11 +139,11 @@
       }
     ],
     [
-      38026,
+      38023,
       "AcknowledgeSummary"
     ],
     [
-      38026,
+      38023,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -155,11 +155,11 @@
       }
     ],
     [
-      43086,
+      43085,
       "AcknowledgeSummary"
     ],
     [
-      43086,
+      43085,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -171,11 +171,11 @@
       }
     ],
     [
-      45303,
+      45302,
       "AcknowledgeSummary"
     ],
     [
-      45303,
+      45302,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -187,11 +187,11 @@
       }
     ],
     [
-      49446,
+      49445,
       "AcknowledgeSummary"
     ],
     [
-      49446,
+      49445,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -203,11 +203,11 @@
       }
     ],
     [
-      55510,
+      55506,
       "AcknowledgeSummary"
     ],
     [
-      55510,
+      55506,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -219,10 +219,10 @@
       }
     ]
   ],
-  "ticks": 56322,
+  "ticks": 56318,
   "expect": {
-    "event_hash": "blake3:5c73278fea60d02ccc233f6947aa858ca8745edd85c5052ac8f28a7759aef012",
-    "state_hash": "blake3:f2c95e569f83d3573d1c7ae0342240d642e21e07a583ae0ee6f3a8093e39d20a",
+    "event_hash": "blake3:424a43555fbeb0333435a93c56a2633054acf618215380a1633b3c300ec34e63",
+    "state_hash": "blake3:2d22acca102274562c14962aca83ed8a5717009816ab8933dda97c05d62f7cd8",
     "outcome": "wiped"
   }
 }

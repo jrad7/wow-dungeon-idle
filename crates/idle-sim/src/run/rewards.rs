@@ -1,6 +1,6 @@
 //! The reward step after a won fight, and loot that lands in the bag:
 //! spec 06 §3.4–§3.5, spec 08 §3.1, §3.7. Tags: RUN-008, RUN-014,
-//! PROG-001, PROG-050, PROG-062.
+//! PROG-001, PROG-050, PROG-062, PROG-072.
 
 use idle_content::ContentDb;
 use idle_content::key::{CreatureKey, LootTableKey};
@@ -229,6 +229,7 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
         .and_then(|d| d.boss_loot_floor.as_ref())
         .and_then(|l| content.key(l));
     let mut coin = 0u64;
+    let mut book_rolls: Vec<LootSource> = Vec::new();
     for &(i, k, creature) in &kills {
         let def = content.get(creature);
         let table = def.loot.as_ref().and_then(|l| content.key(l));
@@ -262,8 +263,63 @@ pub(crate) fn pay(ctx: &mut Ctx<'_>, won: usize) {
             let rolled = drop_table(ctx, floor, loot_mult_bp, m.coin_bp, &from);
             coin = coin.saturating_add(rolled);
         }
+        if boss {
+            book_rolls.push(from);
+        }
+    }
+    // The ability book (`[PROG-072]`): one draw per boss kill, after every
+    // other loot draw of the phase, so the drops above keep their draws.
+    for from in &book_rolls {
+        book(ctx, from);
     }
     gold(ctx, coin);
+}
+
+/// One boss kill's ability-book draw (`[PROG-072]`, spec 08 §3.7): a
+/// `roll_bp(loot)` below `tuning:loot.book_drop_bp` drops one of the pack's
+/// book item into the bag, with a `LootDropped` naming the kill. Not scaled
+/// by `loot_mult_bp`. No draw while `book_drop_bp` is 0 or the pack has no
+/// book (a test pack), so such packs keep their loot draws.
+fn book(ctx: &mut Ctx<'_>, from: &LootSource) {
+    let content = ctx.content;
+    let chance = content.tuning().loot.book_drop_bp;
+    if chance == 0 {
+        return;
+    }
+    let Some(def) = content
+        .table::<idle_content::id::kind::Item>()
+        .iter()
+        .find(|(_, i)| i.ability_book.is_some())
+        .map(|(_, i)| i.id.clone())
+    else {
+        return;
+    };
+    let state = &mut *ctx.state;
+    if state.run.is_none() || state.rng.roll_bp(Stream::Loot, "ability_book") >= chance {
+        return;
+    }
+    let now = state.tick;
+    let id = state.ids.item();
+    let Some(run) = state.run.as_mut() else {
+        return;
+    };
+    ctx.events.emit(
+        now,
+        EventKind::LootDropped {
+            item_instance: id,
+            item: def.as_str().to_owned(),
+            count: 1,
+            from: from.clone(),
+        },
+    );
+    run.loot_bag.push(ItemInstance {
+        id,
+        def,
+        count: 1,
+        obtained: (run.id, now),
+        bound_to: None,
+        quarantined: false,
+    });
 }
 
 /// Whether the run's loot bag holds an Uncommon-or-better equipment item at

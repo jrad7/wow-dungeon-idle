@@ -43,11 +43,11 @@
       }
     ],
     [
-      4651,
+      4650,
       "AcknowledgeSummary"
     ],
     [
-      4651,
+      4650,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15834,
+      15833,
       "AcknowledgeSummary"
     ],
     [
-      15834,
+      15833,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      25467,
+      25468,
       "AcknowledgeSummary"
     ],
     [
-      25467,
+      25468,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      73550,
+      73551,
       "AcknowledgeSummary"
     ],
     [
-      73550,
+      73551,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      82102,
+      82103,
       "AcknowledgeSummary"
     ],
     [
-      82102,
+      82103,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -361,11 +361,11 @@
       }
     ],
     [
-      87380,
+      87381,
       "AcknowledgeSummary"
     ],
     [
-      87380,
+      87381,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -375,11 +375,11 @@
       }
     ],
     [
-      94157,
+      94156,
       "AcknowledgeSummary"
     ],
     [
-      94157,
+      94156,
       {
         "StartRun": {
           "dungeon": "dungeon:maraudon",
@@ -389,11 +389,11 @@
       }
     ],
     [
-      102897,
+      103012,
       "AcknowledgeSummary"
     ],
     [
-      102897,
+      103012,
       {
         "StartRun": {
           "dungeon": "dungeon:sunken_temple",
@@ -403,11 +403,11 @@
       }
     ],
     [
-      112097,
+      112213,
       "AcknowledgeSummary"
     ],
     [
-      112097,
+      112213,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_detention_block",
@@ -417,11 +417,11 @@
       }
     ],
     [
-      120159,
+      120276,
       "AcknowledgeSummary"
     ],
     [
-      120159,
+      120276,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -431,11 +431,11 @@
       }
     ],
     [
-      122275,
+      122392,
       "AcknowledgeSummary"
     ],
     [
-      122275,
+      122392,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -445,11 +445,11 @@
       }
     ],
     [
-      129545,
+      129660,
       "AcknowledgeSummary"
     ],
     [
-      129545,
+      129660,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_lower",
@@ -459,11 +459,11 @@
       }
     ],
     [
-      136949,
+      137064,
       "AcknowledgeSummary"
     ],
     [
-      136949,
+      137064,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_upper",
@@ -473,11 +473,11 @@
       }
     ],
     [
-      142722,
+      142837,
       "AcknowledgeSummary"
     ],
     [
-      142722,
+      142837,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_upper",
@@ -487,11 +487,11 @@
       }
     ],
     [
-      148297,
+      148413,
       "AcknowledgeSummary"
     ],
     [
-      148297,
+      148413,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_east",
@@ -501,11 +501,11 @@
       }
     ],
     [
-      152199,
+      152315,
       "AcknowledgeSummary"
     ],
     [
-      152199,
+      152315,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_east",
@@ -515,11 +515,11 @@
       }
     ],
     [
-      158064,
+      158180,
       "AcknowledgeSummary"
     ],
     [
-      158064,
+      158180,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_west",
@@ -529,11 +529,11 @@
       }
     ],
     [
-      163906,
+      164022,
       "AcknowledgeSummary"
     ],
     [
-      163906,
+      164022,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_north",
@@ -543,11 +543,11 @@
       }
     ],
     [
-      169817,
+      169933,
       "AcknowledgeSummary"
     ],
     [
-      169817,
+      169933,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_north",
@@ -557,11 +557,11 @@
       }
     ],
     [
-      175639,
+      175755,
       "AcknowledgeSummary"
     ],
     [
-      175639,
+      175755,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_north",
@@ -571,11 +571,11 @@
       }
     ],
     [
-      181934,
+      182050,
       "AcknowledgeSummary"
     ],
     [
-      181934,
+      182050,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_north",
@@ -585,11 +585,11 @@
       }
     ],
     [
-      187203,
+      187319,
       "AcknowledgeSummary"
     ],
     [
-      187203,
+      187319,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_north",
@@ -599,10 +599,10 @@
       }
     ]
   ],
-  "ticks": 188966,
+  "ticks": 189082,
   "expect": {
-    "event_hash": "blake3:1162041f64bc891b264ec82123ca4efc2b33185cf8faab8cdb1946f417a5eb22",
-    "state_hash": "blake3:46d4e5bcec03dd965b68b3998420f8986d14ea434de69ea7baaf911d73a28bef",
+    "event_hash": "blake3:31f77886f5a437048cf429be02ca82d44c110ceab8ca968bf63df9b8490ad38c",
+    "state_hash": "blake3:97f8c9002c2beedc537be17cdd48aa03005382f1d7022e18095b409e2b75ac3d",
     "outcome": "wiped"
   }
 }

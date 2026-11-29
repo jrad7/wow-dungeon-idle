@@ -22,8 +22,8 @@ use crate::guild::roster;
 use crate::progression;
 use crate::run::{self, modifiers, rewards};
 use crate::state::{
-    ClearRecord, FightSite, Guild, HeroId, HeroStats, PartyMember, PartyMemberRecord, Progress,
-    Run, RunOutcome, RunPhase, RunRecord, Tick, WipeSite,
+    ClearRecord, FightSite, Guild, HeroId, HeroStats, ItemInstance, PartyMember, PartyMemberRecord,
+    Progress, Run, RunOutcome, RunPhase, RunRecord, Tick, WipeSite,
 };
 
 /// Basis points for 100%.
@@ -264,7 +264,11 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
     let mut items = std::mem::take(&mut run.loot_bag);
     // Every item no one won by a roll goes to a guild hero by the quiet
     // roll, in bag order (`[PROG-059]`); a guild win is already bound.
-    for item in items.iter_mut().filter(|i| i.bound_to.is_none()) {
+    // An ability book is bound to no one (`[PROG-072]`): it is not assigned.
+    for item in items
+        .iter_mut()
+        .filter(|i| i.bound_to.is_none() && !is_book(content, i))
+    {
         if let Some((hero, rolls)) =
             super::rolls::assign(content, &run.party, &mut ctx.state.rng, item)
         {
@@ -348,6 +352,13 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
         // randoms, like a random's roll win (`[PROG-055]`): run loot never
         // enters the guild bank (issue #63).
         for item in items {
+            // The one exception to "run loot never enters the bank": an
+            // ability book goes there unbound, stacking, whatever party the
+            // run had (`[PROG-072]`, spec 08 §3.7).
+            if is_book(content, &item) {
+                bank_book(content, &mut guild.bank, item);
+                continue;
+            }
             let holder = item
                 .bound_to
                 .filter(|h| guild.roster.contains(h))
@@ -407,6 +418,33 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
         },
     );
     summary_next(ctx);
+}
+
+/// Whether `item` is an ability book (its def has `ability_book`).
+fn is_book(content: &ContentDb, item: &ItemInstance) -> bool {
+    content
+        .by_id(&item.def)
+        .is_some_and(|d| d.ability_book.is_some())
+}
+
+/// Puts a book into the guild bank: onto the first unbound stack of the
+/// same item with room (`max_stack`), any overflow as a new instance.
+fn bank_book(content: &ContentDb, bank: &mut crate::state::Inventory, mut item: ItemInstance) {
+    let max = content.by_id(&item.def).map_or(1, |d| d.max_stack);
+    for stack in bank
+        .items
+        .iter_mut()
+        .filter(|s| s.def == item.def && s.bound_to.is_none() && !s.quarantined)
+    {
+        let room = max.saturating_sub(stack.count).min(item.count);
+        stack.count += room;
+        item.count -= room;
+        if item.count == 0 {
+            return;
+        }
+    }
+    item.bound_to = None;
+    bank.items.push(item);
 }
 
 /// The summary's next question (spec 06 §3.4, spec 07 §3.6): each run-end

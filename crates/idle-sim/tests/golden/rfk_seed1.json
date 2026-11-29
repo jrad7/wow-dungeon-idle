@@ -91,11 +91,11 @@
       }
     ],
     [
-      28988,
+      28989,
       "AcknowledgeSummary"
     ],
     [
-      28988,
+      28989,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      31490,
+      31491,
       "AcknowledgeSummary"
     ],
     [
-      31490,
+      31491,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      34723,
+      34724,
       "AcknowledgeSummary"
     ],
     [
-      34723,
+      34724,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -139,11 +139,11 @@
       }
     ],
     [
-      39538,
+      39540,
       "AcknowledgeSummary"
     ],
     [
-      39538,
+      39540,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -155,11 +155,11 @@
       }
     ],
     [
-      40202,
+      40204,
       "AcknowledgeSummary"
     ],
     [
-      40202,
+      40204,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -171,11 +171,11 @@
       }
     ],
     [
-      46385,
+      46386,
       "AcknowledgeSummary"
     ],
     [
-      46385,
+      46386,
       {
         "StartRun": {
           "dungeon": "dungeon:razorfen_kraul",
@@ -189,8 +189,8 @@
   ],
   "ticks": 52102,
   "expect": {
-    "event_hash": "blake3:dbed39d419242467a6e5423738e855b8bcb8fb81ca48fa831f9aecdef91aabed",
-    "state_hash": "blake3:a17b982a4483bc28e7bb7dc86e5fd259917a9e1753b693449aa3a6f795e72336",
+    "event_hash": "blake3:3b6cf57fb22926f9bcad7149b52812a08f228c3030d9a674bb2181cfdaf35edd",
+    "state_hash": "blake3:9d0a5f5e55513a008820364d78d11ae7ca55bacba0e5323478f393eb9515e99d",
     "outcome": "cleared"
   }
 }

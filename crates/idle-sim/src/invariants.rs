@@ -656,7 +656,8 @@ fn refs(kind: &EventKind) -> Refs {
         | EventKind::HeroRecruited { hero, .. }
         | EventKind::CandidateQueued { hero, .. }
         | EventKind::CandidateDropped { hero, .. }
-        | EventKind::TalentPicked { hero, .. } => r.heroes.push(*hero),
+        | EventKind::TalentPicked { hero, .. }
+        | EventKind::AbilityUpgraded { hero, .. } => r.heroes.push(*hero),
         EventKind::HeroDismissed { hero, items } => {
             r.heroes.push(*hero);
             r.items.extend(items);

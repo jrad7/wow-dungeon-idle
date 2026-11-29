@@ -91,11 +91,11 @@
       }
     ],
     [
-      28988,
+      28989,
       "AcknowledgeSummary"
     ],
     [
-      28988,
+      28989,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -107,10 +107,10 @@
       }
     ]
   ],
-  "ticks": 31491,
+  "ticks": 31492,
   "expect": {
-    "event_hash": "blake3:d43e4eda1f0e26fca706633c93d2b25a0798f4442143716ca7f52b7bcc19a9f7",
-    "state_hash": "blake3:dd1364ff734d827b94b59a30187356786df69f807781eee1ede7337387f35510",
+    "event_hash": "blake3:e8dd9cc41cbebc79dec68322cc92adeda14b50517e67f0312c41db149703bd97",
+    "state_hash": "blake3:bc05b88fca2aee43e33c340ad4c7f3f722ca50c92ab684364743a1efa20aab6a",
     "outcome": "wiped"
   }
 }

@@ -43,11 +43,11 @@
       }
     ],
     [
-      4877,
+      4878,
       "AcknowledgeSummary"
     ],
     [
-      4877,
+      4878,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      16113,
+      16114,
       "AcknowledgeSummary"
     ],
     [
-      16113,
+      16114,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      19440,
+      19442,
       "AcknowledgeSummary"
     ],
     [
-      19440,
+      19442,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      24692,
+      25355,
       "AcknowledgeSummary"
     ],
     [
-      24692,
+      25355,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      29231,
+      29894,
       "AcknowledgeSummary"
     ],
     [
-      29231,
+      29894,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      32288,
+      32952,
       "AcknowledgeSummary"
     ],
     [
-      32288,
+      32952,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -139,11 +139,11 @@
       }
     ],
     [
-      36562,
+      37287,
       "AcknowledgeSummary"
     ],
     [
-      36562,
+      37287,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -155,43 +155,11 @@
       }
     ],
     [
-      39723,
+      42444,
       "AcknowledgeSummary"
     ],
     [
-      39723,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:deadmines",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      44048,
-      "AcknowledgeSummary"
-    ],
-    [
-      44048,
-      {
-        "StartRun": {
-          "dungeon": "dungeon:deadmines",
-          "guild_members": [
-            1
-          ],
-          "modifiers": []
-        }
-      }
-    ],
-    [
-      49298,
-      "AcknowledgeSummary"
-    ],
-    [
-      49298,
+      42444,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -203,10 +171,10 @@
       }
     ]
   ],
-  "ticks": 54240,
+  "ticks": 46786,
   "expect": {
-    "event_hash": "blake3:680b476efd5ddab2fee2945196c40b306553523a46c592594d2d02ebfe520095",
-    "state_hash": "blake3:091bd8e96a46a6390318f8d8ee67dd29e6695e3d2f92c7415d4ac5d4851e339e",
+    "event_hash": "blake3:2e88924e2513b3279cd2834b54d4c8703d25b20156ff83311bd3b04e66aee12c",
+    "state_hash": "blake3:384d0aed126ec6142de934014b9dfd65c16c906ece80638ba06a57644010056d",
     "outcome": "cleared"
   }
 }

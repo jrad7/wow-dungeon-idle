@@ -43,11 +43,11 @@
       }
     ],
     [
-      4651,
+      4650,
       "AcknowledgeSummary"
     ],
     [
-      4651,
+      4650,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15834,
+      15833,
       "AcknowledgeSummary"
     ],
     [
-      15834,
+      15833,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      25467,
+      25468,
       "AcknowledgeSummary"
     ],
     [
-      25467,
+      25468,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      73550,
+      73551,
       "AcknowledgeSummary"
     ],
     [
-      73550,
+      73551,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      82102,
+      82103,
       "AcknowledgeSummary"
     ],
     [
-      82102,
+      82103,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -361,10 +361,10 @@
       }
     ]
   ],
-  "ticks": 87380,
+  "ticks": 87381,
   "expect": {
-    "event_hash": "blake3:6c5ec74dd3e0cb383e18bb5bb97f19f737c0aabde6e82b7ebe1cd3b69ae9a58d",
-    "state_hash": "blake3:146ff5106a196992c3c368b0779414a7f8eed5f458a5782e0a0f28fe391ed8a9",
+    "event_hash": "blake3:5069ea5f588deb596ee43155224cff2dac271c18142fc7be0be5b03e53236e20",
+    "state_hash": "blake3:fa148a0c9d1a9bc97f9236bdb264cf680be7052ab9acc8d5bdd61399fe7d1fc1",
     "outcome": "cleared"
   }
 }

@@ -384,6 +384,15 @@ pub enum EventKind {
         ability: String,
         quality: Rarity,
     },
+    /// `ApplyBook` raised a roster hero's learned ability one quality step
+    /// (spec 08 §3.8, `[PROG-073]`, issue #68).
+    AbilityUpgraded {
+        hero: HeroId,
+        /// The ability's content id.
+        ability: String,
+        /// Its quality now.
+        quality: Rarity,
+    },
     /// A roster hero spent a pending talent tier (spec 08 §3.3), by
     /// `PickTalent` or a run-end `TalentPick` choice.
     TalentPicked {

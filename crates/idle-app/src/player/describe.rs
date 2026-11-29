@@ -602,6 +602,17 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
                 names.of(ability),
             )
         }
+        EventKind::AbilityUpgraded {
+            hero: id,
+            ability,
+            quality,
+        } => {
+            format!(
+                "{}'s {} is now {quality:?}",
+                hero(snapshot, *id),
+                names.of(ability),
+            )
+        }
         EventKind::TalentPicked {
             hero: id,
             talent,
@@ -824,6 +835,7 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::XpGained { .. } => "XpGained",
         EventKind::TalentTierUnlocked { .. } => "TalentTierUnlocked",
         EventKind::AbilityLearned { .. } => "AbilityLearned",
+        EventKind::AbilityUpgraded { .. } => "AbilityUpgraded",
         EventKind::TalentPicked { .. } => "TalentPicked",
         EventKind::LootDropped { .. } => "LootDropped",
         EventKind::LootRollsHeld { .. } => "LootRollsHeld",

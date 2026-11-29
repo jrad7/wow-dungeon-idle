@@ -43,11 +43,11 @@
       }
     ],
     [
-      4651,
+      4650,
       "AcknowledgeSummary"
     ],
     [
-      4651,
+      4650,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15834,
+      15833,
       "AcknowledgeSummary"
     ],
     [
-      15834,
+      15833,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      25467,
+      25468,
       "AcknowledgeSummary"
     ],
     [
-      25467,
+      25468,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      73550,
+      73551,
       "AcknowledgeSummary"
     ],
     [
-      73550,
+      73551,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      82102,
+      82103,
       "AcknowledgeSummary"
     ],
     [
-      82102,
+      82103,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -361,11 +361,11 @@
       }
     ],
     [
-      87380,
+      87381,
       "AcknowledgeSummary"
     ],
     [
-      87380,
+      87381,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -375,11 +375,11 @@
       }
     ],
     [
-      94157,
+      94156,
       "AcknowledgeSummary"
     ],
     [
-      94157,
+      94156,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -403,11 +403,11 @@
       }
     ],
     [
-      105879,
+      105880,
       "AcknowledgeSummary"
     ],
     [
-      105879,
+      105880,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -431,11 +431,11 @@
       }
     ],
     [
-      120101,
+      120100,
       "AcknowledgeSummary"
     ],
     [
-      120101,
+      120100,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -445,11 +445,11 @@
       }
     ],
     [
-      126983,
+      126982,
       "AcknowledgeSummary"
     ],
     [
-      126983,
+      126982,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -459,11 +459,11 @@
       }
     ],
     [
-      133025,
+      133024,
       "AcknowledgeSummary"
     ],
     [
-      133025,
+      133024,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -473,11 +473,11 @@
       }
     ],
     [
-      139793,
+      139789,
       "AcknowledgeSummary"
     ],
     [
-      139793,
+      139789,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -487,11 +487,11 @@
       }
     ],
     [
-      146202,
+      146198,
       "AcknowledgeSummary"
     ],
     [
-      146202,
+      146198,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -501,11 +501,11 @@
       }
     ],
     [
-      154547,
+      154545,
       "AcknowledgeSummary"
     ],
     [
-      154547,
+      154545,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -515,11 +515,11 @@
       }
     ],
     [
-      161508,
+      161509,
       "AcknowledgeSummary"
     ],
     [
-      161508,
+      161509,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -529,10 +529,10 @@
       }
     ]
   ],
-  "ticks": 168203,
+  "ticks": 168204,
   "expect": {
-    "event_hash": "blake3:3d93f8201a35803947bd488b25f71372ceceb63f685538316bbe7516c73c1a88",
-    "state_hash": "blake3:2e8b7eaadd1bda684fb2c803f632672b91c28fb5fdd7283dd8d94b5572b68536",
+    "event_hash": "blake3:cff19a6444758966a3ad4db12e9e8fc5f3b31be590a4b2e0150f2009e6f8761d",
+    "state_hash": "blake3:1924cac80f4cd45cf394d76eab956408474de97883d405a911254bea07a830c8",
     "outcome": "wiped"
   }
 }

@@ -36,7 +36,7 @@ fn no_floor_db() -> Arc<ContentDb> {
 /// The events of a Zul'Farrak run on `db` that fights `pack` (at its boss
 /// node when it has one) and wins it at once, killing every enemy: the
 /// fight's reward step.
-fn won(
+pub(super) fn won(
     db: Arc<ContentDb>,
     seed: u64,
     pack: &str,
@@ -68,13 +68,13 @@ fn won_in(
     game.drain_events()
 }
 
-fn won_boss(db: Arc<ContentDb>, seed: u64, pack: &str) -> Vec<Event> {
+pub(super) fn won_boss(db: Arc<ContentDb>, seed: u64, pack: &str) -> Vec<Event> {
     won(db, seed, pack, super::super::encounter::Kind::Boss)
 }
 
 /// Each `LootDropped` of `events`: instance, item, and the killed creature
 /// it names (none for a chest or an event).
-fn drops(events: &[Event]) -> Vec<(ItemInstanceId, String, Option<String>)> {
+pub(super) fn drops(events: &[Event]) -> Vec<(ItemInstanceId, String, Option<String>)> {
     events
         .iter()
         .filter_map(|e| match &e.kind {
@@ -98,11 +98,13 @@ fn drops(events: &[Event]) -> Vec<(ItemInstanceId, String, Option<String>)> {
         .collect()
 }
 
-/// The items `creature`'s kill dropped.
+/// The items `creature`'s kill dropped, less an ability book: its draw
+/// comes after the floor's (`[PROG-072]`, `books.rs`), so whether one drops
+/// depends on whether the floor drew.
 fn items_of(events: &[Event], creature: &str) -> Vec<String> {
     drops(events)
         .into_iter()
-        .filter(|d| d.2.as_deref() == Some(creature))
+        .filter(|d| d.2.as_deref() == Some(creature) && d.1 != "item:tome_of_mastery")
         .map(|d| d.1)
         .collect()
 }
@@ -204,7 +206,7 @@ fn floor_item_is_held_for_the_loot_roll() {
         let without = items_of(&won_boss(no_floor_db(), seed, "pack:zf.theka"), THEKA);
         let theka: Vec<_> = drops(&with)
             .into_iter()
-            .filter(|d| d.2.as_deref() == Some(THEKA))
+            .filter(|d| d.2.as_deref() == Some(THEKA) && d.1 != "item:tome_of_mastery")
             .collect();
         if theka.len() == without.len() {
             continue;

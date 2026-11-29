@@ -59,11 +59,11 @@
       }
     ],
     [
-      16296,
+      16297,
       "AcknowledgeSummary"
     ],
     [
-      16296,
+      16297,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -75,11 +75,11 @@
       }
     ],
     [
-      20093,
+      20096,
       "AcknowledgeSummary"
     ],
     [
-      20093,
+      20096,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      24921,
+      25189,
       "AcknowledgeSummary"
     ],
     [
-      24921,
+      25189,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -107,11 +107,11 @@
       }
     ],
     [
-      30277,
+      30543,
       "AcknowledgeSummary"
     ],
     [
-      30277,
+      30543,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -123,11 +123,11 @@
       }
     ],
     [
-      34788,
+      35053,
       "AcknowledgeSummary"
     ],
     [
-      34788,
+      35053,
       {
         "StartRun": {
           "dungeon": "dungeon:blackfathom_deeps",
@@ -139,10 +139,10 @@
       }
     ]
   ],
-  "ticks": 38066,
+  "ticks": 38331,
   "expect": {
-    "event_hash": "blake3:d56fdf276931a3552dad182a04900067145ad2c3beb8b6de301f656f3105b0ad",
-    "state_hash": "blake3:590997a98c6514cb136e193ccdc62bda0ce5e6a6d3e24a591aa86a1302c1bb6d",
+    "event_hash": "blake3:2a476deed039c73fb18c28aadca96cdcb175f37bd488ba878c233a0961e22802",
+    "state_hash": "blake3:e9176f9cfefe45a537a25502ad418d442a8f0da0e0a5c48481c56f765d81a932",
     "outcome": "wiped"
   }
 }

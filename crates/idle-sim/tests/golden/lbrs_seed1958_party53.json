@@ -43,11 +43,11 @@
       }
     ],
     [
-      4651,
+      4650,
       "AcknowledgeSummary"
     ],
     [
-      4651,
+      4650,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15834,
+      15833,
       "AcknowledgeSummary"
     ],
     [
-      15834,
+      15833,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      25467,
+      25468,
       "AcknowledgeSummary"
     ],
     [
-      25467,
+      25468,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      73550,
+      73551,
       "AcknowledgeSummary"
     ],
     [
-      73550,
+      73551,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      82102,
+      82103,
       "AcknowledgeSummary"
     ],
     [
-      82102,
+      82103,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -361,11 +361,11 @@
       }
     ],
     [
-      87380,
+      87381,
       "AcknowledgeSummary"
     ],
     [
-      87380,
+      87381,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -375,11 +375,11 @@
       }
     ],
     [
-      94157,
+      94156,
       "AcknowledgeSummary"
     ],
     [
-      94157,
+      94156,
       {
         "StartRun": {
           "dungeon": "dungeon:maraudon",
@@ -389,11 +389,11 @@
       }
     ],
     [
-      102897,
+      103012,
       "AcknowledgeSummary"
     ],
     [
-      102897,
+      103012,
       {
         "StartRun": {
           "dungeon": "dungeon:sunken_temple",
@@ -403,11 +403,11 @@
       }
     ],
     [
-      112097,
+      112213,
       "AcknowledgeSummary"
     ],
     [
-      112097,
+      112213,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_detention_block",
@@ -417,11 +417,11 @@
       }
     ],
     [
-      120159,
+      120276,
       "AcknowledgeSummary"
     ],
     [
-      120159,
+      120276,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -431,11 +431,11 @@
       }
     ],
     [
-      122275,
+      122392,
       "AcknowledgeSummary"
     ],
     [
-      122275,
+      122392,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -445,11 +445,11 @@
       }
     ],
     [
-      129545,
+      129660,
       "AcknowledgeSummary"
     ],
     [
-      129545,
+      129660,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_lower",
@@ -459,11 +459,11 @@
       }
     ],
     [
-      136949,
+      137064,
       "AcknowledgeSummary"
     ],
     [
-      136949,
+      137064,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_lower",
@@ -473,10 +473,10 @@
       }
     ]
   ],
-  "ticks": 144777,
+  "ticks": 144892,
   "expect": {
-    "event_hash": "blake3:2fcc7ea5d95c4a9894d87f68458685d22b86795d0ccab69b79f1463f654bd925",
-    "state_hash": "blake3:97530c7297965da307979013ce482f0a09d6e97298c8d13cea1df001df4fcf3d",
+    "event_hash": "blake3:618ba8f738975bd0a9166204471010eb48d5157e39800aac167b46459946ca64",
+    "state_hash": "blake3:4a261a8ee6bf03476654c9e47081f9298bb5a0164fe3fdd48776911d206def07",
     "outcome": "wiped"
   }
 }

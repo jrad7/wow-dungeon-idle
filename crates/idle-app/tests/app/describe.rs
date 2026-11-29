@@ -158,6 +158,7 @@ const FIXTURES: &str = r#"[
     { "TalentPicked": { "hero": 1, "talent": "talent:nobody_knows", "tier": 1 } },
     { "TalentTierUnlocked": { "slot": 0, "hero": null, "tier": 1 } },
     { "AbilityLearned": { "slot": 0, "hero": null, "ability": "ability:nobody_knows", "quality": "rare" } },
+    { "AbilityUpgraded": { "hero": 1, "ability": "ability:nobody_knows", "quality": "epic" } },
     { "GoldSpent": { "amount": 5 } },
     { "GuildLevelUp": { "level": 2, "roster_cap": 7 } },
     { "DungeonUnlocked": { "dungeon": "dungeon:nobody_knows" } },

@@ -6,7 +6,9 @@
 //! `CommandError::NotYetImplemented` naming the backlog task that adds them.
 
 use idle_content::common::ChoiceKind;
-use idle_content::id::{ClassId, DungeonId, MissionDefId, ModifierId, RaceId, SpecId, TalentId};
+use idle_content::id::{
+    AbilityId, ClassId, DungeonId, MissionDefId, ModifierId, RaceId, SpecId, TalentId,
+};
 use idle_content::progression::Slot;
 use idle_content::tuning::OFFLINE_CAP_HOURS;
 use serde::{Deserialize, Serialize};
@@ -55,6 +57,14 @@ pub enum Command {
     PickTalent {
         hero: HeroId,
         talent: TalentId,
+    },
+    /// Spends one ability book from the guild bank to raise one of a roster
+    /// hero's learned abilities one quality step (spec 08 §3.8,
+    /// `[PROG-073]`, issue #68).
+    ApplyBook {
+        hero: HeroId,
+        ability: AbilityId,
+        item: ItemInstanceId,
     },
     /// Reserved for a later version (spec 03 §5).
     ChangeSpec {
@@ -154,6 +164,7 @@ pub enum CommandKind {
     SellItem,
     DestroyItem,
     PickTalent,
+    ApplyBook,
     ChangeSpec,
     DismissHero,
     RenameGuild,
@@ -175,7 +186,7 @@ pub enum CommandKind {
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 25] = [
+    pub const ALL: [CommandKind; 26] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -183,6 +194,7 @@ impl CommandKind {
         CommandKind::SellItem,
         CommandKind::DestroyItem,
         CommandKind::PickTalent,
+        CommandKind::ApplyBook,
         CommandKind::ChangeSpec,
         CommandKind::DismissHero,
         CommandKind::RenameGuild,
@@ -214,6 +226,7 @@ impl Command {
             Command::SellItem { .. } => CommandKind::SellItem,
             Command::DestroyItem { .. } => CommandKind::DestroyItem,
             Command::PickTalent { .. } => CommandKind::PickTalent,
+            Command::ApplyBook { .. } => CommandKind::ApplyBook,
             Command::ChangeSpec { .. } => CommandKind::ChangeSpec,
             Command::DismissHero { .. } => CommandKind::DismissHero,
             Command::RenameGuild { .. } => CommandKind::RenameGuild,
@@ -256,6 +269,7 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         | CommandKind::SellItem
         | CommandKind::DestroyItem
         | CommandKind::PickTalent
+        | CommandKind::ApplyBook
         | CommandKind::ChangeSpec
         | CommandKind::DismissHero
         | CommandKind::RenameGuild
@@ -345,6 +359,16 @@ pub enum CommandError {
     /// The item is not in the hero's own inventory nor unbound (or theirs)
     /// in the legacy bank (Equip), or in no roster hero's inventory nor the
     /// legacy bank (Sell, Destroy) (`[PROG-058]`).
+    /// `ApplyBook` names an ability the hero has not learned (`[PROG-073]`).
+    #[error("hero {hero:?} has not learned {ability}")]
+    AbilityNotLearned { hero: HeroId, ability: String },
+    /// `ApplyBook` on an Epic ability: there is no higher quality.
+    #[error("{ability} of hero {hero:?} is already Epic")]
+    AbilityAtMaxQuality { hero: HeroId, ability: String },
+    /// `ApplyBook` names an item that is not an ability book in the guild
+    /// bank (`[PROG-073]`).
+    #[error("item {0:?} is not an ability book in the guild bank")]
+    NotABankBook(ItemInstanceId),
     #[error("item {0:?} is not held in a hero's bags")]
     ItemNotHeld(ItemInstanceId),
     #[error("{item} cannot be equipped by hero {hero:?}: {reason:?}")]
@@ -453,6 +477,11 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         Command::PickTalent { hero, talent } => {
             crate::progression::talents::pick_command(ctx, hero, &talent)
         }
+        Command::ApplyBook {
+            hero,
+            ability,
+            item,
+        } => crate::progression::abilities::apply_book(ctx, hero, &ability, item),
         Command::ChangeSpec { .. } => later("post-v1 (spec 03 §5)"),
         Command::AbandonRun => {
             crate::run::finish::abandon(ctx);

@@ -191,7 +191,7 @@
       {
         "ResolveChoice": {
           "choice": 17,
-          "option": 0
+          "option": 2
         }
       }
     ],
@@ -216,8 +216,8 @@
   ],
   "ticks": 4311,
   "expect": {
-    "event_hash": "blake3:23f675821f5b4ca4ea3322f1751e0112e424c03abf51e2735de645220a8b285b",
-    "state_hash": "blake3:77de499dd4804fba0ab35c553c946e8926ea7145cda20d3ca818db98963c550b",
+    "event_hash": "blake3:33969869acd86db3e28ded39702c4cd28dd58ca6eda0e48f8b73daa2d8d41f3a",
+    "state_hash": "blake3:14eb9dc9b04063eb9b4fc55b36709c3f35960655ab4553f2a61551c3251da771",
     "outcome": "cleared"
   }
 }

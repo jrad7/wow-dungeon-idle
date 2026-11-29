@@ -162,3 +162,171 @@ fn a_full_list_learns_nothing() {
             .any(|e| matches!(e.kind, EventKind::AbilityLearned { .. }))
     );
 }
+
+mod apply_book {
+    //! `Command::ApplyBook` (spec 08 §3.8, `[PROG-073]`, issue #68 I68.6).
+
+    use idle_content::common::Rarity;
+    use idle_content::id::{AbilityId, ItemId};
+
+    use crate::Game;
+    use crate::commands::{Command, CommandError};
+    use crate::events::EventKind;
+    use crate::state::{HeroId, ItemInstance, ItemInstanceId, LearnedAbility, Phase, RunId, Tick};
+
+    const TAUNT: &str = "ability:warrior.taunt";
+    const SUNDER: &str = "ability:warrior.sunder_armor";
+    const BOOK: ItemInstanceId = ItemInstanceId(500);
+
+    fn ability(id: &str) -> AbilityId {
+        AbilityId::new(id).unwrap()
+    }
+
+    fn book_stack(count: u16) -> ItemInstance {
+        ItemInstance {
+            id: BOOK,
+            def: ItemId::new("item:tome_of_mastery").unwrap(),
+            count,
+            obtained: (RunId(0), Tick::ZERO),
+            bound_to: None,
+            quarantined: false,
+        }
+    }
+
+    /// `game` in `phase` with hero 1 (a protection warrior) knowing Taunt at
+    /// Common and Sunder Armor at Epic, and `books` ability books in the
+    /// guild bank.
+    fn at(phase: Phase, books: u16) -> Game {
+        let mut game = crate::tests::game();
+        crate::tests::put_in(&mut game, phase);
+        let g = game.state.guild.as_mut().unwrap();
+        g.heroes.get_mut(&HeroId(1)).unwrap().abilities = vec![
+            LearnedAbility {
+                ability: ability(TAUNT),
+                quality: Rarity::Common,
+            },
+            LearnedAbility {
+                ability: ability(SUNDER),
+                quality: Rarity::Epic,
+            },
+        ];
+        if books > 0 {
+            g.bank.items.push(book_stack(books));
+        }
+        game
+    }
+
+    fn apply(game: &mut Game, hero: u64, id: &str) -> Result<(), CommandError> {
+        game.apply(Command::ApplyBook {
+            hero: HeroId(hero),
+            ability: ability(id),
+            item: BOOK,
+        })
+    }
+
+    fn quality(game: &Game, id: &str) -> Rarity {
+        game.state.guild.as_ref().unwrap().heroes[&HeroId(1)]
+            .abilities
+            .iter()
+            .find(|a| a.ability.as_str() == id)
+            .unwrap()
+            .quality
+    }
+
+    fn books(game: &Game) -> u16 {
+        let g = game.state.guild.as_ref().unwrap();
+        g.bank.items.iter().map(|i| i.count).sum()
+    }
+
+    // [PROG-073] A book raises Common to Uncommon, takes one from the stack
+    // and emits `AbilityUpgraded`; the last book takes the instance with it.
+    #[test]
+    fn a_book_raises_one_step_and_is_consumed() {
+        let mut game = at(Phase::Hub, 2);
+        game.drain_events();
+        apply(&mut game, 1, TAUNT).unwrap();
+        assert_eq!(quality(&game, TAUNT), Rarity::Uncommon);
+        assert_eq!(books(&game), 1);
+        let events = game.drain_events();
+        assert!(
+            events.iter().any(|e| matches!(
+                &e.kind,
+                EventKind::AbilityUpgraded { hero: HeroId(1), ability, quality: Rarity::Uncommon }
+                    if ability == TAUNT
+            )),
+            "{events:?}"
+        );
+        apply(&mut game, 1, TAUNT).unwrap();
+        assert_eq!(quality(&game, TAUNT), Rarity::Rare);
+        assert!(game.state.guild.as_ref().unwrap().bank.items.is_empty());
+    }
+
+    // [PROG-073] Also in `HubChoice`: a pending hub choice does not block it.
+    #[test]
+    fn a_pending_hub_choice_does_not_block_it() {
+        let mut game = at(Phase::HubChoice, 1);
+        apply(&mut game, 1, TAUNT).unwrap();
+        assert_eq!(quality(&game, TAUNT), Rarity::Uncommon);
+    }
+
+    // [PROG-073] Refused, with nothing changed and nothing emitted: an Epic
+    // ability, an unknown ability, one the hero has not learned, a hero not on
+    // the roster, an empty bank, a non-book item, and any run phase.
+    #[test]
+    fn refusals_change_nothing() {
+        let mut game = at(Phase::Hub, 1);
+        game.drain_events();
+        let before = game.state.clone();
+        assert!(matches!(
+            apply(&mut game, 1, SUNDER),
+            Err(CommandError::AbilityAtMaxQuality { .. })
+        ));
+        assert!(matches!(
+            apply(&mut game, 1, "ability:warrior.no_such"),
+            Err(CommandError::UnknownContent(_))
+        ));
+        assert!(matches!(
+            apply(&mut game, 1, "ability:mage.fireball"),
+            Err(CommandError::AbilityNotLearned { .. })
+        ));
+        assert!(matches!(
+            apply(&mut game, 9, TAUNT),
+            Err(CommandError::NotInRoster(HeroId(9)))
+        ));
+        assert_eq!(game.state, before);
+        assert!(game.drain_events().is_empty());
+
+        let mut empty = at(Phase::Hub, 0);
+        assert!(matches!(
+            apply(&mut empty, 1, TAUNT),
+            Err(CommandError::NotABankBook(BOOK))
+        ));
+        assert_eq!(quality(&empty, TAUNT), Rarity::Common);
+
+        let mut elixir = at(Phase::Hub, 1);
+        elixir.state.guild.as_mut().unwrap().bank.items[0].def =
+            ItemId::new("item:elixir_of_wisdom").unwrap();
+        assert!(matches!(
+            apply(&mut elixir, 1, TAUNT),
+            Err(CommandError::NotABankBook(BOOK))
+        ));
+
+        for phase in [
+            Phase::Walking,
+            Phase::InCombat,
+            Phase::AwaitingChoice,
+            Phase::Finished,
+        ] {
+            let mut game = at(phase, 1);
+            assert!(
+                matches!(
+                    apply(&mut game, 1, TAUNT),
+                    Err(CommandError::WrongPhase { .. })
+                ),
+                "{phase:?}"
+            );
+            assert_eq!(quality(&game, TAUNT), Rarity::Common, "{phase:?}");
+            assert_eq!(books(&game), 1, "{phase:?}");
+        }
+    }
+}

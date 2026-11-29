@@ -43,11 +43,11 @@
       }
     ],
     [
-      4651,
+      4650,
       "AcknowledgeSummary"
     ],
     [
-      4651,
+      4650,
       {
         "StartRun": {
           "dungeon": "dungeon:wailing_caverns",
@@ -59,11 +59,11 @@
       }
     ],
     [
-      15834,
+      15833,
       "AcknowledgeSummary"
     ],
     [
-      15834,
+      15833,
       {
         "StartRun": {
           "dungeon": "dungeon:deadmines",
@@ -91,11 +91,11 @@
       }
     ],
     [
-      25467,
+      25468,
       "AcknowledgeSummary"
     ],
     [
-      25467,
+      25468,
       {
         "StartRun": {
           "dungeon": "dungeon:shadowfang_keep",
@@ -319,11 +319,11 @@
       }
     ],
     [
-      73550,
+      73551,
       "AcknowledgeSummary"
     ],
     [
-      73550,
+      73551,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -347,11 +347,11 @@
       }
     ],
     [
-      82102,
+      82103,
       "AcknowledgeSummary"
     ],
     [
-      82102,
+      82103,
       {
         "StartRun": {
           "dungeon": "dungeon:uldaman",
@@ -361,11 +361,11 @@
       }
     ],
     [
-      87380,
+      87381,
       "AcknowledgeSummary"
     ],
     [
-      87380,
+      87381,
       {
         "StartRun": {
           "dungeon": "dungeon:zul_farrak",
@@ -375,11 +375,11 @@
       }
     ],
     [
-      94157,
+      94156,
       "AcknowledgeSummary"
     ],
     [
-      94157,
+      94156,
       {
         "StartRun": {
           "dungeon": "dungeon:maraudon",
@@ -389,11 +389,11 @@
       }
     ],
     [
-      102897,
+      103012,
       "AcknowledgeSummary"
     ],
     [
-      102897,
+      103012,
       {
         "StartRun": {
           "dungeon": "dungeon:sunken_temple",
@@ -403,11 +403,11 @@
       }
     ],
     [
-      112097,
+      112213,
       "AcknowledgeSummary"
     ],
     [
-      112097,
+      112213,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_detention_block",
@@ -417,11 +417,11 @@
       }
     ],
     [
-      120159,
+      120276,
       "AcknowledgeSummary"
     ],
     [
-      120159,
+      120276,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -431,11 +431,11 @@
       }
     ],
     [
-      122275,
+      122392,
       "AcknowledgeSummary"
     ],
     [
-      122275,
+      122392,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_depths_upper_city",
@@ -445,11 +445,11 @@
       }
     ],
     [
-      129545,
+      129660,
       "AcknowledgeSummary"
     ],
     [
-      129545,
+      129660,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_lower",
@@ -459,11 +459,11 @@
       }
     ],
     [
-      136949,
+      137064,
       "AcknowledgeSummary"
     ],
     [
-      136949,
+      137064,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_upper",
@@ -473,11 +473,11 @@
       }
     ],
     [
-      142722,
+      142837,
       "AcknowledgeSummary"
     ],
     [
-      142722,
+      142837,
       {
         "StartRun": {
           "dungeon": "dungeon:blackrock_spire_upper",
@@ -487,11 +487,11 @@
       }
     ],
     [
-      148297,
+      148413,
       "AcknowledgeSummary"
     ],
     [
-      148297,
+      148413,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_east",
@@ -501,11 +501,11 @@
       }
     ],
     [
-      152199,
+      152315,
       "AcknowledgeSummary"
     ],
     [
-      152199,
+      152315,
       {
         "StartRun": {
           "dungeon": "dungeon:dire_maul_east",
@@ -515,10 +515,10 @@
       }
     ]
   ],
-  "ticks": 158064,
+  "ticks": 158180,
   "expect": {
-    "event_hash": "blake3:cbbc9df80b9fe88e02cd226aa8ca025ddc77f7e40a43e589b95aad7872ed8eab",
-    "state_hash": "blake3:2ae309a080b007133761b9cabdf7aebfc6a5ee0e6fc1479a1df322962de14d85",
+    "event_hash": "blake3:f2fa99d21ba1114ebfb88268df4260a15162a4320a6d4ff0117b2429f38d0978",
+    "state_hash": "blake3:a0e02c3de260b0bd8558f00645fd379e650e8c3d8e866f17c650855c64a1c1fe",
     "outcome": "cleared"
   }
 }

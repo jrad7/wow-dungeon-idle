@@ -24,7 +24,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use anyhow::{Context, Result, bail};
 use idle_content::common::Rarity;
 use idle_content::id::{
-    ClassId, DungeonId, MissionDefId, ModifierId, RaceId, SpecId, TalentId, kind,
+    AbilityId, ClassId, DungeonId, MissionDefId, ModifierId, RaceId, SpecId, TalentId, kind,
 };
 use idle_content::progression::Slot;
 use idle_content::run::Node;
@@ -47,6 +47,7 @@ const HELP: &str = "commands (ids are the numbers in [brackets]):
              start [DUNGEON] [H...] [mod=MODIFIER]   (default: the first in `dungeons`, whole roster)
              equip ITEM H | unequip H SLOT | sell ITEM | destroy ITEM
              talents H | talent H N | spec H SPEC | dismiss H | rename NAME
+             book H N [ITEM]   (an ability book from the bank raises H's Nth ability one quality)
   missions   missions [H...] (the board, odds for H..., active missions)
              mission N|MISSION H... | recall M | collect M (a ready mission)
              wait DUR (hub game time, e.g. 10m)
@@ -569,6 +570,9 @@ impl<W: Write> Session<W> {
             }
             ("talents", [h]) => self.talents(hero_arg(h)?)?,
             ("talent", [h, n]) => self.pick_talent(hero_arg(h)?, n)?,
+            ("book", [h, n, item @ ..]) if item.len() <= 1 => {
+                self.apply_book(hero_arg(h)?, n, item.first().copied())?;
+            }
             ("spec", [h, spec]) => {
                 let hero = hero_arg(h)?;
                 let spec = self.hero_spec(hero, spec)?;
@@ -1284,6 +1288,51 @@ impl<W: Write> Session<W> {
         Ok(())
     }
 
+    /// `book H N [ITEM]` (`[PROG-073]`, `[ARCH-050]`): N is the hero's Nth
+    /// learned ability (1-based, as `hero H` lists them) or an ability id;
+    /// ITEM defaults to the first ability book in the guild bank.
+    fn apply_book(&mut self, id: HeroId, n: &str, item: Option<&str>) -> Result<()> {
+        let snap = self.game.snapshot();
+        let h = snap
+            .roster
+            .iter()
+            .find(|h| h.id == id)
+            .with_context(|| format!("no hero [{}] in the roster", id.0))?;
+        let ability = if let Ok(i) = n.parse::<usize>() {
+            h.abilities
+                .get(i.wrapping_sub(1))
+                .with_context(|| format!("{} knows abilities 1..{}", h.name, h.abilities.len()))?
+                .ability
+                .clone()
+        } else {
+            n.to_owned()
+        };
+        let ability =
+            AbilityId::new(&ability).map_err(|_| anyhow::anyhow!("no ability `{ability}`"))?;
+        let item = match item {
+            Some(item) => item_arg(item)?,
+            None => snap
+                .inventory
+                .items
+                .iter()
+                .filter(|i| i.holder.is_none())
+                .find(|i| {
+                    self.db
+                        .table::<kind::Item>()
+                        .key_str(&i.item)
+                        .is_some_and(|k| self.db.get(k).ability_book.is_some())
+                })
+                .map(|i| i.id)
+                .context("the guild bank has no ability book")?,
+        };
+        self.apply(Command::ApplyBook {
+            hero: id,
+            ability,
+            item,
+        })?;
+        Ok(())
+    }
+
     fn hero_spec(&self, id: HeroId, text: &str) -> Result<SpecId> {
         let snap = self.game.snapshot();
         let h = snap
@@ -1714,6 +1763,15 @@ impl<W: Write> Session<W> {
             } => Some(format!(
                 "{} can pick a tier {tier} talent",
                 self.slot_name(*slot, Some(*hero))
+            )),
+            EventKind::AbilityUpgraded {
+                hero,
+                ability,
+                quality,
+            } => Some(format!(
+                "[{}]'s {} is now {quality:?}",
+                hero.0,
+                self.name(ability)
             )),
             EventKind::TalentPicked { hero, talent, tier } => Some(format!(
                 "[{}] learns {} (tier {tier})",

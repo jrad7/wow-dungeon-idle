@@ -32,7 +32,7 @@ use std::sync::{Arc, OnceLock};
 
 use idle_content::ContentDb;
 use idle_content::common::ChoiceKind;
-use idle_content::id::{ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId, kind};
+use idle_content::id::{AbilityId, ClassId, DungeonId, ModifierId, RaceId, SpecId, TalentId, kind};
 use idle_content::policy::{PolicyRule, Predicate, Preference, check_rules};
 use idle_content::progression::Slot;
 use idle_content::run::BoonCategory;
@@ -55,10 +55,56 @@ const DEFAULT_CASES: u32 = 256;
 fn db() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
     DB.get_or_init(|| {
+        // content/base with every boss kill dropping an ability book
+        // (`book_drop_bp` 10000, issue #68), so `ApplyBook` can be accepted.
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/base");
-        Arc::new(idle_content::load_dir(dir).expect("content/base loads"))
+        let mut base = Vec::new();
+        read_pack(
+            std::path::Path::new(dir),
+            std::path::Path::new(dir),
+            &mut base,
+        );
+        for (path, bytes) in &mut base {
+            if path == "tuning/loot.json" {
+                let mut v: serde_json::Value = serde_json::from_slice(bytes).expect("loot json");
+                v["items"][0]["book_drop_bp"] = serde_json::json!(10_000);
+                *bytes = serde_json::to_vec(&v).expect("loot json");
+            }
+        }
+        let files: Vec<(&str, &[u8])> = base
+            .iter()
+            .map(|(p, b)| (p.as_str(), b.as_slice()))
+            .collect();
+        let layers = [idle_content::PackSource {
+            name: "base",
+            files: &files,
+        }];
+        Arc::new(idle_content::load_layers(&layers).expect("content/base loads"))
     })
     .clone()
+}
+
+/// Every file under `dir`, as `(path relative to root, bytes)`, in path
+/// order. Test-only: the sim never touches the filesystem ([ARCH-020]).
+#[allow(clippy::disallowed_methods)]
+fn read_pack(root: &std::path::Path, dir: &std::path::Path, out: &mut Vec<(String, Vec<u8>)>) {
+    let mut entries: Vec<_> = std::fs::read_dir(dir)
+        .expect("read pack dir")
+        .map(|e| e.expect("dir entry").path())
+        .collect();
+    entries.sort();
+    for path in entries {
+        if path.is_dir() {
+            read_pack(root, &path, out);
+        } else {
+            let rel = path
+                .strip_prefix(root)
+                .expect("under root")
+                .to_string_lossy()
+                .replace('\\', "/");
+            out.push((rel, std::fs::read(&path).expect("read pack file")));
+        }
+    }
 }
 
 /// The content ids commands draw from, gathered once.
@@ -237,6 +283,13 @@ enum Gen {
     },
     Rename {
         name: usize,
+    },
+    /// A roster hero, one of its learned abilities (or one past them), and a
+    /// book in the guild bank (even indices) or any item (issue #68).
+    ApplyBook {
+        hero: usize,
+        ability: usize,
+        item: usize,
     },
     /// A board offer (or one past the board) and roster heroes (issue #61).
     StartMission {
@@ -436,6 +489,16 @@ fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
         (1, (0u16..400).prop_map(Gen::SetOfflineCap).boxed()),
         (1, any::<bool>().prop_map(Gen::SetAutoEquip).boxed()),
         (1, any::<bool>().prop_map(Gen::SetRepeatRuns).boxed()),
+        (
+            1,
+            (i(), i(), i())
+                .prop_map(|(hero, ability, item)| Gen::ApplyBook {
+                    hero,
+                    ability,
+                    item,
+                })
+                .boxed(),
+        ),
     ]
 }
 
@@ -449,8 +512,9 @@ fn gen_strategy() -> impl Strategy<Value = Gen> {
 fn sweep_strategy() -> impl Strategy<Value = Vec<Gen>> {
     // Indices into `kind_strategies`: hub management, settings, then
     // ResolveChoice, CreateHero, StartRun, AcknowledgeSummary, AbandonRun.
-    const ORDER: [usize; 25] = [
-        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 19, 20, 21, 22, 23, 24, 14, 0, 1, 16, 15,
+    const ORDER: [usize; 26] = [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 25, 17, 18, 19, 20, 21, 22, 23, 24, 14, 0, 1, 16,
+        15,
     ];
     let mut kinds: Vec<Option<BoxedStrategy<Gen>>> = kind_strategies()
         .into_iter()
@@ -683,6 +747,51 @@ fn resolve(game: &Game, g: &Gen) -> Command {
             };
             Command::DismissHero {
                 hero: pick(list, hero / 2, no_hero),
+            }
+        }
+        Gen::ApplyBook {
+            hero,
+            ability,
+            item,
+        } => {
+            let id = pick(&roster, *hero, no_hero);
+            let learned: Vec<AbilityId> = snap
+                .roster
+                .iter()
+                .find(|h| h.id == id)
+                .map(|h| {
+                    h.abilities
+                        .iter()
+                        .filter_map(|a| AbilityId::new(&a.ability).ok())
+                        .collect()
+                })
+                .unwrap_or_default();
+            let content = db();
+            let books: Vec<ItemInstanceId> = snap
+                .inventory
+                .items
+                .iter()
+                .filter(|i| i.holder.is_none())
+                .filter(|i| {
+                    content
+                        .table::<kind::Item>()
+                        .key_str(&i.item)
+                        .is_some_and(|k| content.get(k).ability_book.is_some())
+                })
+                .map(|i| i.id)
+                .collect();
+            Command::ApplyBook {
+                hero: id,
+                ability: pick(
+                    &learned,
+                    *ability,
+                    AbilityId::new("ability:none").expect("id"),
+                ),
+                item: if item % 2 == 0 {
+                    pick(&books, item / 2, no_item)
+                } else {
+                    pick(&bank, item / 2, no_item)
+                },
             }
         }
         Gen::Rename { name } => Command::RenameGuild {
