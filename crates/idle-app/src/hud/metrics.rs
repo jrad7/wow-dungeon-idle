@@ -310,7 +310,7 @@ mod tests {
         let metrics = HudMetrics::native(5, room, 0, 0.0);
         assert!(metrics.party_scale < 1.0, "{metrics:?}");
         assert!(metrics.party_scale >= theme::PARTY_SCALE_MIN, "{metrics:?}");
-        // issue #69: above the floor, so the column keeps to its room with the 40 px hotbar rows.
+        // issue #69: above the floor, so the column keeps to its room with the larger hotbar rows.
         assert!(metrics.party_scale > theme::PARTY_SCALE_MIN, "{metrics:?}");
         assert!(metrics.party_column(5) * metrics.party_scale <= room + 0.01);
         let frame = metrics.party_frame();
@@ -393,8 +393,8 @@ mod tests {
         );
         assert_eq!(
             theme::HUD_HOTBAR_ICON,
-            40.0,
-            "issue #69: twice issue #68's 20"
+            36.0,
+            "issue #69: 10% under twice issue #68's 20"
         );
         let small = HudMetrics::native(5, 300.0, 0, 0.0);
         assert!(small.party_scale < 1.0, "{small:?}");
