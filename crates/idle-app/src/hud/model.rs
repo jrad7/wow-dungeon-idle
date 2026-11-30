@@ -738,6 +738,7 @@ mod tests {
             resource_max: 1000,
             dead,
             xp: XpView { xp: 30, next: 120 },
+            abilities: Vec::new(),
         };
         let frames = walk_frames(&[member(0, 210, false), member(3, 0, true)], 77);
         assert!(frames.walk);

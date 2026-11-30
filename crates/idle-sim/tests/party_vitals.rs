@@ -1,5 +1,5 @@
 //! `snapshot().run.vitals` against the fights it leads into (spec 04 §3.11 step 5, spec 10 §3.6, D10
-//! of Phase 5). Tags: PRES-040, SIM-054.
+//! of Phase 5). Tags: PRES-040, PRES-140, SIM-054.
 //!
 //! The walk's party frames draw each member from this view, so what it says between fights must be
 //! what the next fight starts with: at the tick before every `CombatStarted`, each member's HP, maximum,
@@ -79,6 +79,7 @@ fn check_run(seed: u64, dungeon: &str, level: u8, modifier: Option<&str>, tally:
                         assert_eq!(spawn.level, vitals.level, "{at}");
                         assert_eq!(spawn.hp, vitals.hp, "{at}");
                         assert_eq!(vitals.dead, spawn.hp == 0, "{at}");
+                        assert_eq!(spawn.abilities, vitals.abilities, "{at}");
                         if !vitals.dead {
                             assert_eq!(spawn.hp_max, vitals.hp_max, "{at}");
                             assert_eq!(spawn.resource, vitals.resource, "{at}");
@@ -144,4 +145,47 @@ fn the_walks_vitals_are_what_the_next_fight_starts_with() {
     assert!(tally.fights > 50, "{tally:?}");
     assert!(tally.hurt > 10, "{tally:?}");
     assert!(tally.down > 0, "{tally:?}");
+}
+
+// [PRES-040] [PRES-140] issue #69: on the walk each member's vitals list the learned abilities, with
+// their quality, that the next fight's spawn gives that unit, so the walk's hotbar shows the row the
+// fight will.
+#[test]
+fn walk_vitals_list_learned_abilities() {
+    let mut game = Game::new(content(), 3);
+    game.apply(Command::SetAutoPick { enabled: true }).unwrap();
+    let party = HarnessParty {
+        faction: Faction::Horde,
+        level: 15,
+        specs: Vec::new(),
+        gear: "starter".into(),
+    };
+    start_run(
+        &mut game,
+        &DungeonId::new("dungeon:ragefire_chasm").unwrap(),
+        &party,
+        None,
+    )
+    .unwrap();
+    let _ = game.drain_events();
+    let walk = game.party_vitals().expect("a run");
+    assert_eq!(walk.len(), 5);
+    for vitals in &walk {
+        assert!(!vitals.abilities.is_empty(), "{} lists none", vitals.name);
+    }
+    for _ in 0..20_000 {
+        game.tick();
+        for event in game.drain_events() {
+            if let EventKind::CombatStarted { units, .. } = &event.kind {
+                let spawns: Vec<_> = units.iter().filter(|u| u.unit.0 < 5).collect();
+                assert_eq!(spawns.len(), walk.len());
+                for (spawn, vitals) in spawns.iter().zip(&walk) {
+                    assert_eq!(spawn.name, vitals.name);
+                    assert_eq!(spawn.abilities, vitals.abilities, "{}", spawn.name);
+                }
+                return;
+            }
+        }
+    }
+    panic!("no fight started");
 }

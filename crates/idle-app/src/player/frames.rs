@@ -165,6 +165,7 @@ mod tests {
             resource_max: 0,
             dead: false,
             xp: XpView { xp: 0, next: 100 },
+            abilities: Vec::new(),
         }])
     }
 

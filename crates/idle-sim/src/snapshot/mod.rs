@@ -425,6 +425,9 @@ pub struct MemberVitalsView {
     pub dead: bool,
     /// The hero's XP into its level (spec 08 §3.2), for the walk's XP bar.
     pub xp: XpView,
+    /// The hero's learned abilities with their quality, in learn order (spec 05 §5.3), as the next
+    /// fight's `UnitSpawn.abilities` will list them: for the walk's hotbar (issue #69).
+    pub abilities: Vec<(String, idle_content::common::Rarity)>,
 }
 
 /// A hero's XP into its current level over what that level needs (spec 08 §3.2), for a party
@@ -935,6 +938,11 @@ fn party_vitals(content: &ContentDb, run: &crate::state::Run, now: Tick) -> Vec<
                 resource_max: unit.stats.resource_max,
                 dead: unit.state == UnitState::Dead,
                 xp: XpView::of(content, &m.hero),
+                abilities: member
+                    .abilities
+                    .iter()
+                    .map(|&(a, q)| (content.table().id_of(a).to_owned(), q))
+                    .collect(),
             })
         })
         .collect()
