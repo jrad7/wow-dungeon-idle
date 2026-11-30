@@ -84,7 +84,8 @@ pub struct UnitFrame {
     /// Shown auras, in the view's order; hidden ones are left out.
     pub auras: Vec<AuraFrame>,
     /// A hero's learned abilities with their quality, in learn order, for the hotbar under a party
-    /// frame (issue #68, `[PRES-140]`): the spawn's. Empty for a creature and on the walk.
+    /// frame (issue #68, `[PRES-140]`): in a fight the spawn's, on the walk the vitals' (issue #69).
+    /// Empty for a creature.
     pub abilities: Vec<(String, Rarity)>,
 }
 
@@ -347,7 +348,8 @@ pub fn party_auras(party: &mut [UnitFrame]) -> Vec<AuraFrame> {
 
 /// The party between fights, from `RunView.vitals` as of the tick on screen (spec 10 §3.6, D10 of
 /// Phase 5): each member's name, level, HP and resource, with the unit id the next fight gives it (its
-/// slot, `[COMBAT-020]`), and its XP bar. No cast or aura: the walk has none to show.
+/// slot, `[COMBAT-020]`), its XP bar, and its learned abilities for the hotbar (issue #69). No cast or
+/// aura: the walk has none to show.
 pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
     HudFrames {
         started: 0,
@@ -379,7 +381,7 @@ pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
                 xp: xp_fraction(member.xp),
                 cast: None,
                 auras: Vec::new(),
-                abilities: Vec::new(),
+                abilities: member.abilities.clone(),
             })
             .collect(),
         enemies: Vec::new(),
@@ -756,6 +758,31 @@ mod tests {
         assert_eq!(hp_text(&frames.party[1]), "Dead");
         assert!(first.cast.is_none() && first.auras.is_empty());
         assert_eq!(first.xp, Some(0.25), "30 of 120");
+    }
+
+    // [PRES-140] issue #69: on the walk a party frame's abilities are the vitals', in learn order with
+    // their qualities, so the hotbar stands between fights.
+    #[test]
+    fn the_walks_frames_carry_learned_abilities() {
+        let learned = vec![
+            ("ability:warrior.taunt".to_owned(), Rarity::Rare),
+            ("ability:warrior.revenge".to_owned(), Rarity::Common),
+        ];
+        let member = MemberVitalsView {
+            slot: 0,
+            name: "Brann".to_owned(),
+            level: 20,
+            class: "class:warrior".to_owned(),
+            hp: 300,
+            hp_max: 300,
+            resource: Some(Resource::Rage),
+            resource_now: 0,
+            resource_max: 1000,
+            dead: false,
+            xp: XpView { xp: 0, next: 100 },
+            abilities: learned.clone(),
+        };
+        assert_eq!(walk_frames(&[member], 5).party[0].abilities, learned);
     }
 
     // [PRES-040] issue #3: a party frame's XP bar is the view's XP over the level's need, an enemy has

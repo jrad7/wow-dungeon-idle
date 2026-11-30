@@ -306,16 +306,16 @@ fn resource_colour(resource: Resource) -> Color {
     })
 }
 
-/// The sizes `theme` lays the HUD out to, in Native the party column fitted for `party` frames in
-/// `party_room` ([`metrics::party_column_height`]) and the enemy column for `enemies` frames in
-/// `enemy_room` ([`metrics::enemy_column_height`]), issue #36 D1 (a) and rev 2.
+/// The sizes `theme` lays the HUD out to, the party column fitted for `party` frames in `party_room`
+/// ([`metrics::party_column_height`]; in Flat too since issue #69 D1 (b)) and in Native the enemy column
+/// for `enemies` frames in `enemy_room` ([`metrics::enemy_column_height`]), issue #36 D1 (a) and rev 2.
 fn metrics_for(
     theme: Theme,
     (party, party_room): (usize, f32),
     (enemies, enemy_room): (usize, f32),
 ) -> HudMetrics {
     match theme {
-        Theme::Flat => HudMetrics::flat(),
+        Theme::Flat => HudMetrics::flat(party, party_room),
         Theme::Native => HudMetrics::native(party, party_room, enemies, enemy_room),
     }
 }
@@ -613,7 +613,9 @@ fn spawn_frame(
 
 /// One Flat frame's nodes (design A): a row of the frame block and, on the screen's inner side, its
 /// auras. The block is the flat frame (health with its words, resource, a party frame's XP strip) over
-/// the detached cast bar's slot, which keeps its room between casts so frames never jump. A walk frame
+/// the detached cast bar's slot, which keeps its room between casts so frames never jump, and on a party
+/// frame over the hero's hotbar row (issue #69 D1 (b)). A party frame's sizes are the fitted ones
+/// (`metrics.party_scale`; its edges and text keep their size); an enemy's are full size. A walk frame
 /// has no aura area (`display: none`); frames are made again when the walk gives way to a fight.
 fn spawn_flat_frame(
     commands: &mut Commands,
@@ -624,6 +626,13 @@ fn spawn_flat_frame(
     metrics: &HudMetrics,
 ) -> Parts {
     let direction = inward(frame.team);
+    let party = frame.team == Team::Party;
+    let (k, width) = if party {
+        (metrics.party_scale, metrics.party_width)
+    } else {
+        (1.0, metrics.enemy_width)
+    };
+    let sized = |full: f32| (full * k).round().max(1.0);
     let root = child(
         commands,
         column,
@@ -645,7 +654,7 @@ fn spawn_flat_frame(
             Node {
                 flex_direction: FlexDirection::Column,
                 row_gap: px(metrics.cast_gap),
-                width: px(theme::HUD_FRAME_WIDTH),
+                width: px(width),
                 flex_shrink: 0.0,
                 ..default()
             },
@@ -670,7 +679,7 @@ fn spawn_flat_frame(
             smooth_bar(
                 health_colour(frame, false),
                 fraction(frame.hp as f32, frame.hp_max),
-                theme::HUD_HEALTH_HEIGHT,
+                sized(theme::HUD_HEALTH_HEIGHT),
             ),
         ),
     );
@@ -716,7 +725,7 @@ fn spawn_flat_frame(
                 smooth_bar(
                     resource_colour(resource),
                     fraction(frame.resource_now as f32, frame.resource_max),
-                    theme::HUD_POWER_HEIGHT,
+                    sized(theme::HUD_POWER_HEIGHT),
                 ),
             ),
         )
@@ -730,7 +739,7 @@ fn spawn_flat_frame(
                 smooth_bar(
                     theme::hud_fill(theme::BAR_XP),
                     frame.xp.unwrap_or(0.0),
-                    theme::HUD_XP_HEIGHT,
+                    sized(theme::HUD_XP_HEIGHT),
                 ),
                 if frame.xp.is_some() {
                     Visibility::Inherited
@@ -740,8 +749,31 @@ fn spawn_flat_frame(
             ),
         )
     });
-    let hotbar = (frame.team == Team::Party).then_some(frame.unit);
-    let cast = spawn_flat_cast(commands, fonts, block, direction, hotbar);
+    let cast = spawn_flat_cast(
+        commands,
+        fonts,
+        block,
+        direction,
+        metrics.cast_height.round(),
+    );
+    if party {
+        // Under the cast slot; the block's row gap stands between them, the rest of the hotbar's gap
+        // above is the row's margin.
+        child(
+            commands,
+            block,
+            hotbar::row(
+                frame.unit,
+                false,
+                hotbar::side(metrics),
+                (
+                    hotbar::gap(metrics),
+                    0.0,
+                    (hotbar::above(metrics) - metrics.cast_gap).max(0.0),
+                ),
+            ),
+        );
+    }
     let auras = spawn_aura_area(commands, root, direction, walk, metrics);
     Parts {
         native: false,
@@ -761,41 +793,28 @@ fn spawn_flat_frame(
     }
 }
 
-/// The Flat cast bar in its slot: always its height, the bar in it only while the unit casts, with the
-/// spell's icon, name and seconds. A party frame's slot holds the hero's hotbar first, its buttons the
-/// slot's height (issue #68, `[PRES-140]`), and the bar takes the rest of the width.
+/// The Flat cast bar in its slot, `height` tall: always its height, the bar in it only while the unit
+/// casts, with the spell's icon, name and seconds, across the frame's width (the hotbar, which shared
+/// the slot in issue #68, has a row of its own since issue #69).
 fn spawn_flat_cast(
     commands: &mut Commands,
     fonts: &UiFonts,
     block: Entity,
     direction: FlexDirection,
-    hotbar: Option<UnitId>,
+    height: f32,
 ) -> CastParts {
     let slot = child(
         commands,
         block,
         (
             Node {
-                height: px(theme::HUD_CAST_HEIGHT),
+                height: px(height),
                 width: percent(100),
-                column_gap: px(theme::HUD_HOTBAR_GAP),
                 ..default()
             },
             Pickable::IGNORE,
         ),
     );
-    if let Some(unit) = hotbar {
-        child(
-            commands,
-            slot,
-            hotbar::row(
-                unit,
-                false,
-                theme::HUD_CAST_HEIGHT,
-                (theme::HUD_HOTBAR_GAP, 0.0, 0.0),
-            ),
-        );
-    }
     let cast_frame = child(
         commands,
         slot,
@@ -811,7 +830,7 @@ fn spawn_flat_cast(
             Visibility::Hidden,
         ),
     );
-    let inner = theme::HUD_CAST_HEIGHT - 2.0 * theme::HUD_EDGE_WIDTH;
+    let inner = height - 2.0 * theme::HUD_EDGE_WIDTH;
     let cast_icon = child(commands, cast_frame, empty_portrait(inner));
     let track = child(
         commands,
@@ -1688,7 +1707,7 @@ mod tests {
             + 2.0 * theme::HUD_EDGE_WIDTH
             + theme::HUD_CAST_GAP
             + theme::HUD_CAST_HEIGHT;
-        let height = aura_area_height(&HudMetrics::flat());
+        let height = aura_area_height(&HudMetrics::flat(0, 0.0));
         assert!(height <= block, "{height} > {block}");
     }
 }

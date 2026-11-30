@@ -325,10 +325,13 @@ pub const HUD_AURA_ROWS: usize = 2;
 /// Aura icons in a row of the party buff row under the party frames (issue #13), which is
 /// [`HUD_FRAME_WIDTH`] wide: as many icons and their gaps as fit it. It has [`HUD_AURA_ROWS`] rows.
 pub const HUD_PARTY_AURAS_PER_ROW: usize = 9;
-/// The combat hotbar under a party frame (issue #68, `[PRES-140]`): a Native button's side, the gap
-/// between buttons, and the gap above a Native row, each times the party frame's fitted scale. In Flat
-/// the buttons share the cast slot, [`HUD_CAST_HEIGHT`] square.
-pub const HUD_HOTBAR_ICON: f32 = 20.0;
+/// The combat hotbar under a party frame (issue #68, `[PRES-140]`): a Native button's side (issue #69:
+/// twice issue #68's 20), the gap between buttons, and the gap above the row, each times the party
+/// frame's fitted scale. A Flat button is [`HUD_FLAT_HOTBAR_ICON`], in a row of its own under the cast
+/// slot.
+pub const HUD_HOTBAR_ICON: f32 = 40.0;
+/// A Flat hotbar button's side at full size (issue #69 D1 (b)): twice the cast slot it shared before.
+pub const HUD_FLAT_HOTBAR_ICON: f32 = 2.0 * HUD_CAST_HEIGHT;
 pub const HUD_HOTBAR_GAP: f32 = 2.0;
 pub const HUD_HOTBAR_ABOVE: f32 = 2.0;
 /// A hotbar button's shade while it cools down (the aura sweep's), and over every button of a hero
@@ -413,6 +416,10 @@ pub const NATIVE_AURA_GAP: f32 = 3.0;
 /// The smallest the Native frames are drawn when a column does not fit: the enemy frames (issue #36
 /// D1) and the party frames (rev 2, the owner's `/revise B`).
 pub const NATIVE_SCALE_MIN: f32 = 0.6;
+/// The smallest the party frames are drawn, in both themes: below [`NATIVE_SCALE_MIN`] since issue #69,
+/// whose twice-size hotbar rows make five party rows need about 0.57 in the smallest window
+/// (`[PRES-047]`); the buttons stay twice their frame's issue #68 share.
+pub const PARTY_SCALE_MIN: f32 = 0.5;
 /// The smallest a fitted Native frame's bar words shrink to (issue #36 D5 (a)).
 pub const NATIVE_BAR_TEXT_MIN: f32 = 7.0;
 /// The meter/log panel.

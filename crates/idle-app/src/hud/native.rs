@@ -201,7 +201,9 @@ pub(super) fn spawn_party_frame(
             Pickable::IGNORE,
         ),
     );
-    // The frame over its hotbar (issue #68, `[PRES-140]`), the auras beside both.
+    // The frame over its hotbar (issue #68, `[PRES-140]`), the auras beside both. The row starts under
+    // the spec icon and is wider than the frame (issue #69 D2 (a)), so the stack is as wide as the row
+    // and the auras stand clear of it.
     let stack = child(
         commands,
         root,
@@ -237,11 +239,11 @@ pub(super) fn spawn_party_frame(
         super::hotbar::row(
             frame.unit,
             true,
-            super::hotbar::native_side(metrics),
+            super::hotbar::side(metrics),
             (
-                (theme::HUD_HOTBAR_GAP * k).round().max(1.0),
-                ((theme::NATIVE_PARTY_SPEC_ICON + theme::NATIVE_PARTY_SPEC_GAP) * k).round(),
-                super::hotbar::native_above(metrics),
+                super::hotbar::gap(metrics),
+                0.0,
+                super::hotbar::above(metrics),
             ),
         ),
     );

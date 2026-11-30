@@ -925,6 +925,39 @@ fn fight_fits(
         hotbar >= 2 * 5,
         "{look:?} {width}x{height}: {hotbar} hotbar buttons"
     );
+    // [PRES-140] issue #69: on the walk after the fight the hotbar stands too, as many buttons, every
+    // one on the screen and nothing overlapping.
+    until(app, "the walk after the fight", |app| {
+        app.world()
+            .resource::<Hud>()
+            .shown()
+            .is_some_and(|shown| shown.walk && !shown.party.is_empty())
+    });
+    for _ in 0..3 {
+        app.update();
+    }
+    let (problems, _) = hud_layout_problems(app, width, height, allowed);
+    assert!(
+        problems.is_empty(),
+        "on the walk, {width}x{height} at {scale}:\n{}",
+        problems.join("\n")
+    );
+    let buttons = find::<HotbarButton>(app);
+    assert!(
+        buttons.len() >= 2 * 5,
+        "{look:?} {width}x{height}: {} hotbar buttons on the walk",
+        buttons.len()
+    );
+    for button in &buttons {
+        let (min, max) = bounds_of(app.world_mut(), *button).expect("a laid-out button");
+        assert!(
+            min.x >= -EPSILON
+                && min.y >= -EPSILON
+                && max.x <= width as f32 + EPSILON
+                && max.y <= height as f32 + EPSILON,
+            "a walk hotbar button is off the screen: {min} to {max}"
+        );
+    }
     (measured, icons)
 }
 
@@ -1533,7 +1566,7 @@ fn the_native_party_frames_follow_a_window_resize() {
     for size in &after {
         let full = theme::NATIVE_PARTY_ART.x * theme::UI_SCALE_MAX;
         assert!(size.x < full - 1.0, "fitted after: {size} against {full}");
-        assert!(size.x >= full * theme::NATIVE_SCALE_MIN - 1.0, "{size}");
+        assert!(size.x >= full * theme::PARTY_SCALE_MIN - 1.0, "{size}");
     }
     assert!(frames_follow_the_view(&mut app) >= 10);
 }

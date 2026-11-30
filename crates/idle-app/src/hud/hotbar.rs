@@ -1,5 +1,5 @@
 //! The combat hotbar under each party frame (spec 10 §3.6, issue #68 D7 (a), `[PRES-140]`): a row of up
-//! to five small buttons, the hero's learned abilities in learn order, each its icon edged in its
+//! to five buttons (issue #69: twice issue #68's size), the hero's learned abilities in learn order, each its icon edged in its
 //! quality's colour, with `ability_tooltip` (quality included) on hover.
 //!
 //! **Where each value comes from** (`[PRES-040]`, `[ARCH-040]`):
@@ -12,13 +12,16 @@
 //!   darkened by a sweep that shrinks as it comes ready and the whole seconds left on it, and shows
 //!   nothing once ready. A `CombatStarted` forgets them all. A save loaded mid-fight has no cooldown on
 //!   screen until each ability's next one starts.
+//! - On the walk between fights the row stands too (issue #69), its buttons the walk's frame's
+//!   abilities (the snapshot's `MemberVitalsView.abilities`), every one ready: [`cooldowns_for`].
 //! - The ability being cast is lit: the frame's cast, from the view.
 //! - Every button is shaded while the hero is `Dead` or `Fled`.
 //!
 //! Catch-up's last stage and a skip let their events out as any frame does, so the row shows where they
 //! end, with no flicker between. The row is drawn by [`draw_hotbar`] into the [`HotbarRow`] each party
-//! frame builder leaves under its frame, at the side [`side`] gives for that frame's sizes. In Native the
-//! button's rim is the client's action-button frame (`UI-Quickslot2`), in Flat a thin edge.
+//! frame builder leaves under its frame, at the side [`side`] gives for that frame's sizes: in Native
+//! starting under the spec icon (issue #69 D2 (a)), in Flat under the cast slot. In Native the button's
+//! rim is the client's action-button frame (`UI-Quickslot2`), in Flat a thin edge.
 //!
 //! Tags: PRES-040, PRES-140.
 
@@ -99,6 +102,15 @@ pub struct HotSlot {
     pub down: bool,
 }
 
+/// The cooldowns a row is drawn with: the events' in a fight; on the walk none, so every button is ready
+/// there and nothing from the last fight lingers (each fight's units start with none; issue #69).
+pub fn cooldowns_for(walk: bool, cooldowns: &Cooldowns) -> &Cooldowns {
+    static NONE: Cooldowns = Cooldowns {
+        ready: BTreeMap::new(),
+    };
+    if walk { &NONE } else { cooldowns }
+}
+
 /// `frame`'s buttons at `tick`, the screen `into` (0 to 1) of the way to the next: one per learned
 /// ability in learn order, at most [`HOTBAR_SLOTS`]. None for an enemy.
 pub fn slots(
@@ -147,19 +159,26 @@ pub fn slots(
         .collect()
 }
 
-/// A Native party frame's hotbar button side at `metrics` (its side's fitted sizes).
-pub fn native_side(metrics: &HudMetrics) -> f32 {
-    (theme::HUD_HOTBAR_ICON * metrics.party_scale).round()
+/// A party frame's hotbar button side at `metrics` (its side's fitted sizes): the theme's
+/// [`HudMetrics::hotbar_icon`] times the party scale.
+pub fn side(metrics: &HudMetrics) -> f32 {
+    (metrics.hotbar_icon * metrics.party_scale).round()
 }
 
-/// The gap a Native party frame keeps between its frame and its row at `metrics`.
-pub fn native_above(metrics: &HudMetrics) -> f32 {
+/// The gap a party frame keeps between its frame and its row at `metrics`.
+pub fn above(metrics: &HudMetrics) -> f32 {
     (theme::HUD_HOTBAR_ABOVE * metrics.party_scale).round()
 }
 
-/// Where a party frame's buttons go, always there so the frame stands as tall on the walk (no buttons)
-/// as in a fight. In Native it is a row of its own under the frame; in Flat it shares the cast bar's
-/// slot, left of the bar, so the frames stand no taller than before (`[PRES-047]`).
+/// The gap between a row's buttons at `metrics`.
+pub fn gap(metrics: &HudMetrics) -> f32 {
+    (theme::HUD_HOTBAR_GAP * metrics.party_scale)
+        .round()
+        .max(1.0)
+}
+
+/// Where a party frame's buttons go: a row of its own under the frame, in both themes (issue #69
+/// D1 (b)), there on the walk as in a fight so the frame stands as tall in both.
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct HotbarRow {
     pub unit: UnitId,
@@ -381,7 +400,8 @@ pub(crate) fn draw_hotbar(
         let Some(frame) = frames.get(&bar.unit) else {
             continue;
         };
-        let slots = slots(frame, &hud.cooldowns, shown.tick, hud.into, content);
+        let cooldowns = cooldowns_for(shown.walk, &hud.cooldowns);
+        let slots = slots(frame, cooldowns, shown.tick, hud.into, content);
         let wanted: Vec<(String, Rarity)> =
             frame.abilities.iter().take(HOTBAR_SLOTS).cloned().collect();
         if bar.built != wanted {
@@ -589,6 +609,24 @@ mod tests {
         let dead = slots(&frame(UnitStatus::Dead), &cooldowns, 120, 0.0, db);
         assert_eq!(dead.len(), 3);
         assert!(dead.iter().all(|s| s.down));
+    }
+
+    // [PRES-140] issue #69: on the walk every button is ready, whatever cooldown the last fight left;
+    // in a fight the events' cooldowns hold.
+    #[test]
+    fn the_walk_shows_every_button_ready() {
+        let db = db();
+        let frame = frame(UnitStatus::Active);
+        let cooldowns = cooling(10_000);
+        let walk = slots(&frame, cooldowns_for(true, &cooldowns), 120, 0.0, db);
+        assert_eq!(walk.len(), 3);
+        for slot in &walk {
+            assert_eq!(slot.ready_at, None, "{}", slot.ability);
+            assert_eq!(slot.cooling, 0.0);
+            assert!(slot.secs.is_empty());
+        }
+        let fight = slots(&frame, cooldowns_for(false, &cooldowns), 120, 0.0, db);
+        assert_eq!(fight[1].ready_at, Some(10_000));
     }
 
     // [PRES-140] Each button's tooltip is the ability's at its quality.

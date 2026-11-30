@@ -2,9 +2,11 @@
 //! today's `HUD_*` tokens; the Native theme the client's stock sizes (`NATIVE_*`), with every enemy
 //! frame drawn at one scale fitted to the enemy column (D1 (a)): full size while the pack fits, all
 //! shrinking together when it does not, never below [`theme::NATIVE_SCALE_MIN`]. The party frames,
-//! with their auras, share one scale fitted to the party column the same way (rev 2, the
+//! with their auras, share one scale fitted to the party column the same way (never below
+//! [`theme::PARTY_SCALE_MIN`] since issue #69) (rev 2, the
 //! owner's `/revise B`): from the party's size and the window, never from the fight, so frames do not
-//! jump between the walk and a fight.
+//! jump between the walk and a fight. Since issue #69 (D1 (b)) the Flat party column is fitted the same
+//! way, its frames standing taller with the hotbar's row of their own.
 //!
 //! Tags: PRES-047, PRES-128.
 
@@ -41,12 +43,23 @@ pub struct HudMetrics {
     /// How many rows of aura icons an aura area holds: [`theme::HUD_AURA_ROWS`], or on a fitted
     /// party frame as many as stand beside its block (see [`Self::party_frame`]).
     pub aura_rows: usize,
+    /// A party frame's height over its hotbar row at full size: Native's client frame, or Flat's frame
+    /// with its cast slot.
+    pub party_body: f32,
+    /// What of a party row's height does not scale: Flat's 1 px edges (none in Native).
+    pub party_fixed: f32,
+    /// A hotbar button's side at full size (issue #69: twice issue #68's), before
+    /// [`Self::party_scale`].
+    pub hotbar_icon: f32,
 }
 
 impl HudMetrics {
-    /// The Flat theme: issue #6's sizes, which the HUD drew before themes.
-    pub fn flat() -> Self {
-        Self {
+    /// The Flat theme: issue #6's sizes, which the HUD drew before themes, with `party` party frames
+    /// fitted to a column `party_room` tall ([`party_column_height`]) as Native's are (issue #69 D1 (b)).
+    /// Enemy frames are always full size in Flat.
+    pub fn flat(party: usize, party_room: f32) -> Self {
+        let edges = 4.0 * theme::HUD_EDGE_WIDTH;
+        let mut metrics = Self {
             party_width: theme::HUD_FRAME_WIDTH,
             enemy_width: theme::HUD_FRAME_WIDTH,
             enemy_height: theme::HUD_HEALTH_HEIGHT
@@ -61,7 +74,24 @@ impl HudMetrics {
             enemy_scale: 1.0,
             party_scale: 1.0,
             aura_rows: theme::HUD_AURA_ROWS,
-        }
+            // The frame (health, resource and XP strips, the edges round and between them) over the
+            // cast slot.
+            party_body: theme::HUD_HEALTH_HEIGHT
+                + theme::HUD_POWER_HEIGHT
+                + theme::HUD_XP_HEIGHT
+                + edges
+                + theme::HUD_CAST_GAP
+                + theme::HUD_CAST_HEIGHT,
+            party_fixed: edges,
+            hotbar_icon: theme::HUD_FLAT_HOTBAR_ICON,
+        };
+        let fixed = party as f32 * metrics.party_fixed;
+        metrics.party_scale = fitted(
+            party_room - fixed,
+            metrics.party_column(party) - fixed,
+            theme::PARTY_SCALE_MIN,
+        );
+        metrics
     }
 
     /// The Native theme for `party` party frames in a column `party_room` tall
@@ -86,9 +116,20 @@ impl HudMetrics {
             enemy_scale: 1.0,
             party_scale: 1.0,
             aura_rows: theme::HUD_AURA_ROWS,
+            party_body: theme::NATIVE_PARTY_FRAME.y,
+            party_fixed: 0.0,
+            hotbar_icon: theme::HUD_HOTBAR_ICON,
         };
-        metrics.enemy_scale = fitted(enemy_room, metrics.enemy_column(enemies));
-        metrics.party_scale = fitted(party_room, metrics.party_column(party));
+        metrics.enemy_scale = fitted(
+            enemy_room,
+            metrics.enemy_column(enemies),
+            theme::NATIVE_SCALE_MIN,
+        );
+        metrics.party_scale = fitted(
+            party_room,
+            metrics.party_column(party),
+            theme::PARTY_SCALE_MIN,
+        );
         metrics
     }
 
@@ -105,11 +146,11 @@ impl HudMetrics {
         (theme::HUD_AURAS_PER_ROW * theme::HUD_AURA_ROWS).div_ceil(self.aura_rows.max(1))
     }
 
-    /// A Native party frame's block, at full size: the client's party frame, which has no cast slot
-    /// (issue #36 round 3, the owner's `/fix`), over its hotbar row (issue #68, `[PRES-140]`). (The party column is only fitted in Native;
-    /// Flat's party scale is always 1.)
+    /// A party frame's block, at full size: its body ([`Self::party_body`]; in Native the client's
+    /// party frame, which has no cast slot, issue #36 round 3) over its hotbar row (issue #68,
+    /// `[PRES-140]`).
     fn party_block(&self) -> f32 {
-        theme::NATIVE_PARTY_FRAME.y + theme::HUD_HOTBAR_ABOVE + theme::HUD_HOTBAR_ICON
+        self.party_body + theme::HUD_HOTBAR_ABOVE + self.hotbar_icon
     }
 
     /// One party row at full size: the larger of the block and the aura area beside it.
@@ -185,10 +226,11 @@ impl HudMetrics {
 }
 
 /// What a column `full` tall at full size is drawn at to fit `room`: 1 while it fits, else the
-/// fraction that fits, never below [`theme::NATIVE_SCALE_MIN`]. An empty column is full size.
-fn fitted(room: f32, full: f32) -> f32 {
+/// fraction that fits, never below `floor` ([`theme::NATIVE_SCALE_MIN`] for enemies,
+/// [`theme::PARTY_SCALE_MIN`] for the party). An empty column is full size.
+fn fitted(room: f32, full: f32, floor: f32) -> f32 {
     if full > 0.0 {
-        (room / full).clamp(theme::NATIVE_SCALE_MIN, 1.0)
+        (room / full).clamp(floor, 1.0)
     } else {
         1.0
     }
@@ -267,10 +309,9 @@ mod tests {
         let room = party_column_height(720.0, theme::UI_SCALE_MAX);
         let metrics = HudMetrics::native(5, room, 0, 0.0);
         assert!(metrics.party_scale < 1.0, "{metrics:?}");
-        assert!(
-            metrics.party_scale >= theme::NATIVE_SCALE_MIN,
-            "{metrics:?}"
-        );
+        assert!(metrics.party_scale >= theme::PARTY_SCALE_MIN, "{metrics:?}");
+        // issue #69: above the floor, so the column keeps to its room with the 40 px hotbar rows.
+        assert!(metrics.party_scale > theme::PARTY_SCALE_MIN, "{metrics:?}");
         assert!(metrics.party_column(5) * metrics.party_scale <= room + 0.01);
         let frame = metrics.party_frame();
         // A Native party frame has no cast slot (issue #36 round 3).
@@ -350,6 +391,11 @@ mod tests {
             full.party_block(),
             theme::NATIVE_PARTY_FRAME.y + theme::HUD_HOTBAR_ABOVE + theme::HUD_HOTBAR_ICON
         );
+        assert_eq!(
+            theme::HUD_HOTBAR_ICON,
+            40.0,
+            "issue #69: twice issue #68's 20"
+        );
         let small = HudMetrics::native(5, 300.0, 0, 0.0);
         assert!(small.party_scale < 1.0, "{small:?}");
         let frame = small.party_frame();
@@ -358,16 +404,39 @@ mod tests {
                 < 0.01,
             "{frame:?}"
         );
-        assert_eq!(HudMetrics::flat().party_width, theme::HUD_FRAME_WIDTH);
+        assert_eq!(HudMetrics::flat(0, 0.0).party_width, theme::HUD_FRAME_WIDTH);
     }
 
     // [PRES-047] The Flat theme reads issue #6's tokens, as the HUD did before themes.
     #[test]
     fn flat_is_todays_hud() {
-        let flat = HudMetrics::flat();
+        let flat = HudMetrics::flat(0, 0.0);
         assert_eq!(flat.party_width, theme::HUD_FRAME_WIDTH);
         assert_eq!(flat.aura_icon, theme::HUD_AURA_ICON);
         assert_eq!(flat.enemy_scale, 1.0);
+        assert_eq!(flat.party_scale, 1.0);
+    }
+
+    // [PRES-047] [PRES-140] issue #69 D1 (b): five Flat party frames, each over its row of 32 px
+    // hotbar buttons, shrink together to fit the party column in the smallest window, never under the
+    // floor; the 1 px edges, which keep their size, are counted. In the largest window they are full
+    // size.
+    #[test]
+    fn a_flat_party_with_its_hotbar_fits_the_smallest_window() {
+        assert_eq!(theme::HUD_FLAT_HOTBAR_ICON, 2.0 * theme::HUD_CAST_HEIGHT);
+        let room = party_column_height(720.0, theme::UI_SCALE_MAX);
+        let metrics = HudMetrics::flat(5, room);
+        let k = metrics.party_scale;
+        assert!(k < 1.0 && k > theme::PARTY_SCALE_MIN, "{metrics:?}");
+        let fixed = 5.0 * metrics.party_fixed;
+        let drawn = (metrics.party_column(5) - fixed) * k + fixed;
+        assert!(drawn <= room + 0.01, "{drawn} > {room}");
+        let frame = metrics.party_frame();
+        assert!(frame.aura_height() <= metrics.party_block() * k + 0.01);
+        assert!((frame.party_width - theme::HUD_FRAME_WIDTH * k).abs() < 0.01);
+        let large = party_column_height(1440.0, theme::UI_SCALE_MIN);
+        assert_eq!(HudMetrics::flat(5, large).party_scale, 1.0);
+        eprintln!("flat party scale {k} in {room}");
     }
 
     // [PRES-128] [PRES-047] Issue #36 D1's guard: the base content's largest pack fits the enemy column
