@@ -396,6 +396,7 @@ mod tests {
             resource: Some(Resource::Mana),
             resource_now: 10,
             resource_max: 40,
+            abilities: Vec::new(),
         }
     }
 

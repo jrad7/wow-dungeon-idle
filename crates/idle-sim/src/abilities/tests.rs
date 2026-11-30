@@ -1121,15 +1121,24 @@ fn execute_pays_cost_and_cooldown() {
     assert!(w.drain().is_empty());
     execute(&mut w.ctx(), UnitId(0), blast, vec![UnitId(2)]).unwrap();
     let events = w.drain();
+    // [PRES-140] The cooldown's start, with its end, for the hotbar.
     assert_eq!(
         events[0],
+        EventKind::CooldownStarted {
+            unit: UnitId(0),
+            ability: "ability:mage.fire_blast".to_owned(),
+            ready_at: Tick(180)
+        }
+    );
+    assert_eq!(
+        events[1],
         EventKind::ResourceChanged {
             unit: UnitId(0),
             delta: -80,
             now: 920
         }
     );
-    assert!(matches!(events[1], EventKind::Damage { .. }));
+    assert!(matches!(events[2], EventKind::Damage { .. }));
     assert_eq!(w.u(0).cooldowns[&blast], Tick(180));
     assert_eq!(
         execute(&mut w.ctx(), UnitId(0), blast, vec![UnitId(2)]),

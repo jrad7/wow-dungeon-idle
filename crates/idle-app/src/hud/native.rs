@@ -201,10 +201,23 @@ pub(super) fn spawn_party_frame(
             Pickable::IGNORE,
         ),
     );
+    // The frame over its hotbar (issue #68, `[PRES-140]`), the auras beside both.
+    let stack = child(
+        commands,
+        root,
+        (
+            Node {
+                flex_direction: FlexDirection::Column,
+                flex_shrink: 0.0,
+                ..default()
+            },
+            Pickable::IGNORE,
+        ),
+    );
     // A row, the spec icon first: on the frame's outer side whichever way the auras go (issue #41).
     let block = child(
         commands,
-        root,
+        stack,
         (
             Node {
                 flex_direction: FlexDirection::Row,
@@ -218,6 +231,20 @@ pub(super) fn spawn_party_frame(
         ),
     );
     spawn_spec_icon(commands, block, frame, k);
+    child(
+        commands,
+        stack,
+        super::hotbar::row(
+            frame.unit,
+            true,
+            super::hotbar::native_side(metrics),
+            (
+                (theme::HUD_HOTBAR_GAP * k).round().max(1.0),
+                ((theme::NATIVE_PARTY_SPEC_ICON + theme::NATIVE_PARTY_SPEC_GAP) * k).round(),
+                super::hotbar::native_above(metrics),
+            ),
+        ),
+    );
     let body = child(
         commands,
         block,

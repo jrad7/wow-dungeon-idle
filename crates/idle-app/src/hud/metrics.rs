@@ -105,11 +105,11 @@ impl HudMetrics {
         (theme::HUD_AURAS_PER_ROW * theme::HUD_AURA_ROWS).div_ceil(self.aura_rows.max(1))
     }
 
-    /// A Native party frame's block, at full size: the client's party frame alone, which has no cast
-    /// slot (issue #36 round 3, the owner's `/fix`). (The party column is only fitted in Native;
+    /// A Native party frame's block, at full size: the client's party frame, which has no cast slot
+    /// (issue #36 round 3, the owner's `/fix`), over its hotbar row (issue #68, `[PRES-140]`). (The party column is only fitted in Native;
     /// Flat's party scale is always 1.)
     fn party_block(&self) -> f32 {
-        theme::NATIVE_PARTY_FRAME.y
+        theme::NATIVE_PARTY_FRAME.y + theme::HUD_HOTBAR_ABOVE + theme::HUD_HOTBAR_ICON
     }
 
     /// One party row at full size: the larger of the block and the aura area beside it.
@@ -345,7 +345,11 @@ mod tests {
         let full = HudMetrics::native(5, 10_000.0, 0, 0.0);
         let room = theme::NATIVE_PARTY_SPEC_ICON + theme::NATIVE_PARTY_SPEC_GAP;
         assert_eq!(full.party_width, room + theme::NATIVE_PARTY_FRAME.x);
-        assert_eq!(full.party_block(), theme::NATIVE_PARTY_FRAME.y);
+        // The hotbar row under the frame (issue #68, `[PRES-140]`) is part of the block.
+        assert_eq!(
+            full.party_block(),
+            theme::NATIVE_PARTY_FRAME.y + theme::HUD_HOTBAR_ABOVE + theme::HUD_HOTBAR_ICON
+        );
         let small = HudMetrics::native(5, 300.0, 0, 0.0);
         assert!(small.party_scale < 1.0, "{small:?}");
         let frame = small.party_frame();

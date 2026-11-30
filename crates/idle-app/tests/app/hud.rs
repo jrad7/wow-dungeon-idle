@@ -17,6 +17,7 @@ use bevy::prelude::*;
 use bevy::time::TimeUpdateStrategy;
 use bevy::ui::UiGlobalTransform;
 use bevy::window::{ExitCondition, WindowResolution};
+use idle_app::hud::hotbar::HotbarButton;
 use idle_app::hud::model::{AuraFrame, UnitFrame, fraction, hp_text, xp_fraction};
 use idle_app::hud::native::{
     CastSparkNode, NativeEdge, NativeLevel, NativePortrait, NativeSpecIcon,
@@ -882,7 +883,7 @@ fn fight_fits(
             .shown()
             .is_some_and(|shown| !shown.walk && !shown.enemies.is_empty())
     });
-    let (mut measured, mut icons) = (0, 0);
+    let (mut measured, mut icons, mut hotbar) = (0, 0, 0);
     for step in 0..400 {
         app.update();
         if step % 10 != 0 {
@@ -904,9 +905,26 @@ fn fight_fits(
         );
         assert!(frames >= 2, "{width}x{height}: {frames} frames laid out");
         icons += find::<AuraIcon>(app).len();
+        // [PRES-140] Each party frame's hotbar is drawn, every button on the screen.
+        let buttons = find::<HotbarButton>(app);
+        for button in &buttons {
+            let (min, max) = bounds_of(app.world_mut(), *button).expect("a laid-out button");
+            assert!(
+                min.x >= -EPSILON
+                    && min.y >= -EPSILON
+                    && max.x <= width as f32 + EPSILON
+                    && max.y <= height as f32 + EPSILON,
+                "a hotbar button is off the screen: {min} to {max}"
+            );
+        }
+        hotbar = hotbar.max(buttons.len());
         measured += 1;
     }
     assert!(measured >= 5, "{width}x{height}: {measured} measures");
+    assert!(
+        hotbar >= 2 * 5,
+        "{look:?} {width}x{height}: {hotbar} hotbar buttons"
+    );
     (measured, icons)
 }
 

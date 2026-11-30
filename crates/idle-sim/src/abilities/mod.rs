@@ -235,7 +235,18 @@ pub(crate) fn pay(ctx: &mut EffectCtx<'_>, caster: UnitId, ability: AbilityKey) 
     if cd > 0 {
         let ready = Tick(ctx.now.0.saturating_add(u64::try_from(cd).unwrap_or(0)));
         unit.cooldowns.insert(ability, ready);
+        ctx.events.emit(
+            ctx.now,
+            EventKind::CooldownStarted {
+                unit: caster,
+                ability: def.id.as_str().to_owned(),
+                ready_at: ready,
+            },
+        );
     }
+    let Some(unit) = ctx.combat.unit_mut(caster) else {
+        return;
+    };
     if price > 0 {
         unit.resource = unit.resource.saturating_sub(price);
         let now = unit.resource;

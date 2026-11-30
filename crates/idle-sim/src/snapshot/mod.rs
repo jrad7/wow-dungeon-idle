@@ -985,9 +985,20 @@ fn combat_unit_view(
         _ => None,
     };
     let spawn = setup::spawn(content, u, |slot| {
-        party
-            .get(usize::from(slot))
-            .map(|m| (m.name.as_str(), &m.look))
+        party.get(usize::from(slot)).map(|m| {
+            let abilities = members
+                .get(usize::from(slot))
+                .map(|pm| {
+                    pm.hero
+                        .abilities
+                        .iter()
+                        .filter(|l| content.key(&l.ability).is_some())
+                        .map(|l| (l.ability.as_str().to_owned(), l.quality))
+                        .collect()
+                })
+                .unwrap_or_default();
+            (m.name.as_str(), &m.look, abilities)
+        })
     });
     let xp = (spawn.team == Team::Party)
         .then(|| members.get(usize::from(spawn.index)))

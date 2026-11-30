@@ -1,0 +1,608 @@
+//! The combat hotbar under each party frame (spec 10 §3.6, issue #68 D7 (a), `[PRES-140]`): a row of up
+//! to five small buttons, the hero's learned abilities in learn order, each its icon edged in its
+//! quality's colour, with `ability_tooltip` (quality included) on hover.
+//!
+//! **Where each value comes from** (`[PRES-040]`, `[ARCH-040]`):
+//!
+//! - The buttons and their qualities are the frame's [`UnitFrame::abilities`], the party unit's
+//!   `UnitSpawn.abilities` as the view of the tick on screen gives it, so a save loaded into a fight draws
+//!   the same buttons.
+//! - Each cooldown's end is the `ready_at` of the `CooldownStarted` that started it, kept in
+//!   [`Cooldowns`] from the events dispatch lets out. A button cools from that event until `ready_at`,
+//!   darkened by a sweep that shrinks as it comes ready and the whole seconds left on it, and shows
+//!   nothing once ready. A `CombatStarted` forgets them all. A save loaded mid-fight has no cooldown on
+//!   screen until each ability's next one starts.
+//! - The ability being cast is lit: the frame's cast, from the view.
+//! - Every button is shaded while the hero is `Dead` or `Fled`.
+//!
+//! Catch-up's last stage and a skip let their events out as any frame does, so the row shows where they
+//! end, with no flicker between. The row is drawn by [`draw_hotbar`] into the [`HotbarRow`] each party
+//! frame builder leaves under its frame, at the side [`side`] gives for that frame's sizes. In Native the
+//! button's rim is the client's action-button frame (`UI-Quickslot2`), in Flat a thin edge.
+//!
+//! Tags: PRES-040, PRES-140.
+
+use std::collections::BTreeMap;
+
+use bevy::prelude::*;
+use idle_content::ContentDb;
+use idle_content::common::Rarity;
+use idle_content::id::AbilityId;
+use idle_render::IconRef;
+use idle_sim::EventKind;
+use idle_sim::snapshot::UnitStatus;
+use idle_sim::state::{TICKS_PER_SEC, UnitId};
+
+use super::Hud;
+use super::metrics::HudMetrics;
+use super::model::UnitFrame;
+use crate::player::Dispatch;
+use crate::session::Content;
+use crate::tooltips::ability_tooltip;
+use crate::ui::{
+    Part, PortraitSource, Skin, TipIcon, TipLine, TipTone, Tooltip, UiFonts, hud_text, portrait,
+    theme,
+};
+
+/// The most buttons a row holds: a hero's learned abilities at most (spec 05 §5.3).
+pub const HOTBAR_SLOTS: usize = 5;
+
+/// Each party unit's cooldowns by ability, as the events have said them: the tick each is ready again.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Cooldowns {
+    ready: BTreeMap<(UnitId, String), u64>,
+}
+
+impl Cooldowns {
+    /// Take one event: a `CooldownStarted` sets its ability's end, a `CombatStarted` forgets them all.
+    pub fn on_event(&mut self, kind: &EventKind) {
+        match kind {
+            EventKind::CombatStarted { .. } => self.ready.clear(),
+            EventKind::CooldownStarted {
+                unit,
+                ability,
+                ready_at,
+            } => {
+                self.ready.insert((*unit, ability.clone()), ready_at.0);
+            }
+            _ => {}
+        }
+    }
+
+    /// The tick `unit`'s `ability` is ready again, if the events have started a cooldown on it.
+    pub fn ready_at(&self, unit: UnitId, ability: &str) -> Option<u64> {
+        self.ready.get(&(unit, ability.to_owned())).copied()
+    }
+
+    pub fn clear(&mut self) {
+        self.ready.clear();
+    }
+}
+
+/// One button as of the tick on screen.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HotSlot {
+    pub ability: String,
+    pub name: String,
+    /// The ability's `AbilityDef.icon`; `None` for an ability content does not have.
+    pub icon: Option<String>,
+    pub quality: Rarity,
+    /// Cooling until this tick; `None` when ready.
+    pub ready_at: Option<u64>,
+    /// How much of the cooldown is left, 0 to 1: the sweep's height. 0 when ready.
+    pub cooling: f32,
+    /// The whole seconds left, rounded up; empty when ready.
+    pub secs: String,
+    /// The unit is casting it now.
+    pub casting: bool,
+    /// The unit is `Dead` or `Fled`.
+    pub down: bool,
+}
+
+/// `frame`'s buttons at `tick`, the screen `into` (0 to 1) of the way to the next: one per learned
+/// ability in learn order, at most [`HOTBAR_SLOTS`]. None for an enemy.
+pub fn slots(
+    frame: &UnitFrame,
+    cooldowns: &Cooldowns,
+    tick: u64,
+    into: f32,
+    content: &ContentDb,
+) -> Vec<HotSlot> {
+    let down = matches!(frame.status, UnitStatus::Dead | UnitStatus::Fled);
+    let now = tick as f32 + into.clamp(0.0, 1.0);
+    frame
+        .abilities
+        .iter()
+        .take(HOTBAR_SLOTS)
+        .map(|(ability, quality)| {
+            let def = AbilityId::new(ability)
+                .ok()
+                .and_then(|id| content.by_id(&id));
+            let ready_at = cooldowns
+                .ready_at(frame.unit, ability)
+                .filter(|&ready| ready > tick);
+            let (cooling, secs) = ready_at.map_or((0.0, String::new()), |ready| {
+                let left = (ready as f32 - now).max(0.0);
+                let length = def.map_or(0, |d| d.cooldown_ticks) as f32;
+                let cooling = if length > 0.0 {
+                    (left / length).clamp(0.0, 1.0)
+                } else {
+                    1.0
+                };
+                let secs = (ready - tick).div_ceil(TICKS_PER_SEC);
+                (cooling, secs.to_string())
+            });
+            HotSlot {
+                ability: ability.clone(),
+                name: def.map_or_else(|| ability.clone(), |d| d.name.clone()),
+                icon: def.map(|d| d.icon.clone()),
+                quality: *quality,
+                ready_at,
+                cooling,
+                secs,
+                casting: frame.cast.as_ref().is_some_and(|c| &c.ability == ability),
+                down,
+            }
+        })
+        .collect()
+}
+
+/// A Native party frame's hotbar button side at `metrics` (its side's fitted sizes).
+pub fn native_side(metrics: &HudMetrics) -> f32 {
+    (theme::HUD_HOTBAR_ICON * metrics.party_scale).round()
+}
+
+/// The gap a Native party frame keeps between its frame and its row at `metrics`.
+pub fn native_above(metrics: &HudMetrics) -> f32 {
+    (theme::HUD_HOTBAR_ABOVE * metrics.party_scale).round()
+}
+
+/// Where a party frame's buttons go, always there so the frame stands as tall on the walk (no buttons)
+/// as in a fight. In Native it is a row of its own under the frame; in Flat it shares the cast bar's
+/// slot, left of the bar, so the frames stand no taller than before (`[PRES-047]`).
+#[derive(Component, Clone, Debug, PartialEq)]
+pub struct HotbarRow {
+    pub unit: UnitId,
+    pub native: bool,
+    pub side: f32,
+    /// The abilities and qualities its buttons were made for.
+    pub built: Vec<(String, Rarity)>,
+}
+
+/// The row's node: buttons `side` square `gap` apart, `inset` from its parent's left and `above` under
+/// what is over it.
+pub fn row(
+    unit: UnitId,
+    native: bool,
+    side: f32,
+    (gap, inset, above): (f32, f32, f32),
+) -> impl Bundle {
+    (
+        HotbarRow {
+            unit,
+            native,
+            side,
+            built: Vec::new(),
+        },
+        Node {
+            flex_direction: FlexDirection::Row,
+            column_gap: px(gap),
+            margin: UiRect {
+                left: px(inset),
+                top: px(above),
+                ..default()
+            },
+            height: px(side),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        Pickable::IGNORE,
+    )
+}
+
+/// A button, by its place in its row.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HotbarButton {
+    pub unit: UnitId,
+    pub index: usize,
+}
+
+/// A button's cooldown sweep: its height is the share of the cooldown left.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HotbarSweep;
+
+/// A button's shade while its hero is down.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HotbarDown;
+
+/// A button's seconds left.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HotbarSecs;
+
+/// Over the whole button, an edge `edge` wide, at `z`, never in the pointer's way.
+fn cover(z: i32, edge: f32) -> impl Bundle {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            top: px(0),
+            right: px(0),
+            bottom: px(0),
+            border: UiRect::all(px(edge)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        ZIndex(z),
+        Pickable::IGNORE,
+    )
+}
+
+#[allow(clippy::too_many_arguments, reason = "what a button is built from")]
+fn spawn_button(
+    commands: &mut Commands,
+    fonts: &UiFonts,
+    row: Entity,
+    unit: UnitId,
+    index: usize,
+    slot: &HotSlot,
+    tip: Vec<TipLine>,
+    (native, side): (bool, f32),
+) {
+    let inset = (side * theme::SLOT_FRAME_PAD).round();
+    let edge = (side * theme::ITEM_SLOT_QUALITY_EDGE).round().max(1.0);
+    let mut button = commands.spawn((
+        ChildOf(row),
+        HotbarButton { unit, index },
+        Node {
+            width: px(side),
+            height: px(side),
+            flex_shrink: 0.0,
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            ..default()
+        },
+        BackgroundColor(theme::SLOT),
+        Outline::new(px(0), px(0), theme::TRANSPARENT),
+        Tooltip(tip),
+    ));
+    if let Some(icon) = &slot.icon {
+        button.insert(TipIcon(IconRef(icon.clone())));
+    }
+    let button = button.id();
+    if let Some(icon) = &slot.icon {
+        commands.spawn((
+            ChildOf(button),
+            portrait(
+                PortraitSource::Icon(IconRef(icon.clone())),
+                side - 2.0 * inset,
+            ),
+            Pickable::IGNORE,
+        ));
+    }
+    let mut rim = commands.spawn((
+        ChildOf(button),
+        cover(1, theme::HUD_EDGE_WIDTH),
+        BorderColor::all(theme::BORDER),
+    ));
+    if native {
+        rim.insert(Skin::Art(Part::SlotFrame));
+    }
+    commands.spawn((
+        ChildOf(button),
+        cover(1, edge),
+        BorderColor::all(theme::rarity_colour(slot.quality)),
+    ));
+    commands.spawn((
+        ChildOf(button),
+        HotbarSweep,
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(0),
+            right: px(0),
+            bottom: px(0),
+            height: percent(slot.cooling * 100.0),
+            ..default()
+        },
+        BackgroundColor(theme::HOTBAR_SHADE),
+        ZIndex(2),
+        Pickable::IGNORE,
+    ));
+    commands.spawn((
+        ChildOf(button),
+        HotbarDown,
+        cover(3, 0.0),
+        BackgroundColor(theme::HOTBAR_DOWN),
+        if slot.down {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        },
+    ));
+    let secs = commands.spawn((ChildOf(button), cover(4, 0.0))).id();
+    commands.spawn((
+        ChildOf(secs),
+        HotbarSecs,
+        hud_text(
+            fonts,
+            slot.secs.clone(),
+            theme::FONT_HUD_SMALL,
+            theme::HUD_TEXT,
+        ),
+    ));
+}
+
+/// The tooltip lines of `slot`'s ability.
+fn tip(content: &ContentDb, slot: &HotSlot) -> Vec<TipLine> {
+    AbilityId::new(&slot.ability)
+        .ok()
+        .and_then(|id| content.by_id(&id))
+        .map_or_else(
+            || vec![TipLine::new(slot.ability.clone(), TipTone::Dim)],
+            |def| ability_tooltip(content, def, Some(slot.quality)),
+        )
+}
+
+/// Takes the cooldowns dispatch let out this frame. Before [`super::update_hud`].
+pub(crate) fn take_hotbar(dispatch: Res<Dispatch>, mut hud: ResMut<Hud>) {
+    for event in dispatch.released() {
+        hud.cooldowns.on_event(&event.kind);
+    }
+}
+
+/// Each party frame's row: its buttons made again when its abilities change (a new fight's frames are
+/// new rows), and every frame each button's sweep, seconds, light and shade set where they moved
+/// (`[PRES-100]`). After [`super::draw_hud`], which makes the rows.
+#[allow(clippy::too_many_arguments, reason = "a Bevy system's parameters")]
+#[allow(clippy::type_complexity, reason = "a system's queries")]
+pub(crate) fn draw_hotbar(
+    mut commands: Commands,
+    fonts: Res<UiFonts>,
+    content: Res<Content>,
+    hud: Res<Hud>,
+    mut rows: Query<(Entity, &mut HotbarRow)>,
+    mut buttons: Query<(&HotbarButton, &mut Outline, &Children)>,
+    mut sweeps: Query<&mut Node, With<HotbarSweep>>,
+    mut downs: Query<&mut Visibility, With<HotbarDown>>,
+    mut secs: Query<&mut Text, With<HotbarSecs>>,
+    holders: Query<&Children, Without<HotbarButton>>,
+) {
+    let Some(shown) = hud.shown() else {
+        return;
+    };
+    let content = &content.0;
+    let frames: BTreeMap<UnitId, &UnitFrame> = shown
+        .party
+        .iter()
+        .map(|frame| (frame.unit, frame))
+        .collect();
+    let mut now: BTreeMap<UnitId, Vec<HotSlot>> = BTreeMap::new();
+    for (row, mut bar) in &mut rows {
+        let Some(frame) = frames.get(&bar.unit) else {
+            continue;
+        };
+        let slots = slots(frame, &hud.cooldowns, shown.tick, hud.into, content);
+        let wanted: Vec<(String, Rarity)> =
+            frame.abilities.iter().take(HOTBAR_SLOTS).cloned().collect();
+        if bar.built != wanted {
+            commands.entity(row).despawn_related::<Children>();
+            for (index, slot) in slots.iter().enumerate() {
+                spawn_button(
+                    &mut commands,
+                    &fonts,
+                    row,
+                    bar.unit,
+                    index,
+                    slot,
+                    tip(content, slot),
+                    (bar.native, bar.side),
+                );
+            }
+            bar.built = wanted;
+        }
+        now.insert(bar.unit, slots);
+    }
+    for (button, mut outline, children) in &mut buttons {
+        let Some(slot) = now
+            .get(&button.unit)
+            .and_then(|slots| slots.get(button.index))
+        else {
+            continue;
+        };
+        let lit = if slot.casting && !slot.down {
+            Outline::new(px(theme::HOTBAR_LIT_EDGE), px(0), theme::PARTY_GOLD)
+        } else {
+            Outline::new(px(0), px(0), theme::TRANSPARENT)
+        };
+        if *outline != lit {
+            *outline = lit;
+        }
+        for &part in children {
+            if let Ok(mut node) = sweeps.get_mut(part) {
+                let height = percent(slot.cooling * 100.0);
+                if node.height != height {
+                    node.height = height;
+                }
+            }
+            if let Ok(mut shade) = downs.get_mut(part) {
+                shade.set_if_neq(if slot.down {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                });
+            }
+            if let Ok(inner) = holders.get(part) {
+                for &text in inner {
+                    if let Ok(mut words) = secs.get_mut(text)
+                        && words.0 != slot.secs
+                    {
+                        words.0 = slot.secs.clone();
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use std::sync::{Arc, OnceLock};
+
+    use idle_sim::snapshot::{CombatUnitView, CombatView};
+    use idle_sim::state::{Team, Tick};
+
+    use super::*;
+    use crate::hud::model::HudModel;
+
+    fn db() -> &'static Arc<ContentDb> {
+        static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
+        DB.get_or_init(|| {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+            Arc::new(idle_content::load_dir(path).expect("the base pack"))
+        })
+    }
+
+    const TAUNT: &str = "ability:warrior.taunt";
+    const SUNDER: &str = "ability:warrior.sunder_armor";
+    const REVENGE: &str = "ability:warrior.revenge";
+
+    /// A protection warrior's frame as the HUD model makes it from a view whose spawn lists three
+    /// learned abilities.
+    fn frame(status: UnitStatus) -> UnitFrame {
+        let spawn = idle_sim::events::UnitSpawn {
+            unit: UnitId(0),
+            team: Team::Party,
+            row: idle_content::run::Row::Front,
+            index: 0,
+            source: "spec:warrior.protection".to_owned(),
+            name: "Brann".to_owned(),
+            visual: idle_sim::events::UnitVisual::Character(Default::default()),
+            level: 30,
+            hp: if status == UnitStatus::Dead { 0 } else { 100 },
+            hp_max: 100,
+            resource: None,
+            resource_now: 0,
+            resource_max: 0,
+            abilities: vec![
+                (SUNDER.to_owned(), Rarity::Common),
+                (TAUNT.to_owned(), Rarity::Rare),
+                (REVENGE.to_owned(), Rarity::Uncommon),
+            ],
+        };
+        let view = CombatView {
+            pack: None,
+            started: Tick(100),
+            atb_full: 1000,
+            units: vec![CombatUnitView {
+                spawn,
+                status,
+                atb: 0,
+                cast: None,
+                xp: None,
+                auras: Vec::new(),
+            }],
+        };
+        let frames = HudModel::default()
+            .update(Some(&view), 120, 0.0, db())
+            .expect("a fight");
+        frames.party[0].clone()
+    }
+
+    fn cooling(ready_at: u64) -> Cooldowns {
+        let mut cooldowns = Cooldowns::default();
+        cooldowns.on_event(&EventKind::CooldownStarted {
+            unit: UnitId(0),
+            ability: TAUNT.to_owned(),
+            ready_at: Tick(ready_at),
+        });
+        cooldowns
+    }
+
+    // [PRES-140] After a `UnitSpawn` with three learned abilities and a `CooldownStarted` for one of
+    // them, the row has three buttons in learn order with their qualities, and that one alone cools
+    // until its `ready_at`, showing nothing once ready.
+    #[test]
+    fn three_slots_and_the_cooling_one_until_ready() {
+        let db = db();
+        let frame = frame(UnitStatus::Active);
+        let taunt = db
+            .by_id(&AbilityId::new(TAUNT).unwrap())
+            .expect("Taunt in base");
+        assert!(taunt.cooldown_ticks > 0, "Taunt has a cooldown");
+        let ready_at = 120 + u64::from(taunt.cooldown_ticks);
+        let cooldowns = cooling(ready_at);
+
+        let at = |tick| slots(&frame, &cooldowns, tick, 0.0, db);
+        let now = at(120);
+        let order: Vec<_> = now
+            .iter()
+            .map(|s| (s.ability.as_str(), s.quality))
+            .collect();
+        assert_eq!(
+            order,
+            [
+                (SUNDER, Rarity::Common),
+                (TAUNT, Rarity::Rare),
+                (REVENGE, Rarity::Uncommon)
+            ]
+        );
+        assert_eq!(now[1].ready_at, Some(ready_at));
+        assert!((now[1].cooling - 1.0).abs() < 1e-6, "{}", now[1].cooling);
+        assert!(!now[1].secs.is_empty());
+        for other in [&now[0], &now[2]] {
+            assert_eq!(other.ready_at, None, "{}", other.ability);
+            assert_eq!(other.cooling, 0.0);
+            assert!(other.secs.is_empty());
+        }
+
+        let half = at(120 + u64::from(taunt.cooldown_ticks) / 2);
+        assert!(
+            half[1].cooling > 0.0 && half[1].cooling < 1.0,
+            "{}",
+            half[1].cooling
+        );
+        let last = at(ready_at - 1);
+        assert_eq!(last[1].secs, "1");
+        let ready = at(ready_at);
+        assert_eq!(ready[1].ready_at, None);
+        assert_eq!(ready[1].cooling, 0.0);
+        assert!(ready[1].secs.is_empty());
+    }
+
+    // [PRES-140] A new fight forgets the last one's cooldowns; a down hero's buttons are all shaded.
+    #[test]
+    fn a_new_fight_forgets_cooldowns_and_the_dead_are_shaded() {
+        let db = db();
+        let mut cooldowns = cooling(10_000);
+        assert!(
+            slots(&frame(UnitStatus::Active), &cooldowns, 120, 0.0, db)[1]
+                .ready_at
+                .is_some()
+        );
+        cooldowns.on_event(&EventKind::CombatStarted {
+            pack: String::new(),
+            units: Vec::new(),
+            prepare: false,
+        });
+        assert_eq!(cooldowns, Cooldowns::default());
+        let dead = slots(&frame(UnitStatus::Dead), &cooldowns, 120, 0.0, db);
+        assert_eq!(dead.len(), 3);
+        assert!(dead.iter().all(|s| s.down));
+    }
+
+    // [PRES-140] Each button's tooltip is the ability's at its quality.
+    #[test]
+    fn the_tooltip_names_the_quality() {
+        let db = db();
+        let slots = slots(
+            &frame(UnitStatus::Active),
+            &Cooldowns::default(),
+            120,
+            0.0,
+            db,
+        );
+        let lines: Vec<String> = tip(db, &slots[1]).iter().map(|l| l.text.clone()).collect();
+        assert!(lines.iter().any(|l| l.contains("Rare")), "{lines:?}");
+    }
+}

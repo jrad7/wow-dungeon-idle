@@ -438,6 +438,16 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
             format!("Fight, {}: {}", names.of(pack), foes.join(", "))
         }
         EventKind::AtbFilled { unit: id } => format!("{} is ready", unit(id)),
+        EventKind::CooldownStarted {
+            unit: id,
+            ability,
+            ready_at,
+        } => format!(
+            "{}'s {} is ready again at tick {}",
+            unit(id),
+            names.of(ability),
+            ready_at.0
+        ),
         EventKind::CastStarted {
             unit: id, ability, ..
         } => {
@@ -815,6 +825,7 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::MissionRecalled { .. } => "MissionRecalled",
         EventKind::CombatStarted { .. } => "CombatStarted",
         EventKind::AtbFilled { .. } => "AtbFilled",
+        EventKind::CooldownStarted { .. } => "CooldownStarted",
         EventKind::CastStarted { .. } => "CastStarted",
         EventKind::AbilityUsed { .. } => "AbilityUsed",
         EventKind::HpRegen { .. } => "HpRegen",

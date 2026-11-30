@@ -243,6 +243,13 @@ pub enum EventKind {
     AtbFilled {
         unit: UnitId,
     },
+    /// Paying for `ability` started its cooldown; it is ready again at
+    /// `ready_at` (issue #68, the combat hotbar `[PRES-140]`).
+    CooldownStarted {
+        unit: UnitId,
+        ability: String,
+        ready_at: Tick,
+    },
     /// The cost is paid; `AbilityUsed` follows at `ends_at`.
     CastStarted {
         unit: UnitId,
@@ -676,6 +683,11 @@ pub struct UnitSpawn {
     pub resource: Option<Resource>,
     pub resource_now: u32,
     pub resource_max: u32,
+    /// A party unit's learned abilities with their quality, in learn order
+    /// (issue #68, the combat hotbar `[PRES-140]`); empty for a creature, and
+    /// then left out of the JSON.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub abilities: Vec<(String, Rarity)>,
 }
 
 /// What a unit looks like: the sim's own form of spec 10's `CharacterVisual`, which

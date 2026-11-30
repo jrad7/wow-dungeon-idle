@@ -688,6 +688,7 @@ fn refs(kind: &EventKind) -> Refs {
         | EventKind::PartyHpChanged { hero, .. } => r.heroes.extend(*hero),
         EventKind::CombatStarted { units, .. } => r.units.extend(units.iter().map(|u| u.unit)),
         EventKind::AtbFilled { unit }
+        | EventKind::CooldownStarted { unit, .. }
         | EventKind::HpRegen { unit, .. }
         | EventKind::ResourceChanged { unit, .. }
         | EventKind::CastInterrupted { unit }

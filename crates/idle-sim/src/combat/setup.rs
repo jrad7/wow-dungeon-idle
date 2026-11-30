@@ -533,9 +533,14 @@ fn build(
         .iter()
         .map(|u| {
             spawn(content, u, |slot| {
-                party
-                    .get(usize::from(slot))
-                    .map(|m| (m.name.as_str(), &m.look))
+                party.get(usize::from(slot)).map(|m| {
+                    let abilities = m
+                        .abilities
+                        .iter()
+                        .map(|&(a, q)| (content.table().id_of(a).to_owned(), q))
+                        .collect();
+                    (m.name.as_str(), &m.look, abilities)
+                })
             })
         })
         .collect();
@@ -589,16 +594,16 @@ fn carry(unit: &mut crate::combat::unit::Unit, v: Vitals, now: Tick) {
 pub(crate) fn spawn<'a>(
     content: &ContentDb,
     u: &Unit,
-    member: impl Fn(u8) -> Option<(&'a str, &'a CharacterLook)>,
+    member: impl Fn(u8) -> Option<(&'a str, &'a CharacterLook, Vec<(String, Rarity)>)>,
 ) -> UnitSpawn {
-    let (index, source, name, visual) = match u.source {
+    let (index, source, name, visual, abilities) = match u.source {
         UnitSource::Hero { slot, spec } => {
-            let (name, look) = member(slot).map_or_else(
-                || (String::new(), CharacterLook::default()),
-                |(name, look)| (name.to_owned(), look.clone()),
+            let (name, look, abilities) = member(slot).map_or_else(
+                || (String::new(), CharacterLook::default(), Vec::new()),
+                |(name, look, abilities)| (name.to_owned(), look.clone(), abilities),
             );
             let source = content.table().id_of(spec).to_owned();
-            (slot, source, name, UnitVisual::Character(look))
+            (slot, source, name, UnitVisual::Character(look), abilities)
         }
         UnitSource::Creature { creature, index } => {
             let def = content.get(creature);
@@ -607,7 +612,7 @@ pub(crate) fn spawn<'a>(
                 held: def.display.held.clone(),
             };
             let source = content.table().id_of(creature).to_owned();
-            (index, source, def.name.clone(), visual)
+            (index, source, def.name.clone(), visual, Vec::new())
         }
     };
     UnitSpawn {
@@ -624,6 +629,7 @@ pub(crate) fn spawn<'a>(
         resource: u.resource_kind,
         resource_now: u.resource,
         resource_max: u.stats.resource_max,
+        abilities,
     }
 }
 

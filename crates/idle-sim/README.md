@@ -186,6 +186,14 @@ run, guild, progression, loot, policy, offline, save).
   `[SIM-052]`), `EventBuffer::emit` (stamps tick + seq); crate-private
   `mark`/`coalesce` merge one tick's repeated `Damage`/`Heal` per
   (source, target, school) and `ResourceChanged` per unit (`[SIM-053]`).
+- `events`, issue #68: `AbilityLearned` (a level-up learned an ability), `AbilityUpgraded`
+  (`ApplyBook` raised one a quality step), `CooldownStarted { unit, ability, ready_at }`
+  (`abilities::pay` started a cooldown; `ready_at` is the tick the unit's cooldown map holds) and
+  `UnitSpawn.abilities` (a party unit's learned abilities and qualities in learn order, empty and
+  left out of the JSON for a creature) feed the app's Spellbook and combat hotbar (`[PRES-140]`).
+  Books (`[PROG-072]`): `run::rewards` draws one per boss kill at `book_drop_bp` after the phase's
+  loot, straight into `Guild.bank` (stacked); `Command::ApplyBook { hero, ability, item }` (hub
+  only) spends one on a learned ability below Epic (`progression::abilities`).
 - `snapshot`: `ItemView.ability_book` is an ability book's quality steps (issue #68, `[PROG-072]`), so a screen tells a book in the guild bank from gear.
 - `snapshot`, screens' numbers (task 4.0.5, `[PRES-063]`): `ItemView` has `icon`, `armor_type`,
   `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, a

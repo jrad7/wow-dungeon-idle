@@ -15,6 +15,7 @@
 
 pub mod flash;
 pub mod floating;
+pub mod hotbar;
 pub mod meter;
 pub mod metrics;
 pub mod model;
@@ -76,6 +77,10 @@ pub struct Hud {
     /// Each party member's spec mark by unit id, filled as `portraits` is, for the walk's frames, whose
     /// vitals carry no spec (issue #41).
     specs: BTreeMap<UnitId, SpecMark>,
+    /// The party's cooldowns from `CooldownStarted`, for the hotbar (issue #68, `[PRES-140]`).
+    cooldowns: hotbar::Cooldowns,
+    /// How far into the next tick the screen was at the last update, for the hotbar's sweeps.
+    into: f32,
 }
 
 impl Hud {
@@ -735,7 +740,8 @@ fn spawn_flat_frame(
             ),
         )
     });
-    let cast = spawn_flat_cast(commands, fonts, block, direction);
+    let hotbar = (frame.team == Team::Party).then_some(frame.unit);
+    let cast = spawn_flat_cast(commands, fonts, block, direction, hotbar);
     let auras = spawn_aura_area(commands, root, direction, walk, metrics);
     Parts {
         native: false,
@@ -756,12 +762,14 @@ fn spawn_flat_frame(
 }
 
 /// The Flat cast bar in its slot: always its height, the bar in it only while the unit casts, with the
-/// spell's icon, name and seconds.
+/// spell's icon, name and seconds. A party frame's slot holds the hero's hotbar first, its buttons the
+/// slot's height (issue #68, `[PRES-140]`), and the bar takes the rest of the width.
 fn spawn_flat_cast(
     commands: &mut Commands,
     fonts: &UiFonts,
     block: Entity,
     direction: FlexDirection,
+    hotbar: Option<UnitId>,
 ) -> CastParts {
     let slot = child(
         commands,
@@ -770,11 +778,24 @@ fn spawn_flat_cast(
             Node {
                 height: px(theme::HUD_CAST_HEIGHT),
                 width: percent(100),
+                column_gap: px(theme::HUD_HOTBAR_GAP),
                 ..default()
             },
             Pickable::IGNORE,
         ),
     );
+    if let Some(unit) = hotbar {
+        child(
+            commands,
+            slot,
+            hotbar::row(
+                unit,
+                false,
+                theme::HUD_CAST_HEIGHT,
+                (theme::HUD_HOTBAR_GAP, 0.0, 0.0),
+            ),
+        );
+    }
     let cast_frame = child(
         commands,
         slot,
@@ -782,7 +803,8 @@ fn spawn_flat_cast(
             hud_frame(Node {
                 flex_direction: direction,
                 column_gap: px(theme::HUD_EDGE_WIDTH),
-                width: percent(100),
+                flex_grow: 1.0,
+                min_width: px(0),
                 height: percent(100),
                 ..default()
             }),
@@ -1047,6 +1069,7 @@ pub(crate) fn update_hud(
     let into = into_tick(&player);
     let hud = hud.as_mut();
     let shown = hud.model.update(frames.shown(), tick, into, &content.0);
+    hud.into = into;
     let run = run.map(|state| *state.get());
     hud.shown = shown.or_else(|| {
         frames
@@ -1634,6 +1657,7 @@ mod tests {
             xp: None,
             cast: None,
             auras,
+            abilities: Vec::new(),
         }
     }
 

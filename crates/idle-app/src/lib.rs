@@ -470,7 +470,13 @@ impl Plugin for GamePlugin {
                         )
                             .chain(),
                         scene::fade_banner,
-                        (hud::update_hud, hud::draw_hud).chain(),
+                        (
+                            hud::hotbar::take_hotbar,
+                            hud::update_hud,
+                            hud::draw_hud,
+                            hud::hotbar::draw_hotbar,
+                        )
+                            .chain(),
                     )
                         .run_if(in_state(AppState::Run)),
                     ticker::show_released.run_if(has_game()),

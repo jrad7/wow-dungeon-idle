@@ -189,6 +189,7 @@ impl Router {
             | EventKind::SettingChanged { .. } => None,
             // Inside a fight, which stays in `Run::Combat`.
             EventKind::AtbFilled { .. }
+            | EventKind::CooldownStarted { .. }
             | EventKind::CastStarted { .. }
             | EventKind::AbilityUsed { .. }
             | EventKind::HpRegen { .. }

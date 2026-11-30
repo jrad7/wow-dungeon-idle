@@ -183,3 +183,60 @@ fn a_quality_shield_and_the_units_factor_map() {
     assert_eq!(epic, common * 14_500 / 10_000);
     assert_eq!(map.values().copied().collect::<Vec<_>>(), [14_500]);
 }
+
+// [PRES-140] The hotbar's inputs: a party unit's `UnitSpawn` lists its learned
+// abilities in learn order with their quality, a creature's none; and each
+// `CooldownStarted.ready_at` is the tick the unit's cooldown map holds for it.
+#[test]
+fn spawns_list_learned_abilities_and_cooldowns_match_the_map() {
+    let db = db();
+    let learned = [
+        ("ability:warrior.taunt", Rarity::Rare),
+        ("ability:warrior.sunder_armor", Rarity::Common),
+    ];
+    let m = knowing(
+        &db,
+        member(&db, "spec:warrior.protection", 13, &[]),
+        &learned,
+    );
+    let mut w = World::new(7);
+    w.start(&[m], "pack:test.caster");
+    let units = w
+        .drain()
+        .into_iter()
+        .find_map(|e| match e.kind {
+            EventKind::CombatStarted { units, .. } => Some(units),
+            _ => None,
+        })
+        .expect("CombatStarted");
+    let want: Vec<(String, Rarity)> = learned.iter().map(|&(a, q)| (a.to_owned(), q)).collect();
+    assert_eq!(units[0].abilities, want);
+    assert!(units[1..].iter().all(|u| u.abilities.is_empty()));
+
+    let mut seen = Vec::new();
+    for t in 1..400 {
+        w.run_to(t);
+        for e in w.drain() {
+            if let EventKind::CooldownStarted {
+                unit,
+                ability,
+                ready_at,
+            } = e.kind
+            {
+                assert!(ready_at > e.tick, "a cooldown ends after it starts");
+                let k: AbilityKey = key(&db, &ability);
+                assert_eq!(
+                    w.combat.unit(unit).unwrap().cooldowns.get(&k),
+                    Some(&ready_at),
+                    "{ability} on {unit:?}"
+                );
+                seen.push((unit, ability));
+            }
+        }
+    }
+    assert!(
+        seen.iter()
+            .any(|(u, a)| *u == UnitId(1) && a == "ability:test.slow_bolt"),
+        "Slow Bolt (cooldown 60) went on cooldown: {seen:?}"
+    );
+}

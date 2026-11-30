@@ -30,6 +30,7 @@ const fn bookkeeping(kind: &EventKind) -> bool {
         EventKind::ResourceChanged { .. }
             | EventKind::ThreatChanged { .. }
             | EventKind::AtbFilled { .. }
+            | EventKind::CooldownStarted { .. }
     )
 }
 

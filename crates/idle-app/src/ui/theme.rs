@@ -325,6 +325,18 @@ pub const HUD_AURA_ROWS: usize = 2;
 /// Aura icons in a row of the party buff row under the party frames (issue #13), which is
 /// [`HUD_FRAME_WIDTH`] wide: as many icons and their gaps as fit it. It has [`HUD_AURA_ROWS`] rows.
 pub const HUD_PARTY_AURAS_PER_ROW: usize = 9;
+/// The combat hotbar under a party frame (issue #68, `[PRES-140]`): a Native button's side, the gap
+/// between buttons, and the gap above a Native row, each times the party frame's fitted scale. In Flat
+/// the buttons share the cast slot, [`HUD_CAST_HEIGHT`] square.
+pub const HUD_HOTBAR_ICON: f32 = 20.0;
+pub const HUD_HOTBAR_GAP: f32 = 2.0;
+pub const HUD_HOTBAR_ABOVE: f32 = 2.0;
+/// A hotbar button's shade while it cools down (the aura sweep's), and over every button of a hero
+/// who is down.
+pub const HOTBAR_SHADE: Color = AURA_SWEEP;
+pub const HOTBAR_DOWN: Color = rgba8(0x20, 0x20, 0x20, 0xC8);
+/// The gold outline round the hotbar button of the ability being cast.
+pub const HOTBAR_LIT_EDGE: f32 = 1.0;
 /// Inside a bar: the room between its text and its ends.
 pub const HUD_TEXT_INSET: f32 = 4.0;
 /// An aura's seconds and stacks.

@@ -24,7 +24,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use idle_content::ContentDb;
 use idle_content::abilities::AuraKind;
-use idle_content::common::Resource;
+use idle_content::common::{Rarity, Resource};
 use idle_content::id::{AbilityId, AuraId, kind};
 use idle_content::run::{Classification, CreatureKind};
 use idle_sim::events::UnitVisual;
@@ -83,6 +83,9 @@ pub struct UnitFrame {
     pub cast: Option<CastFrame>,
     /// Shown auras, in the view's order; hidden ones are left out.
     pub auras: Vec<AuraFrame>,
+    /// A hero's learned abilities with their quality, in learn order, for the hotbar under a party
+    /// frame (issue #68, `[PRES-140]`): the spawn's. Empty for a creature and on the walk.
+    pub abilities: Vec<(String, Rarity)>,
 }
 
 /// A cast in progress.
@@ -301,6 +304,7 @@ impl HudModel {
             xp: unit.xp.and_then(xp_fraction),
             cast,
             auras,
+            abilities: spawn.abilities.clone(),
         }
     }
 }
@@ -375,6 +379,7 @@ pub fn walk_frames(vitals: &[MemberVitalsView], tick: u64) -> HudFrames {
                 xp: xp_fraction(member.xp),
                 cast: None,
                 auras: Vec::new(),
+                abilities: Vec::new(),
             })
             .collect(),
         enemies: Vec::new(),
@@ -552,6 +557,7 @@ mod tests {
                 resource: Some(Resource::Mana),
                 resource_now: 10,
                 resource_max: 40,
+                abilities: Vec::new(),
             },
             status: UnitStatus::Active,
             atb: 0,
@@ -910,6 +916,7 @@ mod tests {
             xp: None,
             cast: None,
             auras: Vec::new(),
+            abilities: Vec::new(),
         }
     }
 

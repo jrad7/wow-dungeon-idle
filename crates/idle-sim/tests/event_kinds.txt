@@ -67,3 +67,4 @@ ItemBought { item: String, price: u64 }
 SettingChanged { setting: SettingChange }
 LootRollsHeld { items: Vec<ItemInstanceId> }
 LootAssigned { item_instance: ItemInstanceId, item: String, hero: HeroId, rolls: Vec<LootRollEntry> }
+CooldownStarted { unit: UnitId, ability: String, ready_at: Tick }

@@ -520,6 +520,7 @@ mod tests {
             resource: None,
             resource_now: 0,
             resource_max: 0,
+            abilities: Vec::new(),
         }
     }
 
