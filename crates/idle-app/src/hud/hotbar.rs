@@ -16,6 +16,9 @@
 //!   abilities (the snapshot's `MemberVitalsView.abilities`), every one ready: [`cooldowns_for`].
 //! - The ability being cast is lit: the frame's cast, from the view.
 //! - Every button is shaded while the hero is `Dead` or `Fled`.
+//! - A button pops and shakes when its hero's `CastStarted` or `AbilityUsed` for it is let out
+//!   (issue #70, `[PRES-141]`): [`Pops`] keeps each one's age in real seconds and [`pop_at`] turns an
+//!   age into a size and a wobble. Catch-up's last stage and a skip pop nothing.
 //!
 //! Catch-up's last stage and a skip let their events out as any frame does, so the row shows where they
 //! end, with no flicker between. The row is drawn by [`draw_hotbar`] into the [`HotbarRow`] each party
@@ -23,7 +26,7 @@
 //! starting under the spec icon (issue #69 D2 (a)), in Flat under the cast slot. In Native the button's
 //! rim is the client's action-button frame (`UI-Quickslot2`), in Flat a thin edge.
 //!
-//! Tags: PRES-040, PRES-140.
+//! Tags: PRES-040, PRES-140, PRES-141.
 
 use std::collections::BTreeMap;
 
@@ -79,6 +82,86 @@ impl Cooldowns {
 
     pub fn clear(&mut self) {
         self.ready.clear();
+    }
+}
+
+/// A button's pop as drawn: its size (1 at rest) and its wobble in radians about its centre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pop {
+    pub scale: f32,
+    pub angle: f32,
+}
+
+/// The pop `age` real seconds after a use (`[PRES-141]`): it grows to [`theme::HOTBAR_POP_SCALE`] over
+/// the first [`theme::HOTBAR_POP_RISE`] of [`theme::HOTBAR_POP_SECS`] and settles back by its end, while
+/// wobbling in dying swings. `None` before it starts, once it is over, or for an age that is not a number.
+pub fn pop_at(age: f32) -> Option<Pop> {
+    if !age.is_finite() || age < 0.0 || age >= theme::HOTBAR_POP_SECS {
+        return None;
+    }
+    let t = age / theme::HOTBAR_POP_SECS;
+    let rise = theme::HOTBAR_POP_RISE;
+    let ease_out = |u: f32| 1.0 - (1.0 - u.clamp(0.0, 1.0)).powi(2);
+    let grown = if t < rise {
+        ease_out(t / rise)
+    } else {
+        1.0 - ease_out((t - rise) / (1.0 - rise))
+    };
+    let scale = 1.0 + (theme::HOTBAR_POP_SCALE - 1.0) * grown;
+    let angle = theme::HOTBAR_SHAKE_DEG.to_radians()
+        * (1.0 - t)
+        * (std::f32::consts::TAU * theme::HOTBAR_SHAKE_SWINGS * t).sin();
+    Some(Pop { scale, angle })
+}
+
+/// The pops running, by unit and ability: each one's age in real seconds since its last use
+/// (`[PRES-141]`). Every unit's uses are kept; only a party hero's buttons draw them.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Pops {
+    age: BTreeMap<(UnitId, String), f32>,
+}
+
+impl Pops {
+    /// Take one event: a `CastStarted` or `AbilityUsed` (re)starts its ability's pop, or with `cut`
+    /// (catch-up's last stage, a skip) ends any running; a `CombatStarted` ends them all.
+    pub fn on_event(&mut self, kind: &EventKind, cut: bool) {
+        match kind {
+            EventKind::CombatStarted { .. } => self.age.clear(),
+            EventKind::CastStarted { unit, ability, .. }
+            | EventKind::AbilityUsed { unit, ability, .. } => {
+                let key = (*unit, ability.clone());
+                if cut {
+                    self.age.remove(&key);
+                } else {
+                    self.age.insert(key, 0.0);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Age every pop by `dt_secs` real seconds and drop the ones over.
+    pub fn advance(&mut self, dt_secs: f32) {
+        let dt = if dt_secs.is_finite() && dt_secs > 0.0 {
+            dt_secs
+        } else {
+            0.0
+        };
+        self.age.retain(|_, age| {
+            *age += dt;
+            *age < theme::HOTBAR_POP_SECS
+        });
+    }
+
+    /// `unit`'s `ability`'s pop now, if one is running.
+    pub fn pop(&self, unit: UnitId, ability: &str) -> Option<Pop> {
+        self.age
+            .get(&(unit, ability.to_owned()))
+            .and_then(|&age| pop_at(age))
+    }
+
+    pub fn clear(&mut self) {
+        self.age.clear();
     }
 }
 
@@ -642,5 +725,107 @@ mod tests {
         );
         let lines: Vec<String> = tip(db, &slots[1]).iter().map(|l| l.text.clone()).collect();
         assert!(lines.iter().any(|l| l.contains("Rare")), "{lines:?}");
+    }
+    fn used(ability: &str) -> EventKind {
+        EventKind::AbilityUsed {
+            unit: UnitId(0),
+            ability: ability.to_owned(),
+            targets: Vec::new(),
+        }
+    }
+
+    // [PRES-141] A pop grows to its peak, settles back and wobbles both ways, all within its time.
+    #[test]
+    fn pop_grows_then_settles_within_its_time() {
+        let start = pop_at(0.0).expect("a pop at 0");
+        assert!(
+            (start.scale - 1.0).abs() < 1e-6 && start.angle.abs() < 1e-6,
+            "{start:?}"
+        );
+        let peak = pop_at(theme::HOTBAR_POP_RISE * theme::HOTBAR_POP_SECS).expect("the peak");
+        assert!(
+            (peak.scale - theme::HOTBAR_POP_SCALE).abs() < 1e-4,
+            "{peak:?}"
+        );
+        let max_angle = theme::HOTBAR_SHAKE_DEG.to_radians();
+        let mut signs = Vec::new();
+        for i in 0..100 {
+            let age = theme::HOTBAR_POP_SECS * i as f32 / 100.0;
+            let pop = pop_at(age).expect("within its time");
+            assert!(
+                (1.0 - 1e-6..=theme::HOTBAR_POP_SCALE + 1e-6).contains(&pop.scale),
+                "{age}: {pop:?}"
+            );
+            assert!(pop.angle.abs() <= max_angle + 1e-6, "{age}: {pop:?}");
+            if pop.angle.abs() > 1e-4 {
+                let sign = pop.angle > 0.0;
+                if signs.last() != Some(&sign) {
+                    signs.push(sign);
+                }
+            }
+        }
+        assert!(
+            signs.len() >= 3,
+            "a shake changes sign at least twice: {signs:?}"
+        );
+        assert_eq!(pop_at(theme::HOTBAR_POP_SECS), None);
+        assert_eq!(pop_at(-0.1), None);
+        assert_eq!(pop_at(f32::NAN), None);
+    }
+
+    // [PRES-141] A use or a cast start pops its own button only, a new use restarts it, it ends in its
+    // time, and a new fight ends them all.
+    #[test]
+    fn use_and_cast_start_pop_and_a_new_fight_clears() {
+        let mut pops = Pops::default();
+        pops.on_event(&used(TAUNT), false);
+        assert!(pops.pop(UnitId(0), TAUNT).is_some());
+        assert_eq!(pops.pop(UnitId(0), SUNDER), None);
+        assert_eq!(pops.pop(UnitId(1), TAUNT), None);
+        pops.advance(theme::HOTBAR_POP_SECS);
+        assert_eq!(pops.pop(UnitId(0), TAUNT), None);
+
+        pops.on_event(
+            &EventKind::CastStarted {
+                unit: UnitId(0),
+                ability: REVENGE.to_owned(),
+                targets: Vec::new(),
+                ends_at: Tick(20),
+            },
+            false,
+        );
+        assert!(pops.pop(UnitId(0), REVENGE).is_some());
+
+        pops.on_event(&used(TAUNT), false);
+        pops.advance(theme::HOTBAR_POP_SECS * 0.5);
+        pops.on_event(&used(TAUNT), false);
+        assert_eq!(
+            pops.pop(UnitId(0), TAUNT),
+            pop_at(0.0),
+            "a new use restarts the pop"
+        );
+
+        pops.on_event(
+            &EventKind::CombatStarted {
+                pack: String::new(),
+                units: Vec::new(),
+                prepare: false,
+            },
+            false,
+        );
+        assert_eq!(pops, Pops::default());
+    }
+
+    // [PRES-141] Catch-up's last stage and a skip pop nothing, and end a pop already running.
+    #[test]
+    fn cut_pops_nothing() {
+        let mut pops = Pops::default();
+        pops.on_event(&used(TAUNT), true);
+        assert_eq!(pops.pop(UnitId(0), TAUNT), None);
+        pops.on_event(&used(SUNDER), false);
+        assert!(pops.pop(UnitId(0), SUNDER).is_some());
+        pops.on_event(&used(SUNDER), true);
+        assert_eq!(pops.pop(UnitId(0), SUNDER), None);
+        assert_eq!(pops, Pops::default());
     }
 }

@@ -340,6 +340,14 @@ pub const HOTBAR_SHADE: Color = AURA_SWEEP;
 pub const HOTBAR_DOWN: Color = rgba8(0x20, 0x20, 0x20, 0xC8);
 /// The gold outline round the hotbar button of the ability being cast.
 pub const HOTBAR_LIT_EDGE: f32 = 1.0;
+/// The pop and shake of a hotbar button when its hero uses or starts casting its ability (issue #70,
+/// `[PRES-141]`): its peak size, the whole animation in real seconds, the share of it spent growing,
+/// the first swing of the wobble in degrees, and the full swings over the animation.
+pub const HOTBAR_POP_SCALE: f32 = 1.3;
+pub const HOTBAR_POP_SECS: f32 = 0.4;
+pub const HOTBAR_POP_RISE: f32 = 0.2;
+pub const HOTBAR_SHAKE_DEG: f32 = 8.0;
+pub const HOTBAR_SHAKE_SWINGS: f32 = 3.0;
 /// Inside a bar: the room between its text and its ends.
 pub const HUD_TEXT_INSET: f32 = 4.0;
 /// An aura's seconds and stacks.
