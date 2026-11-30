@@ -961,6 +961,76 @@ fn fight_fits(
     (measured, icons)
 }
 
+/// Each hotbar button's (entity, scale, angle) as drawn now.
+fn button_pops(app: &mut App) -> Vec<(Entity, f32, f32)> {
+    let world = app.world_mut();
+    world
+        .query_filtered::<(Entity, &UiTransform), With<HotbarButton>>()
+        .iter(world)
+        .map(|(entity, transform)| (entity, transform.scale.x, transform.rotation.as_radians()))
+        .collect()
+}
+
+// [PRES-141] issue #70 In the seeded Ragefire Chasm run's first fight, a hero's use of an ability on
+// its hotbar pops that button: its transform grows (never past HOTBAR_POP_SCALE) and wobbles about its
+// centre, and with real time it settles back to the identity transform.
+#[test]
+fn a_used_ability_pops_its_hotbar_button() {
+    let mut app = app();
+    into_a_fight(&mut app);
+    assert!(
+        !find::<HotbarButton>(&mut app).is_empty(),
+        "the fight shows hotbar buttons"
+    );
+    let mut popped = None;
+    for _ in 0..4_000 {
+        app.update();
+        let pops = button_pops(&mut app);
+        for &(_, scale, angle) in &pops {
+            assert!(
+                (1.0 - 1e-4..=theme::HOTBAR_POP_SCALE + 1e-4).contains(&scale),
+                "a button's scale {scale} is outside [1, HOTBAR_POP_SCALE]"
+            );
+            assert!(
+                angle.abs() <= theme::HOTBAR_SHAKE_DEG.to_radians() + 1e-4,
+                "a button wobbles {angle} rad, past HOTBAR_SHAKE_DEG"
+            );
+        }
+        if let Some(&(entity, ..)) = pops.iter().find(|(_, scale, _)| *scale > 1.0 + 1e-3) {
+            popped = Some(entity);
+            break;
+        }
+    }
+    let button = popped.expect("no hotbar button popped in the fight");
+    let z = |app: &App| app.world().get::<ZIndex>(button).copied();
+    assert_eq!(
+        z(&app),
+        Some(ZIndex(1)),
+        "a popped button draws over its neighbours"
+    );
+    // Back at rest within the pop's real time, unless the hero used it again: a restarted pop is fine,
+    // so wait (boundedly) for a frame where it is at rest.
+    let mut rested = false;
+    for _ in 0..400 {
+        app.update();
+        let Some(transform) = app.world().get::<UiTransform>(button) else {
+            // The fight ended and its row went with it; nothing left popping.
+            rested = true;
+            break;
+        };
+        if *transform == UiTransform::IDENTITY {
+            assert_eq!(
+                z(&app),
+                Some(ZIndex(0)),
+                "a button at rest is back on its layer"
+            );
+            rested = true;
+            break;
+        }
+    }
+    assert!(rested, "the popped button never came back to rest");
+}
+
 // [PRES-117] [PRES-047] issue #13 In the seeded Ragefire Chasm run's first fight, the party's shared
 // untimed buffs (the priest's Power Word: Fortitude) show once, in the party buff row under the party
 // frames, headed Party Buffs: one row icon per row aura, none of them on a party frame, the heading

@@ -366,6 +366,8 @@ fn spawn_button(
         },
         BackgroundColor(theme::SLOT),
         Outline::new(px(0), px(0), theme::TRANSPARENT),
+        UiTransform::IDENTITY,
+        ZIndex(0),
         Tooltip(tip),
     ));
     if let Some(icon) = &slot.icon {
@@ -445,11 +447,15 @@ fn tip(content: &ContentDb, slot: &HotSlot) -> Vec<TipLine> {
         )
 }
 
-/// Takes the cooldowns dispatch let out this frame. Before [`super::update_hud`].
-pub(crate) fn take_hotbar(dispatch: Res<Dispatch>, mut hud: ResMut<Hud>) {
+/// Takes the cooldowns and uses dispatch let out this frame, and ages the pops by this frame's real
+/// time (issue #70 D2 (a), `[PRES-141]`). Before [`super::update_hud`].
+pub(crate) fn take_hotbar(dispatch: Res<Dispatch>, time: Res<Time<Real>>, mut hud: ResMut<Hud>) {
+    let cut = dispatch.cut_animations;
     for event in dispatch.released() {
         hud.cooldowns.on_event(&event.kind);
+        hud.pops.on_event(&event.kind, cut);
     }
+    hud.pops.advance(time.delta_secs());
 }
 
 /// Each party frame's row: its buttons made again when its abilities change (a new fight's frames are
@@ -463,7 +469,13 @@ pub(crate) fn draw_hotbar(
     content: Res<Content>,
     hud: Res<Hud>,
     mut rows: Query<(Entity, &mut HotbarRow)>,
-    mut buttons: Query<(&HotbarButton, &mut Outline, &Children)>,
+    mut buttons: Query<(
+        &HotbarButton,
+        &mut Outline,
+        &mut UiTransform,
+        &mut ZIndex,
+        &Children,
+    )>,
     mut sweeps: Query<&mut Node, With<HotbarSweep>>,
     mut downs: Query<&mut Visibility, With<HotbarDown>>,
     mut secs: Query<&mut Text, With<HotbarSecs>>,
@@ -505,7 +517,7 @@ pub(crate) fn draw_hotbar(
         }
         now.insert(bar.unit, slots);
     }
-    for (button, mut outline, children) in &mut buttons {
+    for (button, mut outline, mut transform, mut z, children) in &mut buttons {
         let Some(slot) = now
             .get(&button.unit)
             .and_then(|slots| slots.get(button.index))
@@ -520,6 +532,22 @@ pub(crate) fn draw_hotbar(
         if *outline != lit {
             *outline = lit;
         }
+        // The pop is a transform about the button's centre, so the row's layout never moves; a popped
+        // button draws over its neighbours (`[PRES-141]`).
+        let pop = if slot.down || shown.walk {
+            None
+        } else {
+            hud.pops.pop(button.unit, &slot.ability)
+        };
+        let popped = pop.map_or(UiTransform::IDENTITY, |p| UiTransform {
+            scale: Vec2::splat(p.scale),
+            rotation: Rot2::radians(p.angle),
+            ..UiTransform::IDENTITY
+        });
+        if *transform != popped {
+            *transform = popped;
+        }
+        z.set_if_neq(ZIndex(i32::from(pop.is_some())));
         for &part in children {
             if let Ok(mut node) = sweeps.get_mut(part) {
                 let height = percent(slot.cooling * 100.0);

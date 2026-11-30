@@ -79,6 +79,8 @@ pub struct Hud {
     specs: BTreeMap<UnitId, SpecMark>,
     /// The party's cooldowns from `CooldownStarted`, for the hotbar (issue #68, `[PRES-140]`).
     cooldowns: hotbar::Cooldowns,
+    /// The hotbar buttons popping from their heroes' uses, in real seconds (issue #70, `[PRES-141]`).
+    pops: hotbar::Pops,
     /// How far into the next tick the screen was at the last update, for the hotbar's sweeps.
     into: f32,
 }
