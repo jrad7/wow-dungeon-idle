@@ -364,7 +364,7 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
                 .filter(|h| guild.roster.contains(h))
                 .and_then(|h| guild.heroes.get_mut(&h));
             if let Some(h) = holder {
-                h.inventory.push(item);
+                stack_copy(&mut h.inventory, item);
             }
         }
         guild.gold_copper = guild.gold_copper.saturating_add(coin);
@@ -407,7 +407,14 @@ pub(crate) fn settle(ctx: &mut Ctx<'_>, outcome: RunOutcome) {
                 }
             }
             order.retain(|id| guild.roster.contains(id));
-            crate::loot::equip::auto_equip(content, guild, &order, ctx.events, now);
+            crate::loot::equip::auto_equip(
+                content,
+                guild,
+                &order,
+                &mut ctx.state.ids,
+                ctx.events,
+                now,
+            );
         }
     }
     ctx.events.emit(
@@ -425,6 +432,21 @@ fn is_book(content: &ContentDb, item: &ItemInstance) -> bool {
     content
         .by_id(&item.def)
         .is_some_and(|d| d.ability_book.is_some())
+}
+
+/// Puts a run item into its bound hero's bags (`[PROG-076]`, spec 08
+/// §3.7): onto the first stack there of the same def, bound to the same
+/// hero, unranked (`merged` 0) and not quarantined, whatever the def's
+/// `max_stack` (equipment's is 1; these copies only wait for a merge), the
+/// incoming id leaving the state; else as its own instance.
+fn stack_copy(inventory: &mut Vec<ItemInstance>, item: ItemInstance) {
+    let stack = inventory.iter_mut().find(|s| {
+        s.def == item.def && s.bound_to == item.bound_to && s.merged == 0 && !s.quarantined
+    });
+    match stack {
+        Some(s) => s.count = s.count.saturating_add(item.count),
+        None => inventory.push(item),
+    }
 }
 
 /// Puts a book into the guild bank: onto the first unbound stack of the

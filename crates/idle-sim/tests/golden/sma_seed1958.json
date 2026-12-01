@@ -266,7 +266,7 @@
   "ticks": 59568,
   "expect": {
     "event_hash": "blake3:6769bd6c191393cbd812c810165a102f9c541e10d63bb4c9e4c65bfcb9c8af36",
-    "state_hash": "blake3:f0cf7b05d6062a306b8d7f57b4bc611be1b4f361ed1810125e3113be61777957",
+    "state_hash": "blake3:5700c0feeb2aeded84906957e7c9f0cb335b18444e45516cf25ec9fdd2decdeb",
     "outcome": "cleared"
   }
 }

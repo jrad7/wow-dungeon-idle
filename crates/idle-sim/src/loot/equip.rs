@@ -14,7 +14,7 @@ use super::gear::{check_equip, fits, home_slot, score, score_ranked};
 use crate::Ctx;
 use crate::commands::{CommandError, EquipRefusal};
 use crate::events::{EventBuffer, EventKind};
-use crate::state::{Guild, Hero, HeroId, ItemInstance, ItemInstanceId, Tick};
+use crate::state::{Guild, Hero, HeroId, IdCounters, ItemInstance, ItemInstanceId, Tick};
 
 /// Every `Slot` in enum order: the order auto-equip walks (`[PROG-041]`).
 pub(crate) const SLOTS: [Slot; 17] = [
@@ -127,13 +127,16 @@ fn target_slot(
 /// slot held goes back to the inventory, and a two-hander also sends the off
 /// hand there (`[PROG-022]`, `[PROG-058]`): `ItemUnequipped` for each, then
 /// `ItemEquipped`. The item is bound to the hero if it is not yet (spec 08
-/// §3.4, Bind on Pickup). The caller has checked the rules.
+/// §3.4, Bind on Pickup). From a stack of copies only one is taken, with a
+/// new id from `ids` (`[PROG-076]`). The caller has checked the rules.
+#[allow(clippy::too_many_arguments)]
 fn put_on(
     content: &ContentDb,
     guild: &mut Guild,
     hero: HeroId,
     slot: Slot,
     item: ItemInstanceId,
+    ids: &mut IdCounters,
     events: &mut EventBuffer,
     tick: Tick,
 ) {
@@ -143,7 +146,20 @@ fn put_on(
     let Some(at) = h.inventory.iter().position(|i| i.id == item) else {
         return;
     };
-    let mut inst = h.inventory.remove(at);
+    // Equipment is worn one at a time: equipping from a stack of copies
+    // (`[PROG-076]`) takes one off it as a new instance and leaves the rest.
+    let mut inst = if h.inventory[at].count > 1 {
+        let stack = &mut h.inventory[at];
+        stack.count -= 1;
+        ItemInstance {
+            id: ids.item(),
+            count: 1,
+            merged: 0,
+            ..stack.clone()
+        }
+    } else {
+        h.inventory.remove(at)
+    };
     let mut off = vec![];
     if let Some(old) = h.equipment.remove(&slot) {
         off.push((slot, old));
@@ -258,8 +274,9 @@ pub(crate) fn equip_command(
 ) -> Result<(), CommandError> {
     let content = ctx.content;
     let tick = ctx.state.tick;
-    let guild = ctx
-        .state
+    let state = &mut *ctx.state;
+    let ids = &mut state.ids;
+    let guild = state
         .guild
         .as_mut()
         .expect("Equip is valid in the hub only");
@@ -291,7 +308,7 @@ pub(crate) fn equip_command(
             .inventory
             .push(inst);
     }
-    put_on(content, guild, hero, slot, item, ctx.events, tick);
+    put_on(content, guild, hero, slot, item, ids, ctx.events, tick);
     Ok(())
 }
 
@@ -421,13 +438,14 @@ pub(crate) fn auto_equip(
     content: &ContentDb,
     guild: &mut Guild,
     order: &[HeroId],
+    ids: &mut IdCounters,
     events: &mut EventBuffer,
     tick: Tick,
 ) {
     loop {
         let mut changed = false;
         for &hero in order {
-            changed |= auto_equip_hero(content, guild, hero, events, tick);
+            changed |= auto_equip_hero(content, guild, hero, ids, events, tick);
         }
         if !changed {
             break;
@@ -439,6 +457,7 @@ fn auto_equip_hero(
     content: &ContentDb,
     guild: &mut Guild,
     hero: HeroId,
+    ids: &mut IdCounters,
     events: &mut EventBuffer,
     tick: Tick,
 ) -> bool {
@@ -453,7 +472,9 @@ fn auto_equip_hero(
     for slot in SLOTS {
         match slot {
             Slot::OffHand => {}
-            Slot::MainHand => changed |= hands(content, guild, hero, spec, class, events, tick),
+            Slot::MainHand => {
+                changed |= hands(content, guild, hero, spec, class, ids, events, tick);
+            }
             _ => {
                 let cur = slot_score(content, &guild.heroes[&hero], spec, slot);
                 if let Some((item, _)) = best_held(
@@ -467,7 +488,7 @@ fn auto_equip_hero(
                     |_| true,
                     None,
                 ) {
-                    put_on(content, guild, hero, slot, item, events, tick);
+                    put_on(content, guild, hero, slot, item, ids, events, tick);
                     changed = true;
                 }
             }
@@ -482,12 +503,14 @@ fn auto_equip_hero(
 /// against `score(mh) + score(oh)` now. The higher of the two changes the
 /// hands if it beats now; a tie goes to the pair. Over a held two-hander
 /// the pair needs a main-hand item from the inventory.
+#[allow(clippy::too_many_arguments)]
 fn hands(
     content: &ContentDb,
     guild: &mut Guild,
     hero: HeroId,
     spec: SpecKey,
     class: &ClassDef,
+    ids: &mut IdCounters,
     events: &mut EventBuffer,
     tick: Tick,
 ) -> bool {
@@ -531,16 +554,16 @@ fn hands(
     let pair_ok = !two_held || mh.is_some();
     if pair_ok && pair > now && two.is_none_or(|(_, s)| pair >= s) {
         if let Some(i) = mh {
-            put_on(content, guild, hero, Slot::MainHand, i, events, tick);
+            put_on(content, guild, hero, Slot::MainHand, i, ids, events, tick);
         }
         if let Some(i) = oh {
-            put_on(content, guild, hero, Slot::OffHand, i, events, tick);
+            put_on(content, guild, hero, Slot::OffHand, i, ids, events, tick);
         }
         return mh.is_some() || oh.is_some();
     }
     match two {
         Some((i, s)) if s > now => {
-            put_on(content, guild, hero, Slot::MainHand, i, events, tick);
+            put_on(content, guild, hero, Slot::MainHand, i, ids, events, tick);
             true
         }
         _ => false,

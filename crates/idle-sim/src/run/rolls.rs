@@ -84,14 +84,17 @@ pub(crate) fn hold(ctx: &mut Ctx<'_>, from: usize) {
 pub(crate) const OPTION_LABELS: [&str; 3] = ["Need", "Greed", "Pass"];
 
 /// How a member who rolls by its own gear answers on `item` (`[PROG-057]`):
-/// Need on an upgrade (`upgrade_delta`), else Greed. Randoms always roll so;
-/// guild heroes do when the player answers Need (`[PROG-054]`).
+/// Need on an upgrade (`upgrade_delta`), else Greed. A guild hero also Needs
+/// a copy of an item it wears, to merge into it (`[PROG-077]`, spec 08
+/// §3.10); a random does not. Randoms always roll so; guild heroes do when
+/// the player answers Need (`[PROG-054]`), and in the quiet roll.
 pub(crate) fn upgrade_choice(
     content: &ContentDb,
     member: &PartyMember,
     item: &ItemDef,
 ) -> LootRollChoice {
-    if upgrade_delta(content, &member.hero, item).is_some() {
+    let copy = member.is_guild && member.hero.equipment.values().any(|i| i.def == item.id);
+    if copy || upgrade_delta(content, &member.hero, item).is_some() {
         LootRollChoice::Need
     } else {
         LootRollChoice::Greed

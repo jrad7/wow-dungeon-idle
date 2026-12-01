@@ -80,6 +80,23 @@ fn oggleflint_always_drops() -> Arc<ContentDb> {
     static DB: OnceLock<Arc<ContentDb>> = OnceLock::new();
     DB.get_or_init(|| {
         crate::tests::edited_packs(&["../../content/base", "tests/packs/combat"], |path, v| {
+            // A better dagger beside the blade, for heroes the blade is no
+            // upgrade for and that wear no blade (`[PROG-077]`).
+            if path.ends_with("generated/items/ragefire_chasm.json") {
+                let items = v["items"].as_array_mut().unwrap();
+                let mut better = items
+                    .iter()
+                    .find(|i| i["id"] == "item:chanting_blade")
+                    .unwrap()
+                    .clone();
+                better["id"] = "item:better_blade".into();
+                better["raw"] = serde_json::json!({
+                    "agi": 20, "sta": 20, "intellect": 20, "spirit": 20, "str": 20,
+                    "dps_x100": 3000, "speed_ms": 1500
+                });
+                items.push(better);
+                return;
+            }
             if !path.ends_with("generated/loot/ragefire_chasm.json") {
                 return;
             }

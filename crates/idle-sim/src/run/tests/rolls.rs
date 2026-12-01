@@ -130,6 +130,19 @@ fn wield_blades(game: &mut Game, slot: usize) {
     }
 }
 
+/// Arms party slot `slot` with two of the test pack's better dagger, so
+/// the blade is neither an upgrade nor a copy of a worn item for it
+/// (`[PROG-077]`).
+fn wield_other_weapons(game: &mut Game, slot: usize) {
+    wield_blades(game, slot);
+    let blade = game.content.by_id(&blade_id()).unwrap();
+    let hero = &mut game.state.run.as_mut().unwrap().party[slot].hero;
+    for item in hero.equipment.values_mut() {
+        item.def = ItemId::new("item:better_blade").unwrap();
+    }
+    assert!(crate::loot::equip::upgrade_delta(&game.content, hero, blade).is_none());
+}
+
 /// Empties both hands of party slot `slot`.
 fn bare_hands(game: &mut Game, slot: usize) {
     let hero = &mut game.state.run.as_mut().unwrap().party[slot].hero;
@@ -377,7 +390,7 @@ fn need_rolls_before_greed() {
 fn a_guild_need_is_greed_for_heroes_it_does_not_upgrade() {
     let (mut game, _) = boss_killed(11, 15, &[0, 1]);
     bare_hands(&mut game, 0);
-    wield_blades(&mut game, 1);
+    wield_other_weapons(&mut game, 1);
     for slot in 2..5 {
         wield_blades(&mut game, slot);
     }
@@ -407,7 +420,10 @@ fn a_guild_need_is_greed_for_heroes_it_does_not_upgrade() {
 #[test]
 fn a_guild_need_on_no_upgrade_is_all_greed() {
     let (mut game, _) = boss_killed(11, 15, &[0, 1]);
-    for slot in 0..5 {
+    for slot in 0..2 {
+        wield_other_weapons(&mut game, slot);
+    }
+    for slot in 2..5 {
         wield_blades(&mut game, slot);
     }
     let blade = held_blade(&game);
@@ -655,7 +671,7 @@ fn a_guild_roll_winner_gets_the_item_bound() {
 #[test]
 fn unrolled_drops_are_assigned_need_before_greed() {
     let (mut game, _) = boss_killed(3, 15, &[0, 1]);
-    wield_blades(&mut game, 0);
+    wield_other_weapons(&mut game, 0);
     bare_hands(&mut game, 1);
     let mut item = loose_blade(&game);
     let (hero, rolls) = assign(&mut game, &mut item).expect("assigned");
@@ -752,4 +768,46 @@ fn a_boss_item_everyone_passed_is_assigned_at_once() {
     let run = game.state.run.as_ref().unwrap();
     let item = run.loot_bag.iter().find(|i| i.id == blade).unwrap();
     assert_eq!(item.bound_to, Some(hero));
+}
+
+// [PROG-077] A guild hero Needs a copy of an item it wears (to merge into
+// it), though the copy is no upgrade; a random wearing it still Greeds.
+#[test]
+fn guild_hero_needs_a_copy_of_its_worn_item() {
+    let (mut game, _) = boss_killed(11, 15, &[0]);
+    for slot in 0..5 {
+        wield_blades(&mut game, slot);
+    }
+    let def = game.content.by_id(&blade_id()).unwrap();
+    let hero = &game.state.run.as_ref().unwrap().party[0].hero;
+    assert!(crate::loot::equip::upgrade_delta(&game.content, hero, def).is_none());
+    assert_eq!(upgrade_choice_of(&game, 0), LootRollChoice::Need);
+    // The quiet roll asks the same question.
+    let mut item = loose_blade(&game);
+    let (hero, rolls) = assign(&mut game, &mut item).expect("assigned");
+    assert_eq!(rolls[0].choice, LootRollChoice::Need);
+    assert_eq!(hero, HeroId(100));
+    // On the guild's Need answer the copy goes to the guild hero.
+    let blade = held_blade(&game);
+    let rolled = roll_all(&mut game, NEED);
+    let (_, rolls, _, winner, to_bag) = rolled.iter().find(|r| r.0 == blade).unwrap();
+    assert_eq!(*winner, Some(0));
+    assert!(*to_bag);
+    assert!(
+        rolls
+            .iter()
+            .filter(|r| r.hero.is_none())
+            .all(|r| r.choice == LootRollChoice::Greed)
+    );
+}
+
+// [PROG-077] A random keeps the upgrade-only rule: wearing the item, it
+// Greeds a copy.
+#[test]
+fn random_still_greeds_a_non_upgrade() {
+    let (mut game, _) = boss_killed(11, 15, &[0]);
+    for slot in 1..5 {
+        wield_blades(&mut game, slot);
+        assert_eq!(upgrade_choice_of(&game, slot), LootRollChoice::Greed);
+    }
 }

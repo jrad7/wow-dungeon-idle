@@ -1170,6 +1170,7 @@ fn loot_roll_view(content: &ContentDb, run: &crate::state::Run, i: &ItemInstance
 
 /// How many items `g` holds unworn: every roster hero's inventory plus the
 /// legacy bank (spec 08 §3.8, the repeat "full" stop and the bank warning).
+/// It counts instances, not `count`: a stack of copies (`[PROG-076]`) is one.
 fn items_held(g: &crate::state::Guild) -> usize {
     g.roster
         .iter()

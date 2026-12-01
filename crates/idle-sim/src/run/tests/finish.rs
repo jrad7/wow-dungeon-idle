@@ -934,16 +934,20 @@ fn run_end_puts_loot_in_inventories_and_nothing_in_the_bank() {
     assert!(guild.bank.items.is_empty(), "nothing in the bank");
     let held = held(&game);
     assert!(held.iter().all(|(h, _, b)| *b == Some(*h)), "{held:?}");
-    let mut ids: Vec<_> = held.iter().map(|(_, i, _)| *i).collect();
-    let mut kept = kept_drops(&events);
-    ids.sort_unstable();
-    kept.sort_unstable();
-    assert_eq!(ids, kept);
+    // A copy of an item its hero already holds joins that stack, its id
+    // leaving (`[PROG-076]`): every held id is a kept drop, and the counts
+    // add up to the kept drops.
+    let kept = kept_drops(&events);
+    assert!(held.iter().all(|(_, i, _)| kept.contains(i)), "{held:?}");
+    let count: usize = guild
+        .heroes
+        .values()
+        .flat_map(|h| &h.inventory)
+        .map(|i| usize::from(i.count))
+        .sum();
+    assert_eq!(count, kept.len());
     let assigned = assigned(&events);
     assert!(!assigned.is_empty(), "trash and chest drops are assigned");
-    for (item, hero, _) in &assigned {
-        assert!(held.contains(&(*hero, *item, Some(*hero))));
-    }
     let last_assigned = events
         .iter()
         .rposition(|e| matches!(e.kind, EventKind::LootAssigned { .. }))
@@ -1026,4 +1030,87 @@ fn a_run_with_no_guild_hero_leaves_its_loot_out_of_the_bank() {
         assigned(&events).is_empty(),
         "no quiet roll without a guild hero"
     );
+}
+
+/// A guild run (seed 5) whose bag holds, from the start, two copies of the
+/// blade bound to hero 100, while that hero's bags hold `before`
+/// (`(merged, count)` each, all blades bound to it); played to its clear.
+/// Returns hero 100's blades after settle, in inventory order, as
+/// `(id, merged, count)`, with the ids of `before`.
+fn settle_blades(before: &[(u32, u16)]) -> (Vec<(ItemInstanceId, u32, u16)>, Vec<ItemInstanceId>) {
+    use crate::state::ItemInstance;
+    let blade = idle_content::id::ItemId::new("item:chanting_blade").unwrap();
+    let mut game = started(5, 13);
+    enroll(&mut game, &[0, 1, 2, 3, 4]);
+    let hero = HeroId(100);
+    let run_id = game.state.run.as_ref().unwrap().id;
+    let make = |game: &mut Game, merged, count| ItemInstance {
+        id: game.state.ids.item(),
+        def: blade.clone(),
+        count,
+        obtained: (run_id, Tick(0)),
+        bound_to: Some(hero),
+        quarantined: false,
+        merged,
+    };
+    let mut ids = Vec::new();
+    for &(merged, count) in before {
+        let item = make(&mut game, merged, count);
+        ids.push(item.id);
+        let g = game.state.guild.as_mut().unwrap();
+        g.heroes.get_mut(&hero).unwrap().inventory.push(item);
+    }
+    for _ in 0..2 {
+        let item = make(&mut game, 0, 1);
+        game.state.run.as_mut().unwrap().loot_bag.push(item);
+    }
+    walk_until(&mut game, |_| false);
+    assert_eq!(phase(&game), RunPhase::Finished(RunOutcome::Cleared));
+    let g = game.state.guild.as_ref().unwrap();
+    let blades = g.heroes[&hero]
+        .inventory
+        .iter()
+        .filter(|i| i.def == blade)
+        .map(|i| (i.id, i.merged, i.count))
+        .collect();
+    (blades, ids)
+}
+
+// [PROG-076] Copies landing in a hero's bags at run end stack onto its
+// unranked stack of the same item: one instance, its id kept, count grown
+// by every copy (the run may drop more blades for it, never fewer).
+#[test]
+fn copies_stack_in_the_winners_bags() {
+    let (blades, ids) = settle_blades(&[(0, 1)]);
+    assert_eq!(blades.len(), 1, "{blades:?}");
+    let (id, merged, count) = blades[0];
+    assert_eq!((id, merged), (ids[0], 0));
+    assert!(count >= 3, "{blades:?}");
+    // With nothing to join, the first copy is its own instance and the
+    // second joins it.
+    let (blades, _) = settle_blades(&[]);
+    assert_eq!(blades.len(), 1, "{blades:?}");
+    assert!(blades[0].2 >= 2);
+}
+
+// [PROG-076] A ranked item never takes copies at settle (they wait for a
+// merge in their own stack); it stays count 1 with its `merged`.
+#[test]
+fn ranked_item_does_not_take_a_stack() {
+    let (blades, ids) = settle_blades(&[(25, 1)]);
+    assert_eq!(blades.len(), 2, "{blades:?}");
+    assert_eq!(blades[0], (ids[0], 25, 1));
+    assert_eq!(blades[1].1, 0);
+    assert!(blades[1].2 >= 2);
+}
+
+// [PROG-076] An old save's separate copies are left as they are: new
+// copies join the first, the rest stay count 1 (a merge takes them all).
+#[test]
+fn old_separate_copies_are_left_alone() {
+    let (blades, ids) = settle_blades(&[(0, 1), (0, 1)]);
+    assert_eq!(blades.len(), 2, "{blades:?}");
+    assert_eq!(blades[0].0, ids[0]);
+    assert!(blades[0].2 >= 3);
+    assert_eq!(blades[1], (ids[1], 0, 1));
 }

@@ -613,6 +613,7 @@ fn auto_equip_at_run_end() {
         &db,
         game.state.guild.as_mut().unwrap(),
         &order,
+        &mut game.state.ids,
         &mut events,
         tick,
     );
@@ -921,8 +922,16 @@ fn extreme_weights_and_stats_never_panic() {
         let snap = game.snapshot();
         assert!(!snap.inventory.items.is_empty());
         let mut events = crate::EventBuffer::default();
-        let guild = game.state.guild.as_mut().unwrap();
-        super::auto_equip(&db, guild, &[grom, MAGE], &mut events, Tick(0));
+        let state = &mut game.state;
+        let guild = state.guild.as_mut().unwrap();
+        super::auto_equip(
+            &db,
+            guild,
+            &[grom, MAGE],
+            &mut state.ids,
+            &mut events,
+            Tick(0),
+        );
         game.snapshot();
         let g = game.state.guild.as_ref().unwrap();
         for h in g.heroes.values() {
@@ -1048,4 +1057,61 @@ fn upgrade_delta_counts_the_worn_items_rank() {
         "a +27 robe outscores the blue one"
     );
     assert!(health(&game) > before, "the ranked robe adds more mana");
+}
+
+// [PROG-076] Equipping from a stack of copies takes one off it as a new
+// instance (count 1, unranked, bound) and leaves the rest under the stack's
+// id; `Unequip` brings it back as its own instance.
+#[test]
+fn equip_from_a_stack_takes_one() {
+    let (mut game, _) = founded();
+    let stack = give_n(&mut game, MAGE, "cloth_robe", 3);
+    equip(&mut game, MAGE, stack).unwrap();
+    let h = hero(&game, MAGE);
+    let worn = &h.equipment[&Slot::Chest];
+    assert_ne!(worn.id, stack);
+    assert_eq!((worn.count, worn.merged, worn.bound_to), (1, 0, Some(MAGE)));
+    assert_eq!(bag_ids(&game, MAGE), vec![stack]);
+    assert_eq!(hero(&game, MAGE).inventory[0].count, 2);
+    let worn = worn.id;
+    let events = kinds(&game.drain_events());
+    assert!(events.contains(&EventKind::ItemEquipped {
+        hero: MAGE,
+        slot: Slot::Chest,
+        item: worn,
+        def: "item:test.cloth_robe".to_owned(),
+    }));
+    game.apply(Command::Unequip {
+        hero: MAGE,
+        slot: Slot::Chest,
+    })
+    .unwrap();
+    assert_eq!(bag_ids(&game, MAGE), vec![stack, worn]);
+    assert!(
+        hero(&game, MAGE)
+            .inventory
+            .iter()
+            .all(|i| i.id == stack || i.count == 1)
+    );
+}
+
+// [PROG-058] [PROG-076] Selling a stack of equipment copies pays
+// `sell_price_copper × count`.
+#[test]
+fn selling_a_stack_of_copies_pays_for_each() {
+    let (mut game, grom) = founded();
+    let shields = give_n(&mut game, grom, "shield", 3);
+    let price = game
+        .content
+        .by_id(&item_id("shield"))
+        .unwrap()
+        .sell_price_copper;
+    assert!(price > 0);
+    let gold = game.state.guild.as_ref().unwrap().gold_copper;
+    game.apply(Command::SellItem { item: shields }).unwrap();
+    assert_eq!(
+        game.state.guild.as_ref().unwrap().gold_copper,
+        gold + u64::from(price) * 3
+    );
+    assert!(bag_ids(&game, grom).is_empty());
 }
