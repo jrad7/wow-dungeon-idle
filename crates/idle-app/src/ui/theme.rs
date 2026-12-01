@@ -350,6 +350,25 @@ pub const HOTBAR_POP_SECS: f32 = 0.4;
 pub const HOTBAR_POP_RISE: f32 = 0.2;
 pub const HOTBAR_SHAKE_DEG: f32 = 8.0;
 pub const HOTBAR_SHAKE_SWINGS: f32 = 3.0;
+/// The rank-up celebration on the paper doll (issue #71 D6 (a), `[PRES-143]`): the whole of it in real
+/// seconds; the slot's pop (the hotbar's curve, bigger and slower); the purple ring bursting out of the
+/// slot (its time, its last size against the slot's, its edge); and the "+N" / "Rank up!" words rising
+/// over the doll (how far they rise, and the share of the time spent fading in and out).
+pub const RANK_UP_SECS: f32 = 1.5;
+pub const RANK_UP_POP_SECS: f32 = 0.7;
+pub const RANK_UP_POP_RISE: f32 = 0.25;
+pub const RANK_UP_POP_SCALE: f32 = 1.7;
+pub const RANK_UP_SHAKE_DEG: f32 = 12.0;
+pub const RANK_UP_SHAKE_SWINGS: f32 = 3.0;
+pub const RANK_UP_RING_SECS: f32 = 0.8;
+pub const RANK_UP_RING_SCALE: f32 = 2.6;
+pub const RANK_UP_RING_EDGE: f32 = 3.0;
+pub const RANK_UP_COLOUR: Color = BAR_XP;
+pub const RANK_UP_WORDS_RISE: f32 = 48.0;
+pub const RANK_UP_WORDS_FADE_IN: f32 = 0.1;
+pub const RANK_UP_WORDS_FADE_OUT: f32 = 0.3;
+/// The purple dot on a paper-doll slot whose item has copies ready to merge (issue #71, `[PRES-143]`).
+pub const MERGE_DOT: Color = BAR_XP;
 /// Inside a bar: the room between its text and its ends.
 pub const HUD_TEXT_INSET: f32 = 4.0;
 /// An aura's seconds and stacks.

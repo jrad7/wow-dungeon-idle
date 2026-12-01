@@ -6,7 +6,10 @@
 //! ([`SheetModelHole`], the world showing through, where [`stage`] stands the hero's model in their
 //! gear), sized from the room, and beside it the name, the
 //! `StatBlock` table, traits and lifetime stats. A press on a slot picks it ([`SheetSlot`]); the
-//! Inventory window's header then names it and what is worn there, with Unequip. Talents holds the
+//! Inventory window's header then names it and what is worn there, with Unequip; for a worn item its
+//! rank bar, and *Merge N copies* when the hero's bags hold copies of it (issue #71, `[PRES-143]`), the
+//! slot wearing a purple dot meanwhile. A merge that crosses a rank is celebrated on the doll
+//! ([`rank_up`]). Talents holds the
 //! tiers with a pick for each waiting one. Spellbook (issue #68, `[PRES-139]`) holds the hero's ability
 //! slots in learn order, each learned one as its icon edged in its quality's colour, a locked one with
 //! its learn level, then the guild bank's ability books and an *Apply book* button per ability below
@@ -19,10 +22,11 @@
 //! (`[PRES-063]`), an inventory icon's with what is worn beside it.
 //!
 //! Built from the snapshot alone (`[PRES-050]`), and rebuilt when it is or a pick moves, as the hall is.
-//! The commands are `Equip`, `Unequip`, `SellItem`, `PickTalent` and `ApplyBook`; a refusal is a toast
+//! The commands are `Equip`, `Unequip`, `MergeItem`, `SellItem`, `PickTalent` and `ApplyBook`; a refusal is a toast
 //! (`[PRES-111]`).
 
 pub mod model;
+pub mod rank_up;
 pub mod stage;
 
 use bevy::input_focus::InputFocus;
@@ -72,6 +76,9 @@ pub enum SheetButton {
     /// A paper-doll slot: picks it, or unpicks it if it is the picked one.
     Slot(Slot),
     Unequip(Slot),
+    /// *Merge N copies* in the header (issue #71, `[PRES-143]`): sends `MergeItem` for the slot, no
+    /// confirm.
+    Merge(Slot),
     /// An inventory item the hero can wear now: a press equips it, a right-click sells it.
     Equip(ItemInstanceId),
     /// An inventory item the hero cannot wear yet (issue #33): a press does nothing, a right-click
@@ -152,6 +159,11 @@ pub struct SheetModelHole;
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SlotUpgradeDot;
 
+/// The purple dot on a paper-doll slot whose worn item has copies in the hero's bags ready to merge
+/// (issue #71, `[PRES-143]`).
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SlotMergeDot;
+
 /// An inventory cell whose item the hero cannot wear yet (issue #33): drawn dimmed, and a press does
 /// not equip it.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -159,11 +171,11 @@ pub struct CannotWearYet;
 
 /// The paper doll's area, the slots and the model's space, measured for the slots' side.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-struct DollArea;
+pub(crate) struct DollArea;
 
 /// A paper-doll item slot, sized with the room.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
-struct DollSlot;
+pub(crate) struct DollSlot;
 
 /// The paper-doll slots' side last measured, so a rebuild starts at it.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
@@ -219,6 +231,8 @@ pub(crate) fn plugin(app: &mut App) {
         .init_resource::<SheetKeepUpgrades>()
         .init_resource::<DollSide>()
         .init_resource::<BankSide>()
+        .init_resource::<rank_up::Celebration>()
+        .init_resource::<rank_up::LastFill>()
         .add_systems(OnExit(AppState::Hub), forget_page)
         .add_systems(
             Update,
@@ -228,6 +242,8 @@ pub(crate) fn plugin(app: &mut App) {
                 follow_page,
                 size_doll,
                 size_bank,
+                rank_up::fill_merge_bar,
+                rank_up::draw_rank_up,
                 stage::stand_model.after(crate::hall::stage::stand_party),
             )
                 .chain()
@@ -459,6 +475,13 @@ fn read_sheet(
             }
             SheetButton::Unequip(slot) => {
                 intents.write(Intent::Issue(Command::Unequip {
+                    hero: shown,
+                    slot: *slot,
+                }));
+            }
+            // spec 08 §3.8 `[PROG-078]`: every copy in the bags goes in, no confirm (D2 (a)).
+            SheetButton::Merge(slot) => {
+                intents.write(Intent::Issue(Command::MergeItem {
                     hero: shown,
                     slot: *slot,
                 }));
@@ -804,7 +827,11 @@ fn spawn_sheet(
             spellbook_page(commands, frame, fonts, db, snapshot, hero, &mut built);
         }
     }
-    bank_header(commands, bank, fonts, hero, &names, picked, &mut built);
+    let header = Header {
+        picked,
+        merge_open: model::merge_open(snapshot.phase),
+    };
+    bank_header(commands, bank, fonts, hero, &names, header, &mut built);
     let shelf = Shelf {
         picked,
         side: sides.bank,
@@ -828,6 +855,13 @@ struct Sides {
 struct Shelf {
     picked: Option<Slot>,
     side: f32,
+}
+
+/// The Inventory window header's picked slot, and whether `MergeItem` is valid now.
+#[derive(Clone, Copy, Debug)]
+struct Header {
+    picked: Option<Slot>,
+    merge_open: bool,
 }
 
 /// The paper doll's picked slot and its slots' side.
@@ -1051,6 +1085,26 @@ fn doll_slot(
         // Over the slot's own layers (rim, quality edge, hover, pick, arrow).
         commands.spawn((ChildOf(at), SlotUpgradeDot, gold_dot(4)));
     }
+    if worn.is_some_and(|e| e.item.copies_ready > 0) {
+        // `[PRES-143]` Copies ready to merge: a purple dot in the top-left corner (the gold upgrade dot
+        // has the top-right).
+        commands.spawn((
+            ChildOf(at),
+            SlotMergeDot,
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                width: px(theme::TALENT_DOT),
+                height: px(theme::TALENT_DOT),
+                border_radius: BorderRadius::MAX,
+                ..default()
+            },
+            BackgroundColor(theme::MERGE_DOT),
+            ZIndex(4),
+            Pickable::IGNORE,
+        ));
+    }
     if let Some(words) = worn.and_then(|e| model::rank_badge(&e.item)) {
         // `[PRES-142]` The worn item's rank in its bottom-right corner, in its quality's colour.
         let colour = theme::quality_colour(
@@ -1077,17 +1131,19 @@ fn doll_slot(
 }
 
 /// The bank window's header while a slot is picked: the slot and what is worn there in its quality's
-/// colour, with Unequip (`[PRES-111]`); an empty slot says so.
+/// colour, with Unequip (`[PRES-111]`); an empty slot says so. Under it, a worn item's rank bar and,
+/// with copies in the bags, *Merge N copies*, off outside the phases `MergeItem` is valid in
+/// (issue #71, `[PRES-143]`).
 fn bank_header(
     commands: &mut Commands,
     frame: Entity,
     fonts: &UiFonts,
     hero: &HeroView,
     names: &Roster,
-    picked: Option<Slot>,
+    header: Header,
     built: &mut Built,
 ) {
-    let Some(slot) = picked else {
+    let Some(slot) = header.picked else {
         return;
     };
     let worn = hero.equipment.iter().find(|e| e.slot == slot);
@@ -1132,6 +1188,92 @@ fn bank_header(
             built,
         );
         tip_icon(commands, off, &worn.item);
+        merge_row(
+            commands,
+            frame,
+            fonts,
+            slot,
+            &worn.item,
+            header.merge_open,
+            built,
+        );
+    }
+}
+
+/// The worn item's rank bar, "12 / 40 copies to +3", and *Merge N copies* beside it when the hero's
+/// bags hold copies (issue #71 D2 (a), `[PRES-143]`). Nothing when ranks are off or the item is
+/// quarantined.
+fn merge_row(
+    commands: &mut Commands,
+    frame: Entity,
+    fonts: &UiFonts,
+    slot: Slot,
+    item: &ItemView,
+    open: bool,
+    built: &mut Built,
+) {
+    let (into, needed) = item.rank_progress;
+    if needed == 0 || item.quarantined {
+        return;
+    }
+    let at = row(commands, frame, None);
+    let fraction = into as f32 / needed as f32;
+    let next = u32::from(item.rank).saturating_add(1);
+    commands.spawn((
+        ChildOf(at),
+        Node {
+            flex_grow: 1.0,
+            min_width: px(0),
+            ..default()
+        },
+        children![(
+            rank_up::MergeBar(item.id),
+            crate::ui::bar(
+                fonts,
+                crate::ui::BarKind::Xp,
+                fraction,
+                Some(format!("{into} / {needed} copies to +{next}")),
+            ),
+        )],
+    ));
+    if item.copies_ready == 0 {
+        return;
+    }
+    let copies = if item.copies_ready == 1 {
+        "1 copy".to_owned()
+    } else {
+        format!("{} copies", item.copies_ready)
+    };
+    let tip = vec![
+        TipLine::new(format!("Merge {copies}"), TipTone::Title(theme::TEXT_TITLE)),
+        TipLine::new(
+            format!(
+                "Pours every copy of {} in the bags into the worn one, toward +{next}",
+                item.name.clone().unwrap_or_else(|| "this item".to_owned())
+            ),
+            TipTone::Body,
+        ),
+        TipLine::new(
+            if open {
+                "Each copy counts once; the copies are used up"
+            } else {
+                "Only between runs, in the guild hall"
+            },
+            TipTone::Dim,
+        ),
+    ];
+    let button = sheet_button(
+        commands,
+        at,
+        fonts,
+        format!("Merge {copies}"),
+        SheetButton::Merge(slot),
+        false,
+        Some(tip),
+        built,
+    );
+    if !open {
+        commands.entity(button).insert(Disabled);
     }
 }
 

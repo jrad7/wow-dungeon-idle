@@ -412,6 +412,12 @@ pub fn stack_label(item: &ItemView) -> Option<String> {
     (item.count > 1).then(|| format!("\u{d7}{}", item.count))
 }
 
+/// Whether the header's *Merge* is on (issue #71, `[PRES-143]`): in the phases `MergeItem` is valid in,
+/// the hub's.
+pub fn merge_open(phase: idle_sim::Phase) -> bool {
+    idle_sim::commands::valid_phases(idle_sim::CommandKind::MergeItem).contains(&phase)
+}
+
 /// A paper-doll slot's corner badge, "+2" (issue #71, `[PRES-142]`): `None` for an unranked item.
 pub fn rank_badge(item: &ItemView) -> Option<String> {
     (item.rank > 0 && !item.quarantined).then(|| format!("+{}", item.rank))
@@ -604,6 +610,22 @@ mod tests {
         assert_eq!(rank_badge(&one), None);
         let ranked = ItemView { rank: 2, ..one };
         assert_eq!(rank_badge(&ranked).as_deref(), Some("+2"));
+    }
+
+    // [PRES-143] issue #71: *Merge* is greyed outside the hub's phases, as `MergeItem` is refused there.
+    #[test]
+    fn merge_button_greyed_outside_the_hub() {
+        use idle_sim::Phase;
+        assert!(merge_open(Phase::Hub));
+        assert!(merge_open(Phase::HubChoice));
+        for phase in [
+            Phase::Walking,
+            Phase::InCombat,
+            Phase::Finished,
+            Phase::NoGuild,
+        ] {
+            assert!(!merge_open(phase), "{phase:?}");
+        }
     }
 
     /// A bank item of `kind` that hero 1 can wear, an upgrade of `delta` if any.

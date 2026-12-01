@@ -46,8 +46,8 @@ use crate::player::Dispatch;
 use crate::session::Content;
 use crate::tooltips::ability_tooltip;
 use crate::ui::{
-    Part, PortraitSource, Skin, TipIcon, TipLine, TipTone, Tooltip, UiFonts, hud_text, portrait,
-    theme,
+    Part, PopShape, PortraitSource, Skin, TipIcon, TipLine, TipTone, Tooltip, UiFonts, hud_text,
+    pop_curve, portrait, theme,
 };
 
 /// The most buttons a row holds: a hero's learned abilities at most (spec 05 §5.3).
@@ -85,33 +85,23 @@ impl Cooldowns {
     }
 }
 
-/// A button's pop as drawn: its size (1 at rest) and its wobble in radians about its centre.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Pop {
-    pub scale: f32,
-    pub angle: f32,
-}
+pub use crate::ui::Pop;
+
+/// The hotbar's pop (`[PRES-141]`), from the theme's numbers.
+const HOTBAR_POP: PopShape = PopShape {
+    secs: theme::HOTBAR_POP_SECS,
+    rise: theme::HOTBAR_POP_RISE,
+    scale: theme::HOTBAR_POP_SCALE,
+    shake_deg: theme::HOTBAR_SHAKE_DEG,
+    swings: theme::HOTBAR_SHAKE_SWINGS,
+};
 
 /// The pop `age` real seconds after a use (`[PRES-141]`): it grows to [`theme::HOTBAR_POP_SCALE`] over
 /// the first [`theme::HOTBAR_POP_RISE`] of [`theme::HOTBAR_POP_SECS`] and settles back by its end, while
-/// wobbling in dying swings. `None` before it starts, once it is over, or for an age that is not a number.
+/// wobbling in dying swings ([`crate::ui::pop_curve`]). `None` before it starts, once it is over, or for
+/// an age that is not a number.
 pub fn pop_at(age: f32) -> Option<Pop> {
-    if !age.is_finite() || age < 0.0 || age >= theme::HOTBAR_POP_SECS {
-        return None;
-    }
-    let t = age / theme::HOTBAR_POP_SECS;
-    let rise = theme::HOTBAR_POP_RISE;
-    let ease_out = |u: f32| 1.0 - (1.0 - u.clamp(0.0, 1.0)).powi(2);
-    let grown = if t < rise {
-        ease_out(t / rise)
-    } else {
-        1.0 - ease_out((t - rise) / (1.0 - rise))
-    };
-    let scale = 1.0 + (theme::HOTBAR_POP_SCALE - 1.0) * grown;
-    let angle = theme::HOTBAR_SHAKE_DEG.to_radians()
-        * (1.0 - t)
-        * (std::f32::consts::TAU * theme::HOTBAR_SHAKE_SWINGS * t).sin();
-    Some(Pop { scale, angle })
+    pop_curve(age, HOTBAR_POP)
 }
 
 /// The pops running, by unit and ability: each one's age in real seconds since its last use

@@ -4,7 +4,7 @@
 //! (issue #26), and the shown hero's model standing in the paper doll.
 //!
 //! Tags: PRES-050, PRES-060, PRES-061, PRES-062, PRES-063, PRES-111, PRES-122, PRES-125, PROG-021, PROG-040,
-//! PROG-058.
+//! PROG-058, PRES-143, PROG-078.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -24,9 +24,11 @@ use idle_app::hub::{HubTab, HubTabs, SheetHero};
 use idle_app::render::{ActiveRenderer, Rendered};
 use idle_app::screens::{CommandFailures, Intent};
 use idle_app::sheet::model::{SLOTS, slot_label};
+use idle_app::sheet::rank_up::{Celebration, RankUpRing};
 use idle_app::sheet::stage::{SheetModel, fallback};
 use idle_app::sheet::{
-    CannotWearYet, SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotUpgradeDot,
+    CannotWearYet, SheetButton, SheetModelHole, SheetPage, SheetSlot, SheetTabs, SlotMergeDot,
+    SlotUpgradeDot,
 };
 use idle_app::ui::{
     BankSocket, Disabled, GoldEdge, ItemSlot, ItemSlotPicture, ItemSlotQuality, KeepScroll,
@@ -2371,4 +2373,109 @@ fn an_epic_ability_cannot_take_a_book() {
     let off = |id: &str| buttons.iter().find(|(a, _)| a == id).map(|(_, off)| *off);
     assert_eq!(off(&hero.abilities[0].ability), Some(true), "{buttons:?}");
     assert_eq!(off(&hero.abilities[1].ability), Some(false), "{buttons:?}");
+}
+
+/// `game` saved and loaded with `copies` copies of its first hero's worn item in `slot` stacked in
+/// that hero's bags (issue #71).
+fn with_copies(game: Game, slot: Slot, copies: u16) -> Game {
+    let db = game.content().clone();
+    let bytes = idle_sim::save::encode(&game, 0, 0, idle_sim::save::Style::Compact);
+    let mut save: serde_json::Value = serde_json::from_slice(&bytes).expect("the save");
+    let state = &mut save["game"];
+    let next = state["ids"]["next_item"].as_u64().expect("next_item");
+    state["ids"]["next_item"] = serde_json::json!(next + 1);
+    let first = state["guild"]["roster"][0].as_u64().expect("a hero");
+    let hero = &mut state["guild"]["heroes"][first.to_string().as_str()];
+    let key = serde_json::to_value(slot).expect("the slot");
+    let def = hero["equipment"][key.as_str().expect("a slot name")]["def"].clone();
+    if hero["inventory"].is_null() {
+        // Empty bags are left out of a save.
+        hero["inventory"] = serde_json::json!([]);
+    }
+    hero["inventory"]
+        .as_array_mut()
+        .expect("the bags")
+        .push(serde_json::json!({
+            "id": next, "def": def, "count": copies,
+            "obtained": [0, 0], "bound_to": first
+        }));
+    let bytes = serde_json::to_vec(&save).expect("the save");
+    idle_sim::save::decode(db, &bytes).expect("it loads").game
+}
+
+fn merge_dots(app: &mut App) -> usize {
+    let world = app.world_mut();
+    world
+        .query_filtered::<(), With<SlotMergeDot>>()
+        .iter(world)
+        .count()
+}
+
+fn sheet_buttons_with(app: &mut App, wanted: impl Fn(&SheetButton) -> bool) -> bool {
+    let world = app.world_mut();
+    world.query::<&SheetButton>().iter(world).any(wanted)
+}
+
+// [PRES-143] [PROG-078] issue #71 D2 (a), D6 (a): with copies of a worn item in the bags its slot wears
+// the purple dot, and picking it shows the rank bar and *Merge N copies*; a press merges them all with
+// no confirm, the item reaches +1, and the rank-up celebration runs on the doll, then ends.
+#[test]
+fn merge_button_shows_with_copies_ready() {
+    let base = founded();
+    let slot = base.snapshot().roster[0].equipment[0].slot;
+    let mut app = hub(with_copies(base, slot, 25));
+    open_heroes(&mut app);
+    assert_eq!(merge_dots(&mut app), 1, "one slot has copies ready");
+    let at = doll_slot(&mut app, slot);
+    click(&mut app, at);
+    let texts = all_texts(&mut app);
+    assert!(
+        texts.contains(&"0 / 20 copies to +1".to_owned()),
+        "{texts:?}"
+    );
+    assert!(texts.contains(&"Merge 25 copies".to_owned()), "{texts:?}");
+    let merge = sheet_button(&mut app, &SheetButton::Merge(slot));
+    click(&mut app, merge);
+    assert!(!modal_open(&mut app), "no confirm");
+    let worn = hero(&app)
+        .equipment
+        .into_iter()
+        .find(|e| e.slot == slot)
+        .expect("still worn");
+    assert_eq!((worn.item.rank, worn.item.merged), (1, 25));
+    assert_eq!(worn.item.copies_ready, 0);
+    assert!(app.world().resource::<CommandFailures>().0.is_empty());
+    until(&mut app, "the celebration", |app| {
+        app.world().resource::<Celebration>().running().is_some()
+    });
+    let running = *app
+        .world()
+        .resource::<Celebration>()
+        .running()
+        .expect("running");
+    assert_eq!((running.item, running.rank), (worn.item.id, 1));
+    app.update();
+    let texts = all_texts(&mut app);
+    assert!(texts.contains(&"+1".to_owned()), "{texts:?}");
+    assert!(texts.contains(&"Rank up!".to_owned()), "{texts:?}");
+    let world = app.world_mut();
+    let rings = world
+        .query_filtered::<(), With<RankUpRing>>()
+        .iter(world)
+        .count();
+    assert_eq!(rings, 1, "the ring");
+    assert_eq!(merge_dots(&mut app), 0, "nothing left to merge");
+    assert!(
+        !sheet_buttons_with(&mut app, |b| matches!(b, SheetButton::Merge(_))),
+        "no Merge with no copies"
+    );
+    until(&mut app, "the celebration ends", |app| {
+        app.world().resource::<Celebration>().running().is_none()
+    });
+    app.update();
+    let texts = all_texts(&mut app);
+    assert!(!texts.contains(&"Rank up!".to_owned()), "{texts:?}");
+    let at = doll_slot(&mut app, slot);
+    let transform = app.world().get::<UiTransform>(at).expect("a transform");
+    assert_eq!(*transform, UiTransform::IDENTITY, "the slot is at rest");
 }

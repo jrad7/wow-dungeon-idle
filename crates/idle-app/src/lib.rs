@@ -449,7 +449,11 @@ impl Plugin for GamePlugin {
                     summary::note_run.run_if(has_game()),
                     missions::toast_ready.run_if(has_game()),
                     mission_rewards::queue_rewards.run_if(has_game()),
-                    loot_rolls::collect_results.run_if(in_state(AppState::Run)),
+                    (
+                        loot_rolls::collect_results.run_if(in_state(AppState::Run)),
+                        // Issue #71 `[PRES-143]`: a merge's rank-up, before the ticker drains it.
+                        sheet::rank_up::take_rank_ups.run_if(in_state(AppState::Hub)),
+                    ),
                     (
                         // Heads and chests are read before the frame's events move anyone; the swirl shows the fight
                         // scene's state as of this frame. Unit names are listed here and placed in `PostUpdate`.

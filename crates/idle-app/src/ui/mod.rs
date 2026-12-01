@@ -34,6 +34,7 @@ mod look;
 mod modal;
 mod nameplate;
 mod pieces;
+mod pop;
 mod portrait;
 mod roll_button;
 mod skin;
@@ -85,6 +86,7 @@ pub use pieces::{
     gold_dot, gold_edge, opaque_window, round_rim, rounded_row_frame, see_through_hole,
     selectable_row, selectable_row_frame, slot_frame, window,
 };
+pub use pop::{Pop, PopShape, pop_curve};
 pub use portrait::{
     PortImages, Portrait, PortraitSource, PortraitTint, SeenImage, crop_to_pixels, empty_portrait,
     portrait,
