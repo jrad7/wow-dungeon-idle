@@ -71,7 +71,7 @@ fn base_pack_has_cores_ability_tuning_and_a_book() {
         ],
         [10000, 11000, 12500, 14500]
     );
-    assert_eq!(db.tuning().loot.book_drop_bp, 50);
+    assert_eq!(db.tuning().loot.book_drop_bp, 25);
     let books: Vec<_> = db
         .table::<kind::Item>()
         .iter()

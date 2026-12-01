@@ -7,7 +7,7 @@ zero warnings (`crates/idle-content/tests/content_base.rs` checks the same).
 ## Phase 1 minimal set (task 1.1.3)
 
 - **Tuning:** all ten `tuning:*` tables (`tuning:abilities`, issue #68: learned
-  abilities, spec 05 §5.3; `tuning:loot.book_drop_bp` 50 with the one book,
+  abilities, spec 05 §5.3; `tuning:loot.book_drop_bp` 25 with the one book,
   `item:tome_of_mastery` in `items/books.json`; every spec's `core` in `classes/`). Combat, run, loot, guild, save values
   are the spec starting values; `tuning:gear_presets` (task 1.1.7) has
   the `starter` set (generation's own kit) and `bracket_blue` (task 1.9.6); `level_cap` 60 (issue #53), talent tiers 10/15/20/25/30 (issue #31), 35 (issue #40), 40 (issue #43), 45 (issue #45), 50 (issue #47), 55 (issue #49) and 60 (issue #53), XP

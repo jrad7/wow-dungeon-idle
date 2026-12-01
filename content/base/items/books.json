@@ -5,7 +5,7 @@
       "id": "item:tome_of_mastery",
       "name": "Tome of Mastery",
       "icon": "INV_Misc_Book_09",
-      "quality": "rare",
+      "quality": "epic",
       "slot_kind": "trinket",
       "armor_type": "none",
       "max_stack": 20,
