@@ -252,12 +252,37 @@ pub struct LootTuning {
     /// `[PROG-072]`); 0 when absent.
     #[serde(default)]
     pub book_drop_bp: u32,
+    /// Item ranks (issue #71, spec 08 §3.10); off when absent.
+    #[serde(default, skip_serializing_if = "ItemRankTuning::is_off")]
+    pub item_rank: ItemRankTuning,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tags: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<Source>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
+}
+
+/// `tuning:loot` `item_rank` (spec 08 §3.10, issue #71): what merging
+/// copies of an item into it is worth. Rank *r* → *r* + 1 costs
+/// `first_rank_copies × (copies_growth_bp / 10000)^r` copies, with no rank
+/// limit (`[PROG-074]`); each rank adds `stat_bonus_bp_per_rank` of the item's
+/// converted stats (`[PROG-075]`). `first_rank_copies` 0 turns ranks off.
+#[derive(Serialize, Deserialize, JsonSchema, Clone, Debug, Default, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct ItemRankTuning {
+    pub first_rank_copies: u32,
+    /// Each step costs the last one × this / 10000; ≥ 10000 when ranks are on.
+    pub copies_growth_bp: u32,
+    pub stat_bonus_bp_per_rank: u32,
+}
+
+impl ItemRankTuning {
+    /// The default (ranks off), which a pack may leave out; it is left out
+    /// of the serialized pack too, so a pack without it hashes as before.
+    pub fn is_off(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// `tuning:abilities` (`tuning/abilities.json`, spec 05 §5.3, `[ABIL-066]`,

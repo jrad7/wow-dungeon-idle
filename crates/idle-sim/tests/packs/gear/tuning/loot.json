@@ -66,6 +66,11 @@
         "rare": 8000,
         "epic": 9500
       },
+      "item_rank": {
+        "first_rank_copies": 20,
+        "copies_growth_bp": 20000,
+        "stat_bonus_bp_per_rank": 2500
+      },
       "notes": "Gear test layer: base's bands with 25-29 split, so a level 26-29 hero draws only this layer's `item:test.s.*` random_gear: base's real pool fills every band up to required level 25 (task 2.3.6)."
     }
   ]

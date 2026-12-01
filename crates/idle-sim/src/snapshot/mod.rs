@@ -1082,16 +1082,31 @@ fn could_equip(content: &ContentDb, hero: &Hero, def: &ItemDef) -> bool {
     })
 }
 
-fn contribution(content: &ContentDb, hero: &Hero, def: &ItemDef) -> Option<ContributionView> {
+/// `i`'s rank (spec 08 §3.10, `[PROG-074]`).
+fn rank_of(content: &ContentDb, i: &ItemInstance) -> u16 {
+    crate::loot::rank::rank(&content.tuning().loot.item_rank, i.merged)
+}
+
+/// What `def` at `rank` adds to `hero` (`[PROG-075]`: scaled by its rank).
+fn contribution(
+    content: &ContentDb,
+    hero: &Hero,
+    def: &ItemDef,
+    rank: u16,
+) -> Option<ContributionView> {
     let spec = content.key(&hero.spec)?;
     let group = stats::conversion_group(content, spec)?;
     Some(ContributionView {
         hero: hero.id,
-        adds: stats::convert_item(
-            def,
-            group,
-            &content.tuning().stat_conversion,
-            stats::basic_attack_is_ranged(content, spec),
+        adds: crate::loot::rank::scale(
+            stats::convert_item(
+                def,
+                group,
+                &content.tuning().stat_conversion,
+                stats::basic_attack_is_ranged(content, spec),
+            ),
+            rank,
+            &content.tuning().loot.item_rank,
         ),
     })
 }
@@ -1182,7 +1197,7 @@ fn inventory_views<'a>(
             };
             let contrib = |h: &Hero| {
                 could_equip(content, h, def)
-                    .then(|| contribution(content, h, def))
+                    .then(|| contribution(content, h, def, rank_of(content, i)))
                     .flatten()
             };
             match holder {
@@ -1288,7 +1303,7 @@ fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
                 let mut item = item_view(content, i);
                 item.contributions = content
                     .by_id(&i.def)
-                    .and_then(|def| contribution(content, h, def))
+                    .and_then(|def| contribution(content, h, def, rank_of(content, i)))
                     .into_iter()
                     .collect();
                 EquippedView { slot, item }
@@ -1321,6 +1336,7 @@ mod tests {
             obtained: (RunId(0), Tick(0)),
             bound_to: None,
             quarantined: false,
+            merged: 0,
         }
     }
 
@@ -1368,7 +1384,7 @@ mod tests {
             .table::<kind::Item>()
             .iter()
             .map(|(_, i)| i)
-            .find(|i| stats::gear(&content, spec, [*i]).armor > 0)
+            .find(|i| stats::gear(&content, spec, [(*i, 0)]).armor > 0)
             .expect("content has an item with armor");
         let bare = Hero::stand_in("spec:warrior.protection", 15);
         let mut hero = bare.clone();
@@ -1443,7 +1459,7 @@ mod tests {
             .by_id(&ItemId::new("item:random_gear.l25.g.staff").unwrap())
             .expect("in content");
         let adds = |spec| {
-            contribution(&content, &Hero::stand_in(spec, 25), def)
+            contribution(&content, &Hero::stand_in(spec, 25), def, 0)
                 .expect("a spec with a group")
                 .adds
         };

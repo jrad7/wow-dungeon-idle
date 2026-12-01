@@ -43,7 +43,7 @@ fn trainee(db: &ContentDb, spec: &str) -> Member {
     m.items = hero
         .equipment
         .values()
-        .map(|i| db.key(&i.def).unwrap())
+        .map(|i| (db.key(&i.def).unwrap(), 0))
         .collect();
     let def = db.get(m.spec);
     // Only the tiers a level-25 hero has reached (spec 08 §3.3): the cap's

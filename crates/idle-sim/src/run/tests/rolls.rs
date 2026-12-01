@@ -124,6 +124,7 @@ fn wield_blades(game: &mut Game, slot: usize) {
             obtained,
             bound_to: None,
             quarantined: false,
+            merged: 0,
         };
         hero.equipment.insert(hand, item);
     }
@@ -619,6 +620,7 @@ fn loose_blade(game: &Game) -> ItemInstance {
         obtained: (run.id, run.started_tick),
         bound_to: None,
         quarantined: false,
+        merged: 0,
     }
 }
 

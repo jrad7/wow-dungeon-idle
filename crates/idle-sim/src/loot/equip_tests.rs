@@ -76,6 +76,7 @@ fn instance(game: &mut Game, id: &str, count: u16, to: Option<HeroId>) -> ItemIn
         obtained: (RunId(0), Tick(0)),
         bound_to: to,
         quarantined: false,
+        merged: 0,
     }
 }
 
@@ -1004,4 +1005,47 @@ fn slot_fits_is_the_equip_rule() {
     assert!(warrior.dual_wield && !mage.dual_wield);
     assert!(crate::slot_fits(SlotKind::OneHand, Slot::OffHand, warrior));
     assert!(!crate::slot_fits(SlotKind::OneHand, Slot::OffHand, mage));
+}
+
+// [PROG-075] Issue #71: a worn item's score counts its rank, so a new rank-0
+// item must beat the ranked one to be an upgrade, and the hero's stats grow.
+#[test]
+fn upgrade_delta_counts_the_worn_items_rank() {
+    let (mut game, _) = founded();
+    let robe = give(&mut game, MAGE, "cloth_robe");
+    equip(&mut game, MAGE, robe).unwrap();
+    let db = db();
+    let blue = def(&db, "cloth_robe_blue");
+    let rank0 = super::upgrade_delta(&db, hero(&game, MAGE), blue)
+        .expect("the blue robe beats a rank-0 robe");
+    let health = |game: &Game| {
+        let snap = game.snapshot();
+        let h = snap.roster.iter().find(|h| h.id == MAGE).unwrap();
+        h.stats.resource_max
+    };
+    let before = health(&game);
+    let set_merged = |game: &mut Game, merged: u32| {
+        let g = game.state.guild.as_mut().unwrap();
+        let h = g.heroes.get_mut(&MAGE).unwrap();
+        h.equipment
+            .values_mut()
+            .find(|i| i.id == robe)
+            .unwrap()
+            .merged = merged;
+    };
+    // 20 + 40 + 80 = 140 copies is rank 3, 175 % of the robe's stats.
+    set_merged(&mut game, 140);
+    let rank3 = super::upgrade_delta(&db, hero(&game, MAGE), blue).unwrap_or(0);
+    assert!(
+        rank3 < rank0,
+        "a +3 robe narrows the gap: {rank3} vs {rank0}"
+    );
+    // u32::MAX copies is rank 27, 775 %.
+    set_merged(&mut game, u32::MAX);
+    assert_eq!(
+        super::upgrade_delta(&db, hero(&game, MAGE), blue),
+        None,
+        "a +27 robe outscores the blue one"
+    );
+    assert!(health(&game) > before, "the ranked robe adds more mana");
 }

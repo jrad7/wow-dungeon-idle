@@ -466,6 +466,7 @@ fn pay(
                 obtained: (RunId(0), now),
                 bound_to: None,
                 quarantined: false,
+                merged: 0,
             });
             items.push(id);
         }

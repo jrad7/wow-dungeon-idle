@@ -1869,6 +1869,20 @@ impl V<'_> {
                 self.err("tuning:loot", f("book_drop_bp"), "must be <= 10000");
             }
         }
+        // `[PROG-074]`: ranks that are on need a cost that never shrinks.
+        if let Some(r) = self.tuning.loot.as_ref().map(|l| &l.item_rank)
+            && r.first_rank_copies > 0
+            && r.copies_growth_bp < 10_000
+        {
+            self.err(
+                "tuning:loot",
+                f("item_rank"),
+                format!(
+                    "copies_growth_bp is {}; must be >= 10000 when ranks are on [PROG-074]",
+                    r.copies_growth_bp
+                ),
+            );
+        }
         let bands = self
             .tuning
             .loot

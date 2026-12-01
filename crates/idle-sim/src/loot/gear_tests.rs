@@ -332,6 +332,7 @@ fn put(hero: &mut crate::state::Hero, slot: Slot, name: &str) {
             obtained: (RunId(0), Tick(0)),
             bound_to: None,
             quarantined: false,
+            merged: 0,
         },
     );
 }

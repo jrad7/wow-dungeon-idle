@@ -190,6 +190,7 @@ mod apply_book {
             obtained: (RunId(0), Tick::ZERO),
             bound_to: None,
             quarantined: false,
+            merged: 0,
         }
     }
 

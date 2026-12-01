@@ -41,7 +41,9 @@ pub(crate) struct Member {
     /// (spec 07 §3.4 step 7, `[GUILD-014]`); none when content has none.
     pub rarity: Rarity,
     /// Equipped items (spec 04 §3.2 step 2, their `on_equip_aura`s).
-    pub items: Vec<ItemKey>,
+    /// Each with its rank (spec 08 §3.10, `[PROG-075]`), which scales its
+    /// converted stats; its aura is not scaled.
+    pub items: Vec<(ItemKey, u16)>,
     /// Picked talents, in pick order.
     pub talents: Vec<TalentKey>,
     /// `Hero.abilities` with their quality (spec 05 §5.3): of the spec's
@@ -233,7 +235,7 @@ fn finish(content: &ContentDb, unit: &mut Unit, permanent: Vec<AuraKey>, now: Ti
 fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Unit {
     let spec = content.get(m.spec);
     let class = content.get(content.spec_class(m.spec));
-    let items: Vec<_> = m.items.iter().map(|&i| content.get(i)).collect();
+    let items: Vec<_> = m.items.iter().map(|&(i, r)| (content.get(i), r)).collect();
     let basic = spec.basic_attack.as_ref().unwrap_or(&class.basic_attack);
     let mut unit = blank(
         id,
@@ -273,7 +275,7 @@ fn hero(content: &ContentDb, id: UnitId, slot: u8, m: &Member, now: Tick) -> Uni
         .filter_map(|&t| content.get(t).aura.as_ref().and_then(|a| content.key(a)));
     let item_auras = items
         .iter()
-        .filter_map(|i| i.on_equip_aura.as_ref().and_then(|a| content.key(a)));
+        .filter_map(|(i, _)| i.on_equip_aura.as_ref().and_then(|a| content.key(a)));
     let permanent = rarity_aura
         .into_iter()
         .chain(talent_auras)

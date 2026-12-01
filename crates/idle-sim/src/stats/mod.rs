@@ -235,19 +235,24 @@ pub fn convert_item(
     }
 }
 
-/// Step 2: the summed conversion of a hero's equipped items. Panics only on
-/// content the validator rejects (a spec without a group, `[COMBAT-010]`).
+/// Step 2: the summed conversion of a hero's equipped items, each with its
+/// rank (spec 08 §3.10: a ranked item's adds are scaled first,
+/// `[PROG-075]`). Panics only on content the validator rejects (a spec
+/// without a group, `[COMBAT-010]`).
 pub fn gear<'a>(
     content: &ContentDb,
     spec: SpecKey,
-    items: impl IntoIterator<Item = &'a ItemDef>,
+    items: impl IntoIterator<Item = (&'a ItemDef, u16)>,
 ) -> StatAdds {
     let group = conversion_group(content, spec).expect("validated: every spec has a group");
     let table = &content.tuning().stat_conversion;
+    let ranks = &content.tuning().loot.item_rank;
     let ranged_basic = basic_attack_is_ranged(content, spec);
     items
         .into_iter()
-        .map(|item| convert_item(item, group, table, ranged_basic))
+        .map(|(item, rank)| {
+            crate::loot::rank::scale(convert_item(item, group, table, ranged_basic), rank, ranks)
+        })
         .sum()
 }
 

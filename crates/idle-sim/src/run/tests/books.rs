@@ -108,6 +108,7 @@ fn a_book_settles_into_the_guild_bank_and_stacks() {
             obtained: (crate::state::RunId(0), Tick::ZERO),
             bound_to: None,
             quarantined: false,
+            merged: 0,
         });
     let index = super::v1::boss_segment(&db, "dungeon:zul_farrak", "pack:zf.theka");
     game.state.run.as_mut().unwrap().segment_index = u16::try_from(index).unwrap();

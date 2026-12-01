@@ -1,6 +1,6 @@
 {
   "name": "brdu_seed1958",
-  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
+  "content_hash": "blake3:cb4b3674c6db73c557d9d628a709a6436ed7f86b6fb23c18a82c6e68ee741e39",
   "seed": 1958,
   "commands": [
     [
@@ -447,8 +447,8 @@
   ],
   "ticks": 129660,
   "expect": {
-    "event_hash": "blake3:e466c88561ba305dea91e5b99347c70aa767426e10a4b05da4e301d8925a9246",
-    "state_hash": "blake3:98d2780dfd0b3609cf6164a115aa378afea04ca71534a6247eea55b64150259d",
+    "event_hash": "blake3:47e89da886b95ab141d57515c62038ff194a3eabedacdbd1f167d471ec59ded1",
+    "state_hash": "blake3:c971fd581093ea8918177535973d2c7328b3119451ed64a68ba49e21c66ea8f1",
     "outcome": "cleared"
   }
 }

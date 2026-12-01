@@ -1594,6 +1594,7 @@ fn bank_item(id: u64, def: &idle_content::id::ItemId) -> crate::state::ItemInsta
         obtained: (RunId(1), Tick(1)),
         bound_to: None,
         quarantined: false,
+        merged: 0,
     }
 }
 

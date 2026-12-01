@@ -624,6 +624,15 @@ pub struct ItemInstance {
     /// stays in the bank, cannot be equipped, and sells for 0.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub quarantined: bool,
+    /// Copies merged into this item (spec 08 §3.10, issue #71): its rank is
+    /// the number of whole `tuning:loot.item_rank` steps they pay for
+    /// (`[PROG-074]`). 0 for every item until a `MergeItem`.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub merged: u32,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 /// A party member's state between fights (spec 04 §3.9 after the restore).

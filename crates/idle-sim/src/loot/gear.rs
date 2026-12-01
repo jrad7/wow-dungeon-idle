@@ -155,6 +155,18 @@ pub(crate) fn home_slot(kind: SlotKind) -> Slot {
 /// scores, so no `stat_weights` content can overflow it
 /// (`docs/DEVELOPMENT.md` §3.1).
 pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey, level: u8) -> i64 {
+    score_ranked(content, item, spec, level, 0)
+}
+
+/// [`score`] of an item at `rank` (spec 08 §3.10): its converted stats are
+/// scaled first (`[PROG-075]`), its item level term is not.
+pub(crate) fn score_ranked(
+    content: &ContentDb,
+    item: &ItemDef,
+    spec: SpecKey,
+    level: u8,
+    rank: u16,
+) -> i64 {
     let class = content.get(content.spec_class(spec));
     if !can_equip(item, class, level, home_slot(item.slot_kind)) {
         return 0;
@@ -162,11 +174,15 @@ pub(crate) fn score(content: &ContentDb, item: &ItemDef, spec: SpecKey, level: u
     let Some(group) = stats::conversion_group(content, spec) else {
         return 0;
     };
-    let a = stats::convert_item(
-        item,
-        group,
-        &content.tuning().stat_conversion,
-        stats::basic_attack_is_ranged(content, spec),
+    let a = crate::loot::rank::scale(
+        stats::convert_item(
+            item,
+            group,
+            &content.tuning().stat_conversion,
+            stats::basic_attack_is_ranged(content, spec),
+        ),
+        rank,
+        &content.tuning().loot.item_rank,
     );
     let w = &content.get(spec).stat_weights;
     let terms = [
@@ -301,6 +317,7 @@ pub(crate) fn roll_random_gear(
                 obtained: hero.obtained,
                 bound_to: None,
                 quarantined: false,
+                merged: 0,
             },
         );
     };
@@ -416,6 +433,7 @@ pub(crate) fn wear_gear_set<'c>(
             obtained,
             bound_to: None,
             quarantined: false,
+            merged: 0,
         });
         let mut off: Vec<ItemInstance> = hero.equipment.remove(&slot).into_iter().collect();
         if slot == Slot::MainHand && p.def.slot_kind == SlotKind::TwoHand {

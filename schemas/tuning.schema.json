@@ -183,6 +183,34 @@
       "type": "string",
       "pattern": "^item:[a-z0-9_.]+$"
     },
+    "ItemRankTuning": {
+      "description": "`tuning:loot` `item_rank` (spec 08 §3.10, issue #71): what merging\ncopies of an item into it is worth. Rank *r* → *r* + 1 costs\n`first_rank_copies × (copies_growth_bp / 10000)^r` copies, with no rank\nlimit (`[PROG-074]`); each rank adds `stat_bonus_bp_per_rank` of the item's\nconverted stats (`[PROG-075]`). `first_rank_copies` 0 turns ranks off.",
+      "type": "object",
+      "properties": {
+        "copies_growth_bp": {
+          "description": "Each step costs the last one × this / 10000; ≥ 10000 when ranks are on.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "first_rank_copies": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "stat_bonus_bp_per_rank": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "first_rank_copies",
+        "copies_growth_bp",
+        "stat_bonus_bp_per_rank"
+      ]
+    },
     "Kind_tuning": {
       "type": "string",
       "const": "tuning"
@@ -1114,6 +1142,10 @@
             "ilvl_weight": {
               "type": "integer",
               "format": "int32"
+            },
+            "item_rank": {
+              "description": "Item ranks (issue #71, spec 08 §3.10); off when absent.",
+              "$ref": "#/$defs/ItemRankTuning"
             },
             "max_ref_depth": {
               "type": "integer",

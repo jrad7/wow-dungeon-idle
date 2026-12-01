@@ -10,7 +10,7 @@ use idle_content::classes::ClassDef;
 use idle_content::key::SpecKey;
 use idle_content::progression::{ItemDef, Slot, SlotKind};
 
-use super::gear::{check_equip, fits, home_slot, score};
+use super::gear::{check_equip, fits, home_slot, score, score_ranked};
 use crate::Ctx;
 use crate::commands::{CommandError, EquipRefusal};
 use crate::events::{EventBuffer, EventKind};
@@ -54,13 +54,25 @@ fn holds_two_hander(content: &ContentDb, hero: &Hero) -> bool {
         .is_some_and(|d| d.slot_kind == SlotKind::TwoHand)
 }
 
-/// The score of what the hero has in `slot`: 0 when empty (or when the
-/// item left the content pack).
+/// The score of what the hero has in `slot`, at its rank (spec 08 §3.10,
+/// `[PROG-075]`): 0 when empty (or when the item left the content pack).
 fn slot_score(content: &ContentDb, hero: &Hero, spec: SpecKey, slot: Slot) -> i64 {
     hero.equipment
         .get(&slot)
-        .and_then(|i| def_of(content, i))
-        .map_or(0, |d| score(content, d, spec, hero.level))
+        .and_then(|i| Some((def_of(content, i)?, i)))
+        .map_or(0, |(d, i)| instance_score(content, d, i, spec, hero.level))
+}
+
+/// `score` of a held instance at its rank.
+fn instance_score(
+    content: &ContentDb,
+    def: &ItemDef,
+    inst: &ItemInstance,
+    spec: SpecKey,
+    level: u8,
+) -> i64 {
+    let rank = super::rank::rank(&content.tuning().loot.item_rank, inst.merged);
+    score_ranked(content, def, spec, level, rank)
 }
 
 /// The summed item score of everything `hero` wears (spec 08 §3.6), for
@@ -387,7 +399,7 @@ fn best_held(
         if !keep(def) || check_equip(def, class, level, slot).is_err() {
             continue;
         }
-        let s = score(content, def, spec, level);
+        let s = instance_score(content, def, inst, spec, level);
         if s > best.map_or(beat, |(_, b)| b) {
             best = Some((inst.id, s));
         }

@@ -40,7 +40,7 @@ pub use export::{
 pub use reconcile::LoadWarning;
 
 /// The save format this build writes (`[SAVE-002]`).
-pub const CURRENT_FORMAT_VERSION: u32 = 15;
+pub const CURRENT_FORMAT_VERSION: u32 = 16;
 
 /// One step of the migration chain: `MIGRATIONS[i]` turns a version
 /// `i + 1` save into a version `i + 2` one, on the raw JSON, with no I/O
@@ -64,6 +64,7 @@ pub static MIGRATIONS: &[Migration] = &[
     v12_personal_inventory,
     v13_missions,
     v14_abilities,
+    v15_item_ranks,
 ];
 
 /// 1 → 2 (task 1.8.2): `Settings.offline_plan` is new; a save from before
@@ -347,6 +348,16 @@ fn v13_missions(value: &mut Value) -> Result<(), MigrationError> {
 /// from the new stream (issue #68 D6 (a), `[SAVE-071]`).
 fn v14_abilities(value: &mut Value) -> Result<(), MigrationError> {
     add_stream(value, crate::rng::Stream::Ability)
+}
+
+/// 15 → 16 (issue #71, spec 11 §3.5): `ItemInstance.merged` is new and
+/// reads as 0 when absent (rank 0), so nothing is rewritten.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every step of MIGRATIONS has this signature"
+)]
+fn v15_item_ranks(_value: &mut Value) -> Result<(), MigrationError> {
+    Ok(())
 }
 
 /// Adds `stream`, freshly seeded from `master_seed` (counter 0), to a raw

@@ -403,6 +403,7 @@ fn add_recruit(game: &mut Game) -> HeroId {
             obtained: (RunId(1), Tick(9)),
             bound_to: None,
             quarantined: false,
+            merged: 0,
         },
     );
     let guild = game.state.guild.as_mut().unwrap();

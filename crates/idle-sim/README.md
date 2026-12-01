@@ -107,6 +107,9 @@ run, guild, progression, loot, policy, offline, save).
   its level's count on the `ability` stream (roster by id, queued
   candidates, run party by slot), so a format-14 save's heroes get theirs
   (`[SAVE-071]`; fixture `tests/saves/v15.json`).
+  Format 16 (issue #71) adds `ItemInstance.merged`, the copies merged into an
+  item (left out at 0; no-op migration `v15_item_ranks`; fixture
+  `tests/saves/v16.json`).
   Reconciliation (`save::reconcile`): unknown items are kept with
   `ItemInstance.quarantined` (off a roster hero into its own inventory), unknown
   talents dropped with their tier pending again, an unfinished run naming
@@ -194,6 +197,11 @@ run, guild, progression, loot, policy, offline, save).
   Books (`[PROG-072]`): `run::rewards` draws one per boss kill at `book_drop_bp` after the phase's
   loot, straight into `Guild.bank` (stacked); `Command::ApplyBook { hero, ability, item }` (hub
   only) spends one on a learned ability below Epic (`progression::abilities`).
+- Item ranks (issue #71, spec 08 §3.10): `loot::rank` turns `merged` into a rank along
+  `tuning:loot.item_rank`'s doubling steps, no limit (`[PROG-074]`), and scales a ranked item's
+  converted stats (`[PROG-075]`). The rank reaches combat through `Member.items: Vec<(ItemKey,
+  u16)>` and `stats::gear`, and scoring through `loot::gear::score_ranked` (worn items in
+  `upgrade_delta`, auto-equip) and the snapshot's `contributions`.
 - `snapshot`: `ItemView.ability_book` is an ability book's quality steps (issue #68, `[PROG-072]`), so a screen tells a book in the guild bank from gear.
 - `snapshot`, screens' numbers (task 4.0.5, `[PRES-063]`): `ItemView` has `icon`, `armor_type`,
   `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, a

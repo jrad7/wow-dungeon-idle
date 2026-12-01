@@ -1489,6 +1489,7 @@ fn a_character_look_leaves_out_what_does_not_show() {
         obtained: (RunId(1), Tick::ZERO),
         bound_to: Some(HeroId(1)),
         quarantined: false,
+        merged: 0,
     };
     let (shown, display) = db
         .table::<kind::Item>()

@@ -62,7 +62,12 @@
         "rare": 8000,
         "epic": 9500
       },
-      "book_drop_bp": 25
+      "book_drop_bp": 25,
+      "item_rank": {
+        "first_rank_copies": 20,
+        "copies_growth_bp": 20000,
+        "stat_bonus_bp_per_rank": 2500
+      }
     }
   ]
 }

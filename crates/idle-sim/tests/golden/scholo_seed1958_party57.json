@@ -1,6 +1,6 @@
 {
   "name": "scholo_seed1958_party57",
-  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
+  "content_hash": "blake3:cb4b3674c6db73c557d9d628a709a6436ed7f86b6fb23c18a82c6e68ee741e39",
   "seed": 1958,
   "commands": [
     [
@@ -573,8 +573,8 @@
   ],
   "ticks": 179031,
   "expect": {
-    "event_hash": "blake3:1c5a50fc38204c23546b1302d7c9e98152f41d9f5b3aac2c34f82c6491724df6",
-    "state_hash": "blake3:4a4e2fbd5437973739616808ea12b53b31a9a6fa00ed5471df3c6244b0a8a8b6",
+    "event_hash": "blake3:2a38be57b697d0893c6e9eedefa91e4b2f6e5f020deb9bb8183fd5390af1b33d",
+    "state_hash": "blake3:3d742b954293ae06b996d0920dd91e8083c95ffa9a599d45709a6dc932dc6b74",
     "outcome": "wiped"
   }
 }

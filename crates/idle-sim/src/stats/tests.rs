@@ -124,7 +124,7 @@ fn ranged_slot_dps_feeds_ap_only_for_a_ranged_basic_attack() {
     let db = content();
     let bow = db.by_id(&ItemId::new("item:ranger_bow").unwrap()).unwrap();
     assert_eq!((bow.raw.dps_x100, bow.raw.agi), (1259, 1));
-    let ap = |id: &str| gear(&db, spec(&db, id), [bow]).attack_power;
+    let ap = |id: &str| gear(&db, spec(&db, id), [(bow, 0)]).attack_power;
     assert_eq!(
         ap("spec:hunter.marksmanship"),
         1 + 176,
@@ -144,7 +144,7 @@ fn ranged_slot_dps_feeds_ap_only_for_a_ranged_basic_attack() {
         ..bow.clone()
     };
     assert_eq!(
-        gear(&db, spec(&db, "spec:warrior.protection"), [&agile]).crit_bp,
+        gear(&db, spec(&db, "spec:warrior.protection"), [(&agile, 0)]).crit_bp,
         2,
         "the bow's other stats still count: 9 Agi * 25 / 100"
     );
@@ -222,7 +222,7 @@ fn a_spec_override_decides_whether_the_basic_attack_is_ranged() {
     );
     let bow = db.by_id(&ItemId::new("item:ranger_bow").unwrap()).unwrap();
     assert_eq!(
-        gear(&db, feral, [bow]).attack_power,
+        gear(&db, feral, [(bow, 0)]).attack_power,
         convert_item(
             bow,
             conversion_group(&db, feral).unwrap(),
@@ -270,7 +270,11 @@ fn gear_sums_items() {
             ..Default::default()
         },
     );
-    let adds = gear(&db, spec(&db, "spec:warrior.protection"), [&a, &b]);
+    let adds = gear(
+        &db,
+        spec(&db, "spec:warrior.protection"),
+        [(&a, 0), (&b, 0)],
+    );
     assert_eq!(
         adds,
         StatAdds {

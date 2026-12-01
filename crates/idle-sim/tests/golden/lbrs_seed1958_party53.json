@@ -1,6 +1,6 @@
 {
   "name": "lbrs_seed1958_party53",
-  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
+  "content_hash": "blake3:cb4b3674c6db73c557d9d628a709a6436ed7f86b6fb23c18a82c6e68ee741e39",
   "seed": 1958,
   "commands": [
     [
@@ -475,8 +475,8 @@
   ],
   "ticks": 144892,
   "expect": {
-    "event_hash": "blake3:3611abbf77e639d1056b6f3a8d5c974b527ede5185f27da0f44fefbf38684225",
-    "state_hash": "blake3:4a261a8ee6bf03476654c9e47081f9298bb5a0164fe3fdd48776911d206def07",
+    "event_hash": "blake3:68597b6758077624d91721abf134158dd50ebe17c9cb2a1a2fae455a7e490595",
+    "state_hash": "blake3:405a7a07c713bea31b425b837893a1aa8ae90c3bf8bd5eb92ab776cdc7fb524e",
     "outcome": "wiped"
   }
 }

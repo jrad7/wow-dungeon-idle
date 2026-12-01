@@ -319,6 +319,7 @@ fn book(ctx: &mut Ctx<'_>, from: &LootSource) {
         obtained: (run.id, now),
         bound_to: None,
         quarantined: false,
+        merged: 0,
     });
 }
 
@@ -398,6 +399,7 @@ pub(crate) fn drop_table(
             obtained: (run.id, now),
             bound_to: None,
             quarantined: false,
+            merged: 0,
         });
     }
     coin

@@ -1,6 +1,6 @@
 {
   "name": "zf_seed1958_party43",
-  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
+  "content_hash": "blake3:cb4b3674c6db73c557d9d628a709a6436ed7f86b6fb23c18a82c6e68ee741e39",
   "seed": 1958,
   "commands": [
     [
@@ -531,8 +531,8 @@
   ],
   "ticks": 168204,
   "expect": {
-    "event_hash": "blake3:6f5b1e06924a22345cfca4c51016f167f1ca602a711946b488b867e0253e6d67",
-    "state_hash": "blake3:1924cac80f4cd45cf394d76eab956408474de97883d405a911254bea07a830c8",
+    "event_hash": "blake3:e3d8caeb48ce7c6743dbb137c5025676808f541e9773eb559f822458afff7ba0",
+    "state_hash": "blake3:8b23b94e5bb8b26aabe87531d5d72698b0a6b3a46a784c0f4c015af8defbf580",
     "outcome": "wiped"
   }
 }

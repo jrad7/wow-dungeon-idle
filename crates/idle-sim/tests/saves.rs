@@ -28,6 +28,7 @@ const FIXTURES: &[(u32, &str)] = &[
     (13, include_str!("saves/v13.json")),
     (14, include_str!("saves/v14.json")),
     (15, include_str!("saves/v15.json")),
+    (16, include_str!("saves/v16.json")),
 ];
 
 fn content() -> Arc<ContentDb> {
@@ -218,7 +219,7 @@ fn v14_loads_with_every_hero_learned() {
 #[test]
 fn the_fixture_holds_learned_abilities() {
     let (version, json) = FIXTURES[FIXTURES.len() - 1];
-    assert_eq!(version, 15);
+    assert!(version >= 15);
     let fixture: Value = serde_json::from_str(json).unwrap();
     assert!(fixture["game"]["rng"]["ability"].is_object());
     let found = heroes(&fixture["game"]);
@@ -468,4 +469,37 @@ fn a_pending_event_whose_options_changed_is_asked_again() {
         EventKind::EventResolved { event, option: 1, .. } if event == "event:forgotten_shrine"
     )));
     assert!(game.pending_choice().is_none());
+}
+
+// [SAVE-002] [PROG-074] Issue #71: format 16's `ItemInstance.merged` is in the
+// current fixture and survives a load; the v15 fixture loads with every item
+// at 0 merged (the field is absent, rank 0).
+#[test]
+fn item_merged_copies_round_trip() {
+    // Every `merged` value the game would save.
+    let merged = |game: &idle_sim::Game| -> Vec<u64> {
+        fn walk(v: &Value, out: &mut Vec<u64>) {
+            match v {
+                Value::Object(m) => {
+                    out.extend(m.get("merged").and_then(Value::as_u64));
+                    m.values().for_each(|x| walk(x, out));
+                }
+                Value::Array(a) => a.iter().for_each(|x| walk(x, out)),
+                _ => {}
+            }
+        }
+        let bytes = encode(game, 0, 0, Style::Pretty);
+        let mut out = Vec::new();
+        walk(&serde_json::from_slice(&bytes).unwrap(), &mut out);
+        out
+    };
+    let (version, json) = FIXTURES[FIXTURES.len() - 1];
+    assert_eq!(version, 16);
+    let out = decode(content(), json.as_bytes()).unwrap();
+    assert_eq!(merged(&out.game), [25]);
+    let (version, json) = FIXTURES[14];
+    assert_eq!(version, 15);
+    assert!(!json.contains("\"merged\""));
+    let out = decode(content(), json.as_bytes()).unwrap();
+    assert_eq!(merged(&out.game), Vec::<u64>::new());
 }

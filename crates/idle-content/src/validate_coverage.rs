@@ -1457,6 +1457,21 @@ const CASES: &[Case] = &[
         ],
     },
     Case {
+        name: "item rank cost shrinks",
+        edit: |f| {
+            set(
+                f,
+                "tuning/loot.json",
+                0,
+                &["item_rank"],
+                json!({ "first_rank_copies": 20, "copies_growth_bp": 9999, "stat_bonus_bp_per_rank": 2500 }),
+            )
+        },
+        want: &[
+            "tuning:loot: item_rank: copies_growth_bp is 9999; must be >= 10000 when ranks are on [PROG-074]",
+        ],
+    },
+    Case {
         name: "equipment stacks",
         edit: |f| set(f, "generated/items/rfc.json", 0, &["max_stack"], json!(2)),
         want: &["item:rusty_sword: max_stack: equipment does not stack"],

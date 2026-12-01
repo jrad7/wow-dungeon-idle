@@ -8,6 +8,7 @@
 
 pub(crate) mod equip;
 pub(crate) mod gear;
+pub(crate) mod rank;
 
 pub use gear::fits as slot_fits;
 #[cfg(test)]

@@ -1,6 +1,6 @@
 {
   "name": "scholo_seed1958",
-  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
+  "content_hash": "blake3:cb4b3674c6db73c557d9d628a709a6436ed7f86b6fb23c18a82c6e68ee741e39",
   "seed": 1958,
   "commands": [
     [
@@ -559,8 +559,8 @@
   ],
   "ticks": 177961,
   "expect": {
-    "event_hash": "blake3:ff60616de75095d5e0309861e3e86072aa408d832d0ed31cb68a237f006f9c2e",
-    "state_hash": "blake3:35f75265e587f6de7e05dfc265c7057779618133f67278e13619f14a09101505",
+    "event_hash": "blake3:3cb975c7bc55e701d0fe8ec32bc606d3f24d326e46aec8e316061cb230e714b2",
+    "state_hash": "blake3:3e37ac241bace25e8fb85debe1f8991b6d7f54d35ad41e95f4796d9d93f77f5c",
     "outcome": "cleared"
   }
 }

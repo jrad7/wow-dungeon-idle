@@ -1,6 +1,6 @@
 {
   "name": "brdd_seed1958_party48",
-  "content_hash": "blake3:eb4797df2b6a639dc42eb6914ab23d06db48c6d2be9d6a89b888296cf3adbda5",
+  "content_hash": "blake3:cb4b3674c6db73c557d9d628a709a6436ed7f86b6fb23c18a82c6e68ee741e39",
   "seed": 1958,
   "commands": [
     [
@@ -433,8 +433,8 @@
   ],
   "ticks": 127396,
   "expect": {
-    "event_hash": "blake3:eca2fd40305f09ec64a88ef1a84aa60a25b7a50c2213803923032816039ccb66",
-    "state_hash": "blake3:647318af027d10b8d5e82d5f6a646f0c013aedd9e2eb701aab1675f90c23ce18",
+    "event_hash": "blake3:302ba84a3850564b149ccdebc1a6a462a915f49465e324f0ad21bed64543495a",
+    "state_hash": "blake3:04d6d0cd6a99b28ee70901483b7ccf37a22dd5333f957bf190b2442b2adcbc68",
     "outcome": "wiped"
   }
 }

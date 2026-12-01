@@ -135,7 +135,10 @@ pub(crate) fn hero_member(content: &ContentDb, hero: &Hero) -> Option<Member> {
         items: hero
             .equipment
             .values()
-            .filter_map(|i| content.key(&i.def))
+            .filter_map(|i| {
+                let rank = crate::loot::rank::rank(&content.tuning().loot.item_rank, i.merged);
+                Some((content.key(&i.def)?, rank))
+            })
             .collect(),
         talents: hero
             .talents
