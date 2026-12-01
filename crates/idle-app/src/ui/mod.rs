@@ -96,7 +96,8 @@ pub use skin::{Coin, Composed, Dressed, Part, Pixels, RollFace, Skin, UiSkin, co
 pub use text_field::{TextField, TextValue, text_field};
 pub use toast::{ShowToast, Toast, ToastAction, ToastKind, ToastStack};
 pub use tooltip::{
-    TipCompare, TipIcon, TipLine, TipPanel, TipTone, Tooltip, TooltipColumn, TooltipPanel, tip_text,
+    TipCompare, TipIcon, TipLine, TipPanel, TipTone, Tooltip, TooltipColumn, TooltipPanel,
+    spawn_tip_line, tip_text,
 };
 
 use crate::render::ActiveRenderer;

@@ -407,6 +407,16 @@ pub fn held_by(inventory: &InventoryView, hero: HeroId) -> InventoryView {
     }
 }
 
+/// A bag cell's count over its icon, "×23" (issue #71 D3, `[PRES-142]`): `None` for a single item.
+pub fn stack_label(item: &ItemView) -> Option<String> {
+    (item.count > 1).then(|| format!("\u{d7}{}", item.count))
+}
+
+/// A paper-doll slot's corner badge, "+2" (issue #71, `[PRES-142]`): `None` for an unranked item.
+pub fn rank_badge(item: &ItemView) -> Option<String> {
+    (item.rank > 0 && !item.quarantined).then(|| format!("+{}", item.rank))
+}
+
 /// Every item any hero holds, the legacy bank left out: what *Sell all on all heroes* sells (issue #33
 /// D4 (a)).
 pub fn held_by_anyone(inventory: &InventoryView) -> InventoryView {
@@ -580,6 +590,22 @@ mod tests {
         def::<kind::Class>(db, id).expect("the class")
     }
 
+    // [PRES-142] issue #71 D3: a stack of copies shows "×N" on its bag icon, a single item nothing;
+    // a ranked worn item shows "+N" on its paper-doll slot.
+    #[test]
+    fn stack_icon_shows_count() {
+        let one = fixture(1, idle_content::progression::SlotKind::Head, None);
+        assert_eq!(stack_label(&one), None);
+        let stack = ItemView {
+            count: 23,
+            ..one.clone()
+        };
+        assert_eq!(stack_label(&stack).as_deref(), Some("\u{d7}23"));
+        assert_eq!(rank_badge(&one), None);
+        let ranked = ItemView { rank: 2, ..one };
+        assert_eq!(rank_badge(&ranked).as_deref(), Some("+2"));
+    }
+
     /// A bank item of `kind` that hero 1 can wear, an upgrade of `delta` if any.
     fn fixture(id: u64, kind: idle_content::progression::SlotKind, delta: Option<i64>) -> ItemView {
         use idle_sim::snapshot::{ContributionView, UpgradeView};
@@ -613,6 +639,11 @@ mod tests {
             }],
             auras: Vec::new(),
             ability_book: None,
+            merged: 0,
+            rank: 0,
+            rank_progress: (0, 0),
+            copies_ready: 0,
+            copy_of_worn: false,
         }
     }
 

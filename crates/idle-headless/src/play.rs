@@ -2437,6 +2437,11 @@ mod tests {
             contributions: Vec::new(),
             auras: Vec::new(),
             ability_book: None,
+            merged: 0,
+            rank: 0,
+            rank_progress: (0, 0),
+            copies_ready: 0,
+            copy_of_worn: false,
         };
         let roller = |slot, name: &str, guild: bool, upgrade| RollerView {
             slot,

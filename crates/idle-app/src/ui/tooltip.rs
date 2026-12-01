@@ -42,6 +42,11 @@ pub enum TipTone {
     Money,
     /// A body line in a colour of its own (a recruit's rarity, issue #62).
     Tinted(Color),
+    /// A thin purple bar `fraction` full (0..=1) under the line's text as a small caption: an
+    /// item's progress to its next rank (issue #71, `[PRES-142]`). It goes last.
+    Progress {
+        fraction: f32,
+    },
 }
 
 /// One line of a tooltip.
@@ -104,10 +109,48 @@ pub struct TooltipColumn {
 }
 
 /// A tooltip line as plain text, in its tone's colour and size: a screen that shows an item's lines
-/// inline, outside a tooltip (the Guild bank's Item window, issue #29).
+/// inline, outside a tooltip (the Guild bank's Item window, issue #29). A [`TipTone::Progress`] line
+/// needs its bar too: use [`spawn_tip_line`].
 pub fn tip_text(fonts: &UiFonts, line: &TipLine) -> impl Bundle {
     let (colour, size) = tone_look(line.tone);
     theme::text(fonts, line.text.clone(), size, colour)
+}
+
+/// A tooltip line under `parent`, as the panel draws it: its text, or for a [`TipTone::Progress`]
+/// line a small caption over a thin [`theme::BAR_XP`] bar across the parent (`[PRES-142]`).
+pub fn spawn_tip_line(
+    commands: &mut Commands,
+    parent: Entity,
+    fonts: &UiFonts,
+    line: &TipLine,
+) -> Entity {
+    match line.tone {
+        TipTone::Progress { fraction } => commands
+            .spawn((
+                ChildOf(parent),
+                Node {
+                    flex_direction: FlexDirection::Column,
+                    row_gap: px(theme::SPACE_XS),
+                    width: percent(100),
+                    margin: UiRect::top(px(theme::SPACE_XS)),
+                    ..default()
+                },
+                Pickable::IGNORE,
+                children![
+                    (tip_text(fonts, line), Pickable::IGNORE),
+                    super::bar::tinted_bar(
+                        fonts,
+                        theme::BAR_XP,
+                        fraction.clamp(0.0, 1.0),
+                        theme::TOOLTIP_PROGRESS_HEIGHT,
+                    ),
+                ],
+            ))
+            .id(),
+        _ => commands
+            .spawn((ChildOf(parent), tip_text(fonts, line), Pickable::IGNORE))
+            .id(),
+    }
 }
 
 fn tone_look(tone: TipTone) -> (Color, f32) {
@@ -119,6 +162,7 @@ fn tone_look(tone: TipTone) -> (Color, f32) {
         TipTone::Bad => (theme::DOWNSIDE, theme::FONT_BODY),
         TipTone::Money => (theme::TEXT_MONEY, theme::FONT_BODY),
         TipTone::Tinted(colour) => (colour, theme::FONT_BODY),
+        TipTone::Progress { .. } => (theme::TEXT_DIM, theme::FONT_SMALL),
     }
 }
 
@@ -257,12 +301,7 @@ fn spawn_panel(
         ))
         .id();
     for line in lines {
-        let (colour, size) = tone_look(line.tone);
-        commands.spawn((
-            ChildOf(body),
-            theme::text(fonts, line.text.clone(), size, colour),
-            Pickable::IGNORE,
-        ));
+        spawn_tip_line(commands, body, fonts, line);
     }
     panel
 }

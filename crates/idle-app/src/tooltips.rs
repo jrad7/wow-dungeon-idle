@@ -297,7 +297,7 @@ pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
     }
     let mut lines = vec![
         TipLine::new(
-            item.name.clone().unwrap_or_else(|| item.item.clone()),
+            ranked_name(item),
             TipTone::Title(theme::quality_colour(quality)),
         ),
         // `[PROG-058]` All loot is Bind on Pickup (issue #33), in the client's words and white.
@@ -339,6 +339,9 @@ pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
             lines.push(TipLine::new(format!("  {line}"), TipTone::Good));
         }
     }
+    if item.rank > 0 {
+        lines.push(TipLine::new(format!("Rank {}", item.rank), TipTone::Good));
+    }
     if item.required_level > 1 {
         lines.push(TipLine::new(
             format!("Requires Level {}", item.required_level),
@@ -367,6 +370,52 @@ pub fn item_tooltip(item: &ItemView, heroes: &impl HeroNames) -> Vec<TipLine> {
             TipTone::Money,
         ));
     }
+    lines.extend(rank_lines(item));
+    lines
+}
+
+/// An item's name with its rank, "Cruel Barb +2" (issue #71, `[PRES-142]`); no suffix at rank 0.
+pub fn ranked_name(item: &ItemView) -> String {
+    let name = item.name.clone().unwrap_or_else(|| item.item.clone());
+    if item.rank > 0 {
+        format!("{name} +{}", item.rank)
+    } else {
+        name
+    }
+}
+
+/// The end of an item's tooltip (issue #71, `[PRES-142]`): for a worn item with bag copies, how many
+/// a merge would pour in; then the progress to the next rank, a thin purple bar, always the last line.
+/// Nothing when ranks are off (`rank_progress` `(0, 0)`).
+fn rank_lines(item: &ItemView) -> Vec<TipLine> {
+    let (into, needed) = item.rank_progress;
+    if needed == 0 {
+        return Vec::new();
+    }
+    let mut lines = Vec::new();
+    if item.copies_ready > 0 {
+        let copies = if item.copies_ready == 1 {
+            "1 copy".to_owned()
+        } else {
+            format!("{} copies", item.copies_ready)
+        };
+        lines.push(TipLine::new(
+            format!("{copies} in bags: Merge on the Character tab"),
+            TipTone::Good,
+        ));
+    }
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a bar's fill; copy counts are far below f32's exact range in play"
+    )]
+    let fraction = into as f32 / needed as f32;
+    lines.push(TipLine::new(
+        format!(
+            "{into} / {needed} copies to +{}",
+            u32::from(item.rank).saturating_add(1)
+        ),
+        TipTone::Progress { fraction },
+    ));
     lines
 }
 
@@ -879,6 +928,11 @@ mod tests {
                 lines: vec!["+5% Health".to_owned()],
             }],
             ability_book: None,
+            merged: 0,
+            rank: 0,
+            rank_progress: (0, 0),
+            copies_ready: 0,
+            copy_of_worn: false,
         }
     }
 
@@ -968,6 +1022,11 @@ mod tests {
             upgrades: vec![],
             auras: vec![],
             ability_book: None,
+            merged: 0,
+            rank: 0,
+            rank_progress: (0, 0),
+            copies_ready: 0,
+            copy_of_worn: false,
             sell_price_copper: 0,
             contributions: vec![ContributionView {
                 hero: HeroId(2),
@@ -1027,6 +1086,8 @@ mod tests {
         let item = ItemView {
             quarantined: true,
             name: None,
+            rank: 2,
+            rank_progress: (5, 80),
             ..axe()
         };
         assert_eq!(
@@ -1035,6 +1096,66 @@ mod tests {
                 "Unknown item",
                 "item:fixture_axe is not in this game's content"
             ]
+        );
+    }
+
+    // [PRES-142] issue #71: a worn, ranked item's tooltip has "Rank N", the copies ready, and ends
+    // with the purple progress bar into the next rank.
+    #[test]
+    fn tooltip_shows_rank_progress_bar_last() {
+        let item = ItemView {
+            merged: 72,
+            rank: 2,
+            rank_progress: (12, 80),
+            copies_ready: 23,
+            ..axe()
+        };
+        let lines = item_tooltip(&item, &Two);
+        let shown = text(&lines);
+        assert!(shown.contains(&"Rank 2"), "{shown:?}");
+        assert!(
+            shown.contains(&"23 copies in bags: Merge on the Character tab"),
+            "{shown:?}"
+        );
+        let last = lines.last().expect("lines");
+        assert_eq!(last.text, "12 / 80 copies to +3");
+        assert_eq!(last.tone, TipTone::Progress { fraction: 0.15 });
+        let bars = lines
+            .iter()
+            .filter(|l| matches!(l.tone, TipTone::Progress { .. }))
+            .count();
+        assert_eq!(bars, 1);
+    }
+
+    // [PRES-142] A ranked item's name carries "+N" in the title; rank 0 has no suffix.
+    #[test]
+    fn ranked_item_name_has_suffix() {
+        let ranked = ItemView {
+            rank: 2,
+            rank_progress: (0, 80),
+            ..axe()
+        };
+        assert_eq!(item_tooltip(&ranked, &Two)[0].text, "Fixture Cleaver +2");
+        assert_eq!(item_tooltip(&axe(), &Two)[0].text, "Fixture Cleaver");
+    }
+
+    // [PRES-142] An unranked item shows an empty bar toward +1 at the first step's 20 copies, and no
+    // "Rank" line; with ranks off (`(0, 0)`) there is no bar at all.
+    #[test]
+    fn unranked_item_has_bar_from_zero_of_20() {
+        let fresh = ItemView {
+            rank_progress: (0, 20),
+            ..axe()
+        };
+        let lines = item_tooltip(&fresh, &Two);
+        let last = lines.last().expect("lines");
+        assert_eq!(last.text, "0 / 20 copies to +1");
+        assert_eq!(last.tone, TipTone::Progress { fraction: 0.0 });
+        assert!(!text(&lines).iter().any(|l| l.starts_with("Rank ")));
+        assert!(
+            !item_tooltip(&axe(), &Two)
+                .iter()
+                .any(|l| matches!(l.tone, TipTone::Progress { .. }))
         );
     }
 

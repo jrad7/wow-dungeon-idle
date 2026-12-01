@@ -40,7 +40,7 @@ use crate::ui::{
     Disabled, GoldEdge, IconLabel, ItemSlotSide, KeepScroll, ModalSpec, PortraitSource, RollFace,
     ScrollKey, TipIcon, TipLine, TipTone, Tooltip, UiButton, UiEvent, UiFonts, bank_frame,
     bank_slot, button, check_box, coins, gold_edge, item_slot, modal, roll_button_captioned,
-    scroll_body, selectable_row_frame, theme, tinted_item_slot, tip_text, wrap_row,
+    scroll_body, selectable_row_frame, spawn_tip_line, theme, tinted_item_slot, tip_text, wrap_row,
 };
 use model::{
     Filters, SALE_QUALITIES, SlotGroup, bank_columns, bank_rows, best_gain, bulk_kept, bulk_sale,
@@ -822,7 +822,7 @@ fn picked_item(
         commands.spawn((ChildOf(head), tip_text(fonts, title)));
     }
     for line in lines {
-        commands.spawn((ChildOf(top), tip_text(fonts, line)));
+        spawn_tip_line(commands, top, fonts, line);
     }
 
     // Equip on: the race portrait of each hero who can wear it, the crest where content has none.
@@ -994,7 +994,7 @@ fn item_window(
             check_box(keep),
             BankButton::KeepUpgrades,
             Tooltip(vec![TipLine::new(
-                "Sell all leaves the items that are an upgrade for a hero",
+                "Sell all leaves the items that are an upgrade for a hero, and copies of worn items",
                 TipTone::Body,
             )]),
         ))

@@ -206,6 +206,9 @@ run, guild, progression, loot, policy, offline, save).
   `loot::rank::merge` pours every unquarantined bag copy of the worn item into it (each adds
   `count + merged`) and emits `ItemRanked { hero, item, merged, rank_before, rank, consumed }`;
   no copy is `CommandError::NothingToMerge`.
+  `ItemView` carries `merged`, `rank`, `rank_progress: (into, needed)` (`(0, 0)` with ranks off),
+  `copies_ready` on a worn item (what a merge would pour in) and `copy_of_worn` on a bag item whose
+  def its holder wears (`[PROG-079]`, I71.4).
 - `snapshot`: `ItemView.ability_book` is an ability book's quality steps (issue #68, `[PROG-072]`), so a screen tells a book in the guild bank from gear.
 - `snapshot`, screens' numbers (task 4.0.5, `[PRES-063]`): `ItemView` has `icon`, `armor_type`,
   `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, a

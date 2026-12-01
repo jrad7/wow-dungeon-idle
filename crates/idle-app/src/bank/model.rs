@@ -371,7 +371,7 @@ pub const SALE_QUALITIES: [Quality; 5] = [
 
 /// What *Sell all* of one quality sells: one `SellItem` each (spec 08 §3.8), the whole bank whatever
 /// the filters show, never an unknown item nor an ability book (issue #68: it is no gear). Upgrades
-/// for a hero are sold too, unless `keep_upgrades`.
+/// for a hero, and copies of an item their holder wears (issue #71), are sold too, unless `keep_upgrades`.
 pub fn bulk_sale(
     inventory: &InventoryView,
     quality: Quality,
@@ -381,9 +381,15 @@ pub fn bulk_sale(
         .items
         .iter()
         .filter(|i| !i.quarantined && i.ability_book.is_none() && i.quality == Some(quality))
-        .filter(|i| !keep_upgrades || i.upgrades.is_empty())
+        .filter(|i| !keep_upgrades || !kept_back(i))
         .map(|i| i.id)
         .collect()
+}
+
+/// What *Keep upgrades* holds back: an upgrade for some hero, or a copy of an item its holder wears,
+/// which `MergeItem` can pour into the worn one (issue #71 D5 (a), `[PRES-142]`).
+fn kept_back(item: &ItemView) -> bool {
+    !item.upgrades.is_empty() || item.copy_of_worn
 }
 
 /// How many of `items` are an upgrade for some hero: what the *Sell all* confirm warns of.
@@ -400,7 +406,9 @@ pub fn bulk_kept(inventory: &InventoryView, quality: Quality) -> usize {
     inventory
         .items
         .iter()
-        .filter(|i| !i.quarantined && i.quality == Some(quality) && !i.upgrades.is_empty())
+        .filter(|i| {
+            !i.quarantined && i.ability_book.is_none() && i.quality == Some(quality) && kept_back(i)
+        })
         .count()
 }
 
@@ -490,6 +498,11 @@ mod tests {
             contributions: Vec::new(),
             auras: Vec::new(),
             ability_book: None,
+            merged: 0,
+            rank: 0,
+            rank_progress: (0, 0),
+            copies_ready: 0,
+            copy_of_worn: false,
         }
     }
 
@@ -657,6 +670,34 @@ mod tests {
         assert_eq!(
             bulk_sale(&inventory, Quality::Poor, true),
             [ItemInstanceId(1)]
+        );
+    }
+
+    // [PRES-142] issue #71 D5 (a): *Keep upgrades* also keeps a stack of copies of an item its holder
+    // wears (the sim's `copy_of_worn`), and counts it as kept; with the box off it sells.
+    #[test]
+    fn keep_upgrades_keeps_copies_of_worn_items() {
+        let copies = ItemView {
+            count: 23,
+            holder: Some(HeroId(1)),
+            copy_of_worn: true,
+            ..item(1)
+        };
+        let junk = ItemView {
+            holder: Some(HeroId(1)),
+            ..item(2)
+        };
+        let inventory = InventoryView {
+            items: vec![copies, junk],
+        };
+        assert_eq!(
+            bulk_sale(&inventory, Quality::Common, true),
+            [ItemInstanceId(2)]
+        );
+        assert_eq!(bulk_kept(&inventory, Quality::Common), 1);
+        assert_eq!(
+            bulk_sale(&inventory, Quality::Common, false),
+            [ItemInstanceId(1), ItemInstanceId(2)]
         );
     }
 

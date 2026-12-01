@@ -930,7 +930,7 @@ fn character_page(
         (bottom, &BOTTOM[..]),
     ] {
         for slot in slots {
-            doll_slot(commands, column, hero, names, *slot, doll, built);
+            doll_slot(commands, column, fonts, hero, names, *slot, doll, built);
         }
     }
 
@@ -1006,9 +1006,11 @@ fn character_page(
 
 /// One paper-doll slot: the worn item's icon and tooltip, or the slot's empty picture and name; a
 /// press picks it (`[PRES-062]`).
+#[allow(clippy::too_many_arguments, reason = "what the slot shows, and where")]
 fn doll_slot(
     commands: &mut Commands,
     parent: Entity,
+    fonts: &UiFonts,
     hero: &HeroView,
     names: &Roster,
     slot: Slot,
@@ -1048,6 +1050,25 @@ fn doll_slot(
     if doll.upgrades.contains(&slot) {
         // Over the slot's own layers (rim, quality edge, hover, pick, arrow).
         commands.spawn((ChildOf(at), SlotUpgradeDot, gold_dot(4)));
+    }
+    if let Some(words) = worn.and_then(|e| model::rank_badge(&e.item)) {
+        // `[PRES-142]` The worn item's rank in its bottom-right corner, in its quality's colour.
+        let colour = theme::quality_colour(
+            worn.and_then(|e| e.item.quality)
+                .unwrap_or(idle_content::progression::Quality::Common),
+        );
+        commands.spawn((
+            ChildOf(at),
+            Node {
+                position_type: PositionType::Absolute,
+                right: px(theme::SPACE_XS),
+                bottom: px(0),
+                ..default()
+            },
+            ZIndex(3),
+            Pickable::IGNORE,
+            small(fonts, words, colour),
+        ));
     }
     if doll.picked == Some(slot) {
         commands.entity(at).insert(UiButton::picked());
@@ -1257,7 +1278,7 @@ pub(crate) fn bank_cell(
             commands.entity(at).insert(TipCompare(panels));
         }
     }
-    if item.count > 1 {
+    if let Some(words) = model::stack_label(item) {
         commands.spawn((
             ChildOf(at),
             Node {
@@ -1268,7 +1289,7 @@ pub(crate) fn bank_cell(
             },
             ZIndex(3),
             Pickable::IGNORE,
-            small(fonts, item.count.to_string(), theme::TEXT),
+            small(fonts, words, theme::TEXT),
         ));
     }
     at
@@ -1356,7 +1377,7 @@ fn inventory_foot(
             check_box(keep),
             SheetButton::KeepUpgrades,
             Tooltip(vec![TipLine::new(
-                "Sell all leaves the items that are an upgrade for the hero holding them",
+                "Sell all leaves the items that are an upgrade for the hero holding them, and copies of items they wear",
                 TipTone::Body,
             )]),
         ))

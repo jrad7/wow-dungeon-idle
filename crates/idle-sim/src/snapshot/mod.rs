@@ -574,6 +574,21 @@ pub struct ItemView {
     /// `[PROG-072]`, issue #68): `ApplyBook` takes it from the guild bank.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ability_book: Option<u8>,
+    /// Copies merged into this item (`ItemInstance.merged`, `[PROG-078]`).
+    pub merged: u32,
+    /// The rank `merged` buys (`[PROG-074]`); 0 when unranked or ranks are off.
+    pub rank: u16,
+    /// `(into, needed)` toward the next rank (`[PROG-074]`, `[PROG-079]`):
+    /// `(0, 0)` when ranks are off.
+    pub rank_progress: (u32, u32),
+    /// A worn item only: what `MergeItem` would pour into it now, the
+    /// wearer's bag copies of its def by `count` (plus any copy's own
+    /// `merged`), not quarantined (`[PROG-079]`). 0 elsewhere.
+    pub copies_ready: u32,
+    /// An item in a roster hero's bags whose def that hero wears: a copy that
+    /// `MergeItem` can pour into the worn one (`[PROG-079]`, issue #71 D5).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub copy_of_worn: bool,
 }
 
 /// An item's converted stats for one hero, unweighted (spec 04 §3.3). The
@@ -1203,6 +1218,8 @@ fn inventory_views<'a>(
             };
             match holder {
                 Some(h) => {
+                    view.copy_of_worn =
+                        !i.quarantined && h.equipment.values().any(|w| w.def == i.def);
                     view.upgrades = upgrade(h).into_iter().collect();
                     view.contributions = contrib(h).into_iter().collect();
                 }
@@ -1242,7 +1259,25 @@ fn item_view(content: &ContentDb, i: &ItemInstance) -> ItemView {
         contributions: Vec::new(),
         auras: def.map_or_else(Vec::new, |d| item_auras(content, d)),
         ability_book: def.and_then(|d| d.ability_book),
+        merged: i.merged,
+        rank: rank_of(content, i),
+        rank_progress: crate::loot::rank::progress(&content.tuning().loot.item_rank, i.merged),
+        copies_ready: 0,
+        copy_of_worn: false,
     }
+}
+
+/// `[PROG-079]`: what `MergeItem` would pour into `worn` from `h`'s bags:
+/// each copy of its def, not quarantined, adds `count + merged`, as
+/// [`crate::loot::rank::merge`] counts them.
+fn copies_ready(h: &Hero, worn: &ItemInstance) -> u32 {
+    h.inventory
+        .iter()
+        .filter(|i| i.def == worn.def && !i.quarantined)
+        .fold(0u32, |n, i| {
+            n.saturating_add(u32::from(i.count))
+                .saturating_add(i.merged)
+        })
 }
 
 fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
@@ -1307,6 +1342,7 @@ fn hero_view(content: &ContentDb, h: &Hero, now: Tick) -> HeroView {
                     .and_then(|def| contribution(content, h, def, rank_of(content, i)))
                     .into_iter()
                     .collect();
+                item.copies_ready = copies_ready(h, i);
                 EquippedView { slot, item }
             })
             .collect(),
@@ -1436,6 +1472,39 @@ mod tests {
         assert_eq!(a.aura, "aura:consumable.swiftness_potion");
         assert_eq!(a.icon.as_deref(), Some("INV_Potion_95"));
         assert_eq!(a.lines, ["+5% Haste"]);
+    }
+
+    // [PROG-079] A worn item's view carries its rank, the progress into the next
+    // step, and the bag copies `MergeItem` would pour in; a bag item has none ready.
+    #[test]
+    fn a_worn_item_view_carries_rank_progress_and_copies_ready() {
+        let content = base();
+        let def = "item:random_gear.l25.g.staff";
+        let mut hero = Hero::stand_in("spec:mage.frost", 25);
+        let mut worn = instance(def);
+        worn.merged = 25; // rank 1, then 5 of 40
+        hero.equipment.insert(Slot::MainHand, worn);
+        let mut stack = instance(def);
+        stack.count = 23;
+        hero.inventory.push(stack);
+        let mut lost = instance(def);
+        lost.quarantined = true;
+        hero.inventory.push(lost);
+        hero.inventory.push(instance("item:swiftness_potion"));
+        let view = hero_view(&content, &hero, Tick(0));
+        let e = view
+            .equipment
+            .iter()
+            .find(|e| e.slot == Slot::MainHand)
+            .expect("worn");
+        assert_eq!((e.item.merged, e.item.rank), (25, 1));
+        assert_eq!(e.item.rank_progress, (5, 40));
+        assert_eq!(e.item.copies_ready, 23);
+        let bag = item_view(&content, &instance(def));
+        assert_eq!(
+            (bag.rank, bag.rank_progress, bag.copies_ready),
+            (0, (0, 20), 0)
+        );
     }
 
     // [PRES-050] spec 11 §3.6: an id the pack lost shows no invented numbers.

@@ -49,10 +49,6 @@ pub(crate) fn rank(t: &ItemRankTuning, merged: u32) -> u16 {
 /// `[PROG-074]`: `(into, needed)` of the current step: how many of `merged`
 /// count toward the next rank, and what that rank costs in all. `(0, 0)` when
 /// ranks are off. `needed` saturates at `u32::MAX`.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "the item view reads it from I71.4")
-)]
 pub(crate) fn progress(t: &ItemRankTuning, merged: u32) -> (u32, u32) {
     let (_, into, step) = walk(t, merged);
     let cap = |v: u64| u32::try_from(v).unwrap_or(u32::MAX);

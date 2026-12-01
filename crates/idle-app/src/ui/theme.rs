@@ -287,6 +287,8 @@ pub const ICON_SMALL: f32 = 24.0;
 pub const ICON: f32 = 36.0;
 pub const PORTRAIT: f32 = 48.0;
 pub const BAR_HEIGHT: f32 = 16.0;
+/// An item tooltip's rank progress bar, thin under its caption (issue #71, `[PRES-142]`).
+pub const TOOLTIP_PROGRESS_HEIGHT: f32 = 5.0;
 /// A floating text's box, which its words are centred in, and how far it rises over its life.
 pub const FLOAT_WIDTH: f32 = 220.0;
 pub const FLOAT_RISE: f32 = 56.0;
