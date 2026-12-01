@@ -482,6 +482,21 @@ pub enum EventKind {
         slot: Slot,
         item: ItemInstanceId,
     },
+    /// `MergeItem` poured a roster hero's bag copies of its worn item into it
+    /// (spec 08 §3.8/§3.10, `[PROG-078]`, issue #71). `item` (the worn one)
+    /// stays; every `consumed` instance left the hero's bags.
+    ItemRanked {
+        hero: HeroId,
+        /// The worn item, still in its slot.
+        item: ItemInstanceId,
+        /// Its `merged` total now.
+        merged: u32,
+        rank_before: u16,
+        /// Its rank now (`[PROG-074]`); above `rank_before` is a rank-up.
+        rank: u16,
+        /// The bag instances poured in, in inventory order.
+        consumed: Vec<ItemInstanceId>,
+    },
     /// `SellItem`: the item left a hero's inventory (or the legacy bank) for
     /// `copper` (`GoldGained`
     /// follows when it is above 0).

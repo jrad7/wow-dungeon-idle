@@ -1,12 +1,19 @@
-//! Item ranks: spec 08 §3.10 (issue #71). Tags: PROG-074, PROG-075.
+//! Item ranks: spec 08 §3.8, §3.10 (issue #71). Tags: PROG-074, PROG-075,
+//! PROG-078.
 //!
 //! An item's `merged` copies buy ranks along `tuning:loot.item_rank`'s
 //! doubling steps, with no limit ([`rank`], [`progress`]); a ranked item's
 //! converted stats grow by a fixed share of its base per rank ([`scale`]).
+//! [`merge`] is `Command::MergeItem`, the only way copies get merged.
 //! Pure integer arithmetic, saturating.
 
+use idle_content::progression::Slot;
 use idle_content::tuning::ItemRankTuning;
 
+use crate::Ctx;
+use crate::commands::CommandError;
+use crate::events::EventKind;
+use crate::state::HeroId;
 use crate::stats::StatAdds;
 
 /// Basis points for 100%.
@@ -76,6 +83,58 @@ pub(crate) fn scale(adds: StatAdds, rank: u16, t: &ItemRankTuning) -> StatAdds {
         mana_per_5s: f(adds.mana_per_5s),
         hp_per_5s: f(adds.hp_per_5s),
     }
+}
+
+/// `Command::MergeItem` (spec 08 §3.8, `[PROG-078]`): `hero` is on the
+/// roster and wears an item in `slot`. Every instance in its inventory with
+/// the worn item's def, not quarantined, in inventory order, adds
+/// `count + merged` to the worn item's `merged` (saturating) and leaves the
+/// bags; one `ItemRanked` follows. No such copy is `NothingToMerge`. Every
+/// check runs before any change (`[SIM-003]`).
+pub(crate) fn merge(ctx: &mut Ctx<'_>, hero: HeroId, slot: Slot) -> Result<(), CommandError> {
+    let t = &ctx.content.tuning().loot.item_rank;
+    let tick = ctx.state.tick;
+    let guild = ctx
+        .state
+        .guild
+        .as_mut()
+        .expect("MergeItem is valid in the hub only");
+    if !guild.roster.contains(&hero) {
+        return Err(CommandError::NotInRoster(hero));
+    }
+    let h = guild
+        .heroes
+        .get_mut(&hero)
+        .ok_or(CommandError::NotInRoster(hero))?;
+    let worn = h
+        .equipment
+        .get_mut(&slot)
+        .ok_or(CommandError::SlotEmpty { hero, slot })?;
+    let is_copy = |i: &crate::state::ItemInstance| i.def == worn.def && !i.quarantined;
+    if !h.inventory.iter().any(is_copy) {
+        return Err(CommandError::NothingToMerge { hero, slot });
+    }
+    let (copies, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut h.inventory)
+        .into_iter()
+        .partition(is_copy);
+    h.inventory = kept;
+    let rank_before = rank(t, worn.merged);
+    for c in &copies {
+        worn.merged = worn
+            .merged
+            .saturating_add(u32::from(c.count))
+            .saturating_add(c.merged);
+    }
+    let event = EventKind::ItemRanked {
+        hero,
+        item: worn.id,
+        merged: worn.merged,
+        rank_before,
+        rank: rank(t, worn.merged),
+        consumed: copies.iter().map(|c| c.id).collect(),
+    };
+    ctx.events.emit(tick, event);
+    Ok(())
 }
 
 #[cfg(test)]

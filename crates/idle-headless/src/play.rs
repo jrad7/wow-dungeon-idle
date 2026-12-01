@@ -45,7 +45,7 @@ const HELP: &str = "commands (ids are the numbers in [brackets]):
   new game   races | classes | create NAME RACE CLASS SPEC
   hub        status | heroes | hero H | bank | item ITEM | history | dungeons
              start [DUNGEON] [H...] [mod=MODIFIER]   (default: the first in `dungeons`, whole roster)
-             equip ITEM H | unequip H SLOT | sell ITEM | destroy ITEM
+             equip ITEM H | unequip H SLOT | merge H SLOT | sell ITEM | destroy ITEM
              talents H | talent H N | spec H SPEC | dismiss H | rename NAME
              book H N [ITEM]   (an ability book from the bank raises H's Nth ability one quality)
   missions   missions [H...] (the board, odds for H..., active missions)
@@ -554,6 +554,16 @@ impl<W: Write> Session<W> {
                         format!("no slot `{slot}` (e.g. main_hand, chest, finger1)")
                     })?;
                 self.apply(Command::Unequip {
+                    hero: hero_arg(h)?,
+                    slot,
+                })?;
+            }
+            ("merge", [h, slot]) => {
+                let slot: Slot = serde_json::from_value(serde_json::Value::from(*slot))
+                    .with_context(|| {
+                        format!("no slot `{slot}` (e.g. main_hand, chest, finger1)")
+                    })?;
+                self.apply(Command::MergeItem {
                     hero: hero_arg(h)?,
                     slot,
                 })?;
@@ -1772,6 +1782,19 @@ impl<W: Write> Session<W> {
                 "[{}]'s {} is now {quality:?}",
                 hero.0,
                 self.name(ability)
+            )),
+            EventKind::ItemRanked {
+                hero,
+                merged,
+                rank_before,
+                rank,
+                consumed,
+                ..
+            } => Some(format!(
+                "[{}] merges {} stack{} into its item: {merged} merged, rank {rank_before} -> {rank}",
+                hero.0,
+                consumed.len(),
+                if consumed.len() == 1 { "" } else { "s" }
             )),
             EventKind::TalentPicked { hero, talent, tier } => Some(format!(
                 "[{}] learns {} (tier {tier})",

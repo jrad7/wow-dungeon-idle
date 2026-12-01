@@ -68,3 +68,4 @@ SettingChanged { setting: SettingChange }
 LootRollsHeld { items: Vec<ItemInstanceId> }
 LootAssigned { item_instance: ItemInstanceId, item: String, hero: HeroId, rolls: Vec<LootRollEntry> }
 CooldownStarted { unit: UnitId, ability: String, ready_at: Tick }
+ItemRanked { hero: HeroId, item: ItemInstanceId, merged: u32, rank_before: u16, rank: u16, consumed: Vec<ItemInstanceId> }

@@ -720,6 +720,23 @@ pub fn describe(event: &EventKind, snapshot: &Snapshot, names: &Names) -> String
             hero(snapshot, *id),
             item(snapshot, *instance)
         ),
+        EventKind::ItemRanked {
+            item: instance,
+            merged,
+            rank_before,
+            rank,
+            ..
+        } => {
+            if rank > rank_before {
+                format!("{} reached +{rank}", item(snapshot, *instance))
+            } else {
+                format!(
+                    "{} copies merged into {}",
+                    merged,
+                    item(snapshot, *instance)
+                )
+            }
+        }
         EventKind::ItemSold {
             item: instance,
             copper,
@@ -856,6 +873,7 @@ pub const fn kind_name(event: &EventKind) -> &'static str {
         EventKind::GoldSpent { .. } => "GoldSpent",
         EventKind::ItemEquipped { .. } => "ItemEquipped",
         EventKind::ItemUnequipped { .. } => "ItemUnequipped",
+        EventKind::ItemRanked { .. } => "ItemRanked",
         EventKind::ItemSold { .. } => "ItemSold",
         EventKind::ItemDestroyed { .. } => "ItemDestroyed",
         EventKind::BoonOffered { .. } => "BoonOffered",

@@ -66,6 +66,13 @@ pub enum Command {
         ability: AbilityId,
         item: ItemInstanceId,
     },
+    /// Pours every copy of the item a roster hero wears in `slot` from its
+    /// bags into that item, which ranks up (spec 08 §3.8/§3.10,
+    /// `[PROG-078]`, issue #71).
+    MergeItem {
+        hero: HeroId,
+        slot: Slot,
+    },
     /// Reserved for a later version (spec 03 §5).
     ChangeSpec {
         hero: HeroId,
@@ -165,6 +172,7 @@ pub enum CommandKind {
     DestroyItem,
     PickTalent,
     ApplyBook,
+    MergeItem,
     ChangeSpec,
     DismissHero,
     RenameGuild,
@@ -186,7 +194,7 @@ pub enum CommandKind {
 }
 
 impl CommandKind {
-    pub const ALL: [CommandKind; 26] = [
+    pub const ALL: [CommandKind; 27] = [
         CommandKind::CreateHero,
         CommandKind::StartRun,
         CommandKind::Equip,
@@ -195,6 +203,7 @@ impl CommandKind {
         CommandKind::DestroyItem,
         CommandKind::PickTalent,
         CommandKind::ApplyBook,
+        CommandKind::MergeItem,
         CommandKind::ChangeSpec,
         CommandKind::DismissHero,
         CommandKind::RenameGuild,
@@ -227,6 +236,7 @@ impl Command {
             Command::DestroyItem { .. } => CommandKind::DestroyItem,
             Command::PickTalent { .. } => CommandKind::PickTalent,
             Command::ApplyBook { .. } => CommandKind::ApplyBook,
+            Command::MergeItem { .. } => CommandKind::MergeItem,
             Command::ChangeSpec { .. } => CommandKind::ChangeSpec,
             Command::DismissHero { .. } => CommandKind::DismissHero,
             Command::RenameGuild { .. } => CommandKind::RenameGuild,
@@ -270,6 +280,7 @@ pub const fn valid_phases(kind: CommandKind) -> &'static [Phase] {
         | CommandKind::DestroyItem
         | CommandKind::PickTalent
         | CommandKind::ApplyBook
+        | CommandKind::MergeItem
         | CommandKind::ChangeSpec
         | CommandKind::DismissHero
         | CommandKind::RenameGuild
@@ -379,6 +390,10 @@ pub enum CommandError {
     },
     #[error("hero {hero:?} has nothing in {slot:?}")]
     SlotEmpty { hero: HeroId, slot: Slot },
+    /// `MergeItem`: the hero's bags hold no copy of the item it wears in
+    /// `slot` (`[PROG-078]`).
+    #[error("hero {hero:?} has no copy of its {slot:?} item to merge")]
+    NothingToMerge { hero: HeroId, slot: Slot },
     #[error("an offline cap of {hours} hours is outside {min}..={max}")]
     OfflineCapOutOfRange { hours: u16, min: u16, max: u16 },
     /// A busy hero cannot join a run, a mission, or be dismissed
@@ -472,6 +487,7 @@ pub(crate) fn apply(ctx: &mut Ctx<'_>, command: Command) -> Result<(), CommandEr
         } => crate::run::start_command(ctx, &dungeon, &guild_members, &modifiers),
         Command::Equip { hero, item } => crate::loot::equip::equip_command(ctx, hero, item),
         Command::Unequip { hero, slot } => crate::loot::equip::unequip_command(ctx, hero, slot),
+        Command::MergeItem { hero, slot } => crate::loot::rank::merge(ctx, hero, slot),
         Command::SellItem { item } => crate::loot::equip::sell(ctx, item),
         Command::DestroyItem { item } => crate::loot::equip::destroy(ctx, item),
         Command::PickTalent { hero, talent } => {

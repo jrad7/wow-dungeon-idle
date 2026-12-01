@@ -1115,3 +1115,205 @@ fn selling_a_stack_of_copies_pays_for_each() {
     );
     assert!(bag_ids(&game, grom).is_empty());
 }
+
+/// MAGE wears a fresh `cloth_robe` (taken from a stack of 1) with
+/// `merged` set to `merged`; returns the worn id.
+fn wear_robe(game: &mut Game, merged: u32) -> ItemInstanceId {
+    let robe = give(game, MAGE, "cloth_robe");
+    equip(game, MAGE, robe).unwrap();
+    let g = game.state.guild.as_mut().unwrap();
+    let worn = g
+        .heroes
+        .get_mut(&MAGE)
+        .unwrap()
+        .equipment
+        .get_mut(&Slot::Chest)
+        .unwrap();
+    worn.merged = merged;
+    let id = worn.id;
+    game.drain_events();
+    id
+}
+
+fn merge(game: &mut Game) -> Result<(), CommandError> {
+    game.apply(Command::MergeItem {
+        hero: MAGE,
+        slot: Slot::Chest,
+    })
+}
+
+fn worn_merged(game: &Game) -> u32 {
+    hero(game, MAGE).equipment[&Slot::Chest].merged
+}
+
+// [PROG-078] `MergeItem` pours every bag copy of the worn item into it, in
+// inventory order, leaves other items alone, and emits one `ItemRanked`.
+#[test]
+fn merge_pours_bag_copies_into_the_worn_item() {
+    let (mut game, _) = founded();
+    let worn = wear_robe(&mut game, 0);
+    let a = give_n(&mut game, MAGE, "cloth_robe", 15);
+    let other = give(&mut game, MAGE, "shield");
+    let b = give_n(&mut game, MAGE, "cloth_robe", 7);
+    merge(&mut game).unwrap();
+    assert_eq!(worn_merged(&game), 22);
+    assert_eq!(bag_ids(&game, MAGE), vec![other]);
+    assert_eq!(
+        kinds(&game.drain_events()),
+        vec![EventKind::ItemRanked {
+            hero: MAGE,
+            item: worn,
+            merged: 22,
+            rank_before: 0,
+            rank: 1,
+            consumed: vec![a, b],
+        }]
+    );
+}
+
+// [PROG-078] [PROG-074] One merge can cross several ranks (20 + 40 + 80).
+#[test]
+fn merge_can_cross_several_ranks() {
+    let (mut game, _) = founded();
+    wear_robe(&mut game, 5);
+    give_n(&mut game, MAGE, "cloth_robe", 140);
+    merge(&mut game).unwrap();
+    let events = kinds(&game.drain_events());
+    assert!(matches!(
+        events.as_slice(),
+        [EventKind::ItemRanked {
+            merged: 145,
+            rank_before: 0,
+            rank: 3,
+            ..
+        }]
+    ));
+}
+
+// [PROG-078] Too few copies for a rank still count: progress is kept.
+#[test]
+fn merge_with_too_few_copies_keeps_progress() {
+    let (mut game, _) = founded();
+    wear_robe(&mut game, 0);
+    give_n(&mut game, MAGE, "cloth_robe", 12);
+    merge(&mut game).unwrap();
+    assert_eq!(worn_merged(&game), 12);
+    give_n(&mut game, MAGE, "cloth_robe", 3);
+    merge(&mut game).unwrap();
+    assert_eq!(worn_merged(&game), 15);
+    let events = kinds(&game.drain_events());
+    assert!(events.iter().all(|e| matches!(
+        e,
+        EventKind::ItemRanked {
+            rank: 0,
+            rank_before: 0,
+            ..
+        }
+    )));
+}
+
+// [PROG-078] [SIM-003] No copy in the bags, an empty slot, a quarantined
+// copy only, or a hero off the roster: refused, nothing changes.
+#[test]
+fn merge_with_no_copies_is_refused() {
+    let (mut game, _) = founded();
+    assert_eq!(
+        merge(&mut game),
+        Err(CommandError::SlotEmpty {
+            hero: MAGE,
+            slot: Slot::Chest
+        })
+    );
+    wear_robe(&mut game, 3);
+    give(&mut game, MAGE, "shield");
+    let q = give(&mut game, MAGE, "cloth_robe");
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .heroes
+        .get_mut(&MAGE)
+        .unwrap()
+        .inventory
+        .iter_mut()
+        .find(|i| i.id == q)
+        .unwrap()
+        .quarantined = true;
+    let before = game.state_hash();
+    assert_eq!(
+        merge(&mut game),
+        Err(CommandError::NothingToMerge {
+            hero: MAGE,
+            slot: Slot::Chest
+        })
+    );
+    assert_eq!(game.state_hash(), before);
+    assert_eq!(
+        game.apply(Command::MergeItem {
+            hero: HeroId(999),
+            slot: Slot::Chest
+        }),
+        Err(CommandError::NotInRoster(HeroId(999)))
+    );
+    assert!(game.drain_events().is_empty());
+}
+
+// [PROG-078] An old save's separate copies (and a copy that was itself
+// ranked) are taken too: each adds `count + merged`.
+#[test]
+fn merge_takes_old_separate_copies() {
+    let (mut game, _) = founded();
+    wear_robe(&mut game, 0);
+    let a = give(&mut game, MAGE, "cloth_robe");
+    let b = give(&mut game, MAGE, "cloth_robe");
+    let c = give(&mut game, MAGE, "cloth_robe");
+    game.state
+        .guild
+        .as_mut()
+        .unwrap()
+        .heroes
+        .get_mut(&MAGE)
+        .unwrap()
+        .inventory
+        .iter_mut()
+        .find(|i| i.id == c)
+        .unwrap()
+        .merged = 30;
+    merge(&mut game).unwrap();
+    assert_eq!(worn_merged(&game), 33);
+    assert!(bag_ids(&game, MAGE).is_empty());
+    let events = kinds(&game.drain_events());
+    assert!(matches!(
+        events.as_slice(),
+        [EventKind::ItemRanked { consumed, rank: 1, .. }] if consumed == &vec![a, b, c]
+    ));
+}
+
+// [PROG-078] The rank stays on the item through `Unequip`, re-`Equip` and a
+// save round trip.
+#[test]
+fn rank_survives_unequip_and_a_save_round_trip() {
+    let (mut game, _) = founded();
+    let worn = wear_robe(&mut game, 0);
+    give_n(&mut game, MAGE, "cloth_robe", 25);
+    merge(&mut game).unwrap();
+    game.apply(Command::Unequip {
+        hero: MAGE,
+        slot: Slot::Chest,
+    })
+    .unwrap();
+    let held = |g: &Game| {
+        hero(g, MAGE)
+            .inventory
+            .iter()
+            .find(|i| i.id == worn)
+            .map(|i| i.merged)
+    };
+    assert_eq!(held(&game), Some(25));
+    let bytes = crate::save::encode(&game, 1, 2, crate::save::Style::Compact);
+    let loaded = crate::save::decode(game.content.clone(), &bytes).expect("loads");
+    assert_eq!(held(&loaded.game), Some(25));
+    let mut game = loaded.game;
+    equip(&mut game, MAGE, worn).unwrap();
+    assert_eq!(worn_merged(&game), 25);
+}

@@ -202,6 +202,10 @@ run, guild, progression, loot, policy, offline, save).
   converted stats (`[PROG-075]`). The rank reaches combat through `Member.items: Vec<(ItemKey,
   u16)>` and `stats::gear`, and scoring through `loot::gear::score_ranked` (worn items in
   `upgrade_delta`, auto-equip) and the snapshot's `contributions`.
+  `Command::MergeItem { hero, slot }` (hub only, `[PROG-078]`) is the only way copies merge:
+  `loot::rank::merge` pours every unquarantined bag copy of the worn item into it (each adds
+  `count + merged`) and emits `ItemRanked { hero, item, merged, rank_before, rank, consumed }`;
+  no copy is `CommandError::NothingToMerge`.
 - `snapshot`: `ItemView.ability_book` is an ability book's quality steps (issue #68, `[PROG-072]`), so a screen tells a book in the guild bank from gear.
 - `snapshot`, screens' numbers (task 4.0.5, `[PRES-063]`): `ItemView` has `icon`, `armor_type`,
   `weapon_type`, `raw` (`dps_x100`, `speed_ms`), `contributions` (spec-dependent: the wearer, a

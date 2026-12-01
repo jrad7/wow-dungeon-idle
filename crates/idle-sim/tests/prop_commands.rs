@@ -291,6 +291,12 @@ enum Gen {
         ability: usize,
         item: usize,
     },
+    /// A roster hero and a slot: even indices one whose worn item has a copy
+    /// in the hero's bags, odd ones any slot (issue #71).
+    MergeItem {
+        hero: usize,
+        slot: usize,
+    },
     /// A board offer (or one past the board) and roster heroes (issue #61).
     StartMission {
         offer: usize,
@@ -499,6 +505,12 @@ fn kind_strategies() -> Vec<(u32, BoxedStrategy<Gen>)> {
                 })
                 .boxed(),
         ),
+        (
+            1,
+            (i(), i())
+                .prop_map(|(hero, slot)| Gen::MergeItem { hero, slot })
+                .boxed(),
+        ),
     ]
 }
 
@@ -512,9 +524,9 @@ fn gen_strategy() -> impl Strategy<Value = Gen> {
 fn sweep_strategy() -> impl Strategy<Value = Vec<Gen>> {
     // Indices into `kind_strategies`: hub management, settings, then
     // ResolveChoice, CreateHero, StartRun, AcknowledgeSummary, AbandonRun.
-    const ORDER: [usize; 26] = [
-        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 25, 17, 18, 19, 20, 21, 22, 23, 24, 14, 0, 1, 16,
-        15,
+    const ORDER: [usize; 27] = [
+        2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 25, 26, 17, 18, 19, 20, 21, 22, 23, 24, 14, 0, 1,
+        16, 15,
     ];
     let mut kinds: Vec<Option<BoxedStrategy<Gen>>> = kind_strategies()
         .into_iter()
@@ -791,6 +803,32 @@ fn resolve(game: &Game, g: &Gen) -> Command {
                     pick(&books, item / 2, no_item)
                 } else {
                     pick(&bank, item / 2, no_item)
+                },
+            }
+        }
+        Gen::MergeItem { hero, slot } => {
+            // Even indices: a (hero, slot) whose worn item has a bag copy.
+            let ready: Vec<(HeroId, Slot)> = snap
+                .roster
+                .iter()
+                .flat_map(|h| {
+                    h.equipment
+                        .iter()
+                        .filter(|e| {
+                            snap.inventory
+                                .items
+                                .iter()
+                                .any(|i| i.holder == Some(h.id) && i.item == e.item.item)
+                        })
+                        .map(|e| (h.id, e.slot))
+                        .collect::<Vec<_>>()
+                })
+                .collect();
+            match ready.get((hero / 2) % ready.len().max(1)) {
+                Some(&(id, s)) if hero % 2 == 0 => Command::MergeItem { hero: id, slot: s },
+                _ => Command::MergeItem {
+                    hero: pick(&roster, *hero, no_hero),
+                    slot: SLOTS[slot % SLOTS.len()],
                 },
             }
         }

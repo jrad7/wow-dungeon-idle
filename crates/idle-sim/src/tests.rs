@@ -209,6 +209,10 @@ fn sample(kind: CommandKind) -> Command {
             ability: idle_content::id::AbilityId::new("ability:warrior.taunt").unwrap(),
             item: ItemInstanceId(1),
         },
+        CommandKind::MergeItem => Command::MergeItem {
+            hero: HeroId(1),
+            slot: idle_content::progression::Slot::MainHand,
+        },
         CommandKind::ChangeSpec => Command::ChangeSpec {
             hero: HeroId(1),
             spec: SpecId::new("spec:warrior.protection").unwrap(),
@@ -273,6 +277,7 @@ fn command_matrix_matches_spec() {
         (CommandKind::DestroyItem, ".XX......"),
         (CommandKind::PickTalent, ".XX......"),
         (CommandKind::ApplyBook, ".XX......"),
+        (CommandKind::MergeItem, ".XX......"),
         (CommandKind::ChangeSpec, ".XX......"),
         (CommandKind::DismissHero, ".XX......"),
         (CommandKind::RenameGuild, ".XX......"),

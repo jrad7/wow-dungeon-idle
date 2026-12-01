@@ -761,6 +761,16 @@ fn refs(kind: &EventKind) -> Refs {
             r.items.push(*item);
         }
         EventKind::ItemSold { item, .. } | EventKind::ItemDestroyed { item } => r.items.push(*item),
+        EventKind::ItemRanked {
+            hero,
+            item,
+            consumed,
+            ..
+        } => {
+            r.heroes.push(*hero);
+            r.items.push(*item);
+            r.items.extend(consumed);
+        }
         EventKind::ItemBought { .. }
         | EventKind::SegmentEntered { .. }
         | EventKind::WalkProgress { .. }
